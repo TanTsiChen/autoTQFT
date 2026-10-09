@@ -17,7 +17,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.interpretation_test import square_source
 from autotqft.lattice.model import InterpretedModel
 from autotqft.realization import dense_reference as dense, proposal, reference_study as study
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.backends import category_execution as EXECUTION
 
 

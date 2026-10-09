@@ -1,6 +1,6 @@
 # Physical input for numerical consumers
 
-`autotqft.realization.numerical_input.prepare_numerical_input(document)`
+`autotqft.lattice.numerical_input.prepare_numerical_input(document)`
 prepares one consumer view of an existing `lattice-model@v2` definition. It
 serves the [agent information boundary](realization-protocol.md#agent-roles-and-information-boundaries)
 without adding fields to the physical contract or implementing a numerical
@@ -42,6 +42,58 @@ record is necessary to recover the original unit labels for comparisons or
 experimental interpretation. Exact JSON decimals are written as rational
 expressions, avoiding conversion through binary floating point.
 
+## Physical research conditions
+
+H and the physical charge restrictions are separate inputs. A model parameter
+named N, a selected initial state or a computational symmetry block does not
+specify filling. `prepare_numerical_study(model, physical_conditions)` returns
+ordinary `model` and `physical_conditions` values, using the same identifier
+mapping for their operators, spaces and parameters. It creates no solver plan,
+task, job or target-data envelope.
+
+The [physical-condition definition](lattice-physical-conditions.md) owns the
+`charges` / `sum` / `value` / `modulus` grammar and its finite diagonal-charge
+semantics. Hosted lattice tasks expose that complete short document as
+`inputs/physical-conditions.md`. Numerical operations consume the declared
+physical question, not instructions from a lattice proposer session.
+
+Use `resolve_charges(interpret(model), physical_conditions)` for ordinary
+`charges`, `target`, `moduli` data, or `None` for no imposed restriction.
+The function neither enumerates a many-body basis nor proves charge conservation
+or nonempty support. A numerical consumer must check conservation before
+restricting H; silently replacing it by P H P changes the problem. A fixed-charge
+excitation separation, a charge-addition/removal gap and an unrestricted gap
+remain different observations.
+
+Hosted `lattice-proposal.propose` accepts a `physical_conditions` JSON draft or
+resource; direct `prepare_proposal` accepts its structured value. The original
+candidate and recovery retain that declaration with exact written decimals.
+The attempted revision also freezes the original condition document before
+interpretation, including failed submissions. Its binding follows selected
+proposal reads, check feedback, comparison feedback and recovery. An invalid
+condition document remains an explicit failed attempt, not unspecified scope.
+Submission preserves the family declaration; finite-size input preparation
+checks its references and resolves its exact target. Changing the physical
+restriction changes the research question even when H is unchanged.
+Retained proposal conditions use the original model's identifiers. Pass that
+original model and its conditions to the joint operation; do not combine an
+already renamed H-only view with conditions in the original namespace.
+
+The shared physical input can also be prepared directly:
+
+```sh
+PYTHONPATH=prototype python -m autotqft.lattice.numerical_input \
+  model.json --conditions physical_conditions.json --output physical_input.json
+```
+
+The older Study input contains H only and cannot represent a newly restricted
+problem. Its candidate joins explicitly refuse that unsupported transport
+before submitting work or comparing spectra. Use the joint physical input for
+a capable consumer. This contract publication does not receive the numerical
+reconstruction or the later ordinary-file research host. Their actual integrated
+feedback qualification remains in the separate full-chain receiving records;
+this input must not be represented as new solver support on main.
+
 ## Responsibilities and limits
 
 The caller retains the original model, source binding and target correspondence
@@ -74,10 +126,12 @@ and consistently relabelling a fixed definition leaves the exported input
 unchanged. Equivalent Hamiltonians with different decompositions need not
 produce identical documents.
 
-The definition tests check physical-definition preservation, including independent
+The H-only normalization tests check physical-definition preservation, including independent
 coordinate/bit-action formulas, mixed fermion/qudit reference ordering, boson
 components and winding, field keys, exact decimals and failed bindings. They
-perform no diagonalization or phase inference. Separate numerical-consumer
+perform no diagonalization or phase inference. Physical-condition controls also
+compare a small complete two-dimensional spectrum with the explicitly restricted
+problem; neither is a phase claim. Separate numerical-consumer
 integration tests in `reference_study_test.py` feed this view to the existing
 reference solver in a fresh process. They check payload/import separation,
 finite spectrum and numerical quality, and verify that Hermiticity/projection

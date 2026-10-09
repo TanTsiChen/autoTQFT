@@ -14,7 +14,7 @@ from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.realization import lattice_task
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.search.programs import PROGRAM_SCHEMA, Program, contract_errors
 
 
@@ -55,6 +55,173 @@ class LatticeProgramTest(unittest.TestCase):
         resource = next(item["resource"] for item in result["files"]
                         if item["resource"].endswith("/output-action.json"))
         return json.loads(self.call("read", resource=resource, characters=200000)["text"])
+
+    def test_physical_conditions_survive_submission_reopen_and_recovery(self):
+        from autotqft.realization import study_handoff as handoff
+        self.write('model.json', EXAMPLE.read_text())
+        self.write('source.md', 'Study the supplied H at the explicitly specified number.')
+        self.write('conditions.json', '{"charges":[{"sum":{"F":"n"},"value":2.0}]}')
+        result = self.call('propose', model='model.json', source='source.md',
+                           physical_conditions='conditions.json', assembly_notes=['Explicit physical scope.'])
+        self.assertEqual(result['status'], 'definition_valid_proposal')
+        self.worker.checkpoint()
+        path = self.root/'run/lattice/revisions/r0001/proposal.json'
+        original = path.read_bytes()
+        expected = {'charges':[{'sum':{'F':'n'},'value':{'rational':[2,1]}}]}
+        self.assertEqual(json.loads(original)['physical_conditions'], expected)
+        with patch.object(handoff, 'export_category_input', return_value={'fixture':'transport only'}), \
+             patch.object(handoff, 'check_category_input', return_value=None):
+            candidate = handoff.reopen_proposal(self.root/'run', 'r0001', self.category_root)
+        self.assertEqual(candidate['physical_conditions'], expected)
+        # H-only consumers must refuse before reading spectra or creating a job.
+        with patch.object(handoff, '_candidate', return_value=(None,candidate,[],self.category_root)), \
+             patch('autotqft.realization.numerical_program.prepare_task') as prepare:
+            with self.assertRaisesRegex(ValueError, 'H-only Study'):
+                handoff.prepare_initial_task(self.root/'study', policy={}, proposal_run=self.root/'run',
+                    revision='r0001', checks=[], category_root=self.category_root)
+            prepare.assert_not_called()
+            self.assertFalse((self.root/'study').exists())
+        with patch.object(handoff,'reopen_proposal',return_value=candidate), \
+             patch.object(handoff,'reopen_numerical') as read_numerical:
+            with self.assertRaisesRegex(ValueError,'H-only Study'):
+                handoff.prepare_comparison_task(self.root/'comparison',proposal_run=self.root/'run',
+                    revision='r0001',category_root=self.category_root,numerical_run=self.root/'absent-study')
+            read_numerical.assert_not_called()
+            self.assertFalse((self.root/'comparison').exists())
+        restored = Worker(self.root/'resumed', 'lattice-proposal', self.task, lattice_context=self.root/'run')
+        self.assertEqual((self.root/'resumed/lattice/revisions/r0001/proposal.json').read_bytes(), original)
+        restored.close()
+        changed = json.loads(original); changed['physical_conditions']={'charges':[]}
+        path.write_text(json.dumps(changed))
+        try:
+            with self.assertRaises(ValueError):
+                Worker(self.root/'changed', 'lattice-proposal', self.task, lattice_context=self.root/'run')
+        finally:
+            path.write_bytes(original)
+
+    def test_changed_scope_does_not_change_hamiltonian_or_infer_missing_conditions(self):
+        self.write('model.json', EXAMPLE.read_text())
+        self.write('source.md', 'Distinct physical questions use the same operator.')
+        results = []
+        for index, conditions in enumerate((None, {'charges':[]}, {'charges':[{'sum':{'F':'n'},'value':2}]})):
+            arguments = {}
+            if conditions is not None:
+                self.write(f'conditions-{index}.json', json.dumps(conditions))
+                arguments['physical_conditions'] = f'conditions-{index}.json'
+            result = self.call('propose', model='model.json', source='source.md',
+                               assembly_notes=['Scope is declared, not guessed.'], **arguments)
+            proposal = json.loads(self.call('read',resource=f"revisions/{result['revision']}/proposal.json",
+                                           characters=200000)['text'])
+            self.assertEqual('physical_conditions' in proposal, conditions is not None)
+            if conditions is not None:
+                self.assertEqual(proposal['physical_conditions'], conditions)
+            results.append(proposal)
+        self.assertEqual(results[0]['model']['binding'],results[2]['model']['binding'])
+        self.assertEqual(results[0]['source']['binding'],results[2]['source']['binding'])
+
+    def test_incompatible_trial_size_preserves_the_family_declaration(self):
+        from autotqft.lattice.numerical_input import prepare_numerical_study
+        self.write('model.json',EXAMPLE.read_text())
+        self.write('source.md','Research this model at one seventh particle per cell.')
+        conditions={'charges':[{'sum':{'F':'n'},'value':{'multiply':[
+            {'rational':[1,7]},{'extent':0},{'extent':1}]}}]}
+        self.write('conditions.json',json.dumps(conditions))
+        result=self.call('propose',model='model.json',source='source.md',
+                         physical_conditions='conditions.json',assembly_notes=['Select a compatible size.'])
+        self.assertEqual(result['status'],'definition_valid_proposal')
+        with self.assertRaisesRegex(ValueError,'do not round'):
+            prepare_numerical_study(load(EXAMPLE),conditions)
+
+    def test_condition_grammar_is_readable_and_executable_from_role_inputs(self):
+        from autotqft.lattice.numerical_input import prepare_numerical_study
+        from autotqft.lattice.physical_conditions import resolve_charges
+        import re
+        described = self.call('describe', count=50)
+        resource = 'inputs/physical-conditions.md'
+        self.assertIn(resource, [r['resource'] for r in described['resources']])
+        guide = self.call('read', resource=resource, characters=200000)['text']
+        examples = re.findall(r'```json\n(.*?)\n```', guide, flags=re.S)
+        self.assertTrue(examples)
+        for example in examples:
+            conditions = json.loads(example)
+            packet = prepare_numerical_study(load(EXAMPLE), conditions)
+            resolved = resolve_charges(interpret(packet['model']), packet['physical_conditions'])
+            self.assertEqual(resolved['target'], [2])
+        self.assertIn('modulus', guide)
+        self.assertIn('unspecified', guide)
+
+    def test_failed_definition_keeps_original_conditions_through_repair_and_recovery(self):
+        from autotqft.realization.study_handoff import reopen_lattice_run
+        raw = '{ "charges": [{"sum": {"F": "n"}, "value": 2.0}] }\n'
+        self.write('model.json', '{}')
+        self.write('source.md', 'Fixed number two; repair the operator definition.')
+        self.write('conditions.json', raw)
+        failed = self.call('propose', model='model.json', source='source.md',
+                           physical_conditions='conditions.json', assembly_notes=['Invalid model control.'])
+        self.assertEqual(failed['status'], 'definition_invalid')
+        resource = 'revisions/r0001/physical_conditions.json'
+        self.assertEqual(self.call('read', resource=resource)['text'], raw)
+        self.assertEqual(failed['physical_conditions_binding'], lattice_task.binding(raw.encode()))
+        self.write('conditions.json', '{"charges":[]}')
+        self.call('respond', revision='r0001', decision='revise', reason='Repair H while preserving the question.',
+                  feedback_resources=['revisions/r0001/record.json'])
+        self.worker.checkpoint(); self.worker.close()
+        self.worker = Worker(self.root/'resumed', 'lattice-proposal', self.task, lattice_context=self.root/'run')
+        self.assertEqual(self.call('read', resource=resource)['text'], raw)
+        self.write('model.json', EXAMPLE.read_text())
+        repaired = self.call('propose', model='model.json', source='source.md', physical_conditions=resource,
+                             assembly_notes=['Repair only H.'], predecessor='r0001', change_reason='Supply the full definition.')
+        self.assertEqual(repaired['status'], 'definition_valid_proposal')
+        self.assertEqual(repaired['physical_conditions_binding'], failed['physical_conditions_binding'])
+        self.worker.checkpoint()
+        self.assertEqual([row['status'] for row in reopen_lattice_run(self.root/'resumed')['revisions']],
+                         ['definition_invalid', 'definition_valid_proposal'])
+
+    def test_unparseable_or_nonobject_condition_inputs_are_retained_as_failed_submissions(self):
+        from autotqft.realization.study_handoff import reopen_lattice_run
+        self.write('model.json', EXAMPLE.read_text())
+        self.write('source.md', 'The supplied physical scope must not silently become absent.')
+        for ordinal, raw in enumerate(('{', 'null', '[]', '{"charges":[],"charges":[]}'), 1):
+            with self.subTest(raw=raw):
+                self.write('conditions.json', raw)
+                result = self.call('propose', model='model.json', source='source.md',
+                                   physical_conditions='conditions.json', assembly_notes=['Malformed input control.'])
+                self.assertEqual(result['status'], 'definition_invalid')
+                self.assertEqual(result['physical_conditions_binding'], lattice_task.binding(raw.encode()))
+                self.assertEqual(self.call('read', resource=f'revisions/r{ordinal:04d}/physical_conditions.json')['text'], raw)
+        self.worker.checkpoint(); self.worker.close()
+        restored = Worker(self.root/'resumed', 'lattice-proposal', self.task, lattice_context=self.root/'run')
+        self.addCleanup(restored.close)
+        restored.checkpoint()
+        self.assertEqual(len(reopen_lattice_run(self.root/'resumed')['revisions']),4)
+
+    def test_original_condition_bytes_are_required_for_valid_and_invalid_recovery(self):
+        from autotqft.realization import study_handoff as handoff
+        self.write('source.md', 'Immutable physical question.')
+        self.write('conditions.json', '{"charges":[{"sum":{"F":"n"},"value":2}]}')
+        for text in ('{}', EXAMPLE.read_text()):
+            self.write('model.json', text)
+            self.call('propose', model='model.json', source='source.md', physical_conditions='conditions.json',
+                      assembly_notes=['Condition integrity control.'])
+        self.worker.checkpoint()
+        for revision in ('r0001','r0002'):
+            path = self.root/'run/lattice/revisions'/revision/'physical_conditions.json'
+            original = path.read_bytes()
+            for missing in (True,False):
+                with self.subTest(revision=revision, missing=missing):
+                    path.unlink() if missing else path.write_bytes(b'{"charges":[]}')
+                    output = self.root/(revision+str(missing))
+                    try:
+                        with self.assertRaises(ValueError):
+                            handoff.reopen_lattice_run(self.root/'run')
+                        with self.assertRaises(ValueError):
+                            Worker(output, 'lattice-proposal', self.task, lattice_context=self.root/'run')
+                        self.assertFalse(output.exists())
+                        if revision == 'r0002':
+                            with self.assertRaises(ValueError):
+                                handoff.reopen_proposal(self.root/'run', revision, self.category_root)
+                    finally:
+                        path.write_bytes(original)
 
     def test_continuation_restores_original_resources_drafts_and_research_order(self):
         from autotqft.realization.study_handoff import reopen_lattice_run
@@ -202,13 +369,16 @@ class LatticeProgramTest(unittest.TestCase):
 
     def test_continuation_restores_registered_units_after_interrupted_publication(self):
         from autotqft.realization.study_handoff import reopen_lattice_run
-        for stop_after in ('revisions/r0002/model.json', 'revisions/r0002/record.json', 'responses/0002.json'):
+        for stop_after in ('revisions/r0002/model.json', 'revisions/r0002/physical_conditions.json',
+                           'revisions/r0002/record.json', 'responses/0002.json'):
             with self.subTest(stop_after=stop_after):
                 original = self.root / ('original-' + stop_after.replace('/', '-'))
                 self.worker = Worker(original, 'lattice-proposal', self.task)
                 self.write('model.json', EXAMPLE.read_text())
                 self.write('source.md', 'Physical formula retained for a recovery control.')
-                proposal = dict(model='model.json', source='source.md', assembly_notes=['No phase claim.'])
+                self.write('conditions.json', '{"charges":[]}')
+                proposal = dict(model='model.json', source='source.md', physical_conditions='conditions.json',
+                                assembly_notes=['No phase claim.'])
                 self.call('propose', **proposal)
                 response = dict(revision='r0001', decision='continue', reason='A checked next question.',
                     feedback_resources=['inputs/blind.json', 'inputs/aware.json'])

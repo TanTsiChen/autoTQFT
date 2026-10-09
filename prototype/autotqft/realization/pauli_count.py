@@ -15,7 +15,7 @@ import sympy as sp
 
 from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.matrix_free import exact_local_products, RUNTIME_ALLOWANCE_BYTES
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 
 
 def _emit(observer, phase, **values):

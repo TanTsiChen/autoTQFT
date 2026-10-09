@@ -27,6 +27,7 @@ SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brie
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
     "authoring.md": "docs/design/lattice-model-authoring-template.md",
+    "physical-conditions.md": "docs/design/lattice-physical-conditions.md",
     "model-contract.md": "docs/design/lattice-model-contract-draft.md",
     "model-schema.json": "harness/contracts/lattice-model.v2.schema.json",
     "operator-algebra.md": "docs/design/examples/operator-algebra-research-guide.md",

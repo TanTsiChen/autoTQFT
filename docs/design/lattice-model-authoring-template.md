@@ -86,14 +86,23 @@ A physical Hermiticity check may be useful here without being a mandatory
 proof envelope in the model language. Parser success alone does not establish
 formula fidelity or a low-energy TQFT.
 
-## 5. Attach only the requested numerical information
+## 5. Declare the physical question separately from numerical choices
 
-A numerical request can now choose a full basis, verified invariant sector, or
-explicit cutoff representation; its backend order and transformation; an ED
-budget and measurements. Compound operators must be converted before projection
-unless the consumer establishes the shortcut's equality. Exact sector
-invariance, coverage, cutoff convergence, Hermiticity, and stability are
-proposal/numerical checks rather than author-asserted contract acceptance.
+Declare physical filling, number, component populations, magnetization or parity
+alongside H using the [physical-condition definition](lattice-physical-conditions.md).
+The `propose` tool accepts its JSON draft/resource through `physical_conditions`.
+Reference the actual local operators and exact expressions; no identifier or
+initial state supplies implicit physics. The declaration follows the candidate
+through retained reads and recovery. Numerical research resolves it at each
+chosen size and checks conservation before selecting a block. `charges: []`
+means no imposed restriction; omission means unspecified scope.
+
+A numerical consumer selects a full basis, verified invariant sector or explicit
+cutoff representation, backend order, resources and measurements. Compound
+operators must be converted before projection unless the consumer establishes
+the shortcut's equality. Exact sector invariance, coverage, cutoff convergence,
+Hermiticity and stability are scientific checks rather than author-asserted
+contract acceptance.
 
 Only an observation that uses regions, cycles, state transformations or paths
 needs their definitions. Reuse the existing

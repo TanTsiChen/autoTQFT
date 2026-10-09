@@ -925,11 +925,18 @@ is not part of the theory rewrite.
 
 `proposal.prepare_proposal` binds the supplied formula, physical
 model and assembly declarations without inferring source fidelity or a phase.
-`numerical_input.prepare_numerical_input` transports the existing v2 definition
+`lattice.numerical_input.prepare_numerical_input` transports the existing v2 definition
 to neutral identifiers and excludes source metadata. It implements the physical
 input boundary only; numerical algorithms and agent access controls remain
 separate. Its dependency is the public lattice interpreter, with no theory or
 numerical-reference imports.
+`lattice.numerical_input.prepare_numerical_study` transfers explicit physical
+conditions with H through that same identifier mapping.
+`lattice.physical_conditions` interprets the finite diagonal-charge profile;
+it neither projects H nor verifies conservation. Proposal retention preserves
+the declaration, while a numerical consumer owns finite-size selection,
+conservation and spectral interpretation. An H-only consumer cannot silently
+discard imposed physical restrictions.
 `lattice_task` prepares read-only research inputs through the public exporter.
 It stages the advertised original construction members through the public
 artifact reader and maps them to flat task resources. The optional resource

@@ -287,7 +287,8 @@ def reopen_sources(root, ledger, materials, records, references=()):
     """Retain explicitly cited proposal/response context without importing later work.
 
     Research prefixes already contain their own files. A cited model also needs
-    its source and predecessor; a cited response needs its subject and feedback.
+    its source, physical conditions and predecessor; a cited response needs its
+    subject and feedback.
     These are retained proposer records, not independent scientific checks.
     """
     from autotqft.realization.study_handoff import read_file
@@ -311,6 +312,9 @@ def reopen_sources(root, ledger, materials, records, references=()):
         for name in ("model", "source"):
             key = prefix + name + (".json" if name == "model" else ".md")
             materials[key] = read_file(root, key, record[name + "_binding"])
+        if 'physical_conditions_binding' in record:
+            key = prefix + 'physical_conditions.json'
+            materials[key] = read_file(root, key, record['physical_conditions_binding'])
         pending.extend(record.get("research", []))
         predecessor = record.get("predecessor")
         if predecessor and predecessor != "previous":
@@ -323,7 +327,7 @@ def reopen_sources(root, ledger, materials, records, references=()):
         ref = pending.pop()
         key = ref["resource"]
         if key not in materials:
-            version = re.fullmatch(r"revisions/(r[0-9]+)/(record\.json|model\.json|source\.md|proposal\.json|model\.md)", key)
+            version = re.fullmatch(r"revisions/(r[0-9]+)/(record\.json|model\.json|source\.md|physical_conditions\.json|proposal\.json|model\.md)", key)
             if version:
                 include_revision(version[1])
             elif re.fullmatch(r"responses/[0-9]+\.json", key):

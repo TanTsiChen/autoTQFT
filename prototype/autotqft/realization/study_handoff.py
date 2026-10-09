@@ -21,7 +21,7 @@ from autotqft.lattice.expressions import load, loads
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
     binding, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.realization.resource_read import read_file
 from autotqft.realization import numerical_storage as storage
 
@@ -109,6 +109,9 @@ def reopen_proposal(run, revision, category_root):
     records = [r for r in ledger["revisions"] if r["revision"] == revision]
     if records != [record] or record["status"] != "definition_valid_proposal":
         raise ValueError("The selected revision is not a retained definition-valid proposal.")
+    if 'physical_conditions_binding' in record:
+        files['physical_conditions.json'] = read(root, 'revisions/' + revision + '/physical_conditions.json',
+                                                 record['physical_conditions_binding'])
     for name, field in (("model.json", "model_binding"), ("source.md", "source_binding")):
         if record[field] != binding(files[name]) or proposal[name.split(".")[0]]["binding"] != binding(files[name]):
             raise ValueError("Proposal source/model binding differs.")
@@ -135,6 +138,7 @@ def reopen_proposal(run, revision, category_root):
               "input_manifest_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
     return {"manifest": manifest, "inputs": inputs, "files": files, "physical": physical,
             "record": record, "origin": origin, "research": research,
+            **({"physical_conditions": proposal["physical_conditions"]} if "physical_conditions" in proposal else {}),
             **({"uncomputed_category_diagnostics": uncomputed} if uncomputed else {})}
 
 
@@ -674,13 +678,27 @@ upstream numerical archive for a separately qualified reanalysis capability.
 """
 
 
+def _study_physical_model(candidate):
+    """The older H-only Study format cannot carry newly imposed charges.
+
+    Keep candidate reading independent of that consumer limit. The ordinary
+    lattice input operation transfers H and physical conditions together.
+    """
+    declared = candidate.get('physical_conditions')
+    if declared is not None and declared != {'charges': []}:
+        raise ValueError('This H-only Study path cannot represent physical charge restrictions; '
+                         'use autotqft.lattice.numerical_input with H and physical conditions.')
+    return candidate['physical']
+
+
 def prepare_comparison_task(output, *, proposal_run, revision, category_root, numerical_run,
                             reviews=()):
     """Join one original proposal to one complete frozen numerical study."""
+    proposal = reopen_proposal(proposal_run, revision, category_root)
+    physical = _study_physical_model(proposal)
     storage.require_external_output(output, storage.study_owners(numerical_run) |
                                     {Path(proposal_run), Path(category_root)})
-    proposal = reopen_proposal(proposal_run, revision, category_root)
-    numerical = reopen_numerical(numerical_run, proposal["physical"])
+    numerical = reopen_numerical(numerical_run, physical)
     files = {"category.json": ("category", proposal["inputs"]["category.json"]),
              "brief.md": ("brief", COMPARISON_BRIEF.encode())}
     for e in proposal["manifest"]["files"]:
@@ -869,9 +887,12 @@ def feedback_inputs(comparison_run):
         if name not in files or files[name][0] != "research_policy":
             files[name] = ("reference", (repo / path).read_bytes())
     index = json.loads(inputs["handoff.json"])
+    proposal_files = ['model.json', 'source.md', 'record.json', 'proposal.json']
+    if 'physical_conditions_binding' in json.loads(inputs['proposal-record.json']):
+        proposal_files.append('physical_conditions.json')
     parent = {"origin": index["proposal"], "category_binding": index["category_binding"],
               "files": {name: {"name": "proposal-" + name, **binding(inputs["proposal-" + name])}
-                        for name in ("model.json", "source.md", "record.json", "proposal.json")},
+                        for name in proposal_files},
               "required_feedback": [index["numerical_resources"][index["numerical"]["analysis"]["resource"]]["name"], "comparison.json"]}
     files["predecessor.json"] = ("predecessor", json_text(parent).encode())
     for e in manifest["files"]:
@@ -1000,6 +1021,8 @@ def _read_lattice_run(run, *, checkpoint=False):
             raise ValueError("A lattice submission differs from its recorded order or contents.")
         for name, field in (("model.json", "model_binding"), ("source.md", "source_binding")):
             read(root, prefix + name, record[field], check_only=True)
+        if 'physical_conditions_binding' in record:
+            read(root, prefix + 'physical_conditions.json', record['physical_conditions_binding'], check_only=True)
         if record['status'] == 'definition_valid_proposal':
             proposal = json.loads(read(root, prefix + 'proposal.json'))
             if (not isinstance(proposal, dict) or
@@ -1134,7 +1157,10 @@ def reopen_feedback(run, comparison):
     result, inputs = _read_lattice_run(run)
     index = comparison["index"]
     parent = json.loads(inputs["predecessor.json"])
-    if (set(parent["files"]) != {"model.json", "source.md", "record.json", "proposal.json"} or
+    expected_files = {'model.json', 'source.md', 'record.json', 'proposal.json'}
+    if 'physical_conditions_binding' in json.loads(comparison['inputs']['proposal-record.json']):
+        expected_files.add('physical_conditions.json')
+    if (set(parent["files"]) != expected_files or
             parent["origin"] != index["proposal"] or
             parent["category_binding"] != index["category_binding"] or
             binding(inputs["category.json"]) != index["category_binding"] or
@@ -1252,12 +1278,13 @@ def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
              "selected_proposal": proposal["origin"], "task_created": False, "input_bindings": None}
     if any(definition_or_source_defects(review["report"]) for review in reviews):
         return {**route, "status": "definition_or_source_repair_required"}
+    _study_physical_model(proposal)
     model = Path(proposal_run) / "lattice/revisions" / revision / "model.json"
     history = None
     if previous_numerical_run is not None:
         old_physical = json.loads(read_file(storage.study_root(previous_numerical_run), 'inputs/model.json'))
         numerical = reopen_numerical(previous_numerical_run, old_physical)
-        history = blind_history(numerical, proposal["physical"])
+        history = blind_history(numerical, _study_physical_model(proposal))
         route["previous_numerical_binding"] = numerical["ledger_binding"]
     inputs = numerical_program.prepare_task(model, output, policy, history=history,
         history_run=previous_numerical_run if history else None,
@@ -1271,7 +1298,7 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
              category_run=None, validation=None, category_root=None):
     category, proposal, reviews, category_root = _candidate(category_run=category_run, validation=validation, category_root=category_root,
         proposal_run=proposal_run, revision=revision, checks=checks)
-    numerical = reopen_numerical(numerical_run, proposal["physical"])
+    numerical = reopen_numerical(numerical_run, _study_physical_model(proposal))
     comparison = reopen_comparison(comparison_run)
     index = comparison["index"]
     if index["proposal"] != proposal["origin"]:
@@ -1387,7 +1414,7 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     defects = [row for review in selected_checks for row in definition_or_source_defects(review["report"])]
     if defects:
         return {**route, "status": "definition_or_source_repair_required"}
-    history = blind_history(numerical, proposal["physical"])
+    history = blind_history(numerical, _study_physical_model(proposal))
     inputs = numerical_program.prepare_task(model, output, policy, history=history,
         history_run=sources['numerical_run'] if history else None,
         research=research)

@@ -14,6 +14,9 @@ jobs:
   privacy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Match the cache below; the scanner's local default is in the common Git directory.
+      AUTOTQFT_PRIVACY_FRONTIER: .autotqft/privacy_frontier
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,12 +32,12 @@ jobs:
         if: github.event_name != 'schedule'
         uses: actions/cache@v4
         with:
-          path: .autotqft/privacy_frontier
+          path: ${{ env.AUTOTQFT_PRIVACY_FRONTIER }}
           key: privacy-frontier-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.sha }}
           restore-keys: |
             privacy-frontier-${{ hashFiles('scripts/privacy_scan.sh') }}-
       - name: Scan (incremental against the verified frontier)
-        if: github.event_name != 'schedule'
+        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
         run: ./scripts/privacy_scan.sh incremental
       # The frontier turns per-push full scans into a low-frequency audit; this is that audit.
       - name: Scan repository and full history (weekly / manual)

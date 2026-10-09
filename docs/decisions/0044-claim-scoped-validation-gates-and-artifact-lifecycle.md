@@ -5,6 +5,16 @@
 immutable release, production activation, and any automated impact selector
 remain deferred
 
+**Current cadence amendment (2026-10-08):** ordinary pushes run the bounded
+common selection. Theory, full-chain and numerical regressions are separately
+callable through the same shell entry and selected by the changed proposition
+and actual consumers. Slow scientific tests remain required for affected
+claims, with their assertions and independent methods preserved; they are not
+all common push prerequisites. The earlier entry counts and command-placement
+descriptions below are historical. Current selection is owned by
+[governance](../REPOSITORY_GOVERNANCE.md#gate-applicability-contract) and the
+actual shell, without a duplicate inventory, permissive mode or new selector.
+
 **Current production-boundary checkpoint (2026-08-18):** this ADR's
 development-gate layering is unchanged. The separate theory-boundary legacy v1
 all-entry validator has been restored. A structural claim-scope candidate now

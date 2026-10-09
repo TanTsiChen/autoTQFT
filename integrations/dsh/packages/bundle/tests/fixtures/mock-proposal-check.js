@@ -22,7 +22,7 @@ class ProposalCheckMock extends LlmAdapter {
       case 1:
         if (previous?.feedback_stage !== 'proposal_checks') throw new Error('Missing proposal-check predecessor')
         if (JSON.parse(read('inputs/check-0001.json')).checks[0].status !== 'failed') throw new Error('Missing action failure')
-        call('respond', { revision: 'previous', decision: 'continue', reason: 'Missing check citation must fail.', feedback_resources: [] })
+        call('decide', { candidate: 'inputs/proposal-record.json', action: 'study', reason: 'Missing check citation must fail.', sources: [] })
         calls.push(['autotqft_numerical_study_run', { experiment_id: 'p0001' }], ['autotqft_target_comparison_assess', {}])
         break
       case 2: {
@@ -40,19 +40,11 @@ class ProposalCheckMock extends LlmAdapter {
         break
       case 4:
         if (!values.some(v => v.revision === 'r0001' && v.status === 'definition_valid_proposal')) throw new Error('Missing retained revision')
-        call('respond', { revision: 'previous', decision: 'revise', successor_revision: 'r0001',
+        call('decide', { candidate: 'revisions/r0001/record.json', action: 'study',
           reason: 'Restore the density coefficient to 3 in the explicitly selected successor; fresh checking is required.',
-          feedback_resources: previous.required_feedback })
-        call('respond', { revision: 'r0001', decision: 'continue', reason: 'The old check must not apply to changed model bytes.',
-          feedback_resources: previous.required_feedback })
+          sources: previous.required_feedback })
         break
-      default:
-        yield { type: 'block-start', index: 0, blockType: 'text' }
-        yield { type: 'text-delta', index: 0, text: 'Retained revision needs a fresh independent check; no phase assessment.' }
-        yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Scripted control complete.' } }
-        yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
-        yield { type: 'finish', reason: { kind: 'stop' } }
-        return
+      default: throw new Error('A model request after the final lattice decision is unnecessary')
     }
     for (const [index, [name, args]] of calls.entries()) {
       const id = ToolCallId(`proposal-check-${this.step}-${index}`); const text = JSON.stringify(args)

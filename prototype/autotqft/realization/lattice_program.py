@@ -17,16 +17,16 @@ import time
 import jsonschema
 
 from autotqft.backends import confined
+from autotqft.lattice import materials
 from autotqft.lattice.expressions import load, loads
 from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
     JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, artifact_name, binding, json_text, read_proposal_check,
-    read_task, research_policy, text_page, reference_name)
+    read_task, research_policy, research_preference, text_page, reference_name)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
 from autotqft.realization import construction_research
-from importlib.resources import files as package_files
 from autotqft.search.programs import AUTHORITY
 
 
@@ -73,7 +73,7 @@ def check_invocation_root(run_root, *, context, extra_outputs=()):
 class Session(lattice_research.ResearchRecords):
     """One proposal invocation over fixed inputs and checked retained work."""
 
-    def __init__(self, run_root, task_root, *, context=None):
+    def __init__(self, run_root, task_root, *, context=None, products=None):
         if run_root is None or not task_root:
             raise ValueError("A fresh run root and prepared lattice task are required.")
         manifest, inputs, raw_manifest = read_task(task_root)
@@ -98,14 +98,17 @@ class Session(lattice_research.ResearchRecords):
                     name = artifact_name(path.name)
                     drafts[name] = read_file(context / 'lattice', 'drafts/' + name)
         Path(run_root).mkdir(parents=True, exist_ok=True)
-        super().__init__(Path(run_root) / "lattice")
-        for name, raw in {**inputs, "inputs.json": raw_manifest}.items():
-            self._store("inputs/" + name, raw)
+        super().__init__(Path(run_root) / "lattice",
+                         products=materials.product_root(run_root, 'lattice', products))
+        for name in inputs:
+            self._store("inputs/" + name, inputs.selected(name))
+        self._store("inputs/inputs.json", raw_manifest)
         self.manifest = manifest
         self.research_policy = research_policy(manifest, inputs)
+        self.research_preference = research_preference(manifest, inputs)
         self.principles = construction_research.read_history(manifest, self.resources)
         self.ledger = {"input_binding": binding(raw_manifest),
-                       "revisions": [], "responses": [], "research": [], "resources": []}
+                       "revisions": [], "responses": [], "research": [], "resources": [], "decision": None}
         self.last_retrieval = 0.0
         self.drafts = {}
         self.predecessor = None
@@ -125,12 +128,14 @@ class Session(lattice_research.ResearchRecords):
                 raise ValueError("A continuation must retain its predecessor's target input.")
             kinds = {e["name"]: e["kind"] for e in manifest["files"]}
             required = parent.get("required_feedback")
-            if (not isinstance(required, list) or not required or
+            if (not isinstance(required, list) or
                     any(not isinstance(n, str) or n not in kinds for n in required) or
                     len(set(required)) != len(required)):
                 raise ValueError("A continuation needs distinct available required feedback.")
             feedback_kinds = {kinds[n] for n in required}
-            if feedback_kinds == {"proposal_check"}:
+            if not required:
+                stage = "research"
+            elif feedback_kinds == {"proposal_check"}:
                 for name in required:
                     read_proposal_check(inputs[name], record)
                 stage = "proposal_checks"
@@ -155,7 +160,7 @@ class Session(lattice_research.ResearchRecords):
             self.ledger = deepcopy(retained["lattice_proposal"])
             self.previous_errors = deepcopy(retained["errors"])
             for key, raw in checked['files'].items():
-                self._store(key, raw)
+                self._store(key, materials.select(context / 'lattice', key, binding(raw)))
             for name, raw in drafts.items():
                 target = self.root / 'drafts' / name
                 target.parent.mkdir(exist_ok=True)
@@ -182,8 +187,10 @@ class Session(lattice_research.ResearchRecords):
 
     def discard_unregistered_resources(self):
         registered = {ref['resource'] for ref in self.ledger['resources']}
-        self.resources = {key: raw for key, raw in self.resources.items()
-                          if key.startswith('inputs/') or key in registered}
+        for key in list(self.resources):
+            if not key.startswith('inputs/') and key not in registered:
+                del self.resources[key]
+                self.resources.originals.pop(key, None)
 
     def _draft(self, name):
         artifact_name(name)
@@ -205,6 +212,26 @@ class Session(lattice_research.ResearchRecords):
                 return item
         raise ValueError("Unknown revision in this session.")
 
+    def candidates(self):
+        """Exact record identifiers for selecting work; no implicit latest candidate."""
+        result = {'revisions/' + row['revision'] + '/record.json': row
+                  for row in self.ledger['revisions']}
+        if self.predecessor is not None:
+            parent = json.loads(self.resources[self.predecessor['input_resource']])
+            result['inputs/' + parent['files']['record.json']['name']] = self.predecessor
+        return result
+
+    def required_sources(self):
+        from autotqft.realization.lattice_task import read_research_feedback
+        required = list(self.predecessor['required_feedback']) if self.predecessor else []
+        feedback = read_research_feedback(self.resources)
+        if feedback:
+            required.extend(ref['resource'] for ref in feedback['reports'])
+        current = construction_research.current_feedback(self.principles, self.resources)
+        if current:
+            required.extend(row['check'] for row in current['requests'])
+        return list(dict.fromkeys(required))
+
     def pace_retrieval(self):
         """arXiv's serial-request spacing; no agent-controlled provider config."""
         remaining = 3.1 - (time.monotonic() - self.last_retrieval)
@@ -224,6 +251,7 @@ def describe(params, session):
     Offset starts at 0; follow next_offset for every remaining page. Use recall
     for principles and read for their dependencies.
     """
+    from autotqft.realization.lattice_task import read_research_feedback
     kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
     resources = list(session.resources.items())
     offset = params.get("offset", 0)
@@ -239,22 +267,22 @@ def describe(params, session):
         "drafts": sorted(session.drafts),
         "predecessor": deepcopy(session.predecessor),
         "research_policy": deepcopy(session.research_policy),
+        "research_preference": session.research_preference,
+        "research_feedback": read_research_feedback(session.resources),
         "construction_research": {"total_principles": len(session.principles),
             "current_feedback": construction_research.current_feedback(session.principles, session.resources),
             "lookup": "Use recall to search or list every version; read a selected principle at offset 0 for its current dependency identifiers."},
-        "response_guidance": {
-            "available_feedback_resources": [key for key in session.resources
-                if kinds.get(key) in {"blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check"}
-                or (key.startswith("revisions/") and key.endswith("/record.json"))],
-            "previous": {"revision": "previous", "feedback_resources":
-                         deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
-            "usage": "Use these exact resource identifiers in respond. Initially select a submitted candidate with continue on its revision and cite its record. In feedback, address previous and every required check or both analyses. Use research to investigate before choosing a model continuation or revision; reason carries your intent and optional principle.check_request selects independent questions. For revise, submit a direct successor with predecessor=previous, then explicitly select successor_revision for fresh checks. Checks must match their subject; construction checks belong to principle. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause."},
+        "decision_guidance": {
+            "candidates": {key: {field: row[field] for field in ('revision', 'status', 'model_binding', 'source_binding')}
+                           for key, row in session.candidates().items()},
+            "required_sources": session.required_sources(),
+            "usage": "Use decide once to deliver your next action. Select the intended candidate by its exact record resource. Cite required feedback. Research and stop need no model; checks explicitly select named subject materials and a question. No principle record is required. A study selects a mechanically valid candidate; independent source checks and numerical evidence retain separate authority."},
         "feedback": deepcopy({key: value for key, value in session.ledger.items() if key != 'resources'}),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
                          "evaluate selected exact physical Hamiltonian columns",
                          "inspect ordered fusion channels and exact F/R blocks from the public category input",
-                         "record proposer responses",
+                         "deliver an explicit lattice research decision",
                          "retain, revise, withdraw and reuse construction principles",
                          "request scoped independent construction checks before selection or after candidate feedback",
                          "choose a fresh research continuation or an explicit research stop",
@@ -322,11 +350,6 @@ def recall(params, session):
        "decision": {"type": "string", "enum": ["propose", "revise", "retain", "withdraw", "reuse"]},
        "reason": TEXT, "predecessor": TEXT,
        "sources": {"type": "array", "items": TEXT, "uniqueItems": True},
-       "check_request": {"type": "object", "properties": {
-           "question": TEXT,
-           "resources": {"type": "array", "items": TEXT, "uniqueItems": True}},
-           "required": ["question", "resources"], "additionalProperties": False,
-           "description": "Optional independent research check before selecting a model. Supply a precise question and immutable text resource identifiers, including raw UTF-8 sources; binary sources need retained text extractions. The principle and its note are included automatically. No checker qualification or phase authority."},
        "feedback": {"type": "array", "items": {"type": "object", "properties": {
            "resource": TEXT, "response": TEXT}, "required": ["resource", "response"],
            "additionalProperties": False}}},
@@ -338,10 +361,8 @@ def principle(params, session):
     questions. Sources and predecessor use immutable read identifiers. Respond
     to every required check of that exact predecessor, including nonresults.
     A reuse records applicability to the new instance; it is not a proof.
-    check_request asks for a separate context to check this exact version.
-    Include the definitions/data needed for that question in resources; the
-    whole category/history is not forwarded automatically. Without a selected
-    candidate response, the research driver can check and return fresh feedback.
+    Use decide(action="check") to select an exact version, question and
+    permitted material. Retaining a principle does not request execution.
     """
     note = session._draft(params["note"])
     if not params["note"].endswith(".md") or not note.decode().strip():
@@ -373,14 +394,6 @@ def principle(params, session):
         responses.append({**construction_research.reference(key, session.resources), "response": entry["response"]})
     sources = [construction_research.reference(key, session.resources) for key in params["sources"]]
     result = {k: deepcopy(params[k]) for k in ("title", "claims", "decision", "reason")}
-    if "check_request" in params:
-        request = params["check_request"]
-        references = []
-        for key in request["resources"]:
-            ref = construction_research.reference(key, session.resources)
-            reference_name(key, session.resources[key], prefix="material")
-            references.append(ref)
-        result["check_request"] = {"question": request["question"], "resources": references}
     result.update(sources=sources, feedback=responses, input_binding=deepcopy(session.ledger["input_binding"]),
                   predecessor=construction_research.reference(previous, session.resources) if previous else None,
                   scientific_assessment="not_independently_established", phase_assessment="not_assessed")
@@ -390,29 +403,56 @@ def principle(params, session):
     return {**recorded, "read_view": current}
 
 
-@verb({"decision": {"type": "string", "enum": ["continue", "pause", "complete_episode"]},
-       "reason": {**TEXT, "description": "Your research assessment and, for continue, the intended next work. No prescribed scientific route."},
-       "sources": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT}},
-      ("decision", "reason", "sources"))
-def research_decision(params, session):
-    """Choose further research or stop before selecting a candidate; retain the reason and immutable sources.
-
-    Continue requests a fresh lattice proposer context with the same task and
-    complete recorded history, within the caller's allocation. No principle,
-    new check or model is required. A requested check is delivered first.
-    Pause and complete_episode stop routing without a scientific verdict.
-    The latest research decision applies; a later model respond selects the
-    existing candidate route instead. End the session to deliver a handoff.
-    """
-    if session.predecessor:
-        raise ValueError("Candidate feedback requires respond on previous: use decision=research and cite its required feedback, or stop with a stop_kind.")
-    if session.ledger["responses"]:
-        raise ValueError("A model response has already selected the candidate route in this session.")
-    sources = [construction_research.reference(key, session.resources) for key in params["sources"]]
-    return session.record_research("research_decision", {
-        "decision": params["decision"], "reason": params["reason"], "sources": sources,
-        "input_binding": deepcopy(session.ledger["input_binding"]),
-        "decision_authority": "proposer_research_decision_not_a_scientific_verdict"}, {})
+@verb({"action": {"type": "string", "enum": ["research", "check", "study", "stop"]},
+       "reason": TEXT,
+       "sources": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT},
+       "candidate": {**TEXT, "description": "Exact candidate record resource from describe or propose. Select the intended candidate directly, including a newly submitted revision."},
+       "checks": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {
+           "subjects": {"type": "object", "minProperties": 1, "additionalProperties": TEXT,
+                        "description": "Explicit names mapped to immutable material resources: claims, derivations, code or a model/source pair. No principle record is required."}, "question": TEXT,
+           "resources": {"type": "array", "items": TEXT, "uniqueItems": True}},
+           "required": ["subjects", "question", "resources"], "additionalProperties": False}},
+       "numerical_research": {"type": "object", "properties": {"question": TEXT,
+           "resources": {"type": "object",
+               "description": "Optional inline reference text keyed by a flat .md, .txt or .json filename; use {} when none is needed. Values are {kind: reference, text: ...}, not resource paths.",
+               "additionalProperties": {"type": "object", "properties": {
+                   "kind": {"type": "string", "enum": ["reference"]}, "text": TEXT},
+                   "required": ["kind", "text"], "additionalProperties": False}},
+           "target_answers": {"type": "string", "enum": ["not_supplied"]}},
+           "required": ["question", "resources", "target_answers"], "additionalProperties": False,
+           "description": "Optional physical question and general references for study. Numerical research owns parameter points, sizes, methods and precision; exclude target answers."},
+       "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"]}},
+      ("action", "reason", "sources"))
+def decide(params, session):
+    """Deliver one next action and end this turn: research, explicit check, numerical study or scoped stop."""
+    from autotqft.lattice.research import decide as decision
+    candidates = session.candidates()
+    selected = params.get('candidate')
+    if selected is not None:
+        if selected not in candidates:
+            raise ValueError("Select an exact candidate record from describe or propose.")
+        if params['action'] == 'study' and candidates[selected]['status'] != 'definition_valid_proposal':
+            raise ValueError("A study needs a mechanically valid candidate.")
+    ref = lambda key: construction_research.reference(key, session.resources)
+    checks = []
+    for request in params.get('checks', []):
+        for key in [*request['subjects'].values(), *request['resources']]:
+            reference_name(key, session.resources[key], prefix='material')
+        checks.append({'subjects': {name: ref(key) for name, key in request['subjects'].items()}, 'question': request['question'],
+                       'resources': [ref(key) for key in request['resources']]})
+    research = None
+    if 'numerical_research' in params:
+        from autotqft.realization.study_handoff import numerical_research
+        research = numerical_research(params['numerical_research'])
+        research['selection_context'] = 'target_aware_lattice_proposer'
+    result = decision(action=params['action'], reason=params['reason'],
+        sources=[ref(key) for key in params['sources']],
+        candidate=ref(selected) if selected is not None else None, checks=checks,
+        numerical_research=research, stop_kind=params.get('stop_kind'), required_sources=session.required_sources())
+    result['input_binding'] = deepcopy(session.ledger['input_binding'])
+    recorded = session.record_research('lattice_decision', result, {})
+    session.ledger['decision'] = deepcopy(session.ledger['research'][-1])
+    return {**recorded, 'status': 'decision_recorded'}
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
@@ -521,33 +561,20 @@ def calculate(params, session):
         artifact_name(name)
     result, files = confined.isolated_python(code, supplied, outputs, seconds=params.get("seconds", 30))
     result.update(code_binding=binding(code), input_bindings=refs)
+    if params['code'] in session.resources:
+        files['code.txt'] = session.resources.selected(params['code'])
+    for item in params.get('inputs', []):
+        if item['resource'] in session.resources:
+            files['input-' + item['name']] = session.resources.selected(item['resource'])
     return session.record_research("proposal_calculation", result, files)
 
 
 def algebra_request(params, session, operation):
-    """Execute a source-bound, confined finite algebra query; no model verdict."""
-    raw = session._draft(params["problem"])
-    code = ("import json, os, runpy\nfrom pathlib import Path\n"
-            "scalars = runpy.run_path('scalars.py')\n"
-            "kernel = runpy.run_path('algebra.py')\n"
-            "try:\n"
-            "    problem = scalars['load']('problem.json')\n"
-            "    result = kernel['evaluate'](problem, scalars['constant'], " + repr(operation) + ")\n"
-            "except kernel['BudgetExceeded'] as exc:\n"
-            "    result = {'status':'resource_limit','reason':str(exc)}\n"
-            "except kernel['Unresolved'] as exc:\n"
-            "    result = {'status':'unresolved','reason':str(exc)}\n"
-            "except (ValueError, KeyError, TypeError, RecursionError) as exc:\n"
-            "    result = {'status':'unsupported_or_invalid','reason':str(exc)}\n"
-            "result['phase_assessment'] = 'not_assessed'\n"
-            "Path(os.environ['RESEARCH_OUTPUT'], 'result.json').write_text(json.dumps(result, sort_keys=True, indent=1)+'\\n')\n").encode()
-    result, files = confined.isolated_python(code, {
-        "problem.json": raw, "algebra.py": package_files("autotqft.backends").joinpath("operator_algebra.py").read_bytes(),
-        "scalars.py": package_files("autotqft.lattice").joinpath("expressions.py").read_bytes()}, ["result.json"],
-        seconds=params.get("seconds", 30))
-    if result["status"] == "completed" and "output-result.json" in files:
-        result["algebra"] = json.loads(files["output-result.json"])
-    return session.record_research("operator_algebra_" + operation, result, files)
+    result, files = lattice_research.algebra(session._document(params['problem']), operation,
+                                            seconds=params.get('seconds', 30))
+    if params['problem'] in session.resources:
+        files['input-problem.json'] = session.resources.selected(params['problem'])
+    return session.record_research('operator_algebra_' + operation, result, files)
 
 
 @verb({"problem": {**TEXT, "description": "Name of a JSON draft defining finite spaces, ordered sites and named operators. Returns ordinary tensor expressions with complete parity strings and explicit basis matrices. No relations or unknowns."},
@@ -586,8 +613,12 @@ def action(params, session):
     result, files = lattice_research.physical_action(raw, states,
                                                    seconds=params.get("seconds", 30))
     result["model_resource"] = params["model"]
+    if params['model'] in session.resources:
+        files['input-model.json'] = session.resources.selected(params['model'])
     if isinstance(params["states"], str):
         result["states_resource"] = params["states"]
+        if params['states'] in session.resources:
+            files['input-states.json'] = session.resources.selected(params['states'])
     return session.record_research("model_action", result, files)
 
 
@@ -615,7 +646,7 @@ def check(params, session):
 @verb({"model": {**TEXT, "description": "Model draft name, drafts/NAME, or an exact registered resource ID, including a calculation output."},
        "source": {**TEXT, "description": "Source draft name, drafts/NAME, or an exact registered resource ID. Reusing the described predecessor source_resource requires predecessor=previous."},
        "assembly_notes": {"type": "array", "minItems": 1, "items": TEXT},
-       "physical_conditions": {**TEXT, "description": "Optional JSON draft/resource with explicit physical charges or filling alongside H. Omission means unspecified; charges: [] declares no restriction. Numerical input resolves exact targets for the selected size."},
+       "physical_conditions": {**TEXT, "description": "Optional JSON draft/resource declaring physical charge or filling conditions for this H. Use charges: [] explicitly for no restriction. Omission means unspecified, not inferred from an N parameter or initial state. Conditions are retained declarations; numerical input interprets them at the chosen size."},
        "predecessor": {**TEXT, "description": "Only for a revision: the revision id it replaces (rNNNN) or previous. Omit it for an initial submission; there is no placeholder value."},
        "change_reason": {**TEXT, "description": "Only with predecessor: what changed and why."}},
       ("model", "source", "assembly_notes"))
@@ -642,13 +673,15 @@ def propose(params, session):
     ordinal = len(session.ledger["revisions"]) + 1
     revision = "r%04d" % ordinal
     prefix = "revisions/" + revision + "/"
-    session._store(prefix + "model.json", model_bytes)
-    session._store(prefix + "source.md", source_bytes)
-    # Inputs belong to the attempted question even when parsing/interpretation
-    # fails. Drafts can change; retained revision inputs cannot.
+    session._store(prefix + "model.json", session.resources.selected(params['model'])
+                   if params['model'] in session.resources else model_bytes)
+    session._store(prefix + "source.md", session.resources.selected(params['source'])
+                   if params['source'] in session.resources else source_bytes)
+    # Inputs belong to the attempted question even when interpretation fails.
     payloads = ['model.json', 'source.md']
     if condition_bytes is not None:
-        session._store(prefix + 'physical_conditions.json', condition_bytes)
+        session._store(prefix + 'physical_conditions.json', session.resources.selected(params['physical_conditions'])
+                       if params['physical_conditions'] in session.resources else condition_bytes)
         payloads.append('physical_conditions.json')
     try:
         conditions = None
@@ -656,14 +689,20 @@ def propose(params, session):
             conditions = loads(condition_bytes.decode('utf-8'))
             if not isinstance(conditions, dict):
                 raise ValueError('Physical conditions must be an explicit structured declaration.')
-        proposal = prepare_proposal(session.root / prefix / "model.json",
-                                    session.root / prefix / "source.md", method="dsh_tool_authored",
+        proposal = prepare_proposal(session.resources.selected(prefix + "model.json").path,
+                                    session.resources.selected(prefix + "source.md").path, method="dsh_tool_authored",
                                     assembly_notes=params["assembly_notes"], physical_conditions=conditions)
         if proposal["model"]["format"] != "lattice-model@v2":
             raise ValueError("This program authors lattice-model@v2.")
         # The task owns the complete target once; revisions bind that exact input.
         del proposal["category_input"]
         proposal["category_resource"] = construction_research.reference("inputs/category.json", session.resources)
+        from autotqft.realization.lattice_task import candidate_context
+        context = candidate_context(session.manifest, {
+            e['name']: session.resources['inputs/' + e['name']] for e in session.manifest['files']})
+        proposal["research_context"] = [
+            {"kind": kind, **construction_research.reference("inputs/" + name, session.resources)}
+            for name, (kind, _raw) in context.items() if kind != 'category']
         proposal["research_input_binding"] = deepcopy(session.ledger["input_binding"])
         session._store(prefix + "proposal.json", json_text(proposal).encode("utf-8"))
         session._store(prefix + "model.md", proposal["model"]["readable_definition"].encode("utf-8"))
@@ -679,6 +718,8 @@ def propose(params, session):
               "physical_constraints": "not_checked", "phase_assessment": "not_assessed"}
     if condition_bytes is not None:
         record['physical_conditions_binding'] = binding(condition_bytes)
+    if status == 'definition_valid_proposal':
+        record['proposal_binding'] = binding(session.resources[prefix + 'proposal.json'])
     if predecessor == "previous":
         record["predecessor_origin"] = deepcopy(session.predecessor["origin"])
     if session.ledger["research"]:
@@ -691,71 +732,3 @@ def propose(params, session):
     names = [prefix + name for name in ['record.json', *payloads]]
     return {**record, "read_resources": [construction_research.reference(name, session.resources)
             for name in names if name in session.resources]}
-
-
-@verb({"revision": TEXT, "decision": {"type": "string", "enum": ["revise", "continue", "research", "stop"]},
-       "successor_revision": {**TEXT, "description": "For revise on previous, explicitly select a submitted direct successor for fresh independent checks."},
-       "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"],
-                     "description": "Required only for stop. Research disposition, not a scientific verdict; explain the cause in reason."},
-       "numerical_research": {"type": "object", "description": "Optional next physical question for continue or revise. Use the existing research packet: question, resources (flat names with kind=reference and text), and target_answers=not_supplied. Do not include category answers, target-aware interpretation or solver settings. Numerical research owns parameter points, sizes, methods and precision.",
-                              "properties": {"question": TEXT, "resources": {"type": "object"},
-                                             "target_answers": {"type": "string", "enum": ["not_supplied"]}},
-                              "required": ["question", "resources", "target_answers"], "additionalProperties": False},
-       "reason": TEXT, "feedback_resources": {"type": "array", "minItems": 1,
-                                              "uniqueItems": True, "items": TEXT}},
-      ("revision", "decision", "reason", "feedback_resources"))
-def respond(params, session):
-    """Record a lattice proposer decision with frozen feedback; classify every stop without judging phase validity."""
-    subject = session._revision(params["revision"])
-    research = None
-    if "numerical_research" in params:
-        if params["decision"] not in {"continue", "revise"}:
-            raise ValueError("A numerical research question accompanies continue or revise, not research or stop.")
-        from autotqft.realization.study_handoff import numerical_research
-        research = numerical_research(params["numerical_research"])
-        research["selection_context"] = "target_aware_lattice_proposer"
-    if params["decision"] == "research" and params["revision"] != "previous":
-        raise ValueError("Research after feedback must bind previous; use research_decision before candidate selection.")
-    successor = None
-    if "successor_revision" in params:
-        successor = session._revision(params["successor_revision"])
-        if (params["revision"] != "previous" or params["decision"] != "revise" or
-                successor.get("predecessor") != "previous" or
-                successor.get("predecessor_origin") != subject.get("origin") or
-                successor["status"] != "definition_valid_proposal"):
-            raise ValueError("Select a definition-valid direct successor only when revising previous.")
-    if params["revision"] == "previous" and not set(session.predecessor["required_feedback"]) <= set(params["feedback_resources"]):
-        if session.predecessor["feedback_stage"] == "numerical_comparison":
-            raise ValueError("A feedback response must cite both frozen numerical and target-aware analyses.")
-        raise ValueError("A feedback response must cite every required frozen proposal check.")
-    kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
-    references = []
-    for key in params["feedback_resources"]:
-        if (key not in session.resources or
-                (kinds.get(key) not in {"blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check"} and
-                 not (key.startswith("revisions/") and key.endswith("/record.json")))):
-            raise ValueError("Response must reference available frozen feedback records; use describe.response_guidance for current identifiers.")
-        if kinds.get(key) == "proposal_check":
-            read_proposal_check(session.resources[key], subject)
-        references.append({"resource": key, **binding(session.resources[key])})
-    if params["decision"] == "stop" and "stop_kind" not in params:
-        raise ValueError("Specify stop_kind (pause, abandon_candidate or complete_episode) when decision is stop; explain the cause in reason.")
-    # A model that fills every advertised field sends a stop_kind with a
-    # non-stop decision; the decision governs and the qualifier is recorded as
-    # ignored rather than turning a continue into a refusal.
-    ignored = ["stop_kind"] if params["decision"] != "stop" and "stop_kind" in params else []
-    record = {"revision": params["revision"], "decision": params["decision"],
-              "reason": params["reason"], "feedback": references,
-              **({"stop_kind": params["stop_kind"]} if params["decision"] == "stop" else {}),
-              **({"ignored_inputs": ignored} if ignored else {}),
-              **({"numerical_research": research} if research is not None else {}),
-              "subject": {"model_binding": subject["model_binding"], "source_binding": subject["source_binding"],
-                          **({"origin": subject["origin"]} if "origin" in subject else {})},
-              "decision_authority": "proposer_research_decision_not_a_scientific_verdict"}
-    if successor is not None:
-        record["successor"] = {k: deepcopy(successor[k]) for k in ("revision", "model_binding", "source_binding")}
-    key = "responses/%04d.json" % (len(session.ledger["responses"]) + 1)
-    session._store(key, json_text(record).encode("utf-8"))
-    session.ledger["responses"].append({"resource": key, **record})
-    session.register_resources([key])
-    return {"resource": key, **record}

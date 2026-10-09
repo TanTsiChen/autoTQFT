@@ -32,6 +32,7 @@ from autotqft.realization import dense_reference, spectral_window, finite_size
 from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
 from autotqft.realization import numerical_storage as storage
+from autotqft.realization.research_question import validate_research
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -532,39 +533,6 @@ def read_result(record, read, physical, request=None):
             raise ValueError("Partial-spectrum observations changed their coverage scope.")
     return values
 
-
-def validate_research(research, *, for_research=False):
-    """Validate explicit research text, without asserting its scientific claims.
-
-    Reuse the realization resource kinds. The entire input is bound once;
-    nested citations grant no filesystem or other-role access. Historical
-    readers preserve exposure; new research excludes target-aware inputs.
-    """
-    if (not isinstance(research, dict) or set(research) - {'target_answers', 'selection_context'} != {'question', 'resources'} or
-            not isinstance(research['question'], str) or not research['question'].strip() or
-            not isinstance(research['resources'], dict)):
-        raise ValueError('Research requires a question and explicit text resources.')
-    if 'target_answers' in research and research['target_answers'] not in ('not_supplied', 'supplied'):
-        raise ValueError('Declare target_answers as not_supplied or supplied; omission retains unknown exposure.')
-    if for_research and research.get('target_answers') != 'not_supplied':
-        raise ValueError('New numerical research requires target_answers=not_supplied; supplied or unknown target context remains comparison evidence only.')
-    if ('selection_context' in research and
-            research['selection_context'] != 'target_aware_lattice_proposer'):
-        raise ValueError('Unknown research-question selection context.')
-    seen = set()
-    for name, resource in research['resources'].items():
-        # Keep this transport check local: detached numerical jobs do not
-        # load category readers or lattice-proposal preparation code.
-        if not isinstance(name, str) or not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*\.(json|md|txt)', name):
-            raise ValueError('Use a flat .json, .md or .txt research resource name.')
-        if (name.casefold() in seen or not isinstance(resource, dict) or
-                set(resource) != {'kind', 'text'} or
-                resource['kind'] not in {'category', 'physical_interpretation', 'reference', 'target_aware_analysis'} or
-                not isinstance(resource['text'], str) or not resource['text'].strip()):
-            raise ValueError('Invalid or ambiguous research resource.')
-        if for_research and resource['kind'] != 'reference':
-            raise ValueError('Category, physical-interpretation and target-aware resources belong to independent comparison, not numerical research.')
-        seen.add(name.casefold())
 
 
 def research_context(inputs, history=None, *, research=None):

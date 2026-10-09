@@ -398,6 +398,10 @@ def _serve():
                     checks=result.checks, runtime=result.runtime,
                     sources={**sources, **result.native_sources}, fusion_parent=parent)
                 (path / f"record-{ordinal}.json").write_bytes(record.raw)
+                # The complete bytes now belong to the batch files. Neither
+                # the next proof nor an idle worker needs this expanded record.
+                del record, result, raw
+            del parent
             progress(json.dumps(dict(phase="CATEGORY_BATCH", completed=request["count"],
                 total=request["count"], state="RETURNED")).encode() + b"\n")
             print(json.dumps(dict(request_id=request["request_id"], completed=request["count"])), flush=True)

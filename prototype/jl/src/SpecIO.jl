@@ -74,12 +74,15 @@ function Base.setindex!(
     document
 end
 
-_plain_json(value::_UniqueJSONDict) =
-    Dict{String,Any}(
-        key => _plain_json(item)
-        for (key, item) in value)
-_plain_json(value::AbstractVector) =
-    Any[_plain_json(item) for item in value]
+function _plain_json(value::_UniqueJSONDict)
+    # The parser owns this tree. Unwrap its duplicate-checking dictionaries
+    # in place instead of allocating a second complete scientific document.
+    for (key, item) in value.data
+        value.data[key] = _plain_json(item)
+    end
+    value.data
+end
+_plain_json(value::AbstractVector) = map!(_plain_json, value, value)
 _plain_json(value) = value
 
 """Parse already-bound JSON bytes without overwriting duplicate object keys.
@@ -171,9 +174,10 @@ The cache key preserves the complete parsed JSON structure, including scalar
 types.  A miss still passes through `rebuild_exact`, so schema, canonicality,
 irreducibility, root enumeration, and exact root selection remain unchanged.
 Only a structurally identical complete value literal already admitted in this
-same load may reuse its reconstruction as a private copy source; each loaded
-coordinate still receives an independent mutable QQBar element. JSON object
-key order is not part of the literal identity.
+same load may reuse its reconstruction. Ordinary readers receive independent
+mutable elements. A private read-only verifier load may borrow representatives
+for the lifetime of that call; it must never mutate them or expose them as an
+editable input. JSON object key order is not part of the literal identity.
 """
 mutable struct _ExactSpecValueDecoder
     values::Dict{Any,QQBarFieldElem}
@@ -204,14 +208,14 @@ function _exact_literal_key(value)
 end
 
 function _decode_exact_spec_value_and_token!(
-        decoder::_ExactSpecValueDecoder, value)
+        decoder::_ExactSpecValueDecoder, value; read_only::Bool=false)
     key = _exact_literal_key(value)
     if haskey(decoder.values, key)
         decoder.hits += 1
-        # QQBarFieldElem is mutable.  Cache the expensive exact-root
-        # reconstruction, not object identity: every loaded coordinate keeps
-        # the independent element semantics of a fresh rebuild.
-        return deepcopy(decoder.values[key]), decoder.tokens[key]
+        # QQBarFieldElem is mutable. Ordinary readers copy the cached root;
+        # only the private read-only verifier load may share its identity.
+        stored = decoder.values[key]
+        return (read_only ? stored : deepcopy(stored)), decoder.tokens[key]
     end
     decoded = rebuild_exact(value)
     # Keep a private source for subsequent copies so the first returned
@@ -227,19 +231,20 @@ function _decode_exact_spec_value_and_token!(
     end
     decoder.tokens[key] = token
     decoder.misses += 1
-    decoded, token
+    (read_only ? decoder.values[key] : decoded), token
 end
 
-function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value)
-    decoded, _ = _decode_exact_spec_value_and_token!(decoder, value)
+function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value;
+        read_only::Bool=false)
+    decoded, _ = _decode_exact_spec_value_and_token!(decoder, value; read_only=read_only)
     decoded
 end
 
 function _decode_exact_spec_value!(
         decoder::_ExactSpecValueDecoder, value,
-        progress, coordinate; orientation)
+        progress, coordinate; orientation, read_only::Bool=false)
     try
-        decoded = _decode_exact_spec_value!(decoder, value)
+        decoded = _decode_exact_spec_value!(decoder, value; read_only=read_only)
         advance_progress!(
             progress, coordinate; orientation = orientation)
         decoded

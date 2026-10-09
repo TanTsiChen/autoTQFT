@@ -126,6 +126,12 @@ def verify(raw, *, braided, fusion_input=None, environment=None,
                     "labels", "unit", "coefficients", "f_symbols", "r_symbols")})
                 result.checks.append(_stage(stage, braiding))
         else:
+            # Intake and optional parent binding are finished. The native
+            # owner reads the original bytes; keeping these expanded JSON
+            # trees alive throughout a long proof serves no consumer.
+            del document
+            if fusion_input is not None:
+                del parent
             if native_check is None:
                 from autotqft.backends.category_execution import native_check
             native, result.native_sources = native_check(raw, braided=braided,

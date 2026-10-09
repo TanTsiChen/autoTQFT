@@ -48,7 +48,7 @@ function _load_complete_category(path; progress=nothing)
     scalar = get(document, "indexing", nothing) == "scalar@v1"
     loaded = scalar ?
         _load_spec_v3_scalar_envelope(path; document=document, progress=progress) :
-        _load_matrix_spec_envelope(path; document=document, progress=progress)
+        _load_matrix_spec_envelope(path; document=document, progress=progress, read_only=true)
     scalar, loaded
 end
 
@@ -442,7 +442,14 @@ function _canonical_index(s, key)
     v
 end
 
-function _load_matrix_spec_envelope(path; document = nothing, progress = nothing)
+"""Load editable coordinates, or a private read-only input for exact verification.
+
+Read-only loads share coefficient representatives and complete singleton blocks
+within one call. Kernels must not mutate them. Ordinary mathematical readers
+retain independent mutable elements and blocks; neither mode alters the document.
+"""
+function _load_matrix_spec_envelope(path; document = nothing, progress = nothing,
+        read_only::Bool=false)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
         _load_common(
             path, "spec@v3";
@@ -455,10 +462,12 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
         progress, "EXACT_SPEC_VALUE_RECONSTRUCTION",
         () -> length(j["F"]) + length(j["R"]))
     decoder = _ExactSpecValueDecoder()
+    label_values = Dict(label => label for label in labels)
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     FM = Dict{
         NTuple{6,String},
         Dict{NTuple{4,Int},QQBarFieldElem}}()
+    f_singletons = Dict{QQBarFieldElem,Dict{NTuple{4,Int},QQBarFieldElem}}()
     for (k, x) in j["F"]
         p = split(k, "|")
         length(p) == 10 ||
@@ -478,20 +487,30 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
          de <= Nv(a, f, d)) ||
             throw(SpecificationInputError(
                 "F-symbol key $k has an out-of-range multiplicity index"))
-        block = get!(
-            FM, NTuple{6,String}(p[1:6]),
-            Dict{NTuple{4,Int},QQBarFieldElem}())
-        haskey(block, idx) &&
+        base = ntuple(i -> label_values[p[i]], 6)
+        haskey(FM, base) && haskey(FM[base], idx) &&
             throw(SpecificationInputError(
                 "duplicate logical F-symbol key $k"))
         decoded = _decode_exact_spec_value!(
             decoder, x, exact_progress, k;
-            orientation = "F")
-        block[idx] = decoded
+            orientation = "F", read_only=read_only)
+        if read_only && Nv(a,b,e) == Nv(e,c,d) == Nv(b,c,f) == Nv(a,f,d) == 1
+            # The full admissible block has one coordinate. Shared blocks
+            # belong only to this private read-only verification input.
+            FM[base] = get!(f_singletons, decoded) do
+                Dict(idx => decoded)
+            end
+        else
+            block = get!(FM, base) do
+                Dict{NTuple{4,Int},QQBarFieldElem}()
+            end
+            block[idx] = decoded
+        end
     end
     RM = Dict{
         NTuple{3,String},
         Dict{NTuple{2,Int},QQBarFieldElem}}()
+    r_singletons = Dict{QQBarFieldElem,Dict{NTuple{2,Int},QQBarFieldElem}}()
     for (k, x) in j["R"]
         p = split(k, "|")
         length(p) == 5 ||
@@ -508,16 +527,23 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
         (row <= Nv(a, b, c) && col <= Nv(b, a, c)) ||
             throw(SpecificationInputError(
                 "R-symbol key $k has an out-of-range source-row or target-column index"))
-        block = get!(
-            RM, NTuple{3,String}(p[1:3]),
-            Dict{NTuple{2,Int},QQBarFieldElem}())
-        haskey(block, idx) &&
+        base = ntuple(i -> label_values[p[i]], 3)
+        haskey(RM, base) && haskey(RM[base], idx) &&
             throw(SpecificationInputError(
                 "duplicate logical R-symbol key $k"))
         decoded = _decode_exact_spec_value!(
             decoder, x, exact_progress, k;
-            orientation = "R")
-        block[idx] = decoded
+            orientation = "R", read_only=read_only)
+        if read_only && Nv(a,b,c) == Nv(b,a,c) == 1
+            RM[base] = get!(r_singletons, decoded) do
+                Dict(idx => decoded)
+            end
+        else
+            block = get!(RM, base) do
+                Dict{NTuple{2,Int},QQBarFieldElem}()
+            end
+            block[idx] = decoded
+        end
     end
     finish_progress!(
         exact_progress;
@@ -528,6 +554,29 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
         data = (labels, unit, Nd, FM, RM),
         unrecognised = unrecognised,
         multiplicity_free = multiplicity_free)
+end
+
+"""Transport read-only F/R blocks without expanding repeated singleton blocks.
+
+The exact image has already been checked. This representation changes neither
+coordinates nor equations; the equation kernels only read these dictionaries.
+"""
+function _transport_matrix_values(table, image)
+    I, T = keytype(valtype(table)), valtype(image)
+    blocks = Dict{keytype(table),Dict{I,T}}()
+    singletons = Dict{Tuple{I,T},Dict{I,T}}()
+    for (base, block) in table
+        blocks[base] = if length(block) == 1
+            index, value = only(block)
+            mapped = image[value]
+            get!(singletons, (index, mapped)) do
+                Dict(index => mapped)
+            end
+        else
+            Dict(index => image[value] for (index,value) in block)
+        end
+    end
+    blocks
 end
 
 """Process-local proof state for one exact, basis-labelled N domain.
@@ -842,8 +891,7 @@ function _verify_fusion_category_v2_loaded(
     end
     if large || pentagon_count >= _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES || coefficient_home!==nothing
         image = _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home)
-        mapped = Dict(key => Dict(index => image.values[value]
-            for (index,value) in block) for (key,block) in FM)
+        mapped = _transport_matrix_values(FM, image.values)
         transported = merge(loaded, (data=(labels,unit,Nd,mapped,loaded.data[5]),))
         return _verify_matrix_equations(
             transported, image.field, image.conjugates; progress=progress,
@@ -1596,7 +1644,7 @@ function verify_fusion_category_v2(path; progress = nothing,
     loaded, input_error =
         _safe_load(
             input_path -> _load_matrix_spec_envelope(
-                input_path; progress = progress),
+                input_path; progress = progress, read_only=true),
             path)
     input_error === nothing || return input_error
     _verify_fusion_category_v2_loaded(
@@ -1769,10 +1817,9 @@ function _verify_braided_after_fusion_v2_loaded(
     end
     image = _matrix_coefficient_image(
         Dict(:all => Dict(enumerate(alphabet))); progress=progress, coefficient_home=coefficient_home)
-    transport(table) = Dict(key => Dict(index => image.values[value]
-        for (index,value) in block) for (key,block) in table)
     transported = merge(loaded,
-        (data=(labels,unit,Nd,transport(FM),transport(RM)),))
+        (data=(labels,unit,Nd,_transport_matrix_values(FM,image.values),
+                              _transport_matrix_values(RM,image.values)),))
     _verify_matrix_hexagons(transported, image.field; progress=progress)
 end
 
@@ -1920,7 +1967,7 @@ function verify_braided_v2(path; progress = nothing,
     loaded, input_error =
         _safe_load(
             input_path -> _load_matrix_spec_envelope(
-                input_path; progress = progress),
+                input_path; progress = progress, read_only=true),
             path)
     input_error === nothing || return input_error
     pentagon = _verify_fusion_category_v2_loaded(

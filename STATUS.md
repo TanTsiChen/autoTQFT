@@ -107,7 +107,7 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-The independent lattice research publication is being qualified on main
+The independent lattice research publication is qualified locally on main
 `20d9512cc`, selecting the lattice responsibilities from `42f6adeee`.
 It includes independent candidate/check/method reads, one research decision
 before and after feedback, original-material ownership and their actual
@@ -116,6 +116,11 @@ separates this unit from the pending numerical rebuild and ordinary-file host.
 Draft #159/#160 remain on hold; this unit does not accept their aggregate scope.
 The physical-condition contract and failed-submission repairs from merged #165
 remain part of the candidate boundary. Joint release acceptance stays open.
+The selected qualification covers 371 distinct Python cases, fourteen native
+DSH controls, and a three-invocation real-agent method/check/feedback episode.
+A subsequent public-path probe found and repaired a missing physical-condition
+reference in successor context. Original real-agent evidence reopens with the
+repaired consumers; independent PR review remains outstanding.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed
@@ -159,7 +164,8 @@ Independent actual-consumer receiving and publication are now recorded in
 Remaining release work includes publication of the separate research/documentation
 reconciliation, shared-host lifetime coordination, the other owners' qualified
 packages, and final combined-source structural/scale and release acceptance.
-The current test-inclusive checkout has 467 executable sources /227,364 lines;
+At that theory reconciliation baseline, the test-inclusive checkout had 467
+executable sources /227,364 lines;
 the unchanged joint 300 /120,000 ceilings remain unmet, not waived. These
 remaining duties do not require repeating completed theory caller migrations
 or another core replacement.

@@ -13,6 +13,7 @@ from unittest.mock import Mock, patch
 
 from autotqft.backends import confined
 from autotqft.dshworker import Worker, WorkerRefused
+from autotqft.lattice import materials
 from autotqft.realization import lattice_research as research
 from autotqft.realization.lattice_task import binding, freeze_task, prepare_lattice_task
 from autotqft.realization.proposal_check_program import prepare_check_task
@@ -112,8 +113,8 @@ class PdfViewTest(unittest.TestCase):
                     worker.dispatch(program + ".calculate", {"code": "inspect.txt", "outputs": ["output.pdf"]})
             self.assertEqual(images[:2], images[2:])
             self.assertNotEqual(images[0], images[1])
-            self.assertEqual((root / "lattice-task/diagram.pdf").read_bytes(), raw)
-            self.assertEqual((root / "check-task/diagram.pdf").read_bytes(), raw)
+            self.assertEqual(materials.read(root / "lattice-task", "diagram.pdf"), raw)
+            self.assertEqual(materials.read(root / "check-task", "diagram.pdf"), raw)
 
     def test_page_bounds_large_rasters_and_parser_failures_remain_nonresults(self):
         import pymupdf

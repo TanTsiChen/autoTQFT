@@ -112,12 +112,23 @@ owns the executable ordinary-push sequence:
 - G6 runs only for Stage-I product activation and is currently
   `not_implemented`.
 
-The common Worker/method controls are selected explicitly in the shell gate;
-their full test modules remain intact. Its `--theory-regressions` option runs
-those complete modules while retaining every other common check. This is a
-convenience for the expanded program regressions, not the whole theory corpus
-or a replacement for affected-semantics selection. Ordinary native pushes use
-the fixed selection; the option is passed to the test script, not to Git.
+The default shell selection, also available as `--common`, is a bounded
+repository and shared scientific check. `--theory`, `--fullchain` and
+`--numerical` select their own checks without automatically running common or
+other-domain checks. Options can be combined; shared selections run once.
+`--theory-regressions` selects the theory checks with complete Worker/method
+modules instead of their named subset. It does not add full-chain or numerical
+work and is not the whole theory corpus. Ordinary native pushes use only the
+common selection; these options are passed to the test script, not to Git.
+
+Cost and applicability are separate. The common selection is deliberately
+small; theory construction, enumeration, native equivalence and wider program
+regressions can be slow. A slow test remains required when its scientific
+predicate is affected. A quick test is not required merely because its file
+also contains an important domain test. There is no soft-failure mode. Keep
+the existing domain tests and their assertions, exact denominators, adverse
+cases and independent methods; select them from the actual change and its
+consumers. Do not make every push a replay of every domain.
 
 Changes to Worker dispatch, program contracts, method execution, complete
 category intake, validation/feedback or their shared dependencies require the
@@ -149,21 +160,21 @@ when source changes during a push. The harness still only delegates.
 ## Repository validation boundary
 
 The development-push gate is one script and every supported local push path
-runs it. Its fixed suite is a cross-cutting repository and scientific kernel,
-not a claim that every candidate test in the repository is relevant to every
-change.
+runs its common selection. It checks repository integrity, shared exact data
+and outcome handling, a small actual complete-category verification/retention
+path, lattice algebra and tiny finite-matrix/state-precision controls. It does
+not qualify every scientific owner. Native matrix verification, construction
+families, equivalence and complete finite corpora retain their affected-domain
+qualification and are no longer prerequisites for an unrelated push.
 
-The fixed kernel is proposition-deduplicated, not merely filename-deduplicated.
-One integrated vertical may represent shared category algebra in the ordinary
-push gate when it calls the same production validators and retains their exact
-scientific outcome and authority ceilings. Standalone one-fault suites remain
-mandatory affected-semantics checks when their object, dependent-child, or
-closure proposition changes; they are not rerun after an unrelated change only
-to repeat algebra already exercised by the integrated vertical. Likewise, a
-test-only candidate route behind an unconditional public no-write boundary is
-claim-scoped: the fixed kernel proves the public route stops before mathematics,
-while the complete fault-injected candidate mechanics remain executable for
-changes to that candidate. Runtime alone never authorizes either exclusion.
+Selections are proposition-deduplicated, not merely filename-deduplicated.
+When a broader class/module is selected, it replaces a common subset of those
+same tests instead of executing them twice. Consumers may use fixed original
+evidence or shared immutable setup when they test reading/transport, but a
+constructor or verifier test must still execute its actual scientific owner.
+Preserve separate producer/consumer integration and independent qualification.
+Sharing a model name does not make two scientific assertions redundant.
+Runtime alone never authorizes removing a test or weakening its predicate.
 
 This boundary follows claim authority, never test duration. Activation of an
 immutable rule, archive, writer, or product consumer moves its required
@@ -173,8 +184,9 @@ checks when their own semantics change even when they are absent from the
 ordinary gate.
 
 ```bash
-./scripts/prepush_suites.sh   # repository checks -> conservative current
-                              # scientific kernel -> explicit nonclaim
+./scripts/prepush_suites.sh   # bounded common checks; no domain/release claim
+./scripts/prepush_suites.sh --theory       # affected theory qualification
+./scripts/prepush_suites.sh --fullchain --numerical  # selected shared consumers
 ```
 
 Before closing a scientific milestone, declare its exact finite proposition,

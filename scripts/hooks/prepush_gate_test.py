@@ -231,11 +231,15 @@ def _check_explicit_suite_scope():
                    JULIA_VERIFY_PROJECT="selected-project", SUITE_PYTHON=sys.executable,
                    SUITE_RECORDER=recorder, SUITE_CALLS=calls_path)
 
-        def run(*args, fail=""):
+        def run(*args, fail="", native=True):
             with open(calls_path, "w", encoding="utf-8"):
                 pass
+            selected_env = dict(env, SUITE_FAIL=fail)
+            if not native:
+                selected_env.pop("JULIA_BIN", None)
+                selected_env.pop("JULIA_VERIFY_PROJECT", None)
             result = subprocess.run(["sh", suite, *args], cwd=root,
-                env=dict(env, SUITE_FAIL=fail), text=True, capture_output=True)
+                env=selected_env, text=True, capture_output=True)
             with open(calls_path, encoding="utf-8") as handle:
                 calls = [json.loads(line) for line in handle]
             return result, calls
@@ -244,27 +248,71 @@ def _check_explicit_suite_scope():
         def program_call(call):
             return any(arg == module or arg.startswith(module + ".") for arg in call for module in modules)
 
-        ordinary, ordinary_calls = run()
+        ordinary, ordinary_calls = run(native=False)
+        explicit, explicit_calls = run("--common", "--common", native=False)
+        assert ordinary.returncode == explicit.returncode == 0, (ordinary.stderr, explicit.stderr)
+        assert ordinary_calls == explicit_calls
+        assert "DEVELOPMENT PUSH GATE PASS" in ordinary.stdout
+        assert not any("fusion_rings_test.py" in call or
+                       any(arg.endswith(".jl") for arg in call) for call in ordinary_calls)
+
+        domain_calls = {}
+        for scope, sentinel in (
+                ("--theory", "fusion_rings_test.py"),
+                ("--fullchain", "autotqft/realization/operator_program_test.py"),
+                ("--numerical", "autotqft.realization.numerical_jobs_test.JobsTest.test_ed_source_files_reopened_before_first_and_repeated_collection")):
+            result, calls = run(scope, native=scope == "--theory")
+            assert result.returncode == 0, result.stderr
+            assert any(sentinel in call for call in calls)
+            assert not any("scripts/source_lifecycle_inventory.py" in call for call in calls)
+            assert "DEVELOPMENT PUSH GATE PASS" not in result.stdout
+            domain_calls[scope] = calls
+        assert not any("fusion_rings_test.py" in call or any(arg.endswith(".jl") for arg in call)
+                       for scope in ("--fullchain", "--numerical") for call in domain_calls[scope])
+
+        selected, = [call for call in domain_calls["--theory"] if program_call(call)]
         expanded, expanded_calls = run("--theory-regressions")
-        assert ordinary.returncode == expanded.returncode == 0, (ordinary.stderr, expanded.stderr)
-        selected, = [call for call in ordinary_calls if program_call(call)]
+        assert expanded.returncode == 0, expanded.stderr
         complete, = [call for call in expanded_calls if program_call(call)]
-        assert "-m" in selected and "unittest" in selected
         assert all(module not in selected for module in modules)
         assert all(any(arg.startswith(module + ".") for arg in selected) for module in modules)
         assert complete == ["-B", "-m", "unittest", "-v", *modules]
-        assert [c for c in ordinary_calls if not program_call(c)] == [
+        assert [c for c in domain_calls["--theory"] if not program_call(c)] == [
             c for c in expanded_calls if not program_call(c)]
-        assert "DEVELOPMENT PUSH GATE PASS" in ordinary.stdout
         assert "COMPLETE WORKER/METHOD REGRESSIONS PASS" in expanded.stdout
-        for args in (("--unknown",), ("--theory-regressions", "--unknown")):
+
+        # Overlapping responsibility scopes select shared work only once. Broad
+        # theory classes/modules replace their smaller common subsets.
+        combined, combined_calls = run("--common", "--theory", "--fullchain", "--numerical")
+        repeated, repeated_calls = run("--numerical", "--common", "--theory", "--theory", "--fullchain")
+        assert combined.returncode == repeated.returncode == 0
+        assert combined_calls == repeated_calls
+        assert len(combined_calls) == len({tuple(call) for call in combined_calls})
+        selected_ids = [arg for call in combined_calls if "unittest" in call
+                        for arg in call[call.index("-v")+1:]]
+        assert len(selected_ids) == len(set(selected_ids))
+        assert "autotqft.verification.category_test.CategoryCoreTest" in selected_ids
+        assert "autotqft.verification.category_test.CategoryCoreTest.test_adverse_and_incomplete_are_distinct" not in selected_ids
+        both, both_calls = run("--common", "--theory", "--theory-regressions")
+        assert both.returncode == 0
+        assert [call for call in both_calls if program_call(call)] == [complete]
+
+        for args in (("--unknown",), ("--theory-regressions", "--unknown"),
+                     ("--common", "--help"), ("--help", "--unknown")):
             result, calls = run(*args)
             assert result.returncode == 2 and calls == []
             assert "PASS" not in result.stdout
         result, calls = run("--help")
         assert result.returncode == 0 and calls == [] and "--theory-regressions" in result.stdout
-        for args, failing in (((), "fusion_rings_test.py"),
-                              (("--theory-regressions",), modules[1])):
+        missing, calls = run("--common", "--theory", native=False)
+        assert missing.returncode != 0 and calls == []
+        assert "PASS" not in missing.stdout
+        for args, failing in (((), "autotqft/evidence/exact_json_test.py"),
+                              (("--theory",), "fusion_rings_test.py"),
+                              (("--fullchain",), "autotqft/realization/operator_program_test.py"),
+                              (("--numerical",), "autotqft.realization.numerical_jobs_test.JobsTest.test_ed_source_files_reopened_before_first_and_repeated_collection"),
+                              (("--theory-regressions",), modules[1]),
+                              (("--common", "--theory-regressions"), modules[1])):
             result, calls = run(*args, fail=failing)
             assert result.returncode == 19 and failing in calls[-1]
             assert "PASS" not in result.stdout

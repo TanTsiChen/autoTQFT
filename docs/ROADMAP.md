@@ -119,15 +119,13 @@ affected claim.
 Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
-1. **Publish and receive the qualified ownership repair, then close shared-host decisions.**
-   The reproduced [#167–#170 follow-up](reports/theory-engineering-ownership-2026-10-09.md)
-   owns preparation lifetimes, N/R-only diagnostics, call-local presentation
-   reuse and record decoding. Its affected scientific/consumer tests and
-   fixed-workload measurements are complete locally. Publish the user-authorized
-   branch `fix/theory-input-evidence-ownership-20261009` from merged main
-   `20d9512cc`, then complete independent review and affected-consumer receiving
-   before main integration. Do not reopen the whole
-   reconstruction, change mathematical predicates or restart C12 for this repair.
+1. **Close the remaining shared-host decision; do not reopen completed repairs.**
+   The [#167–#170 follow-up](reports/theory-engineering-ownership-2026-10-09.md#independent-review-and-merged-closeout)
+   is closed in #212: independent 145-test review, merge `8f468f285`, local
+   baseline receiving and evidence-linked issue closure are complete. Its
+   preparation lifetimes, N/R-only diagnostics, call-local presentation reuse
+   and record decoding are no longer implementation/publication TODOs. Do not
+   reopen the whole reconstruction, change mathematical predicates or restart C12.
    The
    [received-main reconciliation](reports/theory-p1r-owner-handoff-2026-09-30.md#received-main-release-reconciliation--2026-10-09)
    has completed the existing eight-capability/five-structural-condition map;

@@ -94,9 +94,13 @@ IO and repeated record decoding, including analogous structured-CLI retention.
 Local implementation/review is complete; 213 distinct selected theory tests
 ultimately pass, including the recorded correction/rerun of a baseline-stale
 assertion and the enabled native opt-in. The ordinary common gate passes.
-The independent publication branch is prepared on merged main `20d9512cc`;
-105 affected consumer/CLI/Worker tests pass again there without skips.
-Independent review/receiving and main integration remain pending. Phase
+The publication baseline `20d9512cc` passes 105 affected consumer/CLI/Worker
+tests without skips. [PR #212](https://github.com/TanTsiChen/autoTQFT/pull/212)
+then received an independent 145-test review, without skips or actionable
+findings, and merged at `8f468f285`. The merge tree equals reviewed `7c210c8cc`;
+post-merge repository CI passes and theory has received that baseline.
+Issues #167–#170 are closed with individual evidence-linked dispositions.
+This finite engineering unit is closed, not joint release acceptance. Phase
 measurements show reduced redundant work, not a full-proof speedup.
 No original data, mathematical acceptance rule
 or active research source changes. #171 remains a shared-host coordination item;

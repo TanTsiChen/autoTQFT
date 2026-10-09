@@ -16,7 +16,7 @@ import sys
 import time
 from types import MappingProxyType
 
-from autotqft.evidence import exact_json as CI, files as FILES, construction as CONSTRUCTION, reference as REFERENCE
+from autotqft.evidence import exact_json as CI, files as FILES, construction as CONSTRUCTION
 from autotqft.search import presented as PRESENTED
 from autotqft.backends import category_execution as VERIFICATION
 
@@ -161,6 +161,19 @@ def resolve_parameter(parameter):
     return spec, profile, construction, auxiliary
 
 
+def verification_input(parameter):
+    """Prepare bytes and retention information, releasing construction trees.
+
+    Shared by structured CLI and research callers. Mathematical callers that
+    want parsed data still use resolve_parameter; this adds no proof authority.
+    """
+    spec, profile, construction, auxiliary = resolve_parameter(parameter)
+    information = None if construction is None else {
+        key: value for key, value in construction["body"].items() if key != "spec"}
+    return (CI.source_bytes(spec), profile,
+            {name: CI.source_bytes(value) for name, value in auxiliary.items()}, information)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="resolve one structured parameter and retain its complete verification proof")
@@ -176,26 +189,19 @@ def main(argv=None):
     target = Path(direct)
     if os.path.lexists(target) or target.parent.is_symlink() or not target.parent.is_dir():
         raise ValueError("complete category output must be one fresh path")
-    parameter = CI.loads_source_json(FILES.read_regular(
-        arguments.parameter, "structured category parameter"), allow_float=True)
-    spec, profile, construction, auxiliary = resolve_parameter(parameter)
-    # This is mathematical data transport, not a canonical-identity codec.
-    encode = CI.source_bytes
-    raw = encode(spec)
+    raw, profile, witnesses, information = verification_input(CI.loads_source_json(
+        FILES.read_regular(arguments.parameter, "structured category parameter"), allow_float=True))
     braided = profile == BRAIDED_PRESENTATION_PROFILE
     record = _observed("QUALIFIED_EXACT_VERIFICATION", "complete category verifier",
         VERIFICATION.verify_record, raw, braided=braided, progress=forward_progress,
         deadline=None if arguments.seconds is None else time.monotonic() + arguments.seconds,
-        **{key: encode(value) for key, value in auxiliary.items()})
+        **witnesses)
     target.mkdir()
     _observed("RETAIN_COMPLETE_VERIFICATION", "complete original category record",
               RECORD.retain, record, target / RECORD.FILE)
     outcome = record.outcome
-    if outcome == "PROVED" and construction is not None:
-        subject = REFERENCE.build("category-input", "spec@v3", raw)
-        subject["artifact_id"] += "-" + subject["sha256"]
-        CONSTRUCTION.retain(target, subject,
-                            {key: value for key, value in construction["body"].items() if key != "spec"})
+    if outcome == "PROVED" and information is not None:
+        CONSTRUCTION.retain(target, RECORD.input_reference(record), information)
     print(CI.canonical_json({
         "category_record": RECORD.FILE, "verification_outcome": outcome, "scope": record.scope,
         "category_identity_computed": False, "release_authority": False,

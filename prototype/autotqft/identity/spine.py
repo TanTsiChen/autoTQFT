@@ -8,6 +8,7 @@ from itertools import product
 import re
 
 from sympy.combinatorics import Permutation, PermutationGroup
+from jsonschema import ValidationError
 
 from autotqft.evidence import category_contract as CONTRACT, exact_json as CI
 
@@ -899,28 +900,28 @@ def braiding_transparency(parent, *, allow_native=True):
     """
     from autotqft.backends import algebraic_products as PRODUCTS
     from autotqft.evidence import category_contract as CONTRACT
-    from autotqft.verification import scalar_spec as SPEC
-
     scalar = parent.get("indexing") == "scalar@v1"
-    if scalar:
-        SPEC.validate_complete(parent)
-    else:
-        # Only N and R enter this conditional relation. Reuse exact shape and
-        # index checks without rescanning or materializing the unrelated F
-        # universe. Full category proof remains a separate required premise.
+    # Both indexings use only N/R. Check their exact shape and coordinates
+    # without reading F or counting its universe. Complete category validity
+    # remains a separate premise, not a result of this conditional query.
+    try:
         CONTRACT.validate_spec_v3(dict(parent, F={}))
+    except ValidationError as exc:
+        raise ValueError("double braiding requires exact N/R coordinates: " + exc.message) from exc
     labels, unit = parent["labels"], parent["unit"]
     positions = {label: index for index, label in enumerate(labels)}
     channels = {(a, b, c): n for a, b, c, n in parent["N"] if n}
     if any(channels.get((b, a, c)) != n for (a, b, c), n in channels.items()):
         raise ValueError("braiding transparency requires commutative fusion multiplicities")
+    if scalar and any(tuple(key.split("|")) not in channels for key in parent["R"]):
+        raise ValueError("scalar double braiding has an out-of-universe R entry")
     selected = [(a, b, c) for a, b, c in channels
                 if a != unit and b != unit and (not scalar or positions[a] <= positions[b])]
     # Canonical bounded keys establish inclusion in the R universe; equality
     # with its full block-size sum proves completeness without a second key set.
-    if not scalar and (sum(unit not in key.split("|")[:2] for key in parent["R"])
-                       != sum(channels[key]**2 for key in selected)):
-        raise ValueError("matrix double braiding requires complete strict-unit N/R accounting")
+    if (sum(unit not in key.split("|")[:2] for key in parent["R"])
+            != sum(n*n for (a, b, _), n in channels.items() if unit not in (a, b))):
+        raise ValueError("double braiding requires complete strict-unit N/R accounting")
     witnesses = {}
     noncentralizing = {a: set() for a in labels}
     matrix_entries = 0

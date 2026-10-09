@@ -467,14 +467,38 @@ class StackedScalarTest(unittest.TestCase):
 
     def test_transparency_refuses_missing_coordinates_and_keeps_failures_nonterminal(self):
         parent = _z2(semion=True)
-        for table in ("F", "R"):
-            incomplete = copy.deepcopy(parent)
-            incomplete[table].clear()
-            with self.assertRaises(ValueError):
-                FUSION.braiding_transparency(incomplete)
+        incomplete = copy.deepcopy(parent)
+        incomplete["R"].clear()
+        with self.assertRaises(ValueError):
+            FUSION.braiding_transparency(incomplete)
         with patch.object(PRODUCTS, "multiply", side_effect=ValueError("exact arithmetic unavailable")):
             with self.assertRaisesRegex(ValueError, "unavailable"):
                 FUSION.braiding_transparency(parent)
+
+    def test_scalar_transparency_never_reads_f_but_checks_all_nr(self):
+        parent = _v4(1)
+        expected = FUSION.braiding_transparency(parent)
+        for unrelated in ({}, None, {"not-an-F-coordinate": object()}):
+            with self.subTest(F=type(unrelated).__name__), \
+                    patch.object(SPEC, "validate_complete", side_effect=AssertionError("N/R query read F")):
+                self.assertEqual(FUSION.braiding_transparency(dict(parent, F=unrelated)), expected)
+        for kind in ("missing", "outside", "unit-outside", "duplicate-N", "multiplicity", "literal"):
+            changed = copy.deepcopy(parent)
+            if kind == "missing":
+                changed["R"].pop(next(iter(changed["R"])))
+            elif kind == "outside":
+                a, b, c = next(iter(changed["R"])).split("|")
+                changed["R"]["|".join((a, b, next(x for x in parent["labels"] if x != c)))] = {"rat": [1, 1]}
+            elif kind == "unit-outside":
+                changed["R"]["|".join((parent["unit"], parent["unit"], parent["labels"][1]))] = {"rat": [1, 1]}
+            elif kind == "duplicate-N":
+                changed["N"].append(changed["N"][0])
+            elif kind == "multiplicity":
+                changed["N"][0][3] = 2
+            else:
+                changed["R"][next(iter(changed["R"]))] = {"rat": [True, 1]}
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                FUSION.braiding_transparency(changed)
 
     def test_every_z2_product_subset_equals_complete_ambient_restriction(self):
         for left_phase, right_phase in itertools.product((False, True), repeat=2):
@@ -595,7 +619,7 @@ class StackedScalarTest(unittest.TestCase):
         selected = ["A", "B", "C"]
         # An omitted unselected channel cannot become a valid child witness.
         # It must not prevent the independent complete category construction.
-        for mutation in ("missing_channel", "duplicate_channel", "missing_module", "wrong_gram", "wrong_injection"):
+        for mutation in ("missing_channel", "duplicate_channel", "missing_module", "wrong_gram", "wrong_injection", "inexact_injection"):
             broken = copy.deepcopy(data)
             if mutation == "missing_channel":
                 broken["fusion_basis"]["channels"].pop()
@@ -605,8 +629,10 @@ class StackedScalarTest(unittest.TestCase):
                 broken["simple_modules"].pop()
             elif mutation == "wrong_gram":
                 broken["fusion_basis"]["object_gram_matrices"]["H"] = []
-            else:
+            elif mutation == "wrong_injection":
                 broken["fusion_basis"]["channels"][-1]["injection"] = []
+            else:
+                broken["fusion_basis"]["channels"][-1]["injection"][0][0] = 0.1
             with self.subTest(mutation=mutation):
                 parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected, representation_data=broken)
                 self.assertEqual(parameter["body"]["parent"]["representation_data"], broken)
@@ -620,9 +646,17 @@ class StackedScalarTest(unittest.TestCase):
         module_only.pop("fusion_basis")
         parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected, representation_data=module_only)
         self.assertNotIn("fusion_basis", SUBCATEGORY.BRAIDED.construct(parameter)["body"]["representation_data"])
-        with self.assertRaises(ValueError):
-            SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected,
-                                                representation_data={"inexact": 0.1})
+        # Representation notes are ordinary JSON, not exact coefficients.
+        # A malformed optional representation must not block category work or
+        # become a qualified child witness. Actual coefficient floats are
+        # refused by the inexact_injection control above.
+        parameter = SUBCATEGORY.BRAIDED.build_parameter("parent", parent, selected,
+                                                        representation_data={"elapsed_seconds": 0.1})
+        self.assertEqual(parameter["body"]["parent"]["representation_data"], {"elapsed_seconds": 0.1})
+        body = SUBCATEGORY.BRAIDED.construct(parameter)["body"]
+        self.assertEqual(body["spec"], SUBCATEGORY_MATH.restrict_spec(parent, selected))
+        self.assertNotIn("representation_data", body)
+        self.assertIn("representation_data_unavailable", body)
         self.assertEqual(CI.source_bytes(data), original)
 
     def test_restriction_validates_pairs_full_factors_and_duals(self):

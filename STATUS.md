@@ -87,6 +87,20 @@ release qualification. This closes the finite repair, not a universal cost
 bound or joint M3 acceptance. Public protocols, scientific predicates, original
 proofs/DBs and running research sources are unchanged. The stopped C12 case
 is not this unit's acceptance gate; no new all-family campaign is required.
+The subsequent [input/evidence ownership repair](docs/reports/theory-engineering-ownership-2026-10-09.md)
+addresses reproduced issues #167–#170 outside that published unit: research
+preparation lifetimes, F-independent scalar N/R queries, redundant comparison
+IO and repeated record decoding, including analogous structured-CLI retention.
+Local implementation/review is complete; 213 distinct selected theory tests
+ultimately pass, including the recorded correction/rerun of a baseline-stale
+assertion and the enabled native opt-in. The ordinary common gate passes.
+The independent publication branch is prepared on merged main `20d9512cc`;
+105 affected consumer/CLI/Worker tests pass again there without skips.
+Independent review/receiving and main integration remain pending. Phase
+measurements show reduced redundant work, not a full-proof speedup.
+No original data, mathematical acceptance rule
+or active research source changes. #171 remains a shared-host coordination item;
+the separately merged report PR #166 does not contain these implementation fixes.
 The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2026-10-04.md)
 has completed its bounded reading and exact C3/A2 convention controls, including
 genuine multiplicity. Its main project application is scoped theoretical

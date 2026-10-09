@@ -15,12 +15,11 @@ from pathlib import Path
 import re
 
 from autotqft.backends.algebraic_products import ExactProductRequiresNative
-from autotqft.evidence.exact_json import loads_exact_json, loads_source_json
+from autotqft.evidence.exact_json import loads_exact_json, loads_source_json, same_source_value
 from autotqft.evidence import category as CATEGORY
 from autotqft.identity.spine import braiding_transparency, fusion_grading, invertible_fusion_group
 from autotqft.verification.scalar_spec import (
     CompleteScalarSpecRejected,
-    check_finite_abelian_fusion_labels,
     finite_abelian_fusion_labels,
 )
 
@@ -93,7 +92,7 @@ def read_category_input(retained_root):
             spec["unit"]: [0, 0], **dict(zip(nonunit, ([1, 0], [0, 1], [1, 1])))}}
     if data is not None:
         try:
-            check = check_finite_abelian_fusion_labels(inspected["complete_spec_raw"], subject, data)
+            check = dict(finite_abelian_fusion_labels(spec, data), subject=deepcopy(subject))
         except CompleteScalarSpecRejected:
             pass  # Unsupported enrichment, not a negative category result.
         else:
@@ -236,18 +235,16 @@ def check_category_input(original, current):
     must obtain current through export_category_input.
     """
     # Compare original values and types, not canonical-identity Unicode policy.
-    encode = lambda value: json.dumps(value, ensure_ascii=True, sort_keys=True,
-                                     allow_nan=False, separators=(",", ":"))
-    if encode(original) == encode(current):
+    if same_source_value(original, current):
         return []
     fields = ("status", "retained_result_reference", "retained_result",
               "source_candidate", "source_parameter", "complete_presentation",
               "source_mode", "identity_status")
     if any((key in original) != (key in current) or
-           encode(original.get(key)) != encode(current.get(key))
+           not same_source_value(original.get(key), current.get(key))
            for key in fields):
         raise ValueError("Proposal target differs from its publicly reopened category.")
-    if "retained_members" in original and encode(original["retained_members"]) != encode(current["retained_members"]):
+    if "retained_members" in original and not same_source_value(original["retained_members"], current["retained_members"]):
         raise ValueError("Proposal target advertises changed original category members.")
     context, present = original.get("construction_context"), current.get("construction_context")
     previous = deepcopy(original.get("presentation_summary", {}))
@@ -255,7 +252,7 @@ def check_category_input(original, current):
     if 'completeness' not in previous:
         # The earlier view omitted this derived annotation, not complete data.
         exported.pop("completeness", None)
-    if (encode(previous) != encode(exported) or
+    if (not same_source_value(previous, exported) or
             original.get("physical_interpretation", {}).get("status") !=
             current.get("physical_interpretation", {}).get("status")):
         raise ValueError("Proposal target differs from its publicly reopened category.")
@@ -263,11 +260,11 @@ def check_category_input(original, current):
         return []
     if (not isinstance(context, dict) or not isinstance(present, dict) or
             set(context) != {"subject", "structures", "relations", "recorded_construction", "scope"} or
-            encode(context["subject"]) != encode(present["subject"]) or
+            not same_source_value(context["subject"], present["subject"]) or
             not isinstance(context["recorded_construction"], dict) or
             not isinstance(present["recorded_construction"], dict) or
-            encode(context["recorded_construction"].get("references")) !=
-            encode(present["recorded_construction"].get("references")) or
+            not same_source_value(context["recorded_construction"].get("references"),
+                                  present["recorded_construction"].get("references")) or
             not isinstance(context["scope"], str) or not context["scope"].strip() or
             not isinstance(context["structures"], list) or not isinstance(context["relations"], list) or
             any(relation not in present["relations"] for relation in context["relations"])):
@@ -291,10 +288,11 @@ def check_category_input(original, current):
                 if not isinstance(record["scope"], str) or not record["scope"].strip():
                     raise ValueError("Proposal target construction scope is malformed.")
                 del record["scope"]
-        return encode(item)
+        return item
 
     for structure in context["structures"]:
-        if any(meaning(structure) == meaning(item) for item in present["structures"]):
+        previous_meaning = meaning(structure)
+        if any(same_source_value(previous_meaning, meaning(item)) for item in present["structures"]):
             continue  # Already qualified by the current public exporter.
         if (not isinstance(structure, dict) or
                 set(structure) != {"kind", "role", "data", "sources", "checks"} or
@@ -304,7 +302,7 @@ def check_category_input(original, current):
         if structure["kind"] == "finite_abelian_group" and structure["role"] == "fusion_labels":
             checked = dict(finite_abelian_fusion_labels(
                 original["complete_presentation"], structure["data"]), subject=subject)
-            if meaning(structure) != meaning(dict(structure, checks=[checked])):
+            if not same_source_value(previous_meaning, meaning(dict(structure, checks=[checked]))):
                 raise ValueError("Proposal target group claim differs from its complete-N check.")
             continue
         indexing = "scalar" if original["complete_presentation"]["indexing"] == "scalar@v1" else "matrix"
@@ -314,7 +312,7 @@ def check_category_input(original, current):
             expected = dict(structure, sources=[subject], checks=[{
                 "predicate": "complete_N_R_" + indexing + "_double_braiding",
                 "status": "passed", "subject": subject}])
-            if meaning(structure) != meaning(expected):
+            if not same_source_value(previous_meaning, meaning(expected)):
                 raise ValueError("Proposal target historical diagnostic has changed bindings or checks.")
             uncomputed.append({"kind": structure["kind"], "role": structure["role"],
                 "subject": subject, "status": "uncomputed",

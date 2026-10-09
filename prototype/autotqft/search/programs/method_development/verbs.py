@@ -1330,7 +1330,7 @@ def _diagnose(worker, record, validation):
         if (RECORD.reference(proof)["artifact_id"] != row["verification_record_id"] or
                 proof.outcome == "PROVED" or proof.outcome != validation["verification_outcome"]):
             raise ValueError("original verification diagnostic differs from this attempt")
-        checks = proof.body["checks"]
+        checks = proof.checks
         row.update(status="diagnosed", outcome=proof.outcome, scope=proof.scope,
                    checks=checks, first_failure=checks[-1]["detail"])
     except Exception as exc:  # diagnostic unavailability is never a verdict

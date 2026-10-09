@@ -31,25 +31,59 @@ def _record_bytes(value):
                       sort_keys=True, separators=(",", ":")).encode("ascii")
 
 
-def _validate(body, parent_record=None):
+def _encoded_body(body):
+    """Encode the retained envelope only when emitting a new record."""
+    encode = lambda raw: base64.b64encode(raw).decode("ascii")
+    return dict(body, input=encode(body["input"]),
+        witnesses={name: encode(raw) for name, raw in body["witnesses"].items()},
+        sources=None if body["sources"] is None else {
+            name: encode(raw) for name, raw in body["sources"].items()},
+        fusion_parent=None if body["fusion_parent"] is None else body["fusion_parent"].raw.decode("utf-8"))
+
+
+def _decoded_body(body):
+    """Decode payloads once; retain original wire bytes, not parsed encodings."""
+    def decode(raw):
+        if type(raw) is not str:
+            raise ValueError("category payload must contain its original encoded bytes")
+        return base64.b64decode(raw, validate=True)
+
+    if type(body) is not dict:
+        raise ValueError("not a complete category-check record")
+    body = dict(body)
+    body["input"] = decode(body.get("input"))
+    for name in ("witnesses", "sources"):
+        payloads = body.get(name)
+        if name == "sources" and payloads is None:
+            continue
+        if type(payloads) is not dict:
+            raise ValueError("category payloads must contain their original encoded bytes")
+        body[name] = {key: decode(raw) for key, raw in payloads.items()}
+    parent = body.get("fusion_parent")
+    if parent is not None:
+        if type(parent) is not str:
+            raise ValueError("fusion parent must contain its original record")
+        body["fusion_parent"] = CategoryRecord.load(parent.encode("utf-8"))
+    return body
+
+
+def _validate(body):
+    """Check decoded evidence, shared by original reads and fresh builds."""
     if (type(body) is not dict or set(body) != {
             "format", "scope", "input", "checks", "runtime", "sources", "fusion_parent", "witnesses"}
             or body["format"] != FORMAT or body["scope"] not in {"NF", "NFR"}):
         raise ValueError("not a complete category-check record")
-    if type(body["input"]) is not str:
+    if not isinstance(body["input"], bytes):
         raise ValueError("category record is missing its original input bytes")
-    base64.b64decode(body["input"], validate=True)
     witnesses = body["witnesses"]
     if (type(witnesses) is not dict or set(witnesses) - {"splitting_basis", "coefficient_coordinates", "near_group_source"}
-            or any(type(raw) is not str for raw in witnesses.values())):
-        raise ValueError("category witnesses must contain their original encoded bytes")
-    for raw in witnesses.values():
-        base64.b64decode(raw, validate=True)
+            or any(not isinstance(raw, bytes) for raw in witnesses.values())):
+        raise ValueError("category witnesses must contain their original bytes")
     parent = body["fusion_parent"]
     if parent is not None:
-        if body["scope"] != "NFR" or type(parent) is not str:
+        if body["scope"] != "NFR" or not isinstance(parent, CategoryRecord):
             raise ValueError("only an N/F/R check can use a proved N/F parent")
-        original = parent_record if parent_record is not None else CategoryRecord.load(parent.encode("utf-8"))
+        original = parent
         if original.scope != "NF" or original.outcome != "PROVED":
             raise ValueError("braiding needs a complete positive N/F parent")
     stages = ["intake", "fusion_binding" if parent is not None else "fusion"]
@@ -69,9 +103,9 @@ def _validate(body, parent_record=None):
     if parent is not None and body["sources"] is None:
         sources = original.sources
     else:
-        if type(body["sources"]) is not dict or any(type(raw) is not str for raw in body["sources"].values()):
-            raise ValueError("category sources must contain original encoded bytes")
-        sources = {name: base64.b64decode(raw, validate=True) for name, raw in body["sources"].items()}
+        if type(body["sources"]) is not dict or any(not isinstance(raw, bytes) for raw in body["sources"].values()):
+            raise ValueError("category sources must contain original bytes")
+        sources = body["sources"]
     if type(body["runtime"]) is not dict or type(sources) is not dict:
         raise ValueError("category check lacks recorded implementation information")
     if checks[-1]["outcome"] == "PROVED" and (not sources or not body["runtime"]):
@@ -116,8 +150,9 @@ class CategoryRecord:
             raise ValueError("category record has no original-byte binding")
         if hashlib.sha256(_record_bytes(doc["body"])).hexdigest() != doc["sha256"]:
             raise ValueError("category evidence differs from its original binding")
-        parent, sources = _validate(doc["body"])
-        return cls._from_parts(raw, doc["body"], parent, sources)
+        body = _decoded_body(doc["body"])
+        parent, sources = _validate(body)
+        return cls._from_parts(raw, body, parent, sources)
 
     @classmethod
     def build(cls, *, raw, braided, checks, runtime, sources, fusion_parent=None, witnesses=None):
@@ -131,26 +166,29 @@ class CategoryRecord:
         if type(witnesses) is not dict or any(not isinstance(raw, bytes) for raw in witnesses.values()):
             raise TypeError("mathematical witnesses must be original bytes")
         body = dict(format=FORMAT, scope="NFR" if braided else "NF",
-                    input=base64.b64encode(raw).decode("ascii"), checks=checks,
-                    witnesses={name: base64.b64encode(value).decode("ascii")
-                               for name, value in witnesses.items()},
+                    input=raw, checks=checks, witnesses=dict(witnesses),
                     runtime=copy.deepcopy(runtime),
-                    sources=None if fusion_parent is not None and sources == fusion_parent.sources else {
-                        name: base64.b64encode(source).decode("ascii") for name, source in sources.items()},
-                    fusion_parent=None if fusion_parent is None else fusion_parent.raw.decode("utf-8"))
+                    sources=None if fusion_parent is not None and sources == fusion_parent.sources else dict(sources),
+                    fusion_parent=fusion_parent)
         body["checks"] = copy.deepcopy(checks)
-        parent, source_bytes = _validate(body, fusion_parent)
+        parent, source_bytes = _validate(body)
         # The complete input and any NF parent dominate this body. Serialize it
         # once for both its binding and the enclosing record, preserving the
         # exact existing envelope bytes rather than walking the body twice.
-        body_raw = _record_bytes(body)
+        body_raw = _record_bytes(_encoded_body(body))
         digest = hashlib.sha256(body_raw).hexdigest().encode("ascii")
         raw_record = b"".join((b'{"body":', body_raw, b',"sha256":"', digest, b'"}'))
         return cls._from_parts(raw_record, body, parent, source_bytes)
 
     @property
     def body(self):
-        return copy.deepcopy(self._body)
+        """Inspect the original wire body; routine diagnostics use checks."""
+        return json.loads(self.raw)["body"]
+
+    @property
+    def checks(self):
+        """Read predicate diagnostics without encoding original payloads."""
+        return copy.deepcopy(self._body["checks"])
 
     @property
     def sources(self):
@@ -167,7 +205,7 @@ class CategoryRecord:
 
     @property
     def input_bytes(self):
-        return base64.b64decode(self._body["input"], validate=True)
+        return self._body["input"]
 
     @property
     def fusion_parent(self):
@@ -177,7 +215,7 @@ class CategoryRecord:
     @property
     def witnesses(self):
         """Original proposals, not a claim that each selected witness succeeded."""
-        return {name: base64.b64decode(raw, validate=True) for name, raw in self._body["witnesses"].items()}
+        return dict(self._body["witnesses"])
 
 
 def retain(record, path):

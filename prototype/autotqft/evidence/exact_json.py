@@ -101,6 +101,27 @@ def source_bytes(value):
                       separators=(",", ":")).encode("ascii")
 
 
+def same_source_value(left, right):
+    """Compare decoded JSON without encoding two complete documents.
+
+    Unlike Python equality, preserve boolean/integer/float distinctions and
+    signed floating zero. Keys are unordered and Unicode stays opaque. This
+    compares values only, not evidence bindings or mathematical equivalence.
+    """
+    kind = type(left)
+    if kind is not type(right):
+        return False
+    if kind is dict:
+        return (left.keys() == right.keys() and
+                all(type(key) is str and same_source_value(value, right[key])
+                    for key, value in left.items()))
+    if kind is list:
+        return len(left) == len(right) and all(map(same_source_value, left, right))
+    if kind is float:
+        return math.isfinite(left) and math.isfinite(right) and left.hex() == right.hex()
+    return kind in (type(None), bool, int, str) and left == right
+
+
 def copy_exact(value):
     """Detach an exact JSON value without encoding and reparsing a document.
 

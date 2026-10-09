@@ -119,12 +119,22 @@ affected claim.
 Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
-1. **Close the remaining publication and shared-host decisions.** The
+1. **Publish and receive the qualified ownership repair, then close shared-host decisions.**
+   The reproduced [#167–#170 follow-up](reports/theory-engineering-ownership-2026-10-09.md)
+   owns preparation lifetimes, N/R-only diagnostics, call-local presentation
+   reuse and record decoding. Its affected scientific/consumer tests and
+   fixed-workload measurements are complete locally. Publish the user-authorized
+   branch `fix/theory-input-evidence-ownership-20261009` from merged main
+   `20d9512cc`, then complete independent review and affected-consumer receiving
+   before main integration. Do not reopen the whole
+   reconstruction, change mathematical predicates or restart C12 for this repair.
+   The
    [received-main reconciliation](reports/theory-p1r-owner-handoff-2026-09-30.md#received-main-release-reconciliation--2026-10-09)
    has completed the existing eight-capability/five-structural-condition map;
-   the published repair is received and no further mandatory theory algorithm
-   is identified. Publish the separate research/documentation packet when
-   authorized. Resolve the existing shared wait/compute-lifetime requirement
+   the earlier #164 repair is received and no further mandatory theory algorithm
+   is identified. The separate research/documentation packet is merged as
+   #166; it contains no #167–#170 implementation. Resolve shared-host #171's
+   existing wait/compute-lifetime requirement
    with full-chain before advertising unsupported cancellation behavior; one
    shared owner implements any agreed change. Reuse unchanged qualification
    and actual-consumer receiving, and rerun only affected or genuinely missing

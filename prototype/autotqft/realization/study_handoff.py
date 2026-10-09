@@ -21,7 +21,7 @@ from autotqft.lattice.expressions import load, loads
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
     binding, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.realization.resource_read import read_file
 from autotqft.realization import numerical_storage as storage
 
@@ -135,6 +135,7 @@ def reopen_proposal(run, revision, category_root):
               "input_manifest_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
     return {"manifest": manifest, "inputs": inputs, "files": files, "physical": physical,
             "record": record, "origin": origin, "research": research,
+            **({"physical_conditions": proposal["physical_conditions"]} if "physical_conditions" in proposal else {}),
             **({"uncomputed_category_diagnostics": uncomputed} if uncomputed else {})}
 
 
@@ -674,13 +675,27 @@ upstream numerical archive for a separately qualified reanalysis capability.
 """
 
 
+def _study_physical_model(candidate):
+    """The older H-only Study format cannot carry newly imposed charges.
+
+    Keep candidate reading independent of that consumer limit. The ordinary
+    lattice input operation transfers H and physical conditions together.
+    """
+    declared = candidate.get('physical_conditions')
+    if declared is not None and declared != {'charges': []}:
+        raise ValueError('This H-only Study path cannot represent physical charge restrictions; '
+                         'use autotqft.lattice.numerical_input with H and physical conditions.')
+    return candidate['physical']
+
+
 def prepare_comparison_task(output, *, proposal_run, revision, category_root, numerical_run,
                             reviews=()):
     """Join one original proposal to one complete frozen numerical study."""
+    proposal = reopen_proposal(proposal_run, revision, category_root)
+    physical = _study_physical_model(proposal)
     storage.require_external_output(output, storage.study_owners(numerical_run) |
                                     {Path(proposal_run), Path(category_root)})
-    proposal = reopen_proposal(proposal_run, revision, category_root)
-    numerical = reopen_numerical(numerical_run, proposal["physical"])
+    numerical = reopen_numerical(numerical_run, physical)
     files = {"category.json": ("category", proposal["inputs"]["category.json"]),
              "brief.md": ("brief", COMPARISON_BRIEF.encode())}
     for e in proposal["manifest"]["files"]:
@@ -1252,12 +1267,13 @@ def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
              "selected_proposal": proposal["origin"], "task_created": False, "input_bindings": None}
     if any(definition_or_source_defects(review["report"]) for review in reviews):
         return {**route, "status": "definition_or_source_repair_required"}
+    _study_physical_model(proposal)
     model = Path(proposal_run) / "lattice/revisions" / revision / "model.json"
     history = None
     if previous_numerical_run is not None:
         old_physical = json.loads(read_file(storage.study_root(previous_numerical_run), 'inputs/model.json'))
         numerical = reopen_numerical(previous_numerical_run, old_physical)
-        history = blind_history(numerical, proposal["physical"])
+        history = blind_history(numerical, _study_physical_model(proposal))
         route["previous_numerical_binding"] = numerical["ledger_binding"]
     inputs = numerical_program.prepare_task(model, output, policy, history=history,
         history_run=previous_numerical_run if history else None,
@@ -1271,7 +1287,7 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
              category_run=None, validation=None, category_root=None):
     category, proposal, reviews, category_root = _candidate(category_run=category_run, validation=validation, category_root=category_root,
         proposal_run=proposal_run, revision=revision, checks=checks)
-    numerical = reopen_numerical(numerical_run, proposal["physical"])
+    numerical = reopen_numerical(numerical_run, _study_physical_model(proposal))
     comparison = reopen_comparison(comparison_run)
     index = comparison["index"]
     if index["proposal"] != proposal["origin"]:
@@ -1387,7 +1403,7 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     defects = [row for review in selected_checks for row in definition_or_source_defects(review["report"])]
     if defects:
         return {**route, "status": "definition_or_source_repair_required"}
-    history = blind_history(numerical, proposal["physical"])
+    history = blind_history(numerical, _study_physical_model(proposal))
     inputs = numerical_program.prepare_task(model, output, policy, history=history,
         history_run=sources['numerical_run'] if history else None,
         research=research)

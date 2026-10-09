@@ -1,6 +1,6 @@
 # Physical input for numerical consumers
 
-`autotqft.realization.numerical_input.prepare_numerical_input(document)`
+`autotqft.lattice.numerical_input.prepare_numerical_input(document)`
 prepares one consumer view of an existing `lattice-model@v2` definition. It
 serves the [agent information boundary](realization-protocol.md#agent-roles-and-information-boundaries)
 without adding fields to the physical contract or implementing a numerical
@@ -41,6 +41,69 @@ and length units. Coefficients and distances are not rescaled. The source
 record is necessary to recover the original unit labels for comparisons or
 experimental interpretation. Exact JSON decimals are written as rational
 expressions, avoiding conversion through binary floating point.
+
+## Physical research conditions
+
+H and the physical charge restrictions are separate inputs. A model parameter
+named N, a selected initial state or a computational symmetry block does not
+specify filling. `prepare_numerical_study(model, physical_conditions)` returns
+ordinary `model` and `physical_conditions` values, using the same identifier
+mapping for their operators, spaces and parameters. It creates no solver plan,
+task, job or target-data envelope.
+
+For example, if `F.n` is the declared local number operator, this fixes one
+particle per three cells on a rectangular two-dimensional instance:
+
+```json
+{"charges":[{"sum":{"F":"n"},"value":{"multiply":[{"rational":[1,3]},{"extent":0},{"extent":1}]}}]}
+```
+
+The sum covers all factors assigned F; unlisted spaces contribute zero. A
+constant value fixes total number. Several entries impose simultaneous
+component charges. `modulus: 2` on integer occupations specifies parity;
+omitted modulus or modulus 1 specifies additive equality. `charges: []`
+explicitly imposes no charge restriction. An omitted declaration remains
+unspecified, including in older candidate records.
+
+The finite diagonal-charge interpreter supports exact rational local
+eigenvalues, including spin components. It converts their common denominator
+into integer charge units without rounding the physical target. The same
+expression is reevaluated for every selected size; an incompatible finite size
+does not invalidate the Hamiltonian family. Charge operators act at zero
+boundary winding. Boundary transport still changes H where declared; it must
+not replace the local charge definition. Operator and basis definitions, not
+their spelling, determine the meaning. More general charge representations need
+a qualified interpreter; this profile is not a restriction on lattice proposals.
+
+Use `resolve_charges(interpret(model), physical_conditions)` for ordinary
+`charges`, `target`, `moduli` data, or `None` for no imposed restriction.
+The function neither enumerates a many-body basis nor proves charge conservation
+or nonempty support. A numerical consumer must check conservation before
+restricting H; silently replacing it by P H P changes the problem. A fixed-charge
+excitation separation, a charge-addition/removal gap and an unrestricted gap
+remain different observations.
+
+Hosted `lattice-proposal.propose` accepts a `physical_conditions` JSON draft or
+resource; direct `prepare_proposal` accepts its structured value. The original
+candidate and recovery retain that declaration with exact written decimals.
+Submission preserves the family declaration; finite-size input preparation
+checks its references and resolves its exact target. Changing the physical
+restriction changes the research question even when H is unchanged.
+
+The shared physical input can also be prepared directly:
+
+```sh
+PYTHONPATH=prototype python -m autotqft.lattice.numerical_input \
+  model.json --conditions physical_conditions.json --output physical_input.json
+```
+
+The older Study input contains H only and cannot represent a newly restricted
+problem. Its candidate joins explicitly refuse that unsupported transport
+before submitting work or comparing spectra. Use the joint physical input for
+a capable consumer. This contract publication does not receive the numerical
+reconstruction or the later ordinary-file research host. Their actual integrated
+feedback qualification remains in the separate full-chain receiving records;
+this input must not be represented as new solver support on main.
 
 ## Responsibilities and limits
 

@@ -153,6 +153,14 @@ exact parent nor a positive result is required.
    The 60-second and output limits are diagnostic allocations, not a model
    restriction. Resource failures yield no completed action claim. This tool
    supplies neither an independent source check nor numerical phase evidence.
+Physical number, filling, component charges, magnetization or parity belong in
+an explicit `physical_conditions` JSON draft/resource passed to `propose`,
+alongside H. Use the [mechanical condition definitions](../../../docs/design/numerical-input.md#physical-research-conditions),
+not a suggestive parameter name or a solver block. Preserve unspecified scope
+when omitted; `charges: []` explicitly imposes no restriction. Finite-size
+compatibility and conservation are checked by their consumers, not inferred
+from candidate submission.
+
 **Candidate versions.** Use `propose` with the source/model identifiers and assembly notes. Every
    submission freezes a version, including definition-invalid attempts. A
    revision names its predecessor and explains its changes. When retaining the

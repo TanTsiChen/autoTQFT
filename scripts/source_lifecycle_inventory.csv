@@ -102,7 +102,11 @@ prototype/autotqft/lattice/geometry.py,live-core
 prototype/autotqft/lattice/hu_worker_conformance.py,claim-scoped
 prototype/autotqft/lattice/interpretation_test.py,claim-scoped
 prototype/autotqft/lattice/model.py,live-core
+prototype/autotqft/lattice/numerical_input.py,live-core
+prototype/autotqft/lattice/numerical_input_test.py,claim-scoped
 prototype/autotqft/lattice/operators.py,live-core
+prototype/autotqft/lattice/physical_conditions.py,live-core
+prototype/autotqft/lattice/physical_conditions_test.py,claim-scoped
 prototype/autotqft/lattice/release_test.py,claim-scoped
 prototype/autotqft/lattice/render.py,live-core
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
@@ -152,8 +156,6 @@ prototype/autotqft/realization/mps_observables_test.py,claim-scoped
 prototype/autotqft/realization/mps_test.py,claim-scoped
 prototype/autotqft/realization/numerical_execution.py,live-core
 prototype/autotqft/realization/numerical_execution_test.py,claim-scoped
-prototype/autotqft/realization/numerical_input.py,live-core
-prototype/autotqft/realization/numerical_input_test.py,claim-scoped
 prototype/autotqft/realization/numerical_jobs.py,live-core
 prototype/autotqft/realization/numerical_jobs_test.py,claim-scoped
 prototype/autotqft/realization/numerical_precision.py,live-core

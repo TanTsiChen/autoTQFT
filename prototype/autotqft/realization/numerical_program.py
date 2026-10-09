@@ -29,7 +29,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization import dense_reference, spectral_window, finite_size
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
 from autotqft.realization import numerical_storage as storage
 

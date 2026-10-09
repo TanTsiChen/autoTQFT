@@ -95,6 +95,15 @@ unless the consumer establishes the shortcut's equality. Exact sector
 invariance, coverage, cutoff convergence, Hermiticity, and stability are
 proposal/numerical checks rather than author-asserted contract acceptance.
 
+Declare physical filling, number, component populations, magnetization or parity
+alongside H using the [physical-condition input](numerical-input.md#physical-research-conditions).
+The `propose` tool accepts its JSON draft/resource through `physical_conditions`.
+Reference the actual local operators and exact expressions; no identifier or
+initial state supplies implicit physics. The declaration follows the candidate
+through retained reads and recovery. Numerical research resolves it at each
+chosen size and checks conservation before selecting a block. `charges: []`
+means no imposed restriction; omission means unspecified scope.
+
 Only an observation that uses regions, cycles, state transformations or paths
 needs their definitions. Reuse the existing
 [observation bindings](lattice-contract-consumer-requirements.md#binding-an-observation-to-a-physical-model).

@@ -18,7 +18,7 @@ from scipy import linalg
 
 from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.matrix_free import exact_local_products, RUNTIME_ALLOWANCE_BYTES
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.realization.pauli_block_counts import congruence_rows
 from autotqft.realization.pauli_count import rational_pauli_terms
 

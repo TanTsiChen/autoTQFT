@@ -19,7 +19,7 @@ import sys
 import zipfile
 
 from autotqft.lattice.expressions import load
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.realization import product_indices
 
 

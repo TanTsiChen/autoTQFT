@@ -14,7 +14,7 @@ from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.realization import lattice_task
-from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input
 from autotqft.search.programs import PROGRAM_SCHEMA, Program, contract_errors
 
 
@@ -55,6 +55,82 @@ class LatticeProgramTest(unittest.TestCase):
         resource = next(item["resource"] for item in result["files"]
                         if item["resource"].endswith("/output-action.json"))
         return json.loads(self.call("read", resource=resource, characters=200000)["text"])
+
+    def test_physical_conditions_survive_submission_reopen_and_recovery(self):
+        from autotqft.realization import study_handoff as handoff
+        self.write('model.json', EXAMPLE.read_text())
+        self.write('source.md', 'Study the supplied H at the explicitly specified number.')
+        self.write('conditions.json', '{"charges":[{"sum":{"F":"n"},"value":2.0}]}')
+        result = self.call('propose', model='model.json', source='source.md',
+                           physical_conditions='conditions.json', assembly_notes=['Explicit physical scope.'])
+        self.assertEqual(result['status'], 'definition_valid_proposal')
+        self.worker.checkpoint()
+        path = self.root/'run/lattice/revisions/r0001/proposal.json'
+        original = path.read_bytes()
+        expected = {'charges':[{'sum':{'F':'n'},'value':{'rational':[2,1]}}]}
+        self.assertEqual(json.loads(original)['physical_conditions'], expected)
+        with patch.object(handoff, 'export_category_input', return_value={'fixture':'transport only'}), \
+             patch.object(handoff, 'check_category_input', return_value=None):
+            candidate = handoff.reopen_proposal(self.root/'run', 'r0001', self.category_root)
+        self.assertEqual(candidate['physical_conditions'], expected)
+        # H-only consumers must refuse before reading spectra or creating a job.
+        with patch.object(handoff, '_candidate', return_value=(None,candidate,[],self.category_root)), \
+             patch('autotqft.realization.numerical_program.prepare_task') as prepare:
+            with self.assertRaisesRegex(ValueError, 'H-only Study'):
+                handoff.prepare_initial_task(self.root/'study', policy={}, proposal_run=self.root/'run',
+                    revision='r0001', checks=[], category_root=self.category_root)
+            prepare.assert_not_called()
+            self.assertFalse((self.root/'study').exists())
+        with patch.object(handoff,'reopen_proposal',return_value=candidate), \
+             patch.object(handoff,'reopen_numerical') as read_numerical:
+            with self.assertRaisesRegex(ValueError,'H-only Study'):
+                handoff.prepare_comparison_task(self.root/'comparison',proposal_run=self.root/'run',
+                    revision='r0001',category_root=self.category_root,numerical_run=self.root/'absent-study')
+            read_numerical.assert_not_called()
+            self.assertFalse((self.root/'comparison').exists())
+        restored = Worker(self.root/'resumed', 'lattice-proposal', self.task, lattice_context=self.root/'run')
+        self.assertEqual((self.root/'resumed/lattice/revisions/r0001/proposal.json').read_bytes(), original)
+        restored.close()
+        changed = json.loads(original); changed['physical_conditions']={'charges':[]}
+        path.write_text(json.dumps(changed))
+        try:
+            with self.assertRaises(ValueError):
+                Worker(self.root/'changed', 'lattice-proposal', self.task, lattice_context=self.root/'run')
+        finally:
+            path.write_bytes(original)
+
+    def test_changed_scope_does_not_change_hamiltonian_or_infer_missing_conditions(self):
+        self.write('model.json', EXAMPLE.read_text())
+        self.write('source.md', 'Distinct physical questions use the same operator.')
+        results = []
+        for index, conditions in enumerate((None, {'charges':[]}, {'charges':[{'sum':{'F':'n'},'value':2}]})):
+            arguments = {}
+            if conditions is not None:
+                self.write(f'conditions-{index}.json', json.dumps(conditions))
+                arguments['physical_conditions'] = f'conditions-{index}.json'
+            result = self.call('propose', model='model.json', source='source.md',
+                               assembly_notes=['Scope is declared, not guessed.'], **arguments)
+            proposal = json.loads(self.call('read',resource=f"revisions/{result['revision']}/proposal.json",
+                                           characters=200000)['text'])
+            self.assertEqual('physical_conditions' in proposal, conditions is not None)
+            if conditions is not None:
+                self.assertEqual(proposal['physical_conditions'], conditions)
+            results.append(proposal)
+        self.assertEqual(results[0]['model']['binding'],results[2]['model']['binding'])
+        self.assertEqual(results[0]['source']['binding'],results[2]['source']['binding'])
+
+    def test_incompatible_trial_size_preserves_the_family_declaration(self):
+        from autotqft.lattice.numerical_input import prepare_numerical_study
+        self.write('model.json',EXAMPLE.read_text())
+        self.write('source.md','Research this model at one seventh particle per cell.')
+        conditions={'charges':[{'sum':{'F':'n'},'value':{'multiply':[
+            {'rational':[1,7]},{'extent':0},{'extent':1}]}}]}
+        self.write('conditions.json',json.dumps(conditions))
+        result=self.call('propose',model='model.json',source='source.md',
+                         physical_conditions='conditions.json',assembly_notes=['Select a compatible size.'])
+        self.assertEqual(result['status'],'definition_valid_proposal')
+        with self.assertRaisesRegex(ValueError,'do not round'):
+            prepare_numerical_study(load(EXAMPLE),conditions)
 
     def test_continuation_restores_original_resources_drafts_and_research_order(self):
         from autotqft.realization.study_handoff import reopen_lattice_run

@@ -1429,13 +1429,13 @@ a launch-path error.
 Prepare the v2 consumer view on the trusted proposal/handoff side:
 
 ```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_input \
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice.numerical_input \
   harness/contracts/examples/lattice-v2/square-fermion.json \
   --output "$AUTOTQFT_WORK/numerical-model.json"
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_input \
+"$AUTOTQFT_PYTHON" -B -m autotqft.lattice.numerical_input \
   harness/contracts/examples/lattice-v2/square-fermion.json --render \
   --output "$AUTOTQFT_WORK/numerical-model.md"
-"$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.numerical_input_test
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.lattice.numerical_input_test
 ```
 
 Output files must be fresh and their parent must exist. The JSON remains

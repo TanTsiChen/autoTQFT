@@ -256,6 +256,8 @@ def candidate_context(manifest, inputs):
         names.add('numerical-feedback.json')
         index = json.loads(inputs['numerical-feedback.json'])
         references = [index[key] for key in ('model','question','assessment','comparison')]
+        if 'physical_conditions' in index:
+            references.append(index['physical_conditions'])
         references.extend(row for group in ('observations','comparisons') for row in index[group].values())
         names.update(row['resource'].removeprefix('inputs/') for row in references)
     return {e['name']: (e['kind'], inputs[e['name']]) for e in manifest['files'] if e['name'] in names}

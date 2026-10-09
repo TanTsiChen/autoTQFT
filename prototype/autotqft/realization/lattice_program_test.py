@@ -321,6 +321,31 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(retained, candidate['files']['physical_conditions.json'])
         self.assertEqual(json.loads(retained), conditions)
         self.assertNotEqual(json.loads(retained), packet['physical_conditions'])
+        # A later independent candidate carries the numerical question that
+        # motivated it, including the normalized original physical conditions.
+        # Merely reading the first feedback task cannot check this selection.
+        for name, text in (('model.json', fixture_file(EXAMPLE).read_text()),
+                           ('source.md', 'Refine the mechanism after scoped finite evidence.\n'),
+                           ('conditions.json', json.dumps(conditions))):
+            author.dispatch('lattice-proposal.write', {'name': name, 'text': text})
+        successor = author.dispatch('lattice-proposal.propose', {
+            'model': 'model.json', 'source': 'source.md', 'physical_conditions': 'conditions.json',
+            'predecessor': 'previous', 'change_reason': 'Refine the interpretation without changing its physical scope.',
+            'assembly_notes': ['Original numerical evidence retains its own conditions.']})
+        self.assertEqual(successor['status'], 'definition_valid_proposal')
+        author.checkpoint()
+        with patch.object(handoff, 'export_category_input', return_value=category):
+            selected = handoff.reopen_proposal(author.run_root, successor['revision'], self.category_root)
+        lattice_task.freeze_task(self.root/'successor-input', role='lattice_proposer',
+                                 files=handoff.candidate_inputs(candidate=selected))
+        _, next_inputs, _ = lattice_task.read_task(self.root/'successor-input')
+        prior = json.loads(next_inputs['prior-numerical-feedback.json'])
+        for key in ('model', 'physical_conditions', 'question', 'assessment', 'comparison'):
+            resource = prior[key]['resource']
+            self.assertEqual(next_inputs[resource.removeprefix('inputs/')],
+                             author.lattice_session.resources[resource])
+        name = prior['physical_conditions']['resource'].removeprefix('inputs/')
+        self.assertEqual(next_inputs.selected(name).path, (evidence/'conditions.json').resolve())
         author.dispatch('lattice-proposal.decide', {'action':'stop', 'candidate':'inputs/proposal-record.json',
             'stop_kind':'complete_episode', 'reason':'The scoped feedback transfer is complete; no phase claim.',
             'sources':previous['required_feedback']})

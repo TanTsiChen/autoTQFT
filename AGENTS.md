@@ -196,6 +196,10 @@ A replay using the same implementation establishes persistence/causality, not
 algorithmic independence. Language or engine names do not define an assurance
 rung.
 
+Qualification also covers the actual caller's representations, data lifetimes
+and complete-path cost. A lower-kernel pass or loader benchmark cannot establish
+that result; follow the [verifier path criteria](docs/design/theory-development-execution-plan.md#complete-verifier-path-qualification).
+
 ### External claims
 
 Treat a mismatch as an our-side/convention/entity-mapping problem first. An

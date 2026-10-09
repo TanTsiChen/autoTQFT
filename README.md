@@ -174,13 +174,19 @@ foundation. The [successor construction procedure](docs/design/theory-developmen
 has concluded for the agreed theory unit: the independent scalar/matrix
 mathematical/product path, optional tools, actual callers and original readers
 are independently reviewed and published in #157; the separate optional pointed
-fermionic interpretation is published in #158. Main `d79dc6cb` contains both
-and the independently reviewed, received #161 research-boundary correction.
+fermionic interpretation is published in #158. Main also contains the
+independently received #161 research-boundary correction and #164 verifier
+ownership repair; [Status](STATUS.md#current-code-state) owns the exact baseline.
 The [unit closeout](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
 records receiving, retained research and remaining owner boundaries. Do not
 repeat those cutovers or turn the next research question into another core reset.
 Original scientific qualifications remain evidence at their scope; joint
 whole-repository release and structural/scale acceptance are still separate.
+The demonstrated verifier storage overhead led to a bounded
+[whole-path qualification and correction](docs/design/theory-development-execution-plan.md#complete-verifier-path-qualification)
+now independently received and published in #164. Its measured representation,
+lifetime and proof-IO corrections do not establish a universal verifier cost
+bound or justify an indefinitely renewed optimization task.
 The operator guide names the current executor CLI; retained data and original
 readers are unchanged. Status records completed
 work, the roadmap owns subsequent order, and the plan names completion evidence.

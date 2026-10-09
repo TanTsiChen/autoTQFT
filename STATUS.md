@@ -39,8 +39,54 @@ This is not a new-category claim, unrestricted nonexistence result or production
 method adoption. The [obstruction scope review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#three-generator-obstructions-prior-art-and-scope--2026-10-09-utc)
 locates the two exclusions under the existing two-generator conjecture and
 checks why their proofs do not automatically generalize. Priority is unestablished.
-The original independent C12 generic verifier is still running;
-its final proof and exact literature identification are separate open claims.
+The [C12 generic verification has been stopped](docs/reports/theory-research-architecture-assessment-2026-10-07.md#c12-calculation-retired-from-active-work--2026-10-09)
+at the user's direction: pursuing this rediscovery route further has insufficient
+new-category value. Original N/F, construction and logs remain; incomplete
+verification is not a positive proof. There is no automatic restart or obligation
+to finish the optional full verification/identity comparison.
+The user-authorized independent research continuation is active; the earlier
+known-family result is a checkpoint, not completion of its new-category goal.
+The [concurrent C7 multiplicity-two review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#concurrent-c7-multiplicity-two-scientific-review--2026-10-09)
+independently replays three restricted source exclusions, their complete affine
+reductions and conditional indicator arithmetic. It finds no defect in those
+scoped results, but does not qualify general source coverage, a new complete
+category or mathematical priority. Research continues separately from repair
+delivery; its experimental methods are not adopted into the maintained core.
+The [later bounded receiving](docs/reports/theory-research-architecture-assessment-2026-10-07.md#later-rank-8-proof-and-c7-obstruction-receiving--2026-10-09)
+cold-opens the original rank-8/max-14 NF proof and replays the exact parent-source
+comparison, supporting its disposition as an implicit known-family recovery.
+Independent arithmetic checks all 662 certificates and 67,600 inequalities of
+the stronger C7 pseudounitary obstruction; the separately reviewed categorical
+premises support that scoped nonexistence argument. It is not unrestricted
+nonpivotal nonexistence, full Lean formalization or a priority finding. No new
+category or supported-core blocker is established by these received products.
+A bounded [public-verifier storage repair](docs/reports/theory-research-architecture-assessment-2026-10-07.md#public-verifier-storage-diagnosis-and-repair--2026-10-09)
+passes local regression: 74 Python cases and 49,740 native assertions. The
+actual C12 intake/field-transport pair preserves
+all 3,117,383 F coordinates and lowers measured peak RSS by 16.3%. This is not
+a full-proof speedup measurement; no running source was hotpatched.
+Its independent receiving and publication are now complete in #164.
+The subsequent [whole-path review and local correction](docs/reports/theory-research-architecture-assessment-2026-10-07.md#verifier-whole-path-local-qualification--2026-10-09)
+traces intake through exact equations and proof reopening. It additionally fixes
+reproduced batch-record/idle-parent retention and double proof-body encoding.
+Complete D(A4), rank 14/max-2, passes all three public paths before and after:
+generic N/F/R, splitting-evidence N/F and proved-N/F plus R. End-to-end timings
+show no discernible improvement; the generic sampled RSS increases in this
+single shared-host pair. A separate retained-proof packing measurement improves
+22.8%, with identical bytes and no measured peak-allocation reduction. These
+results do not establish mathematical or whole-proof speedup.
+The common development gate and all 76 category regression cases pass without
+skips (957.465 s for the latter). The [fixed verifier delivery](docs/reports/theory-verifier-receiving-2026-10-09.md#independent-full-chain-receiving--2026-10-09)
+from `2842feefa` is independently received at `3156ca6e1`, joined with newer
+full-chain consumers at `3d3430f9d`, and published in #164, merged at `0499f0a96`.
+The receiver passes 74 focused tests, both native suites (49,740 assertions),
+and all three complete D(A4) proof/task/Worker paths. Three subsequent independent
+reviews of `472433dd5` report no actionable findings; post-merge repository CI
+passes. Those reviews did not rerun the large performance experiments or full
+release qualification. This closes the finite repair, not a universal cost
+bound or joint M3 acceptance. Public protocols, scientific predicates, original
+proofs/DBs and running research sources are unchanged. The stopped C12 case
+is not this unit's acceptance gate; no new all-family campaign is required.
 The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2026-10-04.md)
 has completed its bounded reading and exact C3/A2 convention controls, including
 genuine multiplicity. Its main project application is scoped theoretical
@@ -64,10 +110,13 @@ assertion, command or consumer across all maintained documentation.
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed
 fermionic extension #158 is merged at `8ae22bbf`. The merged extension tree
-equals its reviewed `25d8ea974` source. Published main is now `d79dc6cb`,
-including the independently reviewed #161 research-boundary correction.
-Local main has fast-forwarded to it; theory receiving merge `ed72334f` has
-the same tree, with unpublished research restored separately. Other-owner
+equals its reviewed `25d8ea974` source. The independently reviewed #161
+research-boundary correction is merged at `d79dc6cb`; local main was received
+there. Research-only #163 is merged at `6dc1c687d`; the later independently
+received verifier repair #164 is merged at `0499f0a96`, now received by the
+theory worktree through local merge `b8cc886f1`. That merge's committed tree
+equals the published main tree. Uncommitted research/planning material remains
+separate; no other owner's development branch was moved. Other-owner
 worktrees and frozen scientific sources were not merged or rewritten.
 The [closeout record](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
 separates theory implementation/receiving/publication from joint P1-A/P1-R and
@@ -87,15 +136,23 @@ keeps those qualifications distinct. Shared host cancellation/lifetime is a
 separate coordination item; specialized source-theorem tools retain their
 declared domains. This does not
 reopen the concluded core reconstruction or declare the project release ready.
-The [finite capability/consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#finite-release-capability-and-consumer-reconciliation--2026-10-06)
-maps the eight M3 duties and five P1-R conditions to actual owners and evidence.
+The [received-main reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#received-main-release-reconciliation--2026-10-09)
+maps all eight M3 duties and five P1-R conditions to their actual owners,
+qualification and completed receiving. Eleven current-source boundary controls
+pass without skips. No additional required theory algorithm or unreceived
+implementation is identified by this bounded review.
 The [current combined-source gate](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#current-combined-source-gate--2026-10-06)
 now passes, together with the complete 150-test Worker/method regression on the
 same executable bytes. Earlier failed invocations retain their failure records.
 Independent actual-consumer receiving and publication are now recorded in
-#157 and #158. Remaining release work is the other owners' qualified packages
-and the joint structural/scale and release decision, not repeating completed
-theory caller migrations or inventing another core replacement.
+#157 and #158, with the later finite verifier correction received in #164.
+Remaining release work includes publication of the separate research/documentation
+reconciliation, shared-host lifetime coordination, the other owners' qualified
+packages, and final combined-source structural/scale and release acceptance.
+The current test-inclusive checkout has 467 executable sources /227,364 lines;
+the unchanged joint 300 /120,000 ceilings remain unmet, not waived. These
+remaining duties do not require repeating completed theory caller migrations
+or another core replacement.
 The [pre-handoff adversarial research audit](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#pre-handoff-research-path-adversarial-audit--2026-10-07)
 adds actual external-agent direct use, high-multiplicity DSH tool/Worker use,
 report-only revision/reuse and scaled timeout controls. No new mathematical
@@ -187,8 +244,8 @@ contract checks also pass. Intermediate failures and their corrections are
 recorded separately. This does not change exact mathematical predicates or
 by itself imply whole P1-A/P1-R completion, a full release gate or independent
 acceptance; subsequent receiving and publication have their own evidence above.
-The [finite capability/consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#finite-release-capability-and-consumer-reconciliation--2026-10-06)
-now maps all eight M3 duties to implemented owners and scoped evidence. Current
+The [received-main capability/consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#received-main-release-reconciliation--2026-10-09)
+maps all eight M3 duties to implemented owners and scoped evidence. The retained
 rank-11/max-9 full N/F/R verification passes in 22.391 s; actual task/Worker
 reads preserve every byte, and 31 public/conditional-interpretation tests pass
 without skips. No additional core tool requirement is identified by this review.
@@ -221,9 +278,10 @@ No new framework, verifier, permission or completed-DB rewrite is introduced.
 Full-chain `f2a2269f5` accepts the fixed caller/helper and shared-reader packet
 after the earlier `220ff890f` / `040432d35` proof/context and research-record
 receiving. Theory receives the returned gate-selector correction without
-merging other-owner implementation or coordination state. That finite delivery's
-implementation and receiving sequence is concluded, not the newly reopened
-mainline architectural acceptance. Theory's
+merging other-owner implementation or coordination state. That delivery's
+implementation and receiving sequence is concluded; #157 subsequently closes
+the agreed theory cutover. The later verifier qualification gap is closed
+through #164; joint release acceptance remains separate. Theory's
 [committed-consumer reconciliation](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#committed-consumer-receiving-closeout--2026-10-04)
 now closes the category-facing review of full-chain `dda85c8e4`, with sixteen
 focused controls passing on its committed continuation `2c7a41f6b`. Selected
@@ -526,13 +584,26 @@ handoff. The universal budget is not adopted as a rejection rule; no campaign
 code, Lean dependency or new release prerequisite is imported. This is a
 distinct research delivery, not acceptance of new categories or novelty.
 
+The [newly supplied proof-trajectories audit](docs/reports/multiplicity-laws-receiving-2026-09-30.md#delivered-proof-trajectories-and-aristotle-continuation--2026-10-09)
+rebuilds all 35 returned Lean modules and independently checks the five selected
+even-case certificates: 3,308,328 finite inequalities and 76 admissible branches
+pass. The five centre-data exclusions have no admitted proofs but each uses
+four native-computation axioms. Three categorical formalization bridges remain
+admitted; the general conjecture and priority are not established. This research
+audit is separate from the local verifier handoff and adds no production tool.
+The [manuscript/premise handoff](docs/reports/multiplicity-laws-receiving-2026-09-30.md#manuscript-and-premise-handoff--2026-10-09)
+identifies the author-side evidence and citation updates, including the supplied
+Session 28 material and the distinct original/continued Lean assurance scopes.
+Specialist categorical review, final priority assessment and author adoption
+remain open; the draft itself was not edited.
+
 ### Repository contraction and scientific evidence
 
-The [current local reconstruction census](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#current-combined-source-gate--2026-10-06)
-measures **467 executable sources /226,140 lines**, including tests, on working
-source over `f741ec12c`: live-core 193 /78,593, claim-scoped 273 /147,430 and
+The [received-main reconstruction census](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#received-main-release-reconciliation--2026-10-09)
+measures **467 executable sources /227,364 physical lines**, including tests,
+on `0499f0a96`: live-core 193 /78,870, claim-scoped 273 /148,377 and
 historical 1 /117. Against the unchanged **300 /120,000** constraints, the
-remaining **167-file /106,140-line** gap is not covered by a qualified
+remaining **167-file /107,364-line** gap is not covered by a qualified
 whole-repository replacement. Earlier committed measurements retain their
 recorded source scope.
 The [earlier combined measurement](docs/reports/p1r-release-target-review-2026-09-21.md#combined-reconstruction-and-receiving-boundary--2026-10-03)

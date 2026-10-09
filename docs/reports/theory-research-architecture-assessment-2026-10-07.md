@@ -4,8 +4,12 @@ This dated research record preserves successive experiments and their actual
 sources, including then-current next steps. It is not a current development
 plan or a production-tool proposal. Current facts and order belong to
 [Status](../../STATUS.md) and the [roadmap](../ROADMAP.md); the completed
-campaign's owner receiving is recorded below, separately from the running C12
-verification and its unresolved identity claim.
+campaign's owner receiving is recorded below, separately from the C12 attempt
+(subsequently stopped) and its unresolved identity claim.
+The subsequent verifier maintenance is received and published in #164; its
+[closeout](theory-verifier-receiving-2026-10-09.md#publication-and-theory-baseline-receiving--2026-10-09)
+supersedes the dated intermediate review/publication waits below. Scientific
+receiving does not certify novelty or adopt the experimental programs as tools.
 
 ## Additional independent discovery launch — 2026-10-08
 
@@ -871,3 +875,431 @@ complete Cuntz-basis-to-F binding and unresolved verification/novelty scope.
 `PARENT_CHECK.txt` records the owner's receiving checks.
 No new production algorithm, registry, source checkout, environment,
 DB migration or remote publication is introduced by this experiment.
+
+### Public-verifier storage diagnosis and repair — 2026-10-09
+
+The C12 research caller constructs complete N/F, then calls the public
+`verify_record` with original input bytes and exact coefficient coordinates.
+It does not supply a replacement verifier or a source-theorem proof. Its
+rank-24, multiplicity-one input contains 3,117,383 F coordinates in
+752,425,726 bytes. The 115,776 associator invertibility blocks have passed;
+the generic verifier's 5,488,570,368 pentagon predicates remain in progress.
+That proof cost is distinct from unnecessary representation overhead and
+does not make this a high-multiplicity or novel-category result.
+
+Read-only process inspection found a Julia footprint of approximately
+13.8 GiB (15.5 GiB peak), a backend Python footprint of 3.9 GiB and an outer
+Python footprint of 733 MiB. Footprint includes compressed/swapped memory;
+it is not the same as simultaneous resident RAM. An earlier Julia footprint
+was larger, so these observations alone do not establish a growing leak.
+The shared-tool chain contained three avoidable costs:
+
+- Python retained its expanded input/parent JSON trees throughout the native
+  proof, after their validation and exact parent binding were finished.
+- Julia allocated a second JSON tree when unwrapping its duplicate-key-aware
+  parser. It also copied a mutable algebraic number per coordinate, despite
+  only 55 distinct supplied coefficient literals in this input.
+- Complete singleton F/R blocks were separate nested dictionaries, and the
+  exact number-field transport expanded them into separate blocks again.
+
+The bounded repair releases the finished Python intake trees; unwraps the
+privately owned Julia parser tree in place; reuses immutable label strings;
+and shares exact coefficient representatives and singleton blocks only
+inside the verifier's private read-only load. Ordinary mathematical readers
+still receive independently mutable coordinates and blocks. One private
+transport helper serves F and R without duplicating singleton blocks. No
+scientific coordinate, equation, input/proof format, research route or agent
+interface is removed or changed. Original evidence and DBs are untouched.
+
+The completed paired measurement reads the original C12 files without copying
+them. Both runs perform complete intake, F-domain checks, exact degree-24 field
+replay and transport of every F coordinate; every transported coordinate is
+compared with the checked exact image. They do **not** rerun the pentagons.
+
+| Completed workload | Before | After |
+| --- | ---: | ---: |
+| Process wall time | 119.72 s | 95.55 s |
+| Peak RSS | 15,246,688,256 bytes | 12,760,596,480 bytes |
+| Peak memory footprint | 15,124,820,376 bytes | 12,669,561,392 bytes |
+| Supplied F coordinates checked/transported | 3,117,383 | 3,117,383 |
+| Checked exact field-image values | 56 | 56 |
+
+This single paired run on the shared host measures a 16.3% lower peak RSS and
+20.2% lower wall time for that intake/transport workload. It neither measures
+the separate Python-lifetime saving nor predicts full-verification speedup.
+The original long-running C12 verifier has not been restarted or hotpatched.
+
+Evidence is in `WORK/theory-verifier-storage-20261009-at0e5HiL`:
+`measure_load.jl`, `intake-before.log`, `intake-after.log` and `tests.log`.
+The baseline reuses the actual C12 frozen source; the three affected production
+files were byte-equal to pre-repair `6dc1c687d`. One small, immutable candidate
+source snapshot reuses the qualified environment. Keep it until the repair's
+review/reproduction dependency ends; it is not a new permanent checkout or DB.
+Regression results:
+
+- `matrix_hexagon_test.jl`: 6,842 assertions pass in 32.92 s. This includes
+  independent editable elements, unchanged private shared inputs after exact
+  verification, complete F/R, genuine multiplicity in Rep(A4), and missing or
+  damaged coordinates. Shared and ordinary loads have the same verdicts.
+- `verify_scalar_progress_test.jl`: 42,898 assertions pass in 48.63 s,
+  including exact coefficients/field images, duplicate JSON keys, strict-unit
+  premises and verdict-inert progress. Log: `progress-tests.log`.
+- All 74 `verification.category_test` cases ultimately pass without skips.
+  The first full run takes 946.611 s: 73 pass, while one research-consumer test
+  errors because the test snapshot omitted the two committed DSH contract
+  schemas. The failure occurs before that consumer reaches mathematics.
+  After all snapshot consumers finish, those schemas are copied from the same
+  base; the affected test passes in 55.077 s (`consumer-recheck.log`). The
+  original failure remains in `tests.log`; no production workaround is added.
+  Coverage includes source proofs, conditional R-on-NF, retained original
+  evidence, cold readers, adverse inputs, native failures and input-tree
+  lifetime on both successful and failed native calls. Complete rank-14/max-2
+  D(A4) passes both generic and splitting proofs, in 53.705 s and 23.729 s;
+  these are qualifications, not a paired proof-speedup claim.
+- Diff, source-lifecycle and task-ledger checks pass. Whole-repository release
+  gates and a live-agent acceptance campaign are not rerun for this repair.
+
+The local implementation/test unit is complete; independent review and
+publication are separate. The dominant full-pentagon cost remains, and no
+new generic solver speedup or C12 acceptance is claimed. Conclude this bounded
+shared-tool maintenance unit rather than continue an open-ended optimization
+campaign or reopen the agreed reconstruction unit.
+
+### C12 calculation retired from active work — 2026-10-09
+
+At the user's scientific-priority correction, the C12 generic-verification
+process tree and its dedicated watcher are stopped; the two idle terminal panes
+are closed. The reason is insufficient new-category value given the concrete
+rediscovery evidence, not a failed category predicate or a need to benchmark
+another implementation. Completing this calculation is not an objective in
+itself. Previously spent time and a faster intake path do not justify more
+multi-day computation, an automatic restart or further optional identity work.
+
+The last logged pentagon observation is 1,545,584,128 / 5,488,570,368
+(approximately 28.16%). Cancellation returns `KeyboardInterrupt`; no positive
+`CATEGORY.json` was produced. Original complete N/F, coefficient coordinates,
+construction programs and logs remain in the existing research root. These
+partial checks neither prove nor refute the full category. Earlier statements
+in this report that the verifier is running are historical observations,
+superseded by this decision, not instructions to resume it.
+
+The independent new-category research agent and its computation continue
+unaffected. The qualified shared-tool memory repair remains a separate local
+delivery awaiting review/publication, not a reason to keep pursuing C12.
+
+### Verifier whole-path qualification gap — 2026-10-09
+
+The subsequent direction review distinguishes the completed local storage
+increment from the still-unqualified whole-path efficiency/ownership claim.
+The earlier reconstruction closed real mathematical and caller boundaries,
+but did not detect all representation/lifetime overhead. Passing predicates
+and the intake/transport measurement above cannot establish that remaining
+field transport, equation and proof-IO costs are necessary or acceptably
+implemented. Those are review questions, not additional reproduced defects.
+
+The selected next unit is the [finite verifier-path correction](../design/theory-development-execution-plan.md#complete-verifier-path-qualification),
+not another core reset or C12 continuation. This refines the earlier instruction
+to conclude the local memory repair: retain its passing evidence, inspect
+analogous causes along the affected chain and qualify the complete delivery.
+The documentation update claims no further implementation, complete-path cost
+result or independent acceptance. The [roadmap](../ROADMAP.md#priority-order)
+owns execution order; the authorized independent research continues separately.
+
+### Verifier whole-path local qualification — 2026-10-09
+
+This implements the finite correction selected above. The traced path is the
+actual public `category_execution.verify_record`/batch caller, Python intake,
+Julia exact reconstruction and checked coefficient image, complete equations or
+qualified splitting witness, then original proof retention and cold reopening.
+It does not add a research route, verifier protocol, cache service or constructor.
+
+| Traced responsibility | Finding and disposition |
+| --- | --- |
+| Intake and indexed mathematical input | The preceding storage repair removes finished Python parse trees and duplicate private Julia trees/values/blocks. Complete coordinate accounting is unchanged. |
+| Shared exact values | Private verification kernels read the shared coefficients and blocks; editable readers still own independent mutable elements. Source review and ordinary/shared positive and adverse controls cover this boundary. The transport helper preserves each exact coordinate, including zeros and genuine-multiplicity blocks. |
+| Persistent batch lifetime | Reproduced: the previous record remained live during the next proof, and the last parent remained live while idle. Release written records/results/input bytes after each result and the parent after its batch. No lifetime extension or new worker protocol is needed. |
+| Proof encoding | Reproduced: `CategoryRecord.build` encoded the complete body twice. Encode once and reuse those bytes for the existing binding and envelope. A byte oracle covers ordinary and conditional-parent records, Unicode and finite runtime metadata. The record format and proof checks do not change. |
+| Exact-field construction | F and R may require different fields. The second image is not automatically redundant; no persistent image cache or cross-domain reuse is introduced. This case's second checked image replay takes about 0.0004 s, so it is not the measured bottleneck. |
+| Equations and reductions | Generic proof still checks all required predicates. Existing complete splitting evidence discharges its premises; an NF parent binds every N/F coordinate before conditional R. No predicate is omitted merely because a value/block is shared. |
+| Original evidence and consumers | Preserve original bytes, executed source and parent evidence. Retention/reopening and actual research-consumer controls remain separate from mathematical execution. No historical proof or DB is rewritten. |
+
+Both new lifetime/serialization regressions failed before their respective
+repairs and pass after them. The failure tests observe actual scalar verification
+and record construction; mocked source/native plumbing does not substitute for
+the separate native mathematical controls.
+
+The complete-path comparison uses the same D(A4) input, rank 14 and maximum
+multiplicity 2: 497 N rows, 62,317 F and 539 R coordinates. Each of the six
+runs completes the public verifier, writes its record and reopens the original
+input and any parent. All return `PROVED` with identical scientific checks.
+The baseline already contains the preceding storage repair; this pair qualifies
+the two additional Python changes, not the cumulative gain over published main.
+
+| Complete public path | Before wall | After wall | Before sampled tree RSS | After sampled tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Generic N/F/R | 53.807 s | 54.243 s | 3.093 GiB | 3.459 GiB |
+| N/F with complete splitting evidence | 20.686 s | 20.901 s | 2.129 GiB | 2.100 GiB |
+| Original proved N/F plus R | 20.133 s | 20.475 s | 1.987 GiB | 1.987 GiB |
+
+RSS is sampled every 0.5 s across the caller and descendants, not an exact
+instantaneous peak. The generic sample increases; this single shared-host pair
+does not establish a memory or whole-proof speedup. Native code is identical
+between these arms. Records retain the different executed Python source, so
+their differing source-bearing bytes are expected, not a changed input or proof
+format. Internal events identify the same dominant work: 8,982,806 pentagon
+predicates take 32.627/32.485 s; 127,948 hexagon predicates take 0.289/0.297 s.
+Exact reconstruction takes 1.463/1.536 s and first image replay 0.0575/0.0605 s.
+Startup and other necessary checks remain included in complete wall time.
+
+Separately, repacking the retained rank-17/max-16 NF proof five times with its
+original checks, runtime and source reduces median packing time from 0.031443 s
+to 0.024280 s (22.8%). All 8,035,053 output bytes remain identical; traced peak
+allocation is unchanged at about 24.9 MB. This is a small serialization saving,
+not a mathematical speedup or another category verification.
+
+Evidence: `WORK/theory-verifier-chain-20261009-erCpRG`, including
+`measure_chain.py`, `measure_record.py`, `run_qualification.sh`, before/after
+results, all six proofs, internal progress and `qualification.log`. The baseline
+reuses the preceding qualified snapshot; one small candidate snapshot contains
+the three additional changed files. Both remain frozen while in use and are
+temporary review dependencies, not permanent code/DB copies.
+Compared with the working tree, the candidate differs only in an older explanatory
+comment in `SpecIO.jl`; executable source matches. Keep the actual executed source
+with its evidence rather than editing the snapshot or repeating long tests for
+that comment correction.
+
+The common development push suite passes, including source lifecycle, privacy,
+scientific references, exact JSON and affected shared scientific/Worker controls.
+All 76 Python/native-backed category cases pass without skips in 957.465 s.
+They cover scalar and genuine-multiplicity NF/NFR, ordinary/splitting/near-group
+proofs, conditional R, erroneous coordinates and witnesses, operational
+nonresults, complete original reads and actual research-method consumers.
+The preceding 49,740 native assertions cover the same native executable logic.
+Independent review, required actual-consumer acceptance and publication remain
+pending. No whole-project M3 acceptance, arbitrary-input complexity bound or
+completed C12 verification is claimed. The observed costs do not justify another
+unbounded optimization queue.
+
+**Local checkpoint and receiving boundary.** The source-backed audit, necessary
+repairs, complete feasible controls and cost measurements are complete at this
+scope. Changed documentation links, privacy, scientific-reference, lifecycle,
+ledger and whitespace checks pass. The test driver exits 0; its dedicated
+watcher/session is retired after saving the log. Independent research is not
+stopped or hotpatched. The next work is independent repair review, the bounded
+consumer receiving described in the [owner handoff](theory-p1r-owner-handoff-2026-09-30.md),
+and separately authorized publication. No additional correctness blocker was
+reproduced in this traced scope; that is not proof of globally optimal cost or
+unrestricted mathematical coverage.
+
+The repair is subsequently packaged as local commit `2842feefa`, with its own
+[self-contained receiving report](theory-verifier-receiving-2026-10-09.md).
+That fixed eight-file delivery excludes this research report and the discovery
+methods/results below. Independent receiving and remote publication remain open;
+preparing the handoff does not claim either.
+
+### Concurrent C7 multiplicity-two scientific review — 2026-10-09
+
+This bounded receiving review runs alongside the independent research, without
+editing its source, changing its goal or restarting C12. The subject is the
+rank-14 ring with seven invertibles, seven noninvertibles and maximum
+multiplicity two: `g rho = rho g^-1`, `rho^2 = 1 + 2 sum_g g rho`.
+No complete category for this ring has been obtained. The campaign's separately
+proved rank-8/max-14 NF is reported as known-family recovery; its rank-28 GH14
+NF remains an unqualified proposal. Neither establishes the discovery goal.
+
+**Three exact source exclusions received.** A receiving-only rational-pair
+implementation of `Q(sqrt(2))` imports no campaign arithmetic, solver or verifier.
+It reads the original equations, variable maps, retained generators and native
+ideal-membership weights. Each eliminated-variable relation follows from the
+original linear rows, and substituting into every original equation gives
+exactly the retained normalized generator set. This checks both directions of
+the affine reduction, not only that the proposed embedding satisfies a subset.
+For each certificate it recomputes `sum(weight_i * generator_i) = 1`; removing
+the first nonzero weight term makes the proof fail.
+
+| Retained input and explicit restrictions | Original / reduced variables | Original equations | Certificate terms | Independent replay |
+| --- | ---: | ---: | ---: | ---: |
+| `q00-auto3-certificate-v2`: multiplication on `1+rho`, trivial third rotation, extra `g -> 3g` symmetry | 23 / 21 | 5,049 | 88 | 3.236 s |
+| `q00-auto2-certificate-v1`: same multiplication/rotation, weaker `g -> 2g` symmetry | 44 / 42 | 9,960 | 82 | 7.589 s |
+| `nonq00-auto3-gauge-certificate-v1`: no multiplication boundary, extra `g -> 3g` symmetry and the stated real-quartic gauge | 28 / 25 | 5,370 | 17 | 5.334 s |
+
+All 20,379 original equations and 187 weight terms pass. The combined checker
+peaks at 997,163,008 RSS bytes; it does not repeat Groebner-basis construction.
+The failed first certificate export used a reserved native identifier; the
+successful successor and independently replayed weights resolve that operational
+failure, which was never a mathematical negative.
+
+These are exact exclusions of the **retained restricted polynomial inputs**.
+The group symmetries are additional ansatz assumptions, not established normal
+forms. The real-quartic gauge is justified in the stated unitary real-structure
+setting; it is an extra restriction on arbitrary formal nonunitary points.
+This replay starts at the retained specialized sources. The broader-source
+specialization, operator derivation and source-to-category completeness were
+inspected but are not independently qualified by the certificate check. No
+unrestricted ring nonexistence follows.
+
+**Indicator restrictions reviewed separately.** An independent integer-ring
+calculation checks all 2,744 associativity triples, 196 dual/unit pairs and
+14 induction-forgetful classes. Exact arithmetic reproduces the six third-
+rotation norm tests and `Norm(700+490 sqrt(2)) = 9800`. The necessary induction
+and center-twist premises were checked against
+[Ostrik, Proposition 2.4 and Theorems 2.5/2.13](https://arxiv.org/pdf/1309.4822)
+and [Ng--Schauenburg, Theorem 4.1](https://arxiv.org/pdf/math/0601012).
+[BNRW Theorem 3.9](https://arxiv.org/pdf/1310.7050) applies to spherical fusion
+categories, not only braided input categories: its prime-support conclusion
+allows the third-power Galois action here. Under the stated positive spherical
+premises the campaign's deduction `nu_3(rho) = 2` is consistent with these
+sources and the independently checked arithmetic. It does not require the
+extra multiplication boundary or give an arbitrary nonpivotal restriction.
+
+The later fourth-indicator note changes research branch selection, so it also
+receives a bounded check. The grouping-of-strands identity and rotation order
+are supported by [Ng--Schauenburg, Eq. (5.4) and Theorem 5.1](https://arxiv.org/pdf/math/0503167).
+An independent `Q(zeta_32)` calculation reproduces all 16 orbit types, 64 exact
+dual inequalities with strict odd-part slack, and all 382 allowed trace cases.
+The arbitrary-conductor step is reviewed mathematically: higher two-primary
+orbits and nonsquarefree odd parts have zero relevant moments; the other odd
+parts have strictly positive cost slack. It is not a finite conductor cutoff.
+Together with the stated center decomposition and required prime-5 support,
+this supports the conditional restriction
+`nu_2(rho)=1`, `nu_4(rho) in {i,-i,2+i,2-i}`, and `32 | FSexp`.
+No defect was found in that scoped argument; this is mathematical review plus
+independent arithmetic, not a fully formalized categorical proof or a priority
+finding. The running implementation of these indicator constraints is not
+qualified by checking the separate arithmetic note.
+
+**Construction coverage remains distinct.** Earlier source charts used the
+positive second indicator. The campaign has now retained both signed charts;
+the receiving checker verifies each one's 784 coordinate indices, 3,136
+directed relations, 1,564 compiled linear equations and star/j1 identities.
+These checks establish consistency, not necessity or completeness of the
+nonlinear construction. Omitting the negative-sign nonlinear solve is supported
+only in the preceding pseudounitary setting, not by the earlier three ideals.
+[Izumi's near-group construction, Section 3 and Remark 3.2](https://arxiv.org/pdf/1512.04288)
+does not directly establish the campaign's free-orbit adaptation or transfer
+antiunitary arguments to arbitrary nonunitary categories. A future positive
+source point still needs complete N/F and qualified verification; a broader
+negative needs its actual coverage/necessity proof. This noncommutative ring
+cannot carry a braiding, so the present positive target is NF, not NFR.
+
+Evidence remains in `WORK/theory-open-research-20261008-Z9K4Cxun/research`;
+the three certificate paths above are under `work/higher-multiplicity-c7m2-`.
+Fresh receiving material is in `WORK/theory-c7-source-receiving-20261009-tepURy50`:
+`replay.py`, `results.json`, `replay.log`, `check_boundaries.py`, `boundaries.json`,
+`check_fourth.py` and `fourth.json`. The latter two computations take 0.068 s and
+0.0012 s respectively. No new checkout, category/proof copy or production tool
+is created; originals remain read-only and the small checkers remain with this
+review evidence. No new shared-core correctness blocker was reproduced. Receive
+the scoped results without importing the campaign's experimental framework or
+extending release gates; the separately qualified verifier repair still awaits
+its own independent review, consumer receiving and publication.
+
+### Later rank-8 proof and C7 obstruction receiving — 2026-10-09
+
+This later, bounded review receives two distinct products. It does not rerun
+complete known-category verification or adopt the campaign's experimental code.
+The separate verifier repair has meanwhile been received and published in #164;
+the preceding section's then-pending delivery is closed.
+
+**Rank 8, maximum multiplicity 14: complete NF, not a new-category finding.**
+The current public reader cold-opens the original `CATEGORY.json`, with process
+creation forbidden, and returns `PROVED NF`. Its input exactly matches all
+46,559 supplied F coordinates, 71 N rows and no R coordinates. All 23 embedded
+implementation files match the executed frozen source. A damaged input binding
+is refused. This receives the existing generic verification; it does not repeat
+its 10,187,786 pentagon predicates or independently qualify its arithmetic.
+
+The comparison is more than matching a rank or fusion ring. Exact replay checks
+the RW metric/phase/Galois transport for `gamma=[[3,4],[20,27]]`, all eight torsion
+sign choices through six orbit representatives, and the complete affine charts.
+Each chart has six free coordinates: its explicit characteristic-zero solution
+and rank-22 minor together establish the linear reduction's completeness.
+Five 84-by-84 nonzero Macaulay minors exclude five charts. The remaining
+82-by-82 complement minor reduces every degree-at-most-three monomial to
+`1,t`, including each variable and `t^2`, giving quotient dimension at most two.
+The selected row multipliers never introduce terms above degree three; the
+modular matrix replay is not silently truncating higher-degree exact terms.
+
+Both distinct quadratic roots satisfy all 869 retained source identities
+(one zero-coordinate, 28 Fourier, 28 reflection, 28 autocorrelation and 784 cubic
+checks). The group automorphism `(x,y)->(-x,y)` exchanges the roots and fixes the
+twisting subgroup pointwise. Together with the existence and source conversion
+in [Radchenko--Wheeler, Proposition 10, Theorem 5 and Section 5.4](https://arxiv.org/html/2609.21892v2),
+this supports the parent-source identification. The child construction uses
+the twisted operation of [Izumi, Section 12.2 and Theorem 12.17](https://arxiv.org/pdf/1512.04288).
+Its retained constructor and source-to-child derivation were inspected; this
+review does not independently regenerate all child coefficients or provide a
+new tensor-equivalence certificate. The qualified NF proof is separate from
+that construction comparison. Conservatively receive this as an implicit
+known-family recovery, not novel discovery, arbitrary C7+14 classification,
+braided data or physical qualification. In particular, Izumi's stated C*-input
+theorem is not a blanket unitarity theorem for RW's nonunitary inputs.
+
+The source replay reuses the campaign's reviewed Python/FLINT arithmetic;
+it is not a second independent field implementation. The bounded receiver takes
+2.780 s and peaks at 173,457,408 RSS bytes. Six exact minors and both source
+points are checked without another Groebner calculation. Sixteen original input,
+proof and comparison files remain byte-identical.
+
+**Rank 14, maximum multiplicity 2: pseudounitary obstruction received.**
+This is the different, noncommutative C7 inversion ring stated in the preceding
+section, not the rank-8 near-group above. A new receiver imports no campaign
+arithmetic, optimizer or verifier. It reconstructs powers from the full sparse
+fusion table, rotation-space dimensions and parity restrictions, cyclotomic
+moments, and root-orbit sums using integer arithmetic and `Fraction`.
+
+| Moment stage | Complete cases checked | Surviving targets | Orbit types |
+| --- | ---: | ---: | ---: |
+| Fifth | 22 | 8 | 80 |
+| Tenth | 110 | 8 | 88 |
+| Twentieth | 200 | 10 | 96 |
+| Eighth added | 330 | 8 | 112 |
+
+All 662 rational primal/dual certificates and 67,600 dual inequalities pass;
+case coverage and reconstructed targets agree. Sixteen changed-target,
+changed-indicator, changed-dual or changed-primal controls fail as required.
+The final targets force the fifth-rotation invariant dimension `n0=81`.
+The arbitrary-conductor reduction is mathematical, not a finite search cutoff:
+Ramanujan sums and the selected moments' valuations make the omitted higher
+prime-power orbits zero-moment, positive-cost terms. Their omission relaxes the
+lower-bound problem. The order-64 contribution and eighth-rotation parities
+justify the final case reduction; no sampled twists are treated as exhaustive.
+
+The categorical premises are reviewed separately from this arithmetic, extending
+the preceding induction, Cauchy and rotation review. For the **canonical
+Drinfeld-center normalization**, [Dong--Lin--Ng, Eq. (4.3) and Lemma 4.2](https://arxiv.org/pdf/1201.6644)
+give the signed S-permutation and squared Galois action on twists used here.
+The automorphism `sigma_17` fixes the positive dimension column in `Q(sqrt(2))`.
+It therefore preserves the remaining sectors and their squared weights, forcing
+the fifth indicator to be real. Fifth-rotation conjugate eigenvalues then force
+`n0` even, contradicting 81. This does not incorrectly apply the unnormalized
+twist law of a general modular category or assume the original category braided.
+
+No gap was identified in this scoped written argument plus exact certificate
+replay. It supports nonexistence of **pseudounitary** categorifications of the
+specified ring, without the earlier extra group-symmetry or multiplication
+ansatz. It is not a fully Lean-formalized categorical proof, an exclusion of
+arbitrary nonpivotal categories, or a priority finding. Eight original moment
+files remain byte-identical. The exact receiver runs in about 1.5 s with about
+30 MB peak RSS; the system-Python attempt lacked the configured Python's
+`zip(strict=...)` support, so the successful run uses the existing project
+environment without a compatibility change.
+
+**Disposition and focus review.** Both products are useful scientific outputs;
+neither is a new category or completion of the independent discovery goal.
+No supported-core blocker was reproduced, so there is no justified new
+framework, optimizer, compatibility layer or compulsory research route to add.
+The independent researcher remains on other construction questions; its later
+outputs are not accepted by this review. Keep that research separate from the
+finite final-source release/structural reconciliation and the remaining
+Multiplicity Laws categorical-premise, contribution and manuscript review.
+
+Receiving evidence is `WORK/theory-research-receiving-20261009-hRUftgVA`:
+`receive_c7.py`, `c7-results.json`, `receive_rank8.py`, `rank8-results.json` and
+small source-replay outputs. The 104 KiB directory reuses the original input
+tree through a read-only-in-use link; no checkout, environment or category DB
+is copied. The original dependency remains
+`WORK/theory-open-research-20261008-Z9K4Cxun/research`. Preserve that relationship
+for review; these case-specific receiving scripts are evidence, not maintained
+public tools. No production source, frozen research source or original proof
+was changed, and no new heavy verification was launched.

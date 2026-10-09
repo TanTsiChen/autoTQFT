@@ -16,18 +16,21 @@ batches remain separate from this owner-authored packet. The
 records the merged #157 core and separate #158 extension. Earlier pending
 actions below retain their historical source scope; they are not a current
 instruction to repeat the completed theory reconstruction.
+For current acceptance, use the [received-main release reconciliation](#received-main-release-reconciliation--2026-10-09),
+which includes the later received repairs and distinguishes the remaining
+shared-host and joint scale/release decisions.
 The [#141–#144 closeout](theory-receiving-closeout-2026-09-29.md#pr-141144-publication-and-theory-receiving--2026-10-01)
 now records independent review, sequential publication and theory receiving.
 F-R2 and the bounded F-R3/F-R4 replacements are closed at those scopes;
 the unresolved joint structural/scale outcome below is not thereby closed.
 
-For the current incoming theory source, start with the
+For the successor source reviewed in #157, start with the
 [receiver-probe recheck and fixed source tail](#receiver-probe-recheck-and-fixed-source-tail--2026-10-07),
 then the [finite capability/consumer reconciliation](#finite-release-capability-and-consumer-reconciliation--2026-10-06)
 and [combined-source gate](#current-combined-source-gate--2026-10-06), then the
 [successor procedure](../design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
 and the [execution-inheritance audit](#execution-inheritance-audit-and-construction-correction--2026-10-05).
-The current packet identifies the implemented successor and caller delta;
+That packet identifies the implemented successor and caller delta;
 sender qualification is not independent receiver acceptance. Earlier records
 retain their then-current source and conclusions.
 The existing [complete-cutover publication packet](#complete-cutover-publication-packet--2026-10-04)
@@ -44,6 +47,21 @@ records that distinction without discarding later theory work. The
 [scope/scale decision brief](#the-unresolved-scale-decision) remains input to the
 joint decision **after** the owners' implementations, not a prerequisite for
 independent theory work or a decision made by this packet.
+
+The subsequent verifier repair from **`2842feefa`** is independently received
+at `3156ca6e1`, integrated with the newer full-chain consumers at `3d3430f9d`,
+and published in #164, merged at `0499f0a96`. The
+[verifier receiving record](theory-verifier-receiving-2026-10-09.md#independent-full-chain-receiving--2026-10-09)
+retains the seven-file implementation/test scope, complete-path costs and actual
+consumer evidence. Three independent PR reviews report no actionable findings.
+No resubmission or repeat caller migration remains for this repair. Uncommitted
+planning/research material is outside that publication; original proofs and the
+running researcher's frozen source remain untouched. The receiving scope covers
+verification and original-proof downstream use, including conditional NF-parent
+binding and operational nonresults; it is not numerical/lattice physical E2E
+or joint release acceptance.
+[Status](../../STATUS.md#current-code-state) and the
+[roadmap](../ROADMAP.md#priority-order) own current state and order.
 
 For the three-side reconstruction discussion, read the
 [theory recommendations for joint repository reconstruction](theory-joint-reconstruction-recommendations-2026-10-03.md).
@@ -5219,8 +5237,92 @@ The user-selected Multiplicity Laws prior-art/proof review continues as science,
 with conditional formal statements, the written categorical bridge and novelty
 kept distinct. The already running C12 generic verifier retains its frozen
 source and original output; its unfinished result is not a release gate.
+Subsequent decision: [C12 is stopped on 2026-10-09](theory-research-architecture-assessment-2026-10-07.md#c12-calculation-retired-from-active-work--2026-10-09)
+for insufficient new-category value; the preceding observation is not a
+continuation/restart instruction. Original research data remain available.
 
 Other owners' reconstruction/E2E, joint structural/scale resolution and final
 release qualification are still open. No new category, general fermionic/spin
 TQFT interpretation, Hamiltonian realization, R4 census, whole-repository size
 waiver or production DB activation follows from this closeout.
+
+## Received-main release reconciliation — 2026-10-09
+
+**Source and decision.** Theory receiving merge `b8cc886f1` has the same
+committed tree as main `0499f0a96`. The local unpublished delta is documentation
+and task records, not another implementation. This review reconciles the
+existing eight M3 duties and five P1-R conditions; it adds no acceptance
+criterion. The October 6 table's then-pending qualification, consumer receiving
+and publication have since completed through #157, #158, #161 and #164.
+Their original evidence is reused at its declared scope, not relabelled as a
+new full-repository release run. No additional required theory algorithm or
+unreceived theory implementation is identified by this reconciliation.
+
+| Existing M3 duty | Received implementation and qualification on the relevant source | Current disposition |
+| --- | --- | --- |
+| Complete scalar and genuine-multiplicity NF/NFR | `verification.category` → `backends.category_execution` → `evidence.category_record`; #157 qualifies the independent chain. #164 qualifies the changed input/record lifetimes and native read-only storage, with complete generic NFR, splitting NF and original-NF-plus-R controls. | Implemented and received within the declared exact-coordinate and witness domains. No arbitrary-N completion or resource-independent runtime guarantee. |
+| Structured and supplied/generated proposals | Existing independent constructors, raw complete-input intake, actual CLI/Worker and generated rank-11/max-9 NFR receiving; construction owners are unchanged by the subsequent repair stack. | Implemented and received. A constructor catalogue is neither a route whitelist nor a completeness/novelty claim. |
+| Open executable method research | #157's actual method/Worker, revision, findings and producer-ledger-independent selected products; #161's usable diagnostics and fault-isolated method listing. Confined source remains untrusted until ordinary output verification. | Implemented and received. Shared host wait/compute lifetime is the separate open item below, not a second method framework. |
+| Exact correctness and useful performance | Qualified generic equations and selected source/splitting reductions retain their original premises and independent controls. #164 has 74 receiver tests, 49,740 native assertions and complete D(A4) consumer paths; its report separates intake-only and whole-proof cost. | The finite correction is closed. The counts describe one qualification scope, not the sum of overlapping PR reviews or an all-input complexity bound. C12 stays stopped. |
+| Scoped identity and separate research products | Direct comparisons/partitions and original-evidence readers remain; #161 permits NF comparison of an original NFR proof without copying or weakening its recorded proposition. Reports and methods do not require a completed category. | Implemented and received at their named domains. Uncomputed identity/novelty stays uncomputed; specialized near-group source comparison is not a universal matrix-identity algorithm. |
+| Conditional modular/TQFT data | Supplied-witness original-input interpretation remains optional. Separate #158 qualifies pointed unitary super-modular orbit data, including reduced S and squared twists, and its actual consumer. | Implemented and received at that scope. Neither a general spin TQFT nor a successful fermionic phase-identification experiment is claimed. |
+| Actual downstream use | #157/#158 public/task/Worker receiving; #161 receiver corrections; #164 receiver `3156ca6e1`, newer consumer join `3d3430f9d` and reviewed publication `472433dd5` are now in main. Exact original data/context and unavailable optional claims survive actual consumption. | The theory delivery has no outstanding consumer acceptance for these changes. Future shared-consumer changes require their own affected checks, not repetition of this handoff. |
+| Maintainability and whole-repository handoff | The reconstructed owners, retired fresh executors, necessary independent mathematics and cold readers are qualified. Current documents now distinguish completed theory duties from research and other-owner work. | The defined theory unit is closed; joint structure/scale, final combined qualification and release remain open. No theory-only size waiver or whole-project acceptance follows. |
+
+**Five structural conditions.** (1) Scientific ownership is explicit in the
+mathematics/execution/evidence split, with optional identity and interpretation
+separate. (2) Direct complete data reaches verification without a constructor,
+research ledger or host; completed reads do not rerun mathematics. (3) The
+covered fresh legacy executors are retired, while needed independent science
+and actual original-data readers remain. (4) Isolated experimental methods and
+selected Python/native kernels are replaceable through mathematical inputs,
+not a new runner/store or a frozen research route. (5) Qualified science remains
+usable through positive, adverse, operational, original-read and actual-consumer
+controls. These establish the finite theory reconstruction's conditions, not
+the other two sessions' implementations or the joint repository-size result.
+
+**Current-source checks.** Comparing #157 main `21538dcdc` with `0499f0a96`
+attributes the later mathematical/product changes to the separately qualified
+pointed interpretation, research-boundary and verifier-storage deliveries.
+Completion owners and the generic equation predicates were not replaced.
+Eleven bounded current-source tests pass in 2.230 s, without skips: all seven
+`IndependentProofContextTest` controls, the unreadable-method-index control,
+and the three Python intake/batch/record ownership regressions. No new native
+campaign or unchanged long qualification is run. Existing #164 native and
+complete-path evidence remains the authority for its storage change.
+
+The current test-inclusive lifecycle inventory has **467 executable sources /
+227,364 physical lines**: live-core 193 /78,870; claim-scoped 273 /148,377;
+historical 1 /117. Counts use the inventory paths and `wc -l`, and describe this
+whole checkout, not theory production code alone or a projection of unmerged
+owner work. Against the unchanged 300 /120,000 joint ceilings, the gap is
+167 /107,364. It is unresolved; neither labels, file concatenation nor deleting
+required qualification proves maintainability. Other owners' agreed work and
+the joint scope/scale decision must resolve it explicitly.
+
+**Remaining receiving/release decisions, in order.**
+
+1. Publish the separate research/documentation reconciliation when authorized;
+   it is not another unreceived verifier change. Keep original proof archives,
+   source recovery and active researcher inputs intact; retire temporary copies
+   only after their actual consumers finish.
+2. Full-chain coordinates the existing [host lifetime item](theory-pr157-chain-audit-2026-10-08.md#shared-host-handoff-waiting-is-not-computation-lifetime).
+   A DSH wait timeout currently does not stop the serial Python calculation or
+   free its Worker. The release must not advertise cancellation/compute bounds
+   that this path does not supply. Decide whether the declared first-release
+   use requires that behavior or explicitly retains wait-only semantics; if
+   required, one shared owner qualifies cancellation, late results and subsequent
+   calls across affected consumers. Theory must not silently waive a real
+   requirement or build a second Worker/supervisor.
+3. When the other owners' agreed implementations are ready, join their actual
+   receiving, final-source affected qualification, current instructions and
+   storage disposition; resolve the five structural conditions and numeric
+   conflict on that combined source. Full-chain coordinates M3/release, with
+   theory co-review of changed category meaning. No claim is made here about
+   uninspected numerical/lattice readiness.
+
+Independent high-rank/genuine-multiplicity research and the Multiplicity Laws
+author followup proceed separately. A new category, universal formal MB proof,
+R4 census or all external DB reproduction is not an additional release gate.
+The next implementation must fix an evidenced supported-capability gap; this
+reconciliation is not permission for another indefinite reconstruction cycle.

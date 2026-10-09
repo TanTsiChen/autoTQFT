@@ -225,3 +225,22 @@ proofs are unchanged. The qualified environment was reused without copying it.
 No large C12 calculation or complete theory release battery was restarted.
 Sender qualification, this independent receiving, PR publication and subsequent
 independent PR review remain distinct. Merge is not part of this receiving.
+
+## Publication and theory baseline receiving — 2026-10-09
+
+PR #164 merged at `0499f0a964e2e72ddaa47b1b4592cf2ba70c1682` after three
+independent reviews of `472433dd5` reported no actionable regressions. Each
+review passes 74 selected tests and both native suites (49,740 assertions);
+one additionally checks 256 proof-byte equivalence/round-trip cases. These are
+overlapping qualifications, not totals to add together. Post-merge repository
+CI passes; it does not replace the recorded scientific controls or full M3
+qualification. The reviews do not extend the performance claims above.
+
+Theory receives published main through local merge `b8cc886f1`, whose committed
+tree equals `0499f0a96`. Only this report needed add/add reconciliation; the
+remote receiving section was preserved in full. Uncommitted theory research
+and planning material, original proofs and the active research snapshot are
+not part of that merge. The finite verifier repair is implemented, independently
+received, reviewed and published. It is no longer a pending delivery or an open
+optimization programme; joint release acceptance and other-owner duties remain
+separate.

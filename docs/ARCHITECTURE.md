@@ -131,6 +131,12 @@ checklist. The [construction procedure](design/theory-development-execution-plan
 qualified the direct mathematical/product path and its actual research callers.
 Further changes need a concrete gap; completing this theory unit does not settle
 other owners' architecture or the joint repository structural/scale decision.
+Ownership includes parsed/typed representations and their lifetimes, not only
+module imports. Necessary exact checks and original evidence do not justify
+retaining unused expanded data at every boundary. The
+[complete-verifier qualification](design/theory-development-execution-plan.md#complete-verifier-path-qualification)
+checks those responsibilities through actual callers; it does not prescribe
+a new storage protocol, public interface or language-wide replacement.
 Reusable algorithms do not carry an
 automatic right to their old loader, environment policy, snapshot manifest or
 execution wrapper. Necessary evidence/runtime mechanisms still belong to the

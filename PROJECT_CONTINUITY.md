@@ -983,6 +983,25 @@ accident. This does not permit a validation bypass in artifact loading,
 construction, public reopen, or scientific acceptance. Record a mis-scoped
 diagnostic as such; preserve its log and start a fresh correctly scoped run.
 
+### Qualify the complete verifier path
+
+Scientific predicates and caller isolation do not by themselves qualify runtime
+efficiency. Trace data ownership from public intake through native arithmetic,
+verification, retained proof and reopening. Distinguish necessary independent
+checks from repeated parsing, reconstruction, transport or expanded objects
+that no remaining consumer needs. Reuse requires a checked mathematical domain
+and safe ownership; sharing mutable exact values without proving read-only use
+can turn a performance change into a correctness defect.
+
+Use complete feasible inputs and adverse controls for the changed path, with
+fixed-workload time, peak live memory and meaningful internal progress. A bounded
+intake result is only an intake result, not a full-verification speedup. Respect
+the execution host's authorized capacity and prioritize total time over an
+arbitrary smaller memory target. Known-family sunk computation is not a reason
+to restart a costly proof for a benchmark. Review analogous causes along the
+affected chain, then conclude the finite corrective unit; do not demand a
+globally optimal verifier or open another permanent optimization programme.
+
 ### Read a nonresult from its cause chain
 
 An owner that wraps every failure in one rejection type hides the

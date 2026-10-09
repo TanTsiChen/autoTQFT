@@ -1168,6 +1168,55 @@ No partial CAS/verifier state is a result. Completed category/proof artifacts
 are downstream inputs, not attempt checkpoints, and keep their original
 read/retention semantics.
 
+### Complete verifier path qualification
+
+The C12 storage diagnosis led to a finite corrective responsibility on the
+reconstructed chain, not a new reconstruction or category case to finish.
+The [receiving record](../reports/theory-verifier-receiving-2026-10-09.md#independent-full-chain-receiving--2026-10-09)
+and [current status](../../STATUS.md#current-code-state) record its completed
+qualification, independent receiving and #164 publication. The criteria below
+remain guidance for an affected future change, not instructions to repeat the
+closed audit. They neither prescribe a new public representation nor require
+globally optimal verification.
+
+Trace an actual direct or research request through the same mathematical,
+execution and product owners. Inspect analogous causes before choosing the
+resulting implementation, rather than accumulating per-caller patches:
+
+| Boundary | Question to resolve |
+| --- | --- |
+| Input and representations | Which original bytes, parsed trees, indexed coordinates, labels and exact values remain live, for which consumer? Remove unjustified duplicate work or retention without weakening complete coordinate accounting. |
+| Exact arithmetic and equations | Are reconstruction, coefficient images, block construction and equation work repeated unnecessarily? Reuse requires checked field/basis domains and safe ownership; F's field need not contain R. A proposed mathematical reduction must discharge every premise and omitted predicate. |
+| Mutation and isolation | Can any selected kernel mutate shared coefficients or blocks? Prove private read-only usage through source review and adverse tests; preserve independently editable mathematical inputs where required. |
+| Proof and consumer IO | Distinguish necessary original evidence/binding from redundant serialization, parent expansion or rereading within one operation. Cold reads must not launch construction or verification. Inspect costs before deciding whether a representation needs changing. |
+| Actual research call | Preserve direct complete input, conditional R-on-proved-NF, optional qualified witnesses, typed failures and useful internal progress. Do not make a host, constructor, identity call or research history mandatory. |
+
+Qualification uses a small scientifically discriminating set of complete feasible
+inputs, including genuine-multiplicity NF/NFR, scalar specialization and relevant
+complex-field/gauge controls. Exercise generic and affected structured proof
+paths, conditional R, missing/bad coordinates, false auxiliary witnesses,
+operational failures and original-proof reopening. Reuse unaffected evidence;
+a live-agent run is needed only for an unanswered real-use question, not as a
+ritual after each patch. Do not expand this unit into all-family testing.
+
+For the same inputs and scientific scope, measure end-to-end time and peak live
+memory across the actual processes, identifying dominant stages and meaningful
+internal progress. Keep startup, intake/transport, proof and retention/read
+measurements distinguishable. A phase-only benchmark proves only that phase's
+cost; successful small tests do not establish an unmeasured large-input bound.
+Use the host's authorized allocation and time-first policy, not a repository-wide
+fixed memory cap. Complete feasible controls suffice for a proved reduction;
+the stopped C12 full pentagon is not a benchmark or acceptance prerequisite.
+
+Conclude when the traced responsibilities and analogous findings have explicit
+dispositions, necessary repairs preserve complete mathematics and failure
+semantics, complete-path costs/progress are measured, and affected gates,
+independent review and required consumer acceptance are complete. A confirmed
+advertised-capability defect cannot be relabelled optional to close the unit;
+an unneeded optimization or general mathematical complexity limit does not keep
+it open forever. Record remaining nonblocking research separately. Publication
+requires its normal authority; this plan does not launch work or authorize a push.
+
 ## Receiving and closeout
 
 Deliver qualified increments through the

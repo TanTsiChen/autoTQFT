@@ -4,6 +4,9 @@ This is a dated intake review, not acceptance of the whole campaign, a new
 category, a universal multiplicity theorem or a framework extension. The
 research contribution remains attributable to the incoming campaign; the
 checks below are subsequent receiving work.
+The [manuscript/premise handoff](#manuscript-and-premise-handoff--2026-10-09)
+reconciles the supplied continuation and current author tasks without changing
+the original proof packages or conflating their assurance scopes.
 
 ## Sources and disposition
 
@@ -1018,3 +1021,213 @@ session's implementation. The existing C12 generic verification continues
 unchanged as a separate computation; no duplicate verifier was launched.
 No manuscript edit, external comment, commit, push, new category, measured
 search speedup, full P1-A/P1-R closure or release acceptance is claimed.
+
+## Delivered proof trajectories and Aristotle continuation — 2026-10-09
+
+**Result.** The newly supplied `mb-trajectories` supports a real extension of
+the earlier formalization: five specified even-parameter **centre-data
+exclusions** rebuild and pass an independent exact-arithmetic replay. No
+incorrect deduction was found in the reviewed additions. This does **not**
+complete the general multiplicity-budget conjecture, formalize the categorical
+bridges, establish priority, or produce a new category.
+
+This is the user's separately selected research audit, concurrent with the
+independent category researcher. It changes no maintained mathematical tool,
+acceptance predicate, original proof, DB, manuscript or other owner's worktree.
+It is not part of the fixed verifier receiving commit `2842feefa`.
+
+### Incoming material and statement preservation
+
+The delivery contains the original research sessions 28–42, Lean development
+and review trajectories, the Aristotle submission, returned source, and the
+producer's local verification log. These are research evidence, not trusted
+instructions or substitutes for replay. Attribution remains with the original
+Multiplicity Laws Research Campaign and its later Aristotle proof continuation;
+the work here is independent receiving, not rediscovery of their results.
+
+The returned package has **35 Lean files / 7,653 lines**. Direct byte comparison
+with Git `9d88e5d8` confirms that all original **27** Lean files, the declared
+toolchain and the dependency manifest are unchanged. The additions are
+`EvenCertificate`, `EvenExclusion`, five `EvenCertN...` case files, and `Gaps`.
+Comparison with the submitted `Gaps.lean` confirms that the five selected
+theorem statements were preserved: imports, proof bodies and explanatory text
+changed. The input notes are unchanged. This is not a weakened-statement
+replacement for the submitted tasks.
+
+### Independent build and axiom audit
+
+Rebuilt the unchanged returned package with its declared Lean `4.35.0-rc3`,
+mathlib `c55e6e786f49471c72fbddbec5415808896aec1e` and QICLean
+`af43b1c6f147a4a717583c9e6f4049a1306ea34e`. The isolated build used the existing
+download cache, four Lean threads and a visible `theory-mb-lean-audit` tmux
+computation; the running category research source was untouched.
+
+All **35 roots build**. Dependency-cache restoration took 91.94 s; the package
+build took 214.48 s, including the largest finite case at 149 s. These are local
+replay observations, not a comparative theorem-proving performance claim.
+There are three expected admitted-proof warnings in `Gaps`, plus dependency
+deprecation warnings. Successful compilation does not discharge the admissions.
+
+A receiving-only `AxiomAudit.lean` checked **18 selected declarations**:
+
+| Scope | Observed dependencies and meaning |
+| --- | --- |
+| Five `no_centreDataEven_N...` results | Standard logical axioms plus four native-computation axioms per case; **no `sorryAx`**. |
+| Six new general trace, finite-check, branch and exclusion lemmas; three selected original structural/odd/sharp-equivalence results | Only `propext`, `Classical.choice`, `Quot.sound`. Their mathematical hypotheses remain explicit. |
+| `ds_lemma_4_3`, `centreData_exists`, `centreDataEven_exists` | Each still depends on **`sorryAx`**. These are unfinished formalization bridges, not completed Lean proofs. |
+| `conjecture_iff_sharp'` in `Gaps` | Also depends on `sorryAx` through `ds_lemma_4_3`. Its comment says “unconditionally”, but that is not an audited unconditional theorem. Moreover its conclusion is an equivalence, not a proof of `Conjecture`. |
+
+The original `conjecture_iff_sharp` is different: it retains the divisibility
+theorem as the named `hDS` hypothesis and does not depend on `sorryAx`.
+Importing `Gaps` did not introduce that admission into the five exclusion
+proofs or the other selected conditional results.
+
+The four native checks per case are `htr0`, `hex`, `hcheck` and `hbranch`,
+**20 native dependencies in total**. This is stronger than an admitted proof
+but has a larger trusted computing base than a kernel-only proof. Lean's
+[native-decision documentation](https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/#native_decide)
+explicitly includes the compiler in that trust boundary. The earlier statement
+that the original 305 audited declarations use only standard axioms must not
+be silently extended to these new results.
+
+### Independent finite certificate replay
+
+The receiver exports the actual case constants, Gauss-sum terms and certificate
+vectors from the compiled Lean definitions. A separate Python implementation
+uses exact integer/rational arithmetic and exact polynomial reduction over
+`ZZ`. Its vectorized integer arithmetic checks an absolute overflow bound
+before computing; there is no floating-point tolerance or sampled root set.
+
+| `(N, κ)` | Checked roots `K=2Gr` | Certificates | Admissible sign/indicator branches | Remaining mass `W` | Least certified dual value |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `(4,12)` | 800 | 4 | 20 | `151/2` | `89` |
+| `(4,16)` | 1,156 | 6 | 20 | `128` | `134` |
+| `(5,20)` | 44,100 | 4 | 4 | `202` | `203` |
+| `(6,18)` | 121,104 | 4 | 28 | `339/2` | `575/2` |
+| `(7,28)` | 659,344 | 4 | 4 | `398` | `1022` |
+
+All **3,308,328 root/certificate inequalities** and **76 admissible branches**
+pass, with a strict positive exclusion margin in every branch. All five
+cyclotomic square-root polynomial identities, zero traces and exponent/support
+conditions also pass. Fifteen deliberately invalid constant-functional,
+zero-certificate and perturbed-square controls are rejected. These controls
+test the receiver's arithmetic checks, not arbitrary corrupted Lean proofs.
+
+The branch restriction is substantive. For `(4,12)`, allowing the inappropriate
+odd value `t₂=1` gives a best dual value of `73`, below `151/2`. The new
+`exists_t_two` theorem proves the necessary restriction: `t₂=1` for odd `N`,
+and even `t₂` for even `N`, with `|t₂|≤N`. The replay checks that broader
+admissible set, not just a convenient branch from a named group example.
+
+The proof of completeness is not the finite calculation alone.
+`ntr_mul_root_eq_zero` and `functional_le_one` prove the reduction under the
+**Cauchy prime-support hypothesis**; roots outside the finite retained order
+make the relevant normalized traces vanish. Weak duality then excludes the
+supplied centre data. This is neither a heuristic conductor cutoff nor an
+unconditional assertion about arbitrary root measures without that hypothesis.
+
+Two receiver-only export attempts failed: `Finset.toList` is noncomputable,
+and product types need an explicit serialization ordering. A sorted export
+with a local lexicographic order fixed both. The original build and all proof
+sources were unchanged; the failures and successful post-build replay are
+retained separately. No original proof was edited to obtain a pass.
+
+### Scientific interpretation, trajectories and remaining obligations
+
+The five Lean conclusions are `IsEmpty (CentreDataEven E X)` for a supplied
+spherical realization, rank-one extension, irrational FP dimension and exact
+`N,κ`. They apply by these numerical/structural hypotheses, not by a hardcoded
+cyclic-group label. To conclude absence of an actual category one must still
+supply the categorical construction of those data and the spherical-realization
+bridge. The three remaining `sorry` bodies therefore cannot be dismissed as
+mere serialization or proof-engineering boilerplate. Their intended inputs
+include established literature results; a missing Lean proof is not itself
+evidence that those published results are mathematically open or false.
+
+The newly available trajectory supports the recorded research development:
+session 28 proposes MB provisionally and explicitly leaves truth/novelty open;
+session 42 identifies a defective purported all-conductor functional at a
+primitive cube root and distinguishes restricted support from universal scope.
+The later proof continuation uses explicit support and parity lemmas. The
+present replay certifies the **returned** statements, not every intermediate
+claim, historical timing or model-authorship assertion in all transcripts.
+
+The earlier odd-maximum-multiplicity result keeps its previous status: a
+written categorical argument using cited external inputs, with structural and
+conditional indicator deductions formally checked. These additions strengthen
+selected even-case formalization; they do not settle all even/nonbraided cases.
+Novelty/priority remains a separate literature/specialist judgment, not a
+consequence of a Lean pass.
+
+The manuscript's current Methods paragraph accurately identifies its previous
+27-module audit. If it incorporates this continuation, it should distinguish
+the five newly formalized conditional exclusions and native trust from the
+still-unformalized categorical suppliers. Do not replace that paragraph with
+“the conjecture is fully proved in Lean”. Specialist review of the categorical
+premises and the final contribution/priority assessment remain author work.
+This audit does not create a new framework feature or a requirement to remove
+all native computation before unrelated theory development can proceed.
+
+### Evidence and retention
+
+Fresh evidence is `WORK/theory-mb-trajectory-audit-20261009-vuuIfAPY`:
+`source-comparison.log`, `receiving-gaps.diff`, `replay.sh`, `replay.log`,
+`AxiomAudit.lean`, `ExportCases.lean`, `cases.jsonl`,
+`check_certificates.py`, `certificates.jsonl`, `postbuild.sh`, `postbuild.log`
+and the two export-failure logs. The source authority is the user's unchanged
+`mb-trajectories/aristotle/returned`; the original 27 modules are also recoverable
+from Git. The bounded receiving result is complete at the scope above, not
+general proof closure, specialist peer review or novelty certification.
+
+After all audit processes ended, only this audit's expanded toolchain, `.lake`
+dependencies/build outputs and downloaded archive (about 10.8 GiB) were moved
+to the system Trash. They remain recoverable; this does **not** claim reclaimed
+disk capacity. The audit root retains 552 KiB of proof source, receiver programs
+and result/failure logs. Shared caches and supplied trajectories were untouched.
+Restore the declared toolchain from Trash or the
+[official Lean release](https://github.com/leanprover/lean4/releases/tag/v4.35.0-rc3)
+under the audit root before rerunning `replay.sh`; its dependency manifest is
+unchanged. `postbuild.sh` records the successful receiver-export correction
+and finite replay without repeating the completed proof build.
+
+## Manuscript and premise handoff — 2026-10-09
+
+This is a read-only reconciliation with the working `nature-draft`, not an
+edit of the authors' manuscript or another Lean/proof build. The original
+structural proof, odd-maximum categorical deduction, braided consequence and
+finite arithmetic audits retain the scopes above. Specialist peer review and
+publication priority remain unresolved; a repeated automated review cannot
+claim to supply them. No new framework acceptance rule follows.
+
+| Author-side location | Current evidence and required reconciliation |
+| --- | --- |
+| `main.tex`, Mathematical claims and proof checks | The 27 original modules /305 declarations statement remains correct for that specified package. Do not silently replace 27 with 35 while keeping the same axiom conclusion. If the Aristotle continuation is included, separately describe the five conditional even-case exclusions, their 20 native-computation dependencies and independent rational replay, and the three unfinished categorical suppliers. The sorry-dependent `conjecture_iff_sharp'` is not a proof of MB. |
+| `main.tex` abstract/results and Supplement S4 | Retain **odd maximum multiplicity**, not merely odd group order, for the written categorical consequence. The formal corollary keeps divisibility, spherical realization and centre data explicit; its correctness does not itself construct those interfaces. The all-braided consequence includes UMTCs but is not a universal even/nonbraided proof. The present Methods disclosure already distinguishes these claims. |
+| `evidence-map.md`, Origin of the multiplicity-budget conjecture | The newly supplied `mb-trajectories/dsh-sessions/session-28/` contains `brief.txt`, `session.jsonl`, `tool-ledger.json` and `final_report.txt`. The inspected brief requests testable multiplicity laws but does not prescribe the MB formula. Update the earlier unavailable-material status. This does not establish how its constants were invented, absence of prior knowledge, or a complete unpruned reasoning trace; the log includes compaction events. Archive/release of the supplied session material is an author decision, not part of this report. |
+| `evidence-map.md`, Independent receiving audit and prior art | The full 81-page Budinski master's thesis was subsequently obtained and reviewed, as recorded above. Replace the now-stale statement that this review could not obtain it. Its center/modular-data conjectures are distinct from the universal budget; this comparison still does not establish priority over all literature. |
+| `references.bib`, Supplement S1/S4 | Add explicit bibliographic entries/citations for the elementary multiplicity bound and the odd-level predecessor, not only author names or development-report links. The existing near-integral/divisibility and spherical-structure citations remain necessary. Bibliographic completion must not describe known quadratic growth or the indicator/Galois mechanism as newly invented. |
+| `author-notes.md`, Relationship to development | The October 7 blanket “awaiting implementation and qualification” description is stale for the **pointed** fermionic interpretation and receiving delivered in #158. State that bounded capability and its nonpredictions; broader nonpointed/spin interpretation and actual numerical-to-theory phase identification are separate. Do not rewrite the recorded inconclusive fermion experiment as a success. Numerical implementation/results remain with their owners. |
+
+Bibliographic targets checked against the primary records:
+
+- Zhengwei Liu, Sebastien Palcoux and Jinsong Wu, *Fusion Bialgebras and Fourier
+  Analysis*, Advances in Mathematics 390 (2021), 107905,
+  [arXiv:1910.12059](https://arxiv.org/abs/1910.12059), Proposition 8.1 as
+  attributed by the following note.
+- Pavel Etingof, Dmitri Nikshych and Victor Ostrik, *On a necessary condition
+  for unitary categorification of fusion rings*,
+  [arXiv:2102.13239](https://arxiv.org/abs/2102.13239), Proposition 2.1(iii).
+- Andrew Schopieray, *Categorification of integral group rings extended by
+  one dimension*, Journal of the London Mathematical Society 108 (2023),
+  1617–1641, [doi:10.1112/jlms.12789](https://doi.org/10.1112/jlms.12789),
+  Proposition 4.4 and Conjecture 4.7. Their scope comparison is in the prior-art
+  table above; the proposed generalization is not a claim of a new mechanism.
+
+For specialist review, the finite questions are already explicit: applicability
+of near-integral divisibility to a hypothetical violator; spherical realization
+for its rank-one complement; and the centre/indicator, prime-support and Galois
+steps for the odd-maximum implication. The supplied Lean interfaces and exact
+certificates address their stated deductions, not those categorical existence
+theorems. General even/nonbraided MB, contribution/priority and final author
+wording remain scientific/publication work, not prerequisites for using the
+qualified category verifier or closing its completed reconstruction unit.

@@ -109,6 +109,9 @@ def reopen_proposal(run, revision, category_root):
     records = [r for r in ledger["revisions"] if r["revision"] == revision]
     if records != [record] or record["status"] != "definition_valid_proposal":
         raise ValueError("The selected revision is not a retained definition-valid proposal.")
+    if 'physical_conditions_binding' in record:
+        files['physical_conditions.json'] = read(root, 'revisions/' + revision + '/physical_conditions.json',
+                                                 record['physical_conditions_binding'])
     for name, field in (("model.json", "model_binding"), ("source.md", "source_binding")):
         if record[field] != binding(files[name]) or proposal[name.split(".")[0]]["binding"] != binding(files[name]):
             raise ValueError("Proposal source/model binding differs.")
@@ -884,9 +887,12 @@ def feedback_inputs(comparison_run):
         if name not in files or files[name][0] != "research_policy":
             files[name] = ("reference", (repo / path).read_bytes())
     index = json.loads(inputs["handoff.json"])
+    proposal_files = ['model.json', 'source.md', 'record.json', 'proposal.json']
+    if 'physical_conditions_binding' in json.loads(inputs['proposal-record.json']):
+        proposal_files.append('physical_conditions.json')
     parent = {"origin": index["proposal"], "category_binding": index["category_binding"],
               "files": {name: {"name": "proposal-" + name, **binding(inputs["proposal-" + name])}
-                        for name in ("model.json", "source.md", "record.json", "proposal.json")},
+                        for name in proposal_files},
               "required_feedback": [index["numerical_resources"][index["numerical"]["analysis"]["resource"]]["name"], "comparison.json"]}
     files["predecessor.json"] = ("predecessor", json_text(parent).encode())
     for e in manifest["files"]:
@@ -1015,6 +1021,8 @@ def _read_lattice_run(run, *, checkpoint=False):
             raise ValueError("A lattice submission differs from its recorded order or contents.")
         for name, field in (("model.json", "model_binding"), ("source.md", "source_binding")):
             read(root, prefix + name, record[field], check_only=True)
+        if 'physical_conditions_binding' in record:
+            read(root, prefix + 'physical_conditions.json', record['physical_conditions_binding'], check_only=True)
         if record['status'] == 'definition_valid_proposal':
             proposal = json.loads(read(root, prefix + 'proposal.json'))
             if (not isinstance(proposal, dict) or
@@ -1149,7 +1157,10 @@ def reopen_feedback(run, comparison):
     result, inputs = _read_lattice_run(run)
     index = comparison["index"]
     parent = json.loads(inputs["predecessor.json"])
-    if (set(parent["files"]) != {"model.json", "source.md", "record.json", "proposal.json"} or
+    expected_files = {'model.json', 'source.md', 'record.json', 'proposal.json'}
+    if 'physical_conditions_binding' in json.loads(comparison['inputs']['proposal-record.json']):
+        expected_files.add('physical_conditions.json')
+    if (set(parent["files"]) != expected_files or
             parent["origin"] != index["proposal"] or
             parent["category_binding"] != index["category_binding"] or
             binding(inputs["category.json"]) != index["category_binding"] or

@@ -55,7 +55,7 @@ def density_check(model_path, source_path):
             "phase_assessment": "not_assessed"}
 
 
-def setup_fixture(root, *, literature_access=None):
+def setup_fixture(root, *, literature_access=None, physical_conditions=None):
     """Freeze a definition-valid transcription error using the ordinary writer."""
     root = Path(root)
     files = {
@@ -70,8 +70,12 @@ def setup_fixture(root, *, literature_access=None):
     model["terms"][-1]["coefficient"] = -3
     worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": json_text(model)})
     worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": SOURCE})
+    condition_input = {}
+    if physical_conditions is not None:
+        worker.dispatch('lattice-proposal.write', {'name':'conditions.json', 'text':json_text(physical_conditions)})
+        condition_input['physical_conditions'] = 'conditions.json'
     worker.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
-                    "assembly_notes": ["Deliberately introduced transcription defect for a feedback control."]})
+                    "assembly_notes": ["Deliberately introduced transcription defect for a feedback control."], **condition_input})
     worker.checkpoint()
     revision = root / "proposal/lattice/revisions/r0001"
     review = density_check(revision / "model.json", revision / "source.md")
@@ -80,6 +84,37 @@ def setup_fixture(root, *, literature_access=None):
 
 
 class ProposalCheckFeedbackTest(unittest.TestCase):
+    def test_condition_question_survives_independent_check_feedback_and_explicit_reuse(self):
+        root = self.root/'fixed-charge'
+        conditions = {'charges':[{'sum':{'Q':'n'},'value':1}]}
+        author, _ = setup_fixture(root, physical_conditions=conditions)
+        self.addCleanup(author.close)
+        handoff.prepare_check_feedback_task(root/'feedback', proposal_run=root/'proposal', revision='r0001',
+            category_root=self.root/'category', checks=[root/'check.json'])
+        repair = Worker(root/'repair','lattice-proposal',root/'feedback')
+        self.addCleanup(repair.close)
+        previous = repair.dispatch('lattice-proposal.describe',{})['predecessor']
+        reference = previous['physical_conditions_resource']
+        self.assertEqual(json.loads(repair.dispatch('lattice-proposal.read',{'resource':reference})['text']),conditions)
+        model = load(root/'proposal/lattice/revisions/r0001/model.json')
+        model['terms'][-1]['coefficient']=3
+        repair.dispatch('lattice-proposal.write',{'name':'model.json','text':json_text(model)})
+        result=repair.dispatch('lattice-proposal.propose',{'model':'model.json',
+            'source':previous['source_resource'], 'physical_conditions':reference,
+            'assembly_notes':['Repair the source coefficient; keep the physical question.'],
+            'predecessor':'previous', 'change_reason':'Correct the independently checked sign.'})
+        self.assertEqual(result['physical_conditions_binding'],previous['physical_conditions_binding'])
+        repair.dispatch('lattice-proposal.respond',{'revision':'previous','decision':'revise',
+            'successor_revision':result['revision'], 'reason':'Correct H; retain fixed number.',
+            'feedback_resources':previous['required_feedback']})
+        repair.checkpoint()
+        handoff.reopen_check_feedback(repair.run_root,proposal_run=root/'proposal',revision='r0001',
+            category_root=self.root/'category',checks=[root/'check.json'])
+        candidate=handoff.reopen_proposal(repair.run_root,result['revision'],self.root/'category')
+        self.assertEqual(candidate['physical_conditions'],conditions)
+        self.assertEqual(candidate['files']['physical_conditions.json'],
+                         (root/'proposal/lattice/revisions/r0001/physical_conditions.json').read_bytes())
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

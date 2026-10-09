@@ -31,7 +31,7 @@ CATEGORY = {"fixture": "category transport only; public-reader join mocked",
             "retained_result": {"body": {"artifacts": {"complete_presentation": {"sha256": "2"*64, "byte_count": 1}}}}}
 
 
-def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
+def setup_fixture(root, *, literature_access=None, policy_name="access.json", physical_conditions=None):
     """Create real proposal and numerical records using their existing writers."""
     root = Path(root)
     files = {"category.json": ("category", json_text(CATEGORY).encode()),
@@ -44,7 +44,11 @@ def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
     model = (ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()
     author.dispatch("lattice-proposal.write", {"name": "model.json", "text": model})
     author.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Fixture density Hamiltonian; no independent source-conformance claim."})
-    author.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md", "assembly_notes": ["Transport control."]})
+    condition_input = {}
+    if physical_conditions is not None:
+        author.dispatch('lattice-proposal.write', {'name':'conditions.json', 'text':json_text(physical_conditions)})
+        condition_input['physical_conditions'] = 'conditions.json'
+    author.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md", "assembly_notes": ["Transport control."], **condition_input})
     author.checkpoint()
     prepare_task(root / "proposal/lattice/revisions/r0001/model.json", root / "numerical-input",
                  {"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9})
@@ -379,6 +383,32 @@ class ModularQuantityTest(unittest.TestCase):
 
 
 class StudyHandoffTest(unittest.TestCase):
+    def test_explicit_unrestricted_conditions_survive_numerical_comparison_and_feedback(self):
+        root = self.root/'explicit-scope'
+        numerical = setup_fixture(root, physical_conditions={'charges':[]})
+        self.addCleanup(numerical.close)
+        handoff.prepare_comparison_task(root/'comparison-input', proposal_run=root/'proposal',
+            revision='r0001', category_root=self.root/'category', numerical_run=root/'numerical')
+        comparison = Worker(root/'comparison', 'target-comparison', comparison_task=root/'comparison-input')
+        self.addCleanup(comparison.close)
+        comparison.dispatch('target-comparison.assess', comparison_args(comparison)); comparison.checkpoint()
+        checked = handoff.reopen_comparison(comparison.run_root)
+        handoff.prepare_feedback_task(root/'feedback-input', comparison_run=comparison.run_root)
+        author = Worker(root/'feedback', 'lattice-proposal', root/'feedback-input')
+        self.addCleanup(author.close)
+        previous = author.dispatch('lattice-proposal.describe',{})['predecessor']
+        condition_resource = previous['physical_conditions_resource']
+        original = (root/'proposal/lattice/revisions/r0001/physical_conditions.json').read_bytes()
+        self.assertEqual(author.dispatch('lattice-proposal.read',{'resource':condition_resource})['text'].encode(), original)
+        author.dispatch('lattice-proposal.respond', {'revision':'previous','decision':'stop',
+            'stop_kind':'complete_episode', 'reason':'Finite transport control complete; no phase inference.',
+            'feedback_resources':previous['required_feedback']})
+        author.checkpoint()
+        handoff.reopen_feedback(author.run_root, checked)
+        restored = Worker(root/'restored', 'lattice-proposal', root/'feedback-input', lattice_context=author.run_root)
+        self.addCleanup(restored.close)
+        self.assertEqual(restored.dispatch('lattice-proposal.read',{'resource':condition_resource})['text'].encode(), original)
+
     def test_comparison_preparation_preserves_a_continued_numerical_owner(self):
         from autotqft.realization import numerical_storage as storage
         initial = Worker(self.root/'initial-study', 'numerical-study', numerical_task=self.root/'numerical-input')

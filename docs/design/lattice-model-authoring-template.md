@@ -89,7 +89,7 @@ formula fidelity or a low-energy TQFT.
 ## 5. Declare the physical question separately from numerical choices
 
 Declare physical filling, number, component populations, magnetization or parity
-alongside H using the [physical-condition input](numerical-input.md#physical-research-conditions).
+alongside H using the [physical-condition definition](lattice-physical-conditions.md).
 The `propose` tool accepts its JSON draft/resource through `physical_conditions`.
 Reference the actual local operators and exact expressions; no identifier or
 initial state supplies implicit physics. The declaration follows the candidate

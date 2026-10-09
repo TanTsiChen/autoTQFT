@@ -155,11 +155,16 @@ exact parent nor a positive result is required.
    supplies neither an independent source check nor numerical phase evidence.
 Physical number, filling, component charges, magnetization or parity belong in
 an explicit `physical_conditions` JSON draft/resource passed to `propose`,
-alongside H. Use the [mechanical condition definitions](../../../docs/design/numerical-input.md#physical-research-conditions),
-not a suggestive parameter name or a solver block. Preserve unspecified scope
+alongside H. Read `inputs/physical-conditions.md` through the lattice `read`
+tool for the `sum`, `value` and `modulus` definitions and an executable example.
+Do not infer a condition from a parameter name or a solver block. Preserve unspecified scope
 when omitted; `charges: []` explicitly imposes no restriction. Finite-size
 compatibility and conservation are checked by their consumers, not inferred
-from candidate submission.
+from candidate submission. Every attempted revision retains the original
+condition document, including invalid submissions. Reuse its returned resource
+identifier when repairing H; overwritten drafts do not change that question.
+In feedback, `previous.physical_conditions_resource` identifies a supplied
+condition document. Omitting it on a revision does not implicitly inherit it.
 
 **Candidate versions.** Use `propose` with the source/model identifiers and assembly notes. Every
    submission freezes a version, including definition-invalid attempts. A

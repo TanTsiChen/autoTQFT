@@ -51,29 +51,11 @@ ordinary `model` and `physical_conditions` values, using the same identifier
 mapping for their operators, spaces and parameters. It creates no solver plan,
 task, job or target-data envelope.
 
-For example, if `F.n` is the declared local number operator, this fixes one
-particle per three cells on a rectangular two-dimensional instance:
-
-```json
-{"charges":[{"sum":{"F":"n"},"value":{"multiply":[{"rational":[1,3]},{"extent":0},{"extent":1}]}}]}
-```
-
-The sum covers all factors assigned F; unlisted spaces contribute zero. A
-constant value fixes total number. Several entries impose simultaneous
-component charges. `modulus: 2` on integer occupations specifies parity;
-omitted modulus or modulus 1 specifies additive equality. `charges: []`
-explicitly imposes no charge restriction. An omitted declaration remains
-unspecified, including in older candidate records.
-
-The finite diagonal-charge interpreter supports exact rational local
-eigenvalues, including spin components. It converts their common denominator
-into integer charge units without rounding the physical target. The same
-expression is reevaluated for every selected size; an incompatible finite size
-does not invalidate the Hamiltonian family. Charge operators act at zero
-boundary winding. Boundary transport still changes H where declared; it must
-not replace the local charge definition. Operator and basis definitions, not
-their spelling, determine the meaning. More general charge representations need
-a qualified interpreter; this profile is not a restriction on lattice proposals.
+The [physical-condition definition](lattice-physical-conditions.md) owns the
+`charges` / `sum` / `value` / `modulus` grammar and its finite diagonal-charge
+semantics. Hosted lattice tasks expose that complete short document as
+`inputs/physical-conditions.md`. Numerical operations consume the declared
+physical question, not instructions from a lattice proposer session.
 
 Use `resolve_charges(interpret(model), physical_conditions)` for ordinary
 `charges`, `target`, `moduli` data, or `None` for no imposed restriction.
@@ -86,6 +68,10 @@ remain different observations.
 Hosted `lattice-proposal.propose` accepts a `physical_conditions` JSON draft or
 resource; direct `prepare_proposal` accepts its structured value. The original
 candidate and recovery retain that declaration with exact written decimals.
+The attempted revision also freezes the original condition document before
+interpretation, including failed submissions. Its binding follows selected
+proposal reads, check feedback, comparison feedback and recovery. An invalid
+condition document remains an explicit failed attempt, not unspecified scope.
 Submission preserves the family declaration; finite-size input preparation
 checks its references and resolves its exact target. Changing the physical
 restriction changes the research question even when H is unchanged.

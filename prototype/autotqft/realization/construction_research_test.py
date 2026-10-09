@@ -87,6 +87,40 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             third.dispatch("numerical-study.describe", {})
 
+    def test_research_reuse_keeps_conditions_of_cited_and_failed_predecessor_models(self):
+        example = Path(__file__).resolve().parents[3]/'harness/contracts/examples/lattice-v2/square-fermion.json'
+        first = b'{"charges":[{"sum":{"F":"n"},"value":1}]}\n'
+        second = b'{"charges":[{"sum":{"F":"n"},"value":2}]}\n'
+        call = lambda verb, **params: self.worker.dispatch('lattice-proposal.' + verb, params)
+        call('write', name='source.md', text='Two distinct number questions; no phase claim.')
+        for index, raw in enumerate((first, second)):
+            call('write', name='model.json', text='{}' if index == 0 else example.read_text())
+            call('write', name='conditions.json', text=raw.decode())
+            arguments = {} if index == 0 else {'predecessor':'r0001', 'change_reason':'Repair H and change total number.'}
+            result = call('propose', model='model.json', source='source.md', physical_conditions='conditions.json',
+                          assembly_notes=['Retain both attempted physical questions.'], **arguments)
+            self.assertEqual(result['status'], 'definition_invalid' if index == 0 else 'definition_valid_proposal')
+        for cite_condition in (False, True):
+            with self.subTest(cite_condition=cite_condition):
+                sources = ['revisions/r0002/model.json']
+                if cite_condition:
+                    sources.append('revisions/r0002/physical_conditions.json')
+                principle = self.record(self.worker, sources=sources)
+                task = self.handoff(principle, name='conditions-' + str(cite_condition))
+                reader = Worker(self.root/('reader-' + str(cite_condition)), 'lattice-proposal', task)
+                manifest, inputs, _ = read_task(task)
+                for raw in (first, second):
+                    retained = [entry['name'] for entry in manifest['files'] if inputs[entry['name']] == raw]
+                    self.assertEqual(len(retained), 1)
+                    resource = 'inputs/' + retained[0]
+                    self.assertEqual(reader.dispatch('lattice-proposal.read', {'resource':resource})['text'].encode(),raw)
+                reader.close()
+        original = self.worker.run_root/'lattice/revisions/r0001/physical_conditions.json'
+        original.unlink()
+        with self.assertRaises(ValueError):
+            self.handoff(principle, name='missing-original-conditions')
+        self.assertFalse((self.root/'missing-original-conditions-task').exists())
+
     def test_continuations_keep_one_historical_copy_separate_from_current_inputs(self):
         import shutil
         raw = json_text({"fixture": "retained context only", "data": "x" * 131072}).encode()

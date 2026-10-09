@@ -143,6 +143,11 @@ class Session(lattice_research.ResearchRecords):
                                 "source_resource": "inputs/" + parent["files"]["source.md"]["name"],
                                 "feedback_stage": stage,
                                 "required_feedback": ["inputs/" + n for n in parent["required_feedback"]]}
+            if 'physical_conditions_binding' in record:
+                name = parent['files']['physical_conditions.json']['name']
+                if binding(inputs[name]) != record['physical_conditions_binding']:
+                    raise ValueError('Predecessor physical-condition binding does not match.')
+                self.predecessor['physical_conditions_resource'] = 'inputs/' + name
         self.previous_errors = []
         if retained is not None:
             # The existing reader checks every registered record and dependency.
@@ -625,8 +630,8 @@ def propose(params, session):
         raise ValueError("Reusing the supplied predecessor source requires predecessor=previous.")
     model_bytes = session._document(params["model"])
     source_bytes = session._document(params["source"])
-    conditions = (loads(session._document(params['physical_conditions']).decode('utf-8'))
-                  if 'physical_conditions' in params else None)
+    condition_bytes = (session._document(params['physical_conditions'])
+                       if 'physical_conditions' in params else None)
     if not source_bytes.decode("utf-8").strip():
         raise ValueError("A nonempty source formula is required before submission.")
     predecessor = params.get("predecessor")
@@ -639,7 +644,18 @@ def propose(params, session):
     prefix = "revisions/" + revision + "/"
     session._store(prefix + "model.json", model_bytes)
     session._store(prefix + "source.md", source_bytes)
+    # Inputs belong to the attempted question even when parsing/interpretation
+    # fails. Drafts can change; retained revision inputs cannot.
+    payloads = ['model.json', 'source.md']
+    if condition_bytes is not None:
+        session._store(prefix + 'physical_conditions.json', condition_bytes)
+        payloads.append('physical_conditions.json')
     try:
+        conditions = None
+        if condition_bytes is not None:
+            conditions = loads(condition_bytes.decode('utf-8'))
+            if not isinstance(conditions, dict):
+                raise ValueError('Physical conditions must be an explicit structured declaration.')
         proposal = prepare_proposal(session.root / prefix / "model.json",
                                     session.root / prefix / "source.md", method="dsh_tool_authored",
                                     assembly_notes=params["assembly_notes"], physical_conditions=conditions)
@@ -661,17 +677,18 @@ def propose(params, session):
               "artifact": "lattice/" + prefix + "record.json",
               "source_fidelity": "requires_separate_conformance_or_review",
               "physical_constraints": "not_checked", "phase_assessment": "not_assessed"}
+    if condition_bytes is not None:
+        record['physical_conditions_binding'] = binding(condition_bytes)
     if predecessor == "previous":
         record["predecessor_origin"] = deepcopy(session.predecessor["origin"])
     if session.ledger["research"]:
         record["research"] = deepcopy(session.ledger["research"])
     session._store(prefix + "record.json", json_text(record).encode("utf-8"))
     session.ledger["revisions"].append(deepcopy(record))
-    payloads = ['model.json', 'source.md']
     if status == 'definition_valid_proposal':
         payloads += ['proposal.json', 'model.md']
     session.register_resources([prefix + name for name in payloads + ['record.json']])
-    names = [prefix + name for name in ("record.json", "model.json", "source.md", "model.md", "proposal.json")]
+    names = [prefix + name for name in ['record.json', *payloads]]
     return {**record, "read_resources": [construction_research.reference(name, session.resources)
             for name in names if name in session.resources]}
 

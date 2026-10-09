@@ -112,7 +112,10 @@ Remaining work is separated by responsibility:
 1. **Use the completed scientific receiving to select justified research.**
    The [rank-17 campaign receiving](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
    concludes with complete known-family NF and two model-scoped obstruction
-   results, not novelty. Do not repeat its completed searches or automatically
+   results, not novelty. Their [bounded prior-art/scope review](reports/theory-research-architecture-assessment-2026-10-07.md#three-generator-obstructions-prior-art-and-scope--2026-10-09-utc)
+   is also complete: the two-generator conjecture predates these experiments,
+   and the two exact exclusions do not prove its general case or establish
+   publication priority. Do not repeat completed checks or automatically
    launch the suggested larger group. Select a further scientific question by
    its unresolved claim, prior art, existing tools and expected information,
    with a finite reconsideration point. Useful research programs are not

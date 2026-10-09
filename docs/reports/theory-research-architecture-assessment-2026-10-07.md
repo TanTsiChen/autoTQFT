@@ -130,6 +130,83 @@ automatically become the next development task. C12 continues separately on
 its unchanged source. This completes the selected receiving unit without
 reopening P1-R or adding a release requirement.
 
+### Three-generator obstructions: prior art and scope — 2026-10-09 UTC
+
+**Bounded review result.** These are exact case results relevant to an existing
+conjecture, not a new conjecture, a new category or a general classification.
+The inspected primary results do not directly settle these two exponent-four
+groups. No first-publication claim follows from this targeted search.
+
+[Radchenko–Wheeler v2, Remark 6](https://arxiv.org/html/2609.21892v2#S4.SS3)
+already suggests that finite quantum dilogarithms exist only on products of
+two cyclic groups. It records exclusions for elementary abelian 2-groups of
+rank at least three and for C3 cubed. Theorem 5 supplies the Fourier/reflection
+and zero-value identities for group order greater than four; hence no
+small-order normalization exception affects our orders 16 and 32. Proposition
+10 and Corollary 3 prove existence on two-cyclic-factor groups, not the converse
+for arbitrary groups or a classification of every categorification.
+
+[Schopieray, Theorem 1.1](https://doi.org/10.1112/jlms.12789) is an earlier,
+stronger categorical exclusion for elementary abelian 2-groups: nonzero-level
+near-group categorifications occur only in its listed order-two/order-four
+cases. Our groups have exponent four, so that theorem does not apply directly.
+Having a C2-cubed subgroup or quotient is insufficient: adjoining the absorbing
+object to a proper subgroup is not fusion-closed, since its square contains
+every original group element. No transfer theorem was established here.
+
+A later [research draft by Christopher D. Long, section 6](https://github.com/long-mathematics/quantum-polylogarithms-finite-dilogarithms/blob/9f5e6d578c0dd3f649a244fcdd241cdab4176427/papers/finite_quantum_dilogarithms.tex#L902)
+explicitly recovers the known elementary-abelian obstruction and credits
+Schopieray. It does not provide our two exponent-four exclusions in that
+section. The draft declares no independent referee/formal verification; its
+other claims are neither accepted nor needed for this receiving result.
+Searches covered the exact groups, three-generator near-groups and finite
+quantum-dilogarithm obstructions. Absence of a matching search result is not
+proof of priority or of an unresolved categorical classification.
+
+**Why the two proofs cannot be conflated.** Write M for the Fourier equations
+and T for evaluations at the nonzero order-two elements. If the zero-coordinate
+functional is in the row span of (M,T), an exact row-combination expresses
+b(0) using those order-two values. This is a sufficient contradiction method
+when the resulting value cannot equal the required b(0), not a necessary
+criterion for existence or a new categorical theorem.
+
+- For C4 × C2 × C2, all 24 base/phase cases have that identity over
+  Q(zeta24). The order-two values are signed eighth roots divided by four.
+  The required b(0)=(2±sqrt(5))/4 lies outside that field, as the retained
+  explicit field automorphism certifies. The contradiction covers both roots
+  and needs no nonlinear solve or unitarity assumption.
+- For C4 × C4 × C2, b(0)=(4-3sqrt(2))/8 already belongs to Q(zeta24).
+  The same field argument cannot work. Of 18 base/phase cases, 16 fail the
+  scalar zero-value test, while two each retain four sign assignments under
+  that test. The full retained affine certificates exclude these too.
+  Transporting the entire metric and phase, not just b(0), handles the other
+  dimension root. Do not replace those certificates with the weaker scalar
+  test or extrapolate the order-16 proof by group size.
+
+The receiving-only `obstruction_scope.py` checks these boundaries using retained
+outputs and exact arithmetic. It also checks that the accepted C4-squared
+radical chart of the **same order 16** has no such row-span identity; the
+criterion does not wrongly exclude that positive case. It passes in a bounded
+invocation (about 0.18 s process wall). Its helpers share the earlier FLINT
+arithmetic; this is an additional generalization/adverse control, not new
+coverage or independent verifier qualification. Source and output are retained
+as `obstruction_scope.py` and `obstruction-scope.log` in the receiving root.
+
+[Izumi, Theorem 9.1](https://arxiv.org/pdf/1512.04288#page=71) classifies the
+C*-near-group m=|G| case by its source equations, supporting the stated unitary
+nonexistence consequence. His Remark 9.2 separates the algebraic equations from
+unitarity. Excluding all complex finite-quantum-dilogarithm sources is not, by
+itself, a theorem that every nonunitary categorification has been excluded.
+Likewise, the general two-generator conjecture remains unproved here.
+
+**Decision:** conclude the prior-art/scope review. The potentially useful
+contribution is the two complete source exclusions and their compact exact
+certificates; their priority still needs specialist review. A uniform theorem
+would require proving the row-span/sign conditions across a stated class of
+metric groups, not merely running another larger group. No generalization,
+production filter, additional constructor or rank-33 experiment is introduced.
+The existing C12 run and the already closed reconstruction remain separate.
+
 ## Question and conclusion
 
 This user-selected assessment asks whether the present theory package obstructs

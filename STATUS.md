@@ -36,7 +36,10 @@ passes: complete rank-17/max-16 NF, a literature-backed known-family Galois
 identification, and two source-model obstruction certificates. Eight short
 replay groups, coverage/cardinality and exact four-root binding checks pass.
 This is not a new-category claim, unrestricted nonexistence result or production
-method adoption. The original independent C12 generic verifier is still running;
+method adoption. The [obstruction scope review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#three-generator-obstructions-prior-art-and-scope--2026-10-09-utc)
+locates the two exclusions under the existing two-generator conjecture and
+checks why their proofs do not automatically generalize. Priority is unestablished.
+The original independent C12 generic verifier is still running;
 its final proof and exact literature identification are separate open claims.
 The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2026-10-04.md)
 has completed its bounded reading and exact C3/A2 convention controls, including

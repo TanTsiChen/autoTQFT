@@ -121,3 +121,12 @@ Local authentication and configuration are excluded from publication.
 This closes the selected publication qualification. It does not establish
 general autonomous research efficacy, new physics, numerical-owner readiness
 or whole-repository P1-R/M3 acceptance. Independent PR review remains required.
+
+## Publication
+
+[PR #211](https://github.com/TanTsiChen/autoTQFT/pull/211) publishes this independent
+unit against main. Initial published head `d61701469` passes the native common
+pre-push gate; this final documentation records publication and task closeout.
+The source full-chain worktree remains unchanged at `42f6adeee`. No theory or
+numerical development worktree, held draft PR or original research source is
+merged or rewritten. Independent review and merge are separate next steps.

@@ -120,7 +120,8 @@ The selected qualification covers 371 distinct Python cases, fourteen native
 DSH controls, and a three-invocation real-agent method/check/feedback episode.
 A subsequent public-path probe found and repaired a missing physical-condition
 reference in successor context. Original real-agent evidence reopens with the
-repaired consumers; independent PR review remains outstanding.
+repaired consumers. The unit is published as [PR #211](https://github.com/TanTsiChen/autoTQFT/pull/211);
+independent review and merge remain outstanding.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed

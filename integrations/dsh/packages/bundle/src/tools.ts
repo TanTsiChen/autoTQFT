@@ -129,6 +129,8 @@ export async function apply(ctx: Context): Promise<void> {
         async execute(args, exec) {
           try {
             const value = await worker.call(`${program.name}.${verb.name}`, decodeToolArguments(args) as Record<string, unknown>, undefined, exec.signal)
+            // A successful check report is already the owner's final product.
+            if (program.name === 'proposal-check' && verb.name === 'report') exec.concludeTurn()
             // A retained terminal decision ends this invocation. In particular,
             // pausing ends the agent turn, not its independent numerical jobs.
             // A refused tool call must still allow the model to correct it.
@@ -138,7 +140,9 @@ export async function apply(ctx: Context): Promise<void> {
                 (program.name === 'target-comparison' && verb.name === 'assess'))
               const paused = program.name === 'numerical-study' && verb.name === 'pause'
                 && value.status === 'research_paused'
-              if (frozen || paused) exec.concludeTurn()
+              const decided = program.name === 'lattice-proposal' && verb.name === 'decide'
+                && value.status === 'decision_recorded'
+              if (frozen || paused || decided) exec.concludeTurn()
             }
             // Render exact numbers before DSH snapshots the canonical tool value.
             // Only strings and ordinary attachment metadata cross that boundary.

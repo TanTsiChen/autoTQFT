@@ -19,6 +19,38 @@ General interacting lattice models are the mainline. Toric code and Z3 quantum
 double calibrate the chain; extending their constructor catalogue is not the
 primary scientific output.
 
+## One research loop and three soft preferences
+
+The lattice proposer retains candidates, derivations and experimental methods
+as separate research products. Independently callable operations and selected
+checks support that research; the host supplies invocation, recovery and tool
+transport. The core does not require a DSH session or numerical Study to read
+a selected candidate, method or check. Experimental results and method source
+are reusable without becoming trusted acceptance tools.
+
+A prepared task may select `microscopic`, `exact` or `neutral`. These preferences
+share the same operations, decision loop and validity rules. Microscopic work
+prefers natural degrees of freedom and interactions that are useful to implement
+and study; it has no hard local-dimension or interaction-order filter. Exact work
+seeks checked mechanisms and useful constructions without requiring membership
+in, or rejection of, a known framework. Neutral adds no output preference.
+Every preference permits analytical research, approximate effective descriptions
+and numerical candidates. Known constructions remain useful references and
+controls; a renamed construction does not establish novelty.
+
+The single decision operation selects `research`, `check`, `study` or `stop`.
+Analytical work may end without a candidate. Numerical study requires an explicit
+candidate and informative physical question; numerics owns points, sizes, methods
+and precision. A target mismatch may retain useful evidence for another phase.
+Original reports, operational limitations and applicable uncertainty remain
+visible in subsequent decisions. No compulsory main research agent, universal
+analytical engine or method registry is introduced.
+
+The [publication qualification](../reports/lattice-core-publication-2026-10-09.md)
+distinguishes the usable lattice core from the separately pending numerical and
+ordinary-file host reconstruction. Prior reports linked below retain the exact
+scope of their original source; they do not qualify later owner development.
+
 ## Existing foundations and the missing capability
 
 The [realization design](realization-protocol.md) owns scientific requirements,
@@ -84,18 +116,40 @@ checked transfer, not resource-read counts or a required relevance score.
 
 ### Storage ownership and task preparation
 
+#### Implemented ownership boundary
+
 The retained category archive owns its exact proof. A prepared lattice task
 owns a complete, checked category view and the explicitly supplied research
 resources. A proposal revision owns its physical model, source formula and
 reasoning, and binds `inputs/category.json` through `category_resource` instead
 of embedding that complete category again. The binding includes the resource
-name, SHA-256 and byte count; the existing input-manifest binding and original
-category reader still check the scientific join. Reading an earlier embedded
-target checks its recorded value without rewriting the original proposal.
-Category serialization and operator thread identity are unchanged.
+name, SHA-256 and byte count. The candidate record also binds the complete
+proposal through `proposal_binding`; the proposal's `research_context` names
+standing category/interpretation/policy information and selected feedback
+materials. These references preserve original bytes without making the task
+manifest or unrelated research history product dependencies.
+
+`lattice.products.read_selection` reads an original candidate-record reference
+and its payloads through a caller-supplied resource reader.
+`study_handoff.selected_proposal` separately joins that product to its complete
+category proof and physical-only numerical input. Discovery by run/revision may
+read the original ledger once; subsequent feedback and workflow joins carry the
+selected reference. Full invocation inspection/recovery retains its own ledger
+and complete-resource checks. Earlier records without an independent proposal
+binding use their actual archive reader; no successor record is fabricated.
+Reading an earlier embedded target checks its recorded value without rewriting
+the original proposal. Operator thread identity still uses original category
+input bytes; it is not a mathematical equivalence claim.
+
+Counterexamples and original reports used to revise a candidate remain
+available as explicitly bound context. They do not certify the successor.
+Choosing an independent candidate does not implicitly select its producing
+research history. An explicitly selected ongoing research session can retain
+that history for continuation; numerical inputs still exclude this target-aware
+context. Independent product reuse and session continuation are distinct calls.
 
 Task preparation composes input values before writing its final snapshot.
-`construction_inputs`, `check_feedback_inputs` and `feedback_inputs` use the
+`construction_inputs`, `candidate_inputs` and `feedback_inputs` use the
 existing scientific readers and return the same `(kind, bytes)` resources that
 `freeze_task` already accepts. Feedback does not require an intermediate
 `feedback-base` directory. Registering several completed research runs likewise
@@ -115,20 +169,107 @@ indices whose feedback changes keep their earlier bytes separately. Program
 recall exposes each recorded attempt once despite matching current input bytes.
 No research result is dropped or ranked to reduce storage.
 
-A launched role keeps an independent snapshot of its permitted inputs. This
-copy provides a stable execution context and allows its task to move or become
-unavailable. Ordinary files and current readers remain sufficient: there is no
-shared object service, external-path resolver, filesystem-clone requirement or
-global garbage collector. Source-task cleanup requires checking the remaining
-driver and receiver dependencies; this design does not authorize deleting them
-automatically. The creator follows the existing
-[work-unit storage lifecycle](../INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy).
+The implementation retains new material outside the invocation and
+uses selected original files across task preparation, role reads, method inputs,
+independent checking and feedback. `lattice.materials` owns local file selection;
+scientific operations still consume ordinary bytes and the existing readers
+still determine the necessary proof/product closure. Local locators do not
+appear in model-visible task manifests or change the lattice/category contracts.
+Each later independent read checks required originals; a call-local byte view
+is not permission to accept missing or changed evidence. Explicit export owns
+independent copying. See the [operating interface](../INSTALL_AND_OPERATE.md#lattice-research-storage-layout).
+
+The [earlier pilot audit](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-storage-ownership-audit-2026-10-04.md)
+remains evidence of the previous defect. Its original products are unchanged.
+The replacement is qualified on selected-material reuse and current consumers;
+newly authored byte inputs are frozen, not searched globally for equal content.
+Separate initial category ingresses do not imply a global deduplicated category
+store. Numerical state ownership remains with its separate numerical implementation;
+this lattice publication does not receive the later numerical reconstruction.
+
+#### Selected reconstruction storage boundary
+
+Use the existing external data root and ordinary files. The
+[operating layout](../INSTALL_AND_OPERATE.md#lattice-research-storage-layout)
+separates durable scientific material from invocation state, writable research
+space and disposable execution staging. Directory names are a local arrangement,
+not new scientific identifiers or a shared theory/numerical storage protocol.
+
+| Material | Owner and lifetime | Ordinary use by another inquiry |
+| --- | --- | --- |
+| Framework source and qualified runtime | One recoverable source revision/environment, shared read-only where suitable | Record the producing revision and selected dependencies; do not copy the repository or runtime into every agent invocation. |
+| Original category data and proof; numerical states and measurements | Their respective scientific owner | Resolve selected public products and preserve their scientific scope. Lattice storage does not copy whole archives or adopt either owner's internal layout. |
+| Acquired references, derivations and reusable program versions | A durable original material/product location | Read the selected immutable version. A revised program or source creates new material; a new citation to unchanged material does not. Record source provenance separately from content identity. |
+| Candidate model/formula, parameter choice or family, assumptions, calculations, findings and decisions | Lattice scientific products | Read the exact selected product and its necessary dependencies. Keep definition checks, author claims, independent checks, target comparison and numerical evidence distinguishable. |
+| Drafts and an agent's working files | One writable inquiry workspace | Freeze the actual selected version when it becomes an execution input or retained product. An immutable product never points at a mutable draft or routing guide. |
+| Transcript, images, delivery and invocation recovery | Host adapter | Retain what its qualified resume path needs; scientific product reads do not require these files. A fresh inquiry selects products rather than restoring the old session. |
+| Private execution inputs and temporary outputs | The particular calculation/check execution | Materialize only the selected inputs where confinement requires it. Retain new outputs and exact input/source references, then end the temporary copy's lifetime. |
+
+Each retained local payload has one durable owner by default. References use
+the existing exact-byte bindings and an owner-scoped resource resolved by the
+caller. The role adapter grants only the selected resources, not arbitrary
+filesystem access. Domain operations consume scientific values or a supplied
+reader; they do not know provider homes, producer worktrees, numerical job
+directories or machine-local absolute paths. Local placement belongs in local
+configuration. No object-store service, common product database, global garbage
+collector, universal manifest or persistent validity cache is required.
+
+Ordinary task/check/feedback preparation records selections and new small task
+material. It must not turn every referenced proof, derivation, PDF or prior
+program into another permanent payload. Calculation records bind the actual
+input version: already immutable input is referenced; selected mutable input is
+frozen once. Reusing code keeps distinct execution records and outputs, including
+failures, without copying unchanged code and input bytes at every layer. Hashes
+bind bytes; they do not establish mathematical equivalence, novelty or a claim's
+validity. A model used under another target retains the original model and adds
+the new scoped association rather than changing its earlier conclusions.
+
+A small candidate/finding catalogue may index subject, parameter point, original
+product references and scoped conclusions for humans and agents. It is a view of
+the owning records, not a second authority, transcript dump or copy of the
+evidence. Negative results, useful failures, incomplete conclusions and evidence
+for a different phase remain retrievable; storage organization is not a
+target-success or novelty filter. Do not add a catalogue service before a
+concrete retrieval need warrants it.
+
+Portable export is a separate explicit operation. It selects and validates the
+necessary dependency closure, copies it into an independent destination and
+checks the receiving reader. It does not mutate original evidence. Ordinary
+local continuation is not an implicit portable export. Private execution
+copies remain independent; shared writable hardlinks are not an ownership fix.
+Copy-on-write support is optional and cannot substitute for the lifetime rule.
+
+Create products in durable storage from the outset, or complete a checked
+transfer before retiring their producer workspace. Required evidence cannot
+remain solely in disposable work storage. An original owner remains until its
+consumers no longer depend on it or a qualified independent copy serves them.
+Deleting a transcript must not break ordinary product reads; deleting an actual
+required proof must still be detected. No cleanup follows solely from duplicate
+hashes, age, a completed session or a failed scientific hypothesis. Historical
+archives retain their valid readers/conversion boundary; do not silently change
+their existing dependency obligations.
+
+The material-ownership implementation replaces the task -> run ->
+calculation -> check -> feedback materialization path together. The
+[joint implementation map](fullchain-p1r-replacement-plan.md#product-operation-and-invocation-ownership)
+names each affected caller and the condition for retiring its old responsibility;
+the [acceptance controls](fullchain-p1r-replacement-plan.md#implementation-baseline-and-qualified-boundary)
+close the complete path on the isolated lattice line. The
+[qualification report](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-material-ownership-2026-10-04.md)
+records direct candidate/check, original and changed-input method reuse,
+hosted recovery, mutable-input isolation and missing-evidence refusal, plus a
+completed real-agent method/check/feedback episode on `2c7a41f6`. Repeated
+ordinary selections retain one original; explicit independent export has its
+separate ownership and receiving check. These controls qualify this material
+path, not general construction efficacy or numerical reconstruction. Follow the existing
+[work-unit lifecycle](../INSTALL_AND_OPERATE.md#close-completed-work-without-retaining-every-working-copy)
+when retiring work, preserving every original still required by a consumer.
 
 Numerical results, ED/MPS states and their selected retention/export remain
 owned by the numerical contract. Full-chain comparison and feedback consume
 the original results, scientific bindings and stated availability. They do not
 create an alternative state lifecycle or treat unavailable remeasurement as
-physical rejection. These storage changes leave role exposure and scientific
+physical rejection. The storage boundary keeps role exposure and scientific
 acceptance unchanged.
 
 ## The LLM research loop
@@ -171,19 +312,42 @@ converted into a phase verdict or DB admission. Older frozen assessments lacking
 a summary remain readable, with `summary_status=not_recorded`; no new conclusion
 is synthesized for them.
 
-The lattice proposer's `respond` records `continue`, `revise`, `research` or `stop` with
-the exact subject and frozen feedback. A new `stop` additionally names
-`stop_kind`: `pause`, `abandon_candidate` or `complete_episode`, with the actual
-cause in `reason`. Budget exhaustion, unavailable capabilities or no currently
-informative next step can justify a pause. Abandonment records research intent;
-completion records the end of an episode. Neither edits the independent evidence
-assessment. Historical stops without this distinction remain unclassified.
-`research` binds `previous` and all required feedback, and requests another
-research context without a numerical submission or mandatory model edit. Its
-reason states the intended inquiry; optional principle questions use the same
-independent-check route. `research_decision` is reserved for preselection work.
+The lattice proposer's single `decide` operation records `research`, `check`,
+`study` or `stop`, with an explicit reason and original source references. A
+study selects the exact candidate record resource; an unchanged candidate needs
+no new submission. A changed candidate goes through fresh checks. `check`
+selects named immutable `subjects`, a question and additional materials explicitly.
+A claim, derivation, code or model/source pair needs no `principle` wrapper.
+A `principle` may still record a hypothesis or finding without requesting work.
 
-For `continue` or `revise`, optional `respond.numerical_research` records the
+The first selected-material implementation is described in the
+[check-boundary receiving report](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-selected-check-boundary-2026-10-04.md).
+`lattice.checks` reads a scoped report and its selected evidence without a Worker
+ledger or theory runtime. `lattice.research.read_decision` reads one selected
+decision and its explicit material references. These readers validate original
+bindings, not scientific adequacy. A generated check still requires separate
+qualification. The host discovers committed decisions, isolates check tasks and
+delivers original reports; checkpoint restoration remains a host responsibility.
+
+For analytical continuation, selected sources and check materials define the
+context carried forward. The role explicitly selects reusable programs, input
+files and relevant failures; neither all earlier attempts nor an entire principle
+history is imported implicitly. Cited checker outputs retain their calculation's
+code, inputs and outcome. Original invocation histories remain available at their
+producer. Current report obligations are retired at a subsequent numerical
+feedback boundary while their original bytes remain historical evidence.
+Candidate intake and numerical/parameter feedback still use their prior owner;
+this unit does not certify replacement of that separate boundary.
+
+A stop names `pause`, `abandon_candidate` or `complete_episode`; abandonment
+also identifies its candidate. These dispositions do not change independent
+evidence or grant phase/admission authority. Research and analytical completion
+need no Hamiltonian. Candidate feedback and initial inquiry use this same
+operation and shared research allocation. Historical responses and research
+records remain readable in their original bytes; only the public read view
+normalizes their selected action.
+
+For `study`, optional `decide.numerical_research` records the
 next concrete physical uncertainty using the existing question/resources packet.
 The driver carries it into the next study; it does not extract instructions
 from the target-aware response's prose. Explicitly supplied and recorded
@@ -192,6 +356,14 @@ as selected by a target-aware lattice proposer. Its numerical output remains
 useful evidence, with that selection provenance retained rather than described
 as an independent blind confirmation. Numerical research chooses parameter
 points, sizes, geometries, solver methods and precision.
+
+Candidate checking carries the last explicitly selected numerical question for
+the same model and source through a subsequent `continue`. A `revise` question
+belongs to its selected successor. Changing either the model or source clears
+the previous question unless the lattice proposer explicitly supplies one for
+that candidate; the next study then uses its ordinary physical inquiry. A
+later question replaces the earlier one. The router reads the original bound
+responses rather than deriving intent from check outcomes or free-form reasons.
 
 Here `H(lambda)` can have many independent couplings. The lattice proposer
 develops the microscopic family, mechanisms and meaningful parameter regimes;
@@ -212,15 +384,13 @@ numerical continuation can then join the existing comparison/feedback path.
 recovery inputs even when no new numerical round has completed; the historical
 `last_completed_round` keeps its original meaning.
 
-For initial candidate generation, a final `continue` response on an explicitly
-submitted revision selects that candidate for checking. Cite its frozen record;
-this records research intent, not check evidence. All other submissions,
-including invalid definitions, remain in the original archive. No response or
-an unsubmitted candidate leaves an explicit selection/submission boundary.
-During feedback, a `revise` response on `previous` may name
-`successor_revision`: an already submitted, definition-valid direct successor
-with `predecessor=previous`. The writer binds its exact model/source bytes.
-Unselected submissions are never chosen by directory order or apparent success.
+For initial candidate generation, `decide(action=study)` selects the exact
+submitted candidate record. During feedback it can select the unchanged
+predecessor record or a submitted direct successor. The same decision operation
+also selects research, named checks and scoped stopping. Other submissions,
+including invalid definitions, remain evidence rather than implicit selections.
+No decision leaves an explicit selection boundary. Directory order and a
+favorable check never choose the candidate.
 
 The bounded [research-loop driver](../../prototype/autotqft/realization/research_loop.py)
 also accepts an existing prepared lattice task and an explicitly selected
@@ -235,14 +405,25 @@ The driver starts from a complete reopened episode, or with `initial=True` from 
 explicitly selected category source, lattice candidate and independent
 check records. An optional proposal brief starts one stage earlier: the existing
 category handoff prepares the selected target, the lattice proposer generates
-and explicitly selects a candidate, and `run_candidate_checks` launches fresh
-check and lattice feedback contexts. Its explicit check-round allocation allows
-selected revisions to repeat this path, including revisions after numerical
-feedback. The same history importer carries construction research and original
+and explicitly selects an action. `run_lattice_research` consumes initial,
+check-feedback and numerical-feedback decisions through one loop. It launches
+selected research/check contexts and returns a selected checked candidate for
+numerical study. No check callback interprets the next decision or enters a
+second controller. Its check allocation permits changed candidates to receive
+fresh evidence, including after numerical feedback. The same history importer carries construction research and original
 failures forward. Only the model, formula and normative physical contract reach
 the check role; the router supplies no target category or desired outcome.
 Formula text may itself contain target claims and remains untrusted input;
 this is not an exposure-free control.
+
+When selecting study, the loop reuses independently supplied checks that the
+lattice proposer cites from its current feedback, if they bind the selected
+model and source bytes. Subject names are labels; additional subjects and every
+row's original scope remain intact. It does not repeat a check just because the
+earlier request was a named-material research check. Authored report lookalikes
+are not independent feedback, and a changed model or source cannot borrow the
+earlier check. Reuse does not assert coverage of all physical requirements or
+turn an unresolved mechanism into a positive result.
 
 Generated reports retain `qualification=required_separately`, checker source,
 calculation artifacts and scoped nonresults. Their reader checks original task,
@@ -318,25 +499,19 @@ N/F input remains unavailable. Recorded cyclic label coordinates are checked
 against all N products; they impose no
 microscopic symmetry and establish no F/R action or grading.
 
-`research_decision` records `continue`, `pause` or `complete_episode`, a reason
-and immutable sources. A continuation carries the lattice proposer's intended
-work into a fresh context with the same task and complete recorded history.
-The intention remains revisable. The latest research decision applies; no next
-question, successful outcome, principle or independent check is invented by the
-driver. Explicit stops retain pending optional checks without launching them.
-Episode completion has no scientific acceptance authority.
-After candidate-check or numerical feedback, use `respond(decision=research)`
-instead. Initial research and both feedback transitions consume one shared
-invocation allocation. Further research can return to the same candidate,
-explicitly select a checked successor, or stop. Original completed numerical
-rounds remain unchanged; subsequent research records are separate. A guide
-from an earlier stage is historical data, not a new unanswered obligation.
+`decide` delivers the next action in initial inquiry and after either check or
+numerical feedback. `research` carries the intended inquiry and recorded sources
+to a fresh research context. `check` supplies explicit questions and materials.
+`study` selects one candidate by its exact record resource. `stop` records its
+scope. The successful tool call ends the agent turn; no additional model reply
+is required to deliver the committed choice. A live direct caller can revise a
+choice before ending its invocation; each immutable record is preserved, and
+the checkpoint selects the latest decision explicitly.
 
-A new `principle` may carry an optional `check_request` with a precise
-`question` and explicitly selected immutable `resources`. The existing writer
-binds those materials, the claim version and its derivation. This is a request
-for research, not a scientific verdict or an obligation to make every principle
-exactly solvable. No request is inferred from an unchecked historical version.
+The driver does not invent a question, result, principle or check. Original
+completed studies remain unchanged. A guide from an earlier stage is historical
+data, not a new unanswered obligation. Returned original checks must be cited;
+a new principle version is only needed when its scientific contents change.
 
 Original UTF-8 source materials, including HTML and TeX, can be selected directly.
 The existing task namespace carries them as `.txt` with unchanged bytes; the
@@ -345,20 +520,38 @@ This does not extract, render or execute the source. Binary sources still need
 a retained text extraction. The writer and research router share this naming
 rule, so a valid request cannot later fail only because of the original suffix.
 
-`research_loop.run_construction_research` reuses the separate check role and
-construction-history writer. An explicit continuation needs no check; when
-checks are requested, each round sends every explicitly requested
-current-session principle, its note and selected materials to fresh check
-contexts. It forwards no whole target or history implicitly. The checks return
+`research_loop.run_lattice_research` reuses the separate check role and
+selected-material task writer. An explicit continuation needs no check. Requested
+checks send their named subjects, questions and selected materials to fresh
+contexts; no principle record is required. It forwards no whole target or history implicitly. The checks return
 the existing scoped outcomes; original inputs, checker code, calculations,
 reports and failures remain readable in fresh lattice feedback. Generated
 checks still require independent scientific qualification.
+
+A candidate can remain available across analytical feedback before conformance
+checking. Its continuation input retains the original model, formula and product
+with no invented check evidence. An unchanged candidate needs no resubmission.
+An invalid submission remains checkable research material; only a mechanically
+valid candidate can enter a numerical study. Questions and check reports keep
+their original model/source subject when the selected candidate changes.
 
 The check role shares exact JSON-value navigation with the lattice proposer
 through `read(json_path=[...])`. It can run an immutable code resource with new
 explicit inputs using `calculate`; original programs and failures stay retained.
 These tools provide evidence access and confined method reuse. They do not
 qualify inherited code or make its execution an independent source oracle.
+
+New lattice tasks include the existing shared `backends/exact_algebraic.py`
+as `exact-algebraic.txt`, an optional source reference. The researcher can pass
+those bytes to the ordinary confined calculation, load them with `runpy`, and
+use exact literal decoding, serialization, common fields and zero-status
+queries. No repository import, new execution privilege, tool registry or
+category-specific arithmetic is added. The task and calculation retain the
+selected source; history and explicit check requests carry it like any other
+research dependency. Reuse does not substitute today's helper or require an
+old task to acquire it. Arithmetic nonresults remain nonresults. A shared
+codec is not an independent checker, a phase verdict or an exact-solvability
+requirement; the researcher still chooses the mathematical and physical work.
 
 The check role's `action` tool can select product states and compute complete
 exact Hamiltonian columns through the same confined physical interpreter used
@@ -600,7 +793,7 @@ grammar and authoring worksheet. It does not rerun search or impose a microscopi
 constructor. The operator selects input resources; no new category is required.
 
 The [worker program](../../prototype/autotqft/realization/lattice_program.py)
-provides `describe`, `read`, `write`, `check`, `propose` and `respond`, plus
+provides `describe`, `read`, `write`, `check`, `propose` and `decide`, plus
 `search`, `fetch` and `calculate` for the first research capability.
 Reads use catalogue identifiers with explicit pagination. Writes affect only
 flat text drafts. Each submission retains its exact formula/model bytes and
@@ -725,7 +918,7 @@ checker or authenticates an arbitrary supplied result.
 
 The task uses the existing `previous` predecessor mechanism with
 `feedback_stage = proposal_checks`. The proposer must cite every supplied
-current check when responding to `previous`. It can retain the candidate without
+current check in the next decision. It can retain the candidate without
 resubmitting it, or submit a successor with a change reason. If the formula is
 unchanged, `propose` accepts `previous.source_resource` with
 `predecessor = previous` to preserve the original source bytes. An old check
@@ -807,7 +1000,7 @@ timing does not make reused evidence independent or prospectively registered.
 
 The feedback preparer copies the same observations unchanged, adds the separate
 assessment and binds the original proposal as `previous` in a fresh proposer
-session. `respond` requires references to both original numerical analysis and
+session. `decide` requires references to both original numerical analysis and
 target-aware assessment. The proposer can continue, revise or stop based on
 both; a changed candidate names its predecessor and reason. An unchanged
 candidate needs no duplicate submission. Original observations, comparison
@@ -853,11 +1046,12 @@ general observable service, adversarial host sandbox or DB-admission rule.
 
 The research object can be a microscopic candidate, a reusable construction
 principle, or a wider construction framework. The scientific ambition includes
-reconstructing known construction ideas, finding their algebraic or physical
-basis, testing generalizations, and eventually developing other frameworks.
-Changing prompts or improving runtime alone does not fulfill that ambition.
-Known quantum-double and Levin-Wen constructions are useful subjects and
-calibrations, not the allowed output vocabulary or a mandatory solution route.
+using known ideas correctly, finding useful algebraic or physical mechanisms,
+testing generalizations, and developing other frameworks. Useful checked
+changes to candidates or reusable methods provide evidence of improvement.
+More notes, code or tools alone do not. Known quantum-double and Levin-Wen
+constructions are available knowledge and optional calibration subjects, not a
+rediscovery milestone or output vocabulary.
 
 At proposal time, complete category input and its qualified physical
 interpretation should be usable together with accumulated experience and
@@ -892,17 +1086,16 @@ it must not become a target candidate merely because its definition is valid.
 The [connected construction experiment](../reports/connected-construction-research-2026-09-10.md)
 tests these distinctions with separate checks and fresh-session transfer.
 
-Known-framework reconstruction is a capability benchmark. Distinguish supplied
-construction reproduction, a self-contained derivation, a reusable family rule
-and independently checked transfer to a new instance. A single finite anchor
-does not establish a general framework. Derivation trials disclose every
-supplied resource and can disable new literature retrieval; comparison with
-the reference construction occurs after the original result is frozen.
-This cannot remove pretrained knowledge or prove psychological independence.
-Record recalled methods and actual exposure, and assess derivations and transfer
-instead of treating constructor names or lack of tool use as success. Beyond
-known frameworks requires new research and separately checked claims; retrieval
-and model confidence supply no novelty authority.
+Known-framework reconstruction is an optional control for a named knowledge-use,
+implementation or transfer question. It is not a required development stage or
+evidence of independent discovery. Pretrained knowledge cannot be removed by
+disabling retrieval; available knowledge and literature may be used openly.
+Distinguish source reproduction, a checked derivation, a reusable construction
+rule and checked transfer to another problem. A single anchor does not establish
+a general framework. Assess improvement through consequential feedback, useful
+method revision and subsequent application, retaining failures and unresolved
+cases. Beyond known frameworks requires separately checked scientific and
+novelty claims; model confidence and recalled names provide neither.
 
 The construction's input category and realized excitation theory require an
 explicit correspondence. For example, a string-net fusion input has a center
@@ -1041,20 +1234,26 @@ This review reads the committed integration and upstream at pinned commit
 [architecture](https://github.com/deepseek-ai/deepseek-harness/blob/a66e4702047846cdaa10c66c9d3df3951f5ea70d/docs/architecture.md)
 and [optional subagent capability](https://github.com/deepseek-ai/deepseek-harness/blob/a66e4702047846cdaa10c66c9d3df3951f5ea70d/docs/subsystems/subagent.md).
 Upstream exposes model adapters, tool registration, persistent sessions and
-profile composition. Their value here is a reusable research host; physical
+profile composition. The actual integration uses these services; physical
 semantics remain in autoTQFT. The earlier
 [run evidence](../reports/dsh-phase-exit-2026-09-07.md) concerns category programs.
-The current keyless composition check exercises lattice authoring and correction
-through the actual pinned CLI, bundle and worker; it does not measure actual
-LLM proposal behavior or scientific phase yield.
+The [selected-check episode](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-selected-check-boundary-2026-10-04.md)
+adds three actual research roles that develop a finite calculation, check it
+and decide from feedback. The
+[method-reuse control](../reports/dsh-exact-transport-boundary-2026-09-30.md)
+also exercises real-model retrieval, correction and reuse. Scripted native-host
+controls separately qualify interruption, delivery and recovery. These scopes
+do not establish autonomous phase discovery or superiority over another host.
+Preserve this useful runtime while simplifying our scientific integration;
+host independence is not a DSH-removal objective.
 
 | Current integration fact | Consequence for lattice proposal |
 | --- | --- |
 | [`cordis.patch.yml`](../../integrations/dsh/packages/bundle/cordis.patch.yml) disables general filesystem, shell, web, jobs, subagents and workflows; `autotqft-lattice` supplies a lattice persona | Scoped worker tools add public arXiv retrieval and confined proposal calculations. General base tools remain disabled; the pinned sandbox's write-only confinement would not protect private reads. |
-| [`tools.ts`](../../integrations/dsh/packages/bundle/src/tools.ts) derives tools from worker verbs; [`dshworker.py`](../../prototype/autotqft/dshworker.py) dispatches through the program registry | Reuse this bridge and thin tools calling public realization/lattice consumers. Do not put physical model or ED semantics into TypeScript or a category constructor. |
+| [`tools.ts`](../../integrations/dsh/packages/bundle/src/tools.ts) derives tools from worker verbs; [`dshworker.py`](../../prototype/autotqft/dshworker.py) dispatches through the program registry | Reuse working transport and call public scientific operations. The current registry and Worker envelopes need not become their interfaces. Do not put physical model or ED semantics into TypeScript or a category constructor. |
 | [`autotqft-program@v1`](../../integrations/dsh/contracts/autotqft-program.v1.schema.json) distinguishes a `lattice` coordinate, v2 model output, authoring and definition checks | Category and symmetry profiles retain their original roles. Optional finite exact algebra is proposer research; independent checks and numerical studies retain their separate authorities and interfaces. |
-| [`policy.ts`](../../integrations/dsh/packages/bundle/src/policy.ts) retains category budgets and rejects them for lattice authoring | Repeated local checks do not consume category slots. Future numerical resources remain separately planned and accounted. |
-| [`run-surface.ts`](../../integrations/dsh/packages/bundle/src/run-surface.ts) retains category stage outcomes and separately records lattice proposals/responses | Session completion, definition validity and physical evidence retain distinct meanings. Numeric support must never be serialized as an exact-category verifier-positive terminal. |
+| [`policy.ts`](../../integrations/dsh/packages/bundle/src/policy.ts) retains category budgets and rejects them for lattice authoring | Repeated local checks do not consume category slots. Numerical resource estimation and execution remain with their existing owners. |
+| [`run-surface.ts`](../../integrations/dsh/packages/bundle/src/run-surface.ts) records domain outcomes separately and delivers committed lattice decisions without another model acknowledgement | Session completion, definition validity and physical evidence retain distinct meanings. Numerical support must never be serialized as an exact-category verifier-positive terminal. |
 
 The integration uses role-scoped DSH sessions/programs for lattice
 proposal, numerical research with optional selected hypotheses and separate comparison, alongside the existing
@@ -1083,12 +1282,12 @@ qualification. Running several agents with the same context/files would not
 implement numerical blindness.
 
 Use DSH's existing adapters and reasoning controls; the host choice does not
-require a particular model vendor. Multiple isolated roles are required, while
-extra critic/specialist agents remain optional. Deterministic dispatch is
-sufficient for routine category-chain and artifact routing; an additional
-category scheduler agent needs a concrete reasoning responsibility. An optional
-main assistant belongs only to the human operation layer, with no route to
-inject its full context into numerical sessions.
+require a particular model vendor. Scientific information and checking
+boundaries remain separate regardless of the number of agent instances.
+Deterministic dispatch suffices for routine artifact delivery. Whether a
+full-chain agent adds useful reasoning remains an open choice under the
+[joint workflow boundary](fullchain-p1r-replacement-plan.md#target-structure-and-dependencies);
+no such role may inject its full context into a blind numerical session.
 
 ## Incremental review and delivery
 

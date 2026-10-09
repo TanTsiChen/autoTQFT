@@ -1,7 +1,8 @@
+import { readFileSync } from './material-fixture.js'
 /** A failed real DSH invocation resumes its native session and original tool state. */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
@@ -61,7 +62,8 @@ it.each([false, true])('continues the original session and resource cursor witho
     const records = ledger.research.map((r: { resource: string }) =>
       JSON.parse(readFileSync(join(resumed, 'lattice', r.resource), 'utf8')))
     expect(records.filter((r: { operation: string }) => r.operation === 'proposal_calculation')).toHaveLength(1)
-    expect(records.at(-1).decision).toBe('complete_episode')
+    expect(records.at(-1).action).toBe('stop')
+    expect(records.at(-1).stop_kind).toBe('complete_episode')
     expect(readFileSync(join(original, 'autotqft-dsh-run.json'))).toEqual(raw)
     expect(readFileSync(join(original, 'worker/ledger.json'))).toEqual(worker)
     expect(readFileSync(join(original, 'session/session.jsonl'))).toEqual(transcript)
@@ -177,4 +179,49 @@ it.skipIf(!pdfAvailable).each(['pixels', 'bytes'])('restores exact PDF image byt
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+}, 240_000)
+
+
+it('delivers a committed analytical decision despite lost acknowledgement and restores it without inference', () => {
+  const root = mkdtempSync(join(tmpdir(), 'autotqft-lattice-delivery-'))
+  const task = join(root, 'task'), original = join(root, 'original'), resumed = join(root, 'resumed')
+  mkdirSync(task)
+  const files: Array<[string, string, Buffer]> = [
+    ['category.json', 'category', Buffer.from('{"fixture":"transport only"}')],
+    ['brief.md', 'brief', Buffer.from('Exercise durable decision delivery, not a scientific claim.')],
+  ]
+  for (const [name, , raw] of files) writeFileSync(join(task, name), raw)
+  writeFileSync(join(task, 'inputs.json'), JSON.stringify({ role: 'lattice_proposer',
+    files: files.map(([name, kind, raw]) => ({ name, kind, ...hash(raw) })) }))
+  const args = [LAUNCH, '--program', 'lattice-proposal', '--lattice-task', task,
+    '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
+    '--dsh-patch', join(HERE, 'fixtures/mock-lattice-resume.patch.yml')]
+  const invoke = (run: string, continued = false) => spawnSync(process.execPath,
+    [...args, '--run-root', run, ...continued ? ['--resume-run', original] : ['Deliver the final analytical decision.']],
+    { env: { ...process.env, AUTOTQFT_MOCK_FINAL_DECISION: '1', AUTOTQFT_MOCK_DROP_ACK: '1',
+      AUTOTQFT_MOCK_RESUME: continued ? '1' : '0' }, encoding: 'utf8', timeout: 110_000 })
+  try {
+    const first = invoke(original)
+    expect(first.status, first.stderr.slice(-5000)).toBe(0)
+    const worker = readFileSync(join(original, 'worker/ledger.json'))
+    const decision = JSON.parse(worker.toString()).lattice_proposal.decision
+    const raw = readFileSync(join(original, 'lattice', decision.resource))
+    const transcript = readFileSync(join(original, 'session/session.jsonl'))
+    expect(transcript.toString()).toContain('Controlled loss of tool acknowledgement')
+    // Emulate interruption of final host accounting after the owning Worker
+    // committed. The actual checkpoint and native transcript remain unchanged.
+    const recordPath = join(original, 'autotqft-dsh-run.json')
+    const record = JSON.parse(readFileSync(recordPath, 'utf8'))
+    record.body.terminal.state = 'failed'
+    writeFileSync(recordPath, JSON.stringify(record))
+    const second = invoke(resumed, true)
+    expect(second.status, second.stderr.slice(-5000)).toBe(0)
+    const restored = JSON.parse(readFileSync(join(resumed, 'worker/ledger.json'), 'utf8')).lattice_proposal
+    expect(restored.research).toEqual([decision])
+    expect(restored.decision).toEqual(decision)
+    expect(readFileSync(join(resumed, 'lattice', decision.resource))).toEqual(raw)
+    expect(readFileSync(join(resumed, 'session/session.jsonl')).subarray(0, transcript.length)).toEqual(transcript)
+    expect(existsSync(join(resumed, 'unexpected-inference.txt'))).toBe(false)
+    expect(readFileSync(join(original, 'worker/ledger.json'))).toEqual(worker)
+  } finally { rmSync(root, { recursive: true, force: true }) }
 }, 240_000)

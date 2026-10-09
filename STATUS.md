@@ -107,6 +107,16 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
+The independent lattice research publication is being qualified on main
+`20d9512cc`, selecting the lattice responsibilities from `42f6adeee`.
+It includes independent candidate/check/method reads, one research decision
+before and after feedback, original-material ownership and their actual
+consumers. The [publication report](docs/reports/lattice-core-publication-2026-10-09.md)
+separates this unit from the pending numerical rebuild and ordinary-file host.
+Draft #159/#160 remain on hold; this unit does not accept their aggregate scope.
+The physical-condition contract and failed-submission repairs from merged #165
+remain part of the candidate boundary. Joint release acceptance stays open.
+
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed
 fermionic extension #158 is merged at `8ae22bbf`. The merged extension tree

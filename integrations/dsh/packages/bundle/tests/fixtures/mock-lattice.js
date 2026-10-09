@@ -14,7 +14,31 @@ class LatticeMock extends LlmAdapter {
     const read = resource => values.find(v => v.resource === resource && typeof v.text === 'string')?.text
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_lattice_proposal_${verb}`, args])
-    if (process.env.AUTOTQFT_MOCK_LATTICE_CONTINUATION === 'seed') {
+    if (process.env.AUTOTQFT_MOCK_SCIENTIFIC_FEEDBACK === '1') {
+      switch (this.step++) {
+        case 0:
+          call('describe', {})
+          call('read', { resource: 'inputs/numerical-feedback.json' })
+          break
+        case 1: {
+          const guide = JSON.parse(read('inputs/numerical-feedback.json'))
+          for (const ref of [guide.assessment, guide.comparison, ...(guide.physical_conditions ? [guide.physical_conditions] : []), ...Object.values(guide.observations)])
+            call('read', { resource: ref.resource })
+          break
+        }
+        case 2: {
+          const previous = values.find(v => v.predecessor)?.predecessor
+          if (previous?.feedback_stage !== 'numerical_comparison' ||
+              !previous.required_feedback.every(key => read(key)))
+            throw new Error('Both original scientific reports must reach the actual conversation')
+          call('decide', { action: 'stop', stop_kind: 'complete_episode',
+            reason: 'Complete this scripted receiving control with both original reports preserved; no phase claim.',
+            sources: previous.required_feedback })
+          break
+        }
+        default: throw new Error('A model request after the scientific feedback decision is unnecessary')
+      }
+    } else if (process.env.AUTOTQFT_MOCK_LATTICE_CONTINUATION === 'seed') {
       switch (this.step++) {
         case 0:
           call('read', { resource: 'inputs/example-model.json', characters: 200000 })
@@ -25,8 +49,7 @@ class LatticeMock extends LlmAdapter {
           call('propose', { model: 'model.json', source: 'source.md', assembly_notes: ['Lifecycle control.'] })
           break
         case 2:
-          call('respond', { revision: 'r0001', decision: 'continue', reason: 'Retain both feedback inputs.',
-            feedback_resources: ['inputs/blind.json', 'inputs/aware.json'] })
+          call('write', { name: 'progress.md', text: 'Retain both feedback inputs before choosing the next action.', freeze: true })
           break
         default: throw new Error('Synthetic connection interruption after checkpointed work')
       }
@@ -34,10 +57,10 @@ class LatticeMock extends LlmAdapter {
       switch (this.step++) {
         case 0:
           call('read', { resource: 'revisions/r0001/record.json' })
-          call('read', { resource: 'responses/0001.json' })
+          call('read', { resource: 'research/0001/progress.md' })
           break
         case 1:
-          if (!read('revisions/r0001/record.json') || !read('responses/0001.json'))
+          if (!read('revisions/r0001/record.json') || !read('research/0001/progress.md'))
             throw new Error('The original accepted units were not restored')
           call('propose', { model: 'revisions/r0001/model.json', source: 'revisions/r0001/source.md',
             assembly_notes: ['Scripted continuation, not independent scientific evidence.'] })
@@ -45,18 +68,10 @@ class LatticeMock extends LlmAdapter {
         case 2:
           if (!values.some(v => v.status === 'definition_valid_proposal' && v.revision === 'r0002'))
             throw new Error('The next complete proposal did not use the recovered ordinal')
-          call('respond', { revision: 'r0002', decision: 'continue', reason: 'Preserve the original independent feedback.',
-            feedback_resources: ['inputs/blind.json', 'inputs/aware.json'] })
+          call('decide', { candidate: 'revisions/r0002/record.json', action: 'study', reason: 'Preserve the original independent feedback.',
+            sources: ['inputs/blind.json', 'inputs/aware.json'] })
           break
-        default:
-          if (!values.some(v => v.resource === 'responses/0002.json' && v.decision === 'continue'))
-            throw new Error('The next response was not retained')
-          yield { type: 'block-start', index: 0, blockType: 'text' }
-          yield { type: 'text-delta', index: 0, text: 'Scripted continuation completed; no scientific verdict.' }
-          yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Scripted continuation completed.' } }
-          yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
-          yield { type: 'finish', reason: { kind: 'stop' } }
-          return
+        default: throw new Error('A model request after the resumed decision is unnecessary')
       }
     } else switch (this.step++) {
       case 0:
@@ -78,7 +93,7 @@ class LatticeMock extends LlmAdapter {
         if (!values.some(v => v.operation === 'proposal_calculation' && ['completed', 'unavailable'].includes(v.status))) throw new Error('Missing confined diagnostic or explicit unavailable result')
         call('fetch', { arxiv_id: '../../private' })
         if (!values.some(v => v.status === 'definition_invalid' && v.revision === 'r0001')) throw new Error('Missing definition-error feedback')
-        call('respond', { revision: 'r0001', decision: 'revise', reason: 'Repair the reported format error.', feedback_resources: ['revisions/r0001/record.json'] })
+        call('write', { name: 'repair.md', text: 'Repair the reported format error.', freeze: true })
         call('write', { name: 'model.json', text: read('inputs/example-model.json') })
         call('check', { model: 'model.json' })
         break
@@ -92,7 +107,6 @@ class LatticeMock extends LlmAdapter {
       case 4:
         if (!values.some(v => v.status === 'definition_valid_proposal' && v.revision === 'r0002')) throw new Error('Missing frozen valid proposal')
         call('write', { name: 'research-note.md', text: 'Scripted retained note; no scientific claim.', freeze: true })
-        call('respond', { revision: 'r0002', decision: 'continue', reason: 'Keep both supplied fixture analyses as separate feedback; this control establishes no phase.', feedback_resources: ['inputs/blind.json', 'inputs/aware.json'] })
         call('read', { resource: 'revisions/r0001/record.json' })
         call('read', { resource: 'revisions/r0002/model.md' })
         break
@@ -100,19 +114,14 @@ class LatticeMock extends LlmAdapter {
         call('principle', { title: 'Scripted research transport', note: 'research-note.md',
           claims: [{ id: 'fixture', statement: 'No mathematical assertion.', assumptions: [], scope: 'Tool transport only.' }],
           decision: 'propose', reason: 'Retain a research object without promoting it to a phase claim.',
-          sources: ['research/0003/research-note.md'], feedback: [],
-          check_request: { question: 'Examine this explicitly scoped fixture; no scientific claim.',
-            resources: ['research/0003/research-note.md'] } })
+          sources: [values.find(v => v.retained?.files?.some(f => f.resource.endsWith('/research-note.md'))).retained.files[0].resource], feedback: [] })
         break
-      default:
-        if (!values.some(v => v.operation === 'construction_principle' && v.phase_assessment === 'not_assessed' &&
-          v.check_request?.resources?.[0]?.sha256)) throw new Error('Missing bound construction check request')
-        yield { type: 'block-start', index: 0, blockType: 'text' }
-        yield { type: 'text-delta', index: 0, text: 'Scripted lattice authoring and feedback control completed; no autonomous proposal or numerical claim.' }
-        yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Scripted control complete.' } }
-        yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
-        yield { type: 'finish', reason: { kind: 'stop' } }
-        return
+      case 6:
+        if (!values.some(v => v.operation === 'construction_principle' && v.phase_assessment === 'not_assessed'))
+          throw new Error('Missing retained construction principle')
+        call('decide', { candidate: 'revisions/r0002/record.json', action: 'study', reason: 'Keep both supplied fixture analyses as separate feedback; this control establishes no phase.', sources: ['inputs/blind.json', 'inputs/aware.json'] })
+        break
+      default: throw new Error('A model request after the final lattice decision is unnecessary')
     }
     for (const [index, [name, args]] of calls.entries()) {
       const id = ToolCallId(`lattice-${this.step}-${index}`)

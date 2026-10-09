@@ -20,6 +20,7 @@
  *        [--numerical-task prepared-root] (for --program numerical-study only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
  *        [--check-task prepared-root] (for --program proposal-check only)
+ *        [--research-products durable-root] (lattice/check/comparison outputs, outside invocation)
  *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
  *
  * `--slots n` is a category run's proposal budget (default 4 in run mode).
@@ -62,6 +63,7 @@ interface Args {
   allocation: string
   dshPatch: string
   latticeTask: string
+  researchProducts: string
   resumeRun: string
   numericalTask: string
   numericalContext: string
@@ -83,7 +85,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     inputModalities: env.AUTOTQFT_DSH_INPUT_MODALITIES ?? 'auto',
     transport: env.AUTOTQFT_DSH_TRANSPORT ?? '',
     retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', methodRoots: env.AUTOTQFT_METHOD_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', resumeRun: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
+    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', researchProducts: env.AUTOTQFT_RESEARCH_PRODUCTS ?? '', resumeRun: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
     operatorRoots: env.AUTOTQFT_OPERATOR_ROOTS ?? '', operatorBriefs: env.AUTOTQFT_OPERATOR_BRIEFS ?? '', operatorPolicies: env.AUTOTQFT_OPERATOR_POLICIES ?? '',
   }
   const rest: string[] = []
@@ -110,6 +112,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else if (a === '--s1-task') throw new Error('--s1-task is retired; supply a new explicit category question')
     else if (a === '--dsh-patch') out.dshPatch = next()
     else if (a === '--lattice-task') out.latticeTask = next()
+    else if (a === '--research-products') out.researchProducts = next()
     else if (a === '--resume-run') out.resumeRun = next()
     else if (a === '--numerical-task') out.numericalTask = next()
     else if (a === '--numerical-context') out.numericalContext = next()
@@ -312,6 +315,8 @@ function main(): number {
   // manager's inherited NODE_PATH can otherwise select another checkout's
   // bundle even though this profile explicitly installs the current one.
   delete env.NODE_PATH
+  if ((lattice || checking || comparison) && args.researchProducts !== '') env.AUTOTQFT_RESEARCH_PRODUCTS = resolve(args.researchProducts)
+  else delete env.AUTOTQFT_RESEARCH_PRODUCTS
   if (lattice) env.AUTOTQFT_LATTICE_TASK = resolve(args.latticeTask)
   else delete env.AUTOTQFT_LATTICE_TASK
   if (args.resumeRun !== '') env.AUTOTQFT_RESUME_RUN = resolve(args.resumeRun)

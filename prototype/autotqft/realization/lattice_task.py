@@ -1,7 +1,7 @@
 """Freeze explicit realization-role inputs; category export uses public readers.
 
-This is a local research-task snapshot, not a category or phase admission
-format. The operator selects sources; the agent can only read their snapshots.
+This is a local selection of checked research material, not a category or phase
+admission format. The operator selects originals; the agent reads their bytes.
 Independent-context check tasks bind a principle or model/source pair and do
 not require category data or import another role's complete history.
 """
@@ -17,12 +17,15 @@ import sys
 
 from autotqft.realization.category_input import read_category_input
 from autotqft.lattice.expressions import loads
+from autotqft.lattice import materials
+from autotqft.lattice.checks import read_scoped_check
 from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, text_page
 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
-         "construction_history", "construction_check", "research_policy", "check_subject"}
+         "construction_history", "construction_check", "research_policy", "research_preference", "check_subject"}
+RESEARCH_PREFERENCES = ("microscopic", "exact", "neutral")
 SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
@@ -31,6 +34,7 @@ REFERENCES = {
     "model-contract.md": "docs/design/lattice-model-contract-draft.md",
     "model-schema.json": "harness/contracts/lattice-model.v2.schema.json",
     "operator-algebra.md": "docs/design/examples/operator-algebra-research-guide.md",
+    "exact-algebraic.txt": "prototype/autotqft/backends/exact_algebraic.py",
 }
 
 
@@ -49,6 +53,7 @@ def json_text(value):
 
 
 def binding(raw):
+    raw = materials.data(raw)
     return {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
 
 
@@ -58,6 +63,7 @@ def reference_name(resource, raw, *, prefix):
     The caller retains the original resource name and byte binding in its
     index. This does not decode arrays, extract text or give data code authority.
     """
+    raw = materials.data(raw)
     suffix = Path(resource).suffix.lower()
     if suffix == ".pdf" and not raw.startswith(b"%PDF-"):
         suffix = ".bin"
@@ -72,74 +78,31 @@ def reference_name(resource, raw, *, prefix):
                          allow_pdf=True, allow_binary=True)
 
 
+def read_research_feedback(resources):
+    """Resolve selected check feedback without a principle or invocation history."""
+    key = 'inputs/research-feedback.json'
+    if key not in resources:
+        return None
+    guide = json.loads(resources[key])
+    for ref in [*guide['reports'], *guide['materials']]:
+        if binding(resources[ref['resource']]) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+            raise ValueError('Missing or changed research feedback material.')
+    return {'resource': key, **guide}
+
+
 def read_proposal_check(raw, subject):
-    """Read a source/model check; retain the existing physical proposal boundary."""
-    return read_scoped_check(raw, {key: subject[key] for key in ("model_binding", "source_binding")})
+    """Read original scoped evidence binding this model and source.
 
-
-def read_scoped_check(raw, expected, *, require_roles=False):
-    """Check a supplied review's structure and exact subject, not its science.
-
-    A trusted check producer must qualify its own implementation and scope.
-    These fields neither discover a checker nor authorize supplied code.
+    Check subject names are labels, not a second physical contract. Additional
+    subjects (for example physical conditions) and every row's complete scope
+    remain unchanged; matching inputs does not establish conformance or a phase.
     """
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result:
-                raise ValueError("Duplicate proposal-check JSON key.")
-            result[key] = value
-        return result
+    from autotqft.lattice.checks import binds_inputs
+    report = json.loads(raw)
+    if not binds_inputs(report, [subject[key] for key in ('model_binding', 'source_binding')]):
+        raise ValueError('Check must bind this model/source and carry no phase assessment.')
+    return read_scoped_check(raw, report['subject'])
 
-    report = json.loads(raw, object_pairs_hook=pairs)
-    json_text(report)  # Reject nonfinite values throughout the report.
-    if (not isinstance(report, dict) or report.get("subject") != expected or
-            report.get("phase_assessment") != "not_assessed"):
-        label = "this model/source" if set(expected) == {"model_binding", "source_binding"} else "the exact subject"
-        raise ValueError("Check must bind " + label + " and carry no phase assessment.")
-    checker = report.get("checker")
-    if (not isinstance(checker, dict) or not isinstance(checker.get("name"), str) or
-            not checker["name"].strip() or not isinstance(checker.get("source_binding"), dict)):
-        raise ValueError("A proposal check must identify its producer and source binding.")
-    ref = checker["source_binding"]
-    if (set(ref) != {"sha256", "byte_count"} or not isinstance(ref["sha256"], str) or
-            not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"]) or
-            type(ref["byte_count"]) is not int or ref["byte_count"] < 1):
-        raise ValueError("Invalid checker source binding.")
-    checks = report.get("checks")
-    if not isinstance(checks, list) or not checks:
-        raise ValueError("A proposal check must preserve explicit scoped outcomes.")
-    ids = set()
-    for check in checks:
-        if (not isinstance(check, dict) or any(not isinstance(check.get(k), str) or
-                not check[k].strip() for k in ("id", "area", "status", "claim", "scope")) or
-                check["id"] in ids or check["area"] not in {
-                    "definition", "source_fidelity", "physical_constraint", "mechanism"} or
-                check["status"] not in {"passed", "failed", "unsupported", "not_checked",
-                                       "unresolved", "implementation_failure"} or
-                "findings" not in check):
-            raise ValueError("Malformed or unscoped proposal-check outcome.")
-        ids.add(check["id"])
-        role = check.get("role")
-        if role is None and not require_roles:
-            # Historical absence stays absent. Never infer a control from prose.
-            continue
-        if role == "subject_claim":
-            if check.get("subject") != expected or "expected_status" in check:
-                raise ValueError("A subject claim must bind this report's subject, without a control expectation.")
-        elif role in {"control", "diagnostic"}:
-            ref = check.get("subject")
-            if (not isinstance(ref, dict) or set(ref) != {"resource", "sha256", "byte_count"}
-                    or not isinstance(ref["resource"], str) or not ref["resource"].strip()
-                    or not isinstance(ref["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"])
-                    or type(ref["byte_count"]) is not int or ref["byte_count"] < 1):
-                raise ValueError("A control or diagnostic must bind its explicit input or proposition resource.")
-            if (role == "control" and check.get("expected_status") not in {"passed", "failed"}
-                    or role == "diagnostic" and "expected_status" in check):
-                raise ValueError("Only a control specifies expected_status, either passed or failed.")
-        else:
-            raise ValueError("Every new check row needs role subject_claim, control or diagnostic.")
-    return report
 
 
 def definition_or_source_defects(report):
@@ -180,19 +143,34 @@ def research_policy(manifest, files):
     return policy
 
 
+def research_preference(manifest, files):
+    """Read the destination task's soft preference, independently of permissions.
+
+    Historical material remains a reference. Absence adds no output preference;
+    the research brief can still express the actual scientific question.
+    """
+    names = [e["name"] for e in manifest["files"] if e["kind"] == "research_preference"]
+    if len(names) > 1:
+        raise ValueError("A task has at most one active research preference.")
+    value = files[names[0]].decode("utf-8").strip() if names else "neutral"
+    if value not in RESEARCH_PREFERENCES:
+        raise ValueError("Select microscopic, exact or neutral research preference.")
+    return value
+
+
 def read_task(root, *, role="lattice_proposer"):
     """Reopen every bound input; no symlinks, omitted bytes or extra readers."""
     root = Path(root).resolve(strict=True)
     manifest_path = root / "inputs.json"
     if manifest_path.is_symlink():
         raise ValueError("Task manifest must be a regular file.")
-    raw_manifest = manifest_path.read_bytes()
+    raw_manifest = materials.read(root, "inputs.json")
     manifest = loads(raw_manifest.decode("utf-8"))
     if (not isinstance(manifest, dict) or set(manifest) != {"role", "files"} or
             manifest["role"] != role or role not in {"lattice_proposer", "target_comparison", "proposal_check", "symbolic_research"} or
             not isinstance(manifest["files"], list)):
         raise ValueError("Expected inputs for the selected research role.")
-    files = {}
+    files = materials.Files()
     names = set()
     for entry in manifest["files"]:
         if (not isinstance(entry, dict) or set(entry) != {"name", "kind", "sha256", "byte_count"} or
@@ -203,15 +181,11 @@ def read_task(root, *, role="lattice_proposer"):
         if (folded in names or entry["kind"] not in (SYMBOLIC_ARCHIVE_KINDS if role == "symbolic_research" else KINDS) or
                 folded == "inputs.json"):
             raise ValueError("Invalid or duplicate task input.")
-        path = root / name
-        if path.is_symlink() or not path.is_file():
-            raise ValueError("Task inputs must be regular files.")
-        raw = path.read_bytes()
-        if binding(raw) != {k: entry[k] for k in ("sha256", "byte_count")}:
-            raise ValueError("Task input bytes changed: " + name)
+        selected = materials.select(root, name, entry)
+        raw = selected.raw
         if not name.endswith((".pdf", ".bin")):
             raw.decode("utf-8")
-        files[name] = raw
+        files.add(name, selected)
         names.add(folded)
     kinds = {entry["name"]: entry["kind"] for entry in manifest["files"]}
     if role == "proposal_check":
@@ -225,14 +199,20 @@ def read_task(root, *, role="lattice_proposer"):
     elif kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
         raise ValueError("A category input and research brief are required.")
     research_policy(manifest, files)
+    research_preference(manifest, files)
     return manifest, files, raw_manifest
 
 
-def freeze_task(output, *, role, files):
-    """Write typed text inputs and optional original binary references for one role."""
+def freeze_task(output, *, role, files, material_root=None):
+    """Retain new typed inputs or select checked Materials for one role.
+
+    New bytes freeze mutable inputs into a durable owner; a Material references
+    an existing immutable original. Independent export is an explicit operation.
+    """
     if role not in {"lattice_proposer", "target_comparison", "proposal_check"}:
         raise ValueError("Unknown research role.")
-    for name, (kind, raw) in files.items():
+    for name, (kind, value) in files.items():
+        raw = materials.data(value)
         artifact_name(name, allow_pdf=kind == "reference", allow_binary=kind == "reference")
         if kind not in KINDS or name == "inputs.json":
             raise ValueError("Invalid task resource.")
@@ -241,20 +221,50 @@ def freeze_task(output, *, role, files):
     manifest = {"role": role, "files": [
         {"name": name, "kind": kind, **binding(raw)}
         for name, (kind, raw) in files.items()]}
-    research_policy(manifest, {name: raw for name, (_, raw) in files.items()})
+    research_policy(manifest, {name: materials.data(raw) for name, (_, raw) in files.items()})
+    research_preference(manifest, {name: materials.data(raw) for name, (_, raw) in files.items()})
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    for name, (_, raw) in files.items():
-        (output / name).write_bytes(raw)
+    owner = Path(material_root) if material_root is not None else output.with_name(output.name + '-materials')
+    for name, (_, value) in files.items():
+        materials.retain(output, name, value, owner=owner)
     (output / "inputs.json").write_text(json_text(manifest), encoding="utf-8")
     read_task(output, role=role)
     return manifest
 
 
+def candidate_context(manifest, inputs):
+    """Select standing task context, not an invocation's accumulated history.
+
+    Category-construction members are explicitly named by their existing input
+    index. Their filenames alone do not assign meaning or proof authority.
+    """
+    names = {e['name'] for e in manifest['files']
+             if e['kind'] in {'category', 'brief', 'physical_interpretation', 'research_policy', 'research_preference', 'proposal_check'}}
+    if 'construction-context.json' in inputs:
+        index = json.loads(inputs['construction-context.json'])
+        names.add('construction-context.json')
+        names.update(row['resource'] for row in index['resources'])
+    # Keep the selected independent reports and their explicitly indexed
+    # evidence. A repaired successor must not lose the counterexample that
+    # motivated it; unrelated drafts/attempt history need not be reopened.
+    if 'check-evidence.json' in inputs:
+        names.add('check-evidence.json')
+        index = json.loads(inputs['check-evidence.json'])
+        names.update(row['resource'].removeprefix('inputs/') for row in index['resources'].values())
+    if 'numerical-feedback.json' in inputs:
+        names.add('numerical-feedback.json')
+        index = json.loads(inputs['numerical-feedback.json'])
+        references = [index[key] for key in ('model','question','assessment','comparison')]
+        references.extend(row for group in ('observations','comparisons') for row in index[group].values())
+        names.update(row['resource'].removeprefix('inputs/') for row in references)
+    return {e['name']: (e['kind'], inputs[e['name']]) for e in manifest['files'] if e['name'] in names}
+
+
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          interpretation_profile=None, resources=(), literature_access=None,
                          allow_uninterpreted=False, interpretation_witness=None,
-                         interpretation_seconds=None):
+                         interpretation_seconds=None, preference=None):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); PDF and opaque .bin
@@ -293,6 +303,10 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     if literature_access is not None:
         selected.append(("research-policy.json", "research_policy",
                          json_text({"literature_access": literature_access}).encode()))
+    if preference is not None:
+        if preference not in RESEARCH_PREFERENCES:
+            raise ValueError("Select microscopic, exact or neutral research preference.")
+        selected.append(("research-preference.txt", "research_preference", (preference + "\n").encode()))
     if interpretation_profile is not None:
         from autotqft.realization.tqft_interpretation import (
             InterpretationUnavailable, interpret_category_input)
@@ -326,7 +340,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         if (name.casefold() in {n.casefold() for n in files} or name.casefold() == "inputs.json" or
                 kind not in KINDS - {"category", "brief"}):
             raise ValueError("Invalid or duplicate resource: " + name)
-        raw = path if isinstance(path, bytes) else Path(path).read_bytes()
+        raw = path if isinstance(path, (bytes, materials.Material)) else Path(path).read_bytes()
         files[name] = (kind, raw)
     output = Path(output).absolute()
     source = Path(category_root).resolve(strict=True)
@@ -345,6 +359,8 @@ def main(argv=None):
     parser.add_argument("--interpretation-seconds", type=float, help="Explicit native interpretation wall time; not a scientific rejection threshold.")
     parser.add_argument("--allow-uninterpreted", action="store_true", help="Keep an unsupported profile as explicit nonprediction data and allow construction research.")
     parser.add_argument("--literature-access", choices=("enabled", "disabled"))
+    parser.add_argument("--preference", choices=RESEARCH_PREFERENCES,
+                        help="Soft lattice research preference; does not restrict models, tools or numerical methods.")
     parser.add_argument("--output", required=True)
     for flag in ("reference", "blind-feedback", "target-aware-analysis"):
         parser.add_argument("--" + flag, action="append", default=[], metavar="NAME=FILE")
@@ -361,7 +377,8 @@ def main(argv=None):
                                        interpretation_witness=args.interpretation_witness,
                                        interpretation_seconds=args.interpretation_seconds,
                                        allow_uninterpreted=args.allow_uninterpreted,
-                                       resources=resources, literature_access=args.literature_access)
+                                       resources=resources, literature_access=args.literature_access,
+                                       preference=args.preference)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")
     print(json_text(manifest), end="")

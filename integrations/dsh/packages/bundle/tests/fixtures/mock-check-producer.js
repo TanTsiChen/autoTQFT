@@ -48,17 +48,10 @@ class CheckMock extends LlmAdapter {
         if (!values.find(v => v.resource === 'drafts/report.json')) throw new Error('Missing written report resource')
         call('report', { report: values.find(v => v.resource === 'drafts/report.json').resource, checker: 'calculations/0001/code.txt',
           evidence: ['calculations/0001/record.json', `inputs/${input}`] })
-        break
-      case 5:
+        // This already-issued same-batch write must still be refused by its owner.
         call('write', { name: 'after.txt', text: 'Must be refused after report freeze.' })
         break
-      default:
-        yield { type: 'block-start', index: 0, blockType: 'text' }
-        yield { type: 'text-delta', index: 0, text: 'Check-role transport complete; no scientific qualification.' }
-        yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Complete.' } }
-        yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
-        yield { type: 'finish', reason: { kind: 'stop' } }
-        return
+      default: throw new Error('A model request after the final check report is unnecessary')
     }
     for (const [index, [name, args]] of calls.entries()) {
       const id = ToolCallId(`check-producer-${this.step}-${index}`); const text = JSON.stringify(args)

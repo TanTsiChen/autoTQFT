@@ -34,6 +34,8 @@ import sys
 import tempfile
 import time
 import unittest
+import weakref
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from autotqft.search import execution as EXECUTION
@@ -501,6 +503,114 @@ def construct(p):
             self.assertEqual(keys["R"], [])
             spec = KIT.presentation(labels, "0", N, dict.fromkeys(keys["F"], {"rat": [1, 1]}), indexing=indexing)
             category_contract.validate_complete_spec_v3(spec, braided=False)
+
+
+class ResearchInputOwnershipTest(unittest.TestCase):
+    def test_preparation_releases_parsed_supplied_and_constructor_inputs(self):
+        from autotqft.verification.category_test import matrix_c2
+
+        class Tracked(dict):
+            pass
+
+        class BeforeVerification(Exception):
+            pass
+
+        spec = matrix_c2()
+        witness = {"note": "arbitrary intake witness; computation intentionally not started"}
+        references = []
+
+        def track(value):
+            result = Tracked(value)
+            references.append(weakref.ref(result))
+            return result
+
+        def read(*args, **kwargs):
+            return dict(spec=track(copy.deepcopy(spec)), splitting_basis=track(witness))
+
+        def parameter(*args):
+            return track({"unused": "constructor parameter"}), {"recorded": "source"}
+
+        def construct(value):
+            resolved = track(copy.deepcopy(spec))
+            return (resolved, "complete-exact-nfr-presentation@v1",
+                    track({"body": {"spec": resolved, "note": "needed for retention"}}),
+                    track({"splitting_basis": track(witness)}))
+
+        def stop(raw, **options):
+            self.assertTrue(references)
+            self.assertTrue(all(reference() is None for reference in references),
+                            "expanded preparation state survived into verification")
+            self.assertEqual(json.loads(raw), spec)
+            self.assertEqual(json.loads(options["splitting_basis"]), witness)
+            self.assertTrue(options["braided"])
+            raise BeforeVerification
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "input.json").write_bytes(CI.source_bytes(dict(spec=spec, splitting_basis=witness)))
+            for supplied in (True, False):
+                references.clear()
+                row = {"artifact": "input.json"}
+                if supplied:
+                    row["categorical_profile"] = "braided_fusion_category"
+                attempt = SimpleNamespace(stage="verification" if supplied else "completion")
+                with self.subTest(supplied=supplied), \
+                        patch.object(CI, "loads_source_json", new=read), \
+                        patch.object(VALIDATE, "parameter_input", new=parameter), \
+                        patch.object(EXECUTION, "resolve_parameter", new=construct), \
+                        patch.object(VALIDATE.VERIFICATION, "verify_record", new=stop), \
+                        self.assertRaises(BeforeVerification):
+                    VALIDATE._verify_input(row, root, root / "proof", attempt)
+                self.assertEqual(attempt.stage, "verification")
+                self.assertFalse((root / "proof").exists())
+
+            # The direct structured CLI must obey the same preparation
+            # lifetime without a Worker or research run around it.
+            references.clear()
+            with patch.object(CI, "loads_source_json", new=lambda *args, **kwargs: track({})), \
+                    patch.object(EXECUTION, "resolve_parameter", new=construct), \
+                    patch.object(EXECUTION.VERIFICATION, "verify_record", new=stop), \
+                    self.assertRaises(BeforeVerification):
+                EXECUTION.main([str(root / "input.json"), str(root / "proof")])
+            self.assertFalse((root / "proof").exists())
+
+    def test_comparison_reads_each_needed_presentation_once_without_emitting_bytes(self):
+        from autotqft.verification.category_test import matrix_c2
+        spec = matrix_c2()
+        raw = CI.source_bytes(spec)
+        proof = VALIDATE.VERIFICATION.verify_record(raw, braided=True)
+        self.assertEqual(proof.outcome, "PROVED")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            destination = root / "verification" / "0001"
+            destination.mkdir(parents=True)
+            RECORD.retain(proof, destination / RECORD.FILE)
+            (root / "input.json").write_bytes(raw)
+            identifier = RECORD.reference(proof)["artifact_id"]
+            candidate = dict(candidate_record_id="selected", categorical_profile="braided_fusion_category",
+                             artifact="input.json")
+            validation = dict(ordinal=1, candidate_record_id="selected", outcome="verifier_positive",
+                              verification_proved=True, verification_outcome="PROVED",
+                              complete_verification_root="verification/0001", retained_root="verification/0001",
+                              verification_record_id=identifier, retained_root_reference=identifier)
+            for retained, expected_reads in ((False, 2), (True, 1)):
+                with self.subTest(retained=retained), \
+                        patch.object(CI, "loads_source_json", wraps=CI.loads_source_json) as read, \
+                        patch("autotqft.search.programs.retained.loads_source_json", new=read), \
+                        patch.object(CI, "source_bytes", side_effect=AssertionError("comparison serialized its inputs")):
+                    if retained:
+                        parent = VALIDATE._retained_matrix_parent(SimpleNamespace(run_root=root), identifier, "fusion_category")
+                    else:
+                        parent = VALIDATE._matrix_parent(root, candidate, validation, "fusion_category")
+                    self.assertEqual(parent["complete_spec_raw"], raw)
+                    self.assertEqual(sum(call.args[0] == raw for call in read.call_args_list), expected_reads)
+            for value in (True, 1.0, 2):
+                changed = copy.deepcopy(spec)
+                changed["N"][0][3] = value
+                (root / "input.json").write_bytes(CI.source_bytes(changed))
+                with self.subTest(value=value), self.assertRaisesRegex(VALIDATE.ResearchInputError, "mathematical input"):
+                    VALIDATE._matrix_parent(root, candidate, validation, "fusion_category")
+            self.assertEqual((destination / RECORD.FILE).read_bytes(), proof.raw)
 
 
 class MethodDevelopmentAdvertisementTest(unittest.TestCase):

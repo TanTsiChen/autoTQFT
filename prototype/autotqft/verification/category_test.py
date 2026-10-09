@@ -742,6 +742,54 @@ class CategoryCoreTest(unittest.TestCase):
             self.assertEqual(record.raw, expected)
             self.assertEqual(RECORD.CategoryRecord.load(record.raw).body, body)
 
+    def test_record_payloads_decode_once_and_build_never_decodes(self):
+        from autotqft.evidence import category as PRODUCTS
+        original = check(c2())
+        options = dict(raw=original.input_bytes, braided=True, checks=original.body["checks"],
+                       runtime=original.body["runtime"], sources=original.sources)
+        # This is a storage/nonresult witness control, not a positive assertion
+        # that an arbitrary witness proves mathematics.
+        for witnesses in ({}, {"splitting_basis": b'{}', "coefficient_coordinates": b'{"x":1}'}):
+            checks = original.body["checks"] if not witnesses else [
+                dict(stage="intake", outcome="UNRESOLVED", detail="Storage fixture; witness not verified.")]
+            with mock.patch.object(RECORD.base64, "b64decode", side_effect=AssertionError("build decoded its own bytes")):
+                record = RECORD.CategoryRecord.build(**dict(options, checks=checks), witnesses=witnesses)
+                self.assertEqual(record.input_bytes, original.input_bytes)
+                self.assertEqual(record.witnesses, witnesses)
+            decode = RECORD.base64.b64decode
+            with mock.patch.object(RECORD.base64, "b64decode", wraps=decode) as decoding:
+                loaded = RECORD.CategoryRecord.load(record.raw)
+                for _ in range(3):
+                    self.assertEqual(loaded.input_bytes, options["raw"])
+                    self.assertEqual(loaded.witnesses, witnesses)
+                    self.assertEqual(RECORD.input_reference(loaded), RECORD.input_reference(record))
+                    self.assertEqual(loaded.checks, checks)
+                self.assertEqual(decoding.call_count, 1 + len(witnesses) + len(original.sources))
+            copy_of_witnesses = loaded.witnesses
+            copy_of_witnesses.clear()
+            self.assertEqual(loaded.witnesses, witnesses)
+            copy_of_checks = loaded.checks
+            copy_of_checks[-1]["outcome"] = "DISPROVED"
+            self.assertEqual(loaded.outcome, checks[-1]["outcome"])
+            self.assertEqual(loaded.body, json.loads(record.raw)["body"])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            RECORD.retain(original, root / RECORD.FILE)
+            with mock.patch.object(RECORD.base64, "b64decode", wraps=decode) as decoding:
+                inspected = PRODUCTS.read(root, include_construction=False)
+            self.assertEqual(decoding.call_count, 1 + len(original.sources))
+            self.assertEqual(inspected["complete_spec_raw"], original.input_bytes)
+
+    def test_payload_decode_rejects_bad_encoding_after_valid_envelope_binding(self):
+        record = check(c2())
+        for field in ("input", "witnesses", "sources"):
+            body = record.body
+            body[field] = "!not-base64!" if field == "input" else {
+                "splitting_basis" if field == "witnesses" else "verifier.py": "!not-base64!"}
+            document = dict(body=body, sha256=RECORD.hashlib.sha256(RECORD._record_bytes(body)).hexdigest())
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                RECORD.CategoryRecord.load(RECORD._record_bytes(document))
+
     def test_optional_routing_hint_never_conditions_original_retention(self):
         record = check(c2())
         write = RECORD.FILES.write_bytes_new

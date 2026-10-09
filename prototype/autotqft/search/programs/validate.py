@@ -96,8 +96,7 @@ def _complete_input(record, run_root):
         raise ResearchInputError("unsupported complete-input profile")
     raw = FILES.read_regular(Path(CANDIDATE.resolve_file(run_root, record["artifact"])))
     document = CI.loads_source_json(raw, allow_float=True)
-    spec, auxiliary = CONTRACT.split_input(document)
-    return spec, CI.source_bytes(spec), auxiliary
+    return CONTRACT.split_input(document)
 
 
 def parameter_input(record, run_root):
@@ -116,25 +115,32 @@ def parameter_input(record, run_root):
     return parameter, reference
 
 
-def _verify_input(record, run_root, proof_output, attempt):
-    """Resolve research input, then use one mathematical verification product."""
+def _verification_input(record, run_root, attempt):
+    """Finish preparation before the verifier owns its bytes and workspace.
+
+    Parsed candidates, constructor parameters and witness trees live only in
+    this scope. Retain construction information only when it has a consumer.
+    """
     information = None
     if "categorical_profile" in record:
-        spec, raw, auxiliary = _complete_input(record, run_root)
+        spec, auxiliary = _complete_input(record, run_root)
         profile = record["categorical_profile"]
     else:
         attempt.stage = "completion"
         parameter, attempt.parameter_reference = parameter_input(record, run_root)
-        spec, presentation, construction, auxiliary = EXECUTION.resolve_parameter(parameter)
-        profile = {"complete-exact-nfr-presentation@v1": "braided_fusion_category",
-                   "complete-exact-nf-presentation@v1": "fusion_category"}[presentation]
-        raw = CI.source_bytes(spec)
-        if construction is not None:
-            information = {key: value for key, value in construction["body"].items() if key != "spec"}
+        raw, presentation, witnesses, information = EXECUTION.verification_input(parameter)
+        return raw, {"complete-exact-nfr-presentation@v1": "braided_fusion_category",
+                     "complete-exact-nf-presentation@v1": "fusion_category"}[presentation], witnesses, information
+    return (CI.source_bytes(spec), profile,
+            {name: CI.source_bytes(value) for name, value in auxiliary.items()}, information)
+
+
+def _verify_input(record, run_root, proof_output, attempt):
+    """Resolve research input, then use one mathematical verification product."""
+    raw, profile, witnesses, information = _verification_input(record, run_root, attempt)
     attempt.stage = "verification"
     attempt.proof = VERIFICATION.verify_record(raw, braided=profile == "braided_fusion_category",
-        progress=EXECUTION.forward_progress,
-        **{name: CI.source_bytes(value) for name, value in auxiliary.items()})
+        progress=EXECUTION.forward_progress, **witnesses)
     attempt.stage = "retention"
     proof_output.mkdir()
     attempt.retained_verification = RECORD.retain(attempt.proof, proof_output / RECORD.FILE)
@@ -229,7 +235,7 @@ def validate_candidate(params, worker, program):
                                     "INPUT_INVALID": "verifier_rejection",
                                     "UNSUPPORTED": "unsupported"}.get(outcome, "unresolved")
                 entry["stage"] = attempt.stage
-                entry["reason"] = outcome + ": " + proof.body["checks"][-1]["detail"]
+                entry["reason"] = outcome + ": " + proof.checks[-1]["detail"]
                 record["outcome"] = entry["outcome"]
         if attempt.proof is not None and proof is None:
             entry["outcome"] = record["outcome"] = "unresolved"
@@ -394,9 +400,9 @@ def read_validation_input(record, validation, run_root, inspected):
     """
     original = CATEGORY_PROOF.mathematical_inputs(inspected)
     if "categorical_profile" in record:
-        spec, _raw, auxiliary = _complete_input(record, run_root)
+        spec, auxiliary = _complete_input(record, run_root)
         profile = record["categorical_profile"]
-        if CI.source_bytes(original) != CI.source_bytes({"spec": spec, **auxiliary}):
+        if not CI.same_source_value(original, {"spec": spec, **auxiliary}):
             raise ResearchInputError("complete proof differs from its original mathematical input")
     else:
         parameter, source = parameter_input(record, run_root)
@@ -405,7 +411,7 @@ def read_validation_input(record, validation, run_root, inspected):
         body = parameter["body"]
         profile = {"complete-exact-nfr-presentation@v1": "braided_fusion_category",
                    "complete-exact-nf-presentation@v1": "fusion_category"}[body["requested_output"]]
-        if "spec" in body and CI.source_bytes(body["spec"]) != CI.source_bytes(original["spec"]):
+        if "spec" in body and not CI.same_source_value(body["spec"], original["spec"]):
             raise ResearchInputError("supplied presentation differs from the original complete proof")
         if parameter["schema"] in ("symmetry-scalar-subcategory-parameter@v1-candidate",
                                     "symmetry-fusion-subcategory-parameter@v1-candidate",
@@ -413,7 +419,7 @@ def read_validation_input(record, validation, run_root, inspected):
             from autotqft.completion.subcategory import check_restriction
             check_restriction(body["parent"]["spec"], body["simple_labels"], original["spec"])
         for name in CONTRACT.WITNESS_NAMES:
-            if body.get(name) is not None and CI.source_bytes(body[name]) != CI.source_bytes(original.get(name)):
+            if body.get(name) is not None and not CI.same_source_value(body[name], original.get(name)):
                 raise ResearchInputError("complete proof changed its supplied mathematical witness")
     if inspected["proposition_profile"] != _MATRIX_PROPOSITIONS[profile]:
         raise ResearchInputError("complete proof differs from its original NF/NFR profile")
@@ -429,8 +435,8 @@ def _matrix_parent(run_root, candidate, validation, profile):
         raise ResearchInputError("matrix comparison changed its candidate/validation occurrence")
     if validation.get("retained_root") == relative:
         inspected = read_validation_proof(run_root, validation)
-        read_validation_input(candidate, validation, run_root, inspected)
-        return _matrix_profile(inspected, profile)
+        original = read_validation_input(candidate, validation, run_root, inspected)
+        return _matrix_profile(inspected, profile, original["spec"]["indexing"])
     # Original structured archives keep their producing protocol; new Worker
     # attempts never write this second result/proof join.
     from autotqft.evidence import finite_symmetry as BRIDGE
@@ -446,12 +452,13 @@ def _matrix_parent(run_root, candidate, validation, profile):
             opened["result"]["body"]["artifacts"]["verification_receipt"] != inspected["result_reference"] or
             inspected["result_reference"]["artifact_id"] != validation.get("verification_receipt_id")):
         raise ResearchInputError("matrix comparison does not bind its original complete proof and construction")
-    return _matrix_profile(inspected, profile)
+    return _matrix_profile(inspected, profile,
+                           CI.loads_source_json(inspected["complete_spec_raw"])["indexing"])
 
 
-def _matrix_profile(inspected, profile):
+def _matrix_profile(inspected, profile, indexing):
     PAIR.comparison_parent(inspected, braided=profile == "braided_fusion_category")
-    if CI.loads_source_json(inspected["complete_spec_raw"]).get("indexing") != "multiplicity@v2":
+    if indexing != "multiplicity@v2":
         raise ResearchInputError("matrix comparison requires matrix-indexed complete inputs")
     return inspected
 
@@ -459,7 +466,7 @@ def _matrix_profile(inspected, profile):
 def _retained_matrix_parent(worker, product_id, profile):
     """Select an authorized original proof, not a result summary or fresh proof."""
     for row in retained_roots(worker, result_ids={product_id}, include_proof=True):
-        return _matrix_profile(row["proof"], profile)
+        return _matrix_profile(row["proof"], profile, row["indexing"])
     raise ResearchInputError("comparison needs the selected original complete proof in the permitted retained roots")
 
 

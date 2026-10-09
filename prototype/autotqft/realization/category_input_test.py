@@ -486,6 +486,29 @@ class FusionGroupMapTest(unittest.TestCase):
         return scalar_spec.check_finite_abelian_fusion_labels(
             raw, subject, self.data if data is None else data)
 
+    def test_public_export_reuses_parsed_input_and_comparison_preserves_types(self):
+        raw = exact_json.source_bytes(self.spec)
+        proof = verify_record(raw, braided=True)
+        self.assertEqual(proof.outcome, "PROVED")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            RECORD.retain(proof, root / RECORD.FILE)
+            with patch.object(exact_json, "loads_source_json", wraps=exact_json.loads_source_json) as read, \
+                    patch.object(category_input, "loads_source_json", new=read), \
+                    patch("subprocess.Popen", side_effect=AssertionError("export ran mathematics")):
+                view = category_input.export_category_input(root)
+            self.assertEqual(sum(call.args[0] == raw for call in read.call_args_list), 1)
+            self.assertTrue(any(s["kind"] == "finite_abelian_group" for s in view["construction_context"]["structures"]))
+            current = copy.deepcopy(view)
+            with patch.object(json, "dumps", side_effect=AssertionError("comparison serialized a complete view")):
+                self.assertEqual(category_input.check_category_input(view, current), [])
+                for n in (True, 1.0, 2):
+                    changed = copy.deepcopy(view)
+                    changed["complete_presentation"]["N"][0][3] = n
+                    with self.subTest(n=n), self.assertRaisesRegex(ValueError, "publicly reopened"):
+                        category_input.check_category_input(changed, current)
+            self.assertEqual((root / RECORD.FILE).read_bytes(), proof.raw)
+
     def test_all_six_v4_coordinate_maps_and_every_fusion_coefficient(self):
         original = exact_json.canonical_bytes(self.spec)
         self.assertTrue(any(x != {"rat": [1, 1]} for x in self.spec["F"].values()))

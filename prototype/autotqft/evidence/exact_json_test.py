@@ -39,6 +39,18 @@ def _quarantine_manifests(directory):
 
 
 def main():
+    # Serialization is not needed for exact comparison of decoded source JSON.
+    # Keep its type distinctions, Unicode and signed zero behavior.
+    atoms = [None, False, True, 0, 1, -1, 2**80, 0.0, -0.0, 1.0, 0.5,
+             "e\u0301", "\u00e9", "\udcff", [], {}]
+    for left in atoms:
+        for right in atoms:
+            a, b = {"data": [left]}, {"data": [right]}
+            assert CI.same_source_value(a, b) == (CI.source_bytes(a) == CI.source_bytes(b))
+    assert CI.same_source_value({"a": 1, "b": [0.5]}, {"b": [0.5], "a": 1})
+    for invalid in (float("nan"), float("inf"), (1,), b"bytes", {1: "nonstring key"}):
+        assert not CI.same_source_value(invalid, invalid)
+
     # Source metadata need not already be canonical scientific JSON. Preserve
     # its original Unicode and optional float values without promoting either
     # to exact coordinates or silently normalizing recorded bytes.

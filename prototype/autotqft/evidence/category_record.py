@@ -140,8 +140,13 @@ class CategoryRecord:
                     fusion_parent=None if fusion_parent is None else fusion_parent.raw.decode("utf-8"))
         body["checks"] = copy.deepcopy(checks)
         parent, source_bytes = _validate(body, fusion_parent)
-        return cls._from_parts(_record_bytes({"body": body,
-            "sha256": hashlib.sha256(_record_bytes(body)).hexdigest()}), body, parent, source_bytes)
+        # The complete input and any NF parent dominate this body. Serialize it
+        # once for both its binding and the enclosing record, preserving the
+        # exact existing envelope bytes rather than walking the body twice.
+        body_raw = _record_bytes(body)
+        digest = hashlib.sha256(body_raw).hexdigest().encode("ascii")
+        raw_record = b"".join((b'{"body":', body_raw, b',"sha256":"', digest, b'"}'))
+        return cls._from_parts(raw_record, body, parent, source_bytes)
 
     @property
     def body(self):

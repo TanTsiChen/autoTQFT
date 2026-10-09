@@ -2,7 +2,7 @@
 
 import copy
 from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
@@ -12,6 +12,7 @@ import tempfile
 import time
 import unittest
 from unittest import mock
+import weakref
 
 from autotqft.evidence import exact_json as JSON, category_record as RECORD
 from autotqft.verification import category as CATEGORY
@@ -50,6 +51,58 @@ def direct(document, *, braided=True, **options):
 
 
 class CategoryBatchTest(unittest.TestCase):
+    def test_worker_releases_written_records_and_idle_parent(self):
+        records, parents = [], []
+        build, reopen, verify = RECORD.CategoryRecord.build, RECORD.reopen, CATEGORY.verify
+
+        def make_record(**options):
+            record = build(**options)
+            records.append(weakref.ref(record))
+            return record
+
+        def read_parent(path):
+            record = reopen(path)
+            parents.append(weakref.ref(record))
+            return record
+
+        def checked(*args, **options):
+            self.assertTrue(all(ref() is None for ref in records),
+                            "previous written proof survived into the next verification")
+            return verify(*args, **options)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            nf, nfr = root / "nf", root / "nfr"
+            nf.mkdir()
+            nfr.mkdir()
+            for ordinal in range(2):
+                (nf / f"input-{ordinal}.json").write_bytes(input_bytes(c2(braided=False)))
+            (nfr / "input-0.json").write_bytes(input_bytes(c2()))
+
+            def requests():
+                for ordinal, (path, count, braided) in enumerate(((nf, 2, False), (nfr, 1, True)), 1):
+                    if braided:
+                        (nfr / "parent.json").write_bytes((nf / "record-0.json").read_bytes())
+                    yield JSON.source_bytes(dict(request_id=ordinal, path=str(path),
+                        count=count, braided=braided, deadline=None)) + b"\n"
+                    self.assertTrue(all(ref() is None for ref in records + parents),
+                                    "idle worker retained a finished proof or NF parent")
+
+            with mock.patch.object(sys, "stdin", mock.Mock(buffer=requests())), \
+                    mock.patch.object(sys, "stderr", mock.Mock(buffer=BytesIO())), \
+                    mock.patch.object(sys, "argv", ["worker", "worker", str(EXECUTION._REPO)]), \
+                    mock.patch.object(EXECUTION, "_sources", return_value={"test.py": b"test source"}), \
+                    mock.patch.object(EXECUTION, "_NativeSession", return_value=mock.Mock(failed=False)), \
+                    mock.patch.object(RECORD.CategoryRecord, "build", new=make_record), \
+                    mock.patch.object(RECORD, "reopen", new=read_parent), \
+                    mock.patch.object(CATEGORY, "verify", new=checked), \
+                    redirect_stdout(StringIO()):
+                EXECUTION._serve()
+            self.assertEqual((len(records), len(parents)), (3, 1))
+            child = reopen(nfr / "record-0.json")
+            self.assertEqual(child.outcome, "PROVED")
+            self.assertEqual(child.fusion_parent.raw, (nf / "record-0.json").read_bytes())
+
     def test_complete_order_parent_join_and_native_free_python(self):
         parent_raw = input_bytes(c2(braided=False))
         annotated = dict(c2(braided=False), cat="not mathematical identity")
@@ -219,6 +272,43 @@ def check_fusion_data(**data):
 
 
 class CategoryCoreTest(unittest.TestCase):
+    def test_native_call_does_not_retain_intake_or_parent_json_trees(self):
+        class Document(dict):
+            pass
+
+        original = CATEGORY._document
+        for braided, conditional in ((False, False), (True, False), (True, True)):
+            for fails in (False, True):
+                references = []
+                raw = input_bytes(matrix_c2(braided=braided))
+                parent = input_bytes(matrix_c2(braided=False)) if conditional else None
+
+                def document(*args, **kwargs):
+                    parsed = Document(original(*args, **kwargs))
+                    references.append(weakref.ref(parsed))
+                    return parsed
+
+                def native(supplied, **options):
+                    self.assertEqual(supplied, raw)
+                    self.assertEqual(options["dependent"], conditional)
+                    self.assertEqual(len(references), 2 if conditional else 1)
+                    self.assertTrue(all(reference() is None for reference in references))
+                    if fails:
+                        raise RuntimeError("native unavailable after intake")
+                    passed = dict(outcome="PROVED", detail="test transport")
+                    return dict(fusion=None if conditional else passed,
+                                braiding=passed if braided else None,
+                                runtime=dict(backend="test")), {}
+
+                with self.subTest(braided=braided, conditional=conditional, fails=fails), \
+                        mock.patch.object(CATEGORY, "_document", document):
+                    result = CATEGORY.verify(raw, braided=braided, fusion_input=parent,
+                                             native_check=native)
+                    self.assertEqual(result.outcome, "UNRESOLVED" if fails else "PROVED",
+                                     result.checks)
+                    if fails:
+                        self.assertIn("native unavailable after intake", result.checks[-1]["detail"])
+
     def test_process_return_binds_this_request_once(self):
         parent = check(c2(braided=False), braided=False)
         original = check(c2())
@@ -633,6 +723,24 @@ class CategoryCoreTest(unittest.TestCase):
             RECORD.CategoryRecord.build(raw=original.input_bytes, braided=True,
                 checks=original.body["checks"], sources=original.sources,
                 runtime=dict(backend="python", elapsed_seconds=float("inf")))
+
+    def test_record_build_serializes_complete_body_once_with_identical_bytes(self):
+        parent = check(c2(braided=False), braided=False)
+        for conditional in (False, True):
+            raw = input_bytes(c2())
+            checked = CATEGORY.verify(raw, braided=True,
+                                      fusion_input=parent.input_bytes if conditional else None)
+            serialize = RECORD._record_bytes
+            with mock.patch.object(RECORD, "_record_bytes", wraps=serialize) as encode:
+                record = RECORD.CategoryRecord.build(raw=raw, braided=True,
+                    checks=checked.checks, runtime=dict(checked.runtime, note="e\u0301", elapsed=0.125),
+                    sources=parent.sources, fusion_parent=parent if conditional else None)
+            self.assertEqual(encode.call_count, 1, "complete scientific body was serialized twice")
+            body = record.body
+            expected = serialize(dict(body=body,
+                sha256=RECORD.hashlib.sha256(serialize(body)).hexdigest()))
+            self.assertEqual(record.raw, expected)
+            self.assertEqual(RECORD.CategoryRecord.load(record.raw).body, body)
 
     def test_optional_routing_hint_never_conditions_original_retention(self):
         record = check(c2())

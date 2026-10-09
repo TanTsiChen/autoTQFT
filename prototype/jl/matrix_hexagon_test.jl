@@ -19,6 +19,85 @@ const FIXTURE = joinpath(
 include(joinpath(@__DIR__, "test_support", "MatrixPresentationFixtures.jl"))
 using .MatrixPresentationFixtures
 
+@testset "owned JSON tree and private read-only matrix storage" begin
+    parsed = JSON.parse("{\"a\":[{\"b\":1}]}", dicttype=Verify.SpecIO._UniqueJSONDict)
+    outer, array, inner = parsed.data, parsed["a"], parsed["a"][1].data
+    plain = Verify.SpecIO._plain_json(parsed)
+    @test plain === outer
+    @test plain["a"] === array
+    @test plain["a"][1] === inner
+    @test plain == Dict("a" => [Dict("b" => 1)])
+    @test_throws SystemError Verify.load_spec_document(
+        joinpath(@__DIR__, "..", "fixtures", "not-a-specification"))
+end
+
+@testset "matrix pooling changes storage, not values or predicates" begin
+    labels = ["1", "x", "y"]
+    label(a) = labels[mod(a,3)+1]
+    root = Verify.SpecIO.rebuild_exact(Dict("coeffs" => [1,1,1],
+        "root_order" => Verify.Exact.EXACT_ROOT_ORDER, "root_index" => 1))
+    document = Dict{String,Any}(
+        "schema" => "spec@v3", "indexing" => "multiplicity@v2",
+        "labels" => labels, "unit" => "1",
+        "N" => [[label(a),label(b),label(a+b),1] for a in 0:2 for b in 0:2],
+        "F" => Dict(join((label(a),label(b),label(c),label(a+b+c),
+                          label(a+b),label(b+c),1,1,1,1), "|") => Dict("rat" => [1,1])
+                    for a in 1:2 for b in 1:2 for c in 1:2),
+        "R" => Dict(join((label(a),label(b),label(a+b),1,1), "|") =>
+                        Verify.SpecIO.serialize_qqbar(root^(a*b))
+                    for a in 1:2 for b in 1:2))
+    original = deepcopy(document)
+    owned = Verify._load_matrix_spec_envelope("unused"; document=document)
+    shared = Verify._load_matrix_spec_envelope("unused"; document=document, read_only=true)
+    @test owned.data == shared.data
+    @test document == original
+    @test length(Set(objectid(block) for block in values(owned.data[4]))) == 8
+    @test length(Set(objectid(block) for block in values(shared.data[4]))) == 1
+    @test length(Set(objectid(value) for block in values(shared.data[4]) for value in values(block))) == 1
+    keys_f = collect(keys(owned.data[4]))
+    first_value = owned.data[4][keys_f[1]][(1,1,1,1)]
+    second_value = owned.data[4][keys_f[2]][(1,1,1,1)]
+    @test first_value !== second_value
+    Nemo.zero!(first_value)
+    @test isone(second_value)
+    @test all(isone(value) for block in values(shared.data[4]) for value in values(block))
+    owned = Verify._load_matrix_spec_envelope("unused"; document=document)
+    before = deepcopy(shared.data)
+    for loaded in (owned, shared)
+        @test first(Verify._verify_fusion_category_v2_loaded(loaded)) == :PROVED
+        @test first(Verify._verify_braided_after_fusion_v2_loaded(loaded)) == :PROVED
+    end
+    @test shared.data == before
+    image = Verify._matrix_coefficient_image(shared.data[4])
+    transported = Verify._transport_matrix_values(shared.data[4], image.values)
+    @test length(Set(objectid(block) for block in values(transported))) == 1
+    @test all(isone(value) for block in values(transported) for value in values(block))
+    @test isempty(Verify._transport_matrix_values(empty(shared.data[5]), image.values))
+    for change in (:missing, :bad_f, :bad_r)
+        bad = deepcopy(document)
+        if change == :missing
+            delete!(bad["F"], first(keys(bad["F"])))
+        else
+            table = bad[change == :bad_f ? "F" : "R"]
+            table[first(keys(table))] = Dict("rat" => [2,1])
+        end
+        outcomes = map((false, true)) do read_only
+            loaded = Verify._load_matrix_spec_envelope("unused"; document=bad, read_only=read_only)
+            f = Verify._verify_fusion_category_v2_loaded(loaded)
+            first(f) == :PROVED ? Verify._verify_braided_after_fusion_v2_loaded(loaded) : f
+        end
+        @test outcomes[1] == outcomes[2]
+        @test first(outcomes[1]) != :PROVED
+    end
+    # Genuine multiplicity, mixed blocks and zeros exercise the same owner.
+    a4 = Verify._load_matrix_spec_envelope(FIXTURE; read_only=true)
+    a4_before = deepcopy(a4.data)
+    @test a4.data == Verify._load_matrix_spec_envelope(FIXTURE).data
+    @test first(Verify._verify_fusion_category_v2_loaded(a4)) == :PROVED
+    @test first(Verify._verify_braided_after_fusion_v2_loaded(a4)) == :PROVED
+    @test a4.data == a4_before
+end
+
 @testset "one exact sparse N view, original document unchanged" begin
     original = Verify.load_spec_document(FIXTURE)
     baseline = Verify._load_matrix_spec_envelope(FIXTURE)

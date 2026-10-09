@@ -1230,20 +1230,35 @@ The ordinary pre-push proposition is:
 ./scripts/prepush_suites.sh
 ```
 
-It proves only the fixed development gate at the checked tree. It does not run
-every claim-scoped experiment or mint a scientific milestone. Stronger G2--G6
-checks are selected explicitly by the claim being changed or released.
+It runs the bounded common checks at the checked tree, including small real
+complete-category, lattice-algebra and finite-matrix controls. It does not run
+constructor families, enumeration corpora or the native theory battery and
+needs no configured Julia runtime. It does not qualify all domain behavior or
+mint a scientific milestone. Affected G2--G6 checks remain required for their
+declared changed or released proposition.
 
-To run the common checks plus the complete Worker and method-development
-regressions:
+Select theory, full-chain and numerical scopes independently or combine them:
 
 ```sh
+./scripts/prepush_suites.sh --theory
+./scripts/prepush_suites.sh --fullchain
+./scripts/prepush_suites.sh --numerical
+./scripts/prepush_suites.sh --common --fullchain --numerical
 ./scripts/prepush_suites.sh --theory-regressions
 ```
 
-This expands the two mixed program modules; it does not run every theory
-constructor, completion/identity campaign or release qualification. The
-existing focused interface remains available after loading the environment:
+An explicit domain option does not implicitly run common or another domain.
+Repeated/overlapping options do not repeat shared checks. `--theory` preserves
+the former gate's exact mathematical battery and named Worker/method controls;
+it can be slow and requires the configured Julia runtime/project.
+`--theory-regressions` replaces the named Worker/method selection with their
+complete modules, without adding unrelated domains. These are not every
+theory campaign or full release qualification. Full-chain and numerical scopes
+retain the former gate's shared consumer/host and small ED/evidence controls,
+respectively; native MPS and further method tests remain affected-operation
+checks. A scope pass never substitutes for those additional responsibilities.
+
+The existing focused interface remains available after loading the environment:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m unittest -v autotqft.dshworker_test \
@@ -1255,7 +1270,7 @@ additional mathematical, numerical and real CLI/DSH controls from the changed
 proposition and consumers under the
 [selection rules](REPOSITORY_GOVERNANCE.md#gate-applicability-contract).
 Do not infer full theory or agent qualification from a common-gate pass.
-The common job-lifetime controls use `tmux` and the shared resource-observation
+The numerical job-lifetime controls use `tmux` and the shared resource-observation
 dependency `psutil`, now pinned in `requirements.txt`. They do not require
 the optional PETSc/SLEPc or TeNPy methods.
 

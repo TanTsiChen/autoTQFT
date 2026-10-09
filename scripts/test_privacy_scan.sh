@@ -184,6 +184,22 @@ if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
   exit 1
 fi
 git -C "$repo2" worktree remove "$repo2_linked" || exit 2
+# CI uses an explicit cache path. It must be written and reused without
+# replacing the clone's default frontier or requiring a second scanner.
+printf '.autotqft/\n' >>"$repo2/.git/info/exclude"
+cp "$repo2_common/autotqft/privacy_frontier" "$tmp/default-frontier-before" || exit 2
+output=$(cd "$repo2" && AUTOTQFT_PRIVACY_FRONTIER=.autotqft/privacy_frontier "$scanner" incremental 2>&1)
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold' ||
+  [ ! -f "$repo2/.autotqft/privacy_frontier" ]; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_explicit_cold' >&2
+  exit 1
+fi
+output=$(cd "$repo2" && AUTOTQFT_PRIVACY_FRONTIER=.autotqft/privacy_frontier "$scanner" incremental 2>&1)
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
+  ! cmp -s "$repo2_common/autotqft/privacy_frontier" "$tmp/default-frontier-before"; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_explicit_warm' >&2
+  exit 1
+fi
 # conversation-bleed tripwire: CJK in committed-content bytes (constructed from hex escapes
 # here -- a literal would make this test file a finding) and in COMMIT MESSAGES (the former
 # commit-object blind spot) must both be caught on the warm incremental path
@@ -348,4 +364,4 @@ if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=20'
+printf '%s\n' 'privacy_scan_selftest=PASS cases=22'

@@ -384,6 +384,14 @@ sequence; [governance](docs/REPOSITORY_GOVERNANCE.md#gate-applicability-contract
 owns layer selection. Review changed propositions and dependencies directly;
 do not duplicate the command list or pin literal test-wrapper source.
 
+The default gate is the small common selection. Select `--theory`,
+`--fullchain` and `--numerical` independently for the affected scientific
+responsibilities; `--theory-regressions` expands the theory program tests.
+These options may be combined without repeating shared checks. Preserve all
+needed regressions and adverse controls; neither a common pass nor a slow-test
+label excuses affected-domain validation. Do not rerun every domain on each
+unrelated push or use research campaigns as a generic development gate.
+
 A gate pass proves only its declared proposition. It does not mint a milestone,
 release, external-union result, writer state, or product authority.
 

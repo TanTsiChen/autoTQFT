@@ -15,20 +15,23 @@ Current theory-side production ownership is under `autotqft/`; the following
 is the complete-category acceptance path, not every possible research call:
 
 ```text
-autotqft.search
-  -> autotqft.completion
+complete supplied/generated N/F or N/F/R
   -> autotqft.verification
-  -> autotqft.identity
   -> autotqft.evidence
+
+optional methods: autotqft.search / autotqft.completion
+optional claims: autotqft.identity / autotqft.verification.tqft
 ```
 
 `autotqft.backends` supplies selected exact arithmetic, native process adapters
 and runtime observation. These do not themselves grant scientific authority.
 
-The [reconstruction plan](../docs/design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
-clarifies the mainline through bounded cutovers and inherited mathematics.
-It does not prescribe new package names or a parallel public interface.
-Do not implement a second prototype stack from this source map.
+The [published reconstruction](../docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
+concludes the agreed cutovers at their declared scientific/consumer scope.
+The [plan](../docs/design/theory-development-execution-plan.md#framework-mainline-reconstruction-study)
+remains design and qualification guidance, not a new implementation queue or
+a mandate for a second prototype stack. Complete supplied data need no solver;
+identity and conditional interpretation are not validity prerequisites.
 
 | Package | Responsibility |
 |---|---|

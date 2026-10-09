@@ -130,6 +130,19 @@ def validate_comparison_check(check, left, right, *, braided, supplied_witness=N
     return check
 
 
+def comparison_parent(parent, *, braided):
+    """Select the needed claim from an already checked complete product.
+
+    NFR proves NF, but NF never supplies braiding. Keep the original bytes and
+    proof reference: choosing NF does not manufacture a weaker parent product.
+    This is a comparison precondition, not category verification.
+    """
+    profile = "braided_fusion_category" if braided else "fusion_category"
+    if parent["proposition_profile"] not in _ACCEPTED_PARENT_PROFILES[profile]:
+        raise MatrixPairEquivalenceRejected("parent proof does not establish the requested NF/NFR scope")
+    return parent
+
+
 def comparison_record(check, parents, *, supplied_witness=None):
     """Join a conditional comparison to two publicly reopened positive products.
 
@@ -138,9 +151,8 @@ def comparison_record(check, parents, *, supplied_witness=None):
     """
     if len(parents) != 2:
         raise MatrixPairEquivalenceRejected("comparison needs exactly two complete parents")
-    profile = "braided-fusion-category-validity@v1" if check["scope"] == "NFR" else "fusion-category-validity@v1"
-    if any(parent["proposition_profile"] != profile for parent in parents):
-        raise MatrixPairEquivalenceRejected("comparison needs complete parents of the requested NF/NFR scope")
+    for parent in parents:
+        comparison_parent(parent, braided=check["scope"] == "NFR")
     validate_comparison_check(check, *(p["complete_spec_raw"] for p in parents),
                               braided=check["scope"] == "NFR", supplied_witness=supplied_witness)
     return dict(format=COMPARISON_FORMAT, parents=[p["result_reference"] for p in parents],

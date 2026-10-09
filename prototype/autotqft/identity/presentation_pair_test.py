@@ -341,6 +341,37 @@ class NativeComparisonTest(unittest.TestCase):
                 for index, record in enumerate((parent, *records)):
                     self.assertEqual((Path(root) / str(index) / RECORD.FILE).read_bytes(), record.raw)
 
+                # The same two NFR products may answer an explicit NF question.
+                # Their different braidings are not an obstruction to fusion
+                # equivalence, nor permission to change the original proofs.
+                from autotqft.dshworker import Worker
+                from autotqft.search.programs import validate as VALIDATE
+                worker = Worker(Path(root) / "research", "method-development")
+                self.addCleanup(worker.close)
+                ids = [p["result_reference"]["artifact_id"] for p in (parents[1], parents[3])]
+                with mock.patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": root}), \
+                        mock.patch.object(VERIFY, "verify_record", side_effect=AssertionError("NF projection reran verification")):
+                    answer = worker.dispatch("method-development.compare_matrix", dict(presentation_ids=ids,
+                        categorical_profile="fusion_category", seconds=90))
+                    self.assertEqual(answer["outcome"], "EQUIVALENT", answer)
+                    with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("NF comparison read ran algebra")):
+                        self.assertEqual(VALIDATE.read_matrix_comparison(worker.run_root, answer)["scope"], "NF")
+                        # NFR premises do not turn this NF comparison into an
+                        # NFR conclusion: these two braidings are distinct.
+                        altered = dict(answer, categorical_profile="braided_fusion_category")
+                        with self.assertRaisesRegex(ValueError, "summary differs"):
+                            VALIDATE.read_matrix_comparison(worker.run_root, altered)
+                        # Reverse promotion is still refused before any native work.
+                        refused = worker.dispatch("method-development.compare_matrix", dict(
+                            presentation_ids=[parents[0]["result_reference"]["artifact_id"], ids[0]],
+                            categorical_profile="braided_fusion_category", seconds=90))
+                        self.assertEqual((refused["outcome"], refused["stage"]), ("unresolved", "parents"))
+                        self.assertIn("does not establish", refused["reason"])
+                self.assertEqual(worker.ledger["candidates"], [])
+                self.assertEqual(worker.ledger["validations"], [])
+                for index, record in enumerate((parent, *records)):
+                    self.assertEqual((Path(root) / str(index) / RECORD.FILE).read_bytes(), record.raw)
+
 
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--original-pairs":

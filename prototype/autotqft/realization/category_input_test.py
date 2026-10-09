@@ -261,6 +261,22 @@ class IndependentProofContextTest(unittest.TestCase):
             worker.checkpoint()
             selected = reopen_proposal(run, 'r0001', self.archive)
             self.assertEqual(selected['record']['status'], 'definition_valid_proposal')
+            context = self.archive / construction.FILE
+            changed = json.loads(original[construction.FILE])
+            changed['information']['research_note'] = 'Changed selected material.'
+            try:
+                for raw in (None, b'[]', exact_json.source_bytes(changed)):
+                    with self.subTest(selected_context=raw):
+                        context.unlink(missing_ok=True)
+                        if raw is not None:
+                            context.write_bytes(raw)
+                        # The complete proof is still valid, but this proposal
+                        # explicitly selected the original construction bytes.
+                        self.assertEqual(category_input.export_category_input(self.archive)['complete_presentation'], self.spec)
+                        with self.assertRaises(ValueError):
+                            reopen_proposal(run, 'r0001', self.archive)
+            finally:
+                context.write_bytes(original[construction.FILE])
             rendered = copy.deepcopy(view)
             rendered['read_boundary'] = {
                 'reopen': 'autotqft.evidence.category.read', 'scope': 'Original complete proof.'}
@@ -270,6 +286,51 @@ class IndependentProofContextTest(unittest.TestCase):
             with patch('autotqft.realization.study_handoff.export_category_input', return_value=rendered):
                 self.assertEqual(reopen_proposal(run, 'r0001', self.archive), selected)
         self.assertEqual(original, {name: (self.archive / name).read_bytes() for name in original})
+
+    def test_reopening_ignores_unbound_construction_diagnostics(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import study_handoff
+
+        context = self.archive / construction.FILE
+        original_context = json.loads(context.read_bytes())
+        original_context['subject']['sha256'] = '0' * 64
+        model = Path(__file__).resolve().parents[3] / 'harness/contracts/examples/lattice-v2/binary-cell.json'
+        for initial in ('absent', 'unavailable'):
+            with self.subTest(initial=initial):
+                context.unlink(missing_ok=True)
+                if initial == 'unavailable':
+                    context.write_bytes(b'[]')
+                task, run = self.root / (initial + '-task'), self.root / (initial + '-run')
+                brief = self.root / (initial + '-brief.md')
+                brief.write_text('Original category association; no phase claim.')
+                with patch.object(subprocess, 'Popen', side_effect=AssertionError('read reran mathematics')):
+                    lattice_task.prepare_lattice_task(task, category_root=self.archive, brief=brief)
+                    worker = Worker(run, 'lattice-proposal', task)
+                    try:
+                        worker.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': model.read_text()})
+                        worker.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'Density definition control.'})
+                        worker.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+                            'assembly_notes': ['No realization claim.']})
+                        worker.checkpoint()
+                    finally:
+                        worker.close()
+                    original = (run / 'lattice/inputs/category.json').read_bytes()
+                    for raw in (None, b'{', exact_json.source_bytes(original_context)):
+                        context.unlink(missing_ok=True)
+                        if raw is not None:
+                            context.write_bytes(raw)
+                        selected = study_handoff.reopen_proposal(run, 'r0001', self.archive)
+                        self.assertEqual(selected['record']['status'], 'definition_valid_proposal')
+                        self.assertEqual(selected['inputs']['category.json'], original)
+                    self.assertEqual((self.archive / RECORD.FILE).read_bytes(), self.execution.raw)
+                    # Optional-diagnostic independence cannot hide damaged proof.
+                    proof = self.archive / RECORD.FILE
+                    proof.write_bytes(b'{}')
+                    try:
+                        with self.assertRaises(ValueError):
+                            study_handoff.reopen_proposal(run, 'r0001', self.archive)
+                    finally:
+                        proof.write_bytes(self.execution.raw)
 
     def test_optional_context_has_no_proof_authority_and_absence_is_supported(self):
         from autotqft.evidence import construction
@@ -282,6 +343,32 @@ class IndependentProofContextTest(unittest.TestCase):
         self.assertEqual(RECORD.reopen(self.archive / RECORD.FILE).raw, self.execution.raw)
         with self.assertRaisesRegex(ValueError, 'does not bind'):
             construction.read(self.archive, RECORD.input_reference(self.execution))
+        # Bad optional information does not hide an independently complete proof
+        # from data reuse, selected mathematical reads or a new proposal input.
+        from autotqft.search.programs import retained
+        from autotqft.search.programs.method_development import verbs
+        subject = RECORD.input_reference(self.execution)
+        product_id = RECORD.reference(self.execution)["artifact_id"]
+        worker = SimpleNamespace(run_root=None, ledger={})
+        with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": str(self.root)}), \
+                patch.object(subprocess, 'Popen', side_effect=AssertionError('optional failure reran proof')):
+            view = category_input.export_category_input(self.archive)
+            self.assertEqual(view['complete_presentation'], self.spec)
+            self.assertEqual(view['read_boundary']['construction'], 'unavailable')
+            self.assertEqual(view['construction_context']['recorded_construction']['availability'], 'unavailable')
+            self.assertEqual(category_input.read_category_artifacts(self.archive, [subject]),
+                             [self.execution.input_bytes])
+            with self.assertRaises(ValueError):
+                category_input.read_category_artifacts(self.archive, [self.context])
+            listing = retained.list_retained({}, worker, None)
+            self.assertEqual([row['result_id'] for row in listing['retained']], [product_id])
+            self.assertEqual(json.loads(verbs._input_files(worker, {'parent.json': product_id})['parent.json']),
+                             {'spec': self.spec})
+            from autotqft.dshworker import WorkerRefused
+            with self.assertRaisesRegex(WorkerRefused, 'no recorded representation_data'):
+                verbs._input_files(worker, {'representation.json': {
+                    'result_id': product_id, 'component': 'representation_data'}})
+        self.assertEqual(RECORD.reopen(self.archive / RECORD.FILE).raw, self.execution.raw)
         context_path.unlink()
         view = category_input.export_category_input(self.archive)
         self.assertEqual(view['complete_presentation'], self.spec)
@@ -1452,12 +1539,15 @@ class CategoryInputTest(unittest.TestCase):
                         else:
                             data["subject"]["sha256"] = "0" * 64
                         path.write_bytes(exact_json.source_bytes(data))
-                    if mutation == "whitespace" or (name == construction.FILE and mutation == "missing"):
+                    if mutation == "whitespace" or name == construction.FILE:
                         exported = category_input.export_category_input(root)
                         self.assertEqual(exported["complete_presentation"], case["spec"])
                         self.assertEqual(exported["retained_result"]["outcome"], "PROVED")
-                        if mutation == "missing":
-                            self.assertEqual(exported["construction_context"]["recorded_construction"]["references"], {})
+                        if name == construction.FILE and mutation != "whitespace":
+                            context = exported["construction_context"]["recorded_construction"]
+                            self.assertEqual(context["references"], {})
+                            self.assertEqual(context["availability"], "unavailable" if mutation == "changed"
+                                             else "not_recorded_by_complete_verification")
                     else:
                         with self.assertRaises((OSError, ValueError)):
                             category_input.export_category_input(root)

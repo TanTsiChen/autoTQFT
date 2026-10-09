@@ -3170,7 +3170,12 @@ class EpisodeHandoffTest(unittest.TestCase):
             handoff.inspect_episode(**self.sources)
         self.sources["checks"] = [self.check]
         self.sources["validation"] = 2
-        with self.assertRaisesRegex(ValueError, "validation"):
+        # This suite mocks the category owner for transport-only controls.
+        # Model its real refusal; a fixed one-row return bypasses the owner's
+        # input check. Actual ordinal checks run in the category research tests.
+        with patch("autotqft.realization.category_handoff.inspect_category_run",
+                   side_effect=ValueError("Select a recorded category validation explicitly.")), \
+                self.assertRaisesRegex(ValueError, "validation"):
             handoff.inspect_episode(**self.sources)
         self.sources["validation"] = 1
         response = self.sources["feedback_run"] / "lattice/responses/0001.json"

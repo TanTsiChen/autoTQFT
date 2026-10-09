@@ -250,13 +250,15 @@ implementation or release gate follows from the completed study.
 
 ## Framework-mainline reconstruction study
 
-**Rebuild the mathematical execution/product connections from their scientific
-requirements; selectively inherit qualified mathematics.** The current reconstructed
-interfaces are comparison material, not the default foundation. Repeated residual
-couplings in shared input formats, parent-relation checks and execution packaging
-reopen architectural acceptance of that mainline. This is a bounded replacement
-of connections, not a wholesale mathematical rewrite, another wrapper or a
-permanent parallel stack. Define inputs, results and allowed dependencies before
+**Rebuild mathematical execution/product connections from scientific
+requirements; selectively inherit qualified mathematics.** This procedure
+governed the now-published #157 reconstruction; #158 adds the separately reviewed
+optional pointed fermionic interpretation. The [unit closeout](../reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
+ends that implementation/receiving sequence. Earlier residual couplings in input
+formats, parent relations and execution packaging motivated the replacement;
+they are not declarations that the corrected path is still unaccepted. The
+procedure is not a standing instruction for another reset, wrapper or permanent
+parallel stack. For a newly demonstrated gap, define inputs, results and dependencies before
 selecting functions and their necessary dependency closure. Keep useful kernels,
 independent assurance and original products. Neither an old nor a newly introduced
 interface has an automatic right to survive.
@@ -517,6 +519,18 @@ operational failures, revise it, and submit complete output for independent
 verification. Partial findings and reusable method source remain distinct
 products with their actual premises and evidence; they need no carrier category.
 
+The catalogue is not a research whitelist. Keep reusable tools independent of
+route selection and expose task-relevant operations with further capabilities
+discoverable on demand. Complete positive NFR supports an explicitly requested
+NF claim, never the converse; optional construction context and an unrelated
+damaged method index must not prevent access to independent checked mathematics.
+Safe, actionable boundary diagnostics are part of research usability, not
+permission to expose host paths or a requirement for another exception framework.
+Caller-selected computation budgets and host request waiting limits have
+different meanings. Do not silently impose a fixed research timeout or describe
+stopping an RPC wait as stopping the calculation. Shared lifetime changes need
+their own coordinated consumer qualification.
+
 The TypeScript bridge owns process transport, request/reply correlation and
 host delivery. Its Python entry currently also dispatches programs and carries
 theory method records, grants and accounting. Review that latter coupling through
@@ -633,8 +647,10 @@ Earlier mathematical/product, method and caller cutovers retain their
 [source-scoped qualification](../reports/theory-p1r-owner-handoff-2026-09-30.md#theory-local-reconstruction-disposition--2026-10-04)
 and [independent receiving](../reports/theory-p1r-owner-handoff-2026-09-30.md#receiving-return-and-protocol-residue-review--2026-10-04).
 Those reports are historical evidence, not a prescribed successor interface or
-closure of the reopened architectural obligations. The semantic acceptance
-below and current Status govern the next implementation. Preserve qualified
+a queue to repeat their work. The subsequent #157/#158 review, receiving and
+merge conclude the defined theory unit; joint structural/scale and M3 acceptance
+remain separate. The semantic acceptance below and current Status govern any
+newly justified implementation. Preserve qualified
 mathematics, useful products and retired responsibilities; neither repeat closed
 receipts nor restore wrappers merely for old tests. Full-chain may receive
 complete usable units locally while independent theory work continues.

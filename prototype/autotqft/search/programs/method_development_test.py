@@ -1586,6 +1586,43 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertEqual(json.loads(VERBS._input_files(worker, {
                     "parent.json": validation["retained_root_reference"]})["parent.json"]), {"spec": spec})
 
+    def test_method_listing_isolates_unreadable_indexes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            producer = WORKER.Worker(Path(temporary) / "prior", PROGRAM)
+            receiver = WORKER.Worker(Path(temporary) / "next", PROGRAM)
+            self.addCleanup(producer.close)
+            self.addCleanup(receiver.close)
+            for name in ("healthy", "unreadable"):
+                _propose(producer, SOURCE_OK, name=name)
+            index = producer.run_root / "method-experiments/unreadable/METHOD.json"
+            original = index.read_bytes()
+            VERBS._write_json(index, {})
+            with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
+                    patch.object(subprocess, "Popen", side_effect=AssertionError("listing ran a method")):
+                listed = _call(receiver, "list_methods", {})
+                self.assertEqual([row["name"] for row in listed["methods"]], ["healthy"])
+                self.assertEqual(listed["unavailable_methods"], [{
+                    "method_root": "prior", "name": "unreadable", "error_type": "ValueError"}])
+                read = _call(receiver, "read_method", {
+                    "method_root": "prior", "name": "healthy", "version": 1})
+                self.assertEqual(read["source"], SOURCE_OK)
+                VERBS._write_json(index, json.loads(original))
+                repaired = _call(receiver, "list_methods", {})
+                self.assertEqual([row["name"] for row in repaired["methods"]], ["healthy", "unreadable"])
+                self.assertEqual(repaired["unavailable_methods"], [])
+
+    def test_category_selection_uses_the_real_input_boundary(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            worker = WORKER.Worker(Path(temporary), PROGRAM)
+            self.addCleanup(worker.close)
+            _propose(worker, SOURCE_OK)
+            _run_and_validate(worker, "cyclic-pointed", [{"n": 2}], identify=False)
+            worker.checkpoint()
+            for ordinal in (0, 2, -1, True, "1"):
+                with self.subTest(ordinal=ordinal), self.assertRaisesRegex(ValueError, "validation"):
+                    category_handoff.select_category(category_run=temporary, validation=ordinal)
+            self.assertIsNotNone(category_handoff.select_category(category_run=temporary, validation=1))
+
     def test_incomplete_large_multiplicity_counts_without_coordinate_materialization(self):
         from autotqft.verification.category_test import matrix_c2
         # Untrusted rank-two fusion data, not a categorifiability claim. The
@@ -2042,7 +2079,10 @@ def construct(p):
                         else:
                             _refused(self, consumer, "read_method", {"method_root": "producer", "name": "reader",
                                 "version": 1}, "invalid_request")
-                            _refused(self, consumer, "list_methods", {}, "invalid_request")
+                            listing = _call(consumer, "list_methods", {})
+                            self.assertEqual([m["name"] for m in listing["methods"]], ["report"])
+                            self.assertEqual(listing["unavailable_methods"], [{
+                                "method_root": "producer", "name": "reader", "error_type": "ValueError"}])
                     metadata.write_bytes(saved)
                 report_file.unlink()
                 _refused(self, consumer, "apply_method", request, "invalid_request")
@@ -2908,13 +2948,26 @@ def construct(parameters):
                     self.assertEqual(row["outcome_class"], "complete_verified_identity_unresolved")
                     self.assertIn("complete category and proof retained", row["validation"]["reason"])
                     self.assertNotIn("construction retained", row["validation"]["reason"])
-                    if constructor.braided:
-                        with patch.object(PAIR, "compare_inputs", side_effect=AssertionError("braided input reached fusion comparison")) as compare:
-                            pair = _call(worker, "compare_matrix", {
-                                "presentation_ids": [run["candidates"][0]["candidate_record_id"]]*2,
-                                "categorical_profile":"fusion_category", "seconds":10})
-                        compare.assert_not_called()
-                        self.assertEqual((pair["outcome"], pair["stage"]), ("unresolved", "parents"))
+                    # Reuse the proved NF premise of NFR without reminting it;
+                    # the reverse direction must not invent a braiding proof.
+                    with patch.object(PAIR, "compare_inputs", wraps=PAIR.compare_inputs) as compare, \
+                            patch.object(VALIDATE.VERIFICATION, "verify_record", side_effect=AssertionError("scope selection repeated verification")) as verify, \
+                            patch.object(subprocess, "Popen", side_effect=AssertionError("reflexive comparison launched algebra")):
+                        pair = _call(worker, "compare_matrix", {
+                            "presentation_ids": [run["candidates"][0]["candidate_record_id"]]*2,
+                            "categorical_profile": "fusion_category" if constructor.braided else "braided_fusion_category",
+                            "seconds": 10})
+                        if constructor.braided:
+                            compare.assert_called_once()
+                            self.assertEqual(compare.call_args.args, (execution.input_bytes,)*2)
+                            self.assertFalse(compare.call_args.kwargs["braided"])
+                            self.assertEqual((pair["outcome"], pair["stage"]), ("EQUIVALENT", "complete"), pair)
+                            self.assertEqual(VALIDATE.read_matrix_comparison(tmp, pair)["scope"], "NF")
+                        else:
+                            compare.assert_not_called()
+                            self.assertEqual((pair["outcome"], pair["stage"]), ("unresolved", "parents"), pair)
+                        verify.assert_not_called()
+                        self.assertEqual(RECORD.reopen(proof_root / RECORD.FILE).raw, execution.raw)
                     # One actual proof serves execution, public receiving and
                     # lattice navigation; no second matrix verification fixture.
                     (proof_root / "RESULT.json").write_bytes(b'{"note":"unbound research summary"}')
@@ -3165,9 +3218,18 @@ def construct(parameters):
                 for selected in ({},
                                  dict(selection, candidate_record_ids=keys[:1]*2),
                                  dict(selection, candidate_record_ids=["not-this-version"]),
-                                 dict(selection, categorical_profile="ribbon_category"),
-                                 dict(selection, categorical_profile=("fusion_category" if braided else "braided_fusion_category"))):
+                                 dict(selection, categorical_profile="ribbon_category")):
                     _refused(self, worker, "feedback", dict(feedback_request, selected_partition=selected), "invalid_request")
+                other_selection = dict(selection, categorical_profile=(
+                    "fusion_category" if braided else "braided_fusion_category"))
+                other_request = dict(feedback_request, selected_partition=other_selection)
+                if braided:
+                    fusion = _call(worker, "feedback", other_request)["selected_partition"]
+                    self.assertEqual((fusion["status"], fusion["categorical_profile"]),
+                                     ("PAIR_REQUIRED", "fusion_category"))
+                    self.assertEqual(fusion["proof_parents"], incomplete["proof_parents"])
+                else:
+                    _refused(self, worker, "feedback", other_request, "invalid_request")
             request = {"presentation_ids":keys[:2], "categorical_profile":profile, "seconds":240}
             for params in ({}, {"presentation_ids":keys[:1], "seconds":10},
                            *({"presentation_ids":keys[:2], "seconds":s} for s in (True, 0, -1, float("nan"), float("inf")))):
@@ -3448,9 +3510,10 @@ def construct(p):
                     self.assertEqual(feedback["selected_partition"], view)
                     self.assertIn(mixed["ordinal"], [row["ordinal"] for row in feedback["matrix_comparisons"]])
                     self.assertEqual(feedback["counts"], {"complete_verified_identity_unresolved":4, "invalid_output":1})
-                    wrong_profile = _call(receiver, "compare_matrix", dict(retained_request,
+                    other_profile = _call(receiver, "compare_matrix", dict(same_request,
                         categorical_profile="fusion_category" if braided else "braided_fusion_category"))
-                    self.assertEqual((wrong_profile["outcome"], wrong_profile["stage"]), ("unresolved", "parents"))
+                    self.assertEqual((other_profile["outcome"], other_profile["stage"]),
+                                     ("EQUIVALENT", "complete") if braided else ("unresolved", "parents"))
                     changed = copy.deepcopy(positive)
                     changed["endpoints"][1] = {"product_id": receipt_ids[2]}
                     with self.assertRaises(ValueError):

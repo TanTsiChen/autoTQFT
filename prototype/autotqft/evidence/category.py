@@ -126,6 +126,25 @@ def marker(root):
     return None
 
 
+def _with_construction(inspected, root, include_construction):
+    """Enrich an independent proof without making optional context a premise."""
+    if not include_construction:
+        return inspected
+    try:
+        recorded = CONSTRUCTION.read(root, inspected["complete_presentation_reference"])
+    except (OSError, ValueError) as error:
+        inspected["construction_artifacts"] = {
+            "availability": "unavailable", "references": {}, "error_type": type(error).__name__}
+        return inspected
+    if recorded is not None:
+        information, reference, raw = recorded
+        inspected["construction"] = information["information"]
+        inspected["construction_artifacts"] = {"availability": "retained", "references": {"construction": reference}}
+        inspected["artifact_bytes"][reference["artifact_id"]] = raw
+        inspected["members"]["construction"] = reference
+    return inspected
+
+
 def _read_record(root, include_construction):
     if Path(root).is_symlink() or not Path(root).is_dir():
         raise ValueError("retained root is not one directory")
@@ -149,22 +168,18 @@ def _read_record(root, include_construction):
         "artifact_bytes": {subject["artifact_id"]: raw, reference["artifact_id"]: record.raw},
         "members": {"complete_presentation": subject, "verification_record": reference},
     }
-    recorded = CONSTRUCTION.read(root, subject) if include_construction else None
-    if recorded is not None:
-        information, context, original = recorded
-        inspected["construction"] = information["information"]
-        inspected["construction_artifacts"] = {"availability": "retained", "references": {"construction": context}}
-        inspected["artifact_bytes"][context["artifact_id"]] = original
-        inspected["members"]["construction"] = context
-    return inspected
+    return _with_construction(inspected, root, include_construction)
 
 
 def read(root, *, include_construction=True):
     """Check one original complete NF/NFR product without executing its producer.
 
     The returned bytes and references belong to this checked read, not a cache.
-    Optional construction claims have their own binding; callers needing only
-    the proof may omit them. Old summaries never supply a missing proof closure.
+    Optional construction claims have their own binding. Unreadable or unbound
+    optional context is reported as unavailable, not supplied as mathematics or
+    made a premise of the complete proof. Callers needing only proof may omit
+    this read. Required proof witnesses remain strict. Old summaries never
+    supply a missing proof closure.
     """
     selected = marker(root)
     if selected == RECORD.FILE:
@@ -206,16 +221,9 @@ def read(root, *, include_construction=True):
         "artifact_references": references,
         "artifact_bytes": {key: execution.artifact_bytes(key) for key in execution.artifact_ids},
     }
-    recorded = CONSTRUCTION.read(root, body["subject"]) if include_construction else None
-    if recorded is not None:
-        information, reference, raw = recorded
-        inspected["construction"] = information["information"]
-        inspected["construction_artifacts"] = {"availability": "retained", "references": {"construction": reference}}
-        inspected["artifact_bytes"][reference["artifact_id"]] = raw
     inspected["members"] = {"complete_presentation": body["subject"],
-                            "verification_receipt": inspected["result_reference"],
-                            **inspected["construction_artifacts"]["references"]}
-    return inspected
+                            "verification_receipt": inspected["result_reference"]}
+    return _with_construction(inspected, root, include_construction)
 
 
 def source_coordinates(source):

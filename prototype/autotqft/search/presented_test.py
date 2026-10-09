@@ -145,7 +145,13 @@ class ConstructedWitnessConsumerTest(unittest.TestCase):
                         inspected = VALIDATE.read_validation_proof(root, validation)
                         context.assert_not_called()
                         inputs = VALIDATE.read_validation_input(candidate, validation, root, inspected)
-                        self.assertEqual(context.call_count, 1)
+                        # Required inferred/supplied witnesses belong to the
+                        # original proof, not optional constructor context.
+                        context.assert_not_called()
+                        self.assertEqual(inputs, {
+                            "spec": CI.loads_source_json(proof.input_bytes),
+                            **{name: CI.loads_source_json(raw, allow_float=True)
+                               for name, raw in proof.witnesses.items()}})
                         feedback = category_handoff.inspect_category_run(root)
                         self.assertEqual(feedback["complete_category_input_ordinals"], [1])
                         self.assertEqual(category_handoff.select_category(category_run=root, validation=1)[1], proof_root)

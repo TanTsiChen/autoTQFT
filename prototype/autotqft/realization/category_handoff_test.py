@@ -352,8 +352,18 @@ print(json.dumps(view))
         changed = json.loads(before)
         changed["subject"]["sha256"] = "0" * 64
         (product / construction.FILE).write_bytes(exact_json.canonical_bytes(changed))
+        view, artifacts = category_input.read_category_input(product)
+        self.assertEqual(view["retained_result"], saved["result"])
+        self.assertEqual(view["construction_context"]["recorded_construction"]["availability"], "unavailable")
+        self.assertEqual(view["construction_context"]["recorded_construction"]["references"], {})
+        self.assertNotIn("construction", view["retained_members"])
+        self.assertNotIn(original[1]["artifact_id"], artifacts)
+        # Optional discovery preserves the independent proof. Selecting the
+        # original construction still requires its correct subject and bytes.
         with self.assertRaises(ValueError):
-            category_input.read_category_input(product)
+            construction.read(product, subject)
+        with self.assertRaises(ValueError):
+            category_input.read_category_artifacts(product, [original[1]])
         from autotqft.evidence import category_record
         self.assertEqual(category_record.reopen(product / category_record.FILE).raw, saved["record"].raw)
 

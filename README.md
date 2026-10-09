@@ -170,12 +170,16 @@ baseline, not reconstruction completion. The
 [construction harness](docs/design/theory-development-execution-plan.md#semantic-reconstruction-acceptance)
 also tests semantic independence from old input/protocol assumptions. Current
 reconstructed interfaces are selective reuse candidates, not the default
-foundation. Follow the [successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor):
-the independent scalar/matrix mathematical/product slice and its structured
-CLI, public consumers and research Worker path are implemented locally. Qualify
-the assembled research path and remaining direct/reference caller replacements,
-not another boundary-definition round or a wrapper around the old executor.
-Original scientific qualifications remain evidence at their scope.
+foundation. The [successor construction procedure](docs/design/theory-development-execution-plan.md#construction-procedure-for-the-successor)
+has concluded for the agreed theory unit: the independent scalar/matrix
+mathematical/product path, optional tools, actual callers and original readers
+are independently reviewed and published in #157; the separate optional pointed
+fermionic interpretation is published in #158. Main `8ae22bbf` contains both.
+The [unit closeout](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
+records receiving, retained research and remaining owner boundaries. Do not
+repeat those cutovers or turn the next research question into another core reset.
+Original scientific qualifications remain evidence at their scope; joint
+whole-repository release and structural/scale acceptance are still separate.
 The operator guide names the current executor CLI; retained data and original
 readers are unchanged. Status records completed
 work, the roadmap owns subsequent order, and the plan names completion evidence.

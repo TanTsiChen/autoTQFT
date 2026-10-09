@@ -32,6 +32,11 @@ from autotqft.evidence import category_record as RECORD
 from autotqft.evidence import category_contract as CONTRACT
 from autotqft.backends import category_execution as VERIFICATION
 
+
+class ResearchInputError(ValueError):
+    """An owned research-input diagnostic, not a category validity verdict."""
+
+
 def _children_cpu_seconds():
     usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     return usage.ru_utime + usage.ru_stime
@@ -66,12 +71,16 @@ def classify(exc):
     return "unresolved", reason
 
 
-_OWNER_PREFIXES = ("ParameterRejected", "ConstructionUnsupported", "FiniteSymmetry", "CompleteScalar", "ClosedScalar", "ClosedObject", "ExactBackend", "MatrixPairEquivalence")
+_DIAGNOSTIC_ERRORS = (ResearchInputError, CANDIDATE.ParameterRejected, ConstructionUnsupported,
+    EXECUTION.FiniteSymmetryCompletionUnavailable,
+    SCALAR_IDENTITY.CompleteScalarIdentityRejected, SCALAR_IDENTITY.CompleteScalarIdentityUnavailable,
+    SCALAR_IDENTITY.CompleteScalarIdentityDisagreement,
+    PAIR.PairEquivalenceRejected, PAIR.MatrixPairEquivalenceRejected, PAIR.MatrixPairEquivalenceUnavailable)
 
 
 def _reason(chain):
     """One line from the deepest owner-typed exception; a foreign exception contributes its class name only (no paths, no commands)."""
-    typed = [e for e in chain if type(e).__name__.startswith(_OWNER_PREFIXES)]
+    typed = [e for e in chain if isinstance(e, _DIAGNOSTIC_ERRORS)]
     innermost = chain[-1]
     if typed:
         owner = typed[-1]
@@ -84,7 +93,7 @@ def _complete_input(record, run_root):
     """Decode research packaging; the verifier owns mathematical validation."""
     profile = record["categorical_profile"]
     if profile not in _MATRIX_PROPOSITIONS:
-        raise ValueError("unsupported complete-input profile")
+        raise ResearchInputError("unsupported complete-input profile")
     raw = FILES.read_regular(Path(CANDIDATE.resolve_file(run_root, record["artifact"])))
     document = CI.loads_source_json(raw, allow_float=True)
     spec, auxiliary = CONTRACT.split_input(document)
@@ -98,7 +107,7 @@ def parameter_input(record, run_root):
     candidate, parameter, _raw = CANDIDATE.load_parameter_candidate(candidate, root=path.parent)
     if (candidate["candidate_record_id"] != record["candidate_record_id"] or
             candidate["body"]["origin"]["coordinate_lane"] != "symmetry_coordinate"):
-        raise ValueError("structured input changed its recorded research occurrence")
+        raise ResearchInputError("structured input changed its recorded research occurrence")
     payload = candidate["body"]["payload"]
     reference = {"schema": REFERENCE.SCHEMA,
                  "artifact_id": "source-parameter-sha256-" + payload["sha256"],
@@ -308,11 +317,11 @@ def identify_candidate(params, worker, program):
         evidence = entry.get("identity_evidence")
         if evidence is not None:
             if evidence.get("path") != relative or evidence.get("verification") != proof_reference:
-                raise ValueError("identity does not bind this original proof")
+                raise ResearchInputError("identity does not bind this original proof")
             identity_raw = FILES.read_regular(Path(CANDIDATE.resolve_file(worker.run_root, relative)))
             kernel = CI.loads_canonical_document(identity_raw)
             if evidence.get("kernel") != REFERENCE.build("identity-%d" % ordinal, kernel["schema"], identity_raw):
-                raise ValueError("recorded identity bytes changed")
+                raise ResearchInputError("recorded identity bytes changed")
             SCALAR_IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, kernel)
         else:
             entry["identity_wall_budget_seconds"] = SCALAR_IDENTITY.wall_budget_seconds(environment)
@@ -360,11 +369,11 @@ def read_validation_proof(run_root, validation):
     ordinal = validation.get("ordinal")
     relative = "verification/%04d" % ordinal if type(ordinal) is int and ordinal > 0 else None
     if relative is None or validation.get("complete_verification_root") != relative or validation.get("retained_root") != relative:
-        raise ValueError("validation changed its complete proof location")
+        raise ResearchInputError("validation changed its complete proof location")
     root = Path(run_root) / relative
     marker = CATEGORY_PROOF.marker(root)
     if marker is None:
-        raise ValueError("validation has no retained category proof")
+        raise ResearchInputError("validation has no retained category proof")
     CANDIDATE.resolve_file(run_root, relative + "/" + marker)
     inspected = CATEGORY_PROOF.read(root, include_construction=False)
     identifier = inspected["result_reference"]["artifact_id"]
@@ -372,7 +381,7 @@ def read_validation_proof(run_root, validation):
     # write CATEGORY.json and the verification_record_id field.
     field = "verification_record_id" if "record" in inspected else "verification_receipt_id"
     if validation.get(field) != identifier or validation.get("retained_root_reference") != identifier:
-        raise ValueError("validation changed its original complete proof")
+        raise ResearchInputError("validation changed its original complete proof")
     return inspected
 
 
@@ -388,20 +397,16 @@ def read_validation_input(record, validation, run_root, inspected):
         spec, _raw, auxiliary = _complete_input(record, run_root)
         profile = record["categorical_profile"]
         if CI.source_bytes(original) != CI.source_bytes({"spec": spec, **auxiliary}):
-            raise ValueError("complete proof differs from its original mathematical input")
+            raise ResearchInputError("complete proof differs from its original mathematical input")
     else:
         parameter, source = parameter_input(record, run_root)
         if validation.get("parameter_reference") != source:
-            raise ValueError("construction proof changed its recorded parameter source")
-        recorded = CONSTRUCTION.read(Path(run_root) / validation["complete_verification_root"],
-                                     inspected["complete_presentation_reference"])
-        if recorded is not None and recorded[0].get("source") != source:
-            raise ValueError("construction information changed its recorded input source")
+            raise ResearchInputError("construction proof changed its recorded parameter source")
         body = parameter["body"]
         profile = {"complete-exact-nfr-presentation@v1": "braided_fusion_category",
                    "complete-exact-nf-presentation@v1": "fusion_category"}[body["requested_output"]]
         if "spec" in body and CI.source_bytes(body["spec"]) != CI.source_bytes(original["spec"]):
-            raise ValueError("supplied presentation differs from the original complete proof")
+            raise ResearchInputError("supplied presentation differs from the original complete proof")
         if parameter["schema"] in ("symmetry-scalar-subcategory-parameter@v1-candidate",
                                     "symmetry-fusion-subcategory-parameter@v1-candidate",
                                     "symmetry-braided-subcategory-parameter@v1-candidate"):
@@ -409,19 +414,19 @@ def read_validation_input(record, validation, run_root, inspected):
             check_restriction(body["parent"]["spec"], body["simple_labels"], original["spec"])
         for name in CONTRACT.WITNESS_NAMES:
             if body.get(name) is not None and CI.source_bytes(body[name]) != CI.source_bytes(original.get(name)):
-                raise ValueError("complete proof changed its supplied mathematical witness")
+                raise ResearchInputError("complete proof changed its supplied mathematical witness")
     if inspected["proposition_profile"] != _MATRIX_PROPOSITIONS[profile]:
-        raise ValueError("complete proof differs from its original NF/NFR profile")
+        raise ResearchInputError("complete proof differs from its original NF/NFR profile")
     return original
 
 
 def _matrix_parent(run_root, candidate, validation, profile):
-    """Read the selected complete NF or NFR proof; never silently discard R."""
+    """Read original proof for the explicitly requested comparison scope."""
     ordinal = validation.get("ordinal")
     relative = "verification/%04d" % ordinal if type(ordinal) is int and ordinal > 0 else None
     if (relative is None or validation.get("complete_verification_root") != relative or
             validation.get("candidate_record_id") != candidate.get("candidate_record_id")):
-        raise ValueError("matrix comparison changed its candidate/validation occurrence")
+        raise ResearchInputError("matrix comparison changed its candidate/validation occurrence")
     if validation.get("retained_root") == relative:
         inspected = read_validation_proof(run_root, validation)
         read_validation_input(candidate, validation, run_root, inspected)
@@ -433,23 +438,21 @@ def _matrix_parent(run_root, candidate, validation, profile):
     inspected = CATEGORY_PROOF.read(run_root / relative)
     result_root = "validations/%04d" % ordinal
     if validation.get("retained_root") != result_root:
-        raise ValueError("matrix comparison needs the original complete category/proof join")
+        raise ResearchInputError("matrix comparison needs the original complete category/proof join")
     CANDIDATE.resolve_file(run_root, result_root + "/RESULT.json")
     opened = BRIDGE.inspect_retained_result(run_root / result_root)
     if (opened["source_candidate_raw"] != Path(CANDIDATE.resolve_file(run_root, candidate["artifact"])).read_bytes() or
             opened["result"]["result_id"] != validation.get("retained_root_reference") or
             opened["result"]["body"]["artifacts"]["verification_receipt"] != inspected["result_reference"] or
             inspected["result_reference"]["artifact_id"] != validation.get("verification_receipt_id")):
-        raise ValueError("matrix comparison does not bind its original complete proof and construction")
+        raise ResearchInputError("matrix comparison does not bind its original complete proof and construction")
     return _matrix_profile(inspected, profile)
 
 
 def _matrix_profile(inspected, profile):
-    spec = CI.loads_source_json(inspected["complete_spec_raw"])
-    if (inspected["proposition_profile"] != _MATRIX_PROPOSITIONS[profile] or
-            spec.get("indexing") != "multiplicity@v2" or
-            (profile == "fusion_category" and spec["R"])):
-        raise ValueError("selected comparison requires complete matrix proofs of the requested NF/NFR profile")
+    PAIR.comparison_parent(inspected, braided=profile == "braided_fusion_category")
+    if CI.loads_source_json(inspected["complete_spec_raw"]).get("indexing") != "multiplicity@v2":
+        raise ResearchInputError("matrix comparison requires matrix-indexed complete inputs")
     return inspected
 
 
@@ -457,7 +460,7 @@ def _retained_matrix_parent(worker, product_id, profile):
     """Select an authorized original proof, not a result summary or fresh proof."""
     for row in retained_roots(worker, result_ids={product_id}, include_proof=True):
         return _matrix_profile(row["proof"], profile)
-    raise ValueError("comparison needs the selected original complete proof in the permitted retained roots")
+    raise ResearchInputError("comparison needs the selected original complete proof in the permitted retained roots")
 
 
 def _matrix_read_context(run_root):
@@ -472,7 +475,7 @@ def _matrix_read_context(run_root):
                 checked[key] = _retained_matrix_parent(SimpleNamespace(run_root=root), key[0], profile)
             return checked[key]
         if set(endpoint) != {"candidate_record_id", "validation_ordinal"}:
-            raise ValueError("comparison endpoint is neither a candidate occurrence nor an original product")
+            raise ResearchInputError("comparison endpoint is neither a candidate occurrence nor an original product")
         key = (endpoint["candidate_record_id"], endpoint["validation_ordinal"], profile)
         if key not in checked:
             candidate, = (r for r in ledger["candidates"] if r.get("candidate_record_id") == key[0])
@@ -487,48 +490,49 @@ def _read_matrix_comparison(root, entry, read_parent):
     profile = entry.get("categorical_profile")
     if (type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
             entry.get("global_identity_computed") is not False or entry.get("novelty_assessed") is not False):
-        raise ValueError("selected comparison changed its explicit matrix profile or scope")
+        raise ResearchInputError("selected comparison changed its explicit matrix profile or scope")
     artifacts, parents = {}, []
     for endpoint in entry["endpoints"]:
         parent = read_parent(endpoint, profile)
         parents.append(parent)
     if len(parents) != 2:
-        raise ValueError("comparison requires exactly two original endpoints")
+        raise ResearchInputError("comparison requires exactly two original endpoints")
     subjects = [p["complete_presentation_reference"] for p in parents]
     if isinstance(entry.get("record"), dict) and set(entry["record"]) == {"comparison"}:
         reference = entry["record"]["comparison"]
         path = entry["artifacts"].get(reference["artifact_id"])
         raw = FILES.read_regular(Path(CANDIDATE.resolve_file(root, path)))
         if REFERENCE.build(reference["artifact_id"], PAIR.COMPARISON_FORMAT, raw) != reference:
-            raise ValueError("comparison evidence changed its original bytes")
+            raise ResearchInputError("comparison evidence changed its original bytes")
         opened = PAIR.read_comparison(raw, parents)["check"]
         outcome = opened["outcome"] if opened["outcome"] in {"EQUIVALENT", "DISTINCT"} else "unresolved"
-        if outcome != entry["outcome"] or opened["proof_kind"] != entry["proof_kind"]:
-            raise ValueError("comparison summary differs from its original checked evidence")
+        if (opened["scope"] != ("NFR" if profile == "braided_fusion_category" else "NF") or
+                outcome != entry["outcome"] or opened["proof_kind"] != entry["proof_kind"]):
+            raise ResearchInputError("comparison summary differs from its original checked evidence")
         return dict(opened, categorical_profile=profile)
     # Read original pair/result/replay archives; fresh comparisons do not mint
     # those execution or parent-receipt envelopes.
     for parent in parents:
         for key, raw in parent["artifact_bytes"].items():
             if artifacts.setdefault(key, raw) != raw:
-                raise ValueError("selected parents disagree on an artifact")
+                raise ResearchInputError("selected parents disagree on an artifact")
     if entry.get("proof_kind") == "IDENTICAL_COMPLETE_PRESENTATION":
         if (subjects[0] != subjects[1] or entry.get("outcome") != "EQUIVALENT" or
                 entry.get("record") is not None or entry.get("supplied_witness") is not None):
-            raise ValueError("identical-presentation comparison changed its complete subjects")
+            raise ResearchInputError("identical-presentation comparison changed its complete subjects")
         return {"outcome": "EQUIVALENT", "proof_kind": "IDENTICAL_COMPLETE_PRESENTATION",
                 "categorical_profile": profile}
     for key, path in entry["artifacts"].items():
         raw = Path(CANDIDATE.resolve_file(root, path)).read_bytes()
         if artifacts.setdefault(key, raw) != raw:
-            raise ValueError("comparison overwrote a parent artifact")
+            raise ResearchInputError("comparison overwrote a parent artifact")
     opened = PAIR.read_matrix_pair_evidence(entry["record"], artifacts)
     selected = {p["complete_presentation_reference"]["artifact_id"]: p["result_reference"] for p in parents}
     actual = {m["subject"]["artifact_id"]: m["parent_receipt"] for m in opened["pair"]["body"]["members"]}
     if (selected != actual or opened["pair"]["body"]["categorical_profile"] != profile or
             opened["result"]["outcome"] != entry.get("outcome") or
             opened["result"]["proof_kind"] != entry.get("proof_kind")):
-        raise ValueError("comparison summary differs from its exact selected pair")
+        raise ResearchInputError("comparison summary differs from its exact selected pair")
     return opened["result"]
 
 
@@ -560,23 +564,23 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
             len(set(ids)) != len(ids) or type(profile) is not str or profile not in _MATRIX_PROPOSITIONS or
             identity_method not in ("recorded_comparisons", "near_group_source") or
             (identity_method == "near_group_source" and profile != "fusion_category")):
-        raise ValueError("select distinct candidate ids and an explicit NF/NFR profile")
+        raise ResearchInputError("select distinct candidate ids and an explicit NF/NFR profile")
     root, ledger, parent = _matrix_read_context(run_root)
     members, identical, edges, representatives = [], {}, {}, {}
 
     def add_fact(left, right, outcome):
         if left == right:
             if outcome != "EQUIVALENT":
-                raise ValueError("a selected candidate cannot be distinct from itself")
+                raise ResearchInputError("a selected candidate cannot be distinct from itself")
             return
         key = tuple(sorted((left, right)))
         if edges.setdefault(key, outcome) != outcome:
-            raise ValueError("selected comparisons contradict one another")
+            raise ResearchInputError("selected comparisons contradict one another")
 
     for key in sorted(ids):
         outcome, validation = candidate_outcome([r for r in ledger["validations"] if r["candidate_record_id"] == key])
         if outcome not in {"complete_verified_identity_unresolved", "terminal_complete_verified_identity"}:
-            raise ValueError("every selected member needs its original complete positive matrix proof")
+            raise ResearchInputError("every selected member needs its original complete positive matrix proof")
         endpoint = dict(candidate_record_id=key, validation_ordinal=validation["ordinal"])
         proof = parent(endpoint, profile)
         subject = proof["complete_presentation_reference"]
@@ -602,7 +606,7 @@ def read_matrix_partition(run_root, candidate_record_ids, categorical_profile,
         if entry.get("categorical_profile") != profile or not all(key in ids for key in endpoints):
             continue
         if len(endpoints) != 2:
-            raise ValueError("selected comparison needs exactly two endpoints")
+            raise ResearchInputError("selected comparison needs exactly two endpoints")
         if entry["outcome"] not in {"EQUIVALENT", "DISTINCT"}:
             nonterminal.append(entry["ordinal"])
             continue

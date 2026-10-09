@@ -564,7 +564,7 @@ def describe(params, worker, program):
             "intended_benefit": "the scientific construction or proof question this method addresses; known controls and unresolved identity remain useful",
             "max_rank": 8,
         },
-"selected_equivalence": "compare_matrix selects two presentation_ids: complete positive matrix candidate_record_ids from this run (including different programs), or original verification receipt_ids from permitted retained proof roots (complete_proof_only=true in list_retained). A RESULT summary cannot replace missing proof dependencies. Select an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. Fresh validation remains with each producer; comparison reads original complete proofs in place, never copies or reverifies parents, decides one C7 pair and checks its certificate. Optional supplied_witness is the complete object, a local research-report experiment path, or {method_root, report_path} for an authorized prior report containing that object; use generated reports to avoid transcribing large exact matrices. The object names target_presentation_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Select the same original proof twice for a tensor autoequivalence: its supplied witness is fully checked, not accepted by parent equality. Without a witness, identical complete subjects need no algebra; otherwise the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
+"selected_equivalence": "compare_matrix selects two presentation_ids: complete positive matrix candidate_record_ids from this run (including different programs), or original verification receipt_ids from permitted retained proof roots (complete_proof_only=true in list_retained). A RESULT summary cannot replace missing proof dependencies. Select an explicit categorical_profile (fusion_category for NF or braided_fusion_category for NFR), and a total seconds budget. NF comparisons may use NFR parent proofs without changing their original data; Each comparison records only its explicitly selected scope. Fresh validation remains with each producer; comparison reads original complete proofs in place, never copies or reverifies parents, decides one C7 pair and checks its certificate. Optional supplied_witness is the complete object, a local research-report experiment path, or {method_root, report_path} for an authorized prior report containing that object; use generated reports to avoid transcribing large exact matrices. The object names target_presentation_id, a complete target_to_source_labels bijection and every invertible target_basis_gauge block including unit channels, with exact literals. This route checks all F/R equations without map enumeration or gauge solving; a failed witness is unresolved, never DISTINCT. Select the same original proof twice for a tensor autoequivalence: its supplied witness is fully checked, not accepted by parent equality. Without a witness, identical complete subjects need no algebra; otherwise the existing bounded exact search applies. EQUIVALENT/DISTINCT concerns only the selected profile and pair, not permanent category identity, global partition or novelty. Every attempt and total cost stays in matrix_comparisons; method feedback includes comparisons touching that method's candidates.",
         "selected_partition": "feedback optionally accepts selected_partition with distinct candidate_record_ids from the reported method/version and an explicit categorical_profile. It reads every selected original complete matrix proof and terminal scoped comparison, then returns COMPLETE or PAIR_REQUIRED with next_pair. Equivalence paths and identical complete presentations avoid unnecessary pair solves. Optional identity_method=near_group_source is fusion-only: distinct representatives must carry canonical source/F theorem proofs on the same finite abelian group; finite full source orbits then supply theorem facts without reconstruction or a C7 solve. It is not a fallback for missing premises; automorphism costs depend on the group. Only the explicit finite selection is partitioned; all experiment outcomes and pair costs remain visible. No global identity, family coverage or novelty follows.",
         "authorized_method_roots": list(_method_roots(worker)),
         "how": "Read the skill. Use list_retained for authorized parent result/receipt IDs, optionally include_structure=true for exact selection diagnostics; full data reach the method through input_files. Propose one method with a complete statement and source, run it on in-domain inputs, validate every written candidate, read feedback, revise with a reasoned rationale or conclude, or reuse an authorized method as untrusted source. Optional identify(validation_ordinal, seconds) computes scalar braided identity from the original proof without construction or verification. Verify each category output; historical outcomes are feedback, not method certification. Unresolved identity stays explicit. Never self-approve validity, novelty or release.",
@@ -1643,14 +1643,16 @@ def list_methods(params, worker, program):
     own = [{"name": m["name"], "latest_version": m["latest_version"],
             "concluded": m["concluded"], "subject": m["statement"]["subject"]}
            for m in _state(worker)["methods"]]
-    available = []
+    available, unavailable = [], []
     roots = _method_roots(worker)
     for selector, root in roots.items():
         for directory in sorted((root / ROOT_DIRECTORY).glob("*/METHOD.json")):
             try:
                 method = _method_product(root, directory.parent.name)
             except (OSError, ValueError) as exc:
-                _refuse("invalid_request", "method index unavailable: " + type(exc).__name__)
+                unavailable.append({"method_root": selector, "name": directory.parent.name,
+                                    "error_type": type(exc).__name__})
+                continue
             conclusion = method["concluded"]
             for version in method["versions"]:
                 available.append({"method_root": selector, "name": version["name"], "version": version["version"],
@@ -1658,11 +1660,13 @@ def list_methods(params, worker, program):
                                   "available": (conclusion or {}).get("outcome") != "withdrawn"})
     own, own_page = _page(own, start, limit)
     available, available_page = _page(available, start, limit)
+    unavailable, unavailable_page = _page(unavailable, start, limit)
     return {"authority": AUTHORITY, "this_run": own, "this_run_page": own_page,
             "authorized_method_roots": list(roots),
             "excluded_method_roots": [{"method_root": name, "reason": "use run_method in its own run"}
                                      for name in _method_roots(worker, own=True)],
             "methods": available, "methods_page": available_page,
+            "unavailable_methods": unavailable, "unavailable_methods_page": unavailable_page,
             "note": "Use the advertised method_root selector, including its parent suffix when basenames repeat; it is not a host path. "
                     "Index only: available means not explicitly withdrawn, not checked source or a certified method. "
                     "read_method inspects selected inputs and outcomes. Every category output requires ordinary exact validation."}

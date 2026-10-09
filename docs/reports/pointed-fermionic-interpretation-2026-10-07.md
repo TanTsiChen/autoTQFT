@@ -1,10 +1,10 @@
 # Bounded pointed fermionic interpretation and receiving supplement
 
-Producer qualification: 2026-10-07. Receiver qualification and merged-main
-reconciliation: 2026-10-08, recorded below. The extension is published separately
-as [PR #158](https://github.com/TanTsiChen/autoTQFT/pull/158); its current source
-includes main `21538dcdc` after PR #157 merged. Independent PR review remains
-pending. This is not a replacement of the already fixed
+Producer qualification: 2026-10-07. Independent review, receiver qualification
+and merge: 2026-10-08, recorded below. The separately scoped extension
+[PR #158](https://github.com/TanTsiChen/autoTQFT/pull/158) is merged at `8ae22bbf`,
+including #157 main `21538dcdc`. The merged tree equals reviewed `25d8ea974`.
+This is not a replacement of the already fixed
 [reconstruction delivery](theory-p1r-owner-handoff-2026-09-30.md#receiver-probe-recheck-and-fixed-source-tail--2026-10-07).
 
 ## Decision and scientific boundary
@@ -250,8 +250,65 @@ independent PR approval**. No live-agent study, numerical solve, general
 nonpointed fermionic interpretation or joint M3 acceptance was performed.
 The ordinary development gate runs on the committed publication head; its
 result belongs to the PR publication record, not an anticipated pass here.
-Independent review and the subsequent merge decision remain outstanding.
+Independent review and the subsequent merge decision were outstanding at that
+self-review checkpoint; their later disposition follows below.
 
 The existing receiving command and environment were reused. Run logs are in
 `WORK/theory-pr158-main-20261008-ZTu86P`; no additional source checkout, category
 DB copy or long scientific computation was created for this reconciliation.
+
+## Independent review, receiving and merge — 2026-10-08
+
+The ordinary pre-push development gate passed on `25d8ea974` before publication,
+without bypass; gate and push took 824.13 s. Its optional native generated-product
+selector was skipped, not counted as passing. The separate 154-test affected
+consumer run had no skips. These are producer qualifications.
+
+The [first independent review](https://github.com/TanTsiChen/autoTQFT/pull/158#issuecomment-6062969468)
+passed all 154 selected tests and a scripted full-chain episode with actual
+finite ED. Its independent rank-8 Semion-times-Semion-times-sVec control checks
+complete N/F/R, every reduced S entry, squared twist and quotient Verlinde sum.
+The [expanded independent review](https://github.com/TanTsiChen/autoTQFT/pull/158#issuecomment-6063049617)
+also passed all 154 affected tests, additional exact gauge/encoding/adverse and
+old-profile comparisons, original-proof read controls, and real CLI/bundle/Worker
+transport with a scripted model. Neither found an introduced actionable defect.
+Their overlapping selections are not additive independent test counts, and
+scripted roles are not live-agent evidence.
+
+The expanded review's downstream selection ran 166 tests: 163 passed, two
+optional MPS tests skipped, and one existing invalid-category-selection test
+errored. It reproduces the same `IndexError` on unmodified main `21538dcdc`;
+neither implicated source is changed by #158. A post-merge focused rerun confirms
+the error. The [theory closeout](theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
+records it as a separate consumer correction, not a clean full-suite result.
+
+The [later full-chain receiving report](https://github.com/TanTsiChen/autoTQFT/pull/158#issuecomment-6066317154)
+receives this unchanged extension into that owner's current development source:
+
+- 417 affected cases pass after rerunning two MPS cases in the qualified
+  environment; two PDF cases remain unexecuted. Two additional native ED
+  handoff controls and six native ED/command-runner controls also pass.
+- Two real maximum-effort agent campaigns complete their first research
+  episode through category input, lattice proposal, checks, numerics, separate
+  target comparison and feedback. Their initial directory names expose incidental
+  target hints, so those runs are integration evidence, not strictly blind research.
+- Two fresh neutral-path numerical/comparison/feedback controls with unchanged
+  Hamiltonians and physical conditions, and no previous numerical history,
+  complete separately. Independent checks cover 95 Hamiltonian-action columns
+  from 20 instances; cold reopening preserves original files without inference
+  or a new solve.
+- Its pre-existing host startup-retry repair, tested separately with 18 controls,
+  remains that owner's separate implementation/publication. Automatically started
+  second studies are excluded from the reported passing first episodes.
+
+This is scoped consumer evidence, not a published accepting commit for all of
+the receiver's later source. It establishes neither a novel lattice construction
+nor the target phase. General fermionic identification, DMRG reconstruction,
+spin TQFT, modular extension, GSD/TEE/central-charge predictions and whole-repository
+release remain outside the claim.
+
+After reading both independent reports and this receiving evidence, #158 merged
+at `8ae22bbfa6beb70ecc91530f86016e25c046db3f`. Main is tree-equal to the reviewed
+head; the merge introduced no unreviewed executable delta. The closeout therefore
+reuses those exact-source qualifications rather than relaunching unchanged
+mathematics or claiming a fresh full gate.

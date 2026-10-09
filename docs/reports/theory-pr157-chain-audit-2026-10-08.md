@@ -1,11 +1,16 @@
 # PR #157: theory reconstruction chain audit
 
-Current disposition: F1–F3 and B1–B2 are repaired on executable source
+PR repair disposition: F1–F3 and B1–B2 are repaired on executable source
 `a2e8f4f5b85d3f3f8af91d22f5538a7f65876fbf`; the corrected-source regression
 passes 193 tests with no skips. The initial findings below remain as the audit
 record. See [repair and post-fix review](#repair-and-post-fix-review) for the
 implemented boundary, validation and receiving limits. This is a sender review,
 not independent approval or whole-reconstruction closeout.
+
+The PR is now merged; the separate local
+[post-merge research-boundary followup](#post-merge-research-boundary-followup)
+below has its own changes, qualification and shared-host handoff. Earlier
+validation counts are not evidence for that later increment.
 
 ## Initial audit: decision and scope
 
@@ -406,3 +411,197 @@ qualified at `a2e8f4f5b`.
   while the PR needs review, using the existing environment. No additional
   source snapshots or DB copies are retained. C12 keeps its original process
   and frozen source; no terminal C12 result is claimed here.
+
+## Post-merge research-boundary followup
+
+This separate bounded unit starts from merged `8ae22bbf` plus the local
+documentation closeout `954cba434`. It does not reopen #157/#158, rewrite
+completed products or adopt another research controller. The approved principle
+is open method choice with qualified category acceptance, not a fixed catalogue
+or a requirement that every research output be a category. Conjectures,
+structures, conditional theorems and method source retain their own premises
+and evidence; they need not become maintained tools.
+
+The post-merge audit reproduced these remaining boundary limitations:
+
+- Explicit NF comparison accepted the mathematical inputs but could not use
+  an NFR positive parent in the research/product joins. Parent claim selection
+  now accepts the stronger premise without dropping original R bytes or
+  creating/reverifying an NF copy. NF cannot establish an NFR claim. The
+  comparison owner supplies this scope rule to both retention and research.
+  Result reopening also binds the ledger's requested scope to the scope of the
+  actual comparison. Parent validity and the claim proved by a comparison are
+  separate: stronger category premises do not allow relabelling an NF result
+  as an NFR result, or a braided-distinction certificate as fusion distinction.
+- Reading original mathematical input implicitly required a healthy optional
+  construction record. The common product reader now separates complete proof
+  from that enrichment, reports unreadable/unbound optional context as
+  unavailable and exposes none of its invalid data. Actual proof, required
+  witnesses and explicitly requested construction artifacts remain checked.
+  Research occurrence reading keeps the original parameter and supplied-data
+  joins, without making an unrelated optional source annotation its premise.
+- Research errors lost their owned messages behind exception-name prefixes.
+  Explicit domain exception types now retain safe diagnostics; the research
+  input error is a nonresult, never a category verdict. Arbitrary exceptions,
+  even with a familiar class name, expose no raw host message.
+- One bad method index aborted the complete catalogue. Listing now pages
+  healthy versions and unavailable indexes separately. Selected reading and
+  execution remain strict; discovery performs no method execution or category
+  verification and a later repair becomes visible without a stale cache.
+
+The reported category-selection `IndexError` was a test-boundary error: a fixed
+mock bypassed the existing production ordinal check. Real selection returns
+the intended `ValueError`. The transport-only test now models that refusal;
+a separate real method/verification/selection control checks invalid ordinals
+and a valid selected product. No duplicate production guard is introduced.
+
+### Shared-host handoff: waiting is not computation lifetime
+
+This is a review/coordination item, not an implemented shared-host change.
+Theory owns this unit's research/product repairs; full-chain should coordinate
+one editing owner before modifying common RPC/cancellation behavior.
+
+`backends.category_execution.verify_record` can bound its child with an
+optional absolute monotonic deadline, including input algebra. The direct
+mathematical `verify` deadline concerns native execution, not all synchronous
+Python work. The current research `validate` verb does not forward a deadline.
+DSH `worker.ts::call` timeout/cancellation stops waiting and discards a late
+reply; Python executes verbs serially and continues the operation. A host wait
+timeout therefore does not establish that a calculation stopped or free the
+worker for another operation. No mathematical refutation follows from either.
+
+Required shared outcome: make the caller's chosen wait/compute semantics
+explicit and preserve the calculation's actual result/lifetime. Do not impose
+a universal duration, revive a supervisor, fork a theory Worker or transfer
+numerical execution ownership. Before implementation, trace construction plus
+verification, synchronous direct callers, late replies and other domain
+consumers; decide where a selected compute budget or explicit cancellation is
+owned. Qualify timeout/continuation, cleanup and subsequent requests together.
+This coordination does not block the independent repairs above.
+
+### Followup qualification
+
+The bounded implementation and affected-path self-review are complete locally;
+publication and independent receiving are not claimed. Passing command groups
+overlap and must not be added as a unique-test count:
+
+| Qualification | Result |
+| --- | --- |
+| Complete `realization.category_input_test`: original proof, optional context, task/Worker transport, actual public consumers and adverse evidence | 61 tests, 53.330 s |
+| Shared verifier, genuine-multiplicity NF/NFR, comparison boundary and selected original-proof consumers | 57 tests, 50.432 s |
+| Report-only research, failure/revision, selected-history reuse and optional identity/retry controls | 8 tests, 2.939 s |
+| Owned diagnostics, nonresult accounting, isolated method discovery and real selection | 7 tests, 0.410 s |
+| Native proof/Worker and actual structured-input optional-context controls | 2 tests, 69.270 s; later expanded native scope-tampering control passes in 71.318 s |
+| `MethodDevelopmentLoopTest.test_selected_matrix_comparison`: actual A4 multiplicity-two method output, full NF/NFR proofs, C7, replay, selected feedback, cross-run original evidence and adverse cases | Both NF/NFR subtests pass, 550.690 s, no skips |
+
+The first full matrix-chain run failed after 364.079 s on the deliberately
+altered comparison scope. Relaxing a parent's profile precondition exposed that
+the fresh-record consumer had relied on that precondition to protect a
+different obligation: binding the recorded result's actual scope. The fix adds
+that explicit comparison-evidence join; the test is not weakened. The native
+C2 control additionally proves fusion equivalence for two braided-distinct
+parents and refuses relabelling that result as braided equivalence. Original
+proofs and required witnesses stay intact, without reconstruction or reproof.
+
+Earlier controls also exposed stale expectations that an unreadable optional
+construction/index must abort unrelated reads; those assertions now check the
+intended unavailable state while retaining strict selected-input and actual
+proof failures. An initial native test-helper import crossed the intentionally
+excluded old-reader boundary; the corrected test invokes the real Worker and
+keeps the exclusion. Failed invocations are not passing qualification.
+
+Self-review also checked the other NF/NFR joins. The original-input occurrence
+still binds its exact declared profile and input; scalar braided identity and
+braiding-dependent operations still require their stronger premises. The
+specialized near-group source reader remains NF-source-theorem-only: a read-only
+probe of an original positive braided source receipt reproduces its explicit
+refusal. This narrower tool domain was not broadened by the generic comparison
+repair. Supporting its use directly from NFR source evidence, including an
+embedded NF parent, needs its own premise/consumer qualification if selected;
+it does not block the generic NF comparison or turn a source proposal into a
+theorem. No blanket claim that every specialized tool accepts stronger premises
+is made here.
+
+Lifecycle inventory, task-ledger validation, privacy self-test (20 controls),
+scoped privacy scan and diff-whitespace checks pass. Operator instructions and
+architecture prose now match explicit NF/NFR selection, optional-context
+availability and the already completed source/caller cutover. No full gate,
+live-agent run, new category, novelty or whole-project release is claimed.
+
+The matrix regression uses one disposable frozen snapshot over `954cba434` with
+the local executable delta and the existing qualified environment. Its logs,
+runner and recoverable source patches are retained at
+`WORK/theory-research-boundaries-20261008-KJjNDnTE`; the completed expanded source
+(96 MiB) has been moved to recoverable Trash and its owned passive watcher
+closed. The work directory retains only about 560 KiB. Git `954cba434` plus
+`output/qualified-source.patch` reconstructs the tested source; the failed
+run has its separate patch and log. No live calculation needs the removed copy.
+Ordinary test products are cleaned by their test owners. Original scientific records, the unpublished
+Multiplicity Laws materials and the running C12 source are untouched.
+
+### Publication qualification followthrough
+
+The expanded publication regression on `79c4066c2` ran 221 tests in
+1,470.658 seconds. It exposed four failed subtests in two native method tests:
+their shared helper still asserted that an original NFR proof must be refused
+for explicit NF comparison. That obsolete assertion contradicted this
+delivery's premise selection; it was not four separate production defects.
+The failed run is retained at
+`WORK/theory-boundary-delivery-20261008-xL1Dth/output/qualification.log`.
+
+The shared control now exercises both directions on the actual proved inputs:
+NFR-to-NF reflexive comparison keeps the original bytes, reopens an NF result
+and performs neither category verification nor native algebra; NF-to-NFR
+still refuses before comparison. The same-scope, result-scope-tampering and
+retained-parent controls remain. No production rule was weakened or changed
+to satisfy a fixture. The two affected complete native chains are rerun before
+publication; the PR records their results and the ordinary final-head gate.
+Earlier passing controls whose source is unchanged are not represented as a
+second full 221-test run. This failed run is not a qualification pass.
+
+Both corrected native method chains passed on `1ddd60d78` (2 tests,
+290.015 seconds). Its first ordinary native pre-push gate then exposed another
+old coupling assertion in `ConstructedWitnessConsumerTest`: six combinations
+of NF/NFR and omitted/null/supplied witnesses expected the occurrence reader
+to load optional constructor context once. Required witnesses are already
+bound into the original proof; that additional read is no longer a premise.
+The control now requires no context read and checks the exact complete input
+and all recorded witnesses instead, retaining the downstream method-input,
+handoff, supplied-witness-tampering and original-bytes checks. Similar context
+call-count and NF/NFR-refusal assertions were searched across the theory tests.
+No production change is introduced. The failed gate is retained in the same
+work root's `output/push.log`; no remote ref was published. The entire affected
+presented-input module and final-head native gate are rerun, with their actual
+results recorded in the PR rather than predeclared here.
+
+### Full-chain receiving packet
+
+This followup is a separate theory delivery over published main `8ae22bbf`,
+with documentation closeout `954cba434` retained as its first commit and the
+implementation fixed at `7df0b34c`. The
+publication branch is `publish/theory-research-boundaries-20261008`; the PR
+records its actual submitted tip and final gate result. Do not substitute a
+mutable theory worktree or the earlier #157/#158 acceptance for this increment.
+The intended receiver is the full-chain owner, currently developing on
+`integrate/fullchain-core-receiving-20261008`, or its explicitly selected
+successor. This packet requests review and integration, not automatic merge.
+
+| Delivered responsibility | Receiver check on its actual consumers |
+| --- | --- |
+| Original proof and optional construction context | Read and pass a complete category to lattice preparation when unrelated construction context is absent, damaged or unbound. Required proof/witness damage must still fail. Do not reconstruct, reverify or rewrite the original category. |
+| Explicit NF comparison from original NFR parents | Preserve the original proofs and requested NF scope. Reject NF-to-NFR promotion and changed comparison-result scope; different braidings do not by themselves imply different fusion categories. |
+| Owned research diagnostics and method discovery | Keep failures as typed nonresults, with useful owned diagnostics and no foreign host message. Discover healthy methods despite a bad index; selected bad method reading/execution remains strict. |
+| Category selection test boundary | Keep the existing production ordinal check. The transport fixture now models its refusal; real Worker/product controls test both invalid and valid selections. No second production guard is delivered. |
+
+There is no change to the exact verifier predicates, category data format,
+numerical implementation, lattice research policy or DSH transport. Shared
+timeout/cancellation is the unimplemented coordination item above, not part
+of this repair. Multiplicity Laws, the C12 run and the independent discovery
+campaign remain separate research and are neither included nor prerequisites.
+
+The receiver should preserve its newer selected-product consumers, review any
+overlapping changes and run the affected public-input/Worker/continuation checks
+on the joined head. Record the accepted commit, receiving branch, validation
+and any remaining limitations in its existing receiving report. A sender gate
+or a new live research run does not establish that acceptance. Full-chain owns
+this integration; theory does not edit the receiver's active worktree.

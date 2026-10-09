@@ -938,7 +938,9 @@ A consumer first reads both complete positive products with
 views with `comparison_record(check, parents, supplied_witness=...)`.
 `read_comparison(raw, parents)` checks the retained comparison and original
 parent joins without another native run or current-code lock. NF and NFR are
-explicit scopes; a comparison does not mint validity, global identity or novelty.
+explicit scopes: an NFR proof can supply the premises for a requested NF
+comparison, but NF alone cannot supply NFR premises. A comparison does not
+mint validity, global identity or novelty.
 
 An optional direct `supplied_witness` names `target_side` (`candidate` or
 `reference`), `target_to_source_labels` and `target_basis_gauge`. Every nonzero
@@ -986,8 +988,10 @@ To check a particular tensor autoequivalence, select the same original proof
 twice and supply its full gauge and object map. This checks the witness and
 replays its certificate; equality with itself is not substituted for that
 calculation. No copied/relabelled category or new parent verification is needed.
-This interface does not forget R
-implicitly: a braided proof is not an accepted fusion-only input here.
+The requested profile selects the claim, not a replacement parent: an explicit
+fusion-only comparison may use braided parents, preserving their original
+complete data and proofs. No R data are dropped, no NF copy is created, and no
+braided equivalence follows from the fusion-only result.
 Completed comparisons still need their original proof dependencies available
 when reopened. Missing, damaged or no-longer-authorized inputs give no new
 mathematical conclusion; restored complete inputs can be read again. Retained
@@ -1924,10 +1928,9 @@ Historical source envelopes must be reduced to their mathematical input at a
 one-time data selection boundary, not interpreted by this new core. This does
 not modify original completed records or turn source data alone into a category.
 
-This is a development operation, not a new agent launcher or a switched public
-consumer contract. The source-theorem transfer is part of this independent
-slice; remaining declared high-multiplicity qualification, existing
-research/public consumers and runtime reuse are still being transferred.
+This mathematical operation needs no agent launcher. The source-theorem path,
+declared high-multiplicity qualification, research/public consumers and runtime
+reuse are transferred and published in the concluded #157 theory unit.
 The focused suite also includes complete generic and splitting
 verification of D(A4), rank 14/max 2; its measured cost applies only to that fixed
 input and environment. Keep the existing original-record readers for their
@@ -2055,6 +2058,10 @@ Select inputs without copying databases or opening the host filesystem:
   A full result also exposes its recorded construction basis if its proof
   selected neither a basis nor a near-group source; a proof-only root cannot
   supply absent construction data. None of these inputs inherits validity.
+  Damaged optional `CONSTRUCTION.json` is reported as unavailable by the public
+  reader; independently proved data and required proof witnesses remain
+  readable. Explicit construction/representation selection still requires its
+  own readable, bound record. Damaged category proof is never ignored.
   Read `value['spec']`; absent auxiliary inputs are not regenerated.
   Small per-slot parameters remain bounded at 4,096 bytes. Reports keep their
   own JSON shape and have no mathematical authority.
@@ -2215,7 +2222,11 @@ source inspection and actual execution/reuse still require the recorded inputs.
 1) and `limit` (default 16, maximum 32). Each returned collection has a
 `<collection>_page` with `start`, `returned_count`, `total_count` and `next_start`.
 The same request pages each collection independently: feedback has experiments
-and matrix comparisons; the method index has local methods and prior versions.
+and matrix comparisons; the method index has local methods, prior versions and
+`unavailable_methods`. An unreadable index is reported with its permitted root
+selector, name and error type; it does not block unrelated methods or confer
+availability on the damaged one. Reading or applying a selected method still
+requires that method's actual inputs.
 A position beyond a collection's end returns an empty page. These are row
 positions, not experiment ordinals, which can have gaps. Follow the required
 pages; outcome counts and selected-partition membership always cover the full

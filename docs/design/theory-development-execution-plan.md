@@ -172,8 +172,9 @@ or expose information forbidden to a blind role.
 
 Pending numerical/full-chain delivery blocks only dependent integration and
 joint release acceptance. It does not choose the next independent theory unit.
-Select the next finite reconstruction unit from the roadmap and its recorded
-completion evidence, not automatic renewal of a capability case. Numerical
+Select the next justified scientific or engineering unit from the roadmap and
+its recorded completion evidence, not automatic renewal of the concluded
+reconstruction or a capability case. Numerical
 readiness is user-notified; review the actual
 later delta then. Do not substitute repeated owner polls or saturated tests for
 the selected work. Adequate existing tools can close a capability inquiry without
@@ -312,13 +313,14 @@ from successful object checks or an empty solver return.
 
 Qualification of this coupled cutover is recorded in the
 [consumer report](../reports/theory-p1r-owner-handoff-2026-09-30.md#independent-records-through-scalar-consumers--2026-10-06).
-Next reconcile actual remaining execution and historical-reader responsibilities,
-retire superseded ones at a whole responsibility boundary, and qualify affected
-capabilities/consumers on the resulting source. Do not retain a permanent old
-executor, rebuild a receipt facade or add another optional algorithm merely to
-avoid this closeout. Completed historical data remain unchanged and required
-original reads remain explicit. This is implementation of the existing finite
-cutover, not another framework or a broadened scientific gate.
+Execution and historical-reader responsibilities have since been reconciled
+and superseded execution owners retired at whole responsibility boundaries;
+#157 independently receives and publishes that finite cutover. Its affected
+capabilities and consumers are qualified on the resulting source. Necessary
+original readers remain explicit and completed historical data are unchanged.
+Do not repeat this completed migration, restore its retired executor or add
+another algorithm as a supposed prerequisite to its closeout. A new defect
+needs its own finite scientific/consumer proposition.
 
 ### Confirmed constraints
 

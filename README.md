@@ -174,7 +174,8 @@ foundation. The [successor construction procedure](docs/design/theory-developmen
 has concluded for the agreed theory unit: the independent scalar/matrix
 mathematical/product path, optional tools, actual callers and original readers
 are independently reviewed and published in #157; the separate optional pointed
-fermionic interpretation is published in #158. Main `8ae22bbf` contains both.
+fermionic interpretation is published in #158. Main `d79dc6cb` contains both
+and the independently reviewed, received #161 research-boundary correction.
 The [unit closeout](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
 records receiving, retained research and remaining owner boundaries. Do not
 repeat those cutovers or turn the next research question into another core reset.

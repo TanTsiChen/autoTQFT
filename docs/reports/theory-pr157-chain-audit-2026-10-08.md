@@ -574,7 +574,64 @@ work root's `output/push.log`; no remote ref was published. The entire affected
 presented-input module and final-head native gate are rerun, with their actual
 results recorded in the PR rather than predeclared here.
 
+Publication is now complete as [PR #161](https://github.com/TanTsiChen/autoTQFT/pull/161),
+fixed head `40f574ee5e1fc84f5943295ba54b1799992210c6` over main `8ae22bbf`.
+The complete presented-input module passed (39 tests, 136.207 seconds, one
+default opt-in skip); that native multiplicity control was then enabled and
+passed separately (16.050 seconds). The ordinary native pre-push gate passed
+without bypass and Git pushed that exact head (890.01 seconds including push).
+The PR contains the final validation scope and full-chain receiving checklist.
+At that initial publication, independent review, merge and downstream
+acceptance were pending. The publication worktree and logs were retained for receiving; no
+additional checkout or environment copy is needed. End this temporary source
+dependency when receiving completes, while keeping the recorded Git source
+and necessary evidence recoverable.
+
+### PR 161 receiving and merge closeout — 2026-10-09 UTC
+
+The finite boundary delivery is concluded. Full-chain accepted the original
+increment at `ee667582`, followed by continuation/consumer corrections
+`d0794376` and `2fe45e4e`. Its existing report,
+`docs/reports/fullchain-core-receiving-2026-10-08.md` in the receiving branch,
+records actual consumer qualification rather than inferring it from sender
+tests. The later repair `25720a41` compares required category subject and
+selected references without making regenerated optional-context diagnostics
+part of their identity. Required proof and selected witness changes still fail.
+
+The [final independent review](https://github.com/TanTsiChen/autoTQFT/pull/161#issuecomment-6072489193)
+found no actionable introduced defect on `54d058196f1f81d89501ab76d8082b235a5e417f`:
+77 selected tests passed without skips. The user-authorized merge is
+`d79dc6cbefe801ad39b41669bf5bd7b1bacde112`; its tree equals that reviewed head.
+[Post-merge CI](https://github.com/TanTsiChen/autoTQFT/actions/runs/37870867952)
+passes. This is not a claim that the independent review reran the full gate.
+The original reported P2 thread is resolved.
+
+Theory receiving merge `ed72334f` has the same tree as that main baseline;
+local main is fast-forwarded to it. Unpublished Multiplicity Laws and research
+reports are restored separately, and missing local ledger events are replayed
+through the official writer, reconciling the duplicate delivery-task creation
+as a note. No original scientific data, frozen C12 source, other-owner worktree
+or credential configuration is changed. A scoped Git safety stash retains the
+pre-receiving research/checkpoint state until this reconciliation is verified.
+
+On the joined baseline, all seven `IndependentProofContextTest` controls and
+the isolated method-discovery control pass (8 tests, 2.213 s, no skips).
+Source lifecycle and official task-ledger validation pass. No scientific
+implementation changed during this receiving; the earlier native qualification
+is retained at its actual scope rather than represented as a fresh full-gate
+run. Current status, roadmap, handover and the execution plan remove stale
+instructions to repeat completed cutovers or publish #161 again.
+
+This closes #161's implementation, review, publication and affected receiving,
+not joint M3/structural-scale acceptance. The shared-host lifetime question
+above is still coordination work. The completed rank-17 research campaign and
+its obstruction/identity claims now receive a separate scientific review; no
+new constructor, controller or research-route mandate follows from this repair.
+
 ### Full-chain receiving packet
+
+This is the original submitted packet; its requested receiving is completed
+in the closeout above, not a new outstanding request.
 
 This followup is a separate theory delivery over published main `8ae22bbf`,
 with documentation closeout `954cba434` retained as its first commit and the

@@ -13,8 +13,9 @@ This handover is deliberately short. Current facts live in
 module ownership in the [architecture](ARCHITECTURE.md). Do not rebuild a
 second status timeline here.
 For theory, begin with the [published reconstruction closeout](reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08).
-Main `8ae22bbf` contains the independently reviewed #157 core/caller cutover and
-the separate #158 optional pointed fermionic interpretation. The agreed theory
+Main `d79dc6cb` contains the independently reviewed #157 core/caller cutover,
+the separate #158 optional pointed fermionic interpretation and the received
+#161 research-boundary correction. The agreed theory
 unit is concluded; bounded scalar/batch and direct/reference callers are not
 a remaining migration queue. The
 [construction procedure](design/theory-development-execution-plan.md#construction-procedure-for-the-successor)

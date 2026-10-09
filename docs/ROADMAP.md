@@ -90,8 +90,9 @@ obsolete tasks under the approved scope does not reopen that decision.
 The agreed theory reconstruction unit is concluded. The complete mathematical,
 execution/product and caller cutover is independently received, reviewed and
 merged in #157 at `21538dcdc`; the separately reviewed optional pointed fermionic
-interpretation is merged in #158 at `8ae22bbf`. This is the common published
-theory baseline. The [closeout record](reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
+interpretation is merged in #158 at `8ae22bbf`. The subsequent bounded
+research-boundary correction is independently received and merged in #161;
+`d79dc6cb` is the common published theory baseline. The [closeout record](reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
 names the evidence and remaining boundaries. Earlier qualifications retain
 their source scopes; their then-pending receiving/publication steps are not
 current TODOs. This closes the defined theory unit, not joint whole-repository
@@ -108,24 +109,24 @@ affected claim.
 
 Remaining work is separated by responsibility:
 
-1. **Publish and receive the qualified boundary correction.**
-   The [separate delivery](reports/theory-pr157-chain-audit-2026-10-08.md#full-chain-receiving-packet)
-   completes explicit NF reuse of NFR proofs, comparison-scope binding,
-   independent optional context, isolated method discovery and safe diagnostics.
-   Direct/public/Worker and actual matrix research controls pass. The selection
-   `IndexError` was a test double bypassing the existing ordinal check; the
-   test and diagnosis are corrected without a duplicate production guard.
-   Preserve focused scope, ordinary publication qualification and independent
-   review; no new route or controller is needed. Separately coordinate host
-   timeout/cancellation versus computation lifetime, without mandatory research
-   bounds. Neither publication coordination nor a specialized tool's narrower
-   declared domain should turn this finished correction into another core reset.
-2. **User-selected scientific research.** Continue the Multiplicity Laws
-   conjecture/proof and prior-art review, preserving the difference between
-   kernel-checked conditional statements, the written categorical bridge,
-   general open cases and novelty. Existing C12 verification is a separately
-   running scientific calculation, not a new reconstruction/release gate.
-   Findings and experimental source do not automatically become core features.
+1. **Use the completed scientific receiving to select justified research.**
+   The [rank-17 campaign receiving](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
+   concludes with complete known-family NF and two model-scoped obstruction
+   results, not novelty. Do not repeat its completed searches or automatically
+   launch the suggested larger group. Select a further scientific question by
+   its unresolved claim, prior art, existing tools and expected information,
+   with a finite reconsideration point. Useful research programs are not
+   automatically core tools. Preserve the separate C12 calculation on frozen
+   source; its terminal proof and exact identity remain open but do not gate
+   reconstruction or release.
+2. **Finish only concrete coordination obligations.** The [#161 repair](reports/theory-pr157-chain-audit-2026-10-08.md#pr-161-receiving-and-merge-closeout--2026-10-09-utc)
+   is reviewed, received and merged, not pending republication. Shared host
+   wait/cancellation versus computation lifetime still needs one coordinated
+   owner and affected-consumer qualification, without mandatory research
+   bounds. The bounded [Multiplicity Laws proof/prior-art review](reports/multiplicity-laws-receiving-2026-09-30.md)
+   is complete; specialist categorical-bridge review, final priority judgment
+   and author bibliography followup remain distinct. Do not rerun unchanged
+   proof checks or turn either research result into a new framework gate.
 3. **Joint release receiving.** When the other owners' agreed implementations
    and E2E evidence are ready, full-chain coordinates their actual consumers,
    the unresolved structural/scale decision and final M3 qualification. Theory
@@ -316,14 +317,15 @@ or completed DBs. Useful methods must reach actual consumers before being
 claimed as reusable agent capability; independent research remains valuable
 at its own stated scope.
 
-P1-R planning is an implementation/research duty, not an external blocker merely
-because a structural improvement is not yet qualified. The [whole-owner review](reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26)
-still lacks a sufficient plan. Start from concrete ownership, data-flow,
-usability and extension problems, not a reduction quota. Reorganization or a
-needed interface may be useful without deleting files; smaller counts or
-hypothetical savings alone do not supply the plan. Investigate bounded
-alternatives, preserve needed mathematics and independent assurance, and
-coordinate rather than overwrite other owners.
+The [historical whole-owner review](reports/p1r-release-target-review-2026-09-21.md#whole-owner-replacement-decision-input--2026-09-26)
+identified a joint structural/scale gap; it is not an instruction to reopen the
+subsequently completed theory reconstruction. Other owners complete their agreed
+implementation and receiving before the joint decision. Evaluate those results
+by concrete ownership, data flow, usability and extension needs, not a reduction
+quota. Reorganization or a needed interface may be useful without deleting
+files; smaller counts or hypothetical savings alone do not establish acceptance.
+Preserve needed mathematics and independent assurance, and coordinate rather
+than overwrite other owners.
 Raise a demonstrated scope/ceiling conflict explicitly; do not relax targets
 or delete science to make the arithmetic fit.
 

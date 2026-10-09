@@ -89,6 +89,9 @@ candidate and recovery retain that declaration with exact written decimals.
 Submission preserves the family declaration; finite-size input preparation
 checks its references and resolves its exact target. Changing the physical
 restriction changes the research question even when H is unchanged.
+Retained proposal conditions use the original model's identifiers. Pass that
+original model and its conditions to the joint operation; do not combine an
+already renamed H-only view with conditions in the original namespace.
 
 The shared physical input can also be prepared directly:
 
@@ -137,10 +140,12 @@ and consistently relabelling a fixed definition leaves the exported input
 unchanged. Equivalent Hamiltonians with different decompositions need not
 produce identical documents.
 
-The definition tests check physical-definition preservation, including independent
+The H-only normalization tests check physical-definition preservation, including independent
 coordinate/bit-action formulas, mixed fermion/qudit reference ordering, boson
 components and winding, field keys, exact decimals and failed bindings. They
-perform no diagonalization or phase inference. Separate numerical-consumer
+perform no diagonalization or phase inference. Physical-condition controls also
+compare a small complete two-dimensional spectrum with the explicitly restricted
+problem; neither is a phase claim. Separate numerical-consumer
 integration tests in `reference_study_test.py` feed this view to the existing
 reference solver in a fresh process. They check payload/import separation,
 finite spectrum and numerical quality, and verify that Hermiticity/projection

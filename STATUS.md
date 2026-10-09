@@ -745,6 +745,14 @@ separate claims. No supplied metric or known constructor name promotes them.
 
 ### Lattice research continuation
 
+Explicit physical conditions now remain with lattice proposals through authoring,
+retained reads and recovery. The [independent contract qualification](docs/reports/lattice-physical-conditions-publication-2026-10-09.md)
+checks joint H/condition transport, finite diagonal charges and existing
+consumers in 278 tests plus actual retained-category and isolated-operation
+controls. This is a physical-input capability, not receipt of the numerical
+reconstruction: H-only Study joins explicitly report unsupported restrictions.
+Full numerical-consumer cutover and autonomous phase validation remain separate.
+
 The [post-PR #58 lattice research continuation](docs/reports/lattice-method-evolution-2026-09-21.md)
 completes on clean source `ec24a464`: two independent check roles and two
 lattice feedback roles retain a consequential normalized-block improvement to

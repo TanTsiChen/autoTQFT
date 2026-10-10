@@ -1,4 +1,5 @@
 /** Real numerical execution with a scripted agent; no autonomous research claim. */
+import { randomUUID } from 'node:crypto'
 import { LlmAdapter, LlmError, ToolCallId, resolveRetryPolicy } from '@deepseek-ai/dsh-llm'
 
 class NumericalMock extends LlmAdapter {
@@ -24,6 +25,10 @@ class NumericalMock extends LlmAdapter {
     if (values.some(v => v.status === 'research_paused')) {
       throw new Error('A model request after research paused is unnecessary')
     }
+    if (process.env.AUTOTQFT_MOCK_PENDING_PAUSE === 'followup' && this.step === 0) {
+      this.step++
+      throw new LlmError('Controlled initial turn failure before a pending follow-up tool', 'TRANSPORT')
+    }
     const boundary = process.env.AUTOTQFT_MOCK_RECOVERY_BOUNDARY
     if (!this.boundaryFailure && ((boundary === 'before_submission' && this.step === 0)
         || (boundary === 'after_computation' && values.some(v => v.status === 'computed')))) {
@@ -43,7 +48,12 @@ class NumericalMock extends LlmAdapter {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (process.env.AUTOTQFT_MOCK_PAUSE === '1') {
+    if (process.env.AUTOTQFT_MOCK_PENDING_PAUSE) {
+      this.step++
+      if (!values.some(v => v.kind === 'worker_operation'))
+        call('pause', { reason: 'Controlled pending operation at the turn/supervision boundary.' })
+      // Finish the inference turn with accepted work still running.
+    } else if (process.env.AUTOTQFT_MOCK_PAUSE === '1') {
       switch (this.step++) {
         case 0: call('pause', { reason: '' }); break // A rejected pause must not end the turn.
         case 1: call('pause', { reason: 'Keep the original calculation for an explicit research continuation.',
@@ -258,7 +268,9 @@ class NumericalMock extends LlmAdapter {
         return
     }
     for (const [index, [name, args]] of calls.entries()) {
-      const id = ToolCallId(`numerical-${this.step}-${index}`)
+      // Script steps can rewind during pagination, retries and continuation.
+      // A newly emitted call is a new request; only redelivery keeps its ID.
+      const id = ToolCallId(`numerical-${randomUUID()}`)
       const text = JSON.stringify(args)
       yield { type: 'block-start', index, blockType: 'tool-call' }
       yield { type: 'tool-call-delta', index, id, name, argumentsDelta: text }

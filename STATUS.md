@@ -124,8 +124,12 @@ reviewed, with 106 selected tests passing in the latest review. PR #213 merges
 that exact tree as `d2bd7cf73` into #211's publication branch, not main. The
 [merged-delivery closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
 records full-chain post-merge checks, original NF/NFR evidence and the completed
-theory implementation/receiving duty. #211 remains open; main integration and
-#171 closure stay with full-chain. Theory already includes current main
+theory implementation/receiving duty. Publication is now split: the shared
+Worker is assembled independently on main `33e00776f`; #211 retains the lattice
+products and research feedback on that prerequisite. The [split qualification](docs/reports/shared-host-lifetime-2026-10-09.md#independent-main-publication--2026-10-10)
+passes 18 transport, 71 DSH and 21 selected real-launcher controls. Both
+publications need independent review; main integration and #171 closure stay
+with full-chain. Theory already includes current main
 `8f468f285` and has not imported #211's unmerged lattice changes. No mathematical
 predicate, theory-specific runtime or research deadline is added.
 The separately merged report PR #166 does not contain these fixes.

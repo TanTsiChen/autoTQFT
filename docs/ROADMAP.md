@@ -149,8 +149,9 @@ continuing independently:
    #213 as `d2bd7cf73` into #211's publication branch. The
    [closeout](reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
    preserves original scientific and actual-consumer evidence. Full-chain owns
-   #211 independent review/main integration and #171 closure; receive that main
-   increment when merged. Do not reopen this completed theory correction or add
+   the independently main-based shared-host publication and its #171 closure;
+   #211's lattice products/feedback follow as a separate reviewed responsibility.
+   Receive the shared-host main increment when merged. Do not reopen this completed theory correction or add
    a second registry or theory-specific runtime. Reuse unchanged qualification
    and actual-consumer receiving, and rerun only affected or genuinely missing
    checks. Do not turn completed reconciliation into another audit loop.
@@ -180,8 +181,8 @@ continuing independently:
    remain separate. Do not rerun unchanged finite proofs or make full formalization
    of the general conjecture a framework-release gate. Missing original research
    products block only their dependent claims. Shared host wait/cancellation versus
-   computation lifetime is qualified and merged in #213; #211 main integration
-   remains with full-chain. Do not introduce a theory-owned supervisor or a
+   computation lifetime is qualified and merged in #213's feature base; its
+   separate main publication remains with full-chain. Do not introduce a theory-owned supervisor or a
    universal research deadline.
 4. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
    qualification, public capabilities, original reads, current documentation,

@@ -1,5 +1,44 @@
 # Shared Worker lifetime: implementation and receiving
 
+## Independent main publication — 2026-10-10
+
+The user requested separate review and repair boundaries for the shared host
+and the lattice research core. This publication starts at main `33e00776f` and
+extracts only the shared-host changes reviewed in #213, from `05be810a6` through
+`5f2dd10fd`. Those original commits and their authorship remain in Git; this
+assembled delivery preserves their author. #213 merged into #211's branch,
+not main. The lattice products, storage selection, decision API and research
+loop remain in #211, based on this prerequisite publication.
+
+Python's transport and the DSH Worker implementation are unchanged from the
+reviewed source. The two consumer adjustments preserve main's actual scope:
+Worker construction has no unpublished research-products argument; terminal
+tool delivery handles the existing numerical/comparison operations. The new
+lattice decision and check-report terminal cases, including their two tests,
+stay with #211. This is a publication split, not a compatibility layer, new
+scientific policy or acceptance of the pending numerical reconstruction.
+
+Validation on the main-based assembly:
+
+- All 18 Python transport controls pass (10.951 seconds).
+- All 71 distinct DSH lifetime/policy/drift controls pass: 39 lifetime controls
+  and 32 policy/drift controls. An initial selection also included the two
+  unpublished lattice terminal cases; both remain in the lattice publication
+  rather than being asserted against an API absent from main.
+- All 21 selected real-launcher cases pass (161.86 seconds), including complete
+  scalar/matrix proof retention, initial/follow-up numerical supervision, paused
+  jobs, frozen comparison/history, current lattice feedback and interrupted
+  proposal/response recovery. The other 58 cases were unselected, not failed.
+- The TypeScript build passes. Dependencies and Python runtime are reused;
+  no credentials, local configuration or runtime copies enter the delivery.
+
+These are actual local DSH/Worker executions with a scripted model. They do
+not claim a fresh live-model campaign or full release qualification. Earlier
+independent scientific receiving remains scoped to its named source below.
+Compact split logs live under `WORK/shared-host-lifetime-20261009-09hcswhn`.
+This independent publication and #211 still require their own review; no main
+merge or issue #171 closure is authorized by the split.
+
 ## PR #213 corrective unit
 
 Independent reviews of `d43ba8a15` found additional shared-lifecycle defects;

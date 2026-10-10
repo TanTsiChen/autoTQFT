@@ -355,13 +355,20 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             # supplied candidate, never the most recently authored model.
             stage = 'select_candidate'
             revision = decision.get('revision') if decision else None
+            research_subject = None
             if decision and revision not in {None, 'previous'}:
                 if successor_revision is not None and successor_revision != revision:
                     raise ValueError('Explicit and lattice-selected successor choices differ.')
                 next_selected = {'proposal_run': str(run), 'revision': revision, 'checks': list(successor_checks)}
                 if decision.get('candidate'):
                     next_selected['candidate_reference'] = decision['candidate']
-                if selected and (next_selected['proposal_run'], revision) == (selected.get('proposal_run'), selected['revision']):
+                research_subject = json.loads(material_store.read(run / 'lattice',
+                    'revisions/' + revision + '/record.json', decision.get('candidate')))
+                if research_subject['status'] != 'definition_valid_proposal':
+                    # Selected invalid work remains an analytical subject. It
+                    # cannot enter a physical-product lineage or a study.
+                    next_selected = None
+                elif selected and (next_selected['proposal_run'], revision) == (selected.get('proposal_run'), selected['revision']):
                     next_selected['checks'] = selected['checks']
                 elif selected is not None and category_root is not None:
                     original = _selected_candidate(selected, category_root)
@@ -387,6 +394,12 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 directory.mkdir()
                 store(str(directory.relative_to(root) / "requests.json"), pending)
                 resources, required, materials = {}, [], list(intent['sources'])
+                if research_subject is not None and research_subject['status'] != 'definition_valid_proposal':
+                    prefix = 'revisions/' + revision + '/'
+                    for name, key in (('model.json', 'model_binding'), ('source.md', 'source_binding'),
+                                      ('physical_conditions.json', 'physical_conditions_binding')):
+                        if key in research_subject:
+                            materials.append({'resource': prefix + name, **research_subject[key]})
                 for ordinal, request in enumerate(pending, 1):
                     stage = "prepare_material_check"
                     subjects, references, index = {}, {}, []
@@ -432,14 +445,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                          or e['name'] in REFERENCES}
                 if (selected is not None and category_root is not None and
                         (not candidate_context or intent.get('revision') not in {None, 'previous'})):
-                    candidate_record = json.loads(material_store.read(
-                        Path(selected['proposal_run']) / 'lattice',
-                        'revisions/' + selected['revision'] + '/record.json'))
-                    if candidate_record['status'] == 'definition_valid_proposal':
-                        candidate = _selected_candidate(selected, category_root)
-                        files = study_handoff.candidate_inputs(candidate=candidate)
-                    # Invalid submissions remain checkable research material;
-                    # they cannot become a physical study's predecessor product.
+                    candidate = _selected_candidate(selected, category_root)
+                    files = study_handoff.candidate_inputs(candidate=candidate)
                 material_index = []
                 if 'resource' in intent:
                     materials.append({k: intent[k] for k in ('resource', 'sha256', 'byte_count')})
@@ -592,7 +599,7 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                               launch_returncode=code if type(code) is int else None)
             if read_task(task) != read_task(next_run / "lattice/inputs"):
                 raise ValueError("Check feedback did not consume its prepared research inputs.")
-            feedback = study_handoff.reopen_check_feedback(next_run, category_root=category_root, **selected)
+            feedback = study_handoff.reopen_check_feedback(next_run, candidate=proposal, checks=selected['checks'])
             store(str(directory.relative_to(root) / "feedback.json"), feedback)
             run = next_run
             check_completed += 1

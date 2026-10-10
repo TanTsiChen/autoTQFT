@@ -1396,10 +1396,10 @@ def reopen_comparison(run):
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
 
 
-def reopen_check_feedback(run, *, proposal_run, revision, category_root, checks, candidate_reference=None):
+def reopen_check_feedback(run, *, candidate, checks):
     """Bind a checked response to the original candidate and every supplied check."""
     read_file = materials.read
-    proposal = reopen_proposal(proposal_run, revision, category_root, reference=candidate_reference)
+    proposal = candidate
     result, inputs = read_lattice_run(run)
     parent = json.loads(inputs["predecessor.json"])
     if (parent["origin"] != proposal["origin"] or

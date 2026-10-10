@@ -92,12 +92,27 @@ class TranslationSpace:
         coordinates = MomentumBasis(self.indices, columns, amplitudes,
                                     self.indices[self._reps[valid]], self._sizes[valid], momenta)
         dtype = np.result_type(self.dtype, amplitudes.dtype)
+        compiled = None
+        # Compilation has a real startup/runtime cost. Keep small operations
+        # on NumPy; qualified repeated actions in larger blocks benefit from
+        # compiling the same local products. This does not restrict a solve.
+        if len(coordinates.sizes) >= 1024 and all(t is not None for t in self._binary):
+            from autotqft.numerical.binary_rows import compile_action
+            compiled = compile_action(self._binary, self.indices,
+                coordinates.representatives, coordinates.sizes, columns, amplitudes,
+                sites=len(self.basis.factors),
+                dtype=np.result_type(self._product_dtype, dtype))
 
         def apply(states):
             states = double_array(states, 'Momentum Hamiltonian input')
             if not len(coordinates.sizes):
                 return np.zeros(states.shape, np.result_type(states.dtype, dtype))
             values = states.reshape(len(coordinates.sizes), -1)
+            if compiled is not None:
+                result = compiled(values)
+                if dtype.kind == states.dtype.kind == 'f':
+                    result = result.real
+                return result.reshape(states.shape)
             result = np.zeros(values.shape, np.result_type(states.dtype, self._product_dtype, dtype))
             for first in range(0, len(coordinates.sizes), 8192):
                 rows = coordinates.representatives[first:first+8192]

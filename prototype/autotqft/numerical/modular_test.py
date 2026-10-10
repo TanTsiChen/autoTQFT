@@ -205,6 +205,35 @@ class ModularFormulas(unittest.TestCase):
                 out = modular.s_from_three_cuts(b.conj().T @ a,b.conj().T @ c,c.conj().T @ a)
                 np.testing.assert_allclose(out['S'],s[np.ix_(orders[0],orders[0])],atol=3e-15)
 
+    def test_active_operation_and_transformed_bra_use_opposite_directions(self):
+        # A complex Abelian representation detects the error hidden by the
+        # real toric-code S. The physical A maps the first MES frame to the
+        # second; the interferometry input puts that transformed frame in bra.
+        j = np.arange(3)
+        s = np.exp(2j*np.pi*np.outer(j,j)/3)/np.sqrt(3)
+        t = np.diag(np.exp(-2j*np.pi*j*j/3))
+        rng = np.random.default_rng(81)
+        frame = linalg.qr(rng.normal(size=(8,3))+1j*rng.normal(size=(8,3)),
+                         mode='economic')[0]
+        action = frame @ s.conj().T @ frame.conj().T + np.eye(8)-frame @ frame.conj().T
+        second = action @ frame
+        third = frame @ t @ s.conj().T @ t
+        active = frame.conj().T @ action @ frame
+        passive = second.conj().T @ frame
+        np.testing.assert_allclose(passive, active.conj().T, atol=2e-15)
+        three = modular.s_from_three_cuts(passive, second.conj().T @ third,
+                                         third.conj().T @ frame)['S']
+        same_direction = modular.from_action(passive, word='S', vacuum=0)['S']
+        np.testing.assert_allclose(three, same_direction, atol=3e-15)
+        opposite_direction = modular.from_action(active, word='S', vacuum=0)['S']
+        self.assertGreater(np.linalg.norm(three-opposite_direction), 1.)
+        # The adjoint identity does not rely on orthogonalizing finite rays or
+        # replacing a measured matrix by its nearest unitary representative.
+        rays = frame @ np.array([[1., .1, 0.], [0., np.sqrt(.99), 0.], [0., 0., 1.]])
+        transformed = action @ rays
+        np.testing.assert_allclose(transformed.conj().T @ rays,
+                                   (rays.conj().T @ transformed).conj().T, atol=2e-15)
+
     def test_finite_defects_are_not_unitarized(self):
         s = np.array([[1.,1.],[1.,-1.]])/np.sqrt(2)
         raw = np.diag([1.,1j]) @ s + np.array([[.01,0.],[.02j,-.03]])

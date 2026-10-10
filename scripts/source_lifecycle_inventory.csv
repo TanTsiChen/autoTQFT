@@ -127,6 +127,8 @@ prototype/autotqft/lattice/research.py,live-core
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/numerical/__init__.py,live-core
 prototype/autotqft/numerical/basis.py,live-core
+prototype/autotqft/numerical/binary_rows.py,live-core
+prototype/autotqft/numerical/binary_rows_test.py,claim-scoped
 prototype/autotqft/numerical/composition_test.py,claim-scoped
 prototype/autotqft/numerical/ed.py,live-core
 prototype/autotqft/numerical/entanglement.py,live-core

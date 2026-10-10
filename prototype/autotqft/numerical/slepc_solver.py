@@ -66,8 +66,8 @@ def basis_size(dimension, count, *, method='lobpcg'):
 def workspace_bytes(dimension, count, dtype, *, method='lobpcg'):
     """Workspace for the selected standard double Hermitian solve, in O(1).
 
-    This follows the adapter's BV.MAT configuration, with no generalized metric
-    or deflation space. Operator/preconditioner storage and callbacks, retained
+    This follows the adapter's native basis configuration, with no generalized
+    metric or deflation space. Operator/preconditioner storage and callbacks, retained
     input arrays and process runtime are caller-owned and excluded. See the
     native-memory qualification report for allocation lifetimes and RSS checks.
     """
@@ -79,20 +79,18 @@ def workspace_bytes(dimension, count, dtype, *, method='lobpcg'):
     # LOBPCG: EPS basis, Z(3k), X/R/P/AX (4k), optional Y(k),
     # preconditioned residual W(k) and temporary projected A*Z (3k).
     # Standard GD has V/AX/auxBV (3*basis), correction vectors and returned
-    # columns. The complex build retains its previously qualified, larger
-    # allowance; real-native allocation controls support the narrower count.
+    # columns. Complex GD uses native VECS/VecMDot and columnwise H actions;
+    # real GD keeps native MAT without the observed complex packing cost.
     if method == 'lobpcg':
         columns = basis+12*count+4
-    elif dtype.kind == 'f':
-        columns = 3*basis+8*count+8
     else:
-        columns = 4*basis+16*count+4
+        columns = 3*basis+8*count+8
     live = dtype.itemsize*dimension*columns+128*max(3*count, basis)**2
     # Freed native/BLAS allocations can remain in the process RSS. This spare
     # capacity is separate from simultaneously live arrays; it is not another
     # solve or the sum of sequential phase peaks. Output/accuracy workspace is
     # smaller than the native peak for this adapter's admissible dimensions.
-    spare = live//2 if dtype.kind == 'f' else live*(2 if method == 'gd' else 1)
+    spare = live//2 if dtype.kind == 'f' else live
     return live+spare
 
 
@@ -207,8 +205,12 @@ def solve(operator, initial, count, *, method, absolute_tolerance, max_iteration
         eps.setDimensions(nev=count, ncv=basis)
         eps.setTolerances(tol=absolute_tolerance, max_it=max_iterations)
         eps.setConvergenceTest(SLEPc.EPS.Conv.ABS)
-        eps.getBV().setType(SLEPc.BV.Type.MAT)
-        eps.getBV().setMatMultMethod(SLEPc.BV.MatMultType.MAT)
+        # GD grows/restarts a basis. Native VECS avoids dense complex basis
+        # products whose changing-width workspaces can dominate process RSS.
+        # Keep the block LOBPCG path on native MAT; this changes storage and
+        # contraction calls, not either eigensolver's algorithm or accuracy.
+        vector_storage = method == 'gd' and operator.dtype.kind == 'c'
+        eps.getBV().setType(SLEPc.BV.Type.VECS if vector_storage else SLEPc.BV.Type.MAT)
         native_seed = int(np.random.SeedSequence([seed, 0x534C4550, count]).generate_state(1)[0])
         random = eps.getBV().getRandomContext()
         random.setSeed(native_seed)
@@ -286,6 +288,7 @@ def solve(operator, initial, count, *, method, absolute_tolerance, max_iteration
                   'petsc_version': '.'.join(map(str, PETSc.Sys.getVersion())),
                   'algorithm': 'block_LOBPCG' if method == 'lobpcg' else 'block_generalized_Davidson',
                   'scalar_dtype': np.dtype(PETSc.ScalarType).name,
+                  'basis_storage': eps.getBV().getType(),
                   'status': status, 'reason': reason, 'failure': failure,
                   'requested_count': count, 'returned_count': returned,
                   'block_size': block_size, 'basis_limit': basis,

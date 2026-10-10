@@ -16,7 +16,7 @@ from autotqft.numerical.precision import double_array
 
 def _objective(blocks):
     # Contract the smaller reduced density matrix. Prepare each coefficient
-    # layout once; no repeated coordinate enumeration or quartic purity cache.
+    # layout once. This is also the independent check of cached candidates.
     blocks = [np.ascontiguousarray(b if b.shape[0] <= b.shape[1] else b.swapaxes(0, 1))
               for b in blocks]
     q = blocks[0].shape[2]
@@ -41,9 +41,43 @@ def _objective(blocks):
     return evaluate
 
 
+def _cached_objective(blocks):
+    """Contract the physical replica-SWAP tensor once, then optimize in q.
+
+    The caller has already orthonormalized the physical columns with QR; no
+    ill-conditioned inverse Gram transformation acts on this quartic cache.
+    Each support block is processed separately, releasing its cross-RDMs.
+    """
+    q = blocks[0].shape[2]
+    tensor = np.zeros((q,)*4, np.result_type(*(b.dtype for b in blocks)))
+    for block in blocks:
+        b = block if block.shape[0] <= block.shape[1] else block.swapaxes(0, 1)
+        rho = np.empty((q, q, b.shape[0], b.shape[0]), b.dtype)
+        for i in range(q):
+            for j in range(q):
+                rho[i, j] = b[:, :, i] @ b[:, :, j].conj().T
+        tensor += np.einsum('ijab,klba->ijkl', rho, rho, optimize=True)
+        del rho
+
+    def evaluate(x):
+        z = x[:q]+1j*x[q:]
+        norm = np.linalg.norm(z)
+        if not math.isfinite(norm) or norm == 0:
+            raise ValueError('Entropy requires a finite nonzero coefficient ray.')
+        c = z/norm
+        purity = float(np.einsum('i,j,k,l,ijkl->', c, c.conj(), c, c.conj(),
+                                tensor).real)
+        u = (np.einsum('i,k,l,imkl->m', c, c, c.conj(), tensor)
+             + np.einsum('i,j,k,ijkm->m', c, c.conj(), c, tensor))
+        gradient = -2*(u-2*purity*c)/(purity*norm)
+        return -math.log(purity), np.r_[gradient.real, gradient.imag]
+
+    return evaluate
+
+
 def minimize_entropy(states, basis, *, region, indices=None, starts=16, seed=0,
                      initial=None, gradient_tolerance=1e-8, max_iterations=400,
-                     observer=None):
+                     observer=None, contraction='auto'):
     """Search complex rays in the supplied span for low Renyi-2 entropy.
 
     ``initial``, if supplied, is a matrix of starting coefficients relative to
@@ -69,6 +103,12 @@ def minimize_entropy(states, basis, *, region, indices=None, starts=16, seed=0,
     still propagate. SciPy trust-constr enforces unit coefficient
     norm; an unconstrained scale direction must not hide a nonstationary ray
     behind a small coordinate gradient. No solve receipt or research session is used.
+
+    ``contraction`` selects cached or direct purity evaluation. Auto caches
+    larger cuts when the q^4 tensor is smaller than the physical blocks;
+    direct remains an explicit lower-workspace path. The cache construction
+    processes one charge/support block at a time. Every returned candidate
+    includes a direct-contraction check, independent of optimizer tolerances.
     """
     states = double_array(states, 'Selected ED columns')
     if states.ndim != 2 or not 0 < states.shape[1] <= states.shape[0]:
@@ -84,7 +124,17 @@ def minimize_entropy(states, basis, *, region, indices=None, starts=16, seed=0,
     if np.any(abs(np.diag(r)) <= resolution):
         raise ValueError('Selected columns are numerically dependent; select an independent span.')
     blocks = vectors.schmidt_blocks(orthogonal, basis, region=region, indices=indices)
-    evaluate = _objective(blocks)
+    if contraction not in ('auto', 'cached', 'direct'):
+        raise ValueError('Select auto, cached or direct purity contraction.')
+    if contraction == 'auto':
+        contraction = ('cached' if q > 1 and q**4 < sum(b.size for b in blocks)
+                       and max(min(b.shape[:2]) for b in blocks) >= 32 else 'direct')
+    direct = _objective(blocks)
+    evaluate = _cached_objective(blocks) if contraction == 'cached' else direct
+    # These are additional construction arrays, not a full command estimate.
+    cache_workspace = (np.dtype(orthogonal.dtype).itemsize *
+                       (3*q*q*max(min(b.shape[:2])**2 for b in blocks)+2*q**4)
+                       if contraction == 'cached' else 0)
     del blocks
     if initial is None:
         if not isinstance(starts, (int, np.integer)) or starts < 1:
@@ -144,11 +194,16 @@ def minimize_entropy(states, basis, *, region, indices=None, starts=16, seed=0,
                    'gradient_norm': float(np.linalg.norm(result.grad)),
                    'ray_gradient_norm': float(np.linalg.norm(result.grad)*np.linalg.norm(result.x)),
                    'normalization_constraint_error': float(np.dot(result.x, result.x)-1)}
+        direct_value, direct_gradient = direct(result.x) if contraction == 'cached' else (result.fun, result.grad)
+        attempt.update(direct_renyi2_nats=float(direct_value),
+                       cached_direct_entropy_difference=float(result.fun-direct_value),
+                       direct_ray_gradient_norm=float(np.linalg.norm(direct_gradient)*np.linalg.norm(result.x)))
         attempts.append(attempt)
         observe(event='completed', attempt=number, **attempt)
     coordinates = np.column_stack(coordinates)
     return {'region': sorted(region), 'frame': orthogonal, 'coordinates': coordinates,
             'overlap': coordinates.conj().T @ coordinates,
             'input_frame_condition_number': float(np.linalg.cond(r)),
+            'purity_contraction': contraction, 'cache_construction_workspace_bytes': int(cache_workspace),
             'attempts': attempts, 'observation_failures': observation_failures,
             'scope': 'Renyi-2 optimization candidates in the supplied span and graded cut; no isolation, MES-basis completeness or physical-phase assertion.'}

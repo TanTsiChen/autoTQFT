@@ -66,6 +66,12 @@ def s_from_three_cuts(overlap21, overlap23, overlap31):
     Raw finite overlaps need not be unitary. A singular solve fails normally;
     its condition number is reported, not repaired with a pseudoinverse.
     No T is inferred from this formula alone.
+
+    Match bra/ket conventions before comparing with an active operation. If
+    M2 = A M1, then X21 = M2† M1 = M1† A† M1, the adjoint of the active
+    projection M1† A M1. Independent ray labels/phases must also be matched.
+    This identity remains true for nonorthogonal finite MES; it is not a
+    reason to conjugate an output merely to improve agreement with a target.
     """
     fixed = [phase_fixed_overlap(x) for x in (overlap21, overlap23, overlap31)]
     a, b, c = [x['matrix'] for x in fixed]
@@ -82,6 +88,10 @@ def from_action(matrix, *, word, vacuum):
     The caller establishes the operation's cycle/framing/fermionic-boundary
     convention, and chooses the explicit hypothesis ``word``: S, T, T*S or
     T*S^-1. No generic spatial rotation is silently assigned a modular word.
+    In particular, V† A V and (A V)† V describe opposite operations. The
+    latter equals the former's adjoint even for nonorthogonal V. Relate the
+    actual frames and oriented cycles before comparing action and cut routes;
+    an inverse physical operation requires its own corresponding word.
     ``vacuum`` is one explicit branch; repeat the small calculation for other
     hypotheses if the vacuum is unknown, without selecting by target proximity.
 
@@ -96,8 +106,9 @@ def from_action(matrix, *, word, vacuum):
     A direct T uses the unchanged complex diagonal ratios and reports its
     off-diagonal norm. Missing S or T is None; a direct S does not supply T.
 
-    Projection leakage/norms come from vectors.project separately. No comparison
-    tolerance, phase classifier, central-charge or unique-TQFT claim is added.
+    Projection leakage/norms are checked separately with the state representation
+    in use: vectors.project for ED, native physical overlaps/Grams for MPS.
+    No comparison tolerance, phase classifier, central-charge or unique-TQFT claim is added.
     In particular, a fermion operation that changes spin structure needs the
     appropriate sectors and interpretation; the bosonic formula is not a cure.
     """

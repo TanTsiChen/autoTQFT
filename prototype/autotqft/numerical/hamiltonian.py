@@ -397,6 +397,22 @@ class Hamiltonian:
         products = _numeric(self._conserved_products(tables, moduli))
         rows = self._sector_rows(tables, target, moduli)
         strides = [math.prod(self.basis.dimensions[i+1:]) for i in range(len(self.basis.factors))]
+        if (len(rows) >= 1024 and len(strides) <= 63
+                and all(d == 2 for d in self.basis.dimensions)):
+            from autotqft.numerical.local_products import row_products, binary_row_product
+            from autotqft.numerical.binary_rows import compile_action
+            terms = [binary_row_product(c, f, strides) for c, f in row_products(products)]
+            compiled = compile_action(terms, rows, rows, np.ones(len(rows), np.int64),
+                np.arange(len(rows), dtype=np.int64), np.ones(len(rows), np.float64),
+                sites=len(strides), dtype=self._product_dtype)
+            if compiled is not None:
+                def apply(columns):
+                    columns = double_array(columns, 'Sector Hamiltonian input')
+                    result = compiled(columns.reshape(len(rows), -1))
+                    if self.dtype.kind == columns.dtype.kind == 'f':
+                        result = result.real
+                    return result.reshape(columns.shape)
+                return LinearOperator((len(rows),)*2, dtype=self.dtype, matvec=apply, matmat=apply), rows
         channels = []
         for coefficient, factors in products:
             choices = []

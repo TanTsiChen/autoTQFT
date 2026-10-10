@@ -1,19 +1,21 @@
-"""Actual standard ED solves and retained-state measurement compositions.
+"""Actual standard ED solves and independent measurements.
 
-Run in separate real-double and complex-double PETSc processes.
-Dense matrices are small independent references, never iterative inputs.
+Run ED controls in separate real-double and complex-double PETSc processes.
+Dense matrices below are independent small references, not iterative inputs.
 """
+
 from copy import deepcopy
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+
 import numpy as np
 from scipy.linalg import eigh
 from scipy.sparse.linalg import LinearOperator
+
 from autotqft.numerical import ed, slepc_solver, vectors
 from autotqft.numerical.states_test import basis_for, independent_schmidt
-
 
 
 def spin_problem(dtype, *, free_pair=False, field=.41):
@@ -51,7 +53,6 @@ def spin_problem(dtype, *, free_pair=False, field=.41):
 
 
 class MatrixFreeComposition(unittest.TestCase):
-    @classmethod
     @classmethod
     def setUpClass(cls):
         from petsc4py import PETSc
@@ -147,6 +148,17 @@ class MatrixFreeComposition(unittest.TestCase):
                 np.testing.assert_allclose(energies, exact[:4], atol=1e-8, rtol=0)
                 self.assertLess(np.linalg.norm(states @ states.conj().T-
                     reference[:, :4] @ reference[:, :4].conj().T), 2e-7)
+
+    def test_gd_larger_window_and_repeated_calls_preserve_complete_manifolds(self):
+        # Cover a larger Davidson basis and multiple complete degenerate
+        # manifolds, including the next call after native basis destruction.
+        operator, full, _ = spin_problem(self.dtype, free_pair=True)
+        for count in (8, 4, 8):
+            with self.subTest(count=count):
+                energies, states, diagnostics = ed.solve(
+                    operator, count, method='gd', residual_tolerance=1e-10)
+                self.compare(full, energies, states)
+                self.check_residual_report(full, energies, states, diagnostics)
 
     def test_residual_request_is_absolute_and_does_not_qualify_measurement(self):
         # Controlled returned pair: residual = 2*sin(theta), irrespective of

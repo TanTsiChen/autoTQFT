@@ -31,6 +31,10 @@ def solver_workspace_bytes(dimension, count, dtype, *, method='lobpcg'):
     columns), Hamiltonian/preconditioner action workspace and runtime separately.
     It is not a whole-process estimate or a resource admission decision.
     Later expansion, another method and measurements are separate operations.
+    For this adapter's qualified native configuration, LOBPCG applies H to
+    blocks up to 3*count columns; GD applies H columnwise. Final residual
+    checks also apply H one column at a time. The native basis limit is not
+    the callback width. Caller-written analyses may of course apply wider blocks.
     A one-dimensional block has only scalar-action/output workspace and needs
     no iterative runtime. Its operator callback and process remain excluded.
     """

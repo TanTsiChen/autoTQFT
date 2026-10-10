@@ -15,6 +15,39 @@ from autotqft.numerical.precision import double_array
 from autotqft.numerical import product_indices
 
 
+def charge_parity_weights(tables, moduli, parities):
+    """Express declared local grading as a character of the supplied charges.
+
+    Native generic sites need not retain charge-to-parity metadata. These small
+    exact local equations establish it without examining a many-body state or
+    choosing a symmetry sector. None means no such linear map was established;
+    it is not evidence of parity mixing.
+    Odd-order cyclic charges cannot contribute to this Z2 character.
+    """
+    import sympy as sp
+    from sympy.polys.matrices import DomainMatrix
+    count = len(moduli)
+    if (len(tables) != len(parities) or len(tables) == 0
+            or any(len(table) != len(signs) for table, signs in zip(tables, parities))
+            or any(len(q) != count for table in tables for q in table)
+            or any(not isinstance(m, (int, np.integer)) or m < 1 for m in moduli)
+            or any(not isinstance(v, (int, np.integer)) for table in tables for q in table for v in q)
+            or any(sign not in (-1, 1) for signs in parities for sign in signs)):
+        raise ValueError('Supply matching local charge coordinates and physical parities.')
+    rows = [[*q, int(sign == -1)] for table, signs in zip(tables, parities)
+            for q, sign in zip(table, signs)]
+    rows += [[int(i == j) for j in range(count)]+[0]
+             for i, modulus in enumerate(moduli) if modulus > 1 and modulus % 2]
+    reduced, pivots = DomainMatrix.from_Matrix(sp.Matrix(rows)).convert_to(sp.GF(2)).rref()
+    if count in pivots:
+        return None
+    values = reduced.to_Matrix()
+    weights = np.zeros(count, dtype=int)
+    for row, column in enumerate(pivots):
+        weights[column] = int(values[row, count])
+    return weights
+
+
 @dataclass(frozen=True)
 class ProductBasis:
     factors: tuple
@@ -60,6 +93,18 @@ class ProductBasis:
     def record(self):
         """Ordinary JSON data, with no solve, experiment or session identity."""
         return {'factors': self.factors, 'states': self.states, 'parities': self.parities}
+
+    def indices(self, factors):
+        """Look up physical ``(cell, site_name)`` factors in this state's order.
+
+        Preserve the supplied order; an unknown factor raises KeyError. Select
+        the physical region using the lattice geometry, then perform this
+        lookup on the basis returned with the actual vectors or native MPS.
+        Repeat the lookup after rearrangement instead of reusing old indices.
+        This is coordinate conversion, not a region/topology assessment.
+        """
+        positions = {factor: i for i, factor in enumerate(self.factors)}
+        return tuple(positions[(tuple(cell), name)] for cell, name in factors)
 
     def partition(self, region):
         """A physical set; each side preserves the original chain order."""

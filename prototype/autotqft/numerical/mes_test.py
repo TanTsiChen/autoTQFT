@@ -1,4 +1,4 @@
-"""ED MES candidates against analytical cuts and independent density matrices."""
+"""ED MES candidates against independent small states."""
 
 import itertools
 import math
@@ -39,6 +39,49 @@ def density_entropy(column, basis, region):
 
 
 class MESCandidates(unittest.TestCase):
+    def test_cached_purity_matches_direct_and_finite_difference_on_complex_blocks(self):
+        rng = np.random.default_rng(845)
+        columns, _ = linalg.qr(rng.normal(size=(215, 3))+1j*rng.normal(size=(215, 3)), mode='economic')
+        blocks = [columns[:200].reshape(20, 10, 3), columns[200:].reshape(3, 5, 3)]
+        direct, cached = mes._objective(blocks), mes._cached_objective(blocks)
+        for x in rng.normal(size=(8, 6)):
+            expected, gradient = direct(x)
+            measured, cached_gradient = cached(x)
+            self.assertAlmostEqual(expected, measured, places=12)
+            np.testing.assert_allclose(cached_gradient, gradient, atol=2e-13, rtol=0)
+            delta = 1e-5
+            finite = [(cached(x+delta*e)[0]-cached(x-delta*e)[0])/(2*delta) for e in np.eye(6)]
+            np.testing.assert_allclose(cached_gradient, finite, atol=2e-9, rtol=0)
+
+    def test_cached_optimization_retains_physical_flat_nonorthogonal_span(self):
+        basis = basis_for([2]*4)
+        columns = np.zeros((16, 2)); columns[0] = 1.; columns[8, 1] = 1e-3
+        columns /= np.linalg.norm(columns, axis=0)
+        for method in ('cached', 'direct'):
+            result = mes.minimize_entropy(columns, basis, region=[0], starts=5, contraction=method)
+            for attempt in result['attempts']:
+                self.assertLess(abs(attempt['renyi2_nats']), 1e-12)
+                self.assertLess(abs(attempt['cached_direct_entropy_difference']), 1e-12)
+                self.assertLess(attempt['direct_ray_gradient_norm'], 1e-12)
+
+    def test_larger_cut_selects_cache_and_preserves_direct_candidate_values(self):
+        rng = np.random.default_rng(170)
+        basis = basis_for([32, 40])
+        columns = rng.normal(size=(1280, 3))+1j*rng.normal(size=(1280, 3))
+        result = mes.minimize_entropy(columns, basis, region=[0], starts=2, max_iterations=8)
+        self.assertEqual(result['purity_contraction'], 'cached')
+        for i, attempt in enumerate(result['attempts']):
+            ray = result['frame'] @ result['coordinates'][:, i]
+            self.assertAlmostEqual(attempt['direct_renyi2_nats'], density_entropy(ray, basis, [0]), places=12)
+            self.assertLess(abs(attempt['cached_direct_entropy_difference']), 1e-12)
+
+    def test_large_single_ray_does_not_construct_an_unused_optimizer_cache(self):
+        column = np.zeros((32*40, 1)); column[0] = 1.
+        with patch.object(mes, '_cached_objective', side_effect=AssertionError('no search to cache')):
+            result = mes.minimize_entropy(column, basis_for([32, 40]), region=[0])
+        self.assertEqual(result['purity_contraction'], 'direct')
+        self.assertEqual(len(result['attempts']), 1)
+
     def test_small_hu_control_matches_independent_loop_eigenstates(self):
         from autotqft.lattice import interpret
         from autotqft.numerical.hamiltonian import Hamiltonian

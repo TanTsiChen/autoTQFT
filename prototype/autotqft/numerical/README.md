@@ -73,6 +73,7 @@ why to stop; do not repeat work just to complete an irrelevant requested window.
 | Selected-method ED workspace, without constructing H or loading the native solver | `ed.solver_workspace_bytes` |
 | Physical chain coordinates and fermionic reordering | `basis.ProductBasis`, `basis.reorder_factors` |
 | Save/load physical vectors, select/concatenate support, contract overlaps, regional entropy | `vectors` |
+| Requirements for one selected native solve, entropy, reorder or MES operation | `mps_memory` |
 | Total-parity weights when needed, independently of regional entropy | `vectors.parity` |
 | Finite KP/LW entropy subtraction on explicitly selected regions and states | `entanglement.entropy_subtraction` |
 | ED Renyi-2 minimization in an explicit span and cut, with raw candidate overlaps and native convergence diagnostics | `mes.minimize_entropy` |
@@ -364,6 +365,77 @@ complex local factors can need complex work even for a real final operator.
 Coordinate expansion for saving or measurement is a separate phase from native
 iteration. Do not add another solver merely because a later recovery or window
 expansion is possible.
+
+For native MPS, `storage_bytes(state)` counts stored charge blocks, Schmidt data
+and site operators, counting shared objects once. `stored_tensor_bytes(path)`
+reads native HDF5 dataset shapes under `state`, without loading or hashing the
+arrays; small floating metadata is included. Neither is a process-peak forecast,
+file-integrity check or automatic measurement step. Solving also needs native
+environments and local solver/decomposition workspaces; rearrangement and MES
+can enlarge working bonds. TeNPy's `estimate_RAM()` is an approximate diagnostic:
+its default symmetry factor is empirical and its local estimate does not cover
+the full requested Lanczos cache. Do not use either a stored file's size or that
+unadjusted diagnostic as the complete command's requirement.
+
+`mps_memory` estimates those selected native operations from MPS charge/shape
+metadata and actual native allocation lifetimes. Supply the native state, or
+its native HDF5 path when estimating a command that will load it. A path query
+reads small charge/shape metadata, not tensor amplitudes, and includes the load
+preparation. No solver, contraction or job is started to obtain the estimate.
+The returned plain dictionary separates common retained inputs, stage-specific
+cached data, workspace, runtime and allocator allowances. It makes no admission decision.
+The fixed `runtime_bytes` allowance is added once, without applying the
+size-dependent allocator factor to it. Ordinary calls use the
+defaults; a reviewed execution-runtime adjustment changes only this allowance,
+not scientific parameters or native array counts. Current defaults are 512 MiB
+for a solve and 320 MiB for retained-state measurements. These are empirical
+process allowances, not LAPACK workspace requirements or universal OS bounds.
+Pass the resulting complete requirement to C unchanged. C neither recomputes
+it nor adds another margin. The estimate covers the named operation; other
+large inputs or operations inside a custom command remain its caller's scope.
+SVD/QR/local Hermitian-EVD workspace queries the actual native drivers and
+counts wrapper arrays separately, respecting serial charge blocks and retained
+outputs. No trial decomposition runs in the estimator. Density-matrix
+mixing retains its larger bounds. A prepared-state `method='bond'` entropy
+estimate already covers all prefixes/suffixes: query it once for a batch of
+native bond entropies. Repeating the forecast for every bond is unnecessary.
+
+Solve workspaces distinguish local eigensolving/decomposition, environment
+update, post-update truncation energy and final preparation. Consecutive contraction buffers and stages are
+maximized at their actual lifetimes, not summed. Uncombined matvec estimates
+omit intermediate copies when native C-order block shapes prove their axis
+permutations preserve contiguity; other layouts and the Python worker retain
+packing allowances. This reads metadata, without trial contractions. The
+cache count includes short-term owners as well as long-term entries: deleting
+an entry does not necessarily release its tensor. Local solves retain one cut
+chain, while updates can retain both old and new central-cut tensors. The
+previous local theta/U/VH can also survive into the next update. Workspace and
+cache peaks are matched at the same sweep position.
+`stage_resident_bytes` records these static cache bounds; it does not control
+or monitor a running command. The
+[native allocation derivation](../../../docs/reports/numerical-mps-memory-publication-2026-10-10.md)
+records the formulas, larger-state controls and remaining future-charge bounds.
+
+```python
+from autotqft.numerical import mps_memory
+
+requirement = mps_memory.solve_requirements(model, initial, options=options,
+                                          orthogonal_to=references)
+# Only the selected solve and final preparation, with its supplied references.
+measurement = mps_memory.entropy_requirements(state_path, basis, region=region,
+                                             method='swap', trunc_params=swap_options)
+# Use the same method/options for the actual entropy command.
+```
+
+Charge-aware forecasts cover ordinary finite two-site DMRG with native
+default/Lanczos/dense local solvers. Density-matrix mixing uses conservative
+future bounds because mixing can exceed pure-state Schmidt populations.
+Truncating rearrangements can also leave unknown future charge populations;
+their estimates can remain substantially above actual usage. The
+[qualified larger controls](../../../docs/reports/numerical-mps-memory-publication-2026-10-10.md)
+record both gaps and planning time. Unsupported estimation is not a refusal of
+the underlying native computation. These helpers do not reserve later sweeps,
+window expansions, measurements or sizes, and do not install a machine ceiling.
 
 For measurements, count the selected retained columns and the actual Schmidt
 coefficient blocks or projection buffers. Charge-supported columns do not

@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-09 UTC; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-10 UTC; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -103,8 +103,19 @@ Issues #167–#170 are closed with individual evidence-linked dispositions.
 This finite engineering unit is closed, not joint release acceptance. Phase
 measurements show reduced redundant work, not a full-proof speedup.
 No original data, mathematical acceptance rule
-or active research source changes. #171 remains a shared-host coordination item;
-the separately merged report PR #166 does not contain these implementation fixes.
+or active research source changes. For #171, full-chain is the confirmed shared
+implementation/integration owner; theory has supplied the
+[lifetime handoff and acceptance controls](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#shared-host-lifetime-handoff-171--2026-10-09).
+The shared Worker correction is received at `5f2dd10fd` and independently
+reviewed, with 106 selected tests passing in the latest review. PR #213 merges
+that exact tree as `d2bd7cf73` into #211's publication branch, not main. The
+[merged-delivery closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
+records full-chain post-merge checks, original NF/NFR evidence and the completed
+theory implementation/receiving duty. #211 remains open; main integration and
+#171 closure stay with full-chain. Theory already includes current main
+`8f468f285` and has not imported #211's unmerged lattice changes. No mathematical
+predicate, theory-specific runtime or research deadline is added.
+The separately merged report PR #166 does not contain these fixes.
 The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2026-10-04.md)
 has completed its bounded reading and exact C3/A2 convention controls, including
 genuine multiplicity. Its main project application is scoped theoretical

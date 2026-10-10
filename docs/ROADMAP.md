@@ -131,10 +131,19 @@ continuing independently:
    has completed the existing eight-capability/five-structural-condition map;
    the earlier #164 repair is received and no further mandatory theory algorithm
    is identified. The separate research/documentation packet is merged as
-   #166; it contains no #167–#170 implementation. Resolve shared-host #171's
-   existing wait/compute-lifetime requirement
-   with full-chain before advertising unsupported cancellation behavior; one
-   shared owner implements any agreed change. Reuse unchanged qualification
+   #166; it contains no #167–#170 implementation. For shared-host #171,
+   full-chain is the confirmed implementation/integration owner. Theory supplies
+   [construction/verification boundaries and receiving controls](reports/theory-p1r-owner-handoff-2026-09-30.md#shared-host-lifetime-handoff-171--2026-10-09).
+   Separate bounded waiting from computation, retain a usable later-result path,
+   and test explicit stop at the actual execution owner; increasing the RPC
+   timeout is not the repair. The bounded correction and theory receiving are
+   now complete: accepted `5f2dd10fd` is independently reviewed and merged in
+   #213 as `d2bd7cf73` into #211's publication branch. The
+   [closeout](reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
+   preserves original scientific and actual-consumer evidence. Full-chain owns
+   #211 independent review/main integration and #171 closure; receive that main
+   increment when merged. Do not reopen this completed theory correction or add
+   a second registry or theory-specific runtime. Reuse unchanged qualification
    and actual-consumer receiving, and rerun only affected or genuinely missing
    checks. Do not turn completed reconciliation into another audit loop.
    End temporary source
@@ -161,8 +170,9 @@ continuing independently:
    remain separate. Do not rerun unchanged finite proofs or make full formalization
    of the general conjecture a framework-release gate. Missing original research
    products block only their dependent claims. Shared host wait/cancellation versus
-   computation lifetime still needs one coordinated owner and affected-consumer
-   qualification, not a theory-owned supervisor or universal research deadline.
+   computation lifetime is qualified and merged in #213; #211 main integration
+   remains with full-chain. Do not introduce a theory-owned supervisor or a
+   universal research deadline.
 4. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
    qualification, public capabilities, original reads, current documentation,
    storage disposition and actual receiving. When other owners' agreed packages

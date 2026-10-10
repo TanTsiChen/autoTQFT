@@ -156,25 +156,26 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-The independent lattice research publication selects the lattice
-responsibilities from `42f6adeee`, initially qualified on main `20d9512cc`
-and now joined with independently reviewed theory repair #212 at `8f468f285`.
-It includes independent candidate/check/method reads, one research decision
+The lattice research publication [#211](https://github.com/TanTsiChen/autoTQFT/pull/211)
+now depends on the independently main-based shared Worker [#216](https://github.com/TanTsiChen/autoTQFT/pull/216).
+Its scope is independent candidate/check/method reads, one research decision
 before and after feedback, original-material ownership and their actual
-consumers. The [publication report](docs/reports/lattice-core-publication-2026-10-09.md)
-separates this unit from the pending numerical rebuild and ordinary-file host.
-Draft #159/#160 remain on hold; this unit does not accept their aggregate scope.
-The physical-condition contract and failed-submission repairs from merged #165
-remain part of the candidate boundary. Joint release acceptance stays open.
-The selected qualification covers 371 distinct Python cases, fourteen native
-DSH controls, and a three-invocation real-agent method/check/feedback episode.
-A subsequent public-path probe found and repaired a missing physical-condition
-reference in successor context. Original real-agent evidence reopens with the
-repaired consumers. The unit is published as [PR #211](https://github.com/TanTsiChen/autoTQFT/pull/211);
-independent review and merge remain outstanding. The combined-source receiving
-passes 168 affected Python tests without skips, four native DSH scripted
-integration controls, and original real-episode reads. The main ledger prefix
-is preserved and the three lattice events are replayed through its writer.
+consumers. The [split and repair report](docs/reports/lattice-core-publication-2026-10-09.md#split-publication-and-review-repairs--2026-10-10)
+records four confirmed review fixes: detached check feedback, invalid-subject
+repair, retained selected evidence and preserved research preference. Repeated
+reuse preserves original context without making old reports current checks or
+exposing target context to blind numerical research. The receiving runs cover
+354 distinct Python cases, with both optional MPS cases qualified separately,
+14 selected DSH controls and three native session-recovery cases. The build
+passes. A fresh three-invocation real-agent 2x2 spin source-conformance control
+returns `candidate_ready`; original checked evidence and the microscopic
+preference survive cold reuse. This bounded test stops before numerical study
+and makes no phase or novelty claim. Original commits, authors, review history and shared ledger prefix are
+preserved. Independent review and merge remain outstanding for both PRs.
+The pending numerical rebuild and ordinary-file host are separate deliveries;
+draft #159/#160 remain on hold. The physical-condition contract and failed-
+submission repairs from merged #165 remain part of the candidate boundary.
+Joint release acceptance stays open.
 Shared-host wait/compute-lifetime issue #171 stays a separate responsibility.
 Its [local implementation and handoff](docs/reports/shared-host-lifetime-2026-10-09.md)
 now preserve one independent serial Worker, original operation retrieval and
@@ -219,8 +220,9 @@ merged into its declared #211 branch at `d2bd7cf73`; that merge has the exact
 reviewed tree. The [merge closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#merge-closeout--2026-10-10)
 passes 18 transport tests and nine actual-launcher consumer cases on the merged
 head, with TypeScript and remote checks passing. This finite shared-host unit is
-closed. PR #211 still needs independent review before entering `main`; #171
-remains open for that integration. No live-model, complete lifecycle,
+closed. PR #216 publishes it independently for main review; #211's lattice
+changes follow separately. Issue #171 remains open for that integration.
+No complete lifecycle,
 reboot-survival or numerical-reconstruction qualification is implied.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently

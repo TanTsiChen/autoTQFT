@@ -68,9 +68,9 @@ export const inject = ['llm', 'autotqftWorker']
 export async function apply(ctx) {
   await ctx.autotqftWorker.ready
   if (process.env.AUTOTQFT_MOCK_DROP_ACK === '1' && process.env.AUTOTQFT_MOCK_RESUME !== '1') {
-    const call = ctx.autotqftWorker.call.bind(ctx.autotqftWorker)
-    ctx.autotqftWorker.call = async (...args) => {
-      const result = await call(...args)
+    const invoke = ctx.autotqftWorker.invoke.bind(ctx.autotqftWorker)
+    ctx.autotqftWorker.invoke = async (...args) => {
+      const result = await invoke(...args)
       if (args[0] === (process.env.AUTOTQFT_MOCK_FINAL_DECISION === '1' ? 'lattice-proposal.decide' : 'lattice-proposal.calculate'))
         throw new Error('Controlled loss of tool acknowledgement after the worker committed its result')
       return result

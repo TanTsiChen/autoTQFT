@@ -1,5 +1,98 @@
 # Independent lattice research core publication
 
+## Split publication and review repairs — 2026-10-10
+
+The publication has two complete responsibility boundaries:
+
+| PR | Base and scope |
+| --- | --- |
+| [#216](https://github.com/TanTsiChen/autoTQFT/pull/216) | Main `33e00776f`; shared Worker admission, observation, retained completion, stop and host finalization with existing main consumers. |
+| [#211](https://github.com/TanTsiChen/autoTQFT/pull/211) | #216; independent lattice candidates, methods, selected checks, research decisions, original-material reuse and their actual feedback/recovery consumers. |
+
+The lattice producer and affected consumers remain one unit: separating them
+would require a temporary duplicate protocol. Shared Worker lifetime does not
+require that lattice cutover. Original commits, authors and #211 review history
+remain in the ancestry; no force push or compatibility bridge is introduced.
+The combined source `ec0228983` preserves #216's ledger prefix and replays the
+lattice-only events through the official writer. Neither PR is merged.
+
+Independent review identified four actual lattice boundary defects. The final
+repair follows the scientific product rather than its producing invocation:
+
+1. Check-feedback reopening accepts the already selected original candidate.
+   Detached products no longer require a `proposal_run` argument or producer
+   ledger to complete generated checking and feedback.
+2. An invalid definition selected for research remains bound analytical
+   material, including its model, source and physical conditions. It is not a
+   physical predecessor. Its valid replacement can enter independent checking,
+   including when the caller also supplied an earlier valid candidate.
+3. Candidate context retains the selected named-check reports and their
+   evidence, plus numerical observations and separate target comparison.
+   Subsequent candidates resolve their predecessor's original context by its
+   retained binding. Repeated reuse does not drop counterexamples or treat old
+   reports as checks of a changed Hamiltonian.
+4. One context-preparation helper preserves the explicit microscopic, exact or
+   neutral preference and standing category context. Historical guides and
+   evidence become content-named references; they cannot reactivate old
+   feedback obligations. This context does not enter blind numerical inputs.
+
+These changes use existing original-material references and selected evidence
+indices. They add no history registry, copies of large evidence, acceptance
+policy or numerical/theory reconstruction. A wider consumer audit includes
+retained Study feedback and two successive independent candidate revisions.
+Missing or altered selected originals still fail their bound read.
+
+Qualification covers **354 distinct Python cases**, with the two optional MPS
+cases separately executed successfully in the existing qualified environment.
+The final combined-source group passes 136 cases with those two initially
+skipped; the other 219-case consumer group overlaps one case. Its sole stale
+fixture assertion is corrected and rerun: it now locates the exact original
+physical-condition feedback by its binding instead of an obsolete filename.
+The TypeScript build and 14 selected DSH controls pass, including real launcher,
+checker, feedback, numerical continuation and terminal-tool boundaries.
+
+Three additional native session-recovery controls pass. Their lost-reply
+fixture initially intercepted `Worker.call`, while agent tools now use
+`Worker.invoke`; moving injection to the actual agent boundary restores the
+same assertions without changing production recovery. The two optional PDF
+recovery controls are not rerun in this receiving environment; their unchanged
+earlier qualification remains below. Deselected tests are not counted as run.
+
+The combined production source `ec0228983` also completes a fresh real-model
+control with `gpt-6-astra` / `max`: lattice proposer, independent checker, then
+lattice proposer feedback. Its Hamiltonian is
+`H/E0 = sum_cells(2 n_A + 5 n_B + 3 n_A n_B)`, with
+`n = (I - sigma_z)/2`, on a periodic 2x2 lattice with two ordinary spin-1/2
+factors per cell and explicit unrestricted conditions. The agent identifies
+the untrusted draft's density coefficient -3 and corrects it to +3 before
+submission, then requests an independent source-conformance check.
+
+The report has seven subject claims, ten controls and three diagnostics.
+All subject claims pass; seven deliberately false control propositions fail
+as expected. Two diagnostics remain unqualified. The feedback agent cites
+the original report, distinguishes those controls from candidate defects and
+selects `study` of the unchanged candidate. The loop returns `candidate_ready`
+after one research-feedback round, without a redundant check invocation.
+All three invocations finish with no Worker errors. Cold readers reopen both
+lattice decisions, the candidate and selected check; a separately prepared
+checked-reuse task retains 21 bound resources and the microscopic preference.
+
+An additional independent source-action oracle compares every one of the
+256 public-interpreter columns: the candidate has no mismatch, while the
+original negative-sign draft differs on 175 states. This receiving control
+does not rewrite or upgrade the agent's retained report. The live episode did
+not exercise a repair after adverse checker feedback; deterministic public-path
+tests above cover that case and two later independent revisions.
+No numerical study, TQFT realization, novel construction or general checker
+qualification is claimed. The later change to the lost-reply test fixture and
+publication documentation does not change this frozen production code.
+
+Compact logs and the original live episode remain in
+`WORK/shared-host-lifetime-20261009-09hcswhn`, with the episode under
+`split-agent-control`. Existing environments and original materials are reused.
+Local authentication/configuration, transcripts and temporary research data are
+excluded from the PR. Independent review of both updated PR heads is required.
+
 ## Responsibility and source
 
 This unit publishes selected lattice candidates, scoped checks, research
@@ -124,8 +217,8 @@ or whole-repository P1-R/M3 acceptance. Independent PR review remains required.
 
 ## Publication
 
-[PR #211](https://github.com/TanTsiChen/autoTQFT/pull/211) publishes this independent
-unit against main. Initial published head `d61701469` passes the native common
+At initial publication, [PR #211](https://github.com/TanTsiChen/autoTQFT/pull/211)
+targeted main. Initial published head `d61701469` passes the native common
 pre-push gate; this final documentation records publication and task closeout.
 The source full-chain worktree remains unchanged at `42f6adeee`. No theory or
 numerical development worktree, held draft PR or original research source is

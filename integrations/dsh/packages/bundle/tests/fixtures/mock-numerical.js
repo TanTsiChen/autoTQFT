@@ -1,4 +1,5 @@
 /** Real numerical execution with a scripted agent; no autonomous research claim. */
+import { randomUUID } from 'node:crypto'
 import { LlmAdapter, LlmError, ToolCallId, resolveRetryPolicy } from '@deepseek-ai/dsh-llm'
 
 class NumericalMock extends LlmAdapter {
@@ -267,7 +268,9 @@ class NumericalMock extends LlmAdapter {
         return
     }
     for (const [index, [name, args]] of calls.entries()) {
-      const id = ToolCallId(`numerical-${this.step}-${index}`)
+      // Script steps can rewind during pagination, retries and continuation.
+      // A newly emitted call is a new request; only redelivery keeps its ID.
+      const id = ToolCallId(`numerical-${randomUUID()}`)
       const text = JSON.stringify(args)
       yield { type: 'block-start', index, blockType: 'tool-call' }
       yield { type: 'tool-call-delta', index, id, name, argumentsDelta: text }

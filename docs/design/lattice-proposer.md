@@ -143,6 +143,14 @@ input bytes; it is not a mathematical equivalence claim.
 
 Counterexamples and original reports used to revise a candidate remain
 available as explicitly bound context. They do not certify the successor.
+Task preparation preserves standing category, interpretation, permission and
+soft-preference roles. Selected prior feedback, briefs and evidence use
+immutable content-derived historical names. The original proposal's context
+bindings resolve those bytes on subsequent reuse; routing-guide filenames do
+not make old reports current obligations. Named checks retain their selected
+checker/input/output closure, and numerical feedback retains its original
+observations and separate target-aware assessment. Neither historical context
+nor a soft preference enters the blind numerical input.
 Choosing an independent candidate does not implicitly select its producing
 research history. An explicitly selected ongoing research session can retain
 that history for continuation; numerical inputs still exclude this target-aware

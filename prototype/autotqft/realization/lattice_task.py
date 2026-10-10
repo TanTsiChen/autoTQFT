@@ -26,6 +26,7 @@ KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check", "research_policy", "research_preference", "check_subject"}
 RESEARCH_PREFERENCES = ("microscopic", "exact", "neutral")
+STANDING_CONTEXT = {'category', 'physical_interpretation', 'research_policy', 'research_preference'}
 SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
@@ -233,14 +234,47 @@ def freeze_task(output, *, role, files, material_root=None):
     return manifest
 
 
+def inherited_context(context):
+    """Carry a selected candidate's context without reactivating old feedback.
+
+    Standing scientific intent keeps its role. Other original bytes use the
+    existing content-derived historical names, so successive reports cannot
+    overwrite each other. The original proposal binds their identity; no
+    producing invocation or additional history registry is needed.
+    """
+    standing = {name for name, (kind, _) in context.items() if kind in STANDING_CONTEXT}
+    if 'construction-context.json' in context:
+        standing.add('construction-context.json')
+        standing.update(row['resource'] for row in json.loads(context['construction-context.json'][1])['resources'])
+    files = {}
+    for name in context:
+        kind, raw = context.selected(name) if isinstance(context, materials.Files) else context[name]
+        if name not in standing:
+            name, kind = reference_name(name, raw, prefix='history'), 'reference'
+        files[name] = (kind, raw)
+    return files
+
+
 def candidate_context(manifest, inputs):
     """Select standing task context, not an invocation's accumulated history.
 
     Category-construction members are explicitly named by their existing input
     index. Their filenames alone do not assign meaning or proof authority.
     """
-    names = {e['name'] for e in manifest['files']
-             if e['kind'] in {'category', 'brief', 'physical_interpretation', 'research_policy', 'research_preference', 'proposal_check'}}
+    names = {e['name'] for e in manifest['files'] if e['kind'] in STANDING_CONTEXT |
+             {'brief', 'proposal_check', 'blind_feedback', 'numerical_evidence', 'target_aware_analysis'}}
+    # Original context may have historical names now. Resolve the bindings of
+    # the selected predecessor rather than guessing which filenames to keep.
+    by_binding = {(e['sha256'], e['byte_count']): e['name'] for e in manifest['files']}
+    for entry in manifest['files']:
+        if entry['kind'] == 'predecessor':
+            parent = json.loads(inputs[entry['name']])
+            proposal = json.loads(inputs[parent['files']['proposal.json']['name']])
+            for ref in proposal.get('research_context', []):
+                name = by_binding.get((ref['sha256'], ref['byte_count']))
+                if name is None:
+                    raise ValueError('Missing original candidate research context: ' + ref['resource'])
+                names.add(name)
     if 'construction-context.json' in inputs:
         index = json.loads(inputs['construction-context.json'])
         names.add('construction-context.json')
@@ -252,6 +286,18 @@ def candidate_context(manifest, inputs):
         names.add('check-evidence.json')
         index = json.loads(inputs['check-evidence.json'])
         names.update(row['resource'].removeprefix('inputs/') for row in index['resources'].values())
+    feedback = read_research_feedback({'inputs/' + name: raw for name, raw in inputs.items()})
+    if feedback:
+        names.add('research-feedback.json')
+        names.update(ref['resource'].removeprefix('inputs/')
+                     for ref in [*feedback['reports'], *feedback['materials']])
+    if 'handoff.json' in inputs and 'comparison.json' in inputs:
+        names.add('handoff.json')
+        index_name = 'comparison-quantities-' + binding(inputs['comparison.json'])['sha256'] + '.json'
+        if index_name in inputs:
+            names.add(index_name)
+            names.update(ref['resource'].removeprefix('inputs/')
+                         for ref in json.loads(inputs[index_name])['resources'].values())
     if 'numerical-feedback.json' in inputs:
         names.add('numerical-feedback.json')
         index = json.loads(inputs['numerical-feedback.json'])

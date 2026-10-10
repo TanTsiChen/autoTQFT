@@ -33,7 +33,7 @@ CATEGORY = {"fixture": "category transport only; public-reader join mocked",
             "retained_result": {"body": {"artifacts": {"complete_presentation": {"sha256": "2"*64, "byte_count": 1}}}}}
 
 
-def setup_fixture(root, *, literature_access=None, policy_name="access.json", physical_conditions=None):
+def setup_fixture(root, *, literature_access=None, policy_name="access.json", physical_conditions=None, preference=None):
     """Create real proposal and numerical records using their existing writers."""
     root = Path(root)
     files = {"category.json": ("category", json_text(CATEGORY).encode()),
@@ -41,6 +41,8 @@ def setup_fixture(root, *, literature_access=None, policy_name="access.json", ph
              "interpretation.json": ("physical_interpretation", b'{"fixture":"conditional target data"}')}
     if literature_access is not None:
         files[policy_name] = ("research_policy", json_text({"literature_access": literature_access}).encode())
+    if preference is not None:
+        files['preference.txt'] = ('research_preference', preference.encode())
     freeze_task(root / "proposal-input", role="lattice_proposer", files=files)
     author = Worker(root / "proposal", "lattice-proposal", lattice_task=root / "proposal-input")
     model = (fixture_file(ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json")).read_text()
@@ -478,6 +480,54 @@ class StudyHandoffTest(unittest.TestCase):
     def snapshot(self):
         return {str(p.relative_to(self.root)): fixture_file(p).read_bytes() for name in ("proposal", "numerical")
                 for p in fixture_tree(self.root / name) }
+
+    def test_numerical_feedback_preserves_preference_and_original_context_across_reuse(self):
+        for preference in ('exact', 'microscopic', 'neutral'):
+            with self.subTest(preference=preference):
+                root = self.root/preference
+                numerical = setup_fixture(root, preference=preference)
+                self.addCleanup(numerical.close)
+                # Preferences and target-aware feedback do not enter blind numerics.
+                self.assertNotIn('inputs/preference.txt', numerical.numerical_session.resources)
+                handoff.prepare_comparison_task(root/'comparison-input', proposal_run=root/'proposal',
+                    revision='r0001', category_root=self.root/'category', numerical_run=root/'numerical')
+                comparison = Worker(root/'comparison', 'target-comparison', comparison_task=root/'comparison-input')
+                self.addCleanup(comparison.close)
+                comparison.dispatch('target-comparison.assess', comparison_args())
+                comparison.checkpoint()
+                handoff.prepare_feedback_task(root/'feedback-input', comparison_run=comparison.run_root)
+                author = Worker(root/'feedback', 'lattice-proposal', lattice_task=root/'feedback-input')
+                self.addCleanup(author.close)
+                description = author.dispatch('lattice-proposal.describe', {})
+                self.assertEqual(description['research_preference'], preference)
+                sources = description['decision_guidance']['required_sources']
+                self.assertEqual(len(sources), 2)
+                reports = [author.lattice_session.resources[name] for name in sources]
+                model = json.loads(author.lattice_session.resources['inputs/proposal-model.json'])
+                model['terms'][-1]['coefficient'] = 7
+                author.dispatch('lattice-proposal.write', {'name': 'changed.json', 'text': json_text(model)})
+                good = author.dispatch('lattice-proposal.propose', {'model': 'changed.json',
+                    'source': description['predecessor']['source_resource'], 'predecessor': 'previous',
+                    'change_reason': 'Study another coupling after finite evidence.', 'assembly_notes': ['Interface control, no phase claim.']})
+                author.checkpoint()
+                candidate = handoff.reopen_proposal(author.run_root, good['revision'], self.root/'category')
+                for ordinal in range(2):
+                    for raw in reports:
+                        self.assertIn(raw, [item[1] for item in candidate['context'].values()])
+                    task, run = root/('reuse-input-%d' % ordinal), root/('reuse-%d' % ordinal)
+                    freeze_task(task, role='lattice_proposer', files=handoff.candidate_inputs(candidate=candidate))
+                    author = Worker(run, 'lattice-proposal', lattice_task=task)
+                    self.addCleanup(author.close)
+                    description = author.dispatch('lattice-proposal.describe', {})
+                    self.assertEqual(description['research_preference'], preference)
+                    self.assertEqual(description['decision_guidance']['required_sources'], [])
+                    good = author.dispatch('lattice-proposal.propose', {'model': 'inputs/proposal-model.json',
+                        'source': description['predecessor']['source_resource'], 'predecessor': 'previous',
+                        'change_reason': 'Retain original context through independent reuse.', 'assembly_notes': ['Original evidence is historical, not successor certification.']})
+                    author.checkpoint()
+                    candidate = handoff.reopen_proposal(run, good['revision'], self.root/'category')
+                for raw in reports:
+                    self.assertIn(raw, [item[1] for item in candidate['context'].values()])
 
     def test_proposal_category_reference_and_recorded_embedded_target(self):
         path = self.root/'proposal/lattice/revisions/r0001/proposal.json'

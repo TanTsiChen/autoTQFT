@@ -338,13 +338,16 @@ class LatticeProgramTest(unittest.TestCase):
             selected = handoff.reopen_proposal(author.run_root, successor['revision'], self.category_root)
         lattice_task.freeze_task(self.root/'successor-input', role='lattice_proposer',
                                  files=handoff.candidate_inputs(candidate=selected))
-        _, next_inputs, _ = lattice_task.read_task(self.root/'successor-input')
-        prior = json.loads(next_inputs['prior-numerical-feedback.json'])
+        next_manifest, next_inputs, _ = lattice_task.read_task(self.root/'successor-input')
+        raw_guide = author.lattice_session.resources['inputs/numerical-feedback.json']
+        prior = json.loads(next_inputs[lattice_task.reference_name('numerical-feedback.json', raw_guide, prefix='history')])
+        names = {(ref['sha256'], ref['byte_count']): ref['name'] for ref in next_manifest['files']}
         for key in ('model', 'physical_conditions', 'question', 'assessment', 'comparison'):
-            resource = prior[key]['resource']
-            self.assertEqual(next_inputs[resource.removeprefix('inputs/')],
-                             author.lattice_session.resources[resource])
-        name = prior['physical_conditions']['resource'].removeprefix('inputs/')
+            ref = prior[key]
+            self.assertEqual(next_inputs[names[(ref['sha256'], ref['byte_count'])]],
+                             author.lattice_session.resources[ref['resource']])
+        ref = prior['physical_conditions']
+        name = names[(ref['sha256'], ref['byte_count'])]
         self.assertEqual(next_inputs.selected(name).path, (evidence/'conditions.json').resolve())
         author.dispatch('lattice-proposal.decide', {'action':'stop', 'candidate':'inputs/proposal-record.json',
             'stop_kind':'complete_episode', 'reason':'The scoped feedback transfer is complete; no phase claim.',

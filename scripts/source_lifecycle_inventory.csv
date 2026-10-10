@@ -25,6 +25,7 @@ integrations/dsh/packages/bundle/tests/lattice-resume.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/operator-role.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/pin.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/policy.test.ts,claim-scoped
+integrations/dsh/packages/bundle/tests/worker-lifetime.test.ts,claim-scoped
 integrations/dsh/vitest.config.ts,claim-scoped
 prototype/a4_neargroup_certificate_test.py,claim-scoped
 prototype/anyonwiki_based_ring_scientific_inventory.py,claim-scoped
@@ -265,6 +266,8 @@ prototype/autotqft/verification/scalar_coverage_integration_test.py,claim-scoped
 prototype/autotqft/verification/scalar_coverage_test.py,claim-scoped
 prototype/autotqft/verification/scalar_spec.py,live-core
 prototype/autotqft/verification/tqft.py,live-core
+prototype/autotqft/worker_transport.py,live-core
+prototype/autotqft/worker_transport_test.py,claim-scoped
 prototype/based_ring_canonical_lrat.py,claim-scoped
 prototype/based_ring_canonical_lrat_test.py,claim-scoped
 prototype/based_ring_canonical_sat.py,claim-scoped

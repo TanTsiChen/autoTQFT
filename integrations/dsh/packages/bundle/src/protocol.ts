@@ -39,6 +39,7 @@ export interface WorkerProgram {
 
 /** `hello` result: worker identity bound into the run manifest. */
 export interface WorkerHello {
+  readonly selected_program?: string
   readonly module: string
   readonly python_version: string
   readonly checkout_commit: string | null

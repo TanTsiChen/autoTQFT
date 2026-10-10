@@ -151,9 +151,14 @@ Importing research grants no program-installation or scientific-admission author
   The policy refuses to compose the operator outside `ask` mode. See the
   [operator guide](docs/OPERATOR_GUIDE.md#24-the-operator-surface).
 
-These surfaces use one Python worker per process over stdio JSON-RPC, an
-empty scratch workspace, model routes selected through local settings,
-and `DSH_TELEMETRY_DISABLED=1`.
+These surfaces use one serial Python Worker per research run, independently
+owned by tmux. Short file-based control calls admit and observe operations;
+waiting or releasing the DSH connection does not cancel accepted computation.
+A pending tool result supplies its operation identifier for `autotqft_operation`.
+The direct stdio entry remains available to synchronous callers. See the
+[shared lifetime boundary](../../docs/reports/shared-host-lifetime-2026-10-09.md).
+Roles retain an empty scratch workspace, locally selected model routes and
+`DSH_TELEMETRY_DISABLED=1`.
 
 ## Operate
 

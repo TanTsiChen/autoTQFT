@@ -12,7 +12,7 @@ import { checkParameterSchemas } from '../src/tools.js'
 
 const patch = Buffer.from('- id: system-prompt\n')
 const digest = `sha256:${createHash('sha256').update(patch).digest('hex')}`
-const declared = new Set(['autotqft_list_programs', 'skill', 'autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_run_method', 'autotqft_finite_symmetry_validate'])
+const declared = new Set(['autotqft_list_programs', 'autotqft_operation', 'skill', 'autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_run_method', 'autotqft_finite_symmetry_validate'])
 const REPO = fileURLToPath(new URL('../../../../../', import.meta.url))
 
 describe('profile drift', () => {

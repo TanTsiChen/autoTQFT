@@ -14,7 +14,7 @@ import { defineTool, parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-to
 import type {} from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type { ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
-import { WorkerError } from './worker.js'
+import { WorkerError, isOperation } from './worker.js'
 import type {} from './worker.js'
 import { toolName } from './protocol.js'
 import type { WorkerVerb } from './protocol.js'
@@ -98,13 +98,58 @@ function renderResult(value: unknown, sourceRead = false): ContentBlock[] {
   return blocks
 }
 
+/** Apply the original operation's terminal semantics, including delayed delivery. */
+function conclude(method: string, value: unknown, exec: { concludeTurn(): void }): void {
+  if (isOperation(value)) return
+  const [program, verb] = method.split('.')
+  if (value === null || typeof value !== 'object' || !('status' in value)) return
+  const frozen = value.status === 'frozen' && ((program === 'numerical-study' && verb === 'analyze') || (program === 'target-comparison' && verb === 'assess'))
+  const paused = program === 'numerical-study' && verb === 'pause' && value.status === 'research_paused'
+  if (frozen || paused) exec.concludeTurn()
+}
+
+export const OPERATION_TOOL = 'autotqft_operation'
+
 /** Register every verb of every served program as a model-facing tool. */
 export const LIST_PROGRAMS_TOOL = 'autotqft_list_programs'
+export const SHARED_TOOLS = [LIST_PROGRAMS_TOOL, OPERATION_TOOL] as const
 
 export async function apply(ctx: Context): Promise<void> {
   const worker = ctx.autotqftWorker
   await worker.ready
   ctx.systemPrompt.section({ name: 'autotqft:exact-json', order: 4900, text: EXACT_INPUT_GUIDANCE })
+  ctx.systemPrompt.section({ name: 'autotqft:operations', order: 4901, text:
+    'A tool may return an operation identifier while computation continues. Use autotqft_operation to observe or wait for that SAME operation; do not resubmit the calculation. A wait timeout or cancelled wait does not stop computation. The stop action explicitly interrupts computation and yields no mathematical conclusion. Operations are scoped to this research Worker.' })
+  ctx.tools.register(defineTool({
+    name: OPERATION_TOOL,
+    description: 'Observe, wait for, or explicitly stop an already admitted operation of this research Worker. Observation neither repeats computation nor spends another proposal/verification attempt.',
+    parameters: {
+      operation: { type: 'string', description: 'Operation identifier; omit only for status to recover the current or latest operation after a lost reply.' },
+      action: { type: 'string', enum: ['status', 'wait', 'stop'], required: true },
+      wait_ms: { type: 'integer', description: 'Observation wait only, in milliseconds; default 60000.' },
+    },
+    output: { schema: { type: 'json' }, render: (_args, value) => value as unknown as ContentBlock[] },
+    async execute(args, exec) {
+      const wait = args.wait_ms ?? 60000
+      if (!Number.isSafeInteger(wait) || wait < 0) throw new Error('wait_ms must be a nonnegative safe integer')
+      let operation
+      if (args.operation === undefined) {
+        if (args.action !== 'status') throw new Error('wait and stop require an explicit operation identifier')
+        const current = await worker.current(exec.signal)
+        if (!isOperation(current)) return renderResult(current) as never
+        operation = current
+      } else {
+        operation = args.action === 'stop' ? await worker.stop(args.operation)
+          : await worker.observe(args.operation, args.action === 'wait' ? wait : 0, exec.signal)
+      }
+      if (operation.state !== 'completed') return renderResult(operation) as never
+      if (operation.reply?.error !== undefined) throw new Error(`${operation.reply.error.data.class}: ${operation.reply.error.data.reason}`)
+      const value = operation.reply?.result
+      conclude(operation.method, value, exec)
+      const sourceRead = ['lattice-proposal.read', 'proposal-check.read'].includes(operation.method)
+      return renderResult(sourceRead ? await attachPdfPage(ctx, worker.config.runRoot, value) : value, sourceRead) as never
+    },
+  }))
   ctx.tools.register(defineTool({
     name: LIST_PROGRAMS_TOOL,
     description: 'List the programs in this role with their coordinate, firewall class, constructor state, verbs, and whether each is served in this session. Category construction, lattice authoring and numerical study have separate capabilities. [no scientific validity authority]',
@@ -128,18 +173,8 @@ export async function apply(ctx: Context): Promise<void> {
         },
         async execute(args, exec) {
           try {
-            const value = await worker.call(`${program.name}.${verb.name}`, decodeToolArguments(args) as Record<string, unknown>, undefined, exec.signal)
-            // A retained terminal decision ends this invocation. In particular,
-            // pausing ends the agent turn, not its independent numerical jobs.
-            // A refused tool call must still allow the model to correct it.
-            if (value !== null && typeof value === 'object' && 'status' in value) {
-              const frozen = value.status === 'frozen' && (
-                (program.name === 'numerical-study' && verb.name === 'analyze') ||
-                (program.name === 'target-comparison' && verb.name === 'assess'))
-              const paused = program.name === 'numerical-study' && verb.name === 'pause'
-                && value.status === 'research_paused'
-              if (frozen || paused) exec.concludeTurn()
-            }
+            const value = await worker.invoke(`${program.name}.${verb.name}`, decodeToolArguments(args) as Record<string, unknown>, exec.signal, String(exec.callId))
+            conclude(`${program.name}.${verb.name}`, value, exec)
             // Render exact numbers before DSH snapshots the canonical tool value.
             // Only strings and ordinary attachment metadata cross that boundary.
             return renderResult(sourceRead

@@ -128,4 +128,3 @@ under `WORK/numerical-dmrg-lifetimes-20261009-g8Wps9jf`, and
 `memory-recomputed-six-peak-commands.json` under the comparison-repair work root
 above. Earlier formula history remains in the retained work record; this table uses
 the current formula.
-

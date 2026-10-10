@@ -136,6 +136,135 @@ sys.stderr.write('y'*200000+'\\nlast'); sys.stderr.flush()
         assert time.monotonic()-began < 2 and children[0].poll() is not None
 
 
+def check_exit_diagnostics():
+    """Real short child exits reach mathematical callers without becoming verdicts."""
+    from autotqft.backends import category_execution as CATEGORY, exact_runtime as RUNTIME, algebraic_products as PRODUCTS
+    from autotqft.completion import quantum_group as QUANTUM, cyclic_near_group as NEAR
+    from autotqft.identity import presentation_pair as PAIR
+    from autotqft.search.programs.validate import classify
+
+    assert BACKEND.process_failure_detail(7, b"last stage: \xff\n") == "returncode=7: last stage: \ufffd\n"
+    assert BACKEND.process_failure_detail(-15, "") == "returncode=-15"
+    assert BACKEND.process_failure_detail(None) == "exit status unavailable"
+    environment = dict(os.environ, JULIA_BIN="unlaunched-julia", JULIA_VERIFY_PROJECT=".")
+    cases = [(7, "raise SystemExit(7)")]
+    if os.name == "posix":
+        cases.append((-signal.SIGTERM, "os.kill(os.getpid(), signal.SIGTERM)"))
+    for returncode, exit_code in cases:
+        command = [sys.executable, "-B", "-c",
+            "import os,signal,sys; sys.stderr.write('last exact stage\\n'); sys.stderr.flush(); " + exit_code]
+        observed = BACKEND.capture_process(command, repo=Path.cwd(), environment=environment)
+        assert observed.returncode == returncode and observed.stderr == b"last exact stage\n"
+        expected = f"returncode={returncode}"
+
+        def unavailable(action, *, captured=True):
+            try:
+                action()
+            except (RuntimeError, ValueError) as error:
+                assert expected in str(error), str(error)
+                if captured:
+                    assert "last exact stage" in str(error), str(error)
+                assert classify(error)[0] == "unresolved", error
+            else:
+                raise AssertionError("failed process was accepted")
+
+        with patch.object(BACKEND.JuliaProcessRuntime, "command", return_value=command):
+            for braided, dependent in ((False, False), (True, False), (True, True)):
+                result, sources = CATEGORY.native_check(b"{}", braided=braided,
+                    dependent=dependent, environment=environment)
+                detail = result["braiding" if dependent else "fusion"]
+                assert detail["outcome"] == "UNRESOLVED" and result["runtime"] == {}
+                assert expected in detail["detail"] and "last exact stage" in detail["detail"]
+                assert sources, "failed native execution lost its selected source"
+            result = PAIR.compare_inputs(b"left", b"right", braided=False, environment=environment)
+            assert result["outcome"] == "UNRESOLVED"
+            assert expected in result["detail"] and "last exact stage" in result["detail"]
+            with patch.object(NEAR.FILES, "read_regular", side_effect=AssertionError("failed constructor read output")):
+                unavailable(lambda: NEAR.complete("source.json", "output.json", environment=environment), captured=False)
+        with patch.object(BACKEND, "configured_julia_command", return_value=command):
+            unavailable(lambda: QUANTUM.generate_a1(1, environment=environment))
+            unavailable(lambda: RUNTIME.observe(environment))
+        with patch.object(BACKEND, "capture_process", return_value=observed):
+            unavailable(lambda: CATEGORY.verify_record(b"{}", braided=False))
+        with patch.object(BACKEND, "resolve_configured_julia_process"), \
+                patch.object(BACKEND, "stream_resolved_julia_process",
+                    return_value=BACKEND.JuliaProcessExit(returncode, 1, 0)):
+            unavailable(lambda: PRODUCTS._native_products.__wrapped__(b"[]"), captured=False)
+    print("EXACT_EXIT_DIAGNOSTICS_PASS", flush=True)
+
+
+def check_scalar_exit_diagnostics():
+    """Existing scalar proof routes retain failure codes, even without runtime output."""
+    from autotqft.backends import exact_runtime as RUNTIME
+    from autotqft.evidence import exact_json as JSON
+    from autotqft.identity import complete_scalar as SCALAR, independent_scalar as C7, scalar_quotient as QUOTIENT
+    from autotqft.verification import independent_scalar_c6 as C6, scalar_coverage as COVERAGE
+    from autotqft.completion import scalar as COMPLETION
+
+    environment = dict(os.environ, JULIA_BIN="unlaunched-julia", JULIA_VERIFY_PROJECT=".")
+    failed = subprocess.CompletedProcess([], 7, b"", None)
+    request = JSON.source_bytes(dict(schema=C6.INPUT_SCHEMA, source_id="exit-control",
+                                    fusion_presentations=[], braided_presentations=[]))
+    calls = [lambda: SCALAR._run_native([], environment, budget=None),
+             lambda: C7._run_evaluator({}, julia_bin="unlaunched-julia", julia_project="."),
+             lambda: C6.run_kernel(request, {}, environment)]
+    with patch.object(BACKEND, "configured_julia_command", return_value=["unlaunched-julia"]), \
+            patch.object(BACKEND, "capture_process", return_value=failed), \
+            patch.object(subprocess, "run", return_value=failed), \
+            patch.object(RUNTIME, "observe", return_value={}):
+        for call in calls:
+            try:
+                call()
+            except RuntimeError as error:
+                assert "returncode=7" in str(error), str(error)
+            else:
+                raise AssertionError("failed scalar kernel was accepted")
+
+    for kind, coverage in (("fusion", COVERAGE.FUSION), ("braiding", COVERAGE.BRAIDING)):
+        for observed in (False, True):
+            def run(command, **_options):
+                if observed:
+                    path, = [Path(p) for p in command if Path(p).name == "runtime-observation.json"]
+                    path.write_bytes(b"{}")
+                return failed
+            with patch.object(subprocess, "run", side_effect=run), \
+                    patch.object(RUNTIME, "observe", return_value={}), \
+                    patch.object(BACKEND, "resolve_configured_julia_process",
+                        return_value=BACKEND.JuliaProcessRuntime.from_environment(environment)):
+                calls = [lambda: QUOTIENT._run_kernel(kind, [], domain_raw=b"{}", environment=environment,
+                            implementation_snapshot={p: b"" for p in QUOTIENT._JULIA_SNAPSHOT_FILES}),
+                         lambda: coverage._run_kernel(b"{}", b"{}", [], {}, environment=environment,
+                            implementation_snapshot={p: b"" for p in coverage._JULIA_SNAPSHOT_FILES})]
+                for call in calls:
+                    try:
+                        result, _runtime = call()
+                    except RuntimeError as error:
+                        assert not observed and "returncode=7" in str(error), str(error)
+                    else:
+                        assert observed and result["outcome"] == "IMPLEMENTATION_FAILURE", result
+                        assert "returncode=7" in result["detail"], result
+    for code, trailing in ((7, ""), (0, "unexpected response"), (0, "")):
+        # Isolate orderly close from mathematical startup; use a real child.
+        session = object.__new__(COMPLETION.CausalProposalCampaignSession)
+        session._closed = session._poisoned = False
+        session._temporary = session._stderr_reader = None
+        session._process = subprocess.Popen([sys.executable, "-B", "-c",
+            f"import sys; sys.stdin.read(); sys.stdout.write({trailing!r}); sys.exit({code})"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        child = session._process
+        try:
+            session.close()
+        except COMPLETION.CausalProposalCampaignUnavailable as error:
+            assert (code or trailing) and f"returncode={code}" in str(error), str(error)
+        else:
+            assert code == 0 and not trailing, "failed scalar close was accepted"
+        finally:
+            session._abort()
+        session.close()
+        assert child.returncode == code and session._process is None
+    print("SCALAR_EXIT_DIAGNOSTICS_PASS", flush=True)
+
+
 def check_confined_cache_reuse():
     if sys.platform != "darwin" or not os.environ.get("JULIA_BIN"):
         return
@@ -218,6 +347,8 @@ write(joinpath(ENV["RESEARCH_OUTPUT"], "value.txt"), string(CacheProbe.answer())
 
 def main():
     check_observed_capture()
+    check_exit_diagnostics()
+    check_scalar_exit_diagnostics()
     check_confined_manifest_provenance()
     check_confined_cache_reuse()
     # A resolver may launch Julia itself. The shared capture boundary owns the

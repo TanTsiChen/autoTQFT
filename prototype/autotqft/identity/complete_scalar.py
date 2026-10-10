@@ -313,7 +313,7 @@ and the existing parent's deadline; there is no second supervisor or callback.
     if completed.returncode != 0:
         raise CompleteScalarIdentityUnavailable(
             "the exact survivor identity process did not close; no identity "
-            "follows")
+            f"follows (returncode={completed.returncode})")
     try:
         kernel = CI.loads_exact_json(completed.stdout)
     except (TypeError, ValueError) as exc:

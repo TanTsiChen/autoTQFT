@@ -74,7 +74,8 @@ def _native_products(raw):
             Path(root) / "pairs.json", output, repo=_REPO,
             environment=environment, observe_stderr_line=observe)
         if result.returncode != 0 or not output.is_file():
-            raise ValueError("exact coefficient multiplication did not complete")
+            raise ValueError("exact coefficient multiplication did not complete "
+                             f"(returncode={result.returncode})")
         return output.read_bytes()
 
 

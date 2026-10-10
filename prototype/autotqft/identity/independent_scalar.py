@@ -436,7 +436,7 @@ def _run_evaluator(document, *, julia_bin=None, julia_project=None):
             "independent C7 exact evaluator could not start") from exc
     if completed.returncode != 0:
         raise IndependentC7Unavailable(
-            "independent C7 exact evaluator did not complete")
+            f"independent C7 exact evaluator did not complete (returncode={completed.returncode})")
     try:
         output = CI.loads_exact_json(completed.stdout)
     except (TypeError, ValueError) as exc:

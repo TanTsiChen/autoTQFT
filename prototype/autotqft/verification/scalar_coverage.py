@@ -342,10 +342,12 @@ class _ScalarCoverage:
                     native_observation=observation)
             except (OSError, ValueError) as exc:
                 raise ScalarCoverageUnavailable(
-                    "the executing scalar C8 runtime could not be observed") from exc
+                    "the executing scalar C8 runtime could not be observed "
+                    f"(returncode={completed.returncode})") from exc
             if completed.returncode != 0 or not os.path.isfile(output_path):
                 return self._implementation_failure(
-                    "the exact " + self._process_label + " process did not emit a result"), attestation
+                    "the exact " + self._process_label + " process did not emit a result "
+                    f"(returncode={completed.returncode})"), attestation
             raw = open(output_path, "rb").read()
             try:
                 return CI.loads_exact_json(raw.decode("utf-8")), attestation

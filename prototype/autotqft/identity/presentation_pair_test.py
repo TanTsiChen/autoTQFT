@@ -205,7 +205,7 @@ class ComparisonBoundaryTest(unittest.TestCase):
                 (root / "check.json").write_bytes(data)
                 if changed_input:
                     (root / changed_input).write_bytes(b"changed")
-                return EXECUTOR.PROCESS.JuliaProcessExit(returncode, 0, 0)
+                return subprocess.CompletedProcess(command, returncode, b"", b"last comparison stage\n")
             with mock.patch.object(EXECUTOR.PROCESS, "capture_process", side_effect=run) as process:
                 result = EXECUTOR.compare_inputs(left, right, braided=False, seconds=10,
                     supplied_witness=witness,
@@ -234,7 +234,11 @@ class ComparisonBoundaryTest(unittest.TestCase):
                 self.assertEqual(call(CI.source_bytes(altered))["outcome"], "UNRESOLVED")
         for raw in (b"[]", b"not JSON", CI.source_bytes(native).replace(b'"outcome":', b'"outcome":"SHADOW","outcome":', 1)):
             self.assertEqual(call(raw)["outcome"], "UNRESOLVED")
-        self.assertEqual(call(CI.source_bytes(native), returncode=1)["outcome"], "UNRESOLVED")
+        for code in (1, -9):
+            failed = call(CI.source_bytes(native), returncode=code)
+            self.assertEqual(failed["outcome"], "UNRESOLVED")
+            self.assertIn(f"returncode={code}", failed["detail"])
+            self.assertIn("last comparison stage", failed["detail"])
         self.assertEqual(call(CI.source_bytes(native), changed_input="left.json")["outcome"], "UNRESOLVED")
         witness = dict(target_side="candidate", target_to_source_labels={}, target_basis_gauge={})
         self.assertEqual(call(CI.source_bytes(native), changed_input="witness.json", witness=witness)["outcome"], "UNRESOLVED")

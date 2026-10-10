@@ -16,11 +16,11 @@ The independent repair publication branch is
 fixes preserves all new full-chain changes and leaves the twelve repaired
 production/test files identical to the locally qualified version.
 
-Local implementation, whole-chain review and the selected qualification are
-complete. This report does not claim independent receiving, publication,
-remote issue closure or release acceptance. Commit/push is authorized; main
-integration still requires independent review. No original category/proof/DB,
-active research source, numerical implementation or mathematical kernel changed.
+Implementation, selected qualification, independent review, publication and
+main receiving are complete in [PR #212](https://github.com/TanTsiChen/autoTQFT/pull/212),
+merged as `8f468f28562083b9782ceebcf58ba29bd4c170a9`. Issues #167–#170 are closed.
+This is not joint release acceptance. No original category/proof/DB, active
+research source, numerical implementation or mathematical kernel changed.
 
 ## Whole-chain ownership and analogous cases
 
@@ -138,13 +138,23 @@ this one shared-host pair is not a measured universal memory reduction.
 The high-rank D(A4) and source-witness regressions separately qualify their
 science; phase improvements above must not be substituted for their full proofs.
 
-## Receiving boundary and remaining work
+## Independent review and merged closeout
 
-Deliver these fixes as one coherent theory-owned implementation increment,
-including the necessary public-consumer adaptation and tests. Independent
-receiving should exercise complete NF/NFR, conditional R, optional witness
-failure, original proof reopening and actual category-input consumers; it must
-not regenerate a completed DB or impose current-code equality on old proofs.
+The [independent review of `7c210c8cc`](https://github.com/TanTsiChen/autoTQFT/pull/212#issuecomment-6087334692)
+finds no actionable regressions. All 145 selected tests pass without skips,
+covering core/batch/raw CLI, public category consumers, preparation/comparison
+ownership, scalar/matrix braiding, structured CLI with native opt-in, and
+genuine-multiplicity Worker NF/NFR positive and coherence-failure cases. Exact
+JSON, source lifecycle and diff checks pass. The reviewer corrected a mistyped
+test-class selector; there was no production/test assertion failure.
+
+PR #212 merged on 2026-10-09 as `8f468f285`. Its tree equals the reviewed head;
+[post-merge repository CI](https://github.com/TanTsiChen/autoTQFT/actions/runs/37977616613)
+passes. The local theory checkout receives that baseline. Issues #167–#170
+are closed as completed, each with its specific fix, PR, review and measurement
+references. No unchanged heavy verification is repeated merely for the merge.
+There is no remaining implementation/review/merge wait for this bounded unit;
+live-agent validation and whole-project release are not inferred from it.
 
 [#171](https://github.com/TanTsiChen/autoTQFT/issues/171) remains open separately:
 the full-chain owner coordinates waiting/cancellation versus compute lifetime.
@@ -164,6 +174,11 @@ shared CLI/Worker preparation tests; baseline source remains recoverable at
 the declared Git commit. After those readers finished, `final-source/` was
 reused for the publication-baseline consumer rerun, with the two retired
 numerical-input locations removed from this temporary copy to match main.
-The original `source/` qualification was not changed while running. Preserve necessary logs and
-recoverable actual source, and end snapshot dependencies after review. No
-credentials or local provider settings belong in this delivery.
+The original `source/` qualification was not changed while running. After all
+readers ended, both approximately 97 MiB source copies were moved to the system
+Trash (recoverable), not retained as active checkouts. The work root retains
+logs, measurements and `SOURCE_RECOVERY.md`: Git `8f468f285` plus the checked
+source patches recover the actual qualification copies, including the two
+earlier numerical-input locations. Original scientific products, environments
+and active research are untouched. No credentials or local provider settings
+belong in this delivery.

@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-09 UTC; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-10 UTC; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -44,8 +44,21 @@ at the user's direction: pursuing this rediscovery route further has insufficien
 new-category value. Original N/F, construction and logs remain; incomplete
 verification is not a positive proof. There is no automatic restart or obligation
 to finish the optional full verification/identity comparison.
-The user-authorized independent research continuation is active; the earlier
-known-family result is a checkpoint, not completion of its new-category goal.
+The user-authorized independent research retains its new-category goal. Its
+native goal has been resumed after inference interruption; subsequent inference
+availability and the independently running calculations are separate. The earlier
+known-family result is a checkpoint, not completion of that goal.
+The [rank-24 recovery review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
+finds an exited `UNRESOLVED` NF attempt, not a positive category proof. Its last
+pentagon observation is 260,158,692 of 5,488,570,368 coordinates and its largest
+child RSS is 22.92 GiB. The adapter discarded the native return code, so the
+review does not diagnose OOM or mathematical failure. The finite diagnostic
+correction ([#214](https://github.com/TanTsiChen/autoTQFT/issues/214)) passes 65
+selected tests, short-child/scalar failure controls and the common gate locally;
+independent review and main integration remain. The frozen source
+and original result remain unchanged.
+The researcher is reassessing source candidates and known-parent comparisons,
+not restarting that verification or C12. No new category is established.
 The [concurrent C7 multiplicity-two review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#concurrent-c7-multiplicity-two-scientific-review--2026-10-09)
 independently replays three restricted source exclusions, their complete affine
 reductions and conditional indicator arithmetic. It finds no defect in those
@@ -94,13 +107,28 @@ IO and repeated record decoding, including analogous structured-CLI retention.
 Local implementation/review is complete; 213 distinct selected theory tests
 ultimately pass, including the recorded correction/rerun of a baseline-stale
 assertion and the enabled native opt-in. The ordinary common gate passes.
-The independent publication branch is prepared on merged main `20d9512cc`;
-105 affected consumer/CLI/Worker tests pass again there without skips.
-Independent review/receiving and main integration remain pending. Phase
+The publication baseline `20d9512cc` passes 105 affected consumer/CLI/Worker
+tests without skips. [PR #212](https://github.com/TanTsiChen/autoTQFT/pull/212)
+then received an independent 145-test review, without skips or actionable
+findings, and merged at `8f468f285`. The merge tree equals reviewed `7c210c8cc`;
+post-merge repository CI passes and theory has received that baseline.
+Issues #167–#170 are closed with individual evidence-linked dispositions.
+This finite engineering unit is closed, not joint release acceptance. Phase
 measurements show reduced redundant work, not a full-proof speedup.
 No original data, mathematical acceptance rule
-or active research source changes. #171 remains a shared-host coordination item;
-the separately merged report PR #166 does not contain these implementation fixes.
+or active research source changes. For #171, full-chain is the confirmed shared
+implementation/integration owner; theory has supplied the
+[lifetime handoff and acceptance controls](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#shared-host-lifetime-handoff-171--2026-10-09).
+The shared Worker correction is received at `5f2dd10fd` and independently
+reviewed, with 106 selected tests passing in the latest review. PR #213 merges
+that exact tree as `d2bd7cf73` into #211's publication branch, not main. The
+[merged-delivery closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
+records full-chain post-merge checks, original NF/NFR evidence and the completed
+theory implementation/receiving duty. #211 remains open; main integration and
+#171 closure stay with full-chain. Theory already includes current main
+`8f468f285` and has not imported #211's unmerged lattice changes. No mathematical
+predicate, theory-specific runtime or research deadline is added.
+The separately merged report PR #166 does not contain these fixes.
 The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2026-10-04.md)
 has completed its bounded reading and exact C3/A2 convention controls, including
 genuine multiplicity. Its main project application is scoped theoretical

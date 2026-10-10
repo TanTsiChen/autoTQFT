@@ -378,7 +378,7 @@ def run_kernel(input_raw, runtime, environment):
                 stdout=subprocess.DEVNULL, stderr=None)
             if completed.returncode != 0 or not output_path.is_file():
                 raise IndependentScalarC6Unavailable(
-                    "independent C6 kernel did not complete")
+                    f"independent C6 kernel did not complete (returncode={completed.returncode})")
             emitted = output_path.read_bytes()
     except OSError as exc:
         raise IndependentScalarC6Unavailable(

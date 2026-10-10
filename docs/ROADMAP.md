@@ -119,31 +119,48 @@ affected claim.
 Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
-1. **Publish and receive the qualified ownership repair, then close shared-host decisions.**
-   The reproduced [#167–#170 follow-up](reports/theory-engineering-ownership-2026-10-09.md)
-   owns preparation lifetimes, N/R-only diagnostics, call-local presentation
-   reuse and record decoding. Its affected scientific/consumer tests and
-   fixed-workload measurements are complete locally. Publish the user-authorized
-   branch `fix/theory-input-evidence-ownership-20261009` from merged main
-   `20d9512cc`, then complete independent review and affected-consumer receiving
-   before main integration. Do not reopen the whole
-   reconstruction, change mathematical predicates or restart C12 for this repair.
+1. **Conclude demonstrated operational corrections; receive reviewed main.**
+   The [rank-24 recovery](reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
+   exposed discarded native exit status, tracked in
+   [#214](https://github.com/TanTsiChen/autoTQFT/issues/214). The selected finite correction preserves
+   exit facts and existing stderr across construction, verification, comparison
+   and their scalar counterparts without changing verdicts, budgets or lifetime
+   ownership. End with affected short-child/native and retained-result controls,
+   source review and scoped publication; do not reopen the verifier mathematics
+   or turn the interrupted large proof into its acceptance gate.
+   The [#167–#170 follow-up](reports/theory-engineering-ownership-2026-10-09.md#independent-review-and-merged-closeout)
+   is closed in #212: independent 145-test review, merge `8f468f285`, local
+   baseline receiving and evidence-linked issue closure are complete. Its
+   preparation lifetimes, N/R-only diagnostics, call-local presentation reuse
+   and record decoding are no longer implementation/publication TODOs. Do not
+   reopen the whole reconstruction, change mathematical predicates or restart C12.
    The
    [received-main reconciliation](reports/theory-p1r-owner-handoff-2026-09-30.md#received-main-release-reconciliation--2026-10-09)
    has completed the existing eight-capability/five-structural-condition map;
    the earlier #164 repair is received and no further mandatory theory algorithm
    is identified. The separate research/documentation packet is merged as
-   #166; it contains no #167–#170 implementation. Resolve shared-host #171's
-   existing wait/compute-lifetime requirement
-   with full-chain before advertising unsupported cancellation behavior; one
-   shared owner implements any agreed change. Reuse unchanged qualification
+   #166; it contains no #167–#170 implementation. For shared-host #171,
+   full-chain is the confirmed implementation/integration owner. Theory supplies
+   [construction/verification boundaries and receiving controls](reports/theory-p1r-owner-handoff-2026-09-30.md#shared-host-lifetime-handoff-171--2026-10-09).
+   Separate bounded waiting from computation, retain a usable later-result path,
+   and test explicit stop at the actual execution owner; increasing the RPC
+   timeout is not the repair. The bounded correction and theory receiving are
+   now complete: accepted `5f2dd10fd` is independently reviewed and merged in
+   #213 as `d2bd7cf73` into #211's publication branch. The
+   [closeout](reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
+   preserves original scientific and actual-consumer evidence. Full-chain owns
+   #211 independent review/main integration and #171 closure; receive that main
+   increment when merged. Do not reopen this completed theory correction or add
+   a second registry or theory-specific runtime. Reuse unchanged qualification
    and actual-consumer receiving, and rerun only affected or genuinely missing
    checks. Do not turn completed reconciliation into another audit loop.
    End temporary source
    dependencies when their actual receivers no longer need them. This is not
    another whole-framework rewrite or an obligation to optimize every predicate.
 2. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**
-   The authorized independent discovery run continues in parallel. Agents may
+   The authorized independent discovery goal has resumed after inference failure;
+   the exited rank-24 proof remains unresolved, with no automatic heavy restart.
+   Agents may
    revise or bypass construction/completion tools; no mandatory family or route
    is introduced. Distinguish missing mathematics, representation/implementation
    limits, host/call failures and intrinsic exact-algebra cost. Fix a demonstrated
@@ -163,8 +180,9 @@ continuing independently:
    remain separate. Do not rerun unchanged finite proofs or make full formalization
    of the general conjecture a framework-release gate. Missing original research
    products block only their dependent claims. Shared host wait/cancellation versus
-   computation lifetime still needs one coordinated owner and affected-consumer
-   qualification, not a theory-owned supervisor or universal research deadline.
+   computation lifetime is qualified and merged in #213; #211 main integration
+   remains with full-chain. Do not introduce a theory-owned supervisor or a
+   universal research deadline.
 4. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
    qualification, public capabilities, original reads, current documentation,
    storage disposition and actual receiving. When other owners' agreed packages

@@ -87,7 +87,8 @@ def _native_spec(family, *arguments, environment=None, launch_observer=None):
         process.communicate()
         raise
     if process.returncode:
-        raise RuntimeError("exact quantum-group materializer failed: " + stderr.decode(errors="replace").strip())
+        raise RuntimeError("exact quantum-group materializer failed: " +
+                           JULIA.process_failure_detail(process.returncode, stderr))
     return SPEC.validate_complete(CI.loads_exact_json(stdout.decode("utf-8")))
 
 

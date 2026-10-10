@@ -8,18 +8,23 @@ operations and products neither import this adapter nor require its receipts.
 import hashlib
 import codecs
 import json
+import math
 from pathlib import Path
 import sys
+import time
 
 
 class Files:
     def __init__(self, config):
         self.workspace = Path(config['workspace']).resolve(strict=True)
-        self.reads = [Path(p).resolve(strict=True) for p in config['read_paths']]
+        # Grants are locations, not lifetime dependencies of every tool call.
+        # Reads check the requested original; execution checks its pool/runtime.
+        self.reads = [Path(p).resolve() for p in config['read_paths']]
         self.python = Path(config['python']).absolute()
-        self.pool = Path(config['pool']).resolve(strict=True)
-        self.runtime = [Path(p).resolve(strict=True) for p in config['runtime_paths']]
+        self.pool = Path(config['pool']).resolve()
+        self.runtime = [Path(p).resolve() for p in config['runtime_paths']]
         self.environment = dict(config.get('environment', {}))
+        self.review_seconds = config.get('review_interval_seconds', 300)
         if any(p == self.workspace or p in self.workspace.parents or self.workspace in p.parents
                for p in [*self.reads, *self.runtime, self.pool]):
             raise ValueError('Research workspace must be separate from inputs, runtime and execution pool.')
@@ -86,6 +91,7 @@ class Files:
 
     def run(self, name, script, memory_bytes, threads):
         from autotqft.execution import local
+        self.pool.resolve(strict=True)
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Submit a Python script in the research workspace.')
@@ -100,6 +106,7 @@ class Files:
 
     def job(self, name=None, stop=False):
         from autotqft.execution import local
+        self.pool.resolve(strict=True)
         if name is None:
             if stop:
                 raise ValueError('Select a job before requesting termination.')
@@ -130,6 +137,14 @@ class Files:
                 facts['output_tail'] = stream.read(16000).decode('utf-8', errors='replace')
         return facts
 
+    def pause(self, reason, review_after_seconds=None):
+        """Return control without delivering science or changing any command."""
+        delay = self.review_seconds if review_after_seconds is None else review_after_seconds
+        if (not isinstance(reason, str) or not reason.strip() or isinstance(delay, bool)
+                or not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay <= 0):
+            raise ValueError('Supply a reason/next action and a finite positive review interval.')
+        return {'reason': reason, 'review_at': time.time() + delay}
+
     def finish(self, report, files=()):
         source = self.path(report)
         if self.workspace not in source.parents or not source.is_file():
@@ -158,7 +173,7 @@ def main():
     request = json.load(sys.stdin)
     files = Files(json.loads(Path(sys.argv[1]).read_text()))
     operation = request['operation']
-    if operation not in {'read', 'write', 'run', 'job', 'finish'}:
+    if operation not in {'read', 'write', 'run', 'job', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')
     return getattr(files, operation)(**request['arguments'])
 

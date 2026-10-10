@@ -970,6 +970,16 @@ continuation. Their dependent replacements are not qualified by this ED
 cutover; final adaptation uses the relevant received producer. Shared lattice
 readers and the common decision consumer are not wholesale retirement targets.
 
+The [return/continuation repair](reports/numerical-host-continuation-repair-2026-10-10.md)
+assigns the next invocation to this calling host. Numerical/comparison agents
+can pause with a next review time, even before submitting a command; only final
+delivery advances the scientific handoff. The host waits without inference and
+reviews quiet jobs too. A single active caller, structured terminal causes and
+explicit interruption keep this separate from C execution and scientific
+decisions. Completed scientific files require neither a live invocation nor a
+retired execution pool. This source is locally qualified; receiving remains a
+separate integration step.
+
 ### Full-chain and numerical owners
 
 The following owners retain their own development scope. Changes to shared

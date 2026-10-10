@@ -4496,8 +4496,9 @@ campaign or home merely to obtain imports. A small, source-bound copy of selecte
 library code is an acceptable local test installation; reuse that installation
 across invocations. Large scientific arrays remain at their original owner.
 
-Five native tools read bounded text pages, create research files, submit a Python
-script, inspect/stop the original C job, and deliver an existing report. Revisions
+Six native tools read bounded text pages, create research files, submit a Python
+script, inspect/stop the original C job, pause for later review, and deliver an
+existing final scoped report. Revisions
 use new filenames. Text paging completes a UTF-8 character before returning its
 next byte offset; binary arrays are read by scientific code, not decoded as text.
 The host strips inherited credentials before command execution.
@@ -4510,7 +4511,9 @@ Memory/thread requirements describe the whole ready command, including its
 concurrent peak and runtime allowance. C supplies admission/process facts and
 detached execution; inference failure does not kill work. Pending commands are
 revisited by their original names. The adapter does not create per-observable
-quotas, solver selection, a scheduler, collection or an automatic retry loop.
+quotas, solver selection, a scheduler or collection. An isolated native invocation
+does not itself arrange another invocation: its caller must consume the retained
+pending return. The ordinary-file research loop below owns that responsibility.
 Generated research code and report conclusions remain untrusted scientific work.
 
 `research_finish` records `delivered.json` in the host invocation and concludes
@@ -4521,6 +4524,9 @@ records; it does not freeze every file in a mutable workspace. A later invocatio
 the same pending jobs without restoring a producer ledger or copying arrays.
 This is scientific continuation; this entry does not implement transcript-resume
 conversion. Keep the native DSH home when its conversation is needed.
+Reading or delivering a retained report needs only the files actually selected
+by that operation. Retired runtime or C directories do not prevent it; execution
+queries and submissions still require the selected execution pool.
 After the native runner flushes and disposes its host, a short exit grace handles
 provider keepalives left by the pinned runtime. This does not stop C commands or
 place a deadline on research, inference or scientific computation.
@@ -4599,8 +4605,29 @@ context over the same scientific workspace and C jobs; it does not pretend to
 restore a conversation. `research_job` without a name lists that workspace's
 original jobs, so the agent can inspect existing work before another submission.
 Interrupted lattice feedback uses the qualified lattice checkpoint/session
-recovery when available. No stage is automatically retried and no computation
-is cancelled by this adapter. Missing or changed required evidence remains an
+recovery when available. Numerical/comparison research uses `research_pause`
+to return a reason/next action and a next review time, including when waiting
+before any command is submitted. The calling host waits without inference and
+re-enters at that time even when command logs have not changed. The local runtime
+may set `review_interval_seconds` (default 300); the agent may select a meaningful
+interval for a particular pause. These are attention times, not scientific or
+execution deadlines. Use `research_finish` only for the final scoped assessment;
+scientific uncertainty may remain. A normal invocation exit alone is not delivery.
+
+The host retries native transient inference failures using structured terminal
+facts. Authentication, quota and unknown configuration failures return an explicit
+operational nonresult requiring caller/operator action; they do not reject the
+Hamiltonian. Explicit interruption does not trigger retry. A per-episode lock is
+retained by an active inference child if its caller disappears; overlapping
+manual/timed continuations return `host_active` without starting another agent.
+The lock file is not deleted. Scientific commands never inherit this host lock.
+
+Keep the calling process in `tmux` or an existing persistent service. If that host
+is interrupted, the command above resumes the saved review and existing work.
+Use `--once` only when an external caller deliberately owns re-entry; the pending
+status and review time remain explicit. No new computation is automatically
+submitted, and no computation is cancelled by host return, retry or shutdown.
+Missing or changed required evidence remains an
 error. A `study_limit_reached` result preserves the actual continuation decision;
 it does not turn an operational allocation into a scientific stop.
 

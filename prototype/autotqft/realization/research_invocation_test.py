@@ -1,0 +1,167 @@
+"""Real-process continuation compositions; no scripted physical acceptance."""
+
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+from autotqft.execution import local
+from autotqft.realization import research_invocation as invocation
+
+
+class InvocationTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.science = self.root / 'science'
+        self.science.mkdir()
+        self.pool = local.configure(self.root / 'pool', memory_bytes=128*1024**2, threads=1)
+
+    def submit(self, name, code):
+        job = local.submit(self.pool, name, [sys.executable, '-c', code],
+                           cwd=self.science, memory_bytes=64*1024**2, threads=1)
+        def cleanup():
+            if local.inspect(job)['status'] not in local.TERMINAL:
+                local.stop(job, force=True)
+            for _ in range(100):
+                if local.inspect(job)['status'] in local.TERMINAL:
+                    break
+                time.sleep(.02)
+        self.addCleanup(cleanup)
+        return job
+
+    def test_quiet_running_and_failed_commands_receive_review_without_resubmission(self):
+        for name, code, expected in [('quiet', "import time;time.sleep(.5);print('done')", 'completed'),
+                                     ('failure', "raise RuntimeError('compute failure')", 'failed')]:
+            with self.subTest(command=name):
+                job = self.submit(name, code)
+                calls = []
+                def step():
+                    facts = local.inspect(job)
+                    calls.append(facts['status'])
+                    if facts['status'] not in local.TERMINAL:
+                        return {'status': 'research_pending', 'review_at': time.time()+.04,
+                                'reason': 'Review the original command even without new output.'}
+                    return {'status': 'delivered', 'execution': facts['status']}
+                result = invocation.supervise(step, self.root / (name+'.json'))
+                self.assertEqual(result['execution'], expected)
+                self.assertGreater(len(calls), 1)
+                self.assertEqual(len(list((self.pool / 'jobs').glob(name))), 1)
+
+    def test_no_submitted_job_still_has_a_next_caller_after_capacity_frees(self):
+        occupying = self.submit('occupying', 'import time;time.sleep(.5)')
+        visits = []
+        def step():
+            visits.append(time.monotonic())
+            if local.inspect(occupying)['status'] not in local.TERMINAL:
+                self.assertFalse((self.pool / 'jobs/next').exists())
+                return {'status': 'research_pending', 'review_at': time.time()+.04,
+                        'reason': 'No next job has been submitted; review availability.'}
+            job = self.submit('next', "from pathlib import Path;Path('observed').write_text('once')")
+            return {'status': 'delivered', 'job': str(job)}
+        result = invocation.supervise(step, self.root / 'waiting.json')
+        self.assertGreater(len(visits), 1)
+        self.assertEqual(Path(result['job']).name, 'next')
+
+    def test_manual_return_and_restart_preserve_review_time(self):
+        deadline = time.time()+.15
+        state = self.root / 'continuation.json'
+        result = invocation.supervise(lambda: {'status': 'research_pending', 'review_at': deadline},
+                                      state, follow=False)
+        self.assertEqual(result['review_at'], deadline)
+        visits = []
+        def step():
+            visits.append(time.time())
+            return {'status': 'delivered'}
+        self.assertEqual(invocation.supervise(step, state)['status'], 'delivered')
+        self.assertGreaterEqual(visits[0], deadline)
+
+    def test_terminal_cause_not_historical_words_decides_recovery(self):
+        run = self.root / 'run'
+        run.mkdir()
+        (run / 'history.txt').write_text('Earlier research discussed a network and credit.')
+        for code in (2, 17, -signal.SIGTERM, 143):
+            result = invocation.returned(run, code, .02)
+            self.assertNotEqual(result['status'], 'research_pending')
+        for kind, retryable, expected in [('TRANSPORT', True, 'research_pending'),
+                                          ('AUTH', False, 'host_unavailable'),
+                                          ('QUOTA', False, 'host_unavailable')]:
+            (run / 'turn.json').write_text(json.dumps({'kind': 'error', 'code': kind,
+                'retryable': retryable, 'retry_after_ms': 80}))
+            before = time.time()
+            result = invocation.returned(run, 1, .02)
+            self.assertEqual(result['status'], expected)
+            if retryable:
+                self.assertGreaterEqual(result['review_at'], before+.08)
+        (run / 'turn.json').write_text('{"kind":"error","code":"TRANSPORT","retryable":true}')
+        self.assertEqual(invocation.returned(run, -signal.SIGTERM)['status'], 'host_interrupted')
+
+    def test_normal_return_does_not_deliver_and_transient_failure_reenters(self):
+        run = self.root / 'run'
+        run.mkdir()
+        calls = []
+        def step():
+            calls.append(1)
+            if len(calls) == 1:
+                return invocation.returned(run, 0, .01)
+            if len(calls) == 2:
+                (run / 'turn.json').write_text('{"kind":"error","code":"TRANSPORT","retryable":true}')
+                return invocation.returned(run, 1, .01)
+            (run / 'delivered.json').write_text('{"file":"assessment.md"}')
+            return invocation.returned(run, 0, .01)
+        self.assertEqual(invocation.supervise(step, self.root/'resume.json')['status'], 'delivered')
+        self.assertEqual(len(calls), 3)
+
+    def test_pending_survives_native_shutdown_failure_and_never_becomes_delivery(self):
+        run = self.root / 'run'
+        run.mkdir()
+        pending = {'reason': 'Still working', 'review_at': time.time()+.02}
+        (run/'pending.json').write_text(json.dumps(pending))
+        result = invocation.returned(run, 17)
+        self.assertEqual(result['status'], 'research_pending')
+        self.assertFalse((run/'delivered.json').exists())
+        self.assertEqual(invocation.returned(run, -signal.SIGTERM)['status'], 'host_interrupted')
+        (run/'turn.json').write_text('{"kind":"aborted"}')
+        self.assertEqual(invocation.returned(run, 0)['status'], 'host_interrupted')
+
+    def test_one_owner_and_surviving_inference_child_keep_the_lock(self):
+        with invocation.exclusive(self.root) as fd:
+            self.assertIsNotNone(fd)
+            with invocation.exclusive(self.root) as second:
+                self.assertIsNone(second)
+            child = subprocess.Popen([sys.executable, '-c', 'import time;time.sleep(.3)'], pass_fds=(fd,))
+        try:
+            with invocation.exclusive(self.root) as second:
+                self.assertIsNone(second)
+            child.wait(timeout=5)
+        finally:
+            if child.poll() is None:
+                child.kill(); child.wait()
+        with invocation.exclusive(self.root) as fd:
+            self.assertIsNotNone(fd)
+
+    def test_interruption_of_wait_does_not_cancel_accepted_science(self):
+        job = self.submit('survivor', "import time;from pathlib import Path;time.sleep(.8);Path('done').write_text('original')")
+        path = self.root / 'pending.json'
+        path.write_text(json.dumps({'status': 'research_pending', 'review_at': time.time()+60}))
+        process = subprocess.Popen([sys.executable, '-c',
+            'import sys;from autotqft.realization.research_invocation import supervise;'
+            'supervise(lambda: {"status":"delivered"},sys.argv[1])', str(path)])
+        time.sleep(.1)
+        process.terminate(); process.wait(timeout=5)
+        deadline = time.monotonic()+10
+        while local.inspect(job)['status'] not in local.TERMINAL and time.monotonic() < deadline:
+            time.sleep(.04)
+        self.assertEqual(local.inspect(job)['status'], 'completed')
+        self.assertEqual((self.science/'done').read_text(), 'original')
+        self.assertEqual(json.loads(path.read_text())['status'], 'research_pending')
+
+
+if __name__ == '__main__':
+    unittest.main()

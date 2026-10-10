@@ -41,6 +41,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve, sep } from 'node:path'
+import { constants } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 interface Args {
@@ -419,8 +420,16 @@ function main(): number {
   const dshArgs = args.mode === 'web'
     ? ['--profile', profile, ...overlay, '--no-open', '--port', args.port]
     : ['--profile', profile, ...overlay, args.task]
-  const run = spawnSync(dsh, dshArgs, { env, stdio: 'inherit', cwd: workspace })
-  const status = run.status ?? 1
+  // The ordinary-file caller's lock outlives its Python process when the native
+  // inference child survives. Never pass this descriptor into scientific jobs.
+  const lock = Number(env.AUTOTQFT_RESEARCH_LOCK_FD)
+  const stdio: Array<'inherit' | 'ignore' | number> = ['inherit', 'inherit', 'inherit']
+  if (Number.isInteger(lock) && lock >= 3) {
+    while (stdio.length < lock) stdio.push('ignore')
+    stdio.push(lock)
+  }
+  const run = spawnSync(dsh, dshArgs, { env, stdio, cwd: workspace })
+  const status = run.status ?? (run.signal ? 128 + constants.signals[run.signal] : 1)
   // The per-run Harness home is scaffolding: once the accounted manifest
   // exists it is deleted so the retained run root holds evidence only.
   if (args.mode === 'run' && !args.keepHome && existsSync(join(runRoot, 'autotqft-dsh-run.json')) && disposableHome(runRoot, dshHome)) {

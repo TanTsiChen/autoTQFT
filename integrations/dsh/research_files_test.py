@@ -26,9 +26,10 @@ class FileResearchTest(unittest.TestCase):
         self.target = self.root/'target.json'
         self.target.write_text('UNEXPOSED_TARGET')
         self.pool = local.configure(self.root/'execution', memory_bytes=512*1024**2, threads=2)
-        self.files = Files({'workspace': str(self.workspace), 'read_paths': [str(self.input)],
+        self.config = {'workspace': str(self.workspace), 'read_paths': [str(self.input)],
             'python': sys.executable, 'pool': str(self.pool), 'runtime_paths': [sys.prefix, sys.base_prefix],
-            'environment': {'PATH': '/usr/bin:/bin', 'PYTHONPATH': ''}})
+            'environment': {'PATH': '/usr/bin:/bin', 'PYTHONPATH': ''}}
+        self.files = Files(self.config)
 
     def wait(self, name):
         deadline = time.monotonic()+20
@@ -55,6 +56,17 @@ class FileResearchTest(unittest.TestCase):
         self.assertEqual(self.target.read_text(), 'UNEXPOSED_TARGET')
         self.assertFalse((self.workspace/'model.json').exists())
 
+    def test_pause_names_next_attention_without_a_job_or_scientific_delivery(self):
+        before = time.time()
+        value = self.files.pause('Recheck resources, then choose useful work.', .25)
+        self.assertGreaterEqual(value['review_at'], before+.25)
+        self.assertEqual(self.files.job()['jobs'], [])
+        self.assertNotIn('file', value)
+        self.assertEqual(list(self.workspace.iterdir()), [])
+        for interval in (0, -1, True, float('nan'), float('inf')):
+            with self.subTest(interval=interval), self.assertRaises(ValueError):
+                self.files.pause('Pending research', interval)
+
     def test_fresh_report_delivery_does_not_need_a_producer(self):
         self.files.write('assessment.md', 'Finite evidence is inconclusive.\n')
         self.files.write('observations.json', '{"finite":true}\n')
@@ -66,6 +78,45 @@ class FileResearchTest(unittest.TestCase):
         self.assertEqual(len(receipt['sha256']), 64)
         with self.assertRaises(FileExistsError):
             self.files.write('assessment.md', 'replacement')
+
+    def test_fresh_adapter_uses_only_dependencies_of_the_requested_operation(self):
+        self.files.write('assessment.md', 'Finite evidence is inconclusive.\n')
+        self.files.write('observations.json', '{"finite":true}\n')
+        self.files.write('work.py', 'print("science")\n')
+        expected = self.files.finish('assessment.md', files=['observations.json'])
+        retired_runtime = self.root/'retired-runtime'
+        retired_runtime.mkdir()
+        config = {**self.config, 'runtime_paths': [str(retired_runtime)]}
+        path = self.root/'grants.json'
+        path.write_text(json.dumps(config))
+        shutil.rmtree(self.pool)
+        shutil.rmtree(retired_runtime)
+        self.input.unlink()
+
+        def call(operation, **arguments):
+            # Every tool call starts a new adapter process; a still-live Files
+            # instance cannot demonstrate independence from retired producers.
+            process = subprocess.run([sys.executable, '-B',
+                str(Path(__file__).with_name('research_files.py')), str(path)],
+                input=json.dumps({'operation': operation, 'arguments': arguments}),
+                text=True, capture_output=True)
+            return process.returncode, json.loads(process.stdout)
+
+        code, value = call('read', path='assessment.md')
+        self.assertEqual(code, 0, value)
+        self.assertIn('inconclusive', value['result']['text'])
+        code, value = call('pause', reason='Select a new execution host if further work is useful.')
+        self.assertEqual(code, 0, value)
+        code, value = call('finish', report='assessment.md', files=['observations.json'])
+        self.assertEqual(code, 0, value)
+        self.assertEqual(value['result'], expected)
+        for operation, arguments in [('job', {}), ('job', {'name': 'old'}),
+                ('run', {'name': 'next', 'script': 'work.py', 'memory_bytes': 1, 'threads': 1})]:
+            with self.subTest(operation=operation, arguments=arguments):
+                code, value = call(operation, **arguments)
+                self.assertNotEqual(code, 0)
+                self.assertIn('error', value)
+                self.assertFalse(self.pool.exists())
 
     def test_text_pages_preserve_unicode_and_exact_integer_text(self):
         original = 'μ⊗σ 𝕋 ' + str(2**100 + 7) + '\n'

@@ -11,6 +11,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -190,6 +192,62 @@ class ResearchHostTest(unittest.TestCase):
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.assertEqual(self.calls, ['numerical', 'comparison', 'comparison', 'lattice'])
         self.assertEqual((root/'numerical/record.json').read_bytes(), original)
+
+    def test_pending_return_reenters_numerics_before_any_comparison_or_feedback(self):
+        root = self.prepare()
+        visits = []
+        original = self.host.launch
+        def launch(program, task, run, **options):
+            visits.append(run.name)
+            if run.name == 'numerical-0001':
+                run.mkdir()
+                research_host.store(run/'pending.json', {'reason': 'Review the quiet command',
+                                                        'review_at': time.time()+.02})
+                return 0
+            if run.name == 'numerical-0002':
+                self.assertFalse((root/'numerical-report.json').exists())
+            return original(program, task, run, **options)
+        self.host.launch = launch
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual(visits, ['numerical-0001', 'numerical-0002', 'comparison-0001', 'feedback-0001'])
+        self.assertEqual(json.loads((root/'continuation.json').read_text())['status'], 'feedback_ready')
+
+    def test_manual_pending_is_preserved_without_feedback_and_resumes_existing_workspace(self):
+        root = self.prepare()
+        original = self.host.launch
+        def pause(program, task, run, **options):
+            run.mkdir()
+            (root/'numerical/notes.md').write_text('Next action; no final physical assessment.')
+            research_host.store(run/'pending.json', {'reason': 'Await resource availability', 'review_at': time.time()+.01})
+            return 17  # Durable pause is authoritative despite later shutdown failure.
+        self.host.launch = pause
+        result = self.host.episode(root, follow=False)
+        self.assertEqual(result['status'], 'research_pending')
+        self.assertFalse((root/'feedback-input').exists())
+        self.host.launch = original
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual((root/'numerical/notes.md').read_text(), 'Next action; no final physical assessment.')
+
+    def test_concurrent_reentry_does_not_launch_a_second_agent(self):
+        root = self.prepare()
+        entered, release = threading.Event(), threading.Event()
+        original = self.host.launch
+        def launch(*args, **kwargs):
+            entered.set()
+            self.assertTrue(release.wait(5))
+            return original(*args, **kwargs)
+        self.host.launch = launch
+        results = []
+        thread = threading.Thread(target=lambda: results.append(self.host.episode(root)))
+        thread.start()
+        try:
+            self.assertTrue(entered.wait(5))
+            other = research_host.Host(self.runtime, launch=lambda *a, **k: self.fail('Concurrent inference'))
+            self.assertEqual(other.episode(root)['status'], 'host_active')
+        finally:
+            release.set(); thread.join(10)
+        self.assertEqual(results[0]['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
     def test_native_preflight_failure_can_retry_without_a_host_directory(self):
         for failed_role in ('numerical', 'comparison', 'lattice'):

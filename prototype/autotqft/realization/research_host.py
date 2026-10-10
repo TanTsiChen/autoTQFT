@@ -16,6 +16,7 @@ import subprocess
 from autotqft.lattice import materials
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
+from autotqft.realization import research_invocation
 from autotqft.realization.lattice_task import binding, json_text, read_task
 
 
@@ -79,6 +80,8 @@ class Host:
     def __init__(self, runtime, *, launch=None):
         self.runtime = dict(runtime)
         self.launch = launch or self.launch_native
+        self.review_seconds = research_invocation.interval(self.runtime.get('review_interval_seconds', 300))
+        self._lock_fd = None
 
     def launch_native(self, program, task, run, *, prompt='', resume=None):
         flags = {'lattice-proposal': '--lattice-task', 'proposal-check': '--check-task',
@@ -94,6 +97,8 @@ class Host:
         elif prompt:
             command.append(prompt)
         environment = dict(os.environ)
+        if self._lock_fd is not None:
+            environment['AUTOTQFT_RESEARCH_LOCK_FD'] = str(self._lock_fd)
         for key in ('AUTOTQFT_NUMERICAL_EXECUTION', 'AUTOTQFT_NUMERICAL_CONTEXT',
                     'AUTOTQFT_SLOTS', 'AUTOTQFT_ALLOCATION', 'AUTOTQFT_RETAINED_ROOTS',
                     'AUTOTQFT_METHOD_ROOTS', 'AUTOTQFT_OPERATOR_ROOTS'):
@@ -103,7 +108,8 @@ class Host:
         # Retrying that unstarted host keeps all of its startup diagnostics.
         with run.with_suffix('.log').open('ab') as stream:
             return subprocess.run(command, env=environment, stdout=stream,
-                                  stderr=subprocess.STDOUT, check=False).returncode
+                                  stderr=subprocess.STDOUT, check=False,
+                                  pass_fds=() if self._lock_fd is None else (self._lock_fd,)).returncode
 
     def prepare(self, root, candidate, question, category_root, *, history=(), checks=()):
         root = Path(root).resolve()
@@ -153,6 +159,7 @@ class Host:
         if delivered is None:
             run = hosts / (role + '-%04d' % (len(previous) + 1))
             config = {**self.runtime, 'workspace': str(workspace),
+                      'review_interval_seconds': self.review_seconds,
                       'read_paths': [*self.runtime['read_paths'], *map(str, reads)]}
             grants = root / (run.name + '-grants.json')
             if grants.exists():
@@ -163,14 +170,18 @@ class Host:
             prompt += ('\nOn continuation, read existing workspace files and list research_job without a '
                        'name before submitting anything. Reuse original commands and results; a network '
                        'or inference interruption does not authorize a second solve. The workspace and '
-                       'C jobs survive this host. Deliver your ordinary report with research_finish, '
+                       'C jobs survive this host. If research needs later attention (including waiting '
+                       'for resources before submission), save useful notes and use research_pause '
+                       'with the next review interval. The caller will return at that time even without '
+                       'new output. Use research_finish only when delivering your final scoped assessment; '
+                       'scientific uncertainty may remain in that assessment. Deliver your report, '
                        'selecting completed cited text records in files. Do not freeze mutable progress '
                        'or scratch; numerical arrays remain in their original files.')
             code = self.launch('research-files', grants, run, prompt=prompt)
             delivered = run / 'delivered.json'
-            if not delivered.is_file():
-                return {'status': 'stage_incomplete', 'stage': role, 'host': str(run),
-                        'launch_returncode': code}
+            disposition = research_invocation.returned(run, code, self.review_seconds)
+            if disposition['status'] != 'delivered':
+                return {**disposition, 'stage': role}
         raw = json.loads(delivered.read_bytes())
         report = {'file': raw['file'], 'sha256': raw['sha256'], 'byte_count': raw['bytes']}
         path = checked_file(report)
@@ -185,8 +196,24 @@ class Host:
         store(receipt, result)
         return result
 
-    def episode(self, root):
-        """Continue one explicitly selected episode; never retry automatically."""
+    def episode(self, root, *, follow=True):
+        """Follow one research episode, or explicitly hand re-entry to a caller.
+
+        The host's attention timer never stops computation or decides science.
+        Run this caller persistently; re-entry uses the saved review and files.
+        """
+        root = Path(root).resolve(strict=True)
+        with research_invocation.exclusive(root) as descriptor:
+            if descriptor is None:
+                return {'status': 'host_active', 'episode': str(root)}
+            self._lock_fd = descriptor
+            try:
+                return research_invocation.supervise(lambda: self._episode(root),
+                    root / 'continuation.json', follow=follow)
+            finally:
+                self._lock_fd = None
+
+    def _episode(self, root):
         root = Path(root).resolve(strict=True)
         selection = json.loads((root / 'episode.json').read_bytes())
         # Resume with the original grants. A new machine/runtime is a separate
@@ -283,6 +310,7 @@ def main():
     parser.add_argument('--max-check-rounds', type=int, default=1)
     parser.add_argument('--max-research-rounds', type=int, default=1)
     parser.add_argument('--completed-check-run', help='Reuse a completed independent candidate check after checking its original inputs; continue at lattice feedback.')
+    parser.add_argument('--once', action='store_true', help='Return after one invocation; the caller owns any pending re-entry. Default follows scheduled reviews.')
     args = parser.parse_args()
     root = Path(args.output).resolve()
     owners = [args.category_root, args.proposal_task, args.research_run,
@@ -296,7 +324,7 @@ def main():
     history = []
     selected = None
     if args.continue_episode:
-        received = host.episode(args.continue_episode)
+        received = host.episode(args.continue_episode, follow=not args.once)
         store(root / 'continued.json', received)
         if received['status'] != 'feedback_ready':
             print(json_text(received))
@@ -321,7 +349,7 @@ def main():
 
     def study(directory, candidate, question, checks):
         host.prepare(directory, candidate, question, args.category_root, history=history, checks=checks)
-        result = host.episode(directory)
+        result = host.episode(directory, follow=not args.once)
         if result['status'] == 'feedback_ready':
             history.append(str(directory))
         return result
@@ -333,7 +361,8 @@ def main():
         max_rounds=args.max_research_rounds, max_check_rounds=args.max_check_rounds,
         max_studies=args.max_studies, study=study)
     print(json_text(result))
-    return 1 if result['status'] == 'stage_incomplete' else 0
+    return 1 if result['status'] in {'stage_incomplete', 'host_unavailable', 'host_interrupted',
+                                   'host_active', 'research_pending'} else 0
 
 
 if __name__ == '__main__':

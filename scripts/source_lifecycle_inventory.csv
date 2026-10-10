@@ -29,6 +29,7 @@ integrations/dsh/packages/bundle/tests/pin.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/policy.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/research-files.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/research-files.test.ts,claim-scoped
+integrations/dsh/research_continuation_test.py,claim-scoped
 integrations/dsh/research_files.py,live-core
 integrations/dsh/research_files_test.py,claim-scoped
 integrations/dsh/vitest.config.ts,claim-scoped
@@ -226,6 +227,8 @@ prototype/autotqft/realization/reference_study.py,claim-scoped
 prototype/autotqft/realization/reference_study_test.py,claim-scoped
 prototype/autotqft/realization/research_host.py,live-core
 prototype/autotqft/realization/research_host_test.py,claim-scoped
+prototype/autotqft/realization/research_invocation.py,live-core
+prototype/autotqft/realization/research_invocation_test.py,claim-scoped
 prototype/autotqft/realization/research_loop.py,live-core
 prototype/autotqft/realization/research_question.py,live-core
 prototype/autotqft/realization/research_report.py,live-core

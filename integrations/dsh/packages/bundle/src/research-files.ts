@@ -2,12 +2,14 @@
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool, type ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-system-prompt'
+import type {} from '@deepseek-ai/dsh-session'
+import { resolveRetryPolicy } from '@deepseek-ai/dsh-llm'
 import { spawn } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const name = 'autotqft-research-files'
-export const inject = ['tools', 'systemPrompt']
+export const inject = ['tools', 'systemPrompt', 'sessions']
 
 // Host authentication is never inherited by generated research code or C.
 export function runtimeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -57,13 +59,46 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
   { operation: 'job', description: 'Inspect a submitted command and its output tail, including after reconnecting. Process success is not scientific acceptance. Stop only when research or execution evidence justifies it.', parameters: {
     name: { type: 'string', description: 'Original job name. Omit to list this workspace\'s jobs, including after interruption.' }, stop: { type: 'boolean', description: 'Request termination of this job; default false.' },
   } },
-  { operation: 'finish', description: 'Deliver an existing ordinary research report and end this inference turn. Cite original observations, physical assumptions, limitations and useful next work. This is a delivery receipt, not automatic scientific acceptance. Pending commands are not stopped.', parameters: {
+  { operation: 'pause', description: 'Return control for later research review, including waiting for resources before any submission. Save useful notes first. The calling host schedules another review even if command output is unchanged. This does not deliver a scientific assessment or stop any job.', parameters: {
+    reason: string('Why control is returning and what to inspect or decide next.'),
+    review_after_seconds: { type: 'number', description: 'Positive attention interval in seconds; defaults to the calling host\'s configured review interval. Not a computation timeout.' },
+  } },
+  { operation: 'finish', description: 'Deliver the final scoped research assessment and end this research role. Scientific uncertainty may remain; final means no further work is being scheduled in this role. Use pause if research must continue later. Cite original observations, assumptions, limitations and useful future work. This receipt is not automatic scientific acceptance. Pending commands are not stopped.', parameters: {
     report: string('Workspace-relative report filename.'),
     files: { type: 'array', items: { type: 'string' }, description: 'Optional workspace-relative completed text records cited by the report. Exclude mutable progress, scratch and state arrays; arrays stay at their original numerical paths.' },
   } },
 ]
 
 export function apply(ctx: Context): void {
+  // Native turn failure facts, not substrings from scientific reports or logs.
+  const retry = resolveRetryPolicy(undefined, 'research inference recovery')
+  let interrupted = false
+  ctx.effect(() => {
+    // The pinned native launcher handles SIGTERM as a clean exit (code 0)
+    // and can dispose before turn/end. Preserve the cause without taking over
+    // shutdown or cancelling any C command.
+    const observe = () => {
+      interrupted = true
+      writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), '{"kind":"interrupted"}\n')
+    }
+    process.on('SIGINT', observe)
+    process.on('SIGTERM', observe)
+    return () => {
+      process.off('SIGINT', observe)
+      process.off('SIGTERM', observe)
+    }
+  })
+  ctx.on('session/event', (_session, event) => {
+    if (event.type !== 'turn/end' || interrupted) return
+    const reason = event.data.reason
+    const failure = reason.kind === 'error' ? reason.error : null
+    const terminal = { kind: reason.kind, ...failure === null ? {} : {
+      code: failure.code, status: failure.status,
+      retryable: retry.mode === 'normal' && retry.retryableCodes.includes(failure.code),
+      retry_after_ms: failure.providerRetryAfterMs,
+    } }
+    writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), JSON.stringify(terminal)+'\n')
+  })
   // The pinned native runner flushes the session before disposing the host.
   // Its shutdown controller can leave provider keepalives alive after disposal.
   // Bound that final CLI exit only; C commands have their own process lifetime.
@@ -78,13 +113,17 @@ export function apply(ctx: Context): void {
   const config = JSON.parse(readFileSync(process.env.AUTOTQFT_FILE_CONFIG!, 'utf8')) as { workspace: string; read_paths: string[] }
   ctx.systemPrompt.section({ name: 'autotqft:selected-files', order: 4900,
     text: `Research workspace: ${config.workspace}\nSelected read-only originals and API documentation:\n${config.read_paths.join('\n')}\nUse research_* tools. Python runs without network or credentials and can read only selected files and its configured runtime. Scientific results remain ordinary files, independent of host sessions and execution records. The task supplies the scientific question and role; these tools impose no research method or phase verdict.` })
+  let returned = false
   for (const tool of tools) ctx.tools.register(defineTool({
     name: `research_${tool.operation}`, description: tool.description, parameters: tool.parameters,
     output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
     async execute(args, exec) {
       const value = await callFiles(tool.operation, args)
-      if (tool.operation === 'finish') {
-        writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'delivered.json'), JSON.stringify(value, null, 2)+'\n')
+      if (tool.operation === 'finish' || tool.operation === 'pause') {
+        if (returned) throw new Error('This invocation has already returned control.')
+        returned = true
+        const file = tool.operation === 'finish' ? 'delivered.json' : 'pending.json'
+        writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, file), JSON.stringify(value, null, 2)+'\n', { flag: 'wx' })
         exec.concludeTurn()
       }
       return JSON.stringify(value)

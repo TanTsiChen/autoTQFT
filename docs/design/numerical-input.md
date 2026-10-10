@@ -202,6 +202,16 @@ must not supply preset topological answers or target-aware comparison feedback.
 
 ## Local resource planning
 
+For the reconstructed ordinary-file path, use the
+[numerical operations](../../prototype/autotqft/numerical/README.md) and the
+[command interface](../../prototype/autotqft/execution/README.md). Scientific
+requirements cover the selected command's simultaneous resident data and
+workspace with reasonable runtime/allocator allowance. C consumes declared
+occupation; research chooses work and concurrency. The Study/connection/preview
+fields below describe retained predecessor consumers, not inputs or a required
+compatibility layer for these independent operations. See the
+[split receiving scope](../reports/numerical-contract-benchmarks-publication-2026-10-10.md).
+
 Current connection authorization is operational input, distinct from immutable
 research history. A trusted `numerical_jobs.authorize` update is exposed by
 `describe`/`inspect` as `execution_authorization`; it may replace a previous

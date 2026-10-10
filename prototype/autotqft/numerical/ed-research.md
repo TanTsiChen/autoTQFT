@@ -32,6 +32,14 @@ are available, useful conditional measurements remain possible, but that instanc
 has no measured exterior gap. A later recovery or expansion is a separately
 chosen calculation, not an automatic reservation of its cost.
 
+Judge a partial return against the scientific window: an unreturned high level
+need not be recovered if the relevant manifold and exterior levels are already
+resolved. Conversely, several converged members of a candidate manifold do not
+measure its exterior separation. In symmetry-resolved work, compare global
+energy ordering and the relevant unexamined sectors, not just each block's
+requested count. Do not rerun an irrelevant final level solely to make a native
+completion flag positive.
+
 ## Sizes, topology and boundaries
 
 Preserve the bulk interactions, local spaces and intended density when changing
@@ -85,10 +93,28 @@ cut dependence. Preserve raw complex overlaps and alternative label/gauge
 branches. Finite unitarity or symmetry defects are observations, not automatic
 phase rejection or permission to fit an ideal answer.
 
-For T, justify the operation and its action on cycles and on the selected states.
-A microscopic rotation is not automatically S or T, and an arbitrary shear is
-not a demonstrated Dehn twist. Use an applicable qualified extraction relation;
+Retain oriented integer cycles in one physical period basis. For the three-cut
+relation, check the oriented first pair and the stated third-cycle sum before
+combining overlaps; a band and its opposite normal select the same unoriented
+direction but do not by themselves fix this convention. Width, displacement
+and the number/positions of factors on either side are finite-cut information,
+not an automatic quality score. Review them before attributing a large change
+in an overlap matrix to state accuracy or ordering more eigenstates.
+
+For an operation-based S/T extraction, justify the operation and its action on
+cycles and on the selected states. A microscopic rotation is not automatically
+S or T, and an arbitrary shear is not a demonstrated Dehn twist. This is one
+route: other extraction methods have their own assumptions and required data,
+and need not use MES. Absence of a qualified operation does not prove T is
+inaccessible by every method. Use an applicable qualified extraction relation;
 missing T can leave identity unresolved while intrinsic order remains supported.
+
+Compare extraction routes in the same frame and orientation. If an active
+operation maps `M1` to `M2 = A M1`, the cut overlap `M2† M1` is the adjoint of
+`M1† A M1`, not that active projection itself. Match measured ray labels and
+phases, and declare the period basis's orientation, before treating conjugate
+answers as physical ambiguity. Keep remaining finite defects and unresolved
+vacuum hypotheses; this is no permission to conjugate a matrix to match theory.
 
 ## Next calculation and stopping
 

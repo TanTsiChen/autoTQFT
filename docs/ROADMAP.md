@@ -1249,23 +1249,20 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
-The current numerical delivery unit is [independent ED](reports/numerical-ed-delivery-2026-10-06.md).
-Receive its coherent commit first, then make the minimal real host/comparison/
-feedback join and run full-chain E2E on that fixed candidate. Full-chain owns
-the join and method-scope instruction; numerics owns the operations and their
-qualification. No old numerical-study adapter or numerical mode controller is
-part of the delivery. Another six-model ED campaign is not an automatic
-prerequisite for testing the changed receiving boundary.
+Receive the [split numerical increments](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
+in dependency order: ED follow-through, native finite MPS, MPS MES/modular
+measurements, selected-operation memory, then joint physical-input consumers
+and benchmarks. Review host continuation and optional PBS independently.
+Full-chain owns the actual research/comparison/feedback join and method-scope
+instruction; numerics owns the operations and their scientific qualification.
+No old numerical-study adapter or numerical mode controller belongs in this path.
 
-After ED delivery, numerical development addresses the separately observed
-native-MPS preparation/entropy correctness gap, appropriate native regional
-entropy routes, then MPS MES and applicable modular measurements. Interleave
-focused actual calculations and agent decisions before broader ED/DMRG research
-qualification. Reuse qualified mathematics and Hu/Xiao evidence, not predecessor
-protocols. More general action performance and uninterrupted, from-Hamiltonian
-fermion ED autonomy are useful enhancements, not blockers for accepting this ED
-core. Whole numerical release retains its actual scientific obligations below;
-an ED commit does not claim DMRG or integrated release completion.
+Preserve the five independently received ED-to-DMRG studies while supervising
+and checking the remaining Checkerboard study. The separate larger candidate
+needs its own state and measurement assessment before joining the benchmark
+set. Neither ongoing long study blocks focused tool development or delivery
+review. Final receiving uses the actual combined head; original measurements
+remain evidence at their producing source and are not a fresh release campaign.
 
 The first numerical release is defined by the current 2026-09-27 scientific
 discussion, not by completing every historical item below. Deliver a useful

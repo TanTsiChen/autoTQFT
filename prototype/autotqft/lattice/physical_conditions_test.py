@@ -1,21 +1,23 @@
-"""Physical scope through transport, exact blocks and native ED consumers."""
+"""Physical scope through transport, exact blocks and native ED/DMRG consumers."""
 
 from copy import deepcopy
 from pathlib import Path
 import json
+import math
 import subprocess
 import sys
 import tempfile
 import unittest
 
 import numpy as np
+from scipy.linalg import eigh
 
 from autotqft.lattice import interpret, load
 from autotqft.lattice.expressions import DefinitionError
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.lattice.physical_conditions import describe_conditions, resolve_charges
-from autotqft.numerical.hamiltonian import Hamiltonian
-from autotqft.numerical.hamiltonian_test import chain, reference
+from autotqft.numerical.hamiltonian import Hamiltonian, mpo
+from autotqft.numerical.hamiltonian_test import chain, native_matrix, reference
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -62,8 +64,8 @@ class PhysicalConditions(unittest.TestCase):
                 np.testing.assert_array_equal(rows, expected_rows)
                 probes = np.random.default_rng(24).normal(size=(dimension, 3))
                 np.testing.assert_array_equal(action @ probes, expected @ probes)
-                # The equivalent number declaration changes native charge units,
-                # not the selected physical states or the Hamiltonian.
+                # Equivalent occupation wording changes native charge units,
+                # not the physical support or the Hamiltonian.
                 other = prepare_numerical_study(source, occupation)
                 other_model = interpret(other['model'])
                 _, other_rows = Hamiltonian(other_model).sector(**resolve_charges(other_model, other['physical_conditions']))
@@ -91,6 +93,8 @@ class PhysicalConditions(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):
                         Hamiltonian(model).sector(**charges)
+                    with self.assertRaises(ValueError):
+                        mpo(model, charges=charges['charges'], moduli=charges['moduli'])
 
     def test_joint_transport_references_params_operators_and_retains_scope(self):
         source = chain(length=6)
@@ -165,7 +169,7 @@ class PhysicalConditions(unittest.TestCase):
         with self.assertRaises(ValueError):
             Hamiltonian(model).sector(**additive)
         with self.assertRaises(ValueError):
-            Hamiltonian(model).mpo(charges=additive['charges'], moduli=additive['moduli'])
+            mpo(model, charges=additive['charges'], moduli=additive['moduli'])
         modular = resolve_charges(model, number(1, modulus=2))
         block, rows = Hamiltonian(model).sector(**modular)
         self.assertEqual(len(rows), 8)
@@ -259,6 +263,79 @@ assert np.linalg.norm(block@states-states*energies)<1e-9
                 capture_output=True, text=True)
             with self.subTest(complex_hopping=complex_hopping):
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_periodic_physical_conditions_reach_native_mpo_and_dmrg(self):
+        from tenpy.networks.mps import MPS
+        from autotqft.numerical import mps
+        conditions = {'charges': [{'sum': {'q': 'z'}, 'value': -1}]}
+        identity = {'unitary': [[1, 0], [0, 1]]}
+        for phase in (1, {'complex': [0, 1]}):
+            with self.subTest(phase=phase):
+                source = square_spin([2, 3])
+                source['boundary'] = {'q': [identity, {'unitary': [[1, 0], [0, phase]]}]}
+                packet = prepare_numerical_study(source, conditions)
+                model = interpret(packet['model'])
+                selected = resolve_charges(model, packet['physical_conditions'])
+                h = Hamiltonian(model)
+                action, rows = h.sector(**selected)
+                full = reference(model)
+                np.testing.assert_allclose(action @ np.eye(len(rows), dtype=h.dtype),
+                                           full[np.ix_(rows, rows)], atol=2e-12, rtol=0)
+                native = mpo(model, charges=selected['charges'], moduli=selected['moduli'])
+                np.testing.assert_allclose(native_matrix(native), full, atol=2e-12, rtol=0)
+                # Up/down physical basis: two up spins give total Sz=-1.
+                initial = MPS.from_product_state(native.H_MPO.sites, [0, 1, 1, 0, 1, 1],
+                    bc='finite', dtype=native.H_MPO.dtype, unit_cell_width=6)
+                np.testing.assert_array_equal(initial.get_total_charge(only_physical_legs=True), selected['target'])
+                options = {'max_sweeps': 12, 'mixer': True, 'max_E_err': 1e-11,
+                    'max_S_err': 1e-9, 'max_N_for_ED': 4,
+                    'trunc_params': {'chi_max': 8, 'svd_min': 1e-13}}
+                energy, state, _ = mps.solve(native, initial, options=options)
+                expected = eigh(full[np.ix_(rows, rows)], eigvals_only=True)[0]
+                self.assertAlmostEqual(energy, expected, places=9)
+                np.testing.assert_array_equal(state.get_total_charge(only_physical_legs=True), selected['target'])
+                vector = state.norm*state.get_theta(0, state.L).to_ndarray().reshape(-1)
+                self.assertLess(np.linalg.norm(full @ vector-energy*vector), 1e-8)
+
+    def test_restricted_ed_and_dmrg_agree_but_differ_from_unrestricted_ground(self):
+        from tenpy.networks.mps import MPS
+        from autotqft.numerical import ed, mps
+        for complex_hopping in (False, True):
+            with self.subTest(complex_hopping=complex_hopping):
+                source = chain(length=6)
+                source['terms'][1]['coefficient'] = 3
+                if complex_hopping:
+                    source['terms'][0]['coefficient'] = {'complex': [{'rational': [-3, 5]}, {'rational': [1, 7]}]}
+                packet = prepare_numerical_study(source, number(2))
+                model = interpret(packet['model'])
+                scoped = resolve_charges(model, packet['physical_conditions'])
+                h = Hamiltonian(model)
+                block, rows = h.sector(**scoped)
+                self.assertEqual(len(rows), math.comb(6, 2))
+                full = reference(model)
+                expected, _ = eigh(full[np.ix_(rows, rows)])
+                # Native sparse solver is exercised in its matching scalar build;
+                # native DMRG covers both types in either process.
+                from petsc4py import PETSc
+                if np.dtype(PETSc.ScalarType).kind == h.dtype.kind:
+                    energies, columns, _ = ed.solve(block, 2, method='gd', residual_tolerance=1e-10)
+                    np.testing.assert_allclose(energies, expected[:2], atol=1e-8, rtol=0)
+                    self.assertLess(np.linalg.norm(block @ columns-columns*energies), 1e-8)
+                self.assertAlmostEqual(eigh(full, eigvals_only=True)[0], 0., places=12)
+                self.assertGreater(expected[0], 3.)
+                native = mpo(model, charges=scoped['charges'], moduli=scoped['moduli'])
+                initial = MPS.from_product_state(native.H_MPO.sites, [1, 0, 0, 1, 0, 0],
+                    bc='finite', dtype=native.H_MPO.dtype, unit_cell_width=6)
+                np.testing.assert_array_equal(initial.get_total_charge(only_physical_legs=True), scoped['target'])
+                options = {'max_sweeps': 12, 'mixer': True, 'max_E_err': 1e-11,
+                    'max_S_err': 1e-9, 'max_N_for_ED': 4,
+                    'trunc_params': {'chi_max': 8, 'svd_min': 1e-13}}
+                energy, state, _ = mps.solve(native, initial, options=options)
+                self.assertAlmostEqual(energy, expected[0], places=9)
+                np.testing.assert_array_equal(state.get_total_charge(only_physical_legs=True), scoped['target'])
+                vector = state.norm*state.get_theta(0, state.L).to_ndarray().reshape(-1)
+                self.assertLess(np.linalg.norm(full @ vector-energy*vector), 1e-8)
 
 
 if __name__ == '__main__':

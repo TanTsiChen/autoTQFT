@@ -229,14 +229,16 @@ receiving resumes on user notification, without polling unchanged owner heads.
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the
 [topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).
-The [independent ED delivery](docs/reports/numerical-ed-delivery-2026-10-06.md)
-now supplies physical model/action, explicit standard solves, ordinary state
-retention, entropy/TEE, MES, conditional modular operations and a separate thin
-command runner. Its isolated source passes 152 real/complex test executions,
-including 47 command-process controls, and actual independent fermion plus
-original toric-code receiving without old workflow or MPS imports. ED production
-computations retain the reviewed implementation and defaults. Native-MPS code
-and legacy numerical consumer edits are outside this delivery.
+The [split numerical delivery](docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md)
+now supplies independent ED actions/solves, native finite-MPS operations,
+regional entropy and TEE primitives, MES/modular measurements, selected-operation
+memory forecasts and the six physical contract inputs. Host continuation and
+optional PBS are separate review units. The scientific implementations reuse
+qualified source `462eb7b83`; no Study/Worker or legacy state protocol is added.
+The unconstrained six-model PBS research was independently received at its ED
+scope. The subsequent small-ED/native-DMRG campaign has five received studies
+and 494 independent checks; Checkerboard and the larger seventh candidate
+remain active. Publishing these increments is not complete scientific release.
 
 Full-chain [independently receives](docs/reports/fullchain-independent-ed-receiving-2026-10-06.md)
 the delivery `9b8e9498a` at `1a654662`. All 256 selected test executions pass,
@@ -263,13 +265,13 @@ above. Consequential construction/parameter research and explicit old-format
 retirement remain. Method authorization belongs in the upstream research
 question; no numerical mode controller is implemented or required.
 
-**The complete numerical release remains unqualified.** Independent DMRG
-reconstruction, applicable MPS measurements and integrated scientific receiving
-remain separate work. Existing production consumers are retained until that
-receiving switches; their capabilities below are pre-reconstruction evidence,
-not claims that the new ED node already implements DMRG or the old host protocol.
-The earlier acceptance correction and issue #136 retain their scientific scope,
-without making every historical experiment a new delivery gate.
+**The complete numerical release remains unqualified.** Native finite-MPS
+operations and their measurements now have focused native qualification; final
+combined receiving and the remaining scientific studies are separate work.
+The capability table and dated accounts below describe predecessor evidence,
+not additional interfaces required by the reconstructed ordinary-file path.
+Issue #136 retains its actual scientific scope without making every historical
+experiment a new delivery gate.
 
 | Capability | Qualified implementation and evidence | Remaining boundary |
 | --- | --- | --- |

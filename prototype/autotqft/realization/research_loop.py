@@ -475,6 +475,11 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     if name in files and (files[name][0], material_store.data(files[name][1])) != ('reference', material_store.data(raw)):
                         raise ValueError('Check evidence conflicts with an existing research input.')
                     files[name] = ('reference', raw)
+                # The selected feedback includes the original checker evidence,
+                # not just the report and the inputs that motivated the check.
+                indexed = {ref['resource'] for ref in material_index}
+                material_index.extend({'resource': 'inputs/' + name, **binding(raw)}
+                                      for name, raw in resources.items() if 'inputs/' + name not in indexed)
                 report_refs = []
                 for obligation in required:
                     name = next(name for name, raw in resources.items() if binding(raw) == obligation['report'])

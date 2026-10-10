@@ -20,7 +20,7 @@ import jsonschema
 from autotqft.lattice.expressions import load, loads
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
-    binding, candidate_context, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, reference_name, REFERENCES)
+    binding, candidate_context, inherited_context, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, reference_name, REFERENCES)
 from autotqft.lattice.numerical_input import prepare_numerical_input, prepare_numerical_study
 from autotqft.realization.resource_read import read_file
 from autotqft.realization import numerical_storage as storage
@@ -1057,14 +1057,8 @@ def prepare_comparison_task(output, *, proposal_run, revision, category_root, nu
     storage.require_external_output(output, storage.study_owners(numerical_run) |
                                     {Path(proposal_run), Path(category_root)})
     numerical = reopen_numerical(numerical_run, physical)
-    files = {"category.json": (proposal['context'].selected('category.json') if isinstance(proposal['context'], materials.Files)
-                               else proposal['context']['category.json']),
-             "brief.md": ("brief", COMPARISON_BRIEF.encode())}
-    for name in proposal['context']:
-        kind, raw = (proposal['context'].selected(name) if isinstance(proposal['context'], materials.Files)
-                     else proposal['context'][name])
-        if kind == 'research_policy' or kind in {'physical_interpretation','reference'} and name not in REFERENCES:
-            files[name] = (kind, raw)
+    files = inherited_context(proposal['context'])
+    files['brief.md'] = ('brief', COMPARISON_BRIEF.encode())
     for name in proposal['files']:
         raw = proposal['files'].selected(name) if isinstance(proposal['files'], materials.Files) else proposal['files'][name]
         files["proposal-" + name] = ("reference", raw)
@@ -1138,24 +1132,13 @@ def candidate_inputs(*, candidate, checks=(), resources=()):
         read_proposal_check(original.raw, proposal["record"])
         reports.append(original)
     # Old inputs remain research context, not new checks of this revision.
-    files = {}
+    files = inherited_context(proposal['context'])
 
     def add(name, kind, raw):
         if name in files and (files[name][0], materials.data(files[name][1])) != (kind, materials.data(raw)):
             raise ValueError("A check-feedback resource collides with an existing input.")
         files[name] = (kind, raw)
 
-    for name in proposal['context']:
-        kind, raw = (proposal['context'].selected(name) if isinstance(proposal['context'], materials.Files)
-                     else proposal['context'][name])
-        if kind == 'brief':
-            if checks:
-                add('prior-brief.md', 'reference', raw)
-            continue
-        if kind == 'proposal_check' or name in {'check-evidence.json', 'numerical-feedback.json'}:
-            add('prior-' + name, 'reference', raw)
-            continue
-        add(name, kind, raw)
     add("brief.md", "brief", CHECK_FEEDBACK_BRIEF.encode() if checks else proposal['context']['brief.md'][1])
     repo = Path(__file__).resolve().parents[3]
     for name, path in REFERENCES.items():

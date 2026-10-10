@@ -536,7 +536,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         self.prepare("rechecked-input", [self.root / "recheck.json"], "repair")
         _, inputs, _ = read_task(self.root / "rechecked-input")
         self.assertEqual(json.loads(inputs["check-0001.json"])["subject"], recheck["subject"])
-        self.assertEqual(json.loads(inputs["prior-check-0001.json"])["subject"], self.review["subject"])
+        self.assertIn(json_text(self.review).encode(), inputs.values())
         self.assertEqual(before, {p.relative_to(self.root): fixture_file(p).read_bytes() for p in fixture_tree(self.root / "proposal") })
 
     def test_every_supplied_check_is_required_including_nonresults(self):

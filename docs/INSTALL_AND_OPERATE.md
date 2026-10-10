@@ -147,6 +147,12 @@ unittest.main(module=None, argv=['ed-real', '-v',
     'autotqft.numerical.low_energy_test',
     'autotqft.numerical.mes_test',
     'autotqft.numerical.modular_test',
+    'autotqft.numerical.binary_rows_test',
+    'autotqft.numerical.mps_memory_test',
+    'autotqft.numerical.mps_mes_test',
+    'autotqft.numerical.mps_s_test',
+    'autotqft.lattice.numerical_input_test',
+    'autotqft.lattice.physical_conditions_test',
     'autotqft.execution.local_test',
     'autotqft.lattice.interpretation_test.GeometryDefinitions'])
 PY

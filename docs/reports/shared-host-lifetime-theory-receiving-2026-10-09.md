@@ -326,3 +326,51 @@ copy or database snapshot was created. The delivered dirty worktree is preserved
 The implementation receiving duty is complete. Publish this correction to #213
 and obtain independent review of that new head; #211's dependency and #171's
 remaining integration/closure are separate. Nothing is automatically merged.
+
+
+## Merge closeout — 2026-10-10
+
+The user authorized merging PR #213 after independent review. Three reviews of
+`5f2dd10fd70c67416e1a4ded7247ca12683d1ce6` found no actionable issue:
+[105 selected tests](https://github.com/TanTsiChen/autoTQFT/pull/213#issuecomment-6100386615),
+[the second review](https://github.com/TanTsiChen/autoTQFT/pull/213#issuecomment-6100393409)
+and [106 selected tests](https://github.com/TanTsiChen/autoTQFT/pull/213#issuecomment-6100397950).
+Their selections overlap and are not summed.
+
+PR #213 merged at `d2bd7cf7318a6c7a088989a9997d0169084cc505` into its declared
+base, `publish/lattice-research-core-20261009`. The complete merge tree is
+identical to the independently reviewed head. This is a merge into #211's
+publication branch, not `main`: #211 has not yet received independent review.
+Its lattice changes retain that separate review obligation. Issue #171 remains
+open until main integration and its closure decision.
+
+Bounded checks on the actual merge commit:
+
+- **18 Python transport tests passed** in 10.948 s.
+- **Nine actual-launcher cases passed** in 128.94 s: exact method input/reuse;
+  complete scalar evidence; complete matrix NF and NFR with identity uncomputed;
+  accepted numerical pause and original-job continuation; frozen comparison and
+  retained-history continuation; pending numerical operations before initial and
+  follow-up supervision; and lattice authoring/feedback. The other 72 composition
+  cases were deliberately unselected.
+- TypeScript build, tree equality and both remote privacy checks passed.
+
+All selected cases passed without a repair. Launcher inference was scripted;
+Worker, scientific tools, execution and retained evidence paths were real.
+These checks reuse the preceding scientific qualification and do not claim a
+live-model campaign, full scientific release, reboot survival or numerical
+reconstruction receiving.
+
+The source checkout was reused for closeout; no new checkout, environment or DB
+copy was created. Compact `pr213-merged-*` logs remain in the existing external
+work unit. Test fixtures cleaned their temporary outputs. The two original
+scientific receiving outputs and source/environment bindings remain as described
+above. The isolated owner delivery is no longer a full-chain receiving
+dependency: its accepted implementation is recoverable from `5f2dd10fd` and the
+merge. Its owner may retire temporary source under the existing retention rule;
+this closeout does not delete another session's work.
+
+The finite shared-host implementation/receiving task is complete. Main
+integration belongs to #211's review, followed by consequential lattice
+construction and separately delivered numerical work. No further lifecycle
+redesign or unrelated mathematical campaign is required by this closeout.

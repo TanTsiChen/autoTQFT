@@ -179,10 +179,14 @@ accepts its two production files unchanged: 18 Python tests, 73 DSH controls,
 20 selected actual-launcher cases and both original scientific/accounting probes
 pass. The duplicate caller polling loop and fixed disposal sleep are removed;
 no extra registry, scientific deadline or numerical method is introduced.
-Independent review of the corrected PR #213 head remains required. No merge
-or issue closure is implied.
-Earlier focused receiving is not a claim that the entire lifecycle is qualified.
-No live-model or numerical-reconstruction receiving is implied.
+Three independent reviews found no actionable issue on `5f2dd10fd`. PR #213 is
+merged into its declared #211 branch at `d2bd7cf73`; that merge has the exact
+reviewed tree. The [merge closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#merge-closeout--2026-10-10)
+passes 18 transport tests and nine actual-launcher consumer cases on the merged
+head, with TypeScript and remote checks passing. This finite shared-host unit is
+closed. PR #211 still needs independent review before entering `main`; #171
+remains open for that integration. No live-model, complete lifecycle,
+reboot-survival or numerical-reconstruction qualification is implied.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed

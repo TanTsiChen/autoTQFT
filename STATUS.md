@@ -151,9 +151,19 @@ or duplicating the attempt registry. The supplied reproductions, 13 Python
 controls, 46 DSH controls, 11 native-launcher cases and common gate pass.
 Theory has [independently received `75ea1281c`](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#corrected-source-rereceiving--2026-10-09):
 66 existing tests and both unchanged receiver probes pass, preserving complete
-NF/NFR outcomes and original proofs. The prior P2 is resolved. Independent PR
-review and publication remain open; this is not a merged release, live-model
-qualification or numerical reconstruction receiving.
+NF/NFR outcomes and original proofs. That completed-prefix P2 is resolved,
+but independent PR #213 reviews subsequently found six other lifecycle defects.
+The [isolated corrective unit](docs/reports/shared-host-lifetime-2026-10-09.md#pr-213-corrective-unit)
+addresses these and the analogous stale-connection stop path in the existing
+transport, adapter and caller. Local qualification passes: 171 Python tests,
+68 distinct DSH controls, both unchanged scientific receiving probes, TypeScript
+build and the common gate. [Full-chain corrective receiving](docs/reports/shared-host-lifetime-2026-10-09.md#full-chain-corrective-receiving--2026-10-10)
+passes 17 focused Python tests, 52 DSH controls, 14 actual-launcher cases,
+two terminal-operation/inference-loss probes and both original receiving
+probes. The production correction is received unchanged; independent review
+of the corrected PR #213 head remains open. No merge or issue closure is implied.
+Earlier focused receiving is not a claim that the entire lifecycle is qualified.
+No live-model or numerical-reconstruction receiving is implied.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed

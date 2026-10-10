@@ -1,5 +1,106 @@
 # Shared Worker lifetime: implementation and receiving
 
+## PR #213 corrective unit
+
+Independent reviews of `d43ba8a15` found additional shared-lifecycle defects;
+the earlier theory receiving is limited to its recorded controls and is not
+overall publication acceptance. Theory prepared the user-assigned corrective
+unit in an isolated branch from that head. Full-chain receives that fixed
+correction and its affected consumers on the PR branch. The scope is the
+existing shared transport, adapter and caller: safe startup, atomic admission
+and observation, supervision ordering, and truthful finalization/exit reporting.
+Audit analogous transitions and qualify controlled interleavings through actual
+consumers. No mathematical verifier, numerical method, second job registry or
+new research controller belongs in this repair. Its ending condition is fixed
+reported/analogous defects with targeted and consumer controls, not another
+whole-framework reconstruction. Implementation and validation follow below.
+
+Correction source: the isolated delivery on
+`fix/shared-host-review-theory-20261009`, based on
+`d43ba8a155e5c9c5c84e26178909d84e776b88fa`. Full-chain receives the three
+production files unchanged; the receiving record below extends the owner's
+qualification rather than changing its scientific implementation.
+
+The reports are [first independent review](https://github.com/TanTsiChen/autoTQFT/pull/213#pullrequestreview-5477113039),
+[additional lifecycle probes](https://github.com/TanTsiChen/autoTQFT/pull/213#issuecomment-6092711183)
+and [privacy/idle-loss review](https://github.com/TanTsiChen/autoTQFT/pull/213#pullrequestreview-5477131952).
+Their overlapping findings reduce to six real P2 issues. The same-chain audit
+also reproduces stale-connection stop authority and tests failure during cleanup.
+
+| Defect / analogous transition | Single owning correction |
+| --- | --- |
+| Numerical supervision reads while an initial or follow-up turn's accepted tool is still running | The existing run surface drains accepted operations before the supervisor reads. Numerical retry policy and methods are unchanged. |
+| Observation outage is treated as execution loss, freezing a changing checkpoint | Observation is retried without resubmission. Finalization releases and joins the sole writer, including its cleanup, before binding the final checkpoint. Unavailable observation is not a terminal state. |
+| Reconnect/drain checks `active.json` before reading a file that completion can remove | Both use the existing locked status snapshot. The direct result reader already retries the completed record when the active slot disappears. |
+| A live PID accepts work after its loop has decided to exit | The transport marks the owner `closing` under the admission lock. New work is refused; retained results remain readable. |
+| Inherited proxy credentials enter tmux argv and launch-error text | A private, one-use local socket passes the environment to an isolated bootstrap. No environment values enter argv, retained files or a second task system. Temporary bootstrap material is removed after startup/failure. |
+| Idle process loss or failed cleanup can look like ordinary disposal | Owner lifecycle (`running`, `closing`, `closed`, `failed`) is independent of the last operation's mathematical reply. Only successful orderly cleanup records `closed`; completed results survive an operational failure. |
+| A replaced connection can stop its successor's operation | Submit and a mutating stop share one connection/owner-admission check. Read-only retrieval and completed-stop replay remain available. |
+
+Only `worker_transport.py`, the DSH `worker.ts` adapter and its `run-surface.ts`
+caller change production behavior. There is no new agent-visible tool, role
+registry, scientific timeout, verifier rule, numerical algorithm or dependency
+patch. Ordinary stdout/stdin Worker behavior is unchanged. The startup socket
+is only an ephemeral environment handoff; tmux remains the execution owner.
+Scientific proof records are not transport state and are not migrated.
+Reconnect no longer scans completed replies to look for an active operation;
+drain does not reparse receipts already settled by that connection. These reuse
+the existing status/settlement owners, not another cache or accounting registry.
+
+### Corrective validation
+
+| Executed selection | Result / limit |
+| --- | --- |
+| Before/after controlled owner transitions | All four new controls fail on the reviewed source; all 15 transport tests pass after repair. Covers closing admission, stale-connection stop, idle loss and cleanup failure. |
+| Final DSH adapter/policy/drift and native launcher selections | 68 distinct cases pass: 18 lifetime, 19 policy, 15 drift and 16 selected native-launch cases. Other 62 composition cases are deliberately unselected, not claimed. Includes initial/follow-up numerical turns, observation outage, idle/cleanup loss, lattice recovery, full NF/NFR proof retention, original accounting, preserved paused jobs and frozen comparison/history continuation. |
+| Private startup | Actual tmux launch and deliberate name collision pass with a synthetic proxy credential absent from both retained command and launch-error text. The bootstrap also passes with the configured long temporary path; its short private Unix socket avoids the platform path limit. No real credential inventory or exposure claim is made. |
+| Unchanged independent scientific receiving probe | Six complete scalar/matrix/constructed NF/NFR positives, invalid R negative, backend nonresult, stop and successful next verification pass. Ten validation requests settle once; eight original records reopen without computation and six original proof files remain byte-identical. |
+| Unchanged independent partial-stop probe | The completed first method report remains readable and charged once; the unfinished second attempt is `unresolved`, with no leaked reservation. |
+| Complete Python Worker/method regression | All 171 tests pass in 1860.924 seconds, with no skips: 15 transport, 60 Worker and 96 method-development controls. Includes native matrix comparison, witness/replay and original scientific-owner tests. The 15 transport cases above are included, not additional. |
+| TypeScript, common development gate, privacy and lifecycle | Pass on the corrective implementation. No test assertion, mathematical predicate or gate selection was weakened. |
+
+The broader audit covers startup/failed startup, attach/detach/replacement,
+submission and lost acknowledgement, stop/child cleanup, retained-result
+accounting, initial/follow-up supervision, late ledger/contract calls, final
+manifest binding, and original scientific reads. A process status is not a
+scientific verdict. The controls do not claim live-model, all-role/full-release,
+machine-crash continuation or arbitrary high-multiplicity qualification.
+
+The corrective checkout reuses the existing qualified interpreter and DSH
+dependencies. Compact logs are retained with the existing receiving material at
+`WORK/shared-host-lifetime-20261009-09hcswhn/theory-receiving-IAjUNzRc`.
+Test-owned ephemeral runs are removed; unchanged independent science probes
+retain their small proof outputs for receiving. At the owner's handoff, this
+unit was locally qualified but not yet received or published. The next section
+records the subsequent full-chain receiving; ongoing research sources remain
+unchanged. PR #213 and issue #171 remain open; local tests do not close either.
+
+### Full-chain corrective receiving — 2026-10-10
+
+The receiver audited all three independent reports against the delivered code,
+then installed the correction on the PR checkout based on `d43ba8a15`. The three
+production files match the owner's delivery exactly. No further actionable
+defect was established in the inspected admission, observation, supervision,
+shutdown and result-accounting paths. This is bounded receiving, not a claim
+that every possible interleaving has been exhausted.
+
+| Independently executed selection | Result / limit |
+| --- | --- |
+| Python transport and completed-prefix controls | 17 pass: all 15 transport cases and the Worker/method interrupted-prefix controls. |
+| DSH adapter, policy and drift | All 52 pass: 18 lifetime, 19 policy and 15 drift cases. |
+| Actual launcher and affected consumers | All 14 selected cases pass, including initial/follow-up numerical supervision, observation outage, idle/cleanup failure, original category proofs, lattice recovery, numerical pause/continuation and frozen comparison/history. Inference is scripted; the launcher and scientific tools are real. |
+| Inference loss after an admitted terminal operation | Separate pause and completed tiny-ED analysis controls retain readable original products and a closed writer. The invocation correctly retains its inference failure. Existing full-chain readers distinguish that failure from a valid pause or frozen analysis; neither result is rewritten as a scientific rejection. |
+| Original scientific and partial-stop receiving probes | Both unchanged probes pass again on the receiving source. The six positive NF/NFR results, invalid-R control, operational nonresults, original-proof reads and once-only completed-prefix accounting retain their recorded meanings. |
+| Build and publication checks | TypeScript build, common development gate, privacy, lifecycle and changed-document link checks pass. The expensive 171-case owner suite is reused from its recorded execution; it is not claimed as a second receiver run. |
+
+Counts overlap the owner's qualification and must not be added to it. Receiver
+logs are compact `pr213-fullchain-*` files under
+`WORK/shared-host-lifetime-20261009-09hcswhn`; only the small scientific probe
+products are retained alongside the existing receiving material. No live model,
+numerical reconstruction, full release, machine-crash recovery or new category
+research is qualified here. The correction is ready for an updated PR head and
+independent review; merging and issue closure remain separate decisions.
+
 Issue #171 concerns the shared caller, not category validity. The original
 bridge removed a pending waiter on timeout or cancellation while the serial
 Worker continued dispatch. A second call could expire in the pipe and still

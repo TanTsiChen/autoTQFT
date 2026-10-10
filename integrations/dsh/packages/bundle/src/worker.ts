@@ -1,6 +1,7 @@
 /** DSH adapter to one independent serial Worker; waiting never cancels science. */
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { execFile, spawn } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -51,15 +52,55 @@ export interface Operation {
   operation: string
   method: string
   state: 'running' | 'stopping' | 'completed' | 'interrupted' | 'unavailable'
+  owner_state?: OwnerState
   slots_charged?: number
   reply?: { result?: unknown; error?: { data: WorkerErrorData; code: number } }
 }
+
+type OwnerState = 'running' | 'closing' | 'closed' | 'failed'
+type Status = (Operation | { state: 'idle' }) & { owner_state: OwnerState }
 
 export function isOperation(value: unknown): value is Operation {
   return value !== null && typeof value === 'object' && 'kind' in value && value.kind === 'worker_operation'
 }
 
 type Settlement = (id: string, slotsCharged: number) => void
+
+/** A private one-use launch channel: environment values never enter tmux argv. */
+async function startWorker(name: string, config: Config, environment: NodeJS.ProcessEnv): Promise<void> {
+  // AF_UNIX paths are short on macOS; an operator's TMPDIR can exceed that
+  // limit. This private (0700) Unix temporary directory contains no data file.
+  const directory = mkdtempSync('/tmp/autotqft-worker-')
+  const socket = join(directory, 'env')
+  const server = createServer(client => {
+    server.close()
+    client.on('error', () => undefined)
+    client.end(JSON.stringify(environment))
+  })
+  const bootstrap = `import json, os, socket, sys
+with socket.socket(socket.AF_UNIX) as channel:
+    channel.connect(sys.argv[1])
+    environment = json.load(channel.makefile())
+os.execve(sys.argv[2], [sys.argv[2], '-B', '-m', 'autotqft.dshworker', '--run-root', sys.argv[3], '--persistent'], environment)
+`
+  try {
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(socket, resolve)
+    })
+    await promisify(execFile)('tmux', ['new-session', '-d', '-s', name, '-n', 'compute', '-c', config.checkout,
+      config.python, '-I', '-B', '-c', bootstrap, socket,
+      config.python, config.runRoot])
+    const limit = Date.now() + 30_000
+    while (!existsSync(join(config.runRoot, 'worker/owner.json'))) {
+      if (Date.now() >= limit) throw new Error('Worker startup unavailable; inspect worker.log')
+      await sleep(25)
+    }
+  } finally {
+    if (server.listening) server.close()
+    rmSync(directory, { recursive: true, force: true })
+  }
+}
 
 export default class AutotqftWorker extends Service {
   static readonly Config = Config
@@ -142,29 +183,16 @@ export default class AutotqftWorker extends Service {
     if (!existsSync(endpoint)) {
       const name = 'autotqft-worker-' + createHash('sha256').update(this.config.runRoot).digest('hex').slice(0, 16)
       mkdirSync(this.config.runRoot, { recursive: true })
-      // tmux is the existing local execution owner. The short launch command
-      // owns no calculation and does not serialize environment/credentials.
-      const environment = { ...scrubbedParentEnv(), ...env }
-      await promisify(execFile)('tmux', ['new-session', '-d', '-s', name, '-n', 'compute', '-c', this.config.checkout,
-        '/usr/bin/env', '-i', ...Object.entries(environment).filter((entry): entry is [string, string] => entry[1] !== undefined)
-          .map(([key, value]) => `${key}=${value}`),
-        this.config.python, '-B', '-m', 'autotqft.dshworker', '--run-root', this.config.runRoot, '--persistent'])
-      const limit = Date.now() + 30_000
-      while (!existsSync(endpoint)) {
-        if (Date.now() >= limit) throw new Error('Worker startup unavailable; inspect worker.log')
-        await sleep(25)
-      }
+      await startWorker(name, this.config, { ...scrubbedParentEnv(), ...env })
     }
     const owner = JSON.parse(readFileSync(endpoint, 'utf8')) as { hello: WorkerHello }
     if (owner.hello.selected_program !== this.config.program) throw new Error('Worker role differs from this connection')
     this.helloFacts = await this.control({ action: 'attach', pid: process.pid }) as WorkerHello
-    const activePath = join(this.config.runRoot, 'worker/active.json')
-    if (existsSync(activePath)) this.active = (parseExactJson(readFileSync(activePath, 'utf8')) as Operation).operation
-    for (const file of readdirSync(join(this.config.runRoot, 'worker/operations'))) {
-      if (!file.endsWith('.json')) continue
-      const operation = this.retained(file.slice(0, -5))
-      if (operation.state !== 'completed') this.active = operation.operation
-    }
+    // One locked snapshot; completion may remove active.json during reconnect.
+    // Do not settle before policy subscribers have restored their reservations.
+    const status = await this.control({ action: 'status' }) as Status
+    this.health(status)
+    if (isOperation(status) && status.state !== 'completed') this.active = status.operation
     return this.helloFacts
   }
 
@@ -196,8 +224,13 @@ export default class AutotqftWorker extends Service {
     try { this.retained(id); return true } catch { return false }
   }
 
-  async current(): Promise<Operation | { state: 'idle' }> {
-    const value = await this.control({ action: 'status' }) as Operation | { state: 'idle' }
+  private health(status: { owner_state?: OwnerState }): void {
+    if (status.owner_state === 'failed') this.exitState = 'crashed'
+  }
+
+  async current(): Promise<Status> {
+    const value = await this.control({ action: 'status' }) as Status
+    this.health(value)
     if (isOperation(value)) this.settle(value)
     return value
   }
@@ -218,6 +251,7 @@ export default class AutotqftWorker extends Service {
   }
 
   private settle(operation: Operation): void {
+    this.health(operation)
     if (operation.state === 'interrupted') this.exitState = 'crashed'
     if (operation.state !== 'completed') return
     if (this.active === operation.operation) this.active = undefined
@@ -257,24 +291,51 @@ export default class AutotqftWorker extends Service {
     if (this.active === undefined) await sleep(100)
   }
 
-  /** Accounting observes all accepted results before freezing a final manifest. */
-  async drain(): Promise<void> {
-    const active = join(this.config.runRoot, 'worker/active.json')
-    if (existsSync(active)) {
-      const id = (parseExactJson(readFileSync(active, 'utf8')) as Operation).operation
-      const operation = await this.observe(id, Number.MAX_SAFE_INTEGER)
-      if (operation.state !== 'completed') throw new Error('Worker operation interrupted; inspect original evidence')
+  /** Observe accepted work; finalization also releases and joins its sole writer. */
+  async drain(close = false): Promise<void> {
+    let status: Status
+    let observationDelay = 250
+    while (true) {
+      try {
+        if (close) await this.control({ action: 'detach', pid: process.pid })
+        status = await this.control({ action: 'status' }) as Status
+      } catch {
+        // Observation failure is not execution failure. Never freeze a ledger
+        // whose writer may still be changing it, nor resubmit accepted work.
+        if (observationDelay === 250)
+          process.stderr.write('autotqft-worker: status unavailable; waiting without resubmission or finalizing the ledger.\n')
+        await sleep(observationDelay)
+        observationDelay = Math.min(5000, observationDelay * 2)
+        continue
+      }
+      this.health(status)
+      if (isOperation(status)) this.settle(status)
+      if (status.owner_state === 'closing') { await sleep(100); continue }
+      if (isOperation(status) && ['running', 'stopping'].includes(status.state)) {
+        await this.observe(status.operation, 5000)
+        continue
+      }
+      if (close && status.owner_state === 'running') { await sleep(100); continue }
+      break
     }
     for (const file of readdirSync(join(this.config.runRoot, 'worker/operations'))) {
       if (!file.endsWith('.json')) continue
-      const operation = await this.observe(file.slice(0, -5), Number.MAX_SAFE_INTEGER)
-      if (operation.state !== 'completed') throw new Error('Worker operation remains interrupted; inspect original evidence')
+      const id = file.slice(0, -5)
+      if (!this.settled.has(id)) this.settle(this.retained(id))
     }
+    if (status.owner_state === 'failed' || (isOperation(status) && status.state === 'interrupted'))
+      throw new Error('Worker owner exited unexpectedly; operation may be interrupted; inspect original evidence')
   }
 
   /** Synchronous consumers receive a result or a typed nonresult, never a handle disguised as data. */
   async call(method: string, params: Record<string, unknown>, timeoutMs = Number.MAX_SAFE_INTEGER, signal?: AbortSignal): Promise<unknown> {
-    const value = await this.dispatch(method, params, timeoutMs, signal)
+    let value = await this.dispatch(method, params, timeoutMs, signal)
+    let observationDelay = 250
+    while (isOperation(value) && value.state === 'unavailable' && timeoutMs === Number.MAX_SAFE_INTEGER && !signal?.aborted) {
+      await sleep(observationDelay)
+      observationDelay = Math.min(5000, observationDelay * 2)
+      value = this.result(await this.observe(value.operation, timeoutMs, signal))
+    }
     if (isOperation(value)) throw new WorkerError({ class: 'unresolved', reason:
       `Operation ${value.operation} is ${value.state}; observe that operation instead of resubmitting.` }, -32001, value)
     return value
@@ -297,11 +358,17 @@ export default class AutotqftWorker extends Service {
     catch (error) {
       // A failed delivery after atomic admission must retrieve the original
       // operation, not tell the caller to submit a replacement.
-      if (error instanceof WorkerError || !this.wasAdmitted(id)) throw error
+      if (error instanceof WorkerError || !this.wasAdmitted(id)) {
+        await this.current().catch(() => undefined)
+        throw error
+      }
       operation = this.retained(id)
     }
     if (operation.state !== 'completed') this.active = id
-    const completed = await this.observe(id, timeoutMs, signal)
+    return this.result(await this.observe(id, timeoutMs, signal))
+  }
+
+  private result(completed: Operation): unknown {
     if (completed.state !== 'completed') return completed
     if (completed.reply?.error !== undefined) throw new WorkerError(completed.reply.error.data, completed.reply.error.code)
     return completed.reply?.result

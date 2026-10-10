@@ -2185,6 +2185,9 @@ Stopping is an operational nonresult, never category nonexistence or invalidity.
 A completed proof retains its own mathematical authority. Native code must
 return control or respond to interruption for cleanup to finish; the adapter
 adds no automatic force-kill deadline.
+Only the current attached connection may interrupt running work; a released or
+replaced connection cannot stop its successor's operation. Completed-result
+retrieval remains read-only and does not require a live execution owner.
 
 The Worker runs in its own local tmux session. Releasing the DSH connection or
 losing inference does not kill admitted work. After completing it, the Worker
@@ -2195,6 +2198,17 @@ new work after exit requires a fresh research invocation; this is not an
 automatic restart of interrupted mathematics or full conversation recovery.
 Machine shutdown is outside tmux durability. Original evidence and the exact
 source/environment must be checked before any replacement calculation.
+
+Operation completion and owner health are distinct. Local transport status reports
+`owner_state`: `running`, `closing`, `closed` or `failed`. A closing owner no
+longer admits work, even while its process is cleaning up. An unexpected idle
+exit does not erase an already completed result, but is not ordinary disposal.
+The accounted surface settles accepted work before numerical supervision,
+including follow-up turns, and joins the writer before sealing its manifest.
+If status observation is unavailable it waits rather than freezing a potentially
+changing ledger. This is observation retry, never automatic scientific rerun.
+Startup passes the filtered environment over a private one-use Unix socket,
+not tmux command arguments or a retained environment file.
 
 The local control entry is `python -B -m autotqft.worker_transport <run-root>`;
 it reads a JSON action from stdin and returns exact JSON. A read-only example

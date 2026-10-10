@@ -1,5 +1,8 @@
-import { spawn, type ChildProcess } from 'node:child_process'
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -7,7 +10,7 @@ import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import Worker, { isOperation, type Operation } from '../src/worker.js'
 import * as tools from '../src/tools.js'
 import * as policy from '../src/policy.js'
@@ -289,4 +292,133 @@ describe('shared Worker lifetime at the actual DSH tool adapter', () => {
       expect(ctx.autotqftPolicy.allowed.has('jobs')).toBe(false)
     } finally { await cleanup(ctx, child, root) }
   }, 10_000)
+
+  it('keeps finalization pending through an observation outage and joins the writer', async () => {
+    const { root, child, ctx } = await setup()
+    const worker = ctx.autotqftWorker as any
+    const control = worker.control.bind(worker)
+    let drain: Promise<void> | undefined
+    let finished = false
+    try {
+      const pending = value(await invoke(ctx, 'pending-outage', 'autotqft_finite_symmetry_propose', { slots: 1 }))
+      expect(isOperation(pending)).toBe(true)
+      worker.control = async (request: Record<string, unknown>) => {
+        if (request.action === 'status') throw new Error('controlled temporary observation outage')
+        return control(request)
+      }
+      drain = worker.drain(true).finally(() => { finished = true })
+      await sleep(600) // the operation itself can finish while observation is unavailable
+      expect(finished).toBe(false)
+      worker.control = control
+      await drain
+      expect(ctx.autotqftPolicy.budget.proposal_slots_used).toBe(1)
+      expect(JSON.parse(readFileSync(join(root, 'worker/owner.json'), 'utf8')).state).toBe('closed')
+      const original = readFileSync(join(root, 'worker/ledger.json'))
+      await sleep(200)
+      expect(readFileSync(join(root, 'worker/ledger.json'))).toEqual(original)
+      expect((await worker.observe(pending.operation)).reply.result.candidates).toHaveLength(1)
+    } finally {
+      worker.control = control
+      await drain
+      await cleanup(ctx, child, root)
+    }
+  }, 15_000)
+
+  it('detects idle process loss without discarding the completed result', async () => {
+    const { root, child, ctx } = await setup()
+    try {
+      const pending = value(await invoke(ctx, 'idle-loss', 'autotqft_finite_symmetry_propose', { slots: 1 })) as Operation
+      const original = await ctx.autotqftWorker.observe(pending.operation, 5000)
+      expect(original.state).toBe('completed')
+      child.kill('SIGKILL')
+      await waitFor(() => child.signalCode !== null)
+      await expect(ctx.autotqftWorker.drain()).rejects.toThrow('exited unexpectedly')
+      expect(ctx.autotqftWorker.workerExitState).toBe('crashed')
+      expect((await ctx.autotqftWorker.observe(pending.operation)).reply).toEqual(original.reply)
+      expect(ctx.autotqftPolicy.budget.proposal_slots_used).toBe(1)
+    } finally { await cleanup(ctx, child, root) }
+  }, 15_000)
+
+  it('keeps an unbounded synchronous read attached to its original accepted operation', async () => {
+    const { root, child, ctx } = await setup()
+    const worker = ctx.autotqftWorker as any
+    const control = worker.control.bind(worker)
+    let request: Promise<unknown> | undefined
+    try {
+      let statuses = 0
+      worker.control = async (input: Record<string, unknown>) => {
+        if (input.action === 'status' && statuses++ < 2) throw new Error('controlled transient observation failure')
+        return control(input)
+      }
+      request = worker.call('finite-symmetry.propose', { slots: 1 })
+      expect(await request).toHaveProperty('candidates')
+      expect((await worker.call('ledger', {})).candidates).toHaveLength(1)
+    } finally {
+      worker.control = control
+      await request
+      await cleanup(ctx, child, root)
+    }
+  }, 15_000)
+
+  it.each(['drain', 'reconnect'])('survives completion racing an active-file check (%s)', async boundary => {
+    const { root, child, ctx } = await setup()
+    let receiver: Context | undefined
+    const originalExists = fs.existsSync
+    try {
+      const pending = value(await invoke(ctx, 'racing-proposal', 'autotqft_finite_symmetry_propose', { slots: 1 })) as Operation
+      const spy = vi.spyOn(fs, 'existsSync').mockImplementation(path => {
+        const present = originalExists(path)
+        if (String(path) === join(root, 'worker/active.json') && present)
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500)
+        return present
+      })
+      syncBuiltinESMExports()
+      try {
+        if (boundary === 'reconnect') {
+          await ctx.autotqftWorker.shutdown()
+          receiver = await context(root)
+        }
+        const selected = receiver ?? ctx
+        await selected.autotqftWorker.drain()
+        expect((await selected.autotqftWorker.observe(pending.operation)).reply).toHaveProperty('result.candidates')
+        expect(selected.autotqftPolicy.budget.proposal_slots_used).toBe(1)
+      } finally { spy.mockRestore(); syncBuiltinESMExports() }
+    } finally { await cleanup(receiver ?? ctx, child, root) }
+  }, 15_000)
+
+  it('keeps inherited environment values out of tmux commands and launch errors', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-private-launch-'))
+    const name = 'autotqft-worker-' + createHash('sha256').update(root).digest('hex').slice(0, 16)
+    const previous = process.env.HTTPS_PROXY
+    const sentinel = 'synthetic-proxy-password-not-a-real-credential'
+    let ctx: Context | undefined
+    let rejected: Context | undefined
+    try {
+      process.env.HTTPS_PROXY = `http://test:${sentinel}@127.0.0.1:9`
+      ctx = await context(root)
+      const command = execFileSync('tmux', ['display-message', '-p', '-t', name, '#{pane_start_command}'], { encoding: 'utf8' })
+      expect(command).not.toContain(sentinel)
+      expect(command).not.toContain('HTTPS_PROXY=')
+      await ctx.autotqftWorker.drain(true)
+      await ctx.fiber.dispose()
+      // A controlled tmux name collision exercises execFile's error text.
+      await waitFor(() => {
+        try { execFileSync('tmux', ['has-session', '-t', name], { stdio: 'ignore' }); return false }
+        catch { return true }
+      })
+      rmSync(join(root, 'worker'), { recursive: true, force: true })
+      execFileSync('tmux', ['new-session', '-d', '-s', name, 'sleep', '30'])
+      rejected = new Context()
+      await rejected.plugin(Worker, { python, checkout, runRoot: root, program: 'finite-symmetry', requestTimeoutMs: 1000 })
+      await expect(rejected.autotqftWorker.ready).rejects.toThrow('duplicate session')
+      await expect(rejected.autotqftWorker.ready).rejects.not.toThrow(sentinel)
+    } finally {
+      if (previous === undefined) delete process.env.HTTPS_PROXY
+      else process.env.HTTPS_PROXY = previous
+      await rejected?.fiber.dispose()
+      await ctx?.fiber.dispose()
+      try { execFileSync('tmux', ['kill-session', '-t', name], { stdio: 'ignore' }) } catch { /* already exited */ }
+      rmSync(root, { recursive: true, force: true })
+    }
+  }, 20_000)
 })

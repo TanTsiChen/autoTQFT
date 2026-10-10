@@ -18,6 +18,14 @@ import os, subprocess, sys, time
 from pathlib import Path
 from autotqft import dshworker, worker_transport
 original = dshworker.Worker.dispatch
+original_close = dshworker.Worker.close
+def close(self):
+    if (self.run_root/'slow-close').exists():
+        (self.run_root/'closing').touch()
+        time.sleep(.4)
+    original_close(self)
+    if (self.run_root/'fail-close').exists():
+        raise RuntimeError('controlled cleanup failure')
 def dispatch(self, method, params):
     if method == 'control.partial':
         original(self, 'finite-symmetry.propose', {'slots': 1})
@@ -47,6 +55,7 @@ def dispatch(self, method, params):
         return {'ok': True}
     return original(self, method, params)
 dshworker.Worker.dispatch = dispatch
+dshworker.Worker.close = close
 worker_transport.serve(dshworker.configured_worker, Path(os.environ['AUTOTQFT_RUN_ROOT']))
 '''
 
@@ -130,6 +139,52 @@ class TransportTest(unittest.TestCase):
         self.submit('two', seconds=0)
         self.completed('two')
         self.assertEqual(len(list((self.root/'worker/operations').glob('*.json'))), 2)
+
+    def test_closing_fences_admission_but_keeps_completed_results_readable(self):
+        self.submit('finished', seconds=0)
+        original = self.completed('finished')['reply']
+        (self.root/'slow-close').touch()
+        self.request(action='detach', pid=os.getpid())
+        self.until(lambda: (self.root/'closing').exists())
+        self.connection = 'late-reader'
+        self.request(action='attach', pid=os.getpid())
+        refused = self.submit('never-dispatched', seconds=0)
+        self.assertIn('error', refused)
+        self.assertFalse((self.root/'worker/active.json').exists())
+        self.assertEqual(self.request(action='status')['result']['owner_state'], 'closing')
+        self.process.wait(timeout=3)
+        result = self.request(action='status')['result']
+        self.assertEqual(result['owner_state'], 'closed')
+        self.assertEqual(result['reply'], original)
+
+    def test_replaced_connection_cannot_stop_the_new_connections_operation(self):
+        self.submit('original', seconds=1)
+        old = self.connection
+        self.request(action='detach', pid=os.getpid())
+        self.connection = 'replacement'
+        self.request(action='attach', pid=os.getpid())
+        with self.assertRaises(worker_transport.Refused):
+            worker_transport.control(self.root, dict(connection=old, action='stop', operation='original'))
+        self.assertEqual(self.request(action='status')['result']['state'], 'running')
+        self.request(action='stop', operation='original')
+        self.assertEqual(self.completed('original')['reply']['error']['data']['class'], 'unresolved')
+
+    def test_idle_owner_loss_is_independent_of_operation_state(self):
+        self.submit('finished', seconds=0)
+        original = self.completed('finished')['reply']
+        self.process.kill()
+        self.process.wait(timeout=3)
+        result = self.request(action='status')['result']
+        self.assertEqual(result['state'], 'completed')
+        self.assertEqual(result['reply'], original)
+        self.assertEqual(result['owner_state'], 'failed')
+
+    def test_cleanup_failure_is_not_an_orderly_exit(self):
+        (self.root/'fail-close').touch()
+        self.request(action='detach', pid=os.getpid())
+        self.process.wait(timeout=3)
+        self.assertNotEqual(self.process.returncode, 0)
+        self.assertEqual(self.request(action='status')['result']['owner_state'], 'failed')
 
     def test_explicit_stop_waits_for_child_cleanup_and_next_request(self):
         self.submit('child', method='control.child')

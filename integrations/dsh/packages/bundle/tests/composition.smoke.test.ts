@@ -25,6 +25,15 @@ const LAUNCH = join(ROOT, 'packages', 'bundle', 'lib', 'launch.js')
 const FIXTURES = resolve(import.meta.dirname, 'fixtures')
 const SMOKE_TIMEOUT_MS = 240_000
 const CATEGORY_TASK = 'Exercise two scripted category proposals and retain every outcome; no scientific search requested.'
+const SHORT_OBSERVATION_PATCH = `
+- id: autotqft-worker
+  config:
+    python: !!js process.env.AUTOTQFT_PYTHON
+    checkout: !!js process.env.AUTOTQFT_CHECKOUT
+    runRoot: !!js process.env.AUTOTQFT_RUN_ROOT
+    program: !!js process.env.AUTOTQFT_PROGRAM
+    requestTimeoutMs: 1000
+`
 
 // Bounded synchronous CLI calls can otherwise starve acknowledgements for
 // earlier test reports across several tests. Yield before starting the next
@@ -49,7 +58,7 @@ function launch(label: string, patch: string, extra: string[] = [], latticeTask?
     LAUNCH, '--mode', 'run', '--program', latticeTask === undefined ? categoryProgram : 'lattice-proposal', '--route', 'autotqft-mock',
     ...projectDefaults ? [] : ['--model', 'mock', '--effort', ''],
     '--run-root', runRoot, ...latticeTask === undefined ? ['--slots', '2', CATEGORY_TASK] : ['--lattice-task', latticeTask, 'Exercise scripted authoring, repair and feedback.'],
-    '--dsh-patch', join(FIXTURES, patch), '--keep-home', '--no-tmux-check', ...extra,
+    '--dsh-patch', resolve(FIXTURES, patch), '--keep-home', '--no-tmux-check', ...extra,
   ], { env: { ...process.env, ...environment, AUTOTQFT_PYTHON: python,
     ...projectDefaults ? { AUTOTQFT_DSH_MODEL: undefined, AUTOTQFT_DSH_EFFORT: undefined } : {},
   }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
@@ -1773,6 +1782,121 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
     } finally {
       if (run !== undefined) cleanup(run.runRoot)
       rmSync(setup, { recursive: true, force: true })
+    }
+  }, SMOKE_TIMEOUT_MS)
+
+  it.each(['initial', 'followup'])('observes a pending numerical tool before supervision (%s turn)', boundary => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-supervision-boundary-'))
+    const interpreter = join(root, 'python')
+    writeFileSync(interpreter, `#!${required('AUTOTQFT_PYTHON')}
+import os, sys, time
+if 'autotqft.dshworker' in sys.argv and '--persistent' in sys.argv:
+    from autotqft import dshworker
+    original = dshworker.Worker.dispatch
+    def dispatch(self, method, params):
+        if method == 'numerical-study.pause': time.sleep(2)
+        return original(self, method, params)
+    dshworker.Worker.dispatch = dispatch
+    sys.exit(dshworker.main())
+os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
+`, { mode: 0o755 })
+    const prepare = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+from pathlib import Path
+import sys
+from autotqft.realization.observables_test import two_spins
+from autotqft.realization.numerical_program import prepare_task, encoded
+r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
+prepare_task(r/'model.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs=1,quality_tolerance=1e-9))
+`, root], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    const patch = join(root, 'pending.yml')
+    writeFileSync(patch, readFileSync(join(FIXTURES, 'mock-numerical.patch.yml'), 'utf8')
+      .replace('./mock-numerical.js', JSON.stringify(join(FIXTURES, 'mock-numerical.js')))
+      + SHORT_OBSERVATION_PATCH)
+    const runRoot = join(root, 'run')
+    try {
+      expect(prepare.status, prepare.stderr).toBe(0)
+      const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+        '--numerical-task', join(root, 'task'), '--run-root', runRoot, '--route', 'autotqft-mock',
+        '--model', 'mock', '--effort', '', '--dsh-patch', patch, '--keep-home', '--no-tmux-check'],
+      { env: { ...process.env, AUTOTQFT_PYTHON: interpreter, AUTOTQFT_MOCK_PENDING_PAUSE: boundary }, encoding: 'utf8', timeout: 90_000 })
+      expect(result.status, result.stderr).toBe(0)
+      const body = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
+      expect(body.terminal.state).toBe('completed')
+      expect(body.dsh.worker.exit_state).toBe('disposed')
+      expect(JSON.parse(readFileSync(join(runRoot, 'worker/owner.json'), 'utf8')).state).toBe('closed')
+      const session = readFileSync(join(runRoot, 'session/session.jsonl'), 'utf8')
+      expect(session).toContain('worker_operation')
+      if (boundary === 'followup') expect(session).toContain('Numerical research review is due')
+      const ledger = JSON.parse(readFileSync(join(runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(ledger.numerical_study.research_pause.reason).toContain('turn/supervision')
+      expect(ledger.errors).toEqual([])
+      expect(ledger.numerical_study.runs).toEqual([])
+    } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it.each(['observation-outage', 'idle-loss', 'cleanup-failure'])('finalizes only a quiescent, truthfully classified Worker (%s)', mode => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-finalization-'))
+    const interpreter = join(root, 'python')
+    writeFileSync(interpreter, `#!${required('AUTOTQFT_PYTHON')}
+import os, sys, time, signal
+from pathlib import Path
+mode = ${JSON.stringify(mode)}
+if 'autotqft.dshworker' in sys.argv and '--persistent' in sys.argv:
+    from autotqft import dshworker
+    dispatch = dshworker.Worker.dispatch
+    close = dshworker.Worker.close
+    def controlled_dispatch(self, method, params):
+        if mode == 'observation-outage' and method.endswith('.propose'):
+            (self.run_root/'outage-until').write_text(str(time.time()+2))
+            time.sleep(1.3)
+        return dispatch(self, method, params)
+    def controlled_close(self):
+        close(self)
+        if mode == 'cleanup-failure': raise RuntimeError('controlled cleanup failure')
+    dshworker.Worker.dispatch = controlled_dispatch
+    dshworker.Worker.close = controlled_close
+    sys.exit(dshworker.main())
+if 'autotqft.worker_transport' in sys.argv:
+    from autotqft import worker_transport as t
+    control = t.control
+    def controlled(root, request):
+        outage = Path(root)/'outage-until'
+        if mode == 'observation-outage' and request['action']=='status' and outage.exists() and time.time()<float(outage.read_text()):
+            raise RuntimeError('controlled observation failure')
+        if mode == 'idle-loss' and request['action']=='submit' and request['method']=='ledger':
+            owner = t.read(Path(root)/'worker/owner.json')
+            p = t.process(owner)
+            if p is not None:
+                p.kill()
+                for _ in range(100):
+                    if t.process(owner) is None: break
+                    time.sleep(.01)
+        return control(root, request)
+    t.control = controlled
+    sys.argv = [t.__file__, sys.argv[-1]]
+    t.main()
+    sys.exit(0)
+os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
+`, { mode: 0o755 })
+    const patch = join(root, 'bounded.yml')
+    writeFileSync(patch, readFileSync(join(FIXTURES, 'mock-llm.patch.yml'), 'utf8')
+      .replace('./mock-llm.js', JSON.stringify(join(FIXTURES, 'mock-llm.js')))
+      + SHORT_OBSERVATION_PATCH)
+    let result: ReturnType<typeof launch> | undefined
+    try {
+      result = launch('finalization-'+mode, patch, [], undefined, false, { AUTOTQFT_PYTHON: interpreter })
+      expect(result.status, result.stderr).toBe(mode === 'observation-outage' ? 0 : 1)
+      expect(result.manifest!.body.terminal.state).toBe(mode === 'observation-outage' ? 'completed' : 'failed')
+      expect(result.manifest!.body.dsh.worker.exit_state).toBe(mode === 'observation-outage' ? 'disposed' : 'crashed')
+      expect(result.workerAlive).toBe('')
+      expect(result.manifest!.body.candidates.length).toBeGreaterThan(0)
+      const ledger = JSON.parse(readFileSync(join(result.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(ledger.errors).toEqual([])
+      expect(result.manifest!.body.budget.proposal_slots_used).toBe(ledger.candidates.length)
+      expect(readFileSync(join(result.runRoot, 'session/session.jsonl'), 'utf8').length).toBeGreaterThan(0)
+    } finally {
+      if (result !== undefined) cleanup(result.runRoot)
+      rmSync(root, { recursive: true, force: true })
     }
   }, SMOKE_TIMEOUT_MS)
 

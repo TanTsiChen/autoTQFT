@@ -390,9 +390,11 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       await agent.whenIdle()
     }
     if (worker.config.program === 'numerical-study' && numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure) !== 'interrupted') {
+      await worker.drain()
       await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
         agent.followup(createUserMessage({ content: [{ type: 'text', text: message }], source: { kind: 'user' } }))
         await agent.whenIdle()
+        await worker.drain()
         return numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure)
       }, undefined, undefined, numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure))
     }
@@ -406,6 +408,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     // Closing this host elsewhere never kills their independent execution.
     try { await worker.drain() }
     catch (error) {
+      if (worker.workerExitState !== 'crashed') throw error
       terminal = 'failed'
       internals.stderr.write(`autotqft-run: accepted operation unavailable; preserving session and original evidence: ${error instanceof Error ? error.message : String(error)}\n`)
     }
@@ -437,7 +440,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     let workerLedger: WorkerLedger = {}
     let ledgerSource: 'rpc' | 'disk' | 'none' = 'none'
     try {
-      workerLedger = await worker.call('ledger', {}, 30_000) as WorkerLedger
+      workerLedger = await worker.call('ledger', {}) as WorkerLedger
       ledgerSource = 'rpc'
     } catch (error) {
       internals.stderr.write(`autotqft-run: worker ledger unavailable over the protocol: ${error instanceof Error ? error.message : String(error)}\n`)
@@ -645,7 +648,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     // accounting_mismatch and the violations stay beside it.
     if (ledgerSource === 'rpc') {
       try {
-        const verdict = await worker.call('validate_run_manifest', { manifest: { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${'0'.repeat(64)}`, body } }, 30_000) as { conforms: boolean; errors: string[] }
+        const verdict = await worker.call('validate_run_manifest', { manifest: { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${'0'.repeat(64)}`, body } }) as { conforms: boolean; errors: string[] }
         if (!verdict.conforms) {
           internals.stderr.write(`autotqft-run: manifest violates autotqft-dsh-run@v1: ${verdict.errors.join('; ')}\n`)
           writeFileSync(join(root, 'session', 'contract-violations.json'), JSON.stringify({ authority: AUTHORITY, errors: verdict.errors }, null, 1) + '\n')
@@ -658,6 +661,16 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         terminal = 'accounting_mismatch'
       }
     }
+    // Join the writer, including cleanup and late accounting calls, before
+    // sealing its checkpoint. Observation outages leave finalization pending.
+    try { await worker.drain(true) }
+    catch (error) {
+      if (worker.workerExitState !== 'crashed') throw error
+      body.terminal.state = terminal = 'failed'
+    }
+    body.dsh.worker.exit_state = worker.workerExitState
+    if (body.session.worker_ledger_sha256 !== undefined)
+      body.session.worker_ledger_sha256 = sha256(readFileSync(join(root, 'worker/ledger.json')))
     const manifest = { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${sha256(JSON.stringify(body))}`, body }
     writeFileSync(join(root, 'autotqft-dsh-run.json'), JSON.stringify(manifest, null, 1) + '\n')
     internals.stdout.write(`autotqft-run: ${terminal} (worker ledger from ${ledgerSource}) ${join(root, 'autotqft-dsh-run.json')}\n`)

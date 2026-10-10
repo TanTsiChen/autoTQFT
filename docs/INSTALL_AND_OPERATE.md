@@ -2209,6 +2209,12 @@ If status observation is unavailable it waits rather than freezing a potentially
 changing ledger. This is observation retry, never automatic scientific rerun.
 Startup passes the filtered environment over a private one-use Unix socket,
 not tmux command arguments or a retained environment file.
+The adapter selects the configured Python command once from the caller's PATH
+and checkout, preserving virtual-environment symlinks. The selected path is used
+for both startup and subsequent controls; tmux's server PATH does not choose a
+different runtime. Startup diagnostics enter `worker.log` before the scientific
+module loads. A missing command or confirmed early process exit reports a
+startup failure; unavailable observation alone does not establish an exit.
 
 The local control entry is `python -B -m autotqft.worker_transport <run-root>`;
 it reads a JSON action from stdin and returns exact JSON. A read-only example

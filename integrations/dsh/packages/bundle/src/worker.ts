@@ -1,8 +1,8 @@
 /** DSH adapter to one independent serial Worker; waiting never cancels science. */
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { accessSync, constants, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { createServer } from 'node:net'
-import { join } from 'node:path'
+import { delimiter, join, resolve } from 'node:path'
 import { execFile, spawn } from 'node:child_process'
 import { promisify } from 'node:util'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -66,6 +66,23 @@ export function isOperation(value: unknown): value is Operation {
 
 type Settlement = (id: string, slotsCharged: number) => void
 
+/** Select once in the caller's execution environment, including relative PATH entries.
+ * Keep symlink spelling: resolving a virtualenv's interpreter to its target can
+ * change which environment Python loads. tmux's server PATH is not authoritative.
+ */
+function interpreter(config: Config, environment: NodeJS.ProcessEnv): string {
+  const candidates = config.python.includes('/') ? [config.python]
+    : (environment.PATH ?? '/usr/bin:/bin').split(delimiter).map(directory => join(directory, config.python))
+  for (const candidate of candidates) {
+    const path = resolve(config.checkout, candidate)
+    try {
+      accessSync(path, constants.X_OK)
+      if (statSync(path).isFile()) return path
+    } catch { /* Try the next PATH entry. Actual execution reports later failures. */ }
+  }
+  throw new Error('Configured Python command is unavailable; check the interpreter and PATH.')
+}
+
 /** A private one-use launch channel: environment values never enter tmux argv. */
 async function startWorker(name: string, config: Config, environment: NodeJS.ProcessEnv): Promise<void> {
   // AF_UNIX paths are short on macOS; an operator's TMPDIR can exceed that
@@ -77,7 +94,11 @@ async function startWorker(name: string, config: Config, environment: NodeJS.Pro
     client.on('error', () => undefined)
     client.end(JSON.stringify(environment))
   })
-  const bootstrap = `import json, os, socket, sys
+  const bootstrap = `import os, sys
+with open(os.path.join(sys.argv[3], 'worker.log'), 'a') as log:
+    os.dup2(log.fileno(), sys.stdout.fileno())
+    os.dup2(log.fileno(), sys.stderr.fileno())
+import json, socket
 with socket.socket(socket.AF_UNIX) as channel:
     channel.connect(sys.argv[1])
     environment = json.load(channel.makefile())
@@ -88,13 +109,26 @@ os.execve(sys.argv[2], [sys.argv[2], '-B', '-m', 'autotqft.dshworker', '--run-ro
       server.once('error', reject)
       server.listen(socket, resolve)
     })
-    await promisify(execFile)('tmux', ['new-session', '-d', '-s', name, '-n', 'compute', '-c', config.checkout,
+    const { stdout } = await promisify(execFile)('tmux', ['new-session', '-d', '-P', '-F', '#{pane_pid}', '-s', name, '-n', 'compute', '-c', config.checkout,
       config.python, '-I', '-B', '-c', bootstrap, socket,
       config.python, config.runRoot])
+    const pid = Number(stdout.trim())
+    if (!Number.isSafeInteger(pid) || pid <= 0) throw new Error('Worker startup did not return a process identifier')
     const limit = Date.now() + 30_000
     while (!existsSync(join(config.runRoot, 'worker/owner.json'))) {
       if (Date.now() >= limit) throw new Error('Worker startup unavailable; inspect worker.log')
-      await sleep(25)
+      // Only confirmed process disappearance ends startup early. An unavailable
+      // observation is not an exit; the owner's handshake still decides readiness.
+      try { process.kill(pid, 0) }
+      catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ESRCH') {
+          if (existsSync(join(config.runRoot, 'worker/owner.json'))) break
+          const detail = existsSync(join(config.runRoot, 'worker.log')) ? 'inspect worker.log'
+            : 'check the configured Python command and checkout'
+          throw new Error(`Worker exited before startup completed; ${detail}.`)
+        }
+      }
+      await sleep(100)
     }
   } finally {
     if (server.listening) server.close()
@@ -109,12 +143,14 @@ export default class AutotqftWorker extends Service {
   private readonly observers = new Set<Settlement>()
   private active: string | undefined
   private exitState: 'disposed' | 'crashed' = 'disposed'
+  private python: string
   private readonly connection = randomUUID()
   readonly ready: Promise<WorkerHello>
   readonly logPath: string
 
   constructor(ctx: Context, readonly config: Config) {
     super(ctx, 'autotqftWorker')
+    this.python = config.python
     this.logPath = join(config.runRoot, 'worker.log')
     this.ready = this.launch()
     ctx.effect(() => () => this.shutdown())
@@ -179,11 +215,13 @@ export default class AutotqftWorker extends Service {
       ...Object.fromEntries(['AUTOTQFT_DSH_ROUTE', 'AUTOTQFT_DSH_MODEL', 'AUTOTQFT_DSH_EFFORT'].filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]])),
     }
 
+    const environment = { ...scrubbedParentEnv(), ...env }
+    this.python = interpreter(this.config, environment)
     const endpoint = join(this.config.runRoot, 'worker/owner.json')
     if (!existsSync(endpoint)) {
       const name = 'autotqft-worker-' + createHash('sha256').update(this.config.runRoot).digest('hex').slice(0, 16)
       mkdirSync(this.config.runRoot, { recursive: true })
-      await startWorker(name, this.config, { ...scrubbedParentEnv(), ...env })
+      await startWorker(name, { ...this.config, python: this.python }, environment)
     }
     const owner = JSON.parse(readFileSync(endpoint, 'utf8')) as { hello: WorkerHello }
     if (owner.hello.selected_program !== this.config.program) throw new Error('Worker role differs from this connection')
@@ -200,7 +238,7 @@ export default class AutotqftWorker extends Service {
     return new Promise((resolve, reject) => {
       // This process only reads/writes transport records. Scientific execution
       // stays with the independent owner, even if this connection disappears.
-      const child = spawn(this.config.python, ['-B', '-m', 'autotqft.worker_transport', this.config.runRoot], {
+      const child = spawn(this.python, ['-B', '-m', 'autotqft.worker_transport', this.config.runRoot], {
         cwd: this.config.checkout, env: { ...scrubbedParentEnv(), PYTHONPATH: `${this.config.checkout}/prototype`, PYTHONDONTWRITEBYTECODE: '1' },
         stdio: ['pipe', 'pipe', 'pipe'],
       })

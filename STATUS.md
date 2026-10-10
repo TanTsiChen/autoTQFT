@@ -160,8 +160,13 @@ transport, adapter and caller. Local qualification passes: 171 Python tests,
 build and the common gate. [Full-chain corrective receiving](docs/reports/shared-host-lifetime-2026-10-09.md#full-chain-corrective-receiving--2026-10-10)
 passes 17 focused Python tests, 52 DSH controls, 14 actual-launcher cases,
 two terminal-operation/inference-loss probes and both original receiving
-probes. The production correction is received unchanged; independent review
-of the corrected PR #213 head remains open. No merge or issue closure is implied.
+probes. That production correction was received unchanged. Subsequent review
+of `a66cad6c4` reproduced a PATH-command startup regression. The
+[startup correction](docs/reports/shared-host-lifetime-2026-10-09.md#startup-command-correction--2026-10-10)
+selects one interpreter for startup/control and retains early diagnostics;
+58 DSH tests, 17 focused Python controls and 15 actual-launcher cases pass,
+including a PATH-based public CLI run. Independent review of the updated
+PR #213 head remains open. No merge or issue closure is implied.
 Earlier focused receiving is not a claim that the entire lifecycle is qualified.
 No live-model or numerical-reconstruction receiving is implied.
 

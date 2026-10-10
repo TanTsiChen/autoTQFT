@@ -1,10 +1,10 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
@@ -421,4 +421,78 @@ describe('shared Worker lifetime at the actual DSH tool adapter', () => {
       rmSync(root, { recursive: true, force: true })
     }
   }, 20_000)
+
+  it.each(['PATH', 'PATH-default', 'relative', 'absolute'])('uses one configured interpreter throughout actual startup and control (%s)', async form => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-interpreter-'))
+    const command = join(root, form === 'PATH-default' ? 'python' : 'selected python')
+    const runRoot = join(root, 'run')
+    const calls = join(root, 'interpreter-calls.jsonl')
+    const name = 'autotqft-worker-' + createHash('sha256').update(runRoot).digest('hex').slice(0, 16)
+    const previousPath = process.env.PATH
+    const previousThreads = process.env.AUTOTQFT_EXECUTION_THREADS
+    const ctx = new Context()
+    const originalKill = process.kill.bind(process)
+    let unavailable = 0
+    const observation = form === 'PATH' ? vi.spyOn(process, 'kill').mockImplementation((pid, signal) => {
+      if (signal === 0) { unavailable++; throw Object.assign(new Error('Controlled unavailable startup observation'), { code: 'EPERM' }) }
+      return originalKill(pid, signal)
+    }) : undefined
+    const executable = execFileSync(python, ['-B', '-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim()
+    writeFileSync(command, `#!${executable}
+import json, os, sys
+phase = 'bootstrap' if '-c' in sys.argv else 'worker' if 'autotqft.dshworker' in sys.argv else 'control'
+with open(${JSON.stringify(calls)}, 'a') as log:
+    log.write(json.dumps(dict(phase=phase, cwd=os.getcwd(), threads=os.environ.get('OMP_NUM_THREADS'))) + '\\n')
+os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
+`, { mode: 0o755 })
+    try {
+      process.env.PATH = dirname(command) + ':' + (previousPath ?? '/usr/bin:/bin')
+      process.env.AUTOTQFT_EXECUTION_THREADS = '2'
+      const selected = form.startsWith('PATH') ? basename(command) : form === 'relative' ? relative(checkout, command) : command
+      await ctx.plugin(Worker, { python: selected, checkout, runRoot, program: 'finite-symmetry', requestTimeoutMs: 1000 })
+      await ctx.autotqftWorker.ready
+      observation?.mockRestore()
+      if (form === 'PATH') expect(unavailable).toBeGreaterThan(0)
+      // Later PATH changes must not switch the command used for control calls.
+      if (previousPath === undefined) delete process.env.PATH
+      else process.env.PATH = previousPath
+      expect(await ctx.autotqftWorker.call('ledger', {})).toHaveProperty('candidates')
+      await ctx.autotqftWorker.drain(true)
+      const seen = readFileSync(calls, 'utf8').trim().split('\n').map(line => JSON.parse(line))
+      expect(seen.map(row => row.phase)).toEqual(expect.arrayContaining(['bootstrap', 'worker', 'control']))
+      expect(seen.every(row => row.cwd === checkout)).toBe(true)
+      expect(seen.find(row => row.phase === 'worker').threads).toBe('2')
+      expect(JSON.parse(readFileSync(join(runRoot, 'worker/owner.json'), 'utf8')).state).toBe('closed')
+    } finally {
+      observation?.mockRestore()
+      if (previousPath === undefined) delete process.env.PATH
+      else process.env.PATH = previousPath
+      if (previousThreads === undefined) delete process.env.AUTOTQFT_EXECUTION_THREADS
+      else process.env.AUTOTQFT_EXECUTION_THREADS = previousThreads
+      await ctx.fiber.dispose()
+      try { execFileSync('tmux', ['kill-session', '-t', name], { stdio: 'ignore' }) } catch { /* already exited */ }
+      rmSync(root, { recursive: true, force: true })
+    }
+  }, 40_000)
+
+  it.each(['missing-command', 'module-load'])('reports actual startup failure before the observation timeout (%s)', async failure => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-startup-failure-'))
+    const name = 'autotqft-worker-' + createHash('sha256').update(root).digest('hex').slice(0, 16)
+    const ctx = new Context()
+    try {
+      const began = Date.now()
+      await ctx.plugin(Worker, { python: failure === 'missing-command' ? 'autotqft-missing-python-command' : python,
+        checkout: failure === 'module-load' ? root : checkout, runRoot: root,
+        program: 'finite-symmetry', requestTimeoutMs: 1000 })
+      await expect(ctx.autotqftWorker.ready).rejects.toThrow(failure === 'missing-command'
+        ? 'Configured Python command is unavailable' : 'Worker exited before startup completed')
+      expect(Date.now() - began).toBeLessThan(10_000)
+      expect(existsSync(join(root, 'worker/owner.json'))).toBe(false)
+      if (failure === 'module-load') expect(readFileSync(join(root, 'worker.log'), 'utf8')).toContain('autotqft.dshworker')
+    } finally {
+      await ctx.fiber.dispose()
+      try { execFileSync('tmux', ['kill-session', '-t', name], { stdio: 'ignore' }) } catch { /* already exited */ }
+      rmSync(root, { recursive: true, force: true })
+    }
+  }, 40_000)
 })

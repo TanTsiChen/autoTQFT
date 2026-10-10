@@ -13,7 +13,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { numericalTurnOutcome, reviewNumericalJobs } from '../src/run-surface.js'
@@ -1722,8 +1722,10 @@ print(json_text(result))
     } finally { rmSync(modules, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
 
-  it('runs one accounted turn to a conforming manifest and disposes the worker', () => {
-    const run = launch('ok', 'mock-llm.patch.yml')
+  it.each(['configured', 'PATH'])('runs one accounted turn to a conforming manifest and disposes the worker (%s interpreter)', mode => {
+    const python = required('AUTOTQFT_PYTHON')
+    const run = launch('ok-'+mode, 'mock-llm.patch.yml', [], undefined, false, mode === 'PATH'
+      ? { AUTOTQFT_PYTHON: basename(python), PATH: dirname(python)+':'+(process.env.PATH ?? '/usr/bin:/bin') } : {})
     try {
       expect(run.status, run.stderr.slice(-2000)).toBe(0)
       expect(run.workerAlive).toBe('')

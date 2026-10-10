@@ -101,6 +101,67 @@ numerical reconstruction, full release, machine-crash recovery or new category
 research is qualified here. The correction is ready for an updated PR head and
 independent review; merging and issue closure remain separate decisions.
 
+### Startup command correction — 2026-10-10
+
+[Independent review of `a66cad6c4`](https://github.com/TanTsiChen/autoTQFT/pull/213#issuecomment-6093681840)
+reproduced a new startup regression: the private environment bootstrap passed
+a bare Python command to `execve`, which does not search PATH. Earlier receiving
+used an absolute interpreter. Many transport controls also attach to an already
+started Worker; their passing results do not qualify the real startup boundary.
+
+The root is inconsistent command selection across the caller, tmux, bootstrap
+and later control processes. Merely adding another PATH lookup in the bootstrap
+would still let the caller and tmux server select different interpreters. The
+adapter now selects the command once using its caller environment and checkout,
+then uses that absolute path for startup and all controls. Symlink spelling is
+preserved so a virtual environment is not replaced by its base interpreter.
+Relative commands, relative PATH entries and command names containing spaces
+keep normal argument semantics. No machine-local setting is added to the repo.
+
+The same audit covered failure delivery. The bootstrap opens the existing
+`worker.log` before importing the scientific Worker. Before the owner handshake,
+confirmed disappearance of tmux's launched process reports startup failure
+without waiting out the observation window. An unavailable process observation
+does not imply exit. Readiness still comes only from the existing owner record;
+this transient startup check supplies no admission authority or new registry.
+
+| Boundary reviewed | Owner / disposition |
+| --- | --- |
+| Interpreter selection and environment | The DSH adapter selects one command; the existing private socket carries filtered environment values. No environment values enter tmux argv or a retained environment file. |
+| Startup and diagnostics | The adapter waits for the owner handshake. Missing commands fail before launch; an import failure retains its diagnostic and reports early process exit. |
+| Admission, stop and execution state | Existing locked Python transport remains authoritative. The prior closing/stale-connection corrections are unchanged. |
+| Observation and settlement | Existing adapter result retrieval and once-only accounting remain unchanged. A missing observation does not resubmit work or prove execution failure. |
+| Supervision and finalization | Existing run surface drains accepted work and joins the writer before sealing. Initial/follow-up numerical calls and retained lattice evidence remain affected consumer checks. |
+
+The only changed production file in this additional correction is `worker.ts`.
+No mathematical verifier, scientific instruction, numerical executor, DSH
+dependency or operating-system compatibility layer is changed.
+
+Validation on the corrected source:
+
+- Both new PATH/default-command controls fail on `a66cad6c4` after about 30
+  seconds, then pass after correction.
+- All 58 DSH lifetime/policy/drift tests pass. The six added cases cover default
+  and custom PATH commands, relative and absolute paths, later PATH changes,
+  unavailable startup observation, thread-environment delivery, missing commands
+  and module-load failure. Actual tmux startup and synthetic proxy privacy checks
+  pass; no real credentials are inspected.
+- All 17 focused Python transport/interrupted-prefix controls pass. The earlier
+  complete scientific receiving remains recorded evidence, not rerun coverage.
+- All 15 selected actual-launcher cases pass, including both configured and
+  PATH-resolved public CLI runs, complete category proofs, numerical supervision,
+  pause/continuation, frozen comparison/history and lattice recovery. The other
+  64 composition cases were not selected. Inference is scripted; scientific
+  operations run normally.
+- TypeScript build, common development gate, privacy, lifecycle, ledger and
+  changed-document link checks pass. The native push gate remains the required
+  publication check on the committed head.
+
+Compact `pr213-startup-*` and `pr213-default-startup-before.log` logs remain in
+the same external work unit. No new large research product or source snapshot
+was created. Independent review of the corrected PR head is still required;
+no merge, issue closure or numerical reconstruction receiving is authorized here.
+
 Issue #171 concerns the shared caller, not category validity. The original
 bridge removed a pending waiter on timeout or cancellation while the serial
 Worker continued dispatch. A second call could expire in the pipe and still

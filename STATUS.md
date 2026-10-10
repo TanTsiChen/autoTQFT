@@ -171,9 +171,16 @@ unbounded in-flight status observation. The
 also addresses typed post-admission reply loss and retryable stop delivery,
 while preserving single interruption during cleanup. Qualification passes
 19 focused Python tests, 62 DSH tests, 14 additional process probes and 15
-selected actual-launcher cases. No extra task registry, scientific timeout or
-numerical implementation is introduced. Independent review of the updated
-PR #213 head remains required. No merge or issue closure is implied.
+selected actual-launcher cases. Review of `d32adcd3f` subsequently reproduced
+late-start release loss. Theory's bounded ownership correction also unifies
+release retry and cancellable observation and distinguishes the terminal record
+from actual process exit. [Full-chain receiving](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#full-chain-receiving-of-the-ownership-correction--2026-10-10)
+accepts its two production files unchanged: 18 Python tests, 73 DSH controls,
+20 selected actual-launcher cases and both original scientific/accounting probes
+pass. The duplicate caller polling loop and fixed disposal sleep are removed;
+no extra registry, scientific deadline or numerical method is introduced.
+Independent review of the corrected PR #213 head remains required. No merge
+or issue closure is implied.
 Earlier focused receiving is not a claim that the entire lifecycle is qualified.
 No live-model or numerical-reconstruction receiving is implied.
 

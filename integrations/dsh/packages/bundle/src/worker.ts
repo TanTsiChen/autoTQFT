@@ -53,12 +53,13 @@ export interface Operation {
   method: string
   state: 'running' | 'stopping' | 'completed' | 'interrupted' | 'unavailable'
   owner_state?: OwnerState
+  owner_alive?: boolean
   slots_charged?: number
   reply?: { result?: unknown; error?: { data: WorkerErrorData; code: number } }
 }
 
 type OwnerState = 'running' | 'closing' | 'closed' | 'failed'
-type Status = (Operation | { state: 'idle' }) & { owner_state: OwnerState }
+type Status = (Operation | { state: 'idle' }) & { owner_state: OwnerState; owner_alive: boolean }
 
 export function isOperation(value: unknown): value is Operation {
   return value !== null && typeof value === 'object' && 'kind' in value && value.kind === 'worker_operation'
@@ -114,9 +115,7 @@ os.execve(sys.argv[2], [sys.argv[2], '-B', '-m', 'autotqft.dshworker', '--run-ro
       config.python, config.runRoot])
     const pid = Number(stdout.trim())
     if (!Number.isSafeInteger(pid) || pid <= 0) throw new Error('Worker startup did not return a process identifier')
-    const limit = Date.now() + 30_000
     while (!existsSync(join(config.runRoot, 'worker/owner.json'))) {
-      if (Date.now() >= limit) throw new Error('Worker startup unavailable; inspect worker.log')
       // Only confirmed process disappearance ends startup early. An unavailable
       // observation is not an exit; the owner's handshake still decides readiness.
       try { process.kill(pid, 0) }
@@ -145,6 +144,9 @@ export default class AutotqftWorker extends Service {
   private exitState: 'disposed' | 'crashed' = 'disposed'
   private python: string
   private readonly connection = randomUUID()
+  private connectionAttempted = false
+  private readonly startup: Promise<WorkerHello>
+  private release: Promise<void> | undefined
   readonly ready: Promise<WorkerHello>
   readonly logPath: string
 
@@ -152,7 +154,13 @@ export default class AutotqftWorker extends Service {
     super(ctx, 'autotqftWorker')
     this.python = config.python
     this.logPath = join(config.runRoot, 'worker.log')
-    this.ready = this.launch()
+    // The caller may stop waiting, but disposal still owns eventual startup
+    // and release of this connection. A readiness timeout cannot abandon it.
+    this.startup = this.launch()
+    this.ready = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Worker startup unavailable; inspect worker.log')), 30_000)
+      this.startup.then(resolve, reject).finally(() => clearTimeout(timer))
+    })
     ctx.effect(() => () => this.shutdown())
   }
 
@@ -221,10 +229,13 @@ export default class AutotqftWorker extends Service {
     if (!existsSync(endpoint)) {
       const name = 'autotqft-worker-' + createHash('sha256').update(this.config.runRoot).digest('hex').slice(0, 16)
       mkdirSync(this.config.runRoot, { recursive: true })
+      this.connectionAttempted = true
       await startWorker(name, { ...this.config, python: this.python }, environment)
     }
     const owner = JSON.parse(readFileSync(endpoint, 'utf8')) as { hello: WorkerHello }
     if (owner.hello.selected_program !== this.config.program) throw new Error('Worker role differs from this connection')
+    // An attach reply can fail after its effect, just like a submission reply.
+    this.connectionAttempted = true
     this.helloFacts = await this.control({ action: 'attach', pid: process.pid }) as WorkerHello
     // One locked snapshot; completion may remove active.json during reconnect.
     // Do not settle before policy subscribers have restored their reservations.
@@ -311,20 +322,31 @@ export default class AutotqftWorker extends Service {
   async observe(id: string, waitMs = 0, signal?: AbortSignal): Promise<Operation> {
     const until = Date.now() + waitMs
     let nextHealth = 0
+    let unavailable = false
+    let retryDelay = 250
     while (true) {
       let operation = this.retained(id)
       if (operation.state !== 'completed' && !signal?.aborted && Date.now() >= nextHealth) {
-        nextHealth = Date.now() + 5000
         // A zero wait requests one bounded status sample, without polling.
         const sampleMs = waitMs === 0 ? this.config.requestTimeoutMs : Math.min(this.config.requestTimeoutMs, Math.max(1, until - Date.now()))
-        try { operation = await this.control({ action: 'status', operation: id }, signal, sampleMs) as Operation }
+        try {
+          operation = await this.control({ action: 'status', operation: id }, signal, sampleMs) as Operation
+          unavailable = false
+          retryDelay = 250
+          nextHealth = Date.now() + 5000
+        }
         catch {
           operation = this.retained(id)
-          if (operation.state !== 'completed') operation = { ...operation, state: 'unavailable' }
+          unavailable = true
+          nextHealth = Date.now() + retryDelay
+          retryDelay = Math.min(5000, retryDelay * 2)
         }
       }
+      if (unavailable && operation.state !== 'completed') operation = { ...operation, state: 'unavailable' }
       this.settle(operation)
-      if (operation.state === 'completed' || operation.state === 'interrupted' || operation.state === 'unavailable' || signal?.aborted === true || Date.now() >= until) return operation
+      if (operation.state === 'completed' || operation.state === 'interrupted' || signal?.aborted === true || Date.now() >= until) return operation
+      // Back off status subprocesses, not retained completion or cancellation.
+      // Every consumer uses this one wait and its original deadline.
       await sleep(Math.min(100, Math.max(1, until - Date.now())), undefined, signal === undefined ? {} : { signal }).catch(() => undefined)
     }
   }
@@ -336,19 +358,38 @@ export default class AutotqftWorker extends Service {
   }
 
   /** Disposal releases the connection; the independent owner finishes accepted work. */
-  async shutdown(): Promise<void> {
-    await this.ready.catch(() => undefined)
-    await this.control({ action: 'detach', pid: process.pid }).catch(() => undefined)
-    if (this.active === undefined) await sleep(100)
+  shutdown(): Promise<void> {
+    return this.release ??= this.releaseConnection()
+  }
+
+  private async releaseConnection(): Promise<void> {
+    await this.startup.catch(() => undefined)
+    // Startup has now either handed over a connection or definitively failed.
+    // Preflight failures must not attempt controls using an invalid interpreter.
+    if (!this.connectionAttempted || !existsSync(join(this.config.runRoot, 'worker/owner.json'))) return
+    let delay = 250
+    while (true) {
+      try {
+        // Idempotent and connection-scoped: a lost reply can be retried without
+        // releasing a successor, stopping science or adding another registry.
+        await this.control({ action: 'detach', pid: process.pid })
+        return
+      } catch {
+        if (delay === 250)
+          process.stderr.write('autotqft-worker: release unavailable; retaining responsibility for this connection.\n')
+        await sleep(delay)
+        delay = Math.min(5000, delay * 2)
+      }
+    }
   }
 
   /** Observe accepted work; finalization also releases and joins its sole writer. */
   async drain(close = false): Promise<void> {
+    if (close) await this.shutdown()
     let status: Status
     let observationDelay = 250
     while (true) {
       try {
-        if (close) await this.control({ action: 'detach', pid: process.pid })
         status = await this.control({ action: 'status' }) as Status
       } catch {
         // Observation failure is not execution failure. Never freeze a ledger
@@ -366,7 +407,7 @@ export default class AutotqftWorker extends Service {
         await this.observe(status.operation, 5000)
         continue
       }
-      if (close && status.owner_state === 'running') { await sleep(100); continue }
+      if (close && status.owner_alive) { await sleep(100); continue }
       break
     }
     for (const file of readdirSync(join(this.config.runRoot, 'worker/operations'))) {
@@ -380,13 +421,7 @@ export default class AutotqftWorker extends Service {
 
   /** Synchronous consumers receive a result or a typed nonresult, never a handle disguised as data. */
   async call(method: string, params: Record<string, unknown>, timeoutMs = Number.MAX_SAFE_INTEGER, signal?: AbortSignal): Promise<unknown> {
-    let value = await this.dispatch(method, params, timeoutMs, signal)
-    let observationDelay = 250
-    while (isOperation(value) && value.state === 'unavailable' && timeoutMs === Number.MAX_SAFE_INTEGER && !signal?.aborted) {
-      await sleep(observationDelay)
-      observationDelay = Math.min(5000, observationDelay * 2)
-      value = this.result(await this.observe(value.operation, timeoutMs, signal))
-    }
+    const value = await this.dispatch(method, params, timeoutMs, signal)
     if (isOperation(value)) throw new WorkerError({ class: 'unresolved', reason:
       `Operation ${value.operation} is ${value.state}; observe that operation instead of resubmitting.` }, -32001, value)
     return value

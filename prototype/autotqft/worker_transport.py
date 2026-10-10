@@ -62,17 +62,20 @@ def operation_path(root, identifier):
     return root/'operations'/(identifier+'.json')
 
 
-def owner_state(owner):
-    if owner['state'] in {'closed', 'failed'}:
-        return owner['state']
-    return owner['state'] if process(owner) is not None else 'failed'
+def owner_status(owner):
+    # Cleanup can publish a terminal state before Python finishes exiting.
+    # Observe the recorded process identity here, not with a second PID-only
+    # check in the host. A failed observation remains an operational failure.
+    alive = process(owner) is not None
+    state = owner['state'] if alive or owner['state'] in {'closed', 'failed'} else 'failed'
+    return {'owner_state': state, 'owner_alive': alive}
 
 
 def require_connection(root, request, owner):
     connection = read(root/'connection.json')
     if connection['connection'] != request['connection'] or connection['released']:
         raise Refused('Connection released or replaced; no mutation was admitted.')
-    if owner_state(owner) != 'running':
+    if owner['state'] != 'running' or process(owner) is None:
         raise Refused('Worker is closing or exited; retain its results and use a fresh research invocation.')
 
 
@@ -96,7 +99,7 @@ def bound_record(root, request):
 
 
 def view(result, owner):
-    result['owner_state'] = owner_state(owner)
+    result.update(owner_status(owner))
     if result['state'] != 'completed' and result['owner_state'] in {'closed', 'failed'}:
         result['state'] = 'interrupted'
     return result
@@ -123,7 +126,7 @@ def control(run_root, request):
             return {'ok': True}
         if action == 'status' and not request.get('operation'):
             identifier = read(root/'active.json')['operation'] if (root/'active.json').exists() else owner.get('last_operation')
-            return {'state': 'idle', 'owner_state': owner_state(owner)} if identifier is None else view(record(root, identifier), owner)
+            return dict(state='idle', **owner_status(owner)) if identifier is None else view(record(root, identifier), owner)
         identifier = request['operation']
         path = operation_path(root, identifier)
         if action == 'status' and 'method' in request:

@@ -1836,7 +1836,7 @@ prepare_task(r/'model.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs=
     } finally { cleanup(root) }
   }, SMOKE_TIMEOUT_MS)
 
-  it.each(['observation-outage', 'idle-loss', 'cleanup-failure'])('finalizes only a quiescent, truthfully classified Worker (%s)', mode => {
+  it.each(['observation-outage', 'idle-loss', 'cleanup-failure', 'delayed-exit', 'delayed-failed-exit'])('finalizes only a quiescent, truthfully classified Worker (%s)', mode => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-finalization-'))
     const interpreter = join(root, 'python')
     writeFileSync(interpreter, `#!${required('AUTOTQFT_PYTHON')}
@@ -1854,10 +1854,14 @@ if 'autotqft.dshworker' in sys.argv and '--persistent' in sys.argv:
         return dispatch(self, method, params)
     def controlled_close(self):
         close(self)
-        if mode == 'cleanup-failure': raise RuntimeError('controlled cleanup failure')
+        if mode in {'cleanup-failure', 'delayed-failed-exit'}: raise RuntimeError('controlled cleanup failure')
     dshworker.Worker.dispatch = controlled_dispatch
     dshworker.Worker.close = controlled_close
-    sys.exit(dshworker.main())
+    try:
+        sys.exit(dshworker.main())
+    finally:
+        if mode in {'delayed-exit', 'delayed-failed-exit'}:
+            time.sleep(.5)
 if 'autotqft.worker_transport' in sys.argv:
     from autotqft import worker_transport as t
     control = t.control
@@ -1887,9 +1891,10 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
     let result: ReturnType<typeof launch> | undefined
     try {
       result = launch('finalization-'+mode, patch, [], undefined, false, { AUTOTQFT_PYTHON: interpreter })
-      expect(result.status, result.stderr).toBe(mode === 'observation-outage' ? 0 : 1)
-      expect(result.manifest!.body.terminal.state).toBe(mode === 'observation-outage' ? 'completed' : 'failed')
-      expect(result.manifest!.body.dsh.worker.exit_state).toBe(mode === 'observation-outage' ? 'disposed' : 'crashed')
+      const orderly = mode === 'observation-outage' || mode === 'delayed-exit'
+      expect(result.status, result.stderr).toBe(orderly ? 0 : 1)
+      expect(result.manifest!.body.terminal.state).toBe(orderly ? 'completed' : 'failed')
+      expect(result.manifest!.body.dsh.worker.exit_state).toBe(orderly ? 'disposed' : 'crashed')
       expect(result.workerAlive).toBe('')
       expect(result.manifest!.body.candidates.length).toBeGreaterThan(0)
       const ledger = JSON.parse(readFileSync(join(result.runRoot, 'worker/ledger.json'), 'utf8'))

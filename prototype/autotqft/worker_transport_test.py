@@ -57,7 +57,13 @@ def dispatch(self, method, params):
     return original(self, method, params)
 dshworker.Worker.dispatch = dispatch
 dshworker.Worker.close = close
-worker_transport.serve(dshworker.configured_worker, Path(os.environ['AUTOTQFT_RUN_ROOT']))
+root = Path(os.environ['AUTOTQFT_RUN_ROOT'])
+try:
+    worker_transport.serve(dshworker.configured_worker, root)
+finally:
+    if (root/'slow-exit').exists():
+        (root/'exit-pending').touch()
+        time.sleep(.5)
 '''
 
 
@@ -182,10 +188,36 @@ class TransportTest(unittest.TestCase):
 
     def test_cleanup_failure_is_not_an_orderly_exit(self):
         (self.root/'fail-close').touch()
+        (self.root/'slow-exit').touch()
         self.request(action='detach', pid=os.getpid())
+        self.until(lambda: (self.root/'exit-pending').exists())
+        status = self.request(action='status')['result']
+        self.assertEqual(status['owner_state'], 'failed')
+        self.assertTrue(status['owner_alive'])
         self.process.wait(timeout=3)
         self.assertNotEqual(self.process.returncode, 0)
-        self.assertEqual(self.request(action='status')['result']['owner_state'], 'failed')
+        status = self.request(action='status')['result']
+        self.assertEqual(status['owner_state'], 'failed')
+        self.assertFalse(status['owner_alive'])
+
+    def test_closed_record_does_not_claim_process_exit(self):
+        self.submit('retained', seconds=0)
+        original = self.completed('retained')['reply']
+        (self.root/'slow-exit').touch()
+        self.request(action='detach', pid=os.getpid())
+        self.until(lambda: (self.root/'exit-pending').exists())
+        status = self.request(action='status')['result']
+        self.assertEqual(status['owner_state'], 'closed')
+        self.assertTrue(status['owner_alive'])
+        self.assertEqual(status['reply'], original)
+        with mock.patch.object(worker_transport, 'process', side_effect=worker_transport.psutil.AccessDenied()):
+            with self.assertRaises(worker_transport.psutil.AccessDenied):
+                self.request(action='status')
+        self.process.wait(timeout=3)
+        status = self.request(action='status')['result']
+        self.assertEqual(status['owner_state'], 'closed')
+        self.assertFalse(status['owner_alive'])
+        self.assertEqual(status['reply'], original)
 
     def test_explicit_stop_waits_for_child_cleanup_and_next_request(self):
         self.submit('child', method='control.child')

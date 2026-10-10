@@ -417,6 +417,226 @@ with (root/'worker/control.lock').open('a') as lease:
     }
   }, 15_000)
 
+  it('cancels the observation retry wait without stopping or resubmitting the method', async () => {
+    const { root, child, ctx } = await setup('method-development')
+    const worker = ctx.autotqftWorker as any
+    const control = worker.control.bind(worker)
+    const abort = new AbortController()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let cancelledAt = 0
+    try {
+      await worker.call('method-development.propose_method', {
+        name: 'partial-accounting', statement, python_source: methodSource, rationale: 'Observation cancellation control',
+      })
+      let statuses = 0
+      worker.control = async (...args: Parameters<typeof control>) => {
+        if (args[0].action === 'status') {
+          if (++statuses === 6) timer = setTimeout(() => { cancelledAt = Date.now(); abort.abort() }, 50)
+          throw new Error('controlled observation outage during retry')
+        }
+        return control(...args)
+      }
+      const error = await worker.call('method-development.run_method', {
+        name: 'partial-accounting', slots: 1, parameters: [{ n: 1, pause: true }], seconds: 20,
+      }, undefined, abort.signal).then(() => undefined, (error: unknown) => error)
+      expect(cancelledAt).toBeGreaterThan(0)
+      expect(Date.now() - cancelledAt).toBeLessThan(1000)
+      expect(error).toBeInstanceOf(WorkerError)
+      expect(error.data.class).toBe('unresolved')
+      worker.control = control
+      const pending = await worker.current()
+      expect(pending.operation).toBe(error.operation.operation)
+      expect(pending.state).toBe('running')
+      expect(child.exitCode).toBeNull()
+      await worker.stop(pending.operation)
+      expect((await worker.observe(pending.operation, 5000)).state).toBe('completed')
+    } finally {
+      clearTimeout(timer)
+      worker.control = control
+      const current = await worker.current()
+      if (isOperation(current) && current.state === 'running') await worker.stop(current.operation)
+      await cleanup(ctx, child, root)
+    }
+  }, 25_000)
+
+  it('keeps one observation deadline through outages and reads completion without healthy status', async () => {
+    const { root, child, ctx } = await setup()
+    const worker = ctx.autotqftWorker as any
+    const control = worker.control.bind(worker)
+    try {
+      const pending = await worker.call('finite-symmetry.propose', { slots: 1 }, 1)
+        .catch((error: WorkerError) => error.operation)
+      expect(isOperation(pending)).toBe(true)
+      let statuses = 0
+      worker.control = async (...args: Parameters<typeof control>) => {
+        if (args[0].action === 'status') { statuses++; throw new Error('controlled observation outage') }
+        return control(...args)
+      }
+      const began = Date.now()
+      expect((await worker.observe(pending.operation, 500)).state).toBe('unavailable')
+      expect(Date.now() - began).toBeGreaterThanOrEqual(450)
+      expect(Date.now() - began).toBeLessThan(1000)
+      expect(statuses).toBeGreaterThan(1)
+      const completed = await worker.observe(pending.operation, 5000)
+      expect(completed.state).toBe('completed')
+      expect(completed.reply.result.candidates).toHaveLength(1)
+      expect(worker.workerExitState).not.toBe('crashed')
+      worker.control = control
+      expect((await worker.call('ledger', {})).candidates).toHaveLength(1)
+    } finally {
+      worker.control = control
+      await cleanup(ctx, child, root)
+    }
+  }, 10_000)
+
+  it.each(['role', 'interpreter', 'occupied'])('disposes refused startup without releasing the existing connection (%s)', async failure => {
+    const { root, child, ctx } = await setup()
+    const rejected = new Context()
+    try {
+      const original = readFileSync(join(root, 'worker/connection.json'))
+      await rejected.plugin(Worker, {
+        python: failure === 'interpreter' ? 'autotqft-missing-python-command' : python, checkout, runRoot: root,
+        program: failure === 'role' ? 'method-development' : 'finite-symmetry', requestTimeoutMs: 1000,
+      })
+      await expect(rejected.autotqftWorker.ready).rejects.toThrow(failure === 'role' ? 'Worker role differs'
+        : failure === 'interpreter' ? 'Configured Python command is unavailable' : 'Worker already has a connection')
+      await rejected.fiber.dispose()
+      expect(readFileSync(join(root, 'worker/connection.json'))).toEqual(original)
+      expect(await ctx.autotqftWorker.call('ledger', {})).toHaveProperty('candidates')
+    } finally {
+      await rejected.fiber.dispose()
+      await cleanup(ctx, child, root)
+    }
+  }, 10_000)
+
+  it('releases its connection when an attach acknowledgement is lost after the effect', async () => {
+    const { root, child, ctx } = await setup()
+    const worker = ctx.autotqftWorker
+    const receiver = new Context()
+    const control = (Worker.prototype as any).control
+    let spy: ReturnType<typeof vi.spyOn> | undefined
+    try {
+      const pending = await worker.call('finite-symmetry.propose', { slots: 1 }, 1)
+        .catch((error: WorkerError) => error.operation) as Operation
+      expect(isOperation(pending)).toBe(true)
+      await worker.shutdown()
+      spy = vi.spyOn(Worker.prototype as any, 'control').mockImplementation(async function (this: Worker, ...args: any[]) {
+        const result = await control.apply(this, args)
+        if (args[0].action === 'attach') throw new Error('controlled lost attach acknowledgement')
+        return result
+      })
+      await receiver.plugin(Worker, { python, checkout, runRoot: root, program: 'finite-symmetry', requestTimeoutMs: 1000 })
+      await expect(receiver.autotqftWorker.ready).rejects.toThrow('controlled lost attach acknowledgement')
+      spy.mockRestore()
+      await receiver.fiber.dispose()
+      expect(JSON.parse(readFileSync(join(root, 'worker/connection.json'), 'utf8')).released).toBe(true)
+      const completed = await worker.observe(pending.operation, 5000)
+      expect(completed.state).toBe('completed')
+      expect(completed.reply?.result).toHaveProperty('candidates')
+    } finally {
+      spy?.mockRestore()
+      await receiver.fiber.dispose()
+      await cleanup(ctx, child, root)
+    }
+  }, 15_000)
+
+  it.each(['before', 'after'])('retains release responsibility when detach delivery fails %s its effect', async failure => {
+    const { root, child, ctx } = await setup()
+    const worker = ctx.autotqftWorker as any
+    const control = worker.control.bind(worker)
+    let detaches = 0
+    try {
+      worker.control = async (...args: Parameters<typeof control>) => {
+        if (args[0].action === 'detach' && ++detaches === 1) {
+          if (failure === 'after') await control(...args)
+          throw new Error('controlled transient detach delivery failure')
+        }
+        return control(...args)
+      }
+      await ctx.fiber.dispose()
+      expect(JSON.parse(readFileSync(join(root, 'worker/connection.json'), 'utf8')).released).toBe(true)
+      // Disposal, explicit release and terminal joining share one release owner.
+      await Promise.all([worker.shutdown(), worker.drain(true)])
+      expect(detaches).toBe(2)
+      expect(JSON.parse(readFileSync(join(root, 'worker/owner.json'), 'utf8')).state).toBe('closed')
+    } finally {
+      worker.control = control
+      await control({ action: 'detach', pid: process.pid })
+      await cleanup(ctx, child, root)
+    }
+  }, 15_000)
+
+  it('does not release a successor when retrying a lost detach acknowledgement', async () => {
+    const { root, child, ctx } = await setup()
+    const worker = ctx.autotqftWorker as any
+    const control = worker.control.bind(worker)
+    let receiver: Context | undefined
+    let detaches = 0
+    try {
+      worker.control = async (...args: Parameters<typeof control>) => {
+        const reply = await control(...args)
+        if (args[0].action === 'detach' && ++detaches === 1) {
+          receiver = await context(root)
+          throw new Error('controlled detach acknowledgement loss after a successor attached')
+        }
+        return reply
+      }
+      await worker.shutdown()
+      expect(detaches).toBe(2)
+      const original = readFileSync(join(root, 'worker/connection.json'))
+      expect(JSON.parse(original.toString()).released).toBe(false)
+      await ctx.fiber.dispose()
+      expect(readFileSync(join(root, 'worker/connection.json'))).toEqual(original)
+      expect(receiver!.autotqftWorker.hello.selected_program).toBe('finite-symmetry')
+    } finally {
+      worker.control = control
+      await receiver?.fiber.dispose()
+      await cleanup(ctx, child, root)
+    }
+  }, 10_000)
+
+  it.each(['before readiness', 'after readiness timeout'])('retains startup ownership when disposed %s', async timing => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-late-start-'))
+    const runRoot = join(root, 'run')
+    const command = join(root, 'slow-python')
+    const name = 'autotqft-worker-' + createHash('sha256').update(runRoot).digest('hex').slice(0, 16)
+    const executable = execFileSync(python, ['-B', '-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim()
+    writeFileSync(command, `#!${executable}
+import os, sys, time
+if 'autotqft.dshworker' in sys.argv:
+    time.sleep(${timing === 'before readiness' ? 0.5 : 32})
+os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
+`, { mode: 0o755 })
+    const ctx = new Context()
+    let worker: any
+    let receiver: Context | undefined
+    try {
+      await ctx.plugin(Worker, { python: command, checkout, runRoot, program: 'finite-symmetry', requestTimeoutMs: 1000 })
+      worker = ctx.autotqftWorker
+      if (timing === 'after readiness timeout') await expect(worker.ready).rejects.toThrow('Worker startup unavailable')
+      let released = false
+      const disposing = ctx.fiber.dispose().then(() => { released = true })
+      await sleep(100)
+      expect(released).toBe(false)
+      await disposing
+      if (timing === 'before readiness') await worker.ready
+      expect(JSON.parse(readFileSync(join(runRoot, 'worker/connection.json'), 'utf8')).released).toBe(true)
+      await waitFor(() => JSON.parse(readFileSync(join(runRoot, 'worker/owner.json'), 'utf8')).state === 'closed')
+      receiver = await context(runRoot)
+      expect(receiver.autotqftWorker.hello.selected_program).toBe('finite-symmetry')
+    } finally {
+      await receiver?.fiber.dispose()
+      // Even a failing regression releases only this fixture's own connection.
+      if (worker !== undefined) {
+        await waitFor(() => existsSync(join(runRoot, 'worker/owner.json'))).catch(() => undefined)
+        if (existsSync(join(runRoot, 'worker/owner.json'))) await worker.control({ action: 'detach', pid: process.pid })
+      }
+      await ctx.fiber.dispose()
+      try { execFileSync('tmux', ['kill-session', '-t', name], { stdio: 'ignore' }) } catch { /* already exited */ }
+      rmSync(root, { recursive: true, force: true })
+    }
+  }, 45_000)
+
   it.each(['drain', 'reconnect'])('survives completion racing an active-file check (%s)', async boundary => {
     const { root, child, ctx } = await setup()
     let receiver: Context | undefined

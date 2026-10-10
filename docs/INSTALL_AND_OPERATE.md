@@ -2177,7 +2177,11 @@ or `action: status` to retrieve that same result. Omit the operation only with
 Read-only status sampling itself respects the observation limit and cancellation,
 including while waiting for the transport lock. A zero wait makes one bounded
 status sample without polling. An unavailable sample leaves the original
-operation intact; it does not establish computation failure. Repeated observation
+operation intact; it does not establish computation failure. A positive wait
+retries unavailable samples within that same deadline; cancellation covers both
+the status subprocess and the retry wait. Synchronous callers use the same
+observer, not a second retry loop. Retained completion remains readable even
+when process observation is unavailable. Repeated observation
 neither re-executes the calculation nor charges another proposal/validation attempt.
 An already busy Worker refuses new calculations before admission; it does not
 quietly execute an expired queued request later.
@@ -2214,6 +2218,10 @@ Operation completion and owner health are distinct. Local transport status repor
 `owner_state`: `running`, `closing`, `closed` or `failed`. A closing owner no
 longer admits work, even while its process is cleaning up. An unexpected idle
 exit does not erase an already completed result, but is not ordinary disposal.
+The read-only `owner_alive` observation separately reports whether the recorded
+process identity is still alive. A terminal cleanup record alone does not prove
+process exit. Final joining waits for actual exit, including after failed cleanup,
+without replacing that observation with a fixed sleep or a second PID-only check.
 The accounted surface settles accepted work before numerical supervision,
 including follow-up turns, and joins the writer before sealing its manifest.
 If status observation is unavailable it waits rather than freezing a potentially
@@ -2226,6 +2234,13 @@ for both startup and subsequent controls; tmux's server PATH does not choose a
 different runtime. Startup diagnostics enter `worker.log` before the scientific
 module loads. A missing command or confirmed early process exit reports a
 startup failure; unavailable observation alone does not establish an exit.
+The 30-second readiness wait bounds only the caller's wait. Disposal still owns
+eventual startup and connection release; it waits for actual startup or confirmed
+failure and retries a failed detach for that same connection. Finalization and
+explicit disposal share this release operation. A later connection cannot be
+released by retrying an older connection's detach. Cleanup can therefore remain
+pending while startup or release is unavailable; it must not falsely report
+completion or terminate accepted science to meet the observation limit.
 
 The local control entry is `python -B -m autotqft.worker_transport <run-root>`;
 it reads a JSON action from stdin and returns exact JSON. A read-only example

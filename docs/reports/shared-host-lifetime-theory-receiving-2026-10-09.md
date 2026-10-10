@@ -161,3 +161,168 @@ The theory review/receiving duty is complete. Full-chain may now proceed with
 independent PR review and publication of this fixed shared-adapter unit, keeping
 #171 open until its remaining integration/closure conditions are met. This is
 not a numerical/lattice acceptance, a new research result or joint release.
+
+## Startup and observation ownership correction — 2026-10-10
+
+Baseline: PR #213 at `d32adcd3f6bc2de21e59c5339348175466ac91da`.
+The earlier receiving above does not qualify later lifecycle changes. A unified
+audit reproduced three failures with real Workers: a 32-second startup survives
+the 30-second readiness timeout but loses its release owner; a transient detach
+failure also leaves a disposed connection unreleased; cancellation during the
+synchronous caller's retry backoff takes another 4.952 seconds. The first two
+are one release-ownership defect, not independent scientific failures. The
+late-start case confirms the [independent PR review](https://github.com/TanTsiChen/autoTQFT/pull/213#pullrequestreview-5479740872).
+The baseline's 86 selected passing tests do not negate these reproductions.
+
+Theory is the sole editing owner of this bounded correction in an isolated
+worktree based on the delivered head; full-chain retains integration and
+publication ownership. The older dirty correction worktree is preserved.
+The environment and dependencies are reused, not copied. No research process,
+scientific data, verifier, numerical method or external DSH package is changed.
+
+Implementation scope and ending condition:
+
+1. Separate the caller's readiness wait from actual startup completion. Keep
+   responsibility for the same connection until release succeeds; disposal and
+   finalization share that responsibility. Definitive startup failure does not
+   create an endless detach retry, and late disposal cannot release a successor.
+2. Give operation observation one deadline and cancellation-aware retry wait.
+   Remove the synchronous caller's second polling loop. Keep original admission,
+   once-only accounting and retained results authoritative; observer failure is
+   not computation failure. Mutating controls are not killed by an observer's
+   deadline or signal.
+3. Test the real late-start, detach-failure and backoff-cancellation boundaries,
+   plus the existing launcher, supervision, finalization and scientific receiving
+   controls. Review the resulting ownership chain, then hand off the local
+   correction. Publication, independent review, merge and issue closure remain
+   separate; no new manager, operation registry or scientific deadline is needed.
+
+This unit takes precedence over adding another scientific method because these
+shared connection failures can strand otherwise valid research. Stop at the
+qualified adapter correction rather than expanding the mathematical framework.
+**Local implementation and qualification are complete; full-chain receiving and
+publication remain pending.** The reviewed source is the local working-tree
+diff on the baseline above, not a new published commit. Remote PR #213 still
+has the baseline head; its known startup defect is not fixed remotely by this
+local result.
+
+### Resulting responsibility chain
+
+| Responsibility | Single owner and resulting behavior |
+| --- | --- |
+| Startup and release | `worker.ts` keeps actual startup separate from the 30-second readiness wait. One cached release operation serves disposal, explicit shutdown and terminal joining. It waits for actual startup or confirmed failure and retries its own idempotent detach, including lost acknowledgements. Preflight refusals do not release another connection. |
+| Operation observation | `observe()` owns one wait deadline, cancellable status sampling and retry pacing. The caller's separate retry loop is removed. Retries back off process-status requests while still checking retained completion and cancellation. A zero wait remains one bounded sample. |
+| Admission, connection and process facts | `worker_transport.py` remains the atomic owner. Its existing process-identity check supplies `owner_alive` separately from the recorded `owner_state`. Admission, request binding, explicit stop and scientific execution are unchanged. |
+| Finalization | The existing `drain(true)` releases once and waits for actual process exit before the run surface seals the ledger. Observation loss remains pending; cleanup failure remains a failed invocation without erasing completed science. The run surface needs no new branch or protocol. |
+
+The process-lifetime distinction was caught by actual-consumer testing, not
+inferred from passing unit tests. The first local refactor removed the old
+100 ms disposal sleep; three CLI controls then returned while Python was still
+briefly alive despite its `closed` record. Two controlled delayed-exit cases
+reproduced this for orderly and failed cleanup. Restoring a fixed sleep would
+mask the boundary. The final correction observes actual exit at the existing
+Python transport owner instead. `owner_alive` is read-only transport metadata,
+not a new persistent record or scientific acceptance condition. No second
+PID-only liveness implementation is introduced in the adapter.
+
+### Final validation and limits
+
+The initial four added regression cases fail before the correction: cancellation
+takes another 4.942 seconds; detach failure leaves `released: false`; different
+release callers repeat the action; late startup is not released before disposal
+returns. They pass after correction. Additional controls cover disposal before
+readiness, missing interpreter, wrong role, occupied connection, lost attach
+acknowledgement, successor ownership, fixed observation deadline and completed
+results during status outages. The cancellation regression requires return
+within one second while the original method is still running.
+
+| Final check | Result |
+| --- | --- |
+| Python transport suite | **18 passed**, 10.584 s; includes terminal-record/process-exit separation, observation failure, cleanup failure, original request identity, native-GIL control, explicit stop and completed-prefix accounting. |
+| DSH lifetime, policy and drift suites | **73 passed**, 98.78 s: 39 lifetime, 19 policy, 15 drift. No cases skipped in these three suites. |
+| Actual scripted CLI consumers | **14 passed**, 96.95 s; configured/PATH startup, exact method run/reuse allocation, complete scalar/matrix NF/NFR, process loss, initial/follow-up numerical supervision, observation outage, failed cleanup and delayed process exit. The other 67 composition cases were unselected. |
+| Original scientific receiving probe | Passed unchanged: six positive complete supplied/constructed scalar/matrix NF/NFR paths, invalid R, operational backend failure, explicit constructor stop and subsequent successful verification. Ten validations settle once; eight original records reopen without construction, verification or subprocess launch; six initial proof files are byte-identical. |
+| Original interrupted-prefix probe | Passed unchanged: one retained report, one charged slot, no pending proposal, and an operational `unresolved` stop reply. |
+| Build and repository checks | TypeScript build, ordinary common development gate, lifecycle, privacy, task-ledger and diff checks pass. |
+
+This is **105 distinct targeted tests plus two original receiving probes and the
+ordinary common gate**. It is not all 81 composition cases, a full release gate,
+live-model research, reboot recovery or renewed general high-multiplicity
+mathematical qualification. The small matrix receiving controls retain their
+original multiplicity-one scope. No verifier, mathematical predicate, original
+DB, scientific method or running research source was changed.
+
+### Local handoff and lifecycle
+
+The isolated source is
+`WORK/shared-host-lifetime-20261009-09hcswhn/lifecycle-refactor`, branch
+`fix/shared-host-lifecycle-ownership-20261010`, based on `d32adcd3`.
+Take the two production files (`worker.ts` and `worker_transport.py`) together
+with their three affected test files and operating guidance. Reconcile status,
+roadmap and task records through their existing owners/writer; do not replace
+unrelated full-chain work. There is no external DSH-package change, environment
+delivery, new task manager, science restart, forced process termination or new
+computation deadline. Full-chain's original delivery worktree remains clean.
+
+Compact original receiving outputs remain in
+`WORK/shared-host-lifetime-20261009-09hcswhn/theory-receiving-IAjUNzRc`, at
+`science-paths-s1K5WF` (about 3.3 MiB) and `partial-stop-KxaaOq` (128 KiB).
+The existing probe scripts use the selected checkout's generated bundle; no
+probe source or environment was copied. Test-owned processes have exited and
+ordinary temporary fixtures were cleaned. Keep this isolated uncommitted source
+and these two small receiving outputs until full-chain has recorded its source
+and completed receiving; then retire the temporary dependency under the existing
+work-unit retention rule. The earlier dirty worktree and original audit evidence
+are preserved, not silently overwritten or removed.
+
+Next: full-chain reviews the coupled diff and actual consumer evidence, publishes
+the correction to #213, and obtains independent review of that resulting head.
+No commit, push, merge, issue closure or acceptance on the receiver's behalf is
+part of this local handoff. The finite correction is concluded here; unrelated
+mathematical research and joint release retain their own owners and criteria.
+
+## Full-chain receiving of the ownership correction — 2026-10-10
+
+Full-chain reviewed the coupled delivery against `d32adcd3f` and the additional
+[late-start independent finding](https://github.com/TanTsiChen/autoTQFT/pull/213#discussion_r4238249435).
+The earlier no-findings review does not cover that reproduced boundary. The
+receiver accepts the two production files, three affected test files and
+operating guidance unchanged from `lifecycle-refactor`; the report above is
+preserved and this receiving record is appended. Original ledger events are
+replayed through the official writer without replacing the full-chain checkpoint.
+
+The resulting ownership is appropriately scoped: one actual startup/release
+responsibility survives the caller's readiness timeout; one observer owns its
+deadline, cancellation and retry pacing; Python reports process identity and
+liveness; the existing run surface joins the writer before sealing. The caller's
+duplicate polling loop and fixed disposal sleep are removed. No new scientific
+rule, persistent lifecycle registry or external DSH-package change is introduced.
+No further actionable defect was confirmed in the inspected delivery.
+
+Independent validation on the receiving source:
+
+| Selection | Result and scope |
+| --- | --- |
+| Python transport | All **18** cases pass in 10.823 s. Includes explicit stop/cleanup, original request identity, delayed process exit and observation failure. |
+| DSH lifetime/policy/drift | All **73** cases pass in 100.41 s. Includes actual 32-second startup, disposal before readiness, lost attach/detach acknowledgements, successor ownership, cancelled retry waits and original accounting. |
+| Actual launcher consumers | **20** selected cases pass in 159.80 s; the other 61 are unselected. Includes method run/reuse, complete scalar/matrix category evidence, configured/PATH startup, initial/follow-up numerical supervision, pause/continuation, frozen comparison/history, delayed orderly/failed exit and lattice authoring/recovery. |
+| Unchanged original scientific probe | Six complete NF/NFR positives, invalid-R rejection, backend nonresult, explicit stop and subsequent verification pass. Ten validations settle once, eight original records reopen without computation, and six initial proof files remain byte-identical. |
+| Unchanged original interrupted-prefix probe | One completed report stays readable and charged once; the interrupted remainder is unresolved with no pending reservation. |
+| Build and structural checks | TypeScript build and diff checks pass. The native common gate remains required when publishing the committed head. |
+
+These are **111 distinct selected tests plus two receiving probes**, not a full
+release gate or live-model research run. Launcher inference is scripted; its
+Worker and scientific operations are real. The matrix controls retain their
+small multiplicity-one scope. Unrelated mathematical research and numerical
+reconstruction were not received or rerun.
+
+Compact `pr213-lifecycle-receiving-*` logs and source-byte bindings remain in
+the existing external work unit. The receiver's only retained scientific probe
+outputs are `science-paths-rGLGJo` (about 3.3 MiB) and `partial-stop-B0OCXF`
+(128 KiB) under the existing receiving directory. Their processes have exited;
+ordinary temporary tests cleaned their fixtures. No new checkout, environment
+copy or database snapshot was created. The delivered dirty worktree is preserved.
+
+The implementation receiving duty is complete. Publish this correction to #213
+and obtain independent review of that new head; #211's dependency and #171's
+remaining integration/closure are separate. Nothing is automatically merged.

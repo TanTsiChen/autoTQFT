@@ -2834,6 +2834,39 @@ prefix mode. No filesystem search, generated-code installation or inference of
 unprovided histories occurs. The proposer uses `recall` to choose experience;
 ordinary notes remain references rather than invented principle records.
 
+### Ordinary-file numerical research
+
+The optional `research-files` host gives an agent ordinary scientific files,
+an explicitly selected Python environment and the independent local command
+runner. It does not require a numerical Study or Worker. Its local JSON grants
+name `workspace`, `read_paths`, `runtime_paths`, `python`, `pool` and the selected
+job `environment`. Keep these grants outside Git; paths and host capacity are
+installation choices. Configure the pool with `autotqft.execution.local.configure`
+and keep the writable scientific workspace separate from host invocation roots.
+
+```sh
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program research-files --file-config "$RESEARCH_GRANTS" \
+  --run-root "$INVOCATION_ROOT" \
+  "Read the supplied physical input and investigate its low-energy physics."
+```
+
+The selected scientific functions are imported by ordinary scripts. The agent
+reads and writes files, explicitly submits and inspects commands, requests a
+later review with `pause`, or delivers a report with `finish`. A normal model
+return without `finish` is not scientific delivery. A pending return names the
+next attention time even when no numerical output has changed. Stopping the
+inference host does not stop an accepted calculation.
+
+The optional lattice-to-numerics caller is
+`python -m autotqft.realization.research_host --help`. It consumes a prepared
+lattice task or committed research decision, prepares target-blind physical
+inputs, follows numerical reviews, and returns completed evidence through the
+existing comparison/lattice decision loop. `--once` returns responsibility for
+pending re-entry to its caller. `--continue-episode` resumes the original
+workspace and jobs; it does not clone state arrays or resubmit calculations.
+The original `research_loop` CLI remains a distinct supported entrypoint.
+
 ### Independent numerical session
 
 Prepare inputs on the trusted handoff side. Select the operational cell,

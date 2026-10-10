@@ -1,0 +1,44 @@
+/** Scripted native host control; not scientific or LLM evidence. */
+import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+
+class FileMock extends LlmAdapter {
+  step = 0
+  async resolveModel(provider, model) { return { provider, id: model, name: model } }
+  async *stream(options) {
+    const results = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
+      .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
+      .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
+    const completed = results.some(r => r.status === 'completed')
+    let operation, args
+    if (this.step === 0) {
+      operation = 'write'; args = { path: 'check.py', text: `import os\nfrom pathlib import Path\nassert not any(k in os.environ for k in ('CODEX_HOME','AUTOTQFT_CODEX_HOME','OPENAI_API_KEY','AUTOTQFT_COMPARISON_TASK'))\nassert Path(${JSON.stringify(process.env.AUTOTQFT_MOCK_FILES_INPUT)}).read_text() == 'selected original'\nPath('observation.txt').write_text('read selected original; authentication absent')\nprint('COMPLETED_CONTROL')\n` }
+    } else if (this.step === 1) {
+      operation = 'run'; args = { name: 'control', script: 'check.py', memory_bytes: 67108864, threads: 1 }
+    } else if (!completed) {
+      const failure = results.find(r => ['failed', 'stopped', 'interrupted'].includes(r.status))
+      if (failure) throw new Error(JSON.stringify(failure))
+      await new Promise(resolve => setTimeout(resolve, 100))
+      operation = 'job'; args = { name: 'control' }
+    } else if (!results.some(r => r.file?.endsWith('assessment.md'))) {
+      operation = 'write'; args = { path: 'assessment.md', text: 'Scripted integration control only. See observation.txt. No phase assessment.\n' }
+    } else {
+      if (results.some(r => r.sha256)) throw new Error('Inference resumed after durable report delivery')
+      operation = 'finish'; args = { report: 'assessment.md' }
+    }
+    this.step++
+    const id = ToolCallId(`files-${this.step}`), name = `research_${operation}`, text = JSON.stringify(args)
+    yield { type: 'block-start', index: 0, blockType: 'tool-call' }
+    yield { type: 'tool-call-delta', index: 0, id, name, argumentsDelta: text }
+    yield { type: 'block-end', index: 0, block: { type: 'tool-call', id, name, arguments: text } }
+    yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+    yield { type: 'finish', reason: { kind: 'tool-calls' } }
+  }
+}
+export const name = 'autotqft-mock-files'
+export const inject = ['llm']
+export function apply(ctx) {
+  // Reproduce a provider keepalive left after the native runner has flushed
+  // its session and disposed the application tree.
+  setInterval(() => {}, 1000)
+  ctx.llm.registerAdapter(['autotqft-mock'], new FileMock())
+}

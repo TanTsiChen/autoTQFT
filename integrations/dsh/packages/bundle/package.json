@@ -23,6 +23,10 @@
       "types": "./lib/tools.d.ts",
       "default": "./lib/tools.js"
     },
+    "./research-files": {
+      "types": "./lib/research-files.d.ts",
+      "default": "./lib/research-files.js"
+    },
     "./policy": {
       "types": "./lib/policy.d.ts",
       "default": "./lib/policy.js"

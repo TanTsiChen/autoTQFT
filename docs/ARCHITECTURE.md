@@ -1049,8 +1049,11 @@ analytical or numerical feedback through the same research/check/study/stop
 semantics. The existing numerical handoff remains its own consumer;
 `research_question` owns the shared target-exposure validation without importing
 the numerical program. A supplied study callback may return independently
-prepared scientific-file feedback; this unit does not install the pending
-numerical reconstruction or replace the default numerical host. `lattice.materials` separately owns local file
+prepared scientific-file feedback. The optional `research_host` caller connects
+that callback to ordinary scientific files and detached commands. Its
+`research_invocation` helper owns caller exclusivity and scheduled re-entry,
+not scientific state or jobs. The default registered numerical host remains
+separate. `lattice.materials` separately owns local file
 selection and retention:
 new scientific bytes live outside the host invocation, while ordinary task,
 calculation, checking and feedback views reference checked originals. A mutable

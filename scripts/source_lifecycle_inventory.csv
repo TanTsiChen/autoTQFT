@@ -121,6 +121,7 @@ prototype/autotqft/numerical/__init__.py,live-core
 prototype/autotqft/numerical/basis.py,live-core
 prototype/autotqft/numerical/binary_rows.py,live-core
 prototype/autotqft/numerical/binary_rows_test.py,claim-scoped
+prototype/autotqft/numerical/composition_test.py,claim-scoped
 prototype/autotqft/numerical/ed.py,live-core
 prototype/autotqft/numerical/entanglement.py,live-core
 prototype/autotqft/numerical/entanglement_test.py,claim-scoped
@@ -132,6 +133,7 @@ prototype/autotqft/numerical/mes.py,live-core
 prototype/autotqft/numerical/mes_test.py,claim-scoped
 prototype/autotqft/numerical/modular.py,live-core
 prototype/autotqft/numerical/modular_test.py,claim-scoped
+prototype/autotqft/numerical/mps.py,live-core
 prototype/autotqft/numerical/precision.py,live-core
 prototype/autotqft/numerical/product_indices.py,live-core
 prototype/autotqft/numerical/schmidt.py,live-core

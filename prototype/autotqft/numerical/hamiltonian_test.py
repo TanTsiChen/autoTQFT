@@ -1,19 +1,22 @@
-"""Independent ED matrix elements, symmetry blocks and solve/measurement paths."""
+"""Independent matrix elements and actual action/MPO/solve/measurement paths."""
+
 from copy import deepcopy
 from pathlib import Path
 import math
 import tempfile
 import unittest
 from unittest.mock import patch
+
 import numpy as np
 import sympy as sp
-from autotqft.lattice import interpret, load, interpretation_test
+
+from autotqft.lattice import interpret, load
 from autotqft.lattice.operators import standard_local_space
+from autotqft.lattice import interpretation_test
 from autotqft.lattice.interpretation_test import square_source
 from autotqft.numerical.basis import reorder_factors
-from autotqft.numerical.hamiltonian import Hamiltonian
-from autotqft.numerical import ed, vectors
-
+from autotqft.numerical.hamiltonian import Hamiltonian, mpo
+from autotqft.numerical import ed, mps, vectors
 
 
 def chain(family='spinless_fermion', length=3, **local_options):
@@ -47,17 +50,31 @@ def reference(model):
     return np.array(model.matrix(list(model.full_basis())).evalf(), dtype=np.complex128)
 
 
+def native_matrix(model):
+    from tenpy.algorithms.exact_diag import ExactDiag
+    exact = ExactDiag(model)
+    exact.build_full_H_from_mpo()
+    # ExactDiag's combined LegPipe sorts charge sectors. Split it back into
+    # physical legs before comparing entries in the original product order.
+    full = exact.full_H.split_legs().to_ndarray()
+    dimension = math.prod(site.dim for site in model.H_MPO.sites)
+    return full.reshape(dimension, dimension)
+
+
 class Construction(unittest.TestCase):
-    def check_paths(self, document):
+    def check_paths(self, document, *, charges=None, moduli=None):
         exact = interpret(document)
         h = Hamiltonian(exact)
         matrix = reference(exact)
         eye = np.eye(len(matrix), dtype=h.dtype)
         np.testing.assert_allclose(h.action() @ eye, matrix, atol=2e-12, rtol=0)
+        native = mpo(h.model, charges=charges, moduli=moduli)
+        np.testing.assert_allclose(native_matrix(native), matrix, atol=2e-12, rtol=0)
+        self.assertIn(np.dtype(native.H_MPO.dtype), (np.dtype(np.float64), np.dtype(np.complex128)))
         random = np.random.default_rng(21)
         ray = random.normal(size=len(matrix))+1j*random.normal(size=len(matrix))
         np.testing.assert_allclose(h.action() @ ray, matrix @ ray, atol=3e-12, rtol=0)
-        return h, matrix
+        return h, matrix, native
 
     def test_seven_local_spaces_and_general_spin(self):
         for family, options in [
@@ -65,7 +82,8 @@ class Construction(unittest.TestCase):
                 ('boson', {'cutoff': 2}), ('spin_half', {}), ('spin_one', {}),
                 ('spin_three_half', {}), ('spin', {'twice_spin': 5})]:
             with self.subTest(family=family):
-                self.check_paths(chain(family, length=2, **options))
+                _, _, native = self.check_paths(chain(family, length=2, **options))
+                self.assertEqual(native.H_MPO.dtype, np.dtype(np.float64))
 
     def test_complex_fermion_source_and_twisted_boundary(self):
         path = Path(__file__).resolve().parents[3]/'harness/contracts/examples/lattice-v2/square-fermion.json'
@@ -76,7 +94,7 @@ class Construction(unittest.TestCase):
                     {'unitary': [[1, 0], [0, {'complex': [0, 1]}]]},
                     {'unitary': [[1, 0], [0, 1]]}]}
             model = interpret(document)
-            h, matrix = self.check_paths(document)
+            h, matrix, native = self.check_paths(document, charges=[[0, 1]]*6)
             basis = list(model.full_basis())
             positions = {state: i for i, state in enumerate(basis)}
             independent = np.zeros_like(matrix)
@@ -85,13 +103,15 @@ class Construction(unittest.TestCase):
                     independent[positions[new], j] = complex(value.evalf())
             np.testing.assert_allclose(matrix, independent, atol=2e-12, rtol=0)
             self.assertEqual(h.dtype, np.dtype(np.complex128))
+            self.assertEqual(native.H_MPO.dtype, np.dtype(np.complex128))
 
     def test_yy_is_real_and_local_imaginary_term_is_not_hidden(self):
         document = chain('spin_half', 3)
         document['terms'] = [{'id': 'yy', 'domain': 'bonds', 'coefficient': 1,
                              'operators': [['q', 'y', 'a'], ['q', 'y', 'b']]}]
-        h, _ = self.check_paths(document)
+        h, _, native = self.check_paths(document)
         self.assertEqual(h.dtype, np.dtype(np.float64))
+        self.assertEqual(native.H_MPO.dtype, np.dtype(np.float64))
         document['terms'] += [
             {'id': 'background', 'domain': 'sites', 'coefficient': 10**12, 'operators': []},
             {'id': 'weak', 'domain': 'sites', 'coefficient': {'rational': [1, 10**14]},
@@ -117,6 +137,9 @@ class Construction(unittest.TestCase):
                         'matrix': [[1, 0], [0, -1]]}
                 h = Hamiltonian(interpret(document))
                 exact = reference(interpret(expected)).real
+                native = mpo(interpret(document), charges=[[0, 1]]*3)
+                self.assertEqual(native.H_MPO.dtype, np.dtype(np.float64))
+                np.testing.assert_allclose(native_matrix(native), exact, atol=2e-15, rtol=0)
                 self.assertEqual(h.dtype, np.dtype(np.float64))
                 self.assertGreater(h.construction['imaginary_residue_bound'], 0.)
                 self.assertLessEqual(h.construction['imaginary_residue_bound'],
@@ -147,6 +170,9 @@ class Construction(unittest.TestCase):
             expected = deepcopy(document)
             expected['terms'][0]['coefficient'] = {'complex': [-1, imaginary]}
             exact = reference(interpret(expected))
+            native = mpo(interpret(document), charges=[[0, 1]]*3)
+            self.assertEqual(native.H_MPO.dtype, np.dtype(np.complex128))
+            np.testing.assert_allclose(native_matrix(native).imag, exact.imag, rtol=2e-15, atol=1e-20)
             sector, rows = h.sector([[0, 1]]*3, [1])
             for action, matrix in ((h.action(), exact), (sector, exact[np.ix_(rows, rows)])):
                 actual = action @ np.eye(len(matrix))
@@ -177,7 +203,7 @@ class Construction(unittest.TestCase):
                 np.testing.assert_array_equal(represented, matrix)
                 self.assertEqual(error, 0.)
 
-    def test_compact_complex_products_match_direct_tensor_action(self):
+    def test_compact_complex_products_match_native_mpo_and_direct_tensor_action(self):
         local = np.array([[0., .5-.5j], [.5+.5j, 0.]], np.complex128)
         for length in (2, 4, 8):
             document = chain('spin_half', length)
@@ -193,6 +219,9 @@ class Construction(unittest.TestCase):
             expected = local
             for _ in range(length-1):
                 expected = np.kron(expected, local)
+            native = mpo(h.model)
+            self.assertLessEqual(max(native.H_MPO.chi), 3)
+            np.testing.assert_allclose(native_matrix(native), expected, atol=1e-14)
             ray = np.random.default_rng(43).normal(size=2**length)
             np.testing.assert_allclose(h.action() @ ray, expected @ ray, atol=1e-14)
 
@@ -212,6 +241,8 @@ class Construction(unittest.TestCase):
         self.assertEqual(h.dtype, np.float64)
         self.assertEqual(len(h.products), 2)
         np.testing.assert_array_equal(expected.imag, 0.)
+        native = mpo(h.model)
+        np.testing.assert_allclose(native_matrix(native), expected, atol=1e-14)
         action, rows = h.sector([[0, 1]]*4, [0], moduli=[2])
         for operator, matrix in ((h.action(), expected), (action, expected[np.ix_(rows, rows)])):
             for dtype in (np.float64, np.complex128):
@@ -222,14 +253,14 @@ class Construction(unittest.TestCase):
                 self.assertEqual(actual.dtype, dtype)
                 np.testing.assert_allclose(actual, matrix @ vectors, atol=1e-14)
 
-    def test_dependent_factorization_cancellation_and_zero_action(self):
+    def test_dependent_factorization_cancellation_and_zero_mpo(self):
         document = chain('spin_half', 2)
         ops = document['local_spaces']['q']['operators']
         ops['xz'] = {'expression': {'sum': [{'operator': 'x'}, {'operator': 'z'}]}}
         document['terms'] = [
             {'id': name, 'domain': 'sites', 'coefficient': {'complex': [0, sign]},
              'operators': [['q', name, 'a']]} for name, sign in [('xz', 1), ('x', -1), ('z', -1)]]
-        h, matrix = self.check_paths(document)
+        h, matrix, _ = self.check_paths(document)
         self.assertEqual(h.dtype, np.dtype(np.float64))
         np.testing.assert_array_equal(matrix, 0.)
 
@@ -240,10 +271,13 @@ class Construction(unittest.TestCase):
             'operators': [['q', 'n', 'a']]}]
         with self.assertRaisesRegex(ValueError, 'Hermiticity'):
             Hamiltonian(interpret(document))
+        with self.assertRaisesRegex(ValueError, 'Hermiticity'):
+            mpo(interpret(document))
         document['terms'][0]['coefficient'] = {'complex': [1, {'rational': [1, 10**12]}]}
         h = Hamiltonian(interpret(document))
         self.assertGreater(h.construction['hermiticity_difference_bound'], 0.)
         np.testing.assert_array_equal(h.action() @ np.eye(8), reference(interpret(document)))
+        np.testing.assert_array_equal(native_matrix(mpo(h.model)), reference(h.model))
 
     def test_action_preserves_small_transitions_and_strided_columns(self):
         document = chain('spin_half', 3)
@@ -284,20 +318,24 @@ class Construction(unittest.TestCase):
 
     def test_mixed_dimensions_pairing_and_changed_chain_order(self):
         document = interpretation_test.Composition().mixed_model()
-        h, old = self.check_paths(document)
+        h, old, _ = self.check_paths(document)
         document['reference_order'] = {'axes': [0], 'basis': ['right', 'middle', 'left']}
-        _, new = self.check_paths(document)
+        _, new, _ = self.check_paths(document)
         transform = reorder_factors(np.eye(12), h.basis.dimensions, h.basis.parities, (2, 1, 0))
         np.testing.assert_allclose(new, transform @ old @ transform.T, atol=1e-13)
         unsigned = np.eye(12).reshape(2, 3, 2, 12).transpose(2, 1, 0, 3).reshape(12, 12)
         self.assertGreater(np.linalg.norm(new-unsigned @ old @ unsigned.T), 1.)
 
-    def test_joint_charges_and_parity(self):
+    def test_joint_charges_and_native_site_order(self):
         document = chain('spinful_fermion', 3)
         document['terms'] += [{'id': 'down', 'domain': 'bonds', 'coefficient': -1,
                               'operators': [['q', 'dd', 'a'], ['q', 'd', 'b']], 'hc': True}]
         charges = [[[0, 0], [1, 0], [0, 1], [1, 1]]]*3
-        h, matrix = self.check_paths(document)
+        h, matrix, native = self.check_paths(document, charges=charges)
+        for site in native.H_MPO.sites:
+            np.testing.assert_array_equal(site.leg.to_qflat(), charges[0])
+            np.testing.assert_array_equal(site.JW.to_ndarray(), np.diag([1., -1., -1., 1.]))
+            np.testing.assert_array_equal(site.charge_to_JW_signs(site.leg.to_qflat()), [1, -1, -1, 1])
         sector, rows = h.sector(charges, [1, 1])
         self.assertEqual(len(rows), 9)
         np.testing.assert_allclose(sector @ np.eye(len(rows)), matrix[np.ix_(rows, rows)], atol=1e-13)
@@ -305,21 +343,39 @@ class Construction(unittest.TestCase):
         np.testing.assert_allclose(action @ np.eye(len(parity_rows)),
                                    matrix[np.ix_(parity_rows, parity_rows)], atol=1e-13)
 
+    def test_native_parity_map_is_derived_from_local_tables_not_charge_names(self):
+        document = chain('spinful_fermion', 2)
+        document['terms'] = [document['terms'][1]]  # Diagonal occupation, all local charges conserved.
+        h = Hamiltonian(interpret(document))
+        # These two Z2 charges encode parity through the second coordinate.
+        tables = [[0, 0], [1, 1], [0, 1], [1, 0]]
+        native = mpo(h.model, charges=[tables]*2, moduli=[2, 2])
+        for site in native.H_MPO.sites:
+            np.testing.assert_array_equal(site.charge_to_JW_signs(site.leg.to_qflat()), [1, -1, -1, 1])
+        spinless = Hamiltonian(interpret(chain(length=2)))
+        for charges, moduli in (([[0, 1]]*2, [3]), ([[1, 0]]*2, [1])):
+            native = mpo(spinless.model, charges=charges, moduli=moduli)
+            self.assertTrue(all(not hasattr(site, 'charge_to_JW_parity') for site in native.H_MPO.sites))
 
     def test_spin_charge_cancellation_is_not_termwise_rejection(self):
         document = chain('spin_half', 4)
         document['terms'] = [{'id': a, 'domain': 'bonds', 'coefficient': 1,
             'operators': [['q', a, 'a'], ['q', a, 'b']]} for a in ('x', 'y')]
-        h, matrix = self.check_paths(document)
+        h, matrix, _ = self.check_paths(document, charges=[[1, -1]]*4)
         sector, rows = h.sector([[1, -1]]*4, [0])
         np.testing.assert_allclose(sector @ np.eye(len(rows)), matrix[np.ix_(rows, rows)], atol=1e-13)
         document['terms'].pop()
         invalid = Hamiltonian(interpret(document))
         with self.assertRaisesRegex(ValueError, 'does not conserve'):
             invalid.sector([[1, -1]]*4, [0])
+        with self.assertRaisesRegex(ValueError, 'does not conserve'):
+            mpo(invalid.model, charges=[[1, -1]]*4)
 
-    def test_cyclic_charge_representatives_agree_with_full_reference(self):
-        h, matrix = self.check_paths(chain('boson', 2, cutoff=2))
+    def test_cyclic_charge_representatives_agree_in_ed_and_native_mpo(self):
+        h, matrix, native = self.check_paths(chain('boson', 2, cutoff=2),
+            charges=[[0, 1, 2], [-2, -1, 0]], moduli=[2])
+        for site in native.H_MPO.sites:
+            np.testing.assert_array_equal(site.leg.to_qflat(), [[0], [1], [0]])
         action, rows = h.sector([[0, 1, 2], [-2, -1, 0]], [3], moduli=[2])
         np.testing.assert_allclose(action @ np.eye(len(rows)), matrix[np.ix_(rows, rows)], atol=1e-13)
         with self.assertRaisesRegex(ValueError, 'sector is empty'):
@@ -335,6 +391,126 @@ class Construction(unittest.TestCase):
         expected = np.diag(np.full(70, 2/7.))
         expected += np.diag(np.full(69, -.6), 1)+np.diag(np.full(69, -.6), -1)
         np.testing.assert_allclose(action @ np.eye(70), expected, atol=1e-13)
+
+
+class NativeMPOConstruction(unittest.TestCase):
+    def test_hermitian_method_premise_is_independent_of_real_complex_storage(self):
+        # The physical contract can describe all four cases. Only the two
+        # Hermitian ones belong to the current ED/DMRG construction path.
+        for operator, coefficient, hermitian, dtype in (
+                ('z', 1, True, np.float64),
+                ('y', 1, True, np.complex128),
+                ('plus', 1, False, np.float64),
+                ('z', {'complex': [0, 1]}, False, np.complex128)):
+            with self.subTest(operator=operator, coefficient=coefficient):
+                document = chain('spin_half', length=2)
+                document['terms'] = [{'id': 'field', 'domain': 'sites',
+                    'coefficient': coefficient, 'operators': [['q', operator, 'a']]}]
+                unchanged = deepcopy(document)
+                model = interpret(document)
+                expected = reference(model)
+                defect = np.linalg.norm(expected-expected.conj().T, 2)
+                self.assertEqual(defect == 0., hermitian)
+                if hermitian:
+                    compiled, native = Hamiltonian(model), mpo(model)
+                    self.assertEqual(compiled.dtype, np.dtype(dtype))
+                    self.assertEqual(native.H_MPO.dtype, np.dtype(dtype))
+                    np.testing.assert_array_equal(compiled.action() @ np.eye(len(expected)), expected)
+                    np.testing.assert_array_equal(native_matrix(native), expected)
+                else:
+                    for build in (Hamiltonian, mpo):
+                        with self.assertRaisesRegex(ValueError, 'Hermiticity for the current ED/DMRG methods'):
+                            build(model)
+                self.assertEqual(document, unchanged)
+                np.testing.assert_array_equal(reference(model), expected)
+
+    def test_local_adjoint_defect_is_not_normalized_by_a_real_energy_shift(self):
+        for background in (0, 10**12):
+            with self.subTest(background=background):
+                document = chain('spin_half', length=4)
+                # A single physical defect, beside a separate extensive real
+                # energy shift; do not normalize away the construction check.
+                document['domains']['defect'] = {'members': ['a'], 'records': [
+                    {'id': 'r', 'members': {'a': {'basis': 's', 'cell': [0]}}}]}
+                document['terms'] = [
+                    {'id': 'z', 'domain': 'sites', 'coefficient': 1,
+                     'operators': [['q', 'z', 'a']]},
+                    {'id': 'background', 'domain': 'sites', 'coefficient': background, 'operators': []},
+                    {'id': 'imaginary', 'domain': 'defect',
+                     'coefficient': {'complex': [0, {'rational': [1, 10**7]}]},
+                     'operators': [['q', 'z', 'a']]}]
+                model = interpret(document)
+                matrix = reference(model)
+                self.assertAlmostEqual(np.linalg.norm(matrix-matrix.conj().T, 2), 1e-7, places=15)
+                for build in (Hamiltonian, mpo):
+                    with self.assertRaisesRegex(ValueError, 'Hermiticity for the current ED/DMRG methods'):
+                        build(model)
+
+    def test_mpo_constructs_without_ed_action_or_global_realness_proof(self):
+        model = interpret(chain(length=4))
+        expected = reference(model)
+        with patch.object(Hamiltonian, '__init__', side_effect=AssertionError('no ED construction')), \
+             patch.object(model, 'matrix', side_effect=AssertionError('no global matrix')), \
+             patch('autotqft.numerical.hamiltonian._zero_operator',
+                   side_effect=AssertionError('ordinary Hermitian terms need no global proof')):
+            native = mpo(model, charges=[[0, 1]]*4)
+        self.assertEqual(native.H_MPO.dtype, np.dtype(np.float64))
+        np.testing.assert_allclose(native_matrix(native), expected, atol=1e-14, rtol=0)
+
+    def test_exactly_real_native_buffers_convert_without_changing_charge_or_values(self):
+        from tenpy.models.model import MPOModel
+        from tenpy.networks.mpo import MPO
+        from autotqft.numerical.hamiltonian import _real_storage
+
+        native = mpo(interpret(chain(length=4)), charges=[[0, 1]]*4)
+        original = native.H_MPO
+        self.assertIs(_real_storage(original), original)
+        promoted = MPO(original.sites, [w.astype(np.complex128) for w in original._W],
+            original.bc, IdL=original.IdL, IdR=original.IdR,
+            max_range=original.max_range, mps_unit_cell_width=original.unit_cell_width)
+        converted = _real_storage(promoted)
+        self.assertEqual(converted.dtype, np.dtype(np.float64))
+        self.assertEqual(promoted.dtype, np.dtype(np.complex128))
+        for name in ('bc', 'IdL', 'IdR', 'chi', 'max_range', 'explicit_plus_hc', 'unit_cell_width'):
+            self.assertEqual(getattr(converted, name), getattr(original, name))
+        for old, new, source in zip(original._W, converted._W, promoted._W):
+            self.assertEqual(new.dtype, np.dtype(np.float64))
+            np.testing.assert_array_equal(new.to_ndarray(), old.to_ndarray())
+            np.testing.assert_array_equal(source.to_ndarray(), old.to_ndarray())
+            for old_leg, new_leg in zip(old.legs, new.legs):
+                old_leg.test_equal(new_leg)
+            self.assertFalse(any(np.shares_memory(a, b) for a in new._data for b in source._data))
+        np.testing.assert_array_equal(native_matrix(MPOModel(native.lat, converted)), native_matrix(native))
+
+    def test_real_hamiltonian_does_not_authorize_real_parts_of_complex_mpo_tensors(self):
+        from tenpy.models.lattice import TrivialLattice
+        from tenpy.models.model import MPOModel
+        from tenpy.networks.mpo import MPO, MPOGraph
+        from tenpy.networks.site import SpinHalfSite
+        from tenpy.networks.terms import TermList
+        from autotqft.numerical.hamiltonian import _real_storage
+
+        sites = [SpinHalfSite(conserve=None)]*4
+        lattice = TrivialLattice(sites, bc_MPS='finite', bc='open')
+        matrices = []
+        for terms in ((('Sx', 'Sx', 1.), ('Sy', 'Sy', 1.), ('Sz', 'Sz', .7)),
+                      (('Sp', 'Sm', .5), ('Sm', 'Sp', .5), ('Sz', 'Sz', .7))):
+            entries = [[(left, i), (right, i+1)] for i in range(3) for left, right, _ in terms]
+            strengths = [c for i in range(3) for _, _, c in terms]
+            operator = MPOGraph.from_term_list(TermList(entries, strengths), sites, 'finite',
+                                               unit_cell_width=4).build_MPO()
+            self.assertIs(_real_storage(operator), operator)
+            matrices.append(native_matrix(MPOModel(lattice, operator)))
+            if operator.dtype.kind == 'c':
+                # This is a native, ordinary XXZ representation of a real H.
+                # Applying real() tensor by tensor would delete the Sy Sy term.
+                wrong = MPO(sites, [w.unary_blockwise(np.real) for w in operator._W],
+                            'finite', IdL=operator.IdL, IdR=operator.IdR, mps_unit_cell_width=4)
+                self.assertGreater(np.linalg.norm(native_matrix(MPOModel(lattice, wrong))-matrices[-1]), 1.)
+            else:
+                self.assertEqual(operator.dtype, np.dtype(np.float64))
+        np.testing.assert_array_equal(matrices[0].imag, 0.)
+        np.testing.assert_array_equal(matrices[0], matrices[1])
 
 
 class EDSectors(unittest.TestCase):
@@ -412,6 +588,135 @@ class EDSectors(unittest.TestCase):
 
 
 class SolveComposition(unittest.TestCase):
+    def test_physical_regions_survive_ed_dmrg_files_and_changed_chain_orders(self):
+        from tenpy.networks.mps import MPS
+        from autotqft.numerical.entanglement import entropy_subtraction
+        path = Path(__file__).resolve().parents[3]/'harness/contracts/examples/lattice-v2/square-fermion.json'
+        physical_regions = [[((0, 0), 'A')], [((1, 0), 'A')], [((0, 1), 'A')]]
+        physical_cut = [((0, 0), 'A'), ((1, 1), 'A')]
+        observations = []
+        for axes in ([1, 0], [0, 1]):
+            with self.subTest(axes=axes), tempfile.TemporaryDirectory() as temp:
+                document = load(path)
+                document['reference_order'] = {'axes': axes, 'basis': ['A']}
+                h = Hamiltonian(interpret(document))
+                native = mpo(h.model, charges=[[0, 1]]*6)
+                action, rows = h.sector([[0, 1]]*6, [2])
+                exact_energy, exact_vectors = np.linalg.eigh(reference(h.model)[np.ix_(rows, rows)])
+                np.testing.assert_allclose(action @ exact_vectors[:, 0],
+                    exact_energy[0]*exact_vectors[:, 0], atol=1e-12, rtol=0)
+                initial = MPS.from_product_state(native.H_MPO.sites, [1, 0, 0, 1, 0, 0],
+                    bc='finite', dtype=native.H_MPO.dtype, unit_cell_width=1)
+                energy, state, _ = mps.solve(native, initial, options={
+                    'mixer': True, 'max_sweeps': 16, 'max_E_err': 1e-12,
+                    'max_S_err': 1e-10, 'trunc_params': {'chi_max': 8, 'svd_min': 1e-13}})
+                self.assertLess(abs(energy-exact_energy[0]), 1e-9)
+                mps.save(Path(temp)/'state.h5', state, h.basis)
+                vectors.save(Path(temp)/'vectors.npz', exact_vectors[:, :1], h.basis, indices=rows)
+                restored, basis = mps.load(Path(temp)/'state.h5')
+                columns, ed_basis, indices = vectors.load(Path(temp)/'vectors.npz')
+                self.assertEqual(basis, ed_basis)
+                expected = vectors.entropy(columns, ed_basis,
+                    region=ed_basis.indices(physical_cut), indices=indices)['states'][0]['entropy_nats']
+                measured = mps.entropy(restored, basis, region=basis.indices(physical_cut))['entropy_nats']
+                self.assertLess(abs(measured-expected), 1e-8)
+                moved, moved_basis, _ = mps.reorder(restored, basis, (5, 0, 3, 1, 4, 2),
+                    trunc_params={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                new_indices = moved_basis.indices(physical_cut)
+                self.assertNotEqual(set(new_indices), set(basis.indices(physical_cut)))
+                self.assertLess(abs(mps.entropy(moved, moved_basis, region=new_indices)['entropy_nats']
+                                    - expected), 1e-8)
+                # Qualify the seven region contractions/subtraction, not the
+                # physical suitability of a six-site sample for TEE.
+                before = entropy_subtraction(lambda r: vectors.entropy(columns, ed_basis,
+                    region=r, indices=indices)['states'][0]['entropy_nats'],
+                    regions=[ed_basis.indices(r) for r in physical_regions])
+                after = entropy_subtraction(lambda r: mps.entropy(moved, moved_basis,
+                    region=r)['entropy_nats'], regions=[moved_basis.indices(r) for r in physical_regions])
+                self.assertLess(abs(before['gamma_finite_nats']-after['gamma_finite_nats']), 1e-8)
+                observations.append((energy, expected, before['gamma_finite_nats']))
+        np.testing.assert_allclose(observations[0], observations[1], atol=1e-8, rtol=0)
+
+    def test_long_finite_mpo_does_not_turn_chain_length_into_ring_width(self):
+        from scipy.linalg import eigh
+        from tenpy.networks.mps import MPS
+        from autotqft.numerical.basis import ProductBasis
+        length = 20
+        for periodic in (False, True):
+            with self.subTest(periodic=periodic):
+                document = chain(length=length)
+                document['terms'] = document['terms'][:2]  # Independent free-fermion reference.
+                document['instance']['periodic'] = [periodic]
+                hopping = -.6
+                if periodic:
+                    # A nondegenerate complex ring also checks that finite MPO
+                    # ends do not silently drop physical periodic couplings.
+                    hopping += .14j
+                    document['terms'][0]['coefficient'] = {'complex': [
+                        {'rational': [-3, 5]}, {'rational': [7, 50]}]}
+                physical = interpret(document)
+                native = mpo(physical, charges=[[0, 1]]*length)
+                initial = MPS.from_product_state(native.H_MPO.sites,
+                    [int(i in (0, length//2)) for i in range(length)], bc='finite',
+                    dtype=native.H_MPO.dtype, unit_cell_width=1)
+                energy, state, record = mps.solve(native, initial, options={
+                    'trunc_params': {'chi_max': 8}, 'max_sweeps': 16, 'min_sweeps': 4,
+                    'mixer': True, 'max_E_err': 1e-12, 'max_S_err': 1e-10})
+                one_body = np.diag(np.full(length, 2/7)).astype(native.H_MPO.dtype)
+                for i in range(length if periodic else length-1):
+                    j = (i+1) % length
+                    one_body[i, j] = hopping
+                    one_body[j, i] = np.conjugate(hopping)
+                energies, orbitals = eigh(one_body)
+                self.assertLess(abs(energy-sum(energies[:2])), 1e-10)
+                self.assertEqual(record['physical_charge'], [2])
+                # Entanglement from occupied one-body orbitals, no many-body ket.
+                occupied = orbitals[:10, :2]
+                occupations = eigh(occupied @ occupied.conj().T, eigvals_only=True)
+                occupations = occupations[(occupations > 1e-14) & (occupations < 1-1e-14)]
+                expected = -sum(occupations*np.log(occupations)+(1-occupations)*np.log1p(-occupations))
+                observed = mps.entropy(state, ProductBasis.from_model(physical), region=list(range(10)))
+                self.assertLess(abs(observed['entropy_nats']-expected), 1e-8)
+
+    def test_native_dmrg_from_constructed_charge_mpo_and_saved_measurement(self):
+        from tenpy.networks.mps import MPS
+        from tenpy.linalg import np_conserved as npc
+        document = chain(length=6)
+        document['terms'][0]['coefficient'] = {'complex': [-1, {'rational': [1, 5]}]}
+        h = Hamiltonian(interpret(document))
+        native = mpo(h.model, charges=[[0, 1]]*6)
+        initial = MPS.from_product_state(native.H_MPO.sites, [0, 1]*3, bc='finite',
+                                        dtype=native.H_MPO.dtype, unit_cell_width=6)
+        action, rows = h.sector([[0, 1]]*6, [3])
+        reference_matrix = reference(interpret(document))[np.ix_(rows, rows)]
+        exact_energy, exact_vectors = np.linalg.eigh(reference_matrix)
+        energy, state, _ = mps.solve(native, initial, options={'mixer': True, 'max_sweeps': 12,
+            'max_E_err': 1e-11, 'max_S_err': 1e-9, 'max_N_for_ED': 4,
+            'trunc_params': {'chi_max': 12, 'svd_min': 1e-13}})
+        self.assertLess(abs(energy-exact_energy[0]), 1e-9)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'state.h5'
+            mps.save(path, state, h.basis)
+            restored, basis = mps.load(path)
+            # Exercise the actual compiler -> solver -> file -> measurement
+            # path. Native-site-only fixtures did not catch the missing map.
+            with patch.object(npc.Array, 'to_ndarray', side_effect=AssertionError('charge metadata suffice')), \
+                 patch.object(MPS, 'test_sanity', side_effect=AssertionError('already loaded native state')):
+                for cut in (1, 2, 3):
+                    actual = mps.entropy(restored, basis, region=list(range(cut, 6)))
+                    expected = vectors.entropy(exact_vectors[:, :1], basis,
+                        region=list(range(cut, 6)), indices=rows)['states'][0]
+                    self.assertEqual(actual['method'], 'bond')
+                    self.assertNotIn('rearrangement', actual)
+                    self.assertAlmostEqual(actual['entropy_nats'], expected['entropy_nats'], places=8)
+                self.assertEqual(mps.parity(restored, basis)['odd_weight'], 1.)
+            for region in ([1, 2], [1, 2, 3], [0, 2, 4]):
+                measured = mps.entropy(restored, basis, region=region)
+                direct = vectors.entropy(exact_vectors[:, :1], h.basis, region=region, indices=rows)
+                self.assertLess(abs(measured['entropy_nats']-direct['states'][0]['entropy_nats']), 1e-8)
+        np.testing.assert_allclose(action @ exact_vectors[:, 0],
+                                   exact_energy[0]*exact_vectors[:, 0], atol=1e-12)
+
     def test_standard_ed_from_constructed_action_save_and_measure(self):
         from petsc4py import PETSc
         document = chain(length=7)

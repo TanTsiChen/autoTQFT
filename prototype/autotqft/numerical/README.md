@@ -1,4 +1,4 @@
-# Independent ED operations
+# Independent numerical operations
 
 These functions consume an interpreted lattice Hamiltonian or ordinary physical
 arrays. They do not require an agent, Study, Worker, command runner or producing
@@ -21,6 +21,12 @@ fixed filling or other declared charge condition.
 - `modular` computes overlaps and projections of specified physical operations.
   Applicability, orientation and the physical meaning of S or T remain explicit;
   an overlap matrix alone is not a modular transformation.
+- `Hamiltonian.mpo` constructs a native TeNPy MPO in the same physical factor
+  order. `mps.solve` runs finite DMRG with explicit native options and an initial
+  state. It neither determines the correct sector nor requests a larger bond.
+- `mps` retains native states, prepares canonical measurement inputs, and exposes
+  overlaps, regional entropy and explicit reordering with native truncation
+  controls. A new solve and later measurements remain independent operations.
 
 `lattice.geometry.torus_band` constructs primitive torus cuts in the declared
 physical coordinates. The same factor order is used for solving and measuring.
@@ -39,5 +45,6 @@ later measurements are not silently reserved or executed.
 Function help owns arguments and numerical defaults. Standard algorithms remain
 in SLEPc/SciPy/LAPACK. The matrix-free actions and fermionic signs are checked
 against small explicit references; large Hamiltonians are not materialized by
-the production solver. This ED foundation adds no MPO/MPS entrypoint and does
-not replace main's existing hosted numerical route.
+the production solver. ED and native MPS have distinct state representations
+and measurement implementations. These tools do not replace main's existing
+hosted numerical route.

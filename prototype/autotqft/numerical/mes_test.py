@@ -1,4 +1,4 @@
-"""ED MES candidates against independent small states."""
+"""ED MES candidates and native MPS ingredients against independent small states."""
 
 import itertools
 import math
@@ -10,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 from scipy import linalg
 
-from autotqft.numerical import mes, vectors, entanglement
+from autotqft.numerical import mes, vectors, entanglement, mps
 from autotqft.numerical.basis import ProductBasis
 
 
@@ -36,6 +36,218 @@ def density_entropy(column, basis, region):
         matrix[a, b] = sign*amplitude
     rho = matrix @ matrix.conj().T
     return -math.log(float(np.trace(rho@rho).real))
+
+
+class MPSMESPrimitives(unittest.TestCase):
+    """No MPS optimizer is qualified by these state/measurement compositions."""
+
+    def test_cut_failure_is_observable_and_does_not_change_the_source(self):
+        from tenpy.networks.mps import MPS
+        from autotqft.numerical.states_test import native
+        basis = basis_for([2]*4)
+        column = np.zeros(16); column[[0, 15]] = 1/math.sqrt(2)
+        state = native(column, basis)
+        before = [b.to_ndarray().copy() for b in state._B]
+        sites = list(state.sites)
+        events = []
+        with patch.object(MPS, 'swap_sites', side_effect=RuntimeError('native failure')):
+            with self.assertRaisesRegex(RuntimeError, 'native failure'):
+                mps.prepare_cut(state, basis, region=[1, 3], observer=events.append)
+        self.assertEqual(events[-1]['phase'], 'mps_reorder_failure')
+        self.assertEqual(events[-1]['completed'], 0)
+        self.assertEqual(state.sites, sites)
+        for old, tensor in zip(before, state._B):
+            np.testing.assert_array_equal(old, tensor.to_ndarray())
+
+    def test_identity_cut_is_an_independent_native_state_in_explicit_coordinates(self):
+        from autotqft.numerical.states_test import native
+        basis = basis_for([2]*4)
+        column = np.zeros(16); column[[0, 15]] = 1/math.sqrt(2)
+        state = native(column, basis)
+        state.sites[0].add_op('Zcontrol', np.diag([1., -1.]))
+        prepared, ordered, diagnostics = mps.prepare_cut(state, basis, region=[1, 0])
+        self.assertEqual(ordered, basis)
+        self.assertEqual(diagnostics['factor_order'], list(range(4)))
+        self.assertEqual(diagnostics['bond'], 2)
+        self.assertEqual(diagnostics['adjacent_swaps'], 0)
+        prepared.apply_local_op(0, 'Zcontrol', unitary=True)
+        self.assertAlmostEqual(abs(state.overlap(prepared)), 0., places=12)
+        self.assertAlmostEqual(state.overlap(state).real, 1., places=12)
+
+    def test_nonorthogonal_flat_span_retains_zero_entropy_in_native_sums(self):
+        from autotqft.numerical.states_test import native
+        basis = basis_for([2]*4)
+        columns = np.zeros((16, 2)); columns[0] = 1.; columns[8, 1] = .05
+        columns /= np.linalg.norm(columns, axis=0)
+        prepared = [mps.prepare_cut(native(v, basis), basis, region=[0])[0] for v in columns.T]
+        rng = np.random.default_rng(152)
+        trials = np.column_stack([np.array([1., -1.]),
+                                  rng.normal(size=(2, 12))+1j*rng.normal(size=(2, 12))])
+        for c in trials.T:
+            combined = prepared[0].add(prepared[1], c[0], c[1], cutoff=0.)
+            expected = columns@c
+            self.assertAlmostEqual(combined.overlap(combined).real, float(np.vdot(expected, expected).real), places=12)
+            measured = mps.entropy(combined, basis, region=[0], n=2)
+            self.assertAlmostEqual(measured['entropy_nats'], 0., places=12)
+
+    def test_refinement_prepares_candidates_again_from_original_sources(self):
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.site import FermionSite
+        length = 12
+        site = FermionSite(conserve='N')
+        a = MPS.from_singlets(site, length, [(i, i+1) for i in range(0, length, 2)],
+                              up='full', down='empty', unit_cell_width=length)
+        b = a.copy()
+        b.apply_local_op(0, site.Id+(1j-1)*site.N, unitary=True)
+        basis = basis_for([2]*length, fermion=True)
+        original = np.column_stack([s.norm*s.get_theta(0, length).to_ndarray().reshape(-1) for s in (a, b)])
+        region = list(range(0, length, 2))
+        c = np.array([1., .3+.7j])
+        expected = original@c
+        entropies, losses = [], []
+        for options in (None, {'chi_max': None, 'svd_min': None, 'trunc_cut': None}):
+            cuts = [mps.prepare_cut(s, basis, region=region, trunc_params=options) for s in (a, b)]
+            for state, _, _ in cuts:
+                before = state.norm*state.get_theta(0, length).to_ndarray().reshape(-1)
+                charge = state.get_total_charge(only_physical_legs=True).copy()
+                # Same physical charge can coexist with different site-tensor
+                # qtotal conventions after native canonicalization/swaps.
+                # Native add requires compatible tensor gauges as well.
+                state.gauge_total_charge(state.get_total_charge())
+                np.testing.assert_array_equal(state.get_total_charge(only_physical_legs=True), charge)
+                np.testing.assert_array_equal(state.norm*state.get_theta(0, length).to_ndarray().reshape(-1), before)
+            combined = cuts[0][0].add(cuts[1][0], *c, cutoff=0.)
+            entropies.append(mps.entropy(combined, cuts[0][1], region=list(range(6)), n=2)['entropy_nats'])
+            losses.append(sum(row[2]['discarded_weight_sum'] for row in cuts))
+            # Good canonical precision alone does not certify agreement with
+            # the source span after a low-cap approximation.
+            self.assertLess(max(row[2]['canonical_norm_defect'] for row in cuts), 1e-10)
+        self.assertGreater(losses[0], .1)
+        self.assertLess(losses[1], 1e-12)
+        self.assertGreater(abs(entropies[0]-entropies[1]), .1)
+        self.assertAlmostEqual(entropies[1], density_entropy(expected/np.linalg.norm(expected), basis, region), places=11)
+        for k, state in enumerate((a, b)):
+            np.testing.assert_allclose(state.norm*state.get_theta(0, length).to_ndarray().reshape(-1),
+                                       original[:, k], atol=0., rtol=0.)
+
+    def test_cut_native_add_overlap_and_retention_preserve_physical_coefficients(self):
+        from autotqft.numerical.states_test import native, basis_for as local_basis
+        from autotqft.numerical.basis import reorder_factors
+        rng = np.random.default_rng(714)
+        spaces = [([2]*4, [(1,)*2]*4), ([3]*4, [(1,)*3]*4),
+                  ([4]*4, [(1,)*4]*4), ([2, 3, 2, 4], [(1,)*d for d in (2, 3, 2, 4)]),
+                  ([2]*4, [(1, -1)]*4), ([4]*4, [(1, -1, -1, 1)]*4)]
+        for dimensions, parities in spaces:
+            with self.subTest(dimensions=dimensions, parities=parities):
+                basis = local_basis(dimensions, parities)
+                columns = rng.normal(size=(basis.dimension, 2))+1j*rng.normal(size=(basis.dimension, 2))
+                columns[:, 1] += .7*columns[:, 0]  # Nonorthogonal original candidates.
+                columns /= np.linalg.norm(columns, axis=0)
+                states = [native(v, basis) for v in columns.T]
+                states[0].norm, states[1].norm = 2., .4
+                columns *= [2., .4]
+                for state in states:
+                    for i, site in enumerate(state.sites):
+                        site.add_op('Marker', np.diag(np.arange(site.dim, dtype=np.float64)+i))
+                tensors = [[b.to_ndarray().copy() for b in s._B] for s in states]
+                options = {'chi_max': None, 'svd_min': None, 'trunc_cut': None}
+                events = []
+                prepared = [mps.prepare_cut(s, basis, region=[3, 1], trunc_params=options,
+                                            observer=events.append) for s in states]
+                ordered = prepared[0][1]
+                order = prepared[0][2]['factor_order']
+                self.assertEqual(order, [1, 3, 0, 2])
+                self.assertEqual(prepared[1][1], ordered)
+                self.assertEqual(options, {'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                moved = [row[0] for row in prepared]
+                native_gram = np.array([[a.overlap(b) for b in moved] for a in moved])
+                np.testing.assert_allclose(native_gram, columns.conj().T@columns, atol=2e-12, rtol=0)
+                coefficients = np.array([.4+.7j, -.9+.2j])
+                combined = moved[0].add(moved[1], *coefficients, cutoff=0.)
+                expected = columns@coefficients
+                expected_norm = np.linalg.norm(expected)
+                np.testing.assert_allclose(combined.norm*combined.get_theta(0, 4).to_ndarray().reshape(-1),
+                                           reorder_factors(expected[:, None], basis.dimensions,
+                                                           basis.parities, order)[:, 0], atol=2e-12, rtol=0)
+                self.assertAlmostEqual(combined.overlap(combined).real, expected_norm**2, places=11)
+                measured = mps.entropy(combined, ordered, region=[0, 1], n=2)
+                self.assertAlmostEqual(measured['entropy_nats'], density_entropy(expected/expected_norm, basis, [1, 3]), places=11)
+                self.assertEqual(measured['method'], 'bond')
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory)/'combined.h5'
+                    mps.save(path, combined, ordered)
+                    loaded, loaded_basis = mps.load(path)
+                    self.assertEqual(loaded_basis, ordered)
+                    self.assertAlmostEqual(loaded.overlap(combined).real, expected_norm**2, places=11)
+                    np.testing.assert_allclose(loaded.expectation_value('Marker'),
+                                               combined.expectation_value('Marker'), atol=2e-12, rtol=0)
+                for original, cut, before in zip(states, moved, tensors):
+                    self.assertIsNot(original, cut)
+                    for position, old_position in enumerate(order):
+                        self.assertIs(cut.sites[position], original.sites[old_position])
+                    for old, tensor in zip(before, original._B):
+                        np.testing.assert_array_equal(old, tensor.to_ndarray())
+                self.assertTrue(any(e['phase'] == 'mps_reorder_progress' for e in events))
+
+    def test_native_charge_supported_three_candidate_sum_matches_fock_reference(self):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.site import FermionSite
+        from tenpy.networks.mps import MPS
+        rng = np.random.default_rng(941)
+        length, particles = 8, 3
+        basis = basis_for([2]*length, fermion=True)
+        support = [i for i in range(2**length) if i.bit_count() == particles]
+        columns = np.zeros((2**length, 3), np.complex128)
+        columns[support] = rng.normal(size=(len(support), 3))+1j*rng.normal(size=(len(support), 3))
+        columns[:, 1] += .5*columns[:, 0]
+        columns /= np.linalg.norm(columns, axis=0)
+        sites = [FermionSite(conserve='N') for _ in range(length)]
+        states = [MPS.from_full(sites, npc.Array.from_ndarray(
+            v.reshape([2]*length), [s.leg for s in sites],
+            labels=[f'p{i}' for i in range(length)], cutoff=0.), cutoff=0., unit_cell_width=length)
+            for v in columns.T]
+        region = [1, 3, 6]
+        prepared = [mps.prepare_cut(s, basis, region=region,
+                                     trunc_params={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                    for s in states]
+        for cut, _, _ in prepared:
+            np.testing.assert_array_equal(cut.get_total_charge(only_physical_legs=True), [particles])
+        c = np.array([.4j, -.7+.3j, .5-.9j])
+        combined = prepared[0][0].add(prepared[1][0], c[0], c[1], cutoff=0.)
+        combined = combined.add(prepared[2][0], 1., c[2], cutoff=0.)
+        expected = columns@c
+        measured = mps.entropy(combined, prepared[0][1], region=list(range(len(region))), n=2)
+        self.assertAlmostEqual(measured['entropy_nats'], density_entropy(expected/np.linalg.norm(expected), basis, region), places=11)
+        for a, left in enumerate(prepared):
+            for b, right in enumerate(prepared):
+                np.testing.assert_allclose(left[0].overlap(right[0]), np.vdot(columns[:, a], columns[:, b]), atol=2e-12, rtol=0)
+
+    def test_hu_ground_span_native_sums_reproduce_cut_entropies(self):
+        from autotqft.lattice import interpret
+        from autotqft.numerical.hamiltonian import Hamiltonian
+        from autotqft.numerical.low_energy_test import edge_model, independent_edge, pauli_action
+        from autotqft.numerical.states_test import native
+        h = Hamiltonian(interpret(edge_model()))
+        reference = independent_edge(np.eye(256), (2, 2))
+        np.testing.assert_allclose(h.action()@np.eye(256), reference, atol=1e-13, rtol=0)
+        _, columns = linalg.eigh(reference)
+        columns = columns[:, :4]
+        region = [0, 1, 4, 5]
+        wx = columns.conj().T@pauli_action(columns, 8, x_sites=[0, 4])
+        wz = columns.conj().T@pauli_action(columns, 8, z_sites=[1, 5])
+        _, analytical = linalg.eigh(wx+2*wz)
+        rng = np.random.default_rng(98)
+        trials = np.column_stack([analytical, rng.normal(size=(4, 3))+1j*rng.normal(size=(4, 3))])
+        prepared = [mps.prepare_cut(native(v, h.basis), h.basis, region=region,
+                                     trunc_params={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                    for v in columns.T]
+        for c in trials.T:
+            c = c/np.linalg.norm(c)
+            combined = prepared[0][0].add(prepared[1][0], c[0], c[1], cutoff=0.)
+            for k in (2, 3):
+                combined = combined.add(prepared[k][0], 1., c[k], cutoff=0.)
+            measured = mps.entropy(combined, prepared[0][1], region=list(range(4)), n=2)
+            self.assertAlmostEqual(measured['entropy_nats'], density_entropy(columns@c, h.basis, region), places=11)
 
 
 class MESCandidates(unittest.TestCase):

@@ -15,10 +15,11 @@ import numpy as np
 import sympy as sp
 from scipy.sparse.linalg import LinearOperator
 
-from autotqft.numerical.basis import ProductBasis
+from autotqft.numerical.basis import ProductBasis, charge_parity_weights
 from autotqft.numerical import product_indices
 from autotqft.numerical.precision import (
-    CONSTRUCTION_TOLERANCE, REALNESS_TOLERANCE, double_array, local_matrix_norm_bound)
+    CONSTRUCTION_TOLERANCE, REALNESS_TOLERANCE, double_array, local_matrix_norm_bound,
+    require_double_dtype)
 
 
 def _normalized_local(matrix):
@@ -224,31 +225,56 @@ def _reduce_charge(values, moduli):
     return tuple(v if m == 1 else v % m for v, m in zip(values, moduli))
 
 
-def _charge_parity_weights(tables, moduli, parities):
-    """Translate physical grading to TeNPy's linear charge-to-JW metadata.
+def _prepare(model, hermiticity_tolerance):
+    """Lower the physical input and check the current Hermitian-method premise.
 
-    Generic Site does not infer this map. Solve the local equations over GF(2)
-    with SymPy, including the modulus constraints; no state tensor is examined.
-    None means these charges cannot determine parity, not that parity is broken.
+    Rejection concerns these ED/DMRG consumers, not general lattice-model
+    validity or category unitarity. Do not symmetrize the supplied operator.
     """
-    from sympy.polys.matrices import DomainMatrix
-    count = len(moduli)
-    rows = [[*q, int(sign == -1)] for table, signs in zip(tables, parities)
-            for q, sign in zip(table, signs)]
-    rows += [[int(i == j) for j in range(count)]+[0]
-             for i, modulus in enumerate(moduli) if modulus > 1 and modulus % 2]
-    reduced, pivots = DomainMatrix.from_Matrix(sp.Matrix(rows)).convert_to(sp.GF(2)).rref()
-    if count in pivots:
-        return None
-    values = reduced.to_Matrix()
-    weights = np.zeros(count, dtype=int)
-    for row, column in enumerate(pivots):
-        weights[column] = int(values[row, count])
-    return weights
+    if not np.isfinite(hermiticity_tolerance) or hermiticity_tolerance < 0:
+        raise ValueError('Use a finite nonnegative construction tolerance.')
+    basis = ProductBasis.from_model(model)
+    terms, imaginary_residue = _remove_imaginary_residue(_lower(model, basis))
+    adjoint = [(sp.conjugate(c), tuple((i, a.H) for i, a in f)) for c, f in terms]
+    difference = _combine((*terms, *((-c, f) for c, f in adjoint)))
+    bound = sum(abs(c)*math.prod(local_matrix_norm_bound(a) for _, a in f)
+                for c, f in _numeric(difference))
+    if difference and _zero_operator(difference, basis.dimensions):
+        bound = 0.
+    # Removing a residue must not hide an adjoint defect. This triangle
+    # bound includes its possible effect on the original numerical action.
+    bound += 2*imaginary_residue
+    if not np.isfinite(bound) or bound > hermiticity_tolerance:
+        raise ValueError('Cannot establish Hermiticity for the current ED/DMRG methods: '
+                         f'adjoint-difference bound {bound:g}, allowed {hermiticity_tolerance:g}.')
+    return basis, terms, imaginary_residue, bound
+
+
+def _conserved_products(products, basis, tables, moduli):
+    grouped = {}
+    zero = (0,)*len(moduli)
+    for coefficient, factors in products:
+        current = [(zero, coefficient, ())]
+        for site, matrix in factors:
+            parts = {}
+            for i in range(matrix.rows):
+                for j in range(matrix.cols):
+                    if matrix[i, j] != 0:
+                        q = _reduce_charge([a-b for a, b in zip(tables[site][i], tables[site][j])], moduli)
+                        parts.setdefault(q, sp.zeros(matrix.rows))[i, j] = matrix[i, j]
+            current = [(_reduce_charge([a+b for a, b in zip(old, q)], moduli), c,
+                        (*f, (site, sp.ImmutableMatrix(part))))
+                       for old, c, f in current for q, part in parts.items()]
+        for q, c, f in current:
+            grouped.setdefault(q, []).append((c, f))
+    for q, terms in grouped.items():
+        if q != zero and not _zero_operator(_combine(terms), basis.dimensions):
+            raise ValueError('The Hamiltonian does not conserve the supplied local charges.')
+    return _combine(grouped.get(zero, []))
 
 
 class Hamiltonian:
-    """Compile a finite model; construction owns arithmetic and Hermiticity.
+    """Compile finite matrix-free ED action; own its arithmetic and Hermiticity.
 
     The adjoint-difference bound is absolute in input energy units (default
     1e-10), with no extensive-background normalization. The operator is never
@@ -259,22 +285,8 @@ class Hamiltonian:
     """
 
     def __init__(self, model, *, hermiticity_tolerance=CONSTRUCTION_TOLERANCE):
-        if not np.isfinite(hermiticity_tolerance) or hermiticity_tolerance < 0:
-            raise ValueError('Use a finite nonnegative construction tolerance.')
-        self.basis = ProductBasis.from_model(model)
+        self.basis, terms, imaginary_residue, bound = _prepare(model, hermiticity_tolerance)
         self.model = model
-        terms, imaginary_residue = _remove_imaginary_residue(_lower(model, self.basis))
-        adjoint = [(sp.conjugate(c), tuple((i, a.H) for i, a in f)) for c, f in terms]
-        difference = _combine((*terms, *((-c, f) for c, f in adjoint)))
-        bound = sum(abs(c)*math.prod(local_matrix_norm_bound(a) for _, a in f)
-                    for c, f in _numeric(difference))
-        if difference and _zero_operator(difference, self.basis.dimensions):
-            bound = 0.
-        # Removing a residue must not hide an adjoint defect. This triangle
-        # bound includes its possible effect on the original numerical action.
-        bound += 2*imaginary_residue
-        if not np.isfinite(bound) or bound > hermiticity_tolerance:
-            raise ValueError(f'Cannot establish Hermiticity: adjoint-difference bound {bound:g}.')
         conjugate = [(sp.conjugate(c), tuple((i, a.conjugate()) for i, a in f)) for c, f in terms]
         imaginary = _combine((*terms, *((-c, f) for c, f in conjugate)))
         real = _zero_operator(imaginary, self.basis.dimensions)
@@ -333,28 +345,6 @@ class Hamiltonian:
 
         return LinearOperator((self.basis.dimension,)*2, dtype=self.dtype, matvec=apply, matmat=apply)
 
-    def _conserved_products(self, tables, moduli):
-        grouped = {}
-        zero = (0,)*len(moduli)
-        for coefficient, factors in self._terms:
-            current = [(zero, coefficient, ())]
-            for site, matrix in factors:
-                parts = {}
-                for i in range(matrix.rows):
-                    for j in range(matrix.cols):
-                        if matrix[i, j] != 0:
-                            q = _reduce_charge([a-b for a, b in zip(tables[site][i], tables[site][j])], moduli)
-                            parts.setdefault(q, sp.zeros(matrix.rows))[i, j] = matrix[i, j]
-                current = [(_reduce_charge([a+b for a, b in zip(old, q)], moduli), c,
-                            (*f, (site, sp.ImmutableMatrix(part))))
-                           for old, c, f in current for q, part in parts.items()]
-            for q, c, f in current:
-                grouped.setdefault(q, []).append((c, f))
-        for q, terms in grouped.items():
-            if q != zero and not _zero_operator(_combine(terms), self.basis.dimensions):
-                raise ValueError('The Hamiltonian does not conserve the supplied local charges.')
-        return _combine(grouped.get(zero, []))
-
     def _sector_rows(self, tables, target, moduli):
         """Enumerate support after the operation establishes its physical premises."""
         if len(target) != len(moduli) or any(type(v) is not int for v in target):
@@ -394,7 +384,7 @@ class Hamiltonian:
         Translation reduction is the separate translations(...).sector(k) path.
         """
         tables, moduli = _charge_tables(self.basis, charges, moduli)
-        products = _numeric(self._conserved_products(tables, moduli))
+        products = _numeric(_conserved_products(self._terms, self.basis, tables, moduli))
         rows = self._sector_rows(tables, target, moduli)
         strides = [math.prod(self.basis.dimensions[i+1:]) for i in range(len(self.basis.factors))]
         if (len(rows) >= 1024 and len(strides) <= 63
@@ -514,6 +504,104 @@ class Hamiltonian:
         if tables is None:
             products, rows = self.products, np.arange(self.basis.dimension)
         else:
-            products = _numeric(self._conserved_products(tables, moduli))
+            products = _numeric(_conserved_products(self._terms, self.basis, tables, moduli))
             rows = self._sector_rows(tables, target, moduli)
         return TranslationSpace(self.basis, rows, periods, orders, products, self.dtype)
+
+
+def _real_storage(operator):
+    """Drop an exactly zero imaginary buffer in a newly built native MPO.
+
+    This checks the stored representation, not realness of the contracted
+    operator. Complex tensors cannot in general be real-parted even for a
+    real Hamiltonian. Source residue handling already belongs to _prepare;
+    there is no second, gauge-dependent tensor tolerance here.
+    """
+    from tenpy.networks.mpo import MPO
+    require_double_dtype(operator.dtype, 'Hamiltonian MPO')
+    if operator.dtype.kind == 'f' or any(
+            np.any(block.imag) for tensor in operator._W for block in tensor._data):
+        return operator
+    # MPO's constructor owns the final block copies. Use real views here;
+    # astype also sets float64 for an empty (identically zero) tensor.
+    tensors = [tensor.unary_blockwise(np.real).astype(np.float64, copy=False)
+               for tensor in operator._W]
+    return MPO(operator.sites, tensors, operator.bc, IdL=operator.IdL, IdR=operator.IdR,
+               max_range=operator.max_range, explicit_plus_hc=operator.explicit_plus_hc,
+               mps_unit_cell_width=operator.unit_cell_width)
+
+
+def mpo(model, *, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_TOLERANCE):
+    """Build a native finite TeNPy MPOModel for the current Hermitian methods.
+
+    This does not construct ED action, enumerate its basis or prove its global
+    realness. Native MPO tensors determine the arithmetic actually used.
+    Physical preparation establishes Hermiticity before native construction;
+    TeNPy's structural test_sanity is not a Hermiticity check. The existing
+    absolute adjoint-difference bound, default 1e-10 in input energy units,
+    is independent of real/complex storage and does not symmetrize the input.
+    Native state labels are digit strings; ProductBasis retains the physical
+    labels. Charge sorting is disabled, so no hidden physical permutation
+    enters saved MPS. JW strings are already present in the local products.
+    TeNPy's MPOGraph owns assembly. Complex local factors remain compact;
+    their tensor dtype need not equal the dtype of a proved-real full action.
+    When charges determine the physical grading, retain the native
+    charge_to_JW_parity map for subsequent MPS operations.
+
+    The returned model.lat is TeNPy's ordered-site carrier, not the physical
+    lattice. Obtain physical geometry, boundary conditions and regions from
+    the input model.geometry and ProductBasis. Physical periodic couplings
+    remain in H_MPO even though its tensor chain has finite open ends.
+    """
+    from tenpy.linalg import np_conserved as npc
+    from tenpy.networks.site import Site
+    from tenpy.networks.mpo import MPOGraph
+    from tenpy.networks.terms import OnsiteTerms, MultiCouplingTerms
+    from tenpy.models.model import MPOModel
+    from tenpy.models.lattice import TrivialLattice
+
+    basis, terms, _, _ = _prepare(model, hermiticity_tolerance)
+    if charges is None:
+        if moduli is not None:
+            raise ValueError('Supply local charges with their moduli.')
+        legs = [npc.LegCharge.from_trivial(d) for d in basis.dimensions]
+        products = _numeric(terms)
+    else:
+        tables, moduli = _charge_tables(basis, charges, moduli)
+        products = _numeric(_conserved_products(terms, basis, tables, moduli))
+        info = npc.ChargeInfo(list(moduli))
+        legs = [npc.LegCharge.from_qflat(info, table) for table in tables]
+    sites = [Site(leg, state_labels=list(range(d)), sort_charge=False,
+                  JW=np.diag(np.asarray(parity, dtype=np.float64)))
+             for leg, d, parity in zip(legs, basis.dimensions, basis.parities)]
+    if charges is not None:
+        weights = charge_parity_weights(tables, moduli, basis.parities)
+        if weights is not None:
+            for site in sites:
+                site.charge_to_JW_parity = weights.copy()
+    onsite, couplings = OnsiteTerms(len(sites)), MultiCouplingTerms(len(sites))
+    names = [{} for _ in sites]
+    for coefficient, factors in products:
+        term = []
+        for site, matrix in factors:
+            key = matrix.tobytes()
+            if key not in names[site]:
+                name = f'op{len(names[site])}'
+                sites[site].add_op(name, matrix, need_JW=False, permute_dense=False)
+                names[site][key] = name
+            term.append((site, names[site][key]))
+        if len(term) < 2:
+            site, name = term[0] if term else (0, 'Id')
+            onsite.add_onsite_term(coefficient, site, name)
+        else:
+            couplings.add_multi_coupling_term(coefficient, [i for i, _ in term],
+                [name for _, name in term], switchLR='middle_op')
+    if not products:
+        onsite.add_onsite_term(0., 0, 'Id')
+    graph = MPOGraph.from_terms((onsite, couplings), sites, 'finite', unit_cell_width=len(sites))
+    lattice = TrivialLattice(sites, bc_MPS='finite', bc='open')
+    # This native carrier supplies ordered sites, not the physical geometry.
+    # Its one artificial unit cell is not a cylinder ring of width L. TeNPy's
+    # None convention leaves that undefined instead of imposing its ring cap.
+    lattice.N_sites_per_ring = None
+    return MPOModel(lattice, _real_storage(graph.build_MPO()))

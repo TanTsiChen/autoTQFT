@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from itertools import product
+from math import gcd
 
 import sympy as sp
 
@@ -63,6 +64,42 @@ class Geometry:
         return tuple(sp.expand(self.origin[j]+self.positions[basis][j]+
                                sum(cell[k]*self.vectors[k][j] for k in range(self.dimension)))
                      for j in range(self.dimension))
+
+    def torus_band(self, normal, *, width=0.5, offset=0.):
+        """Sample a half-open continuum band at the actual physical factors.
+
+        In fractional torus coordinates u relative to the declared origin,
+        select frac(normal.u - offset) < width. A primitive integer normal
+        defines an annulus before discretization, with cycle (-n_y, n_x).
+        Basis offsets are Cartesian positions, not cell coordinates. This
+        construction neither tests interaction-graph connectivity nor decides
+        whether finite widths are adequate for a topological measurement.
+        """
+        require(self.dimension == 2 and all(self.periodic),
+                "a torus band requires two periodic spatial axes")
+        require(isinstance(normal, (list, tuple)) and len(normal) == 2 and
+                all(type(x) is int for x in normal) and gcd(*normal) == 1,
+                "a torus band normal must be a primitive integer pair")
+        width_value, offset_value = constant(width), constant(offset)
+        require(width_value.is_real is True and 0 < width_value < 1 and
+                offset_value.is_real is True, "require 0 < width < 1 and a real offset")
+        inverse = sp.Matrix(self.vectors).T.inv()
+        basis_phase = {}
+        for basis, position in self.positions.items():
+            cell_offset = inverse * sp.Matrix(position)
+            basis_phase[basis] = sp.simplify(sum(normal[a]*cell_offset[a]/self.shape[a]
+                                                for a in range(2)) - offset_value)
+        selected, complement = [], []
+        for index, (cell, basis) in enumerate(self.factors):
+            phase = basis_phase[basis] + sum(sp.Rational(normal[a]*cell[a], self.shape[a])
+                                            for a in range(2))
+            included = (phase - sp.floor(phase)) < width_value
+            require(included in (sp.true, sp.false), "unresolved physical band boundary")
+            (selected if included is sp.true else complement).append(index)
+        require(bool(selected) and bool(complement),
+                "this finite torus band must contain factors and leave an exterior")
+        return {"factor_indices": selected, "complement_factor_indices": complement,
+                "boundary_cycle": [-normal[1], normal[0]]}
 
     def member(self, cell, basis):
         require(isinstance(cell, (list, tuple)) and len(cell) == self.dimension and

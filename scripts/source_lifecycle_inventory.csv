@@ -128,6 +128,10 @@ prototype/autotqft/numerical/hamiltonian.py,live-core
 prototype/autotqft/numerical/hamiltonian_test.py,claim-scoped
 prototype/autotqft/numerical/local_products.py,live-core
 prototype/autotqft/numerical/low_energy_test.py,claim-scoped
+prototype/autotqft/numerical/mes.py,live-core
+prototype/autotqft/numerical/mes_test.py,claim-scoped
+prototype/autotqft/numerical/modular.py,live-core
+prototype/autotqft/numerical/modular_test.py,claim-scoped
 prototype/autotqft/numerical/precision.py,live-core
 prototype/autotqft/numerical/product_indices.py,live-core
 prototype/autotqft/numerical/schmidt.py,live-core

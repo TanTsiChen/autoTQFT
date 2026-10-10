@@ -361,6 +361,12 @@ source .autotqft/env.local
 export PYTHONPATH=prototype
 ```
 
+When creating or changing a numerical environment, follow
+[numerical environment setup](docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
+The setup agent verifies the actual compute host's math-library linkage and
+thread configuration as well as package versions and numerical controls.
+Research normally reuses that qualified environment; C does not qualify it.
+
 The local environment, external-source paths, depots, caches, sysimages,
 credentials, and provider settings are machine-local and never committed.
 Apply the repository-wide [local configuration boundary](docs/PRIVACY_AND_INFORMATION_POLICY.md#local-configuration-boundary):

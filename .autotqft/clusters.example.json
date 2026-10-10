@@ -1,0 +1,13 @@
+{
+  "clusters": {
+    "example": {
+      "ssh_hops": ["user@gateway.example.invalid", "user@login.example.invalid"],
+      "pbs_bin": "/opt/pbs/bin",
+      "queue": "example",
+      "login_hosts": ["login.example.invalid"],
+      "compute_host": "compute-a.example.invalid",
+      "work_root": "/shared/example/pbs-commands",
+      "walltime_seconds": null
+    }
+  }
+}

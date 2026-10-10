@@ -1,6 +1,8 @@
 # Supported interpreter: CPython 3.12.x.
 # Exact runtime and test dependency set. Update this file and the environment
 # conformance evidence together; do not silently float scientific dependencies.
+# Version pins do not select BLAS/LAPACK builds. For numerical deployment, follow
+# docs/INSTALL_AND_OPERATE.md#numerical-environment-setup.
 attrs==26.1.0
 igraph==1.0.0
 jsonschema==4.26.0

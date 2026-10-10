@@ -1,5 +1,30 @@
 # Local command execution
 
+`autotqft.execution` is shared infrastructure for theory, lattice and numerical
+commands. Scientific callers supply their existing programs, environments and
+resource requirements, and interpret their own outputs. An exact verifier's
+mathematical runtime adapter remains inside its command; it does not need to
+depend on a numerical study or a common scientific-result protocol. All callers
+using one local host allocation share its configured pool.
+
+Operator configuration assigns theory and numerical computation to different
+physical hosts on remote machines, including clusters. This separation does not
+apply to the local development machine: local tasks may coexist within its
+shared authorized resource allocation. The two uses share this implementation.
+
+Local execution is the default. A cluster profile only makes an optional
+execution destination available; it does not select that destination. The
+research caller explicitly chooses an authorized cluster when appropriate,
+using the separate [thin PBS backend](PBS.md). Local resource waiting or a
+failed command never automatically submits work remotely. PBS owns scheduling
+at that destination; this local occupancy pool is not layered over it.
+Before a remote scientific submission, callers select an idle authorized node;
+an existing computation means choosing another idle authorized node or waiting.
+PBS accounting need not include other users' processes. Once our job is running,
+later arrivals do not cause automatic yielding of our authorized resources.
+Compute-node SSH may require an active allocation;
+see [shared-host observations and access](PBS.md#shared-host-observations-and-access).
+
 `local` runs ordinary commands. The caller decides the scientific work, its
 dependencies and whether independent submissions should run concurrently. The
 runner checks declared memory/thread occupancy against the operator-configured
@@ -7,6 +32,43 @@ shared allocation; insufficient temporary capacity leaves a command waiting.
 It does not choose scientific work, prioritize experiments or enlarge resources.
 Callers sharing an allocation use the same pool directory; another directory
 does not provide another allocation of the same physical memory.
+
+Memory estimation belongs to the scientific operation, outside C. Submit one
+complete command requirement, already including its process/allocator allowance.
+C uses exactly those bytes for occupancy; it does not inspect H, symmetry,
+state counts or bond dimensions, call an estimator, add a second margin, or
+shrink the requirement from observed RSS. A workspace-only helper result needs
+its caller's resident inputs and process overhead before submission. If a
+script combines operations, its caller accounts for their actual overlapping
+data and the largest sequential workspace, rather than summing separately
+padded operation totals. Only work actually included in that command counts.
+Later solve/refinement/measurement commands obtain their own requirements.
+
+## CPU and thread semantics
+
+The convenience argument `threads=N` declares N CPU slots and sets the supported
+numerical thread environment variables before command startup. Distinguish:
+
+| Quantity | Meaning |
+| --- | --- |
+| Declared CPU slots | What the local pool accounts for or PBS is asked to allocate; not a measured thread count or physical-core assignment. |
+| Library thread setting | Configuration of each applicable runtime, such as `MKL_NUM_THREADS` for MKL or `OPENBLAS_NUM_THREADS` for OpenBLAS; multiple copies need not share one pool. |
+| Enforced CPU limit | An OS/scheduler restriction, if configured; neither environment variables nor a PBS resource request prove it exists. The local runner adds no CPU quota. |
+| Observed CPU use | CPU time over elapsed time for the same measured scope; includes busy waiting. Live thread counts also include sleeping workers. Neither is useful-work speedup. |
+
+The selected command's interpreter and installed libraries determine its
+backend. The person or agent preparing that environment owns
+[platform selection and native-runtime qualification](../../../docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
+C sets per-job thread variables; it neither selects nor qualifies the backend.
+Remote submission does not inherit the controller's math library. ED/DMRG APIs
+and double-precision requirements stay the same across qualified platforms.
+
+Independent/nested pools may exceed the declared CPU occupation. Review their
+actual runtime behavior and, when needed, native scheduler enforcement. Use a
+fixed numerical workload to assess changes; an unmatched sweep-time change or
+a high CPU percentage does not justify a permanent single-thread default.
+
+## Command interface
 
 The small public surface is:
 
@@ -40,6 +102,11 @@ waiting for this pool to become idle cannot fix it. Neither status establishes
 physical infeasibility. The host/agent reviews the actual cause and available
 numerical evidence instead of merely lengthening a polling interval. C does not
 weaken numerical settings, override authorization or choose another method.
+Once that cause and the next action are recorded, a research invocation can
+return with work pending. Resource observation does not require an active LLM
+turn; the host/operator arranges a later review. Resuming that review inspects
+existing jobs before any submission. This adds no automatic retry or decision
+layer to C, and a resource wait is not a completed scientific assessment.
 
 Completed commands retain elapsed time, CPU time and the operating system's
 child RSS high-water mark in their small job record. Inspection after reconnect
@@ -54,10 +121,7 @@ research notes before deleting an operational job directory.
 Each job runs in an independent POSIX session, inheriting the submitting
 process's environment without saving a copy of that environment. Explicit
 `env` overrides apply to the command; numerical thread variables then follow
-its allocation before numerical imports. These settings and declared CPU
-occupation are distinct from an enforced process-wide CPU limit. Small native
-kernels can remain serial; CPU time and thread counts alone do not establish
-useful parallel speedup. The command must remain in the
+its allocation before numerical imports. The command must remain in the
 foreground, wait for its compute children and keep them in its process group.
 Deliberately detached services or remote workers need their own execution backend.
 
@@ -91,5 +155,6 @@ outside the operational job directory. C neither copies nor hashes those data
 and does not freeze source. Use suitable immutable source for long
 runs under the repository execution policy. Completed scientific files remain
 usable after their producing job directory is removed. Small reads and analysis
-can run directly without C. This replacement has focused execution qualification;
-autonomous agent/host integration and release acceptance remain separate.
+can run directly without C. Focused qualification includes actual ED and native
+DMRG solve/continuation/measurement compositions. These controls do not establish
+general autonomous agent/host integration or release acceptance.

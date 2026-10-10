@@ -14,10 +14,11 @@ def entropy_subtraction(entropy, *, regions, construction='kitaev_preskill'):
     the same ordered pure states on every call, in nats. Bind the chosen state
     and numerical options in that function; retain its state/parity/truncation
     diagnostics there. Neither energies nor a producer/session are inputs.
-    For example, for a selected ED column::
+    For example, for a native MPS::
 
+        psi.canonical_form()
         entropy_subtraction(
-            lambda r: vectors.entropy(psi[:, None], basis, region=r)['states'][0]['entropy_nats'],
+            lambda r: mps.entropy(psi, basis, region=r)['entropy_nats'],
             regions=[A, B, C])
 
     KP returns -S(A)-S(B)-S(C)+S(AB)+S(AC)+S(BC)-S(ABC).

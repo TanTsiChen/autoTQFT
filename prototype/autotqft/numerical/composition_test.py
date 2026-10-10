@@ -1,14 +1,16 @@
-"""Actual reduced/full-coordinate ED compositions, independent of a host."""
+"""Real reduced/full-coordinate and native contractions, independent of a host."""
+
 from dataclasses import replace
 import math
 from pathlib import Path
 import tempfile
 import unittest
+
 import numpy as np
 from scipy.linalg import eigh
-from autotqft.numerical import vectors
-from autotqft.numerical.states_test import basis_for, independent_schmidt
 
+from autotqft.numerical import vectors, mps
+from autotqft.numerical.states_test import basis_for, native, independent_schmidt
 
 
 def fermion_ring(n=6):
@@ -125,6 +127,34 @@ class CoordinateComposition(unittest.TestCase):
                 measured = vectors.entropy(selected, basis, indices=support, region=region)
                 for j, row in enumerate(measured['states']):
                     self.assertAlmostEqual(row['entropy_nats'], independent_schmidt(full[:, j], basis, region), places=12)
+
+    def test_native_cross_overlap_is_not_the_self_gram(self):
+        basis = basis_for([2]*4, [(1, -1)]*4)
+        left = np.zeros((16, 2), np.complex128)
+        left[[3, 12], 0] = 1/math.sqrt(2)
+        left[[5, 10], 1] = [1, 1j]/np.sqrt(2)
+        rotation = np.array([[1., 1j], [1j, 1.]])/math.sqrt(2)
+        right = left@rotation
+        native_left = [native(c, basis) for c in left.T]
+        native_right = [native(c, basis) for c in right.T]
+        paths = []
+        for j, state in enumerate(native_right):
+            path = self.root/f'{j}.h5'; mps.save(path, state, basis); paths.append(path)
+        loaded = [mps.load(p)[0] for p in paths]
+        for p in paths: p.unlink()
+        np.testing.assert_allclose(mps.overlap(native_left, basis, loaded, basis), rotation, atol=2e-14)
+        loaded[0].norm *= 2
+        np.testing.assert_allclose(mps.overlap(native_left, basis, loaded, basis), rotation*np.array([2., 1.]), atol=4e-14)
+
+    def test_native_charged_overlaps_preserve_sector_orthogonality(self):
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.site import FermionSite
+        basis = basis_for([2]*8, [(1, -1)]*8)
+        sites = [FermionSite(conserve='N')] * 8
+        a = MPS.from_product_state(sites, ['full', 'empty']*4, bc='finite', unit_cell_width=1)
+        b = MPS.from_product_state(sites, ['empty', 'full']*4, bc='finite', unit_cell_width=1)
+        c = MPS.from_product_state(sites, ['empty']*8, bc='finite', unit_cell_width=1)
+        np.testing.assert_array_equal(mps.overlap([a, b], basis, [b, a, c], basis), [[0., 1., 0.], [1., 0., 0.]])
 
     def test_invalid_coordinates_and_basis_mismatch_are_not_silently_aligned(self):
         basis = basis_for([2]*4)

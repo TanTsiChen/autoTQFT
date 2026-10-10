@@ -1,14 +1,14 @@
-# Physical ED operations
+# Physical numerical operations
 
-These Python operations consume finite physical definitions and arrays.
+These Python operations consume finite physical definitions, arrays and native tensors.
 Use ordinary scripts and scientific files; no study registry or
 producer session is needed. Function help owns argument conventions and
 numerical defaults.
 
-This delivery qualifies independent ED. The calling research task determines
-the permitted methods; there is no research-mode parameter in these operations
-or in C. Finite DMRG reconstruction and host/comparison/feedback cutover are
-separate work. See the [reproduction commands](../../../docs/INSTALL_AND_OPERATE.md#independent-ed-operations).
+Independent ED and finite-MPS operations share physical inputs and ordinary
+scientific files. The calling question determines the methods; neither the
+operations nor C has a research-mode parameter. Function help owns numerical
+defaults. Autonomous research qualification is separate from operation tests.
 
 ## Research role
 
@@ -65,6 +65,9 @@ why to stop; do not repeat work just to complete an irrelevant requested window.
 | --- | --- |
 | Interpret the physical lattice contract | `autotqft.lattice.interpret` |
 | Matrix-free full/charge-sector action | `hamiltonian.Hamiltonian` |
+| Native finite MPO directly from an interpreted physical model | `hamiltonian.mpo` |
+| One native finite-DMRG run with explicit initial state and optional reference MPS | `mps.solve` |
+| Native state storage, overlap, regional entropy and cut preparation | `mps` |
 | Shared ordinary-translation orbits, explicit momentum blocks and physical expansion/compression | `Hamiltonian.translations(...).sector(momenta)` |
 | One explicit standard Hermitian solve, with optional retained initial columns | `ed.solve` |
 | Selected-method ED workspace, without constructing H or loading the native solver | `ed.solver_workspace_bytes` |
@@ -75,6 +78,150 @@ why to stop; do not repeat work just to complete an irrelevant requested window.
 | ED Renyi-2 minimization in an explicit span and cut, with raw candidate overlaps and native convergence diagnostics | `mes.minimize_entropy` |
 | Explicit graded factor action and raw ED projection with direct subspace leakage | `vectors.permute`, `vectors.project` |
 | Phase-fixed two-cut representative, three-cut S and generators from an explicitly justified physical action | `modular.phase_fixed_overlap`, `modular.s_from_three_cuts`, `modular.from_action` |
+
+DMRG constructs its input with `hamiltonian.mpo(model, charges=..., moduli=...)`.
+It shares physical interpretation, Hermiticity and declared-charge checks with
+ED, but does not instantiate an ED Hamiltonian or run its global realness proof.
+TeNPy builds the MPO first. If its tensor buffers are complex with exactly zero
+imaginary parts, native block conversion stores them as float64. Genuine complex
+entries are retained even when small; source-evaluation residue is handled once
+at the input boundary, not by a second tolerance on MPO tensors. A real physical
+operator can have a complex MPO representation, so taking each tensor's real
+part is not a general conversion. Read the returned `model.H_MPO.dtype` for its
+actual arithmetic and storage. No MPO-to-dense conversion occurs in production.
+
+The returned `model.lat` carries the already ordered native sites. Physical
+geometry and regions come from the input contract's `geometry` and
+`ProductBasis`, not this `TrivialLattice`. Periodic physical couplings remain
+in the finite MPO; open tensor-chain ends do not imply open physical boundaries.
+The carrier's artificial unit cell has no physical ring width. Independently
+constructed native lattice models can also be passed directly to `mps.solve`.
+
+Select a physical region using the contract's positions and boundaries; then
+use `region = basis.indices(physical_factors)`, where each factor is
+`(cell_coordinates, basis_site_name)`. ED and MPS use this same lookup. The
+basis saved with a state defines its current chain order. After a measurement
+rearrangement, use `ordered_basis.indices(physical_factors)` instead of reusing
+the old integers. For a contract `geometry.torus_band(...)` result, retain
+`[geometry.factors[i] for i in band['factor_indices']]` as the physical selection.
+This lookup does not decide whether the region is suitable for TEE or MES.
+
+The current ED/MPO construction paths require Hermiticity. Shared physical
+preparation checks the absolute adjoint-difference bound (default 1e-10 in input
+energy units) before construction, independently of dtype or any target TQFT.
+Failure rejects this numerical method, not the physical model or category in
+general. The input is never symmetrized. TeNPy's automatic structural sanity
+checks do not supply this premise; its optional `is_hermitian()` uses a different
+relative squared-norm criterion and is not called as a second runtime gate.
+
+For a cold DMRG start, native `MPS.from_product_state` can use the constructed
+MPO's ordered sites and dtype. The chosen local digits determine the physical
+charge sector; native `chargeL` only sets a virtual-boundary convention. For an
+explicit alternative seed, `MPS.perturb` accepts a finite `N_steps` and a
+`trunc_params.chi_max` ceiling without requiring that bond to be reached. It
+acts in place; use a copy when retaining the source. With `close_1=False`, native
+code selects real or complex random gates from the MPS dtype and canonicalizes
+afterwards. These are available operations, not mandatory research stages or a
+fixed initialization recipe. A useful retained MPS can pass directly to
+`mps.solve`, which works on its own copy and does not randomize it. Native sweep
+stability still needs comparison with the physical energy and relevant evidence.
+
+`mps.solve(..., observer=..., stop_requested=...)` exposes native local-update
+and sweep progress. An optional zero-argument stop callback is checked at native
+sweep boundaries and returns the current prepared state normally, after native
+cleanup. A command can use `stop_requested=lambda: Path('stop').exists()` so the
+researcher can request a scientific stop and retain that MPS. Save the returned
+state using `mps.save`; its `stopped_by_request` diagnostic does not establish
+convergence. This differs from C's process termination. Neither memory forecasts
+nor walltime automatically create such a request.
+
+Native calls can also mutate their option dictionaries. For example, `perturb`
+adds native configuration and truncation objects, so retain the plain requested
+settings separately when writing a JSON research record:
+
+```python
+from copy import deepcopy
+
+requested = {'N_steps': steps, 'trunc_params': {'chi_max': initial_bond}}
+initial.perturb(deepcopy(requested), close_1=False)
+# `requested` still contains the original plain settings for the record.
+```
+
+Save a completed MPS with `mps.save`. A later report/JSON error can be repaired
+using that state; it does not require another DMRG solve.
+
+`mps.solve` and `mps.load` finish with one native
+`canonical_form()`, using its defaults `renormalize=True` and `cutoff=0`. This prepares
+the same variational ray for a group of measurements; it does not add DMRG sweeps
+or certify convergence. Reuse the returned native MPS for entropy, local
+observables and other measurements. For independently constructed or modified
+native tensors, call the same native method once before measurement. Form tags
+alone are not evidence of accurate Schmidt data. Read-only measurement does not
+repeat preparation; operations such as rearrangement prepare their
+changed working state when needed. Saving only serializes the supplied state.
+Preparation normalizes the tensor representation and retains the same physical
+ray; native `state.norm` metadata is unchanged. It modifies the in-memory object,
+not its file; use a native copy when the caller also needs the original representation.
+
+`mps.entropy(psi, basis, region=...)` returns one `entropy_nats` and the actual
+`method`; `n=1` selects von Neumann entropy, `n=2` selects Renyi-2. A nonzero
+overall `psi.norm` cancels from this normalized-ray quantity. No entropy spectrum
+or purity is computed implicitly. The default uses stored bond values where
+applicable, otherwise native `segment` or `segment2` by comparing region and
+boundary dimensions. These native contractions preserve charge blocks and add
+no truncation. Select `method` explicitly when needed; this simple route choice
+is not a memory estimate. Disconnected fermion modes retain their graded cut
+through native swaps; ordinary tensor partial trace can describe a different
+subsystem even at fixed particle number. Only the swap path accepts
+`trunc_params` and returns rearrangement diagnostics. Its adjustable native
+`chi_max` defaults to `max(psi.chi)`, the current chain's largest bond, including
+when the dict is empty or only supplies another parameter. This uses the
+supplied MPS, not a previous DMRG request or producer record. The chosen cap is
+visible in the `mps_reorder_start` event and returned `rearrangement.trunc_params`.
+To select another measurement cap, use
+`mps.entropy(psi, basis, region=region, method='swap', trunc_params={'chi_max': measurement_chi})`.
+An explicit `chi_max=None` removes that cap; other omitted settings keep their
+native defaults. For no requested truncation, explicitly set `chi_max`,
+`svd_min` and `trunc_cut` to `None` in that dict.
+
+Use `help(mps)` for the shared DMRG/swap/compression truncation controls and
+`help(mps.entropy)` for this operation's default and override. They retain
+[TeNPy's parameter meanings](https://tenpy.readthedocs.io/en/v1.1.1/reference/tenpy.linalg.truncation.truncate.html).
+The default cap is a starting setting, not an entropy accuracy claim: a new
+chain ordering can require greater bond even for the same physical state.
+Compare actual target measurements when refinement is useful, retaining their
+settings and approximation diagnostics alongside the scalar entropy or finite
+TEE combination. Discarded weight is not an entropy-error certificate. Physical
+region selection, sufficiency of precision and interpretation remain caller
+responsibilities; no automatic increase or physical acceptance threshold is added.
+
+For subsequent native calculations on the rearranged state, use
+`cut, ordered_basis, diagnostics = mps.prepare_cut(psi, basis, region=region, trunc_params=options)`.
+The requested region moves to the prefix in its original internal order; the
+complement also remains ordered. The returned native copy preserves site
+operators and has its cut at `diagnostics['bond']`. Save it with the returned
+physical basis. This explicit operation never substitutes the complement, so
+independently prepared candidates use the same coordinates. Entropy's swap
+route reuses this operation; direct regional entropy needs no such preparation.
+For a general coordinate order use
+`changed, ordered_basis, diagnostics = mps.reorder(psi, basis, order, trunc_params=options)`.
+Output site `j` is input site `order[j]`; physical labels move with the tensors.
+This is a passive coordinate change, not a physical symmetry action. Both
+operations use the same native graded swaps, truncation controls and progress.
+After actual exchanges they prepare the returned chain once with native
+`canonical_form(cutoff=0)`, including when discarded weight is zero: a zero
+Schmidt direction can otherwise make a later native gauge conversion divide by
+zero. Identity order needs no additional preparation.
+
+Receive physical charges/filling with the Hamiltonian, independently of solver
+choices. `autotqft.lattice.physical_conditions.resolve_charges(model, conditions)`
+returns ordinary `charges`, `target`, `moduli` data for the finite instance, or
+`None` when unrestricted. ED passes these to `Hamiltonian.sector`; DMRG passes
+charges/moduli to `hamiltonian.mpo` and checks the initial MPS's
+`get_total_charge(only_physical_legs=True)` against target. This does not require
+an ED report or a lattice-proposer session in either solver. The native sector
+is a physical restriction only when the research input says so. See the
+[physical-input contract](../../../docs/design/numerical-input.md#physical-research-conditions).
 
 The short module names above are under `autotqft.numerical`. Inspect `help` on
 the operation you need. Select columns with ordinary slicing and form explicit

@@ -53,6 +53,7 @@ def configure(directory, *, memory_bytes, threads):
 
     Choose it from the host and user authorization, not a repository-wide cap.
     Changing it can unblock pending jobs. Lowering it does not kill any process.
+    threads counts declared CPU slots; this accounting is not an OS CPU quota.
     """
     limits = _requirements(memory_bytes, threads)
     pool = Path(directory).resolve()
@@ -160,6 +161,13 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
     A changed command, directory or environment needs a new name. The runtime
     environment overrides are explicit; C does not archive the caller's shell.
     Scientific files stay at the command's ordinary paths.
+    memory_bytes is the caller's complete command requirement, including its
+    reviewed process allowance. C accounts that value unchanged; it neither
+    calls a numerical estimator nor adds another margin or RSS kill limit.
+    threads declares CPU occupation and sets each supported library's thread
+    environment before startup, including MKL_NUM_THREADS and
+    VECLIB_MAXIMUM_THREADS. These are not a
+    process-wide CPU limit; independent native thread pools can overlap.
     """
     requirements = _requirements(memory_bytes, threads)
     if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:

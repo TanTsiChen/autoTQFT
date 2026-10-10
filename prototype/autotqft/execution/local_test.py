@@ -96,6 +96,19 @@ class LocalCommandTest(unittest.TestCase):
         (self.root/'release').touch()
         self.complete(a); self.complete(b)
 
+    def test_complete_requirement_fits_exactly_without_execution_margin(self):
+        code = "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)"
+        first = self.submit('exact', code, memory_bytes=100)
+        state = self.until(first, lambda x: x['status'] == 'running')
+        self.assertEqual(state['request']['memory_bytes'], 100)
+        self.assertEqual(state['occupied']['memory_bytes'], 100)
+        following = self.submit('following', 'print(1)', memory_bytes=1)
+        self.until(following, lambda x: x.get('waiting_for') == 'occupied_resources')
+        (self.root/'release').touch()
+        self.complete(first)
+        self.complete(following)
+        self.assertEqual(local.inspect(following)['occupied']['memory_bytes'], 0)
+
     def test_pending_estimate_correction_preserves_one_command(self):
         code = "from pathlib import Path; Path('ran').write_text('once')"
         job = self.submit('correct', code, memory_bytes=101)

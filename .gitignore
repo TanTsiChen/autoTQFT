@@ -26,10 +26,11 @@ target/
 .lake/
 
 # Local autoTQFT runtime state; committed fixtures belong under tests/fixtures/.
-# The two examples are portable contracts; every machine-local copy remains ignored.
+# The examples are portable contracts; every machine-local copy remains ignored.
 .autotqft/*
 !.autotqft/env.local.example
 !.autotqft/env.validation.local.example
+!.autotqft/clusters.example.json
 prototype/.store/
 prototype/lean/certs/
 *.sqlite

@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - name: Check scripts
         run: bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
-      - name: Test privacy rules
+      - name: Test privacy rules including private cluster configuration
         run: ./scripts/test_privacy_scan.sh
       # Verified-frontier cache: keyed by the scanner's own hash, so a ruleset change
       # misses the cache and forces the cold full-history rescan (fail closed).
@@ -40,3 +40,13 @@ jobs:
       - name: Scan repository and full history (weekly / manual)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: ./scripts/privacy_scan.sh all
+  pbs-command-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test portable PBS command boundary without cluster credentials
+        env:
+          PYTHONPATH: prototype
+        run: python3 -m unittest autotqft.execution.pbs_test

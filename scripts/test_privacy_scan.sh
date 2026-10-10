@@ -38,6 +38,9 @@ git -C "$repo" config user.email 'automation@example.invalid' || exit 2
   printf 'api%s=%s\n' 'Token' 'process.env.API_TOKEN'
   printf 'client%s=%s\n' 'Secret' 'os.getenv("CLIENT_SECRET")'
   printf 'contact=%s\n' 'automation@example.invalid'
+  printf '"ssh_%s": ["user@login.example.invalid", "user@192.0.2.10"]\n' 'hops'
+  printf '{"ssh_%s":["user@login.example.invalid"],"queue":"example"}\n' 'hops'
+  printf 'ssh user@login.example.invalid\n'
 } >"$repo/safe.txt"
 git -C "$repo" add safe.txt || exit 2
 git -C "$repo" commit -qm 'add safe fixture' || exit 2
@@ -79,6 +82,8 @@ pkey_value="-----BEGIN ""PRIVATE KEY-----"
 cred_value="AK""IA""FAKEFAKEFAKEFAKEFAKE"
 authz_value="Authoriz""ation: Bearer faketoken0987654321"
 netloc_value="http://""localhost:9999/x"
+cluster_address='10.''123.45.67'
+cluster_destination='researcher''@private-compute'
 {
   printf 'api%s=%s\n' 'Key' "$secret_value"
   printf 'api%s=%s\n' 'Token' "$fallback_value"
@@ -92,6 +97,9 @@ netloc_value="http://""localhost:9999/x"
   printf 'aws_%s=%s\n' 'key' "$cred_value"
   printf '%s\n' "$authz_value"
   printf 'endpoint=%s\n' "$netloc_value"
+  printf 'The compute endpoint is %s.\n' "$cluster_address"
+  printf '"ssh_%s": [\n  "%s"\n]\n' 'hops' "$cluster_destination"
+  printf 'ssh %s\n' "$cluster_destination"
 } >"$repo/leak.txt"
 git -C "$repo" add leak.txt || exit 2
 
@@ -107,13 +115,16 @@ if [ "$status" -ne 1 ] || [ "$credential_count" -lt 4 ] ||
   ! printf '%s' "$output" | grep -q 'rule=private_key_material' ||
   ! printf '%s' "$output" | grep -q 'rule=known_credential_format' ||
   ! printf '%s' "$output" | grep -q 'rule=authorization_material' ||
-  ! printf '%s' "$output" | grep -q 'rule=private_network_endpoint'; then
+  ! printf '%s' "$output" | grep -q 'rule=private_network_endpoint' ||
+  ! printf '%s' "$output" | grep -q 'rule=private_network_address' ||
+  ! printf '%s' "$output" | grep -q 'rule=private_ssh_destination'; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=rules' >&2
   exit 1
 fi
 for value in "$secret_value" "$fallback_value" "$process_value" "$json_value" \
   "$path_value" "$mail_value" "$endpoint_value" "$dump_value" "$pkey_value" \
-  "$cred_value" "$authz_value" "$netloc_value" "$repo"; do
+  "$cred_value" "$authz_value" "$netloc_value" "$cluster_address" \
+  "$cluster_destination" "$repo"; do
   if printf '%s' "$output" | grep -Fq -e "$value"; then
     printf '%s\n' 'privacy_scan_selftest=FAIL case=diagnostic_disclosure' >&2
     exit 1
@@ -131,6 +142,56 @@ if [ "$status" -ne 1 ] ||
   exit 1
 fi
 rm "$repo/.env.private-fixture" || exit 2
+
+# An ignored local profile forced into the index must still be rejected, even
+# when its contents happen to use harmless placeholders. A portable example is
+# a different filename and remains allowed. CI uses these same scanner modes.
+printf '%s\n' 'clusters.local.json' >"$repo/.gitignore"
+printf '%s\n' '{}' >"$repo/clusters.local.json"
+git -C "$repo" add -f clusters.local.json || exit 2
+output=$(cd "$repo" && "$scanner" staged 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_cluster_config'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=forced_cluster_config' >&2
+  exit 1
+fi
+git -C "$repo" rm --cached -q clusters.local.json || exit 2
+rm "$repo/clusters.local.json" "$repo/.gitignore" || exit 2
+
+# SSH and private-network rules are site-independent. The documentation ranges,
+# environment references and ordinary software versions remain usable.
+for address in '172.''20.30.40' '192.''168.40.50'; do
+  printf 'connect to %s.\n' "$address" >"$repo/cluster-probe.txt"
+  output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
+  if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_network_address' ||
+    printf '%s' "$output" | grep -Fq "$address"; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_address_ranges' >&2
+    exit 1
+  fi
+done
+for field in 'pbs_server' 'compute_host'; do
+  printf '"%s": "private-compute"\n' "$field" >"$repo/cluster-probe.txt"
+  output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
+  if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_cluster_setting'; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_setting' >&2
+    exit 1
+  fi
+done
+printf '"login_%s": ["private-login"]\n' 'hosts' >"$repo/cluster-probe.txt"
+output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_ssh_destination'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=login_host_list' >&2
+  exit 1
+fi
+printf '%s\n' '192.0.2.20 198.51.100.4 203.0.113.9 version 10.2.3' \
+  'ssh_host=${CLUSTER_LOGIN}' 'execution_host=record.get("exec_host"))' \
+  'compute_host=cluster.compute_host)' \
+  'compute_host=self.hostname, login_hosts=["login.example.invalid"],' \
+  '"pbs_server": null' >"$repo/cluster-probe.txt"
+if ! output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1); then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_safe_examples' >&2
+  exit 1
+fi
+rm "$repo/cluster-probe.txt" || exit 2
 
 git -C "$repo" commit -qm 'seed historical fixture' || exit 2
 git -C "$repo" rm -q leak.txt || exit 2
@@ -348,4 +409,4 @@ if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=20'
+printf '%s\n' 'privacy_scan_selftest=PASS cases=26'

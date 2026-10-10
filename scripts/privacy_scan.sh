@@ -123,6 +123,11 @@ scan_name() {
       "$scope" "$ordinal" >&2
     findings=$((findings + 1))
   fi
+  if [[ "$logical_name" =~ (^|/)clusters\.local\.(json|toml|ya?ml)$ ]]; then
+    printf 'privacy_finding scope=%s file_ordinal=%d line=0 rule=private_cluster_config\n' \
+      "$scope" "$ordinal" >&2
+    findings=$((findings + 1))
+  fi
 }
 
 cat >"$tmp/scan_engine.pl" <<'PERL'
@@ -166,12 +171,27 @@ sub safe_endpoint {
   return 0;
 }
 
+sub safe_ssh_destination {
+  my ($raw) = @_;
+  my $v = value($raw);
+  return 1 if safe_value($v);
+  return 1 if $v =~ /^(?:null|None)$/;
+  # A plain field lookup contains no host/account value; inspect its producer
+  # where a literal is assigned. Do not allow a literal fallback argument.
+  return 1 if $v =~ /^[A-Za-z_][A-Za-z0-9_.]*\.get\(['"][A-Za-z_][A-Za-z0-9_]*['"]\)[),]*$/;
+  return 1 if $raw !~ /^\s*["']/ && $v =~ /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+[)]*$/;
+  return 1 if $v =~ /^(?:[A-Za-z0-9_.-]+\@)?(?:[A-Za-z0-9.-]+\.)?example\.(?:invalid|test|com|net|org)$/i;
+  return 1 if $v =~ /^(?:[A-Za-z0-9_.-]+\@)?(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/;
+  return 0;
+}
+
 sub scan_handle {
   my ($blob, $scope, $ordinal) = @_;
   my %seen;
   my $found = 0;
   my $is_plaintext = 1;
   my @conversation_bleed_lines;
+  my $ssh_hops = 0;
   my $finding = sub {
     my ($line, $rule) = @_;
     return if $seen{"$line:$rule"}++;
@@ -210,6 +230,41 @@ sub scan_handle {
         || $line =~ m{[A-Za-z]:\\Users\\[A-Za-z0-9._ -]{2,}(?:\\|$)};
     $finding->($line_number, 'private_network_endpoint')
       if $line =~ m{https?://(?:localhost|127\.0\.0\.1|10\.[0-9.]+|192\.168\.[0-9.]+|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9.]+|[A-Za-z0-9.-]+\.(?:internal|local|lan|corp))(?::\d+)?(?:/|\b)}i;
+
+    # Cluster endpoints often occur without an HTTP scheme, in SSH commands,
+    # JSON, logs or prose. Check RFC1918 literals independent of a known site.
+    while ($line =~ /(?<![\w.])((?:10|192\.168|172\.(?:1[6-9]|2[0-9]|3[01]))(?:\.\d{1,3}){2,3})(?!\w|\.\d)/g) {
+      my @octets = split /\./, $1;
+      $finding->($line_number, 'private_network_address')
+        if @octets == 4 && !grep { $_ > 255 } @octets;
+    }
+    if ($line =~ /^\s*(["']?)(ssh_host|ssh_user|login_host|jump_host|cluster_host|compute_host|pbs_server|job_owner|exec_host|execution_host|exec_vnode|PBS_O_HOST)\1\s*[:=]\s*(.*?)\s*,?\s*$/i) {
+      my $setting = $3;
+      # Read this scalar field, not subsequent fields on the same source/JSON
+      # line. Quoted literals remain distinguishable from runtime references.
+      if ($setting =~ /^((['"]).*?\2)\s*(?:[,}\])]|$)/) { $setting = $1; }
+      elsif ($setting =~ /^([^,]+),/) { $setting = $1; }
+      $finding->($line_number, 'private_cluster_setting') unless safe_ssh_destination($setting);
+    }
+    my $hop_text = $line;
+    if ($line =~ /["']?(?:ssh_hops|login_hosts)["']?\s*[:=]\s*\[(.*)/) {
+      $ssh_hops = 1;
+      $hop_text = $1;
+    }
+    if ($ssh_hops) {
+      while ($hop_text =~ /["']([^"']*)["']|(\])/g) {
+        if (defined $2) { $ssh_hops = 0; last; }
+        $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($1);
+      }
+    }
+    while ($line =~ m{\bssh://([^\s/"'<>]+)}g) {
+      $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($1);
+    }
+    if ($line =~ /\b(?:ssh|scp|rsync)\s/) {
+      while ($line =~ /\b([A-Za-z_][A-Za-z0-9_.-]*\@[A-Za-z0-9_.-]+)/g) {
+        $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($1);
+      }
+    }
 
     # Conversation-bleed is a whole-blob plaintext convention, not a binary parser. A
     # UTF-8 sequence cannot cross an ASCII newline, so per-line decoding plus a NUL check

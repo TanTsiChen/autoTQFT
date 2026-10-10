@@ -52,15 +52,16 @@ not activity counts; do not add a framework, reviewer agent or per-edit gate.
   Non-Hermitian inputs require a separately qualified method and are refused
   by the current Hermitian ED consumers.
 - Configure standard-library threading through each job's environment before
-  importing numerical libraries. A thread allocation is a ceiling, not a
-  requirement that every call use every core. Serial execution at small
-  dimensions is normal; follow the [numerical threading rule](PROJECT_CONTINUITY.md#configure-numerical-threads-per-job)
+  importing numerical libraries. Library thread settings and declared CPU
+  occupation are distinct from an enforced job-wide CPU limit. Serial execution
+  at small dimensions is normal; follow the [numerical threading rule](PROJECT_CONTINUITY.md#configure-numerical-threads-per-job)
   before diagnosing or changing parallelism.
-- Memory estimates predict requirements for concurrent execution, with
-  reasonable spare capacity and complete major allocations. Estimate the whole
-  finite calculation, including selected measurements and postprocessing, from
-  the peak simultaneously resident data and workspace across its stages; do not
-  sum sequential stage peaks. Lightweight correlation analysis needs no separate
+- Memory estimates predict requirements for each submitted command, with
+  reasonable spare capacity and complete major allocations. Use the peak
+  simultaneously resident data and workspace of operations actually included
+  in that command; do not sum sequential stage peaks or reserve undecided later
+  solves, expansions and measurements. Research chooses work and concurrency;
+  C checks declared occupation. Lightweight correlation analysis needs no separate
   resource quota or admission step. These estimates are not
   budgets, scientific decision rules or request/process termination thresholds.
   Exact peak prediction is useful, not required. Keep actual physical capacity
@@ -341,6 +342,12 @@ Follow [Install and operate](docs/INSTALL_AND_OPERATE.md). Typical setup:
 source .autotqft/env.local
 export PYTHONPATH=prototype
 ```
+
+When creating or changing a numerical environment, follow
+[numerical environment setup](docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
+The setup agent verifies the actual compute host's math-library linkage and
+thread configuration as well as package versions and numerical controls.
+Research normally reuses that qualified environment; C does not qualify it.
 
 The local environment, external-source paths, depots, caches, sysimages,
 credentials, and provider settings are machine-local and never committed.

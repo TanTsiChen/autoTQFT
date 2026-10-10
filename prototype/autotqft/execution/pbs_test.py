@@ -1,0 +1,274 @@
+"""Portable command/SSH controls; real PBS receiving is recorded separately."""
+
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from autotqft.execution import pbs
+
+
+class PBSCommandTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix='autotqft-pbs-')
+        self.root = Path(self.temporary.name)
+        self.hostname = subprocess.check_output(['hostname', '-s'], text=True).strip()
+        self.bin = self.root/'bin'; self.bin.mkdir()
+        # These executable command fixtures run the actual generated shell
+        # script. They do not purport to emulate PBS scheduling or enforcement.
+        body = '''import json,os,subprocess,sys
+from pathlib import Path
+root=Path(__file__).parent.parent
+name=Path(sys.argv[0]).name
+with (root/'calls.jsonl').open('a') as f: f.write(json.dumps([name,*sys.argv[1:]])+'\\n')
+if name=='qsub':
+    subprocess.run(['sh',sys.argv[-1]],env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid'})
+    print('42.server.example.invalid')
+elif name=='qstat':
+    p=root/'native.json'
+    if p.exists(): print(p.read_text())
+    else:
+        print('qstat: Unknown Job Id',file=sys.stderr); sys.exit(153)
+elif name=='qdel': (root/'cancelled').touch()
+'''
+        for name in ('qsub','qstat','qdel','qalter'):
+            path=self.bin/name
+            path.write_text('#!'+sys.executable+'\n'+body); path.chmod(0o700)
+        self.cluster=pbs.Cluster(work_root=str(self.root/'jobs'), pbs_bin=str(self.bin),
+                                 compute_host=self.hostname, login_hosts=['login.example.invalid'],
+                                 queue='example', walltime_seconds=7*86400)
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def submit(self, name='probe', code='print("done")', **kwargs):
+        return pbs.submit(self.cluster,name,[sys.executable,'-c',code],
+                          cwd=str(self.root),memory_bytes=1025,threads=3,**kwargs)
+
+    def calls(self):
+        return [json.loads(line) for line in (self.root/'calls.jsonl').read_text().splitlines()]
+
+    def native(self, state='R', **updates):
+        record=dict(job_state=state,Resource_List={'walltime':'240:00:00','ncpus':3},
+                    resources_used={'walltime':'00:00:02','mem':'20kb'},comment='native status')
+        record.update(updates)
+        (self.root/'native.json').write_text(json.dumps({'Jobs':{'42.server.example.invalid':record}}))
+
+    def test_config_supports_multiple_sites_and_no_transport(self):
+        cfg=self.root/'profiles.json'
+        cfg.write_text(json.dumps({'clusters':{
+            'first':{'ssh_hops':['user@gateway.example.invalid','user@login.example.invalid'],
+                     'work_root':'/shared/example/jobs','queue':'batch','walltime_seconds':86400,
+                     'compute_host':'compute-a.example.invalid','login_hosts':['login.example.invalid']},
+            'second':{'work_root':str(self.root),'pbs_bin':str(self.bin),
+                      'compute_host':self.hostname,'login_hosts':['login.example.invalid']}}}))
+        first=pbs.load(cfg,'first'); second=pbs.load(cfg,'second')
+        self.assertEqual(len(first.ssh_hops),2)
+        self.assertEqual(second.ssh_hops,())
+        self.assertIsNone(second.walltime_seconds)
+
+    def test_nested_ssh_preserves_argument_boundaries_and_known_hosts(self):
+        self.cluster.ssh_hops=('user@gateway.example.invalid','user@login.example.invalid')
+        args=['sh','-c','printf %s "$HOME is not a local substitution"']
+        with patch.object(pbs.subprocess,'run') as run:
+            self.cluster.run(args,input='payload')
+        outer=run.call_args.args[0]
+        inner=shlex.split(outer[-1])
+        self.assertEqual(shlex.split(inner[-1]),args)
+        self.assertIn('StrictHostKeyChecking=yes',outer)
+        self.assertNotIn('-A',outer)
+        self.assertEqual(run.call_args.kwargs['input'],'payload')
+
+    def test_explicit_resources_thread_environment_and_no_ambient_export(self):
+        job=self.submit(code='import os,json; print(json.dumps(dict(os.environ)))',
+                        env={'OMP_NUM_THREADS':'99','LABEL':'a b'})
+        args=self.calls()[0]
+        self.assertIn('select=1:ncpus=3:mpiprocs=1:ompthreads=3:mem=2kb:host='+self.hostname,args)
+        self.assertIn('walltime=168:00:00',args)
+        self.assertNotIn('-V',args)
+        self.assertEqual(args[args.index('-r')+1],'n')
+        self.assertEqual(args[args.index('-k')+1],'oe')
+        env=json.loads(Path(job,'output.log').read_text())
+        self.assertTrue(all(env[k]=='3' for k in pbs.THREAD_ENV))
+        self.assertEqual(env['LABEL'],'a b')
+
+    def test_login_host_is_not_an_execution_destination(self):
+        with self.assertRaisesRegex(ValueError,'login host'):
+            pbs.Cluster(work_root=str(self.root),compute_host='LOGIN.example.invalid',
+                        login_hosts=['login.example.invalid'])
+        self.assertFalse((self.root/'calls.jsonl').exists())
+
+    def test_profiles_for_one_endpoint_cannot_share_a_physical_host(self):
+        cfg=self.root/'profiles.json'
+        first=dict(work_root=str(self.root),compute_host='compute-a.example.invalid',
+                   login_hosts=['login.example.invalid'],ssh_hops=['login.example.invalid'])
+        second=dict(first,compute_host='compute-a')
+        cfg.write_text(json.dumps({'clusters':{'first':first,'second':second}}))
+        with self.assertRaisesRegex(ValueError,'distinct physical hosts'): pbs.load(cfg,'first')
+        second['compute_host']='compute-b.example.invalid'
+        cfg.write_text(json.dumps({'clusters':{'first':first,'second':second}}))
+        self.assertEqual(pbs.load(cfg,'first').compute_host,'compute-a.example.invalid')
+
+    def test_misplaced_job_does_not_start_science(self):
+        self.cluster.compute_host='different-compute.example.invalid'
+        job=self.submit(code='from pathlib import Path; Path("science-started").touch()')
+        state=pbs.inspect(self.cluster,job)
+        self.assertEqual(state['exit_code'],125)
+        self.assertFalse((self.root/'science-started').exists())
+        self.assertIn('Unexpected execution host',pbs.tail(self.cluster,job))
+
+    def test_actual_compute_host_survives_missing_pbs_history(self):
+        job=self.submit()
+        self.assertEqual(pbs.inspect(self.cluster,job)['execution'],{'hostname':self.hostname})
+
+    def test_foreground_script_cannot_be_run_without_pbs_allocation(self):
+        job=self.submit()
+        result=subprocess.run(['sh',str(Path(job,'run.sh'))],env={'PATH':os.defpath})
+        self.assertEqual(result.returncode,125)
+        self.assertIn('PBS allocation required',Path(job,'output.log').read_text())
+
+    def test_no_hidden_walltime_and_explicit_override(self):
+        self.cluster.walltime_seconds=None
+        with self.assertRaisesRegex(ValueError,'walltime_seconds'):
+            self.submit()
+        self.assertFalse((self.root/'jobs').exists())
+        self.submit(walltime_seconds=100*3600+61)
+        self.assertIn('walltime=100:01:01',self.calls()[0])
+
+    def test_completed_command_survives_missing_scheduler_history(self):
+        job=self.submit()
+        state=pbs.inspect(self.cluster,job)
+        self.assertEqual(state['status'],'completed')
+        self.assertEqual(state['command_exit']['exit_code'],0)
+        self.assertEqual(pbs.tail(self.cluster,job).strip(),'done')
+
+    def test_nonzero_exit_and_no_scientific_interpretation(self):
+        job=self.submit(code='raise SystemExit(17)')
+        state=pbs.inspect(self.cluster,job)
+        self.assertEqual(state['status'],'failed')
+        self.assertEqual(state['exit_code'],17)
+        self.assertNotIn('converged',state)
+
+    def test_existing_directory_never_resubmits(self):
+        job=self.submit(code='from pathlib import Path; Path("science").write_text("retained")')
+        with self.assertRaises(subprocess.CalledProcessError): self.submit()
+        self.assertEqual(sum(x[0]=='qsub' for x in self.calls()),1)
+        self.assertEqual((self.root/'science').read_text(),'retained')
+        self.assertEqual(pbs.inspect(self.cluster,job)['status'],'completed')
+
+    def test_lost_submission_response_reconnects_without_repeating_science(self):
+        original=self.cluster.run
+        def lost(args,**kwargs):
+            value=original(args,**kwargs)
+            if args[:2]==['sh','-c'] and 'mkdir --' in args[2]:
+                raise subprocess.TimeoutExpired('control connection',30)
+            return value
+        with patch.object(self.cluster,'run',side_effect=lost):
+            with self.assertRaises(subprocess.TimeoutExpired): self.submit()
+        job=str(self.root/'jobs/probe')
+        self.assertEqual(pbs.inspect(self.cluster,job)['status'],'completed')
+        with self.assertRaises(subprocess.CalledProcessError): self.submit()
+        self.assertEqual(sum(x[0]=='qsub' for x in self.calls()),1)
+
+    def test_command_completion_does_not_hide_scheduler_cleanup(self):
+        job=self.submit(); self.native('E')
+        state=pbs.inspect(self.cluster,job)
+        self.assertEqual(state['status'],'exiting')
+        self.assertEqual(state['command_exit']['exit_code'],0)
+        self.assertEqual(state['resources']['walltime'],'240:00:00')
+        self.assertEqual(state['request']['walltime_seconds'],7*86400)
+
+    def test_native_terminal_exit_and_accounting_are_preserved(self):
+        job=self.submit(); Path(job,'exit.json').unlink()
+        self.native('F',Exit_status=0)
+        state=pbs.inspect(self.cluster,job)
+        self.assertEqual(state['status'],'completed')
+        self.assertEqual(state['usage']['mem'],'20kb')
+        self.native('F',Exit_status=-29)
+        self.assertEqual(pbs.inspect(self.cluster,job)['status'],'failed')
+
+    def test_disabled_history_cannot_hide_live_scheduler_occupation(self):
+        job=self.submit(); self.native('E'); original=self.cluster.run
+        def history_disabled(args,**kwargs):
+            if Path(args[0]).name=='qstat' and '-x' in args:
+                return subprocess.CompletedProcess(args,0,'{}','history disabled')
+            return original(args,**kwargs)
+        with patch.object(self.cluster,'run',side_effect=history_disabled):
+            self.assertEqual(pbs.inspect(self.cluster,job)['status'],'exiting')
+
+    def test_history_is_queried_after_a_job_leaves_live_listing(self):
+        job=self.submit(); Path(job,'exit.json').unlink(); original=self.cluster.run
+        def historical(args,**kwargs):
+            if Path(args[0]).name=='qstat' and '-x' in args:
+                data={'Jobs':{'42.server.example.invalid':{'job_state':'F','Exit_status':0}}}
+                return subprocess.CompletedProcess(args,0,json.dumps(data),'')
+            return original(args,**kwargs)
+        with patch.object(self.cluster,'run',side_effect=historical):
+            self.assertEqual(pbs.inspect(self.cluster,job)['status'],'completed')
+
+    def test_absent_history_and_receipt_remain_unknown(self):
+        job=self.submit(); Path(job,'exit.json').unlink()
+        self.assertEqual(pbs.inspect(self.cluster,job)['status'],'unknown')
+        Path(job,'job_id').unlink()
+        self.assertEqual(pbs.inspect(self.cluster,job)['status'],'submission_unknown')
+
+    def test_transport_error_cannot_become_a_completed_job(self):
+        job=self.submit(); original=self.cluster.run
+        def fail(args,**kwargs):
+            if Path(args[0]).name=='qstat':
+                return subprocess.CompletedProcess(args,255,'','connection lost')
+            return original(args,**kwargs)
+        with patch.object(self.cluster,'run',side_effect=fail):
+            with self.assertRaises(subprocess.CalledProcessError): pbs.inspect(self.cluster,job)
+
+    def test_receipt_from_another_job_is_rejected(self):
+        job=self.submit(); p=Path(job,'exit.json'); d=json.loads(p.read_text())
+        d['job_id']='43.server.example.invalid'; p.write_text(json.dumps(d))
+        with self.assertRaisesRegex(ValueError,'different PBS job'): pbs.inspect(self.cluster,job)
+
+    def test_command_quoting_and_live_log_are_plain_files(self):
+        value='spaces; $(touch UNWANTED) `touch ALSO_UNWANTED` "quoted"\nsecond line'
+        job=pbs.submit(self.cluster,'quoting',[sys.executable,'-c','import sys; print(sys.argv[1],end="")',value],
+                       cwd=str(self.root),memory_bytes=1024,threads=1)
+        self.assertEqual(pbs.tail(self.cluster,job),value)
+        self.assertFalse((self.root/'UNWANTED').exists())
+        self.assertFalse((self.root/'ALSO_UNWANTED').exists())
+
+    def test_explicit_walltime_change_and_stop_use_native_commands(self):
+        job=self.submit(); self.native('R')
+        state=pbs.set_walltime(self.cluster,job,10*86400)
+        self.assertEqual(state['resources']['walltime'],'240:00:00')
+        pbs.stop(self.cluster,job)
+        self.assertTrue((self.root/'cancelled').exists())
+        self.assertIn(['qalter','-l','walltime=240:00:00','42.server.example.invalid'],self.calls())
+        self.assertEqual(pbs.inspect(self.cluster,job)['status'],'running')
+
+    def test_confirmed_deletion_without_command_exit_is_not_invented_success(self):
+        job=self.submit(); Path(job,'exit.json').unlink()
+        pbs.stop(self.cluster,job)
+        state=pbs.inspect(self.cluster,job)
+        self.assertEqual(state['status'],'stopped')
+        self.assertTrue(state['stop_requested'])
+        self.assertNotIn('exit_code',state)
+
+    def test_walltime_refusal_does_not_stop_or_replace_the_job(self):
+        job=self.submit(); self.native('R'); original=self.cluster.run
+        def refuse(args,**kwargs):
+            if Path(args[0]).name=='qalter':
+                raise subprocess.CalledProcessError(159,args,stderr='Unauthorized Request')
+            return original(args,**kwargs)
+        with patch.object(self.cluster,'run',side_effect=refuse):
+            with self.assertRaises(subprocess.CalledProcessError):
+                pbs.set_walltime(self.cluster,job,8*86400)
+        self.assertEqual(pbs.inspect(self.cluster,job)['status'],'running')
+        self.assertFalse((self.root/'cancelled').exists())
+        self.assertEqual(sum(x[0]=='qsub' for x in self.calls()),1)
+
+
+if __name__=='__main__':
+    unittest.main()

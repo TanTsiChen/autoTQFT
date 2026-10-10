@@ -76,6 +76,9 @@ why to stop; do not repeat work just to complete an irrelevant requested window.
 | Total-parity weights when needed, independently of regional entropy | `vectors.parity` |
 | Finite KP/LW entropy subtraction on explicitly selected regions and states | `entanglement.entropy_subtraction` |
 | ED Renyi-2 minimization in an explicit span and cut, with raw candidate overlaps and native convergence diagnostics | `mes.minimize_entropy` |
+| Native finite-MPS Renyi-2 candidates in an explicit span/cut | `mps_mes.minimize_entropy` |
+| Native coherent MPS sum with coefficients and physical norm retained | `mps_mes.combine` |
+| Graded physical factor action, distinct from a passive chain reorder | `mps.permute` |
 | Explicit graded factor action and raw ED projection with direct subspace leakage | `vectors.permute`, `vectors.project` |
 | Phase-fixed two-cut representative, three-cut S and generators from an explicitly justified physical action | `modular.phase_fixed_overlap`, `modular.s_from_three_cuts`, `modular.from_action` |
 
@@ -212,6 +215,100 @@ After actual exchanges they prepare the returned chain once with native
 `canonical_form(cutoff=0)`, including when discarded weight is zero: a zero
 Schmidt direction can otherwise make a later native gauge conversion divide by
 zero. Identity order needs no additional preparation.
+
+Use native `MPS.add` and `MPS.overlap` for coherent sums and overlaps. Addition
+preserves complex coefficients and the stored norms; it can enlarge bonds and
+has its own native SVD cutoff. Before adding compatible candidate copies, native
+`candidate.gauge_total_charge(candidate.get_total_charge())` aligns internal
+tensor charge conventions without changing physical amplitudes or the sector.
+Equal physical total charge alone need not make those internal conventions
+equal after swaps/canonicalization. Ordinary entropy and overlap do not need
+this addition-specific preparation. Different physical sectors are not silently
+converted. `mps_mes.combine(states, coefficients)` performs this native
+preparation/addition on private copies, retaining the coefficients and norm.
+
+`mps_mes.minimize_entropy(states, basis, region=...)` searches complex rays in
+the supplied finite MPS span. It prepares each cut once with the same adjustable
+`trunc_params`, builds a native orthonormal working frame and caches the small
+Renyi-2 contraction tensor. SciPy searches coefficient space; there is no
+whole-chain reconstruction on each optimizer iteration or return. The result
+contains ordinary native `frame` states, their reordered `basis`, candidate
+`coordinates`, actual overlaps, entropies and optimizer/rearrangement diagnostics.
+Save frame states with `mps.save` and coordinates with NumPy when needed;
+no special MES archive or producer session is required. Coordinates refer to
+the returned frame, not the original input MPS. Optional starting `initial`
+coefficients, however, refer to the original inputs including their stored norms.
+
+For cross-cut S observations, retain the selected MES coordinates **and their
+actual native frames**. A coefficient-only dot product between independent
+searches is not their physical overlap. The frames can differ in both chain
+order and gauge. Align them explicitly with `mps.reorder`, then use native
+contractions and ordinary small-matrix multiplication. For example, with MES
+results `a`, `b` and selected column indices `ia`, `ib`:
+
+```python
+order = [b['basis'].factors.index(f) for f in a['basis'].factors]
+aligned = [mps.reorder(s, b['basis'], order, trunc_params=measurement_options)
+           for s in b['frame']]
+cross = mps.overlap(a['frame'], a['basis'],
+                    [s for s, _, _ in aligned], aligned[0][1])
+raw = a['coordinates'][:, ia].conj().T @ cross @ b['coordinates'][:, ib]
+representative = modular.phase_fixed_overlap(raw)
+```
+
+Read the returned rearrangement diagnostics and the selected rays' actual
+Gram matrices. If alignment truncates, the finite overlaps and normalization
+can change; refine from the original frames when needed. Small self-Gram or
+canonical defects alone do not establish correct cross overlaps. Preserve raw
+complex entries and finite nonorthogonality: do not orthogonalize the selected
+MES rays or replace the observed matrix by a nearest unitary/target matrix.
+These operations need no full ket or additional state solve.
+
+The two-cut phase-fixed representative is conditional on physical oriented
+cuts and their label/Abelian-anchor choices; it is not automatically a uniquely
+labelled S. With three suitable cycles and their explicit assumptions,
+`modular.s_from_three_cuts` consumes the three measured cross-overlap matrices.
+See `help(modular)` and the extraction functions for conventions and limitations.
+These built-in formulas are not an exhaustive list of extraction methods. MES
+is required by these cut-based formulas, not by every possible S/T route. Choose
+a method for its physical assumptions and feasible measurements. An unavailable
+rotation or an unqualified cut excludes that route, not the observable in
+principle; report which route was examined and what remains unmeasured.
+No T follows from two-cut overlaps alone. For the physical-action route, the
+operation and its applicability are a separate measurement, not a guessed site
+permutation.
+For an explicitly justified factor action, `mps.permute` keeps the output
+physical basis fixed; `mps.reorder` instead moves coordinate labels with the
+tensors. Both use the same native swaps and exposed truncation controls.
+Additional gates use TeNPy's `apply_local_op`/`apply_local_term`; prepare the
+changed chain with native canonical form before the next group of measurements.
+Contract the original and transformed rays with `mps.overlap`, retain their
+actual Gram matrices, and supply the raw action matrix and justified cycle word
+to `modular.from_action`. Its `word` and `vacuum` arguments record hypotheses;
+accepting those inputs does not certify their physical meaning. There is no
+automatic rotation-to-T rule. Leakage
+estimated from a difference of Gram matrices loses relative accuracy near zero;
+retain that resolution limit rather than interpreting roundoff as a positive
+leakage or certified exact preservation. Nonorthogonal MES rays need their
+actual source metric, not an identity-metric substitution.
+
+Reconstruct a selected ray with `mps_mes.combine(result['frame'],
+result['coordinates'][:, column])`; independent native entropy uses the returned
+`basis` and prefix `range(result['bond'])`. This is useful for a new contraction
+route or a questioned numerical result; search does not repeat all those full
+MPS sums automatically. Addition's native `cutoff=1e-15`, swap truncation and
+optimizer `gradient_tolerance=1e-8` serve different operations. Native sums can
+enlarge bonds. If rearrangement changes the evidence, refine from the original
+states, not previously truncated cuts. A small canonical defect does not bound
+that truncation's entropy bias.
+
+Optimizer success alone does not establish a minimum, independent MES rays,
+completeness or topological order. All attempts, including stationary maxima
+and flat families, remain observations; use restarts, entropies, overlaps and
+relevant refinement to select useful candidates. This tool neither forces the
+MES rays orthogonal nor selects the physical low-energy subspace. Cross-cut S
+and applicable physical-action extraction use the separate compositions above;
+complete autonomous research qualification remains separate.
 
 Receive physical charges/filling with the Hamiltonian, independently of solver
 choices. `autotqft.lattice.physical_conditions.resolve_charges(model, conditions)`

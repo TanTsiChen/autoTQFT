@@ -84,3 +84,9 @@ publishing the branches. Long research does not suspend focused development.
 Execution and scientific data are separate: source, environments and useful
 states are reused; transient tests and staging are cleaned; private accounts,
 endpoints, configurations and raw scheduler records remain outside Git.
+
+The documented composed numerical commands pass on the split stack: 306
+real-runtime controls and 26 separate complex-runtime controls. These include
+the actual native state/measurement paths, operation requirements, physical
+inputs and local command runner. They are focused composition qualification,
+not additional autonomous model studies.

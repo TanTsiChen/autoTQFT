@@ -131,8 +131,11 @@ theory implementation/receiving duty. Publication is now split: the shared
 Worker is published as PR #216 independently on main `33e00776f`; #211 retains the lattice
 products and research feedback on that prerequisite. The [split qualification](docs/reports/shared-host-lifetime-2026-10-09.md#independent-main-publication--2026-10-10)
 passes 18 transport, 71 DSH and 21 selected real-launcher controls. Both
-publications need independent review; main integration and #171 closure stay
-with full-chain. The published theory diagnostic correction is on main
+publications have independent no-findings reviews at their split heads.
+Expanded receiving corrects a scripted recovery fixture without changing
+production code; the updated heads remain subject to review and main
+integration. Issue #171 is closed remotely. The published theory diagnostic
+correction is on main
 `33e00776f`; #211's lattice changes remain outside main. No mathematical
 predicate, theory-specific runtime or research deadline is added.
 The separately merged report PR #166 does not contain these fixes.
@@ -171,9 +174,17 @@ passes. A fresh three-invocation real-agent 2x2 spin source-conformance control
 returns `candidate_ready`; original checked evidence and the microscopic
 preference survive cold reuse. This bounded test stops before numerical study
 and makes no phase or novelty claim. Original commits, authors, review history and shared ledger prefix are
-preserved. Independent review and merge remain outstanding for both PRs.
-The pending numerical rebuild and ordinary-file host are separate deliveries;
-draft #159/#160 remain on hold. The physical-condition contract and failed-
+preserved. Independent reviews report no findings on `5a2f6339d` and
+`a7b466845`. The [receiving audit](docs/reports/fullchain-incremental-receiving-2026-10-10.md)
+qualifies producer-independent reuse and identifies a scripted request-ID
+collision in older inference-recovery tests. Fixture correction `331f7ddb1`
+passes all three affected real-job controls and is received at `53031f91a`;
+production behavior is unchanged. Neither PR is merged by this audit.
+Numerical #217–#223 are separate scoped deliveries. Their current review
+bases inherit initial ED, local C and ordinary-file host code absent from
+#211; those foundations need explicit receiving publications before the
+increments can be composed. Draft #159/#160 remain on hold and must not be
+merged merely to supply that ancestry. The physical-condition contract and failed-
 submission repairs from merged #165 remain part of the candidate boundary.
 Joint release acceptance stays open.
 Shared-host wait/compute-lifetime issue #171 stays a separate responsibility.
@@ -221,7 +232,8 @@ reviewed tree. The [merge closeout](docs/reports/shared-host-lifetime-theory-rec
 passes 18 transport tests and nine actual-launcher consumer cases on the merged
 head, with TypeScript and remote checks passing. This finite shared-host unit is
 closed. PR #216 publishes it independently for main review; #211's lattice
-changes follow separately. Issue #171 remains open for that integration.
+changes follow separately. Issue #171 is closed remotely; main integration
+of the implementation still awaits #216.
 No complete lifecycle,
 reboot-survival or numerical-reconstruction qualification is implied.
 

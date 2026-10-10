@@ -141,6 +141,48 @@ passes 168 affected Python tests without skips, four native DSH scripted
 integration controls, and original real-episode reads. The main ledger prefix
 is preserved and the three lattice events are replayed through its writer.
 Shared-host wait/compute-lifetime issue #171 stays a separate responsibility.
+Its [local implementation and handoff](docs/reports/shared-host-lifetime-2026-10-09.md)
+now preserve one independent serial Worker, original operation retrieval and
+explicit stop, with deferred accounting and terminal delivery at the DSH adapter.
+Theory's independent receiving reproduced lost allocation for a completed
+prefix when a later input stopped. The local correction settles from the
+existing Worker records for success, failure and stop, without parsing replies
+or duplicating the attempt registry. The supplied reproductions, 13 Python
+controls, 46 DSH controls, 11 native-launcher cases and common gate pass.
+Theory has [independently received `75ea1281c`](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#corrected-source-rereceiving--2026-10-09):
+66 existing tests and both unchanged receiver probes pass, preserving complete
+NF/NFR outcomes and original proofs. That completed-prefix P2 is resolved,
+but independent PR #213 reviews subsequently found six other lifecycle defects.
+The [isolated corrective unit](docs/reports/shared-host-lifetime-2026-10-09.md#pr-213-corrective-unit)
+addresses these and the analogous stale-connection stop path in the existing
+transport, adapter and caller. Local qualification passes: 171 Python tests,
+68 distinct DSH controls, both unchanged scientific receiving probes, TypeScript
+build and the common gate. [Full-chain corrective receiving](docs/reports/shared-host-lifetime-2026-10-09.md#full-chain-corrective-receiving--2026-10-10)
+passes 17 focused Python tests, 52 DSH controls, 14 actual-launcher cases,
+two terminal-operation/inference-loss probes and both original receiving
+probes. That production correction was received unchanged. Subsequent review
+of `a66cad6c4` reproduced a PATH-command startup regression. The
+[startup correction](docs/reports/shared-host-lifetime-2026-10-09.md#startup-command-correction--2026-10-10)
+selects one interpreter for startup/control and retains early diagnostics;
+58 DSH tests, 17 focused Python controls and 15 actual-launcher cases pass,
+including a PATH-based public CLI run. Review of `739cb0109` then exposed an
+unbounded in-flight status observation. The
+[control-boundary correction](docs/reports/shared-host-lifetime-2026-10-09.md#control-boundary-correction--2026-10-10)
+also addresses typed post-admission reply loss and retryable stop delivery,
+while preserving single interruption during cleanup. Qualification passes
+19 focused Python tests, 62 DSH tests, 14 additional process probes and 15
+selected actual-launcher cases. Review of `d32adcd3f` subsequently reproduced
+late-start release loss. Theory's bounded ownership correction also unifies
+release retry and cancellable observation and distinguishes the terminal record
+from actual process exit. [Full-chain receiving](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#full-chain-receiving-of-the-ownership-correction--2026-10-10)
+accepts its two production files unchanged: 18 Python tests, 73 DSH controls,
+20 selected actual-launcher cases and both original scientific/accounting probes
+pass. The duplicate caller polling loop and fixed disposal sleep are removed;
+no extra registry, scientific deadline or numerical method is introduced.
+Independent review of the corrected PR #213 head remains required. No merge
+or issue closure is implied.
+Earlier focused receiving is not a claim that the entire lifecycle is qualified.
+No live-model or numerical-reconstruction receiving is implied.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed

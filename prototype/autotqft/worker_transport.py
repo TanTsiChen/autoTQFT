@@ -76,12 +76,26 @@ def require_connection(root, request, owner):
         raise Refused('Worker is closing or exited; retain its results and use a fresh research invocation.')
 
 
-def view(root, identifier, owner):
+def record(root, identifier):
     path = operation_path(root, identifier)
     record = read(path) if path.exists() else read(root/'active.json')
     if record['operation'] != identifier:
         raise Refused('Unknown operation.', 'invalid_request')
-    result = {key: value for key, value in record.items() if key != 'params'}
+    return {key: value for key, value in record.items() if key != 'params'}
+
+
+def request_digest(request):
+    return hashlib.sha256(json.dumps([request['method'], request.get('params') or {}], sort_keys=True).encode()).hexdigest()
+
+
+def bound_record(root, request):
+    result = record(root, request['operation'])
+    if result['request_sha256'] != request_digest(request):
+        raise Refused('Operation identifier already binds a different request.', 'invalid_request')
+    return result
+
+
+def view(result, owner):
     result['owner_state'] = owner_state(owner)
     if result['state'] != 'completed' and result['owner_state'] in {'closed', 'failed'}:
         result['state'] = 'interrupted'
@@ -109,36 +123,37 @@ def control(run_root, request):
             return {'ok': True}
         if action == 'status' and not request.get('operation'):
             identifier = read(root/'active.json')['operation'] if (root/'active.json').exists() else owner.get('last_operation')
-            return {'state': 'idle', 'owner_state': owner_state(owner)} if identifier is None else view(root, identifier, owner)
+            return {'state': 'idle', 'owner_state': owner_state(owner)} if identifier is None else view(record(root, identifier), owner)
         identifier = request['operation']
         path = operation_path(root, identifier)
+        if action == 'status' and 'method' in request:
+            # Reconcile a lost acknowledgement against the original request.
+            # Process observation cannot undo or obscure durable admission.
+            return bound_record(root, request)
         if action in {'status', 'stop'}:
-            selected = view(root, identifier, owner)
-            if action == 'stop' and selected['state'] == 'running':
+            selected = view(record(root, identifier), owner)
+            if action == 'stop' and selected['state'] in {'running', 'stopping'}:
                 require_connection(root, request, owner)
-                write(root/'active.json', dict(read(root/'active.json'), state='stopping'))
+                if selected['state'] == 'running':
+                    write(root/'active.json', dict(read(root/'active.json'), state='stopping'))
                 execution = process(owner)
                 if execution is not None:
                     execution.send_signal(signal.SIGINT)
-                selected = view(root, identifier, owner)
+                selected = view(record(root, identifier), owner)
             return selected
         if action != 'submit':
             raise Refused('Unknown transport action.', 'invalid_request')
         method, params = request['method'], request.get('params') or {}
-        digest = hashlib.sha256(json.dumps([method, params], sort_keys=True).encode()).hexdigest()
         active = read(root/'active.json') if (root/'active.json').exists() else None
         if path.exists() or (active is not None and active['operation'] == identifier):
-            previous = view(root, identifier, owner)
-            if previous['request_sha256'] != digest:
-                raise Refused('Operation identifier already binds a different request.', 'invalid_request')
-            return previous
+            return view(bound_record(root, request), owner)
         require_connection(root, request, owner)
         if (root/'active.json').exists():
             raise Refused('Worker is busy with operation ' + read(root/'active.json')['operation'] + '; no new operation was admitted.')
-        record = dict(kind='worker_operation', operation=identifier, method=method, params=params, state='running',
-                      request_sha256=digest, started_at=time.time())
-        write(root/'active.json', record)
-        return view(root, identifier, owner)
+        accepted = dict(kind='worker_operation', operation=identifier, method=method, params=params, state='running',
+                        request_sha256=request_digest(request), started_at=time.time())
+        write(root/'active.json', accepted)
+        return dict({key: value for key, value in accepted.items() if key != 'params'}, owner_state='running')
 
 
 def serve(worker_factory, run_root):
@@ -158,12 +173,15 @@ def serve(worker_factory, run_root):
         write(root/'connection.json', dict(pid=client.pid, created_at=client.create_time(), connection=os.environ.get('AUTOTQFT_WORKER_CONNECTION', 'startup'), released=False))
         write(root/'owner.json', dict(pid=owner.pid, created_at=owner.create_time(), state='running', hello=worker.hello({})))
         current = None
-        executing = False
+        interruptible = False
         orderly = False
 
         def interrupt(_signum, _frame):
-            # Never interrupt checkpoint/result publication or a different call.
-            if executing and current is not None and read(current)['state'] == 'stopping':
+            nonlocal interruptible
+            # Consume an interruption before unwinding. A repeated stop may
+            # redeliver SIGINT, but must never interrupt native-child cleanup.
+            if interruptible and current is not None and read(current)['state'] == 'stopping':
+                interruptible = False
                 raise OperationStopped()
 
         previous = signal.signal(signal.SIGINT, interrupt)
@@ -189,16 +207,15 @@ def serve(worker_factory, run_root):
                     continue
                 slots_before = worker.proposal_slots()
                 try:
-                    executing = True
-                    if read(current)['state'] == 'stopping':
-                        raise OperationStopped()
+                    interruptible = True
+                    interrupt(None, None)  # Honor a stop received before dispatch.
                     reply = execute(worker, identifier, record['method'], record['params'])
                 except OperationStopped:
                     reason = 'Operation explicitly stopped; no mathematical conclusion follows.'
                     worker.ledger['errors'].append(dict(method=record['method'], **{'class': 'unresolved'}, reason=reason))
                     reply = dict(jsonrpc='2.0', id=identifier, error=error_reply('unresolved', reason, -32002))
                 finally:
-                    executing = False
+                    interruptible = False
                 worker.checkpoint()
                 with lock(root):
                     # Arguments are no longer needed for transport after execution.
@@ -210,7 +227,7 @@ def serve(worker_factory, run_root):
                     (root/'active.json').unlink()
                     current = None
         finally:
-            executing = False
+            interruptible = False
             with lock(root):
                 write(root/'owner.json', dict(read(root/'owner.json'), state='closing'))
             closed = False

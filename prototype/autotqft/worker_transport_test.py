@@ -8,6 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 from autotqft import dshworker, worker_transport
 
@@ -223,6 +224,56 @@ class TransportTest(unittest.TestCase):
         self.submit('lost')
         self.until(lambda: (self.root/'worker/active.json').exists())
         self.assertEqual(self.completed('lost')['reply']['result']['integer'], 59604644775390625)
+
+    def test_admission_and_bound_receipts_do_not_require_post_commit_health(self):
+        original = worker_transport.process
+        def unavailable_after_admission(identity):
+            if (self.root/'worker/active.json').exists():
+                raise worker_transport.psutil.AccessDenied(identity['pid'])
+            return original(identity)
+        with mock.patch.object(worker_transport, 'process', side_effect=unavailable_after_admission):
+            self.assertEqual(self.submit('accepted')['result']['state'], 'running')
+            receipt = self.request(action='status', operation='accepted', method='control.slow', params={})['result']
+            self.assertEqual(receipt['operation'], 'accepted')
+            changed = self.request(action='status', operation='accepted', method='control.slow', params={'seconds': 1})
+            self.assertEqual(changed['error']['data']['class'], 'invalid_request')
+        completed = self.completed('accepted')
+        receipt = self.request(action='status', operation='accepted', method='control.slow', params={})['result']
+        self.assertEqual(receipt['reply'], completed['reply'])
+
+    def test_stop_delivery_failure_is_retryable_without_interrupting_cleanup(self):
+        original = worker_transport.process
+        for failure in ('observation', 'signal'):
+            with self.subTest(failure=failure):
+                (self.root/'child-cleanup').unlink(missing_ok=True)
+                (self.root/'child.pid').unlink(missing_ok=True)
+                self.submit(failure, method='control.child')
+                self.until(lambda: (self.root/'child.pid').exists())
+                child_pid = int((self.root/'child.pid').read_text())
+                def fail_delivery(identity):
+                    if json.loads((self.root/'worker/active.json').read_text())['state'] == 'stopping':
+                        if failure == 'observation':
+                            raise worker_transport.psutil.AccessDenied(identity['pid'])
+                        observed = mock.Mock(wraps=original(identity))
+                        observed.send_signal.side_effect = OSError('Controlled interruption delivery failure')
+                        return observed
+                    return original(identity)
+                with mock.patch.object(worker_transport, 'process', side_effect=fail_delivery):
+                    with self.assertRaises((worker_transport.psutil.AccessDenied, OSError)):
+                        self.request(action='stop', operation=failure)
+                self.assertEqual(self.request(action='status')['result']['state'], 'stopping')
+                self.request(action='stop', operation=failure)
+                self.until(lambda: (self.root/'child-cleanup').exists())
+                for _ in range(3):
+                    self.request(action='stop', operation=failure)
+                    time.sleep(.02)
+                completed = self.completed(failure)
+                self.assertEqual(completed['reply']['error']['data']['class'], 'unresolved')
+                self.assertEqual(completed['slots_charged'], 0)
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(child_pid, 0)
+        self.submit('after-recovered-stops', seconds=0)
+        self.assertIn('result', self.completed('after-recovered-stops')['reply'])
 
     def test_completed_candidate_prefix_is_charged_after_stop_or_failure(self):
         for failure in (False, True):

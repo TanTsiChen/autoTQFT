@@ -137,7 +137,7 @@ export async function apply(ctx: Context): Promise<void> {
       let operation
       if (args.operation === undefined) {
         if (args.action !== 'status') throw new Error('wait and stop require an explicit operation identifier')
-        const current = await worker.current()
+        const current = await worker.current(exec.signal)
         if (!isOperation(current)) return renderResult(current) as never
         operation = current
       } else {

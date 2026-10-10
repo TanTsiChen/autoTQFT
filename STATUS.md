@@ -165,8 +165,15 @@ of `a66cad6c4` reproduced a PATH-command startup regression. The
 [startup correction](docs/reports/shared-host-lifetime-2026-10-09.md#startup-command-correction--2026-10-10)
 selects one interpreter for startup/control and retains early diagnostics;
 58 DSH tests, 17 focused Python controls and 15 actual-launcher cases pass,
-including a PATH-based public CLI run. Independent review of the updated
-PR #213 head remains open. No merge or issue closure is implied.
+including a PATH-based public CLI run. Review of `739cb0109` then exposed an
+unbounded in-flight status observation. The
+[control-boundary correction](docs/reports/shared-host-lifetime-2026-10-09.md#control-boundary-correction--2026-10-10)
+also addresses typed post-admission reply loss and retryable stop delivery,
+while preserving single interruption during cleanup. Qualification passes
+19 focused Python tests, 62 DSH tests, 14 additional process probes and 15
+selected actual-launcher cases. No extra task registry, scientific timeout or
+numerical implementation is introduced. Independent review of the updated
+PR #213 head remains required. No merge or issue closure is implied.
 Earlier focused receiving is not a claim that the entire lifecycle is qualified.
 No live-model or numerical-reconstruction receiving is implied.
 

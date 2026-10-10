@@ -2174,10 +2174,18 @@ A longer operation returns `kind: worker_operation` and its identifier. Use
 `autotqft_operation` with `action: wait` (optional `wait_ms`, default 60,000)
 or `action: status` to retrieve that same result. Omit the operation only with
 `status` to recover the current or latest operation after losing its reply.
-Repeated observation neither
-re-executes the calculation nor charges another proposal/validation attempt.
+Read-only status sampling itself respects the observation limit and cancellation,
+including while waiting for the transport lock. A zero wait makes one bounded
+status sample without polling. An unavailable sample leaves the original
+operation intact; it does not establish computation failure. Repeated observation
+neither re-executes the calculation nor charges another proposal/validation attempt.
 An already busy Worker refuses new calculations before admission; it does not
 quietly execute an expired queued request later.
+Once submission begins, cancellation waits for admission to be resolved. Mutating
+controls cannot be abandoned like read-only status queries. If a submission reply
+is lost, the transport checks the original operation against the same method and
+arguments before delivering its retained receipt; changing that request under
+the same identifier remains invalid.
 
 `action: stop` explicitly requests interruption at the scientific Worker.
 It reports `stopping` until dispatch and its native-child cleanup have returned.
@@ -2185,6 +2193,9 @@ Stopping is an operational nonresult, never category nonexistence or invalidity.
 A completed proof retains its own mathematical authority. Native code must
 return control or respond to interruption for cleanup to finish; the adapter
 adds no automatic force-kill deadline.
+If signal delivery fails after recording `stopping`, repeat `stop` for the same
+operation. Delivery is retryable; the Worker consumes the interruption once,
+so repeated signals cannot interrupt native-child cleanup or result publication.
 Only the current attached connection may interrupt running work; a released or
 replaced connection cannot stop its successor's operation. Completed-result
 retrieval remains read-only and does not require a live execution owner.

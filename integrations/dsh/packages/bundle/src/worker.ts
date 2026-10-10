@@ -234,20 +234,25 @@ export default class AutotqftWorker extends Service {
     return this.helloFacts
   }
 
-  private control(request: Record<string, unknown>): Promise<unknown> {
+  private control(request: Record<string, unknown>, signal?: AbortSignal, waitMs = this.config.requestTimeoutMs): Promise<unknown> {
     return new Promise((resolve, reject) => {
       // This process only reads/writes transport records. Scientific execution
       // stays with the independent owner, even if this connection disappears.
       const child = spawn(this.python, ['-B', '-m', 'autotqft.worker_transport', this.config.runRoot], {
         cwd: this.config.checkout, env: { ...scrubbedParentEnv(), PYTHONPATH: `${this.config.checkout}/prototype`, PYTHONDONTWRITEBYTECODE: '1' },
         stdio: ['pipe', 'pipe', 'pipe'],
+        // Only read-only observation can be abandoned. A mutation must return
+        // or reconcile its durable effect before its caller releases ownership.
+        ...request.action === 'status' ? { signal, timeout: Math.max(1, Math.min(waitMs, 2_147_483_647)), killSignal: 'SIGKILL' as const } : {},
       })
       let text = ''
       child.stdout.setEncoding('utf8').on('data', chunk => { text += chunk })
       child.stderr.resume()
       child.on('error', reject)
-      child.on('close', () => {
+      child.on('close', (_code, stopped) => {
         try {
+          if (request.action === 'status' && stopped !== null)
+            throw new WorkerError({ class: 'unresolved', reason: 'Worker status observation unavailable; the original computation is unchanged.' }, -32001)
           const response = parseExactJson(text.trim()) as { result?: unknown; error?: { data: WorkerErrorData; code: number } }
           if (response.error !== undefined) reject(new WorkerError(response.error.data, response.error.code))
           else resolve(response.result)
@@ -266,10 +271,13 @@ export default class AutotqftWorker extends Service {
     if (status.owner_state === 'failed') this.exitState = 'crashed'
   }
 
-  async current(): Promise<Status> {
-    const value = await this.control({ action: 'status' }) as Status
+  async current(signal?: AbortSignal): Promise<Status> {
+    const value = await this.control({ action: 'status' }, signal) as Status
     this.health(value)
-    if (isOperation(value)) this.settle(value)
+    if (isOperation(value)) {
+      if (value.state !== 'completed') this.active = value.operation
+      this.settle(value)
+    }
     return value
   }
 
@@ -305,10 +313,15 @@ export default class AutotqftWorker extends Service {
     let nextHealth = 0
     while (true) {
       let operation = this.retained(id)
-      if (operation.state !== 'completed' && Date.now() >= nextHealth) {
+      if (operation.state !== 'completed' && !signal?.aborted && Date.now() >= nextHealth) {
         nextHealth = Date.now() + 5000
-        try { operation = await this.control({ action: 'status', operation: id }) as Operation }
-        catch { operation = { ...operation, state: 'unavailable' } }
+        // A zero wait requests one bounded status sample, without polling.
+        const sampleMs = waitMs === 0 ? this.config.requestTimeoutMs : Math.min(this.config.requestTimeoutMs, Math.max(1, until - Date.now()))
+        try { operation = await this.control({ action: 'status', operation: id }, signal, sampleMs) as Operation }
+        catch {
+          operation = this.retained(id)
+          if (operation.state !== 'completed') operation = { ...operation, state: 'unavailable' }
+        }
       }
       this.settle(operation)
       if (operation.state === 'completed' || operation.state === 'interrupted' || operation.state === 'unavailable' || signal?.aborted === true || Date.now() >= until) return operation
@@ -396,11 +409,19 @@ export default class AutotqftWorker extends Service {
     catch (error) {
       // A failed delivery after atomic admission must retrieve the original
       // operation, not tell the caller to submit a replacement.
-      if (error instanceof WorkerError || !this.wasAdmitted(id)) {
+      if (!this.wasAdmitted(id)) {
         await this.current().catch(() => undefined)
         throw error
       }
-      operation = this.retained(id)
+      try {
+        // The transport owns request identity. A structured post-admission
+        // error is still a lost acknowledgement, not refusal of accepted work.
+        operation = await this.control({ action: 'status', operation: id, method, params }) as Operation
+      } catch (recovery) {
+        if (recovery instanceof WorkerError && recovery.data.class === 'invalid_request') throw recovery
+        throw new WorkerError({ class: 'unresolved', reason:
+          `Submission acknowledgement unavailable; inspect operation ${id} and its original request before resubmitting.` }, -32001)
+      }
     }
     if (operation.state !== 'completed') this.active = id
     return this.result(await this.observe(id, timeoutMs, signal))

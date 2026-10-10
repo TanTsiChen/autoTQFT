@@ -11,7 +11,7 @@ import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { describe, expect, it, vi } from 'vitest'
-import Worker, { isOperation, type Operation } from '../src/worker.js'
+import Worker, { isOperation, WorkerError, type Operation } from '../src/worker.js'
 import * as tools from '../src/tools.js'
 import * as policy from '../src/policy.js'
 
@@ -206,6 +206,48 @@ describe('shared Worker lifetime at the actual DSH tool adapter', () => {
     } finally { await cleanup(ctx, child, root) }
   }, 15_000)
 
+  it.each(['wait', 'cancel', 'current'])('releases the actual status subprocess when observation ends (%s)', async mode => {
+    const { root, child, ctx } = await setup()
+    let holder: ChildProcess | undefined
+    try {
+      const pending = await ctx.autotqftWorker.invoke('finite-symmetry.propose', { slots: 1 }) as Operation
+      expect(isOperation(pending)).toBe(true)
+      holder = spawn(python, ['-B', '-c', `import fcntl, sys, time
+from pathlib import Path
+root = Path(sys.argv[1])
+with (root/'worker/control.lock').open('a') as lease:
+    fcntl.flock(lease, fcntl.LOCK_EX)
+    (root/'held').touch()
+    time.sleep(2.5)
+`, root], { stdio: 'ignore' })
+      await waitFor(() => existsSync(join(root, 'held')))
+      const abort = new AbortController()
+      const timer = mode === 'wait' ? undefined : setTimeout(() => abort.abort(), 50)
+      const began = Date.now()
+      const result = await ctx.tools.execute({ callId: brandString('contended-observation'), name: 'autotqft_operation',
+        arguments: mode === 'current' ? { action: 'status' }
+          : { action: 'wait', operation: pending.operation, wait_ms: 1000 }, signal: abort.signal })
+      if (timer !== undefined) clearTimeout(timer)
+      expect(Date.now() - began).toBeLessThan(2000)
+      expect(holder.exitCode).toBeNull()
+      expect(child.exitCode).toBeNull()
+      if (mode === 'wait') expect(value(result).state).toBe('unavailable')
+      else expect(result.isError).toBe(true)
+      await waitFor(() => holder!.exitCode !== null)
+      const completed = await ctx.autotqftWorker.observe(pending.operation, 5000)
+      expect(completed.state).toBe('completed')
+      expect(completed.reply?.error).toBeUndefined()
+      const ledger = await ctx.autotqftWorker.call('ledger', {}) as { candidates: unknown[] }
+      expect(ledger.candidates).toHaveLength(1)
+    } finally {
+      if (holder !== undefined && holder.exitCode === null && holder.signalCode === null) {
+        holder.kill()
+        await waitFor(() => holder!.exitCode !== null || holder!.signalCode !== null)
+      }
+      await cleanup(ctx, child, root)
+    }
+  }, 15_000)
+
   it('settles pending results before final accounting without another model call', async () => {
     const { root, child, ctx } = await setup()
     try {
@@ -218,22 +260,37 @@ describe('shared Worker lifetime at the actual DSH tool adapter', () => {
     } finally { await cleanup(ctx, child, root) }
   }, 15_000)
 
-  it('recovers admission when the reply to submission is lost', async () => {
+  it.each(['untyped', 'typed'])('recovers bound admission when the reply to submission is lost (%s)', async failure => {
     const { root, child, ctx } = await setup()
     try {
       const worker = ctx.autotqftWorker as any
       const control = worker.control.bind(worker)
       worker.control = async (request: Record<string, unknown>) => {
         const reply = await control(request)
-        if (request.action === 'submit') { worker.control = control; throw new Error('controlled reply loss') }
+        if (request.action === 'submit') {
+          worker.control = control
+          throw failure === 'typed'
+            ? new WorkerError({ class: 'implementation_failure', reason: 'Controlled post-admission failure' }, -32010)
+            : new Error('controlled reply loss')
+        }
         return reply
       }
-      const pending = await worker.invoke('finite-symmetry.propose', { slots: 1 })
+      const delivered = await invoke(ctx, 'lost-reply', 'autotqft_finite_symmetry_propose', { slots: 1 })
+      expect(delivered.isError).not.toBe(true)
+      const pending = value(delivered)
       expect(isOperation(pending)).toBe(true)
+      expect(worker.busy).toBe(true)
       const completed = await worker.observe(pending.operation, 5000)
       expect(completed.reply.result.candidates).toHaveLength(1)
+      const repeated = await invoke(ctx, 'lost-reply', 'autotqft_finite_symmetry_propose', { slots: 1 })
+      expect(value(repeated).candidates).toHaveLength(1)
+      const changed = await invoke(ctx, 'lost-reply', 'autotqft_finite_symmetry_propose', { slots: 2 })
+      expect(changed.isError).toBe(true)
+      expect(changed.error?.message).toContain('different request')
       const ledger = await worker.call('ledger', {})
       expect(ledger.candidates).toHaveLength(1)
+      expect(ctx.autotqftPolicy.budget.proposal_slots_used).toBe(1)
+      expect(JSON.parse(readFileSync(join(root, 'policy/budget.json'), 'utf8')).pending_proposals).toEqual([])
     } finally { await cleanup(ctx, child, root) }
   }, 15_000)
 

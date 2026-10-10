@@ -162,6 +162,76 @@ the same external work unit. No new large research product or source snapshot
 was created. Independent review of the corrected PR head is still required;
 no merge, issue closure or numerical reconstruction receiving is authorized here.
 
+### Control-boundary correction — 2026-10-10
+
+[Independent review of `739cb0109`](https://github.com/TanTsiChen/autoTQFT/pull/213#discussion_r4236489608)
+found that an in-flight status subprocess could outlive observation expiry or
+cancellation. The subsequent whole-path audit also reproduced a typed failure
+after admission hiding its receipt, and a failed stop delivery becoming
+permanently `stopping`. These transitions were introduced with the original
+independent transport in `05be810a6`; they are not effects of the later PATH fix.
+The audit found no incorrect mathematical result, but lost operation identity
+or ineffective cancellation can obstruct research and mislead its caller.
+
+The common design error was treating a control call's success as equivalent to
+its durable effect. Admission, observation, signal delivery and scientific
+completion are different facts. The repair separates those responsibilities in
+the existing owners, without another registry, scheduler or result format.
+
+| Boundary | Correction |
+| --- | --- |
+| Observation and cancellation | The DSH adapter bounds/cancels the actual read-only status subprocess, including a no-ID status query. It rereads any completed receipt before reporting observation unavailable. Ending this observer never signals the scientific Worker. |
+| Submission and lost acknowledgement | Python returns the already admitted receipt without requiring another fallible process observation. After either a typed or untyped reply failure, the adapter asks the same transport to check the retained receipt against the original method/arguments. Request identity is calculated only by Python; mismatched reuse stays invalid. |
+| Stop intent and delivery | A retained `stopping` request permits signal redelivery through the existing connection check. The Worker consumes interruption before unwinding, so another stop cannot interrupt native-child cleanup or checkpoint/result publication. |
+| Finalization and accounting | Existing run-surface ownership is unchanged. It still waits for the sole writer to finish and settles the original retained charge once; observation failure is neither a science failure nor permission to freeze an active writer. |
+
+Mutating controls are deliberately not given the read-only cancellation rule.
+Submission must resolve admission, or reconcile its original receipt, before
+its caller can release ownership. Cancelling while submission waits for the
+lock therefore does not promise immediate return or cancellation of the job.
+The public operation remains recoverable and is not resubmitted automatically.
+No scientific deadline, mathematical predicate, numerical implementation or DSH
+dependency changes in this correction.
+
+Validation on the corrected source:
+
+- **19 focused Python tests pass:** all 17 transport cases and two existing
+  interrupted-prefix accounting cases. Both failed process observation and
+  failed signal delivery are exercised after stop intent is written, followed
+  by repeated stop during real child cleanup and successful subsequent work.
+- **62 DSH tests pass:** 28 lifetime, 19 policy and 15 drift cases. Added controls
+  use real locked status subprocesses, cancelled no-ID lookup, and typed/untyped
+  lost submission acknowledgements. They preserve original request identity,
+  one proposal, one charge and no outstanding reservation after completion.
+- **14 additional actual-process probes pass:** four wait/cancel controls and
+  ten admission, stop, identity, detach and finalization controls. With a lock
+  held for 2.5 seconds, the 1-second wait returns in about 1.01 seconds and a
+  cancellation at 52 ms returns in 53 ms. The same calculations finish once
+  with unchanged replies. A fault injected after the admission write recovers
+  the operation ID and reservation; a pre-admission failure executes nothing.
+- **15 selected actual-launcher cases pass**, covering configured/PATH startup,
+  complete category proof retention, initial/follow-up numerical supervision,
+  outage/loss/cleanup failure, pause/continuation, frozen comparison/history and
+  interrupted lattice authoring. The other 64 composition cases are unselected.
+  Inference is scripted; the launcher, Worker and scientific tools are real.
+- TypeScript build and diff checks pass. The ordinary native push gate remains
+  required for publication of the committed head. Unchanged earlier scientific
+  qualification is reused, not counted again as a new run.
+
+An initial supplementary command named a nonexistent method-test class; the
+existing Worker case passed and the corrected method selection passed. One
+receiving probe initially compared two 50-ms heartbeat samples across a 50-ms
+cancellation; it now checks bounded response latency and subsequent progress
+separately. Production behavior and scientific assertions were not weakened.
+
+Compact before/after scripts and logs remain as `pr213-control-*` and
+`pr213-observation-*` in the existing external work unit. Temporary probe runs
+were removed; no additional checkout or scientific database copy was created.
+This source is ready for updated PR publication and independent review, not
+automatic merge, issue #171 closure or numerical-reconstruction receiving.
+
+## Original implementation and receiving
+
 Issue #171 concerns the shared caller, not category validity. The original
 bridge removed a pending waiter on timeout or cancellation while the serial
 Worker continued dispatch. A second call could expire in the pipe and still

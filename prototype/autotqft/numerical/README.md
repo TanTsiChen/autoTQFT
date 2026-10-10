@@ -27,6 +27,9 @@ fixed filling or other declared charge condition.
 - `mps` retains native states, prepares canonical measurement inputs, and exposes
   overlaps, regional entropy and explicit reordering with native truncation
   controls. A new solve and later measurements remain independent operations.
+- `mps_mes` prepares native-MPS entropy objectives and searches the supplied
+  candidate span. Native overlaps and explicitly selected physical permutations
+  feed the modular tools without converting a large MPS into a dense ket.
 
 `lattice.geometry.torus_band` constructs primitive torus cuts in the declared
 physical coordinates. The same factor order is used for solving and measuring.

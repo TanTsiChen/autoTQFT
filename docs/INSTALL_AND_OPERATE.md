@@ -102,12 +102,14 @@ required material; it is separate from ordinary local reference/reuse.
 
 ## Independent ED operations
 
-The [independent ED package](../prototype/autotqft/numerical/README.md) consumes
-the public physical lattice definition and ordinary arrays. It does not require
-a numerical-study task, Worker, old C connection or TeNPy. This is the ED
-delivery entry; the retained hosted commands later in this guide have not yet
-switched to it. The caller supplies the physical question and permitted methods
-in the research instruction, not a mode field to numerical functions.
+The [independent numerical package](../prototype/autotqft/numerical/README.md)
+consumes the physical lattice definition, conditions and ordinary scientific
+states. ED operations do not require TeNPy; finite-MPS operations use native
+TeNPy and the qualified `requirements-mps.txt` environment. Neither requires a
+numerical-study task, Worker or old C connection. The caller supplies the
+physical question and permitted methods in the research instruction, not a
+mode field to numerical functions. Later retained Study commands describe the
+predecessor; they are not adapters for the independent operations.
 
 Use the exact base packages in `requirements.txt` and the bindings in
 `requirements-numerical.txt`, with real-double and complex-double PETSc/SLEPc
@@ -125,9 +127,10 @@ export VECLIB_MAXIMUM_THREADS="$OMP_NUM_THREADS" NUMEXPR_NUM_THREADS="$OMP_NUM_T
 export BLIS_NUM_THREADS="$OMP_NUM_THREADS"
 ```
 
-Run the ED/control qualification in two ordinary processes. The first also
-tests the command runner using disposable jobs; no model inference or large
-research campaign is started. All controls below run without TeNPy/QuSpin.
+Run these numerical controls in two ordinary processes. The selected modules
+include native MPS as well as ED and therefore require TeNPy; QuSpin is not
+required. The first also checks the command runner using disposable jobs.
+No model inference or large research campaign is started.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B - <<'PY'
@@ -154,7 +157,7 @@ import unittest
 from autotqft.numerical import slepc_solver
 slepc_solver.runtime(np.dtype('complex128'))
 unittest.main(module=None, argv=['ed-complex', '-v',
-    'autotqft.numerical.solving_test',
+    'autotqft.numerical.solving_test.MatrixFreeComposition',
     'autotqft.numerical.hamiltonian_test.SolveComposition',
     'autotqft.numerical.translations_test'])
 PY

@@ -7,7 +7,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
@@ -17,7 +17,8 @@ import type {} from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-agent'
 import type {} from './worker.js'
 import { toolName } from './protocol.js'
-import { LIST_PROGRAMS_TOOL } from './tools.js'
+import { SHARED_TOOLS, OPERATION_TOOL } from './tools.js'
+import { isOperation } from './worker.js'
 
 export const name = 'autotqft-policy'
 export const inject = ['autotqftWorker', 'tools']
@@ -127,7 +128,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   if ((lattice || numerical || comparison || checking || operating) && (config.slots != null || config.maxValidationRequests != null || (config.allocation ?? '') !== '')) {
     throw new Error('category proposal slots, validation budgets and allocations do not apply to lattice authoring, numerical study, target comparison or the operator')
   }
-  const allowed = new Set<string>([LIST_PROGRAMS_TOOL])
+  const allowed = new Set<string>(SHARED_TOOLS)
   const validateTools = new Set<string>()
   const dispatchTools = new Set<string>()
   const proposeTools = new Set<string>()
@@ -161,17 +162,32 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   const allocation = config.allocation === '' ? null : readAllocation(config.allocation, worker.config.program, slots)
   const budget: BudgetState = { proposal_slots_used: 0, proposal_denials: 0, deterministic_slots_used: 0, model_slots_used: 0, validation_requests: 0, validation_denials: 0, policy_denials: 0, canary_denied: false, denied_validations: [] }
   const maxValidations = config.maxValidationRequests ?? slots
+  const budgetPath = join(worker.config.runRoot, 'policy/budget.json')
+  const restored = worker.config.runRoot !== '' && existsSync(budgetPath) ? JSON.parse(readFileSync(budgetPath, 'utf8')) : null
+  if (restored !== null) {
+    if (restored.max_validation_requests !== maxValidations || restored.slots !== slots || JSON.stringify(restored.allocation) !== JSON.stringify(allocation))
+      throw new Error('Reconnecting policy must preserve the existing allocation')
+    for (const key of Object.keys(budget) as Array<keyof BudgetState>) {
+      Object.assign(budget, { [key]: restored[key] })
+    }
+  }
+  const admitted = new Map<string, { method: 'deterministic' | 'model'; requested: number }>(restored?.pending_proposals ?? [])
+  const admittedValidations = new Set<string>(restored?.pending_validations ?? [])
+  // A prior connection can reserve allocation and exit before admission.
+  // The new connection fences that caller before clearing unsubmitted work.
+  for (const id of admitted.keys()) if (worker.wasAdmitted?.(id) === false) admitted.delete(id)
+  for (const id of admittedValidations) if (worker.wasAdmitted?.(id) === false) admittedValidations.delete(id)
   const checkpoint = (): void => {
     const root = worker.config.runRoot
     if (root === '') return
     mkdirSync(join(root, 'policy'), { recursive: true })
-    writeFileSync(join(root, 'policy', 'budget.json'), JSON.stringify({ ...budget, max_validation_requests: maxValidations, slots, verb_slot_maximum: verbMax, allocation }, null, 1) + '\n')
+    writeFileSync(join(root, 'policy', 'budget.json.tmp'), JSON.stringify({ ...budget, pending_proposals: [...admitted], pending_validations: [...admittedValidations], max_validation_requests: maxValidations, slots, verb_slot_maximum: verbMax, allocation }, null, 1) + '\n')
+    renameSync(join(root, 'policy', 'budget.json.tmp'), join(root, 'policy', 'budget.json'))
   }
   // A propose call is admitted against the remaining budget before it runs
   // and charged after it returns for the candidates the worker actually
   // wrote; a refused or failed call charges nothing, so a malformed attempt
   // never spends the run's slots.
-  const admitted = new Map<string, { method: 'deterministic' | 'model'; requested: number }>()
   // Slots charged by one admitted propose call: a verb that declares
   // `slots_charged` (method-development experiments, whatever their class)
   // is charged that count; otherwise the written candidates are charged.
@@ -215,6 +231,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }
     return reason
   })
+  const key = (id: string): string => worker.operationId?.(id) ?? id
   ctx.on('tools/pre-execute', async (exec, next): Promise<PreToolDecision> => {
     const reason = reasonFor(exec)
     if (reason !== undefined) {
@@ -223,10 +240,11 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       checkpoint()
       return { kind: 'deny', reason }
     }
+    if (worker.busy && exec.name !== OPERATION_TOOL) return { kind: 'deny', reason: 'unresolved: Worker is busy; observe the existing operation. No new computation was admitted.' }
     if (proposeTools.has(exec.name)) {
       const requested = (exec.arguments as { slots?: unknown } | undefined)?.slots
       const count = typeof requested === 'number' && Number.isInteger(requested) && requested > 0 ? requested : 1
-      if (budget.proposal_slots_used + count > slots) {
+      if (budget.proposal_slots_used + [...admitted.values()].reduce((sum, entry) => sum + entry.requested, 0) + count > slots) {
         budget.proposal_denials += 1
         checkpoint()
         return { kind: 'deny', reason: `budget_exhausted: ${String(slots)} proposal slots allowed in this run, ${String(slots - budget.proposal_slots_used)} left` }
@@ -234,24 +252,26 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       const method = proposalMethod(exec.arguments)
       if (allocation !== null) {
         const share = method === 'model' ? allocation.model_slots : allocation.deterministic_slots
+        const reserved = [...admitted.values()].filter(entry => entry.method === method).reduce((sum, entry) => sum + entry.requested, 0)
         const used = method === 'model' ? budget.model_slots_used : budget.deterministic_slots_used
-        if (used + count > share) {
+        if (used + reserved + count > share) {
           budget.proposal_denials += 1
           checkpoint()
           return { kind: 'deny', reason: `budget_exhausted: the allocation gives ${method} proposals ${String(share)} of ${String(slots)} slots in this run, ${String(share - used)} left` }
         }
       }
-      admitted.set(String(exec.callId), { method, requested: count })
+      admitted.set(key(String(exec.callId)), { method, requested: count })
+      checkpoint()
     }
     if (validateTools.has(exec.name)) {
-      if (budget.validation_requests >= maxValidations) {
+      if (budget.validation_requests + admittedValidations.size >= maxValidations) {
         budget.validation_denials += 1
         const candidate = (exec.arguments as { candidate_record_id?: unknown } | undefined)?.candidate_record_id
         budget.denied_validations.push({ tool: exec.name, candidate_record_id: typeof candidate === 'string' ? candidate : null })
         checkpoint()
         return { kind: 'deny', reason: `budget_exhausted: ${String(maxValidations)} validation requests allowed in this run` }
       }
-      budget.validation_requests += 1
+      admittedValidations.add(key(String(exec.callId)))
       checkpoint()
       if (config.mode === 'ask') return { kind: 'ask', reason: 'autoTQFT validation spends exact-verifier CPU' }
     }
@@ -262,17 +282,30 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }
     return next()
   })
-  ctx.on('tools/result', (exec, result) => {
-    const charge = admitted.get(String(exec.callId))
+  const settle = (id: string, value: unknown, error: boolean): void => {
+    if (admittedValidations.delete(id)) {
+      if (worker.wasAdmitted?.(id) !== false) budget.validation_requests += 1
+      checkpoint()
+    }
+    const charge = admitted.get(id)
     if (charge === undefined) return
-    admitted.delete(String(exec.callId))
-    if (result.isError === true) return
-    const written = candidatesIn(result)
+    admitted.delete(id)
+    if (error) { checkpoint(); return }
+    const written = candidatesIn({ content: [{ type: 'text', text: JSON.stringify(value) }] } as ToolResult)
     const count = Math.min(charge.requested, written ?? charge.requested)
     budget.proposal_slots_used += count
     if (charge.method === 'model') budget.model_slots_used += count
     else budget.deterministic_slots_used += count
     checkpoint()
+  }
+  const unsubscribe = worker.onSettled?.(settle)
+  if (unsubscribe !== undefined) ctx.effect(() => unsubscribe)
+  ctx.on('tools/result', (exec, result) => {
+    const id = key(String(exec.callId))
+    let value: unknown
+    try { value = JSON.parse(result.content.filter(block => block.type === 'text').map(block => block.text).join('')) } catch { value = undefined }
+    if (isOperation(value) || worker.hasPendingOperation?.(id)) return // Actual completion, not acknowledgement, settles the allocation.
+    settle(id, value, result.isError === true)
   })
   ctx.provide('autotqftPolicy', { budget, maxValidations, slots, allowed, allocation })
   checkpoint()

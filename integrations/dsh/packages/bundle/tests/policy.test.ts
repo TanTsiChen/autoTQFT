@@ -56,6 +56,30 @@ describe('autotqft policy and tools', () => {
     } finally { rmSync(runRoot, { recursive: true, force: true }) }
   })
 
+  it.each([
+    ['proposal-check.report', {}],
+    ['lattice-proposal.decide', { status: 'decision_recorded' }],
+    ['numerical-study.pause', { status: 'research_paused' }],
+    ['numerical-study.analyze', { status: 'frozen' }],
+    ['target-comparison.assess', { status: 'frozen' }],
+  ])('preserves terminal-turn semantics when %s is delivered later', async (method, result) => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-later-result-'))
+    const ctx = new Context()
+    const { service } = fakeWorker(root)
+    service.observe = async () => ({ kind: 'worker_operation', operation: 'original', method, state: 'completed', reply: { result } })
+    try {
+      ctx.provide('autotqftWorker', service)
+      await ctx.plugin(SystemPrompt)
+      await ctx.plugin(ToolRuntime, {})
+      await ctx.plugin(tools)
+      const response = await ctx.tools.execute({ callId: brandString<ToolCallId>('later'), name: 'autotqft_operation',
+        arguments: { operation: 'original', action: 'wait' }, signal: new AbortController().signal })
+      expect(response.isError).not.toBe(true)
+      expect(response.concludesTurn).toBe(true)
+      expect(JSON.parse(text(response))).toEqual(result)
+    } finally { await ctx.fiber.dispose(); rmSync(root, { recursive: true, force: true }) }
+  })
+
   it('shows worker range and nested collection limits in the model-facing schema', async () => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-tool-limits-'))
     const ctx = new Context()
@@ -97,7 +121,7 @@ describe('autotqft policy and tools', () => {
   it('registers one tool per verb and forwards to the worker', async () => {
     const { ctx, calls, execute } = await compose()
     const names = ctx.tools.schemas().map(s => s.name).filter(n => n !== CANARY_TOOL).sort()
-    expect(names).toEqual(['autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_lookup', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_run_method', 'autotqft_finite_symmetry_validate', 'autotqft_list_programs'])
+    expect(names).toEqual(['autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_lookup', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_run_method', 'autotqft_finite_symmetry_validate', 'autotqft_list_programs', 'autotqft_operation'])
     const result = await execute('autotqft_finite_symmetry_propose', { slots: 2 })
     expect(result.isError).not.toBe(true)
     expect(calls).toContainEqual(['finite-symmetry.propose', { slots: 2 }])

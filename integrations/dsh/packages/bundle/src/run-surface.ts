@@ -5,6 +5,7 @@
  * @module @autotqft/dsh-bundle/run-surface
  */
 
+import { SHARED_TOOLS } from './tools.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
@@ -178,7 +179,7 @@ export function profileDrift(input: {
     if (expectedProfile !== input.installedProfileDigest) return `installed profile patch ${input.installedProfileDigest} differs from the checkout's ${expectedProfile}`
   }
   const rank: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, prepared_context: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
-  const expected = new Set<string>(['autotqft_list_programs'])
+  const expected = new Set<string>(SHARED_TOOLS)
   for (const program of input.programs) {
     for (const tool of program.allowed_dsh_tools) expected.add(tool)
     for (const verb of program.verbs) {
@@ -401,6 +402,13 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     terminal = worker.config.program === 'numerical-study' ? (numericalOutcome === 'unavailable' ? 'failed' : numericalOutcome)
       : ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
   } finally {
+    // Finish accounting from accepted operations without another model request.
+    // Closing this host elsewhere never kills their independent execution.
+    try { await worker.drain() }
+    catch (error) {
+      terminal = 'failed'
+      internals.stderr.write(`autotqft-run: accepted operation unavailable; preserving session and original evidence: ${error instanceof Error ? error.message : String(error)}\n`)
+    }
     // Export the durable in-memory session log as plain JSONL into the run
     // root (the backend's write-behind file may lag); keep the backend copy too.
     let logArtifact: string | null = null

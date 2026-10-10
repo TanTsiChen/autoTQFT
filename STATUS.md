@@ -141,6 +141,12 @@ passes 168 affected Python tests without skips, four native DSH scripted
 integration controls, and original real-episode reads. The main ledger prefix
 is preserved and the three lattice events are replayed through its writer.
 Shared-host wait/compute-lifetime issue #171 stays a separate responsibility.
+Its [local implementation and handoff](docs/reports/shared-host-lifetime-2026-10-09.md)
+now preserve one independent serial Worker, original operation retrieval and
+explicit stop, with deferred accounting and terminal delivery at the DSH adapter.
+Focused process, scientific-boundary and native-launcher controls pass. Theory's
+independent receiving and PR review remain open; this is not a merged release,
+live-model qualification or numerical reconstruction receiving.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed

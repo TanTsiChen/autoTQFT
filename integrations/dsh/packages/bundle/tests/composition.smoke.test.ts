@@ -38,7 +38,7 @@ function required(name: string): string {
 }
 
 function launch(label: string, patch: string, extra: string[] = [], latticeTask?: string, projectDefaults = false, environment: NodeJS.ProcessEnv = {}) {
-  const python = required('AUTOTQFT_PYTHON')
+  const python = environment.AUTOTQFT_PYTHON ?? required('AUTOTQFT_PYTHON')
   const work = required('AUTOTQFT_WORK')
   required('AUTOTQFT_DSH_BIN')
   const runs = join(work, 'dsh-runs')
@@ -1740,6 +1740,39 @@ print(json_text(result))
       expect(existsSync(join(run.runRoot, 'session', 'contract-violations.json'))).toBe(false)
     } finally {
       cleanup(run.runRoot)
+    }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('preserves the session and checkpoint when an admitted Worker operation loses its process', () => {
+    const setup = mkdtempSync(join(tmpdir(), 'autotqft-worker-exit-'))
+    const interpreter = join(setup, 'python')
+    writeFileSync(interpreter, `#!${required('AUTOTQFT_PYTHON')}
+import os, sys
+if 'autotqft.dshworker' in sys.argv and '--persistent' in sys.argv:
+    from autotqft import dshworker
+    original = dshworker.Worker.dispatch
+    def dispatch(self, method, params):
+        if method.endswith('.propose'):
+            os._exit(27)
+        return original(self, method, params)
+    dshworker.Worker.dispatch = dispatch
+    sys.exit(dshworker.main())
+os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
+`, { mode: 0o755 })
+    let run: ReturnType<typeof launch> | undefined
+    try {
+      run = launch('worker-exit', 'mock-llm.patch.yml', [], undefined, false, { AUTOTQFT_PYTHON: interpreter })
+      expect(run.status, run.stderr).toBe(1)
+      expect(run.workerAlive).toBe('')
+      expect(run.manifest!.body.terminal.state).toBe('failed')
+      expect(run.manifest!.body.dsh.worker.exit_state).toBe('crashed')
+      expect(run.manifest!.body.candidates).toEqual([])
+      expect(existsSync(join(run.runRoot, 'session/session.jsonl'))).toBe(true)
+      expect(existsSync(join(run.runRoot, 'worker/active.json'))).toBe(true)
+      expect(JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8')).validations).toEqual([])
+    } finally {
+      if (run !== undefined) cleanup(run.runRoot)
+      rmSync(setup, { recursive: true, force: true })
     }
   }, SMOKE_TIMEOUT_MS)
 

@@ -70,6 +70,8 @@ if [ "$common" -eq 1 ]; then
 fi
 
 if [ "$fullchain" -eq 1 ]; then
+    echo "suite: independent Worker transport"
+    "$PY" -B -m unittest -v autotqft.worker_transport_test
     echo "suite: dsh_yield_report_test.py"
     "$PY" scripts/dsh_yield_report_test.py
     echo "suite: dsh_allocation_controller_test.py"

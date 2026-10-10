@@ -19,6 +19,13 @@ from pathlib import Path
 from autotqft import dshworker, worker_transport
 original = dshworker.Worker.dispatch
 def dispatch(self, method, params):
+    if method == 'control.partial':
+        original(self, 'finite-symmetry.propose', {'slots': 1})
+        (self.run_root / 'prefix-retained').touch()
+        if params.get('fail'):
+            raise RuntimeError('controlled failure after retained proposal')
+        time.sleep(30)
+        return {'ok': True}
     if method == 'control.slow':
         time.sleep(params.get('seconds', .2))
         return {'integer': 59604644775390625}
@@ -133,6 +140,7 @@ class TransportTest(unittest.TestCase):
         self.assertEqual(self.request(action='stop', operation='child')['result']['state'], 'stopping')
         completed = self.completed('child')
         self.assertEqual(completed['reply']['error']['data']['class'], 'unresolved')
+        self.assertEqual(completed['slots_charged'], 0)
         with self.assertRaises(ProcessLookupError):
             os.kill(pid, 0)
         self.submit('after', seconds=0)
@@ -160,6 +168,36 @@ class TransportTest(unittest.TestCase):
         self.submit('lost')
         self.until(lambda: (self.root/'worker/active.json').exists())
         self.assertEqual(self.completed('lost')['reply']['result']['integer'], 59604644775390625)
+
+    def test_completed_candidate_prefix_is_charged_after_stop_or_failure(self):
+        for failure in (False, True):
+            with self.subTest(failure=failure):
+                identifier = 'prefix-' + str(failure)
+                (self.root/'prefix-retained').unlink(missing_ok=True)
+                self.submit(identifier, method='control.partial', fail=failure)
+                self.until(lambda: (self.root/'prefix-retained').exists())
+                if not failure:
+                    self.request(action='stop', operation=identifier)
+                result = self.completed(identifier)
+                self.assertIn('error', result['reply'])
+                self.assertEqual(result['slots_charged'], 1)
+                self.assertEqual(self.request(action='status', operation=identifier)['result'], result)
+        self.assertEqual(len(json.loads((self.root/'worker/ledger.json').read_text())['candidates']), 2)
+
+    def test_method_candidate_is_one_attempt_not_two_products(self):
+        from autotqft.search.programs.method_development_test import SOURCE_OK, STATEMENT
+        worker = dshworker.Worker(self.root/'method', 'method-development')
+        try:
+            worker.dispatch('method-development.propose_method', dict(name='one-attempt',
+                statement=STATEMENT, python_source=SOURCE_OK, rationale='Count one complete candidate attempt.'))
+            result = worker.dispatch('method-development.run_method', dict(name='one-attempt',
+                slots=1, parameters=[dict(n=2)]))
+            self.assertEqual(result['slots_charged'], 1)
+            self.assertEqual(len(worker.ledger['candidates']), 1)
+            self.assertEqual(len(worker.ledger['method_development']['experiments']), 1)
+            self.assertEqual(worker.proposal_slots(), 1)
+        finally:
+            worker.close()
 
     def test_host_process_loss_finishes_the_admitted_operation_before_exiting(self):
         host = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])

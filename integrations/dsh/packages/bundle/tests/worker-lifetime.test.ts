@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { Context } from '@deepseek-ai/cordis'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
@@ -32,9 +32,9 @@ async function waitFor(predicate: () => boolean): Promise<void> {
   throw new Error('Controlled Worker did not reach the expected boundary')
 }
 
-async function context(root: string): Promise<Context> {
+async function context(root: string, program = 'finite-symmetry'): Promise<Context> {
   const ctx = new Context()
-  await ctx.plugin(Worker, { python, checkout, runRoot: root, program: 'finite-symmetry', requestTimeoutMs: 1000 })
+  await ctx.plugin(Worker, { python, checkout, runRoot: root, program, requestTimeoutMs: 1000 })
   await ctx.autotqftWorker.ready
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime, {})
@@ -43,15 +43,15 @@ async function context(root: string): Promise<Context> {
   return ctx
 }
 
-async function setup(): Promise<{ root: string; child: ChildProcess; ctx: Context }> {
+async function setup(program = 'finite-symmetry', methodRoot = ''): Promise<{ root: string; child: ChildProcess; ctx: Context }> {
   const root = mkdtempSync(join(tmpdir(), 'autotqft-lifetime-'))
   const child = spawn(python, ['-B', '-c', script], {
     cwd: checkout, detached: true, env: { ...process.env, PYTHONPATH: join(checkout, 'prototype'),
-      AUTOTQFT_RUN_ROOT: root, AUTOTQFT_PROGRAM: 'finite-symmetry' }, stdio: ['ignore', 'ignore', 'pipe'],
+      AUTOTQFT_RUN_ROOT: root, AUTOTQFT_PROGRAM: program, AUTOTQFT_METHOD_ROOTS: methodRoot }, stdio: ['ignore', 'ignore', 'pipe'],
   })
   child.stderr?.resume()
   await waitFor(() => existsSync(join(root, 'worker/owner.json')))
-  return { root, child, ctx: await context(root) }
+  return { root, child, ctx: await context(root, program) }
 }
 
 async function cleanup(ctx: Context, child: ChildProcess, root: string): Promise<void> {
@@ -65,7 +65,87 @@ const invoke = (ctx: Context, id: string, name: string, args: Record<string, unk
 })
 const value = (result: Awaited<ReturnType<typeof invoke>>) => JSON.parse(result.content.filter(x => x.type === 'text').map(x => x.text).join(''))
 
+const statement = {
+  subject: 'Controlled method attempts', assumptions: ['No mathematical claim'],
+  theorem_dependencies: ['No theorem is asserted'], intended_benefit: 'Check retained work through actual tools',
+  output_profile: 'untrusted-research-report',
+  input_domain: { description: 'An input and an optional delay', parameter_schema: {
+    type: 'object', required: ['n'], additionalProperties: false,
+    properties: { n: { type: 'integer' }, pause: { type: 'boolean' }, fail: { type: 'boolean' } },
+  } },
+}
+const methodSource = 'import time\ndef construct(p):\n    if p.get("pause"):\n        time.sleep(10)\n    if p.get("fail"):\n        raise RuntimeError("controlled failed attempt")\n    return {"value": p["n"]}\n'
+
 describe('shared Worker lifetime at the actual DSH tool adapter', () => {
+  it.each([false, true])('settles a stopped method prefix once across reuse and reconnect (reuse=%s)', async reused => {
+    const producer = await setup('method-development')
+    let selected = producer
+    let receiver: Context | undefined
+    try {
+      const proposed = await invoke(producer.ctx, 'method', 'autotqft_method_development_propose_method', {
+        name: 'partial-accounting', statement, python_source: methodSource, rationale: 'Controlled partial-batch receiving',
+      })
+      expect(proposed.isError).not.toBe(true)
+      if (reused) selected = await setup('method-development', producer.root)
+      const verb = reused ? 'apply_method' : 'run_method'
+      const args = { name: 'partial-accounting', slots: 2, parameters: [{ n: 1 }, { n: 2, pause: true }], seconds: 20,
+        ...reused ? { method_root: basename(producer.root), version: 1 } : {} }
+      const refused = await invoke(selected.ctx, 'refused', `autotqft_method_development_${verb}`, { ...args, name: 'missing' })
+      expect(refused.isError).toBe(true)
+      expect(selected.ctx.autotqftPolicy.budget.proposal_slots_used).toBe(0)
+      const submitted = await invoke(selected.ctx, 'batch', `autotqft_method_development_${verb}`, args)
+      expect(submitted.isError).not.toBe(true)
+      const pending = value(submitted) as Operation
+      expect(isOperation(pending)).toBe(true)
+      const ledger = () => JSON.parse(readFileSync(join(selected.root, 'worker/ledger.json'), 'utf8'))
+      expect(ledger().method_development.experiments).toHaveLength(1)
+      const report = join(selected.root, ledger().method_development.experiments[0].path, 'report.json')
+      const original = readFileSync(report)
+      await invoke(selected.ctx, 'stop', 'autotqft_operation', { operation: pending.operation, action: 'stop' })
+      await selected.ctx.fiber.dispose()
+      await waitFor(() => selected.child.exitCode !== null)
+      receiver = await context(selected.root, 'method-development')
+      for (const id of ['receive', 'again']) {
+        const result = await invoke(receiver, id, 'autotqft_operation', { operation: pending.operation, action: 'status' })
+        expect(result.isError).toBe(true)
+        expect(receiver.autotqftPolicy.budget).toMatchObject({ proposal_slots_used: 1, model_slots_used: 1, deterministic_slots_used: 0 })
+      }
+      const replay = await invoke(receiver, 'batch', `autotqft_method_development_${verb}`, args)
+      expect(replay.isError).toBe(true)
+      expect(receiver.autotqftPolicy.budget.proposal_slots_used).toBe(1)
+      expect(ledger().method_development.experiments).toHaveLength(1)
+      expect(readFileSync(report)).toEqual(original)
+      expect(JSON.parse(readFileSync(join(selected.root, 'policy/budget.json'), 'utf8')).pending_proposals).toEqual([])
+      const over = await invoke(receiver, 'over', `autotqft_method_development_${verb}`, { ...args, slots: 3, parameters: [{ n: 1 }, { n: 2 }, { n: 3 }] })
+      expect(over.isError).toBe(true)
+      expect(receiver.autotqftPolicy.budget.proposal_denials).toBe(1)
+    } finally {
+      await cleanup(receiver ?? selected.ctx, selected.child, selected.root)
+      if (selected !== producer) await cleanup(producer.ctx, producer.child, producer.root)
+    }
+  }, 30_000)
+
+  it('charges a retained failed method attempt while the unfinished remainder stays uncharged', async () => {
+    const { root, child, ctx } = await setup('method-development')
+    try {
+      await invoke(ctx, 'method', 'autotqft_method_development_propose_method', {
+        name: 'partial-accounting', statement, python_source: methodSource, rationale: 'Typed nonresult accounting',
+      })
+      const pending = value(await invoke(ctx, 'batch', 'autotqft_method_development_run_method', {
+        name: 'partial-accounting', slots: 2, parameters: [{ n: 1, fail: true }, { n: 2, pause: true }], seconds: 20,
+      })) as Operation
+      expect(isOperation(pending)).toBe(true)
+      await invoke(ctx, 'stop', 'autotqft_operation', { operation: pending.operation, action: 'stop' })
+      const result = await invoke(ctx, 'finish', 'autotqft_operation', { operation: pending.operation, action: 'wait', wait_ms: 5000 })
+      expect(result.isError).toBe(true)
+      const ledger = JSON.parse(readFileSync(join(root, 'worker/ledger.json'), 'utf8'))
+      expect(ledger.method_development.experiments).toHaveLength(1)
+      expect(ledger.method_development.experiments[0].classification).toBe('implementation_failure')
+      expect(ledger.candidates).toEqual([])
+      expect(ctx.autotqftPolicy.budget.proposal_slots_used).toBe(1)
+    } finally { await cleanup(ctx, child, root) }
+  }, 20_000)
+
   it('does not charge an acknowledgement, reject science on wait expiry, or submit a hidden duplicate', async () => {
     const { root, child, ctx } = await setup()
     try {

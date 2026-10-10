@@ -144,6 +144,18 @@ class Worker:
              "description": p.manifest["description"]}
             for p in self.registry.values()]}
 
+    def proposal_slots(self):
+        """Count retained work, independently of a containing call's outcome.
+
+        A method attempt which emits a candidate is already represented in
+        candidates. Its report or typed nonresult counts through experiments.
+        An unfinished input has no whole-attempt disposition to charge.
+        """
+        return (sum(isinstance(row.get("candidate_record_id"), str)
+                    for row in self.ledger["candidates"])
+                + sum(not isinstance(row.get("candidate_record_id"), str)
+                      for row in self.ledger.get("method_development", {}).get("experiments", [])))
+
     def _served_or_empty(self):
         try:
             return self._served()

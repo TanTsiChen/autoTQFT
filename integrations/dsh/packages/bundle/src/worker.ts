@@ -51,6 +51,7 @@ export interface Operation {
   operation: string
   method: string
   state: 'running' | 'stopping' | 'completed' | 'interrupted' | 'unavailable'
+  slots_charged?: number
   reply?: { result?: unknown; error?: { data: WorkerErrorData; code: number } }
 }
 
@@ -58,7 +59,7 @@ export function isOperation(value: unknown): value is Operation {
   return value !== null && typeof value === 'object' && 'kind' in value && value.kind === 'worker_operation'
 }
 
-type Settlement = (id: string, value: unknown, error: boolean) => void
+type Settlement = (id: string, slotsCharged: number) => void
 
 export default class AutotqftWorker extends Service {
   static readonly Config = Config
@@ -195,10 +196,6 @@ export default class AutotqftWorker extends Service {
     try { this.retained(id); return true } catch { return false }
   }
 
-  hasPendingOperation(id: string): boolean {
-    try { return this.retained(id).state !== 'completed' } catch { return false }
-  }
-
   async current(): Promise<Operation | { state: 'idle' }> {
     const value = await this.control({ action: 'status' }) as Operation | { state: 'idle' }
     if (isOperation(value)) this.settle(value)
@@ -225,8 +222,10 @@ export default class AutotqftWorker extends Service {
     if (operation.state !== 'completed') return
     if (this.active === operation.operation) this.active = undefined
     if (this.settled.has(operation.operation)) return
+    if (!Number.isSafeInteger(operation.slots_charged) || operation.slots_charged! < 0)
+      throw new WorkerError({ class: 'unresolved', reason: 'Operation has no retained accounting; read it with its producing adapter.' }, -32010)
     this.settled.add(operation.operation)
-    for (const callback of this.observers) callback(operation.operation, operation.reply?.result, operation.reply?.error !== undefined)
+    for (const callback of this.observers) callback(operation.operation, operation.slots_charged!)
   }
 
   async observe(id: string, waitMs = 0, signal?: AbortSignal): Promise<Operation> {

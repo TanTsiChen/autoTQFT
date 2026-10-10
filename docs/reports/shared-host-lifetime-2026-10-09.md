@@ -62,8 +62,12 @@ This is transport state, not a positive proof, rejection or completed proposal.
 Internal synchronous consumers still receive their actual result or a typed
 nonresult carrying the original operation; a handle cannot masquerade as data.
 
-Proposal allocation reserves admitted requests and settles against actual
-candidate/experiment results. Deferred completion uses the same settlement path;
+Proposal allocation reserves admitted requests and settles from the existing
+Worker ledger's completed work. The transport retains that count with the reply;
+success, failure and explicit stop use the same settlement path. A method
+candidate and its experiment count as one attempt. A completed report or typed
+failed experiment also counts; an unfinished input without a whole-attempt
+disposition is not charged or given an invented result. Deferred completion and
 repeated reads cannot charge twice. Accepted validation is counted once, and
 refused admission does not consume validation allocation. The policy checkpoint
 retains pending settlement across reconnection. Delayed check reports, lattice
@@ -107,13 +111,12 @@ request. Use small proofs and controlled stalls. C12 or another large unchanged
 campaign is not an acceptance requirement. Full-chain retains responsibility
 for other-role consumers and independent PR review.
 
-## Local qualification — 2026-10-09
+## Initial local qualification — 2026-10-09
 
-The fixed source is delivered on `fix/shared-host-lifetime-20261009`, based on
+The initial fixed source is `05be810a6` on `fix/shared-host-lifetime-20261009`, based on
 `e6a654f56`. It is separate from the still-open lattice publication #211 and
-contains no numerical reconstruction increment. The receiving commit is the
-commit containing this report; the handoff must name that commit rather than
-consume subsequent moving work.
+contains no numerical reconstruction increment. Receiving must name a fixed
+commit rather than consume subsequent moving work.
 
 | Validation | Result |
 | --- | --- |
@@ -131,8 +134,48 @@ missing verbose flag; its existing command convention was restored. No test,
 adverse assertion or scientific predicate was removed.
 
 These are adapter integration controls, not a fresh autonomous LLM study or
-the full theory battery. Theory still supplies independent complete NF/NFR
-receiving through this actual source. Issue #171 remains open pending that
-receiving and independent PR review. #211 remains open; neither it nor this
-repair is merged by this local delivery. Temporary controls own and remove
-their run data; only source and compact test logs need retention for this unit.
+the full theory battery. The subsequent independent receiving and correction
+are recorded below. Issue #171 and publication #211 remain open; neither is
+merged by this local delivery.
+
+## Independent receiving and completed-prefix correction — 2026-10-09
+
+Theory's `shared-host-lifetime-theory-receiving-2026-10-09.md` reviewed
+`05be810a6` and found one real P2: stopping the second input of a two-input
+method run retained the first report but refunded the whole allocation. We
+reproduced the receiver's failing assertion on that source before changing it.
+The report found no false category proof; mathematical validity and this
+operational accounting remain separate.
+
+The cause was the host's assumption that a failed reply meant no completed
+work. Method owners already checkpoint whole attempts, but their normal return
+count was absent when a later input stopped. The correction reads the existing
+Worker candidate and experiment records before and after dispatch and retains
+their count difference with the operation. Policy settles only from that
+original count. Tool delivery releases reservations only for requests that
+were never admitted. It no longer parses scientific replies or guesses a charge
+from the error flag. Original-request replay cannot reserve or charge again.
+No second attempt registry, method-specific host branch, scientific writer or
+verifier change is introduced.
+
+| Validation on the corrected implementation | Result |
+| --- | --- |
+| Supplied independent partial-stop reproduction | Pass: one retained report, one charged attempt, no pending proposal reservation; the stop remains operational `unresolved`. |
+| Persistent Worker and existing prefix-retention controls | 13 pass: 11 transport tests and two existing scientific-owner tests. Covers ordinary proposal prefixes after stop/failure, candidate/experiment double counting, and original retained attempt semantics. |
+| Actual DSH tool, policy and drift controls | 46 pass. New controls cover `run_method`, `apply_method`, completed failed attempts, reconnection, repeated observation, original-request replay and remaining allocation. |
+| Actual native launcher | 11 selected cases pass, including accepted/refused method reuse, exact input transport, proof reopening, crash retention, numerical pause/continuation and lattice authoring/feedback. Other cases were not selected. |
+| Supplied scientific receiving reproduction | Six positive complete NF/NFR paths remain `PROVED`; invalid R remains `DISPROVED`; backend failure and explicit stop remain `unresolved`; subsequent verification succeeds. Ten validation requests settle once, eight original records reopen without calculation, and six original proof files are unchanged. |
+| TypeScript build, common development gate and lifecycle inventory | Pass. No existing assertion or test selection is weakened. |
+
+These controls use real tools and scientific execution with scripted calls,
+not a paid/live-model campaign or general high-multiplicity qualification.
+Replaying the receiver's material here is implementation verification, not a
+replacement for independent theory rereceiving.
+
+The correction is the commit containing this section, directly after
+`05be810a6`. Return that fixed source for affected theory rereceiving, then
+independent publication review. Keep #171 open. Compact before/after logs and
+the unchanged receiver scripts remain under
+`WORK/shared-host-lifetime-20261009-09hcswhn`; test-owned temporary runs are
+removed. Receiver-owned material stays available until receiving releases its
+dependency. No extra checkout or proof/database copy was created for this fix.

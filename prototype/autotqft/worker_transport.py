@@ -170,6 +170,7 @@ def serve(worker_factory, run_root):
                 if record is None:
                     time.sleep(.025)
                     continue
+                slots_before = worker.proposal_slots()
                 try:
                     executing = True
                     if read(current)['state'] == 'stopping':
@@ -186,7 +187,8 @@ def serve(worker_factory, run_root):
                     # Arguments are no longer needed for transport after execution.
                     # Scientific owners retain their own original inputs/evidence.
                     completed = {key: value for key, value in record.items() if key != 'params'}
-                    write(operation_path(root, identifier), dict(completed, state='completed', reply=reply, finished_at=time.time()))
+                    write(operation_path(root, identifier), dict(completed, state='completed', reply=reply,
+                        slots_charged=worker.proposal_slots() - slots_before, finished_at=time.time()))
                     write(root/'owner.json', dict(read(root/'owner.json'), last_operation=identifier))
                     (root/'active.json').unlink()
                     current = None

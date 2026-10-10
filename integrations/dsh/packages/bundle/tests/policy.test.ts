@@ -170,7 +170,7 @@ describe('autotqft policy and tools', () => {
     expect(budget).toMatchObject({ slots: 3, proposal_slots_used: 3, proposal_denials: 1, max_validation_requests: 3, verb_slot_maximum: 4 })
   })
 
-  it('charges every admitted experiment a propose verb declares through slots_charged, even without candidates', async () => {
+  it('charges the Worker settlement for retained experiments even without candidates', async () => {
     const { ctx, execute, runRoot } = await compose('deny', { slots: 3 })
     const failed = await execute('autotqft_finite_symmetry_run_method', { slots: 2 })
     expect(failed.isError).not.toBe(true)

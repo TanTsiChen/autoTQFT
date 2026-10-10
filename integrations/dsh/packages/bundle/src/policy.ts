@@ -12,13 +12,12 @@ import { basename, join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { PreToolDecision, ToolExecution, ToolResult } from '@deepseek-ai/dsh-tools'
+import type { PreToolDecision, ToolExecution } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-agent'
 import type {} from './worker.js'
 import { toolName } from './protocol.js'
 import { SHARED_TOOLS, OPERATION_TOOL } from './tools.js'
-import { isOperation } from './worker.js'
 
 export const name = 'autotqft-policy'
 export const inject = ['autotqftWorker', 'tools']
@@ -175,8 +174,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   const admittedValidations = new Set<string>(restored?.pending_validations ?? [])
   // A prior connection can reserve allocation and exit before admission.
   // The new connection fences that caller before clearing unsubmitted work.
-  for (const id of admitted.keys()) if (worker.wasAdmitted?.(id) === false) admitted.delete(id)
-  for (const id of admittedValidations) if (worker.wasAdmitted?.(id) === false) admittedValidations.delete(id)
+  for (const id of admitted.keys()) if (!worker.wasAdmitted(id)) admitted.delete(id)
+  for (const id of admittedValidations) if (!worker.wasAdmitted(id)) admittedValidations.delete(id)
   const checkpoint = (): void => {
     const root = worker.config.runRoot
     if (root === '') return
@@ -184,23 +183,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     writeFileSync(join(root, 'policy', 'budget.json.tmp'), JSON.stringify({ ...budget, pending_proposals: [...admitted], pending_validations: [...admittedValidations], max_validation_requests: maxValidations, slots, verb_slot_maximum: verbMax, allocation }, null, 1) + '\n')
     renameSync(join(root, 'policy', 'budget.json.tmp'), join(root, 'policy', 'budget.json'))
   }
-  // A propose call is admitted against the remaining budget before it runs
-  // and charged after it returns for the candidates the worker actually
-  // wrote; a refused or failed call charges nothing, so a malformed attempt
-  // never spends the run's slots.
-  // Slots charged by one admitted propose call: a verb that declares
-  // `slots_charged` (method-development experiments, whatever their class)
-  // is charged that count; otherwise the written candidates are charged.
-  const candidatesIn = (result: ToolResult): number | null => {
-    const text = result.content.map(block => (block.type === 'text' ? block.text : '')).join('')
-    try {
-      const parsed = JSON.parse(text) as { slots_charged?: unknown; candidates?: Array<{ candidate_record_id?: unknown }> }
-      if (typeof parsed.slots_charged === 'number' && Number.isInteger(parsed.slots_charged) && parsed.slots_charged >= 0) return parsed.slots_charged
-      return Array.isArray(parsed.candidates) ? parsed.candidates.filter(c => typeof c.candidate_record_id === 'string').length : null
-    } catch {
-      return null
-    }
-  }
+  // Reserve before admission; settle only from the Worker's retained work.
+  // Tool delivery or the final reply's error flag cannot erase a completed prefix.
   const reasonFor = (exec: Readonly<ToolExecution>): string | undefined => {
     if (exec.name === CANARY_TOOL) return 'canary: policy active'
     const over = overClass.get(exec.name)
@@ -231,7 +215,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }
     return reason
   })
-  const key = (id: string): string => worker.operationId?.(id) ?? id
+  const key = (id: string): string => worker.operationId(id)
   ctx.on('tools/pre-execute', async (exec, next): Promise<PreToolDecision> => {
     const reason = reasonFor(exec)
     if (reason !== undefined) {
@@ -241,6 +225,9 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       return { kind: 'deny', reason }
     }
     if (worker.busy && exec.name !== OPERATION_TOOL) return { kind: 'deny', reason: 'unresolved: Worker is busy; observe the existing operation. No new computation was admitted.' }
+    // Redelivery of an original request observes its existing reservation or
+    // completed charge; it cannot reserve or spend the same attempt again.
+    if (worker.wasAdmitted(key(String(exec.callId)))) return next()
     if (proposeTools.has(exec.name)) {
       const requested = (exec.arguments as { slots?: unknown } | undefined)?.slots
       const count = typeof requested === 'number' && Number.isInteger(requested) && requested > 0 ? requested : 1
@@ -282,30 +269,27 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }
     return next()
   })
-  const settle = (id: string, value: unknown, error: boolean): void => {
+  const settle = (id: string, count: number): void => {
     if (admittedValidations.delete(id)) {
-      if (worker.wasAdmitted?.(id) !== false) budget.validation_requests += 1
+      budget.validation_requests += 1
       checkpoint()
     }
     const charge = admitted.get(id)
     if (charge === undefined) return
     admitted.delete(id)
-    if (error) { checkpoint(); return }
-    const written = candidatesIn({ content: [{ type: 'text', text: JSON.stringify(value) }] } as ToolResult)
-    const count = Math.min(charge.requested, written ?? charge.requested)
     budget.proposal_slots_used += count
     if (charge.method === 'model') budget.model_slots_used += count
     else budget.deterministic_slots_used += count
     checkpoint()
   }
-  const unsubscribe = worker.onSettled?.(settle)
-  if (unsubscribe !== undefined) ctx.effect(() => unsubscribe)
-  ctx.on('tools/result', (exec, result) => {
+  const unsubscribe = worker.onSettled(settle)
+  ctx.effect(() => unsubscribe)
+  ctx.on('tools/result', exec => {
     const id = key(String(exec.callId))
-    let value: unknown
-    try { value = JSON.parse(result.content.filter(block => block.type === 'text').map(block => block.text).join('')) } catch { value = undefined }
-    if (isOperation(value) || worker.hasPendingOperation?.(id)) return // Actual completion, not acknowledgement, settles the allocation.
-    settle(id, value, result.isError === true)
+    if (worker.wasAdmitted(id)) return // Accepted work settles through the retained operation, even if delivery fails.
+    const proposal = admitted.delete(id)
+    const validation = admittedValidations.delete(id)
+    if (proposal || validation) checkpoint() // Refusal before admission spends nothing.
   })
   ctx.provide('autotqftPolicy', { budget, maxValidations, slots, allowed, allocation })
   checkpoint()

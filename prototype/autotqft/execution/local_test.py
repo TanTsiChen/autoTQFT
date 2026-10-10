@@ -1,0 +1,625 @@
+"""Real process controls for the thin ordinary-command execution boundary."""
+
+import json
+import os
+from pathlib import Path
+import signal
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
+
+import psutil
+
+from autotqft.execution import local
+
+
+class LocalCommandTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix='autotqft-command-')
+        self.root = Path(self.temporary.name)
+        self.pool = local.configure(self.root/'pool', memory_bytes=100, threads=2)
+        self.jobs = []
+
+    def tearDown(self):
+        for job in self.jobs:
+            local.stop(job, force=True)
+        for job in self.jobs:
+            self.until(job, lambda x: not x['resources_held'] and
+                       (x['status'] in local.TERMINAL or x['status'] == 'interrupted'))
+        self.temporary.cleanup()
+
+    def submit(self, name, code, *, memory_bytes=60, threads=1, env=None):
+        job = local.submit(self.pool, name, [sys.executable, '-c', code], cwd=self.root,
+                           memory_bytes=memory_bytes, threads=threads, env=env)
+        self.jobs.append(job)
+        return job
+
+    def until(self, job, condition):
+        deadline = time.monotonic()+15
+        while time.monotonic() < deadline:
+            state = local.inspect(job)
+            if condition(state):
+                return state
+            time.sleep(.04)
+        self.fail(f'Command did not reach expected state: {local.inspect(job)}')
+
+    def complete(self, job):
+        state = self.until(job, lambda x: x['status'] in local.TERMINAL)
+        self.assertEqual(state['status'], 'completed', state)
+        return state
+
+    def wait_file(self, name):
+        deadline = time.monotonic()+15
+        while not (self.root/name).exists():
+            self.assertLess(time.monotonic(), deadline, name)
+            time.sleep(.02)
+
+    def lose_driver(self, job):
+        state = local.inspect(job)
+        os.kill(state['driver']['pid'], signal.SIGKILL)
+        return self.until(job, lambda x: not x['driver_alive'])
+
+    def test_same_command_reconnects_without_second_execution(self):
+        code = "from pathlib import Path; p=Path('calls'); p.write_text(p.read_text()+'x' if p.exists() else 'x')"
+        job = self.submit('once', code)
+        self.complete(job)
+        again = self.submit('once', code)
+        self.assertEqual(job, again)
+        self.complete(again)
+        self.assertEqual((self.root/'calls').read_text(), 'x')
+
+    def test_wait_releases_without_client_resubmission(self):
+        a = self.submit('a', "from pathlib import Path; import time; Path('a-start').touch();\nwhile not Path('release').exists(): time.sleep(.02)")
+        self.until(a, lambda x: x['status'] == 'running')
+        b = self.submit('b', "from pathlib import Path; Path('b-start').touch()")
+        state = self.until(b, lambda x: x.get('waiting_for') == 'occupied_resources')
+        self.assertEqual(state['occupied'], {'memory_bytes': 60, 'threads': 1})
+        self.assertFalse((self.root/'b-start').exists())
+        (self.root/'release').touch()
+        self.complete(a)
+        self.complete(b)
+        self.assertTrue((self.root/'b-start').exists())
+        self.assertEqual(local.inspect(b)['occupied'], {'memory_bytes': 0, 'threads': 0})
+
+    def test_caller_can_explicitly_submit_independent_commands(self):
+        code = "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)"
+        a = self.submit('a', code, memory_bytes=40)
+        b = self.submit('b', code, memory_bytes=40)
+        self.until(a, lambda x: x['status'] == 'running')
+        state = self.until(b, lambda x: x['status'] == 'running')
+        self.assertEqual(state['occupied'], {'memory_bytes': 80, 'threads': 2})
+        (self.root/'release').touch()
+        self.complete(a); self.complete(b)
+
+    def test_complete_requirement_fits_exactly_without_execution_margin(self):
+        code = "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)"
+        first = self.submit('exact', code, memory_bytes=100)
+        state = self.until(first, lambda x: x['status'] == 'running')
+        self.assertEqual(state['request']['memory_bytes'], 100)
+        self.assertEqual(state['occupied']['memory_bytes'], 100)
+        following = self.submit('following', 'print(1)', memory_bytes=1)
+        self.until(following, lambda x: x.get('waiting_for') == 'occupied_resources')
+        (self.root/'release').touch()
+        self.complete(first)
+        self.complete(following)
+        self.assertEqual(local.inspect(following)['occupied']['memory_bytes'], 0)
+
+    def test_pending_estimate_correction_preserves_one_command(self):
+        code = "from pathlib import Path; Path('ran').write_text('once')"
+        job = self.submit('correct', code, memory_bytes=101)
+        self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        self.submit('correct', code, memory_bytes=90)
+        self.complete(job)
+        self.assertEqual((self.root/'ran').read_text(), 'once')
+        self.assertEqual(local.inspect(job)['request']['memory_bytes'], 90)
+
+    def test_allocation_change_is_visible_and_unblocks_waiting(self):
+        job = self.submit('larger', 'print(1)', memory_bytes=120)
+        self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        local.configure(self.pool, memory_bytes=150, threads=2)
+        state = self.complete(job)
+        self.assertEqual(state['allocation']['memory_bytes'], 150)
+        self.assertEqual(state['request']['memory_bytes'], 120)
+
+    def test_thread_environment_is_set_before_child_imports(self):
+        code = 'import json,os; print(json.dumps({k:os.environ[k] for k in '+repr(local.THREAD_ENV)+'}))'
+        job = self.submit('threads', code, threads=2, env={'OMP_NUM_THREADS':'99'})
+        result = self.complete(job)
+        self.assertEqual(set(json.loads(Path(result['log']).read_text()).values()), {'2'})
+
+    def test_thread_occupation_can_wait_even_when_memory_fits(self):
+        code = "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)"
+        a = self.submit('threads-a', code, memory_bytes=40, threads=2)
+        self.until(a, lambda x: x['status'] == 'running')
+        b = self.submit('threads-b', 'print(1)', memory_bytes=40)
+        state = self.until(b, lambda x: x.get('waiting_for') == 'occupied_resources')
+        self.assertEqual(state['occupied'], {'memory_bytes': 40, 'threads': 2})
+        (self.root/'release').touch()
+        self.complete(a); self.complete(b)
+
+    def test_release_does_not_require_the_client_to_inspect_the_producer(self):
+        # The old host failure left a completed solve charged until a caller
+        # could inspect its process tree. Only the consumer is polled here.
+        a = self.submit('producer', "from pathlib import Path; import time; Path('started').touch();\nwhile not Path('release').exists(): time.sleep(.02)")
+        deadline = time.monotonic()+15
+        while not (self.root/'started').exists():
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(.04)
+        b = self.submit('consumer', "from pathlib import Path; Path('consumed').touch()")
+        self.until(b, lambda x: x.get('waiting_for') == 'occupied_resources')
+        (self.root/'release').touch()
+        self.complete(b)
+        self.assertEqual(json.loads((a/'state.json').read_text())['status'], 'completed')
+        self.assertTrue((self.root/'consumed').exists())
+
+    def test_unstarted_request_does_not_reserve_or_block_independent_work(self):
+        pending = self.submit('needs-review', "raise RuntimeError('must not run')", memory_bytes=120)
+        state = self.until(pending, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        self.assertEqual(state['occupied'], {'memory_bytes': 0, 'threads': 0})
+        self.assertFalse(state['resources_held'])
+        self.assertNotIn('usage', state)
+        independent = self.submit('independent', "from pathlib import Path; Path('useful-result').touch()")
+        self.complete(independent)
+        self.assertEqual(local.inspect(pending)['status'], 'waiting')
+        self.assertTrue((self.root/'useful-result').exists())
+
+    def test_withdrawn_waiting_work_cannot_start_after_a_priority_change(self):
+        running = self.submit('current', "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)")
+        self.until(running, lambda x: x['status'] == 'running')
+        withdrawn = self.submit('withdrawn', "from pathlib import Path; Path('unwanted').touch()")
+        self.until(withdrawn, lambda x: x.get('waiting_for') == 'occupied_resources')
+        local.stop(withdrawn)
+        chosen = self.submit('chosen', "from pathlib import Path; Path('chosen-result').touch()")
+        (self.root/'release').touch()
+        self.complete(running); self.complete(chosen)
+        self.until(withdrawn, lambda x: x['status'] == 'stopped')
+        self.assertFalse((self.root/'unwanted').exists())
+        self.assertTrue((self.root/'chosen-result').exists())
+
+    def test_completed_native_costs_remain_readable_after_client_reconnect(self):
+        local.configure(self.pool, memory_bytes=256*2**20, threads=2)
+        job = self.submit('measured', 'a=bytearray(32*1024*1024); print(len(a))', memory_bytes=192*2**20)
+        result = self.complete(job)
+        usage = result['usage']
+        self.assertGreaterEqual(usage['max_rss_bytes'], 32*2**20)
+        self.assertLess(usage['max_rss_bytes'], result['request']['memory_bytes'])
+        self.assertGreater(usage['elapsed_seconds'], 0)
+        self.assertGreater(usage['user_cpu_seconds']+usage['system_cpu_seconds'], 0)
+        self.assertLessEqual(result['submitted_at'], result['started_at'])
+        client = 'import json; from autotqft.execution import local; print(json.dumps(local.inspect('+repr(str(job))+')["usage"]))'
+        restored = subprocess.check_output([sys.executable, '-c', client], env=os.environ.copy(), text=True)
+        self.assertEqual(json.loads(restored), usage)
+
+    def test_failure_is_process_exit_not_scientific_classification(self):
+        job = self.submit('fails', 'raise RuntimeError("native failure")')
+        result = self.until(job, lambda x: x['status'] == 'failed')
+        self.assertNotEqual(result['returncode'], 0)
+        self.assertIn('native failure', Path(result['log']).read_text())
+        self.assertEqual(result['occupied']['memory_bytes'], 0)
+
+    def test_stop_waiting_and_running(self):
+        pending = self.submit('pending', 'print("must not run")', memory_bytes=101)
+        self.until(pending, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        local.stop(pending)
+        self.until(pending, lambda x: x['status'] == 'stopped')
+        self.assertFalse((pending/'output.log').exists())
+        running = self.submit('running', 'import time; time.sleep(60)')
+        self.until(running, lambda x: x['status'] == 'running')
+        local.stop(running)
+        self.until(running, lambda x: x['status'] == 'stopped')
+        self.assertEqual(local.inspect(running)['occupied']['memory_bytes'], 0)
+
+    def test_new_calculation_requires_new_name(self):
+        job = self.submit('fixed', 'print(1)')
+        self.complete(job)
+        with self.assertRaisesRegex(ValueError, 'different command'):
+            self.submit('fixed', 'print(2)')
+        self.assertEqual(Path(local.inspect(job)['log']).read_text().strip(), '1')
+
+    def test_results_are_ordinary_files_independent_of_completed_job(self):
+        producer = self.submit('producer', "from pathlib import Path; Path('state').write_text('physical data')")
+        self.complete(producer)
+        self.jobs.remove(producer)
+        shutil.rmtree(producer)
+        consumer = self.submit('consumer', "from pathlib import Path; print(Path('state').read_text())")
+        self.complete(consumer)
+        self.assertEqual(Path(local.inspect(consumer)['log']).read_text().strip(), 'physical data')
+
+    def test_submission_outlives_its_client(self):
+        code = "from pathlib import Path; import time; time.sleep(.15); Path('finished').touch()"
+        client = 'from autotqft.execution import local; local.submit('+repr(str(self.pool))+", 'detached', "+repr([sys.executable,'-c',code])+', cwd='+repr(str(self.root))+', memory_bytes=60, threads=1)'
+        subprocess.run([sys.executable, '-c', client], check=True, env=os.environ.copy())
+        job=self.pool/'jobs'/'detached'; self.jobs.append(job)
+        self.complete(job)
+        self.assertTrue((self.root/'finished').exists())
+
+    def test_driver_loss_remains_controllable_and_releases_waiting_work(self):
+        job = self.submit('orphan', "import time; print('ready', flush=True); time.sleep(60)")
+        self.until(job, lambda x: x['status'] == 'running')
+        other = self.submit('next', "from pathlib import Path; Path('next-result').touch()")
+        self.until(other, lambda x: x.get('waiting_for') == 'occupied_resources')
+        state = self.lose_driver(job)
+        self.assertEqual(state['status'], 'interrupted')
+        self.assertTrue(state['resources_held'])
+        self.assertEqual(state['occupied']['memory_bytes'], 60)
+        # A different client can stop it; no original driver/object is needed.
+        code = 'from autotqft.execution import local; local.stop('+repr(str(job))+', force=True)'
+        subprocess.run([sys.executable, '-B', '-c', code], check=True)
+        self.complete(other)
+        state = local.inspect(job)
+        self.assertFalse(state['resources_held'])
+        self.assertEqual(state['status'], 'stopped')
+        self.assertNotIn('returncode', state)
+        self.assertNotIn('usage', state)
+        self.assertEqual(state['stop_requested'], signal.SIGKILL)
+
+    def test_orphan_natural_exit_releases_without_producer_inspection(self):
+        job = self.submit('orphan', "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)")
+        self.until(job, lambda x: x['status'] == 'running')
+        self.lose_driver(job)
+        other = self.submit('next', 'print(1)')
+        self.until(other, lambda x: x.get('waiting_for') == 'occupied_resources')
+        (self.root/'release').touch()
+        self.complete(other)
+        self.assertEqual(local.inspect(job)['status'], 'interrupted')
+
+    def test_command_closing_inherited_descriptors_keeps_its_occupation(self):
+        code = "import os,time; from pathlib import Path; os.closerange(3,256); Path('fds-closed').touch(); time.sleep(60)"
+        job = self.submit('closed-fds', code)
+        self.wait_file('fds-closed')
+        state = self.lose_driver(job)
+        try:
+            self.assertEqual(state['occupied']['memory_bytes'], 60)
+            self.assertTrue(state['resources_held'])
+        finally:
+            local.stop(job, force=True)
+
+    def test_failed_parent_preserves_and_can_stop_remaining_compute_children(self):
+        child = "from pathlib import Path; import os,time; Path('descendant').write_text(str(os.getpid())); time.sleep(60)"
+        code = 'import subprocess,sys; p=subprocess.Popen([sys.executable,"-c",'+repr(child)+']); p.wait()'
+        job = self.submit('failed-parent', code)
+        self.wait_file('descendant')
+        state = local.inspect(job)
+        child_pid = int((self.root/'descendant').read_text())
+        os.kill(state['pid'], signal.SIGKILL)
+        try:
+            state = self.until(job, lambda x: x['status'] != 'running')
+            self.assertEqual(state['occupied']['memory_bytes'], 60)
+            local.stop(job, force=True)
+            self.until(job, lambda x: not x['resources_held'])
+            try:
+                self.assertEqual(psutil.Process(child_pid).status(), psutil.STATUS_ZOMBIE)
+            except psutil.NoSuchProcess:
+                pass
+        finally:
+            try:
+                os.kill(child_pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+    def test_waiting_driver_loss_does_not_restart_science(self):
+        code = "from pathlib import Path; Path('unwanted').touch()"
+        job = self.submit('waiting', code, memory_bytes=101)
+        self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        self.assertEqual(self.lose_driver(job)['status'], 'interrupted')
+        local.configure(self.pool, memory_bytes=200, threads=2)
+        self.assertEqual(self.submit('waiting', code, memory_bytes=101), job)
+        with self.assertRaisesRegex(ValueError, 'waiting'):
+            self.submit('waiting', code, memory_bytes=90)
+        self.complete(self.submit('replacement', "from pathlib import Path; Path('replacement').touch()"))
+        self.assertFalse((self.root/'unwanted').exists())
+        self.assertEqual(local.inspect(job)['occupied']['memory_bytes'], 0)
+
+    def test_client_environment_is_inherited_without_archiving_it(self):
+        with patch.dict(os.environ, {'AUTOTQFT_TEST_CLIENT_VALUE': 'current-client'}):
+            job = self.submit('environment', "import os; print(os.environ['AUTOTQFT_TEST_CLIENT_VALUE'])")
+        result = self.complete(job)
+        self.assertEqual(Path(result['log']).read_text().strip(), 'current-client')
+        self.assertEqual(json.loads((job/'request.json').read_text())['env'], {})
+        self.assertNotIn('current-client', (job/'request.json').read_text())
+
+    def test_force_stop_cannot_be_downgraded_by_later_gentle_stop(self):
+        code = "import signal,time; from pathlib import Path; signal.signal(signal.SIGTERM, signal.SIG_IGN); Path('ignoring').touch(); time.sleep(60)"
+        job = self.submit('ignores-term', code)
+        self.wait_file('ignoring')
+        local.stop(job)
+        self.assertEqual(self.until(job, lambda x: x.get('stop_requested') == signal.SIGTERM)['status'], 'running')
+        local.stop(job, force=True)
+        local.stop(job)
+        result = self.until(job, lambda x: x['status'] == 'stopped')
+        self.assertEqual(result['stop_requested'], signal.SIGKILL)
+        self.assertEqual(result['occupied']['memory_bytes'], 0)
+
+    def test_forced_stop_releases_a_paused_running_driver_and_waiting_successor(self):
+        job = self.submit('paused', 'import time; time.sleep(60)')
+        state = self.until(job, lambda x: x['status'] == 'running')
+        following = self.submit('after-paused', 'print(1)')
+        self.until(following, lambda x: x.get('waiting_for') == 'occupied_resources')
+        driver = state['driver']['pid']
+        os.kill(driver, signal.SIGSTOP)
+        try:
+            local.stop(job, force=True)
+            self.complete(following)
+            state = self.until(job, lambda x: x['status'] == 'stopped')
+            self.assertFalse(state['driver_alive'])
+            self.assertFalse(state['resources_held'])
+            self.assertNotIn('returncode', state)
+            self.assertNotIn('usage', state)
+        finally:
+            try:
+                os.kill(driver, signal.SIGCONT)
+            except ProcessLookupError:
+                pass
+
+    def test_forced_stop_ends_a_paused_waiting_driver_without_starting_science(self):
+        job = self.submit('paused-waiting', "from pathlib import Path; Path('unwanted').touch()", memory_bytes=101)
+        state = self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        driver = state['driver']['pid']
+        os.kill(driver, signal.SIGSTOP)
+        try:
+            local.stop(job, force=True)
+            state = self.until(job, lambda x: x['status'] == 'stopped')
+            self.assertFalse(state['driver_alive'])
+            local.configure(self.pool, memory_bytes=200, threads=2)
+            self.complete(self.submit('next', 'print(1)'))
+            self.assertFalse((self.root/'unwanted').exists())
+        finally:
+            try:
+                os.kill(driver, signal.SIGCONT)
+            except ProcessLookupError:
+                pass
+
+    def test_signal_error_is_visible_and_does_not_release_a_live_command(self):
+        job = self.submit('stop-error', 'import time; time.sleep(60)')
+        self.until(job, lambda x: x['status'] == 'running')
+        self.lose_driver(job)
+        native = os.killpg
+        def denied(pid, sig):
+            if sig:
+                raise PermissionError('signal permission control')
+            return native(pid, sig)
+        with patch.object(local.os, 'killpg', side_effect=denied):
+            state = local.stop(job)
+        self.assertEqual(state['stop_requested'], signal.SIGTERM)
+        self.assertIn('signal permission control', state['stop_error'])
+        self.assertEqual(state['occupied']['memory_bytes'], 60)
+        local.stop(job, force=True)
+        self.until(job, lambda x: not x['resources_held'])
+
+    def test_accepted_cancellation_cannot_be_undone_by_estimate_correction(self):
+        code = "from pathlib import Path; Path('unwanted').touch()"
+        job = self.submit('cancel-first', code, memory_bytes=101)
+        state = self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        driver = state['driver']['pid']
+        os.kill(driver, signal.SIGSTOP)
+        try:
+            local.stop(job)
+            with self.assertRaisesRegex(ValueError, 'waiting'):
+                self.submit('cancel-first', code, memory_bytes=90)
+        finally:
+            os.kill(driver, signal.SIGCONT)
+        self.until(job, lambda x: x['status'] == 'stopped')
+        self.assertFalse((self.root/'unwanted').exists())
+
+    def test_environment_change_is_not_a_reconnect_to_an_old_command(self):
+        job = self.submit('environment-fixed', 'print(1)', env={'TEST_EXPLICIT': 'one'})
+        self.complete(job)
+        with self.assertRaisesRegex(ValueError, 'different command'):
+            self.submit('environment-fixed', 'print(1)', env={'TEST_EXPLICIT': 'two'})
+        self.assertEqual(local.inspect(job)['request']['env'], {'TEST_EXPLICIT': 'one'})
+
+    def test_invalid_submission_does_not_leave_a_job_or_reservation(self):
+        for options in ({'memory_bytes': 0}, {'threads': True}, {'env': {'bad=name':'value'}}):
+            with self.subTest(options=options), self.assertRaises((ValueError, TypeError)):
+                self.submit('invalid', 'print(1)', **options)
+        self.assertFalse((self.pool/'jobs'/'invalid').exists())
+        self.complete(self.submit('valid', 'print(1)'))
+
+    def test_stopping_foreground_command_reaches_its_compute_children(self):
+        child = "from pathlib import Path; import os,time; Path('descendant').write_text(str(os.getpid())); time.sleep(60)"
+        code = 'import subprocess,sys; p=subprocess.Popen([sys.executable,"-c",'+repr(child)+']); p.wait()'
+        job = self.submit('family', code)
+        self.wait_file('descendant')
+        pid = int((self.root/'descendant').read_text())
+        self.lose_driver(job)
+        local.stop(job, force=True)
+        self.until(job, lambda x: not x['resources_held'])
+        try:
+            self.assertEqual(psutil.Process(pid).status(), psutil.STATUS_ZOMBIE)
+        except psutil.NoSuchProcess:
+            pass
+
+    def test_concurrent_clients_repeat_one_name_exactly_once(self):
+        command = [sys.executable, '-c', "from pathlib import Path; p=Path('calls'); p.write_text(p.read_text()+'x' if p.exists() else 'x')"]
+        code = ('from autotqft.execution import local; local.submit('+repr(str(self.pool))+
+                ", 'same', "+repr(command)+', cwd='+repr(str(self.root))+', memory_bytes=60, threads=1)')
+        clients = [subprocess.Popen([sys.executable, '-B', '-c', code]) for _ in range(8)]
+        for client in clients:
+            self.assertEqual(client.wait(timeout=15), 0)
+        job = self.pool/'jobs'/'same'; self.jobs.append(job)
+        self.complete(job)
+        self.assertEqual((self.root/'calls').read_text(), 'x')
+
+    def test_concurrent_submissions_never_over_admit(self):
+        code = "from pathlib import Path; import os,time; p=Path(str(os.getpid())); p.write_text(str(time.time()));\nwhile not Path('release-all').exists(): time.sleep(.02)\np.write_text(p.read_text()+' '+str(time.time()))"
+        with ThreadPoolExecutor(max_workers=8) as workers:
+            jobs = list(workers.map(lambda i: self.submit('parallel-'+str(i), code, memory_bytes=45), range(8)))
+        deadline = time.monotonic()+15
+        while True:
+            states = [local.inspect(job) for job in jobs]
+            self.assertTrue(all(x['occupied']['memory_bytes'] <= 100 and x['occupied']['threads'] <= 2 for x in states))
+            if sum(x['status'] == 'running' for x in states) == 2:
+                break
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(.03)
+        (self.root/'release-all').touch()
+        for job in jobs:
+            self.complete(job)
+        events = []
+        for path in self.root.iterdir():
+            if path.name.isdigit():
+                a, b = map(float, path.read_text().split()); events.extend([(a, 1), (b, -1)])
+        occupied = peak = 0
+        for _, delta in sorted(events):
+            occupied += delta; peak = max(peak, occupied)
+        self.assertEqual(len(events), 16)
+        self.assertLessEqual(peak, 2)
+
+    def test_lowering_allocation_does_not_kill_or_release_running_work(self):
+        job = self.submit('running', "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)")
+        self.until(job, lambda x: x['status'] == 'running')
+        local.configure(self.pool, memory_bytes=50, threads=1)
+        other = self.submit('small', 'print(1)', memory_bytes=40)
+        state = self.until(other, lambda x: x.get('waiting_for') == 'occupied_resources')
+        self.assertEqual(state['occupied']['memory_bytes'], 60)
+        self.assertEqual(local.inspect(job)['status'], 'running')
+        (self.root/'release').touch()
+        self.complete(job); self.complete(other)
+
+    def test_stopped_submission_reconnects_without_rerunning(self):
+        code = "from pathlib import Path; Path('unwanted').touch()"
+        job = self.submit('cancelled', code, memory_bytes=101)
+        self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        local.stop(job)
+        self.until(job, lambda x: x['status'] == 'stopped')
+        local.configure(self.pool, memory_bytes=200, threads=2)
+        self.submit('cancelled', code, memory_bytes=101)
+        self.complete(self.submit('control', 'print(1)'))
+        self.assertFalse((self.root/'unwanted').exists())
+
+    def test_missing_executable_releases_resources_for_next_command(self):
+        job = local.submit(self.pool, 'missing', [str(self.root/'no-such-program')],
+                           cwd=self.root, memory_bytes=60, threads=1)
+        self.jobs.append(job)
+        other = self.submit('next', 'print(1)')
+        state = self.until(job, lambda x: x['status'] == 'failed')
+        self.assertNotEqual(state['returncode'], 0)
+        self.complete(other)
+        self.assertEqual(local.inspect(job)['occupied']['memory_bytes'], 0)
+
+    def test_disappearing_work_directory_fails_without_stranding_occupation(self):
+        working = self.root/'working'; working.mkdir()
+        job = local.submit(self.pool, 'directory', [sys.executable, '-c', 'print(1)'],
+                           cwd=working, memory_bytes=101, threads=1)
+        self.jobs.append(job)
+        self.until(job, lambda x: x.get('waiting_for') == 'request_exceeds_allocation')
+        working.rmdir()
+        local.configure(self.pool, memory_bytes=150, threads=2)
+        self.until(job, lambda x: x['status'] == 'failed')
+        self.complete(self.submit('next', 'print(1)'))
+        self.assertEqual(local.inspect(job)['occupied']['memory_bytes'], 0)
+
+    def test_completed_submission_reconnects_after_work_directory_retirement(self):
+        working = self.root/'retired'; working.mkdir()
+        command = [sys.executable, '-c', 'print(1)']
+        job = local.submit(self.pool, 'retired', command, cwd=working, memory_bytes=60, threads=1)
+        self.jobs.append(job); self.complete(job)
+        working.rmdir()
+        self.assertEqual(local.submit(self.pool, 'retired', command, cwd=working,
+                                      memory_bytes=60, threads=1), job)
+        self.assertEqual(local.inspect(job)['status'], 'completed')
+
+    def test_successful_parent_exit_is_not_complete_while_children_compute(self):
+        child = "import time; from pathlib import Path; Path('detached-child').touch(); time.sleep(60)"
+        code = 'import subprocess,sys; subprocess.Popen([sys.executable,"-c",'+repr(child)+'])'
+        job = self.submit('bad-foreground-wrapper', code)
+        self.wait_file('detached-child')
+        state = self.until(job, lambda x: x['status'] == 'interrupted')
+        self.assertEqual(state['returncode'], 0)
+        self.assertTrue(state['resources_held'])
+        local.stop(job, force=True)
+        self.until(job, lambda x: not x['resources_held'])
+
+    def test_submission_survives_abrupt_client_process_group_loss(self):
+        command = [sys.executable, '-c', "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)\nPath('science-finished').touch()"]
+        code = ('from autotqft.execution import local; from pathlib import Path; import time; local.submit('+repr(str(self.pool))+
+                ", 'detached-kill', "+repr(command)+', cwd='+repr(str(self.root))+', memory_bytes=60, threads=1); Path('+
+                repr(str(self.root/'submitted'))+').touch(); time.sleep(60)')
+        client = subprocess.Popen([sys.executable, '-B', '-c', code], start_new_session=True)
+        try:
+            self.wait_file('submitted')
+        finally:
+            os.killpg(client.pid, signal.SIGKILL); client.wait(timeout=5)
+        job = self.pool/'jobs'/'detached-kill'; self.jobs.append(job)
+        (self.root/'release').touch()
+        self.complete(job)
+        self.assertTrue((self.root/'science-finished').exists())
+
+    def test_stop_during_command_startup_never_executes_science(self):
+        site = self.root/'bootstrap'; site.mkdir()
+        (site/'sitecustomize.py').write_text("import sys,time\nfrom pathlib import Path\nif '--command' in sys.argv:\n Path('launcher-ready').touch()\n while not Path('launcher-release').exists(): time.sleep(.02)\n")
+        code = "from pathlib import Path; Path('unwanted').touch()"
+        job = self.submit('startup', code, env={'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')})
+        self.wait_file('launcher-ready')
+        state = self.lose_driver(job)
+        self.assertNotIn('command_process', state)
+        self.assertTrue(state['resources_held'])
+        local.stop(job, force=True)
+        (self.root/'launcher-release').touch()
+        self.until(job, lambda x: not x['resources_held'])
+        self.assertFalse((self.root/'unwanted').exists())
+        self.complete(self.submit('next', 'print(1)'))
+
+    def test_wrong_process_birth_binding_does_not_signal_another_command(self):
+        old = self.submit('old', 'print(1)'); self.complete(old)
+        other = self.submit('other', 'import time; time.sleep(60)', memory_bytes=40)
+        state = self.until(other, lambda x: x['status'] == 'running')
+        saved = json.loads((old/'state.json').read_text())
+        saved.update(status='running', driver=None, command_process=dict(state['command_process'], created_at=0))
+        (old/'state.json').write_text(json.dumps(saved))
+        local.stop(old, force=True)
+        self.assertEqual(local.inspect(other)['status'], 'running')
+        self.assertEqual(local.inspect(old)['status'], 'stopped')
+
+    def test_logs_and_stdin_do_not_depend_on_a_live_client(self):
+        job = self.submit('io', "import sys; print(len(sys.stdin.read())); sys.stdout.write('x'*2000000)")
+        state = self.complete(job)
+        self.assertEqual((job/'output.log').stat().st_size, 2000002)
+        self.assertNotIn('x'*100, json.dumps(state))
+
+    def test_declared_estimate_is_not_a_process_memory_kill_limit(self):
+        job = self.submit('estimate', "a=bytearray(4*1024*1024); print(len(a))", memory_bytes=1)
+        state = self.complete(job)
+        self.assertGreater(state['usage']['max_rss_bytes'], state['request']['memory_bytes'])
+
+    def test_configured_capacity_has_no_repository_fixed_ceiling(self):
+        local.configure(self.pool, memory_bytes=96*2**30, threads=2)
+        job = self.submit('declared-large', 'print(1)', memory_bytes=48*2**30)
+        state = self.complete(job)
+        self.assertEqual(state['request']['memory_bytes'], 48*2**30)
+
+    def test_running_request_cannot_silently_change_occupation(self):
+        code = 'import time; time.sleep(60)'
+        job = self.submit('fixed', code)
+        self.until(job, lambda x: x['status'] == 'running')
+        with self.assertRaisesRegex(ValueError, 'waiting'):
+            self.submit('fixed', code, memory_bytes=20)
+        self.assertEqual(local.inspect(job)['occupied']['memory_bytes'], 60)
+
+    def test_command_arguments_are_not_shell_code(self):
+        argument = "spaces ; $(touch unwanted) `touch unwanted` ' \""
+        job = local.submit(self.pool, 'argv', [sys.executable, '-c', 'import sys; print(sys.argv[1])', argument],
+                           cwd=self.root, memory_bytes=60, threads=1)
+        self.jobs.append(job); self.complete(job)
+        self.assertEqual((job/'output.log').read_text().strip(), argument)
+        self.assertFalse((self.root/'unwanted').exists())
+
+    def test_native_command_preserves_subprocess_signal_defaults(self):
+        command = ['/bin/sh', '-c', 'kill -PIPE $$; printf survived']
+        reference = subprocess.run(command, capture_output=True)
+        self.assertEqual(reference.returncode, -signal.SIGPIPE)
+        job = local.submit(self.pool, 'native-signals', command, cwd=self.root,
+                           memory_bytes=60, threads=1)
+        self.jobs.append(job)
+        state = self.until(job, lambda x: x['status'] in local.TERMINAL)
+        self.assertEqual(state['returncode'], reference.returncode)
+        self.assertEqual((job/'output.log').read_bytes(), reference.stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()

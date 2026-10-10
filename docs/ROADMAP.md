@@ -121,13 +121,14 @@ continuing independently:
 
 1. **Conclude demonstrated operational corrections; receive reviewed main.**
    The [rank-24 recovery](reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
-   exposed discarded native exit status, tracked in
-   [#214](https://github.com/TanTsiChen/autoTQFT/issues/214). The selected finite correction preserves
-   exit facts and existing stderr across construction, verification, comparison
-   and their scalar counterparts without changing verdicts, budgets or lifetime
-   ownership. End with affected short-child/native and retained-result controls,
-   source review and scoped publication; do not reopen the verifier mathematics
-   or turn the interrupted large proof into its acceptance gate.
+   exposed discarded native exit status. This finite correction is closed in
+   [#215](https://github.com/TanTsiChen/autoTQFT/pull/215), merged as `33e00776f`;
+   #214 is closed. Three independent reviews and the
+   [post-merge checks](reports/theory-research-architecture-assessment-2026-10-07.md#diagnostic-repair-merge-closeout--2026-10-10)
+   qualify observed exit facts and existing stderr across construction,
+   verification, comparison and scalar counterparts. Verdicts and lifetime
+   ownership are unchanged. Do not reopen this repair, verifier mathematics or
+   the interrupted large proof without a new demonstrated defect.
    The [#167–#170 follow-up](reports/theory-engineering-ownership-2026-10-09.md#independent-review-and-merged-closeout)
    is closed in #212: independent 145-test review, merge `8f468f285`, local
    baseline receiving and evidence-linked issue closure are complete. Its
@@ -264,6 +265,8 @@ P1-R or delay actual receiving until the final joint batch.
 | Priority/responsibility | Delivery | Completion evidence |
 | --- | --- | --- |
 | P0: affected correctness/baseline | Repair demonstrated defects and receive relevant shared changes without losing either owner's work. Correct instructions affecting the selected claim before using them. | Complete affected positive, negative, operational and original-read controls on the actual combined source; appropriate ordinary gate and task-writer reconciliation. An unrelated receiving wait is not a P0 blocker. |
+| Shared Worker lifetime (#171 / #213) | The finite implementation and receiving unit is closed: independently reviewed #213 is merged into the #211 branch at `d2bd7cf73`. The [merge closeout](reports/shared-host-lifetime-theory-receiving-2026-10-09.md#merge-closeout--2026-10-10) passes 18 transport and nine actual-launcher cases on its unchanged reviewed tree. Next: independently review #211 for main integration, then resolve #171 closure; do not reopen this implementation without a demonstrated defect. | Python owns atomic admission, request identity, interruption and process-identity observation; the adapter owns one startup/release responsibility and one operation wait; the existing run caller owns supervision and quiescent finalization. Preserve one serial Worker and original science. No second registry, scientific deadline, external DSH patch or full-conversation recovery claim. |
+| Full-chain: lattice research publication | The [independent lattice unit](reports/lattice-core-publication-2026-10-09.md) and its actual consumers are qualified and published in #211, awaiting independent review. Continue consequential construction and method transfer; receive numerical changes only at the owner's fixed delivery. | Direct product and original-material reads, scoped checks, unified decisions, feedback/recovery, affected existing numerical consumers, and a bounded real-agent reuse/check/feedback control on the publication source pass. Independent review remains required; this is not whole-chain numerical release qualification. |
 | P1-A/P1-R: verifier corrective unit | Closed in #164 with independent review and actual consumer receiving; retain the [finite verifier criteria](design/theory-development-execution-plan.md#complete-verifier-path-qualification) for an affected future change, not another automatic audit. | Analogous causes have dispositions, complete feasible paths preserve mathematics and evidence, and costs are measured without a whole-proof speedup claim. Joint release still needs the other owner packages and structural/scale decision. |
 | P1-A: research capability | Close missing or insufficiently qualified capabilities in the declared high-rank/genuine-multiplicity chain through the [allocation below](#p1-a-allocation-framework-capability-and-research-validation). Use representative research to discover limits and test repairs; reuse adequate existing evidence. Deliver qualified tools through the [existing packet](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start), separately from independent scientific results. | Actual proposal/task/worker consumption of complete NF/NFR, retained mathematical inputs, informative failures, authorized revision, fresh proof and scoped comparison/retention. Preserve zeros, multiplicities, exact fields, bases and unknown identity. A constructor/export alone is not integration; completing a new case is not an additional acceptance condition. |
 | Same unit: mathematics/performance | Address a demonstrated capability/cost gap or investigate an unknown framework limit. Prefer structure, support/grading, field/basis choice, block decomposition, exact elimination and sufficient certificates to a longer naive CAS sweep. Python owns control/evidence; qualify a native replacement on its whole consumer. | Preserve all predicates, zero strata, embeddings and failure meanings. Measure complete construction/conversion/proof/identity/read costs and meaningful internal progress under the execution host's authorized allocation and time-first policy. Discharge every premise of an adopted reduction. A neutral or failed alternative may close the experiment; it does not require another optimization. |

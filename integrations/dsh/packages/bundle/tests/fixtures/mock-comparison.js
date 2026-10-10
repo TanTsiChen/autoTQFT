@@ -44,7 +44,7 @@ class ComparisonMock extends LlmAdapter {
         call('assess', bad)
       } else {
         if (!values.some(v => v.predecessor?.revision === 'previous')) throw new Error('Missing bound predecessor')
-        call('respond', { revision: 'previous', decision: 'continue', reason: 'Incomplete citation must fail.', feedback_resources: ['inputs/comparison.json'] })
+        call('decide', { candidate: 'inputs/proposal-record.json', action: 'study', reason: 'Incomplete citation must fail.', sources: ['inputs/comparison.json'] })
       }
     } else if (step === 2) {
       if (comparison) {
@@ -54,18 +54,10 @@ class ComparisonMock extends LlmAdapter {
         // must still encounter the owner's immutable-assessment check.
         call('assess', assessment)
       }
-      else call('respond', { revision: 'previous', decision: 'continue', reason: 'Retain both original outcomes and the distinct comparison without reauthoring the model.',
-        feedback_resources: previous.required_feedback })
-    } else if (step === 3 && comparison) {
-      throw new Error('A model request after comparison assessment froze is unnecessary')
+      else call('decide', { candidate: 'inputs/proposal-record.json', action: 'study', reason: 'Retain both original outcomes and the distinct comparison without reauthoring the model.',
+        sources: previous.required_feedback })
     } else {
-      if (!comparison && !values.some(v => v.revision === 'previous' && v.subject && v.decision === 'continue')) throw new Error('Missing predecessor response')
-      yield { type: 'block-start', index: 0, blockType: 'text' }
-      yield { type: 'text-delta', index: 0, text: 'Separate comparison/feedback transport control complete.' }
-      yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Complete.' } }
-      yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
-      yield { type: 'finish', reason: { kind: 'stop' } }
-      return
+      throw new Error('A model request after the recorded assessment or lattice decision is unnecessary')
     }
     for (const [index, [name, args]] of calls.entries()) {
       const id = ToolCallId(`comparison-${this.step}-${index}`); const text = JSON.stringify(args)

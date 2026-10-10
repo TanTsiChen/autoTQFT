@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from autotqft.lattice.materials_test import fixture_tree, fixture_file
 from autotqft.completion import ConstructionUnsupported
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.evidence import construction, exact_json
@@ -24,7 +25,7 @@ class LedgerShapeTest(unittest.TestCase):
     def test_optional_dsh_accounting_preserves_its_actual_record_key_and_denials(self):
         fixture = (Path(__file__).resolve().parents[3] / "integrations/dsh/contracts/examples/"
                    "v4_s1_fake_provider.autotqft-dsh-run.json")
-        manifest = json.loads(fixture.read_text())
+        manifest = json.loads(fixture_file(fixture).read_text())
         # The historical scripted accounting fixture uses an older program label.
         manifest["body"]["program"]["name"] = "finite-symmetry"
         denial = dict(manifest["body"]["validation_requests"][0], policy_decision="deny",
@@ -35,15 +36,15 @@ class LedgerShapeTest(unittest.TestCase):
             worker = Worker(root, "finite-symmetry")
             worker.checkpoint()
             path = root / "autotqft-dsh-run.json"
-            path.write_text(json.dumps(manifest))
+            fixture_file(path).write_text(json.dumps(manifest))
             inspected = category_handoff.inspect_category_run(root)
             self.assertEqual(inspected["positive_validation_ordinals"], [])
             accounting = inspected["run_accounting"]
             self.assertEqual(accounting["run_record_id"], manifest["run_record_id"])
             self.assertEqual(accounting["policy_denials"], [denial])
-            self.assertEqual(accounting["source_binding"], lattice_task.binding(path.read_bytes()))
+            self.assertEqual(accounting["source_binding"], lattice_task.binding(fixture_file(path).read_bytes()))
             manifest["body"]["program"]["name"] = "rings"
-            path.write_text(json.dumps(manifest))
+            fixture_file(path).write_text(json.dumps(manifest))
             with self.assertRaisesRegex(ValueError, "accounting"):
                 category_handoff.inspect_category_run(root)
 
@@ -57,7 +58,7 @@ class LedgerShapeTest(unittest.TestCase):
                  "validations": [{"ordinal": 1, "outcome": {}}]},
             ):
                 with self.subTest(ledger=ledger):
-                    (root / "worker/ledger.json").write_text(json.dumps(ledger))
+                    (fixture_file(root / "worker/ledger.json")).write_text(json.dumps(ledger))
                     with self.assertRaises(ValueError):
                         category_handoff.inspect_category_run(root)
 
@@ -70,7 +71,7 @@ class CategoryHandoffTest(unittest.TestCase):
         cls.root = Path(cls.temporary.name)
         cls.category_run = cls.root / "category-run"
         cls.brief = cls.root / "brief.md"
-        cls.brief.write_text("Research a microscopic realization of the supplied interpreted target.\n")
+        fixture_file(cls.brief).write_text("Research a microscopic realization of the supplied interpreted target.\n")
         cls.worker = Worker(cls.category_run, "finite-symmetry")
         cls.proposed = cls.worker.dispatch("finite-symmetry.propose", {
             "slots": 5, "matrix_codes": ["invalid", "0010", "0100", "1011", "1101"]})
@@ -88,10 +89,53 @@ class CategoryHandoffTest(unittest.TestCase):
                 cls.results.append(cls.worker.dispatch("finite-symmetry.validate", {
                     "candidate_record_id": row["candidate_record_id"]}))
         cls.worker.checkpoint()
-        cls.source_bytes = {p.relative_to(cls.category_run): p.read_bytes() for p in cls.category_run.rglob("*") if p.is_file()}
+        cls.source_bytes = {p.relative_to(cls.category_run): fixture_file(p).read_bytes() for p in fixture_tree(cls.category_run) }
 
     def output(self, name):
         return self.root / (self._testMethodName + "-" + name)
+
+    def test_selected_occurrence_needs_no_other_result_or_live_host(self):
+        producer = self.output('selected-producer')
+        shutil.copytree(self.category_run, producer)
+        shutil.rmtree(producer/'verification/0002')
+        (fixture_file(producer/'autotqft-dsh-run.json')).write_text('{incomplete unrelated host accounting')
+        ledger = json.loads((fixture_file(producer/'worker/ledger.json')).read_bytes())
+        ledger['program'] = 'retired-research-program'
+        (fixture_file(producer/'worker/ledger.json')).write_text(json.dumps(ledger))
+        from autotqft.search import programs
+        with patch.object(programs, 'registry', side_effect=AssertionError('No current host registration')):
+            selected, proof = category_handoff.select_category(category_run=producer, validation=1)
+            prepared = category_handoff.prepare_category_run_task(self.output('selected-task'),
+                run_root=producer, validation=1, brief=self.brief)
+        self.assertEqual(selected['validation']['ordinal'], 1)
+        self.assertEqual(selected['validation']['identity_comparison']['status'], 'not_compared')
+        self.assertEqual(proof, (producer/'verification/0001').resolve())
+        self.assertTrue(prepared['task_created'])
+        with self.assertRaises(ValueError):
+            category_handoff.inspect_category_run(producer)
+        (fixture_file(proof/'CATEGORY.json')).write_text('{}')
+        with self.assertRaises(ValueError):
+            category_handoff.select_category(category_run=producer, validation=1)
+
+    def test_loop_releases_the_category_run_after_selection(self):
+        producer = self.output('loop-producer')
+        shutil.copytree(self.category_run, producer)
+        def launch(program, task, run):
+            self.assertEqual(program, 'lattice-proposal')
+            shutil.rmtree(producer/'worker')
+            worker = Worker(run, program, lattice_task=task)
+            try:
+                worker.dispatch('lattice-proposal.decide', {'action':'stop', 'stop_kind':'pause',
+                    'reason':'The selected proof is usable independently; further research is not allocated.',
+                    'sources':['inputs/category.json']})
+                worker.checkpoint()
+            finally:
+                worker.close()
+            return 0
+        result = research_loop.run_loop(self.output('loop'), sources={'category_run':producer,'validation':1},
+            initial=True, proposal_brief=fixture_file(self.brief).read_text(), max_rounds=0, max_check_rounds=1,
+            policy={}, launch=launch)
+        self.assertEqual(result['status'], 'research_paused', result)
 
     def test_feedback_reaches_the_proposer_before_session_end(self):
         self.assertEqual(self.proposed["candidates"][0]["outcome"], "malformed_or_off_stratum")
@@ -113,7 +157,7 @@ class CategoryHandoffTest(unittest.TestCase):
         witness = {'complete_presentation_reference': category['construction_context']['subject'],
                    'gram': {}, 'twists': {}}
         raw = json.dumps(witness).encode()
-        supplied = self.output('witness.json'); supplied.write_bytes(raw)
+        supplied = self.output('witness.json'); fixture_file(supplied).write_bytes(raw)
         # This actual scalar parent is outside the matrix profile. Its complete
         # data and optional nonprediction must still reach a real lattice Worker.
         def launch(program, task, run):
@@ -153,7 +197,7 @@ class CategoryHandoffTest(unittest.TestCase):
                     result = category_handoff.main(['prepare', str(self.category_run), '--validation', '1',
                         '--profile', TQFT.MATRIX_PROFILE, *arguments])
             self.assertEqual(result, 0)
-            self.assertEqual((output/'interpretation-witness.json').read_bytes(), raw)
+            self.assertEqual((fixture_file(output/'interpretation-witness.json')).read_bytes(), raw)
 
     def test_actual_program_output_becomes_a_complete_readable_lattice_task(self):
         output = self.output("task")
@@ -172,17 +216,17 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(set(category["complete_presentation"]) & {"N", "F", "R"}, {"N", "F", "R"})
         self.assertEqual(target["status"], "interpreted")
         feedback = json.loads(files["category-feedback.json"])
-        self.assertEqual(feedback["validations"][0]["candidate_record_id"], self.results[0]["candidate_record_id"])
-        self.assertEqual(len(feedback["proposals"]), 5)
-        self.assertEqual(len(feedback["validations"]), 4)
-        self.assertEqual(feedback["positive_validation_ordinals"], [1])
-        self.assertFalse(feedback["validations"][1]["evidence_checked"])
+        self.assertEqual(feedback["validation"]["candidate_record_id"], self.results[0]["candidate_record_id"])
+        self.assertNotIn('proposals', feedback)
+        self.assertNotIn('validations', feedback)
+        self.assertEqual(feedback["validation"]["ordinal"], 1)
+        self.assertEqual(feedback["source_scope"], "selected_category_validation")
         lattice = Worker(self.output("lattice-run"), "lattice-proposal", output)
         reply = lattice.dispatch("lattice-proposal.read", {"resource": "inputs/interpretation.json"})
         self.assertIn("bosonic_unitary_modular", reply["text"])
         with self.assertRaises(WorkerRefused):
             lattice.dispatch("finite-symmetry.validate", {"candidate_record_id": self.results[0]["candidate_record_id"]})
-        self.assertEqual({p.relative_to(self.category_run): p.read_bytes() for p in self.category_run.rglob("*") if p.is_file()},
+        self.assertEqual({p.relative_to(self.category_run): fixture_file(p).read_bytes() for p in fixture_tree(self.category_run) },
                          self.source_bytes)
 
     def test_real_category_target_reference_and_operator_thread_remain_joined(self):
@@ -193,72 +237,35 @@ class CategoryHandoffTest(unittest.TestCase):
         lattice_task.prepare_lattice_task(task, category_root=root, brief=self.brief)
         worker = Worker(self.output('reference-run'), 'lattice-proposal', task)
         repo = Path(__file__).resolve().parents[3]
-        model = (repo/'harness/contracts/examples/lattice-v2/binary-cell.json').read_text()
+        model = (fixture_file(repo/'harness/contracts/examples/lattice-v2/binary-cell.json')).read_text()
         worker.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': model})
         worker.dispatch('lattice-proposal.write', {'name': 'source.md',
             'text': 'Density-model transport control, not a realization claim.'})
         worker.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
             'assembly_notes': ['Check category and model transport, not the phase.']})
         worker.checkpoint()
-        (worker.run_root/'launch.json').write_text(json_text({'program': 'lattice-proposal', 'mode': 'run'}))
+        (fixture_file(worker.run_root/'launch.json')).write_text(json_text({'program': 'lattice-proposal', 'mode': 'run'}))
         with patch.object(subprocess, 'Popen', side_effect=AssertionError('Receiving starts no backend')):
             reopened = study_handoff.reopen_proposal(worker.run_root, 'r0001', root)
             rows = {str(Path(row['path']).resolve()): row
                     for row in operator_program.scan([root.parent, self.root])}
-        expected = binding(reopened['inputs']['category.json'])['sha256']
+        expected = binding(reopened['context']['category.json'][1])['sha256']
         for path in (root, task, worker.run_root):
             self.assertEqual(rows[str(path.resolve())]['thread'], expected)
         proposal = json.loads(reopened['files']['proposal.json'])
         self.assertEqual(proposal['category_resource']['sha256'], expected)
         self.assertNotIn('category_input', proposal)
-        self.assertEqual({p.relative_to(self.category_run): p.read_bytes()
-                          for p in self.category_run.rglob('*') if p.is_file()}, self.source_bytes)
+        self.assertEqual({p.relative_to(self.category_run): fixture_file(p).read_bytes()
+                          for p in fixture_tree(self.category_run) }, self.source_bytes)
 
     def test_duplicate_is_still_a_usable_known_target(self):
         summary = category_handoff.prepare_category_run_task(
             self.output("duplicate"), run_root=self.category_run, validation=2, brief=self.brief)
         self.assertTrue(summary["task_created"])
-        feedback = summary["category_feedback"]
-        self.assertEqual(feedback["complete_category_input_ordinals"], [2])
-        self.assertEqual(feedback["validations"][1]["identity_comparison"]["status"], "not_computed")
-        self.assertFalse(feedback["validations"][0]["evidence_checked"])
-        # Exhaustive inspection still proves the run-scoped duplicate claim.
-        inspected = category_handoff.inspect_category_run(self.category_run)
-        self.assertEqual(inspected["validations"][1]["identity_comparison"]["status"], "duplicate")
-
-    def test_selection_does_not_open_other_positive_products(self):
-        original = CATEGORY_PROOF.read
-        reads = []
-        def selected_only(root, **kwargs):
-            reads.append(Path(root).name)
-            if Path(root).name == "0002":
-                raise OSError("unselected proof unavailable")
-            return original(root, **kwargs)
-        with patch.object(CATEGORY_PROOF, "read", side_effect=selected_only), \
-                patch.object(subprocess, "Popen", side_effect=AssertionError("read ran mathematics")):
-            feedback, root = category_handoff.select_category(category_run=self.category_run, validation=1)
-            self.assertEqual(root, self.category_run / "verification/0001")
-            self.assertEqual(reads, ["0001"])
-            self.assertEqual(feedback["complete_category_input_ordinals"], [1])
-            self.assertEqual(feedback["positive_validation_ordinals"], [1])
-            self.assertFalse(feedback["validations"][1]["evidence_checked"])
-            self.assertNotIn("complete_category_input_ready", feedback["validations"][1])
-            with self.assertRaisesRegex(OSError, "unselected proof"):
-                category_handoff.inspect_category_run(self.category_run)
-            with self.assertRaisesRegex(OSError, "unselected proof"):
-                category_handoff.select_category(category_run=self.category_run, validation=2)
-
-    def test_selected_proof_does_not_require_optional_host_accounting(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary) / "run"
-            shutil.copytree(self.category_run, root)
-            (root / "autotqft-dsh-run.json").write_text("{}")
-            with patch.object(subprocess, "Popen", side_effect=AssertionError("read ran mathematics")):
-                feedback, selected = category_handoff.select_category(category_run=root, validation=1)
-                self.assertEqual(selected, root / "verification/0001")
-                self.assertIsNone(feedback["run_accounting"])
-                with self.assertRaisesRegex(ValueError, "accounting"):
-                    category_handoff.inspect_category_run(root)
+        self.assertEqual(summary["category_feedback"]["validation"]["ordinal"], 2)
+        self.assertEqual(summary["category_feedback"]["validation"]["identity_comparison"]["status"], "not_compared")
+        self.assertEqual(category_handoff.inspect_category_run(self.category_run)["validations"][1]
+                         ["identity_comparison"]["status"], "duplicate")
 
     def test_run_selected_task_survives_retirement_of_its_producer(self):
         producer = self.output("retired-producer")
@@ -271,7 +278,7 @@ class CategoryHandoffTest(unittest.TestCase):
         _manifest, before, _ = lattice_task.read_task(task)
         selected = json.loads(before["category.json"])
         self.assertEqual(selected["retained_result_reference"],
-                         prepared["category_feedback"]["validations"][0]["retained_result_reference"])
+                         prepared["category_feedback"]["validation"]["retained_result_reference"])
         shutil.rmtree(producer)  # Only this test's copied producer is retired.
         with patch.object(subprocess, "Popen", side_effect=AssertionError("task read starts no backend")):
             _manifest, after, _ = lattice_task.read_task(task)
@@ -287,7 +294,7 @@ class CategoryHandoffTest(unittest.TestCase):
         self.assertEqual(json.loads("".join(pieces))["complete_presentation"],
                          selected["complete_presentation"])
         self.assertIsNone(selected["source_candidate"])
-        self.assertEqual(prepared["category_feedback"]["validations"][2]["outcome"], "unresolved")
+        self.assertEqual(prepared["category_feedback"]["validation"]["outcome"], category_handoff.POSITIVE)
 
 
     def test_independent_product_reads_without_research_or_constructor_imports(self):
@@ -296,11 +303,11 @@ class CategoryHandoffTest(unittest.TestCase):
         expected, artifacts = category_input.read_category_input(product)
         self.assertFalse((self.category_run / "validations").exists())
         self.assertNotIn("RESULT.json", {p.name for p in product.iterdir()})
-        information = json.loads((product / construction.FILE).read_bytes())
+        information = json.loads((fixture_file(product / construction.FILE)).read_bytes())
         self.assertNotIn("spec", information["information"])
         # An unbound old summary must not select a different proof or load the
         # retired archive protocol in this fresh consumer process.
-        (product / "RESULT.json").write_bytes(b'{"note":"unbound research summary"}')
+        (fixture_file(product / "RESULT.json")).write_bytes(b'{"note":"unbound research summary"}')
         script = """
 import importlib.abc, json, subprocess, sys
 class NoResearch(importlib.abc.MetaPathFinder):
@@ -351,7 +358,7 @@ print(json.dumps(view))
         self.assertEqual((product / construction.FILE).read_bytes(), before)
         changed = json.loads(before)
         changed["subject"]["sha256"] = "0" * 64
-        (product / construction.FILE).write_bytes(exact_json.canonical_bytes(changed))
+        (fixture_file(product / construction.FILE)).write_bytes(exact_json.canonical_bytes(changed))
         view, artifacts = category_input.read_category_input(product)
         self.assertEqual(view["retained_result"], saved["result"])
         self.assertEqual(view["construction_context"]["recorded_construction"]["availability"], "unavailable")
@@ -451,11 +458,11 @@ print(json.dumps(view))
                 category_handoff.select_category(**sources)
         category, selected = category_handoff.select_category(category_run=self.category_run, validation=3)
         self.assertIsNone(selected)
-        self.assertEqual(category["validations"][2]["outcome"], "unresolved")
+        self.assertEqual(category["validation"]["outcome"], "unresolved")
 
     def test_automatic_generation_uses_the_original_public_task_preparer(self):
         calls = []
-        brief = self.brief.read_text()
+        brief = fixture_file(self.brief).read_text()
 
         def launch(program, task, run):
             calls.append(program)
@@ -478,8 +485,8 @@ print(json.dumps(view))
         self.assertEqual(calls, ["lattice-proposal"])
         self.assertFalse(result["initial_study_completed"])
         self.assertIsNone(result["candidate_summary"])
-        self.assertEqual((output / "proposal-brief.md").read_bytes(), self.brief.read_bytes())
-        self.assertEqual({p.relative_to(self.category_run): p.read_bytes() for p in self.category_run.rglob("*") if p.is_file()},
+        self.assertEqual((fixture_file(output / "proposal-brief.md")).read_bytes(), fixture_file(self.brief).read_bytes())
+        self.assertEqual({p.relative_to(self.category_run): fixture_file(p).read_bytes() for p in fixture_tree(self.category_run) },
                          self.source_bytes)
 
     def test_unresolved_and_unsupported_never_create_a_task(self):
@@ -488,7 +495,7 @@ print(json.dumps(view))
             result = category_handoff.prepare_category_run_task(output, run_root=self.category_run,
                                                                validation=ordinal, brief=self.brief)
             self.assertEqual(result["status"], "category_not_ready")
-            self.assertEqual(result["category_feedback"]["validations"][ordinal - 1]["outcome"], expected)
+            self.assertEqual(result["category_feedback"]["validation"]["outcome"], expected)
             self.assertFalse(output.exists())
 
     def test_unavailable_interpretation_preserves_verified_category_status(self):
@@ -497,7 +504,7 @@ print(json.dumps(view))
             output, run_root=self.category_run, validation=1, brief=self.brief, profile="unimplemented-profile")
         self.assertEqual(result["status"], "interpretation_unavailable")
         self.assertEqual(result["interpretation"]["status"], "unsupported")
-        self.assertEqual(result["category_feedback"]["validations"][0]["outcome"], category_handoff.POSITIVE)
+        self.assertEqual(result["category_feedback"]["validation"]["outcome"], category_handoff.POSITIVE)
         self.assertFalse(output.exists())
 
     def test_source_substitution_and_changed_positive_evidence_are_rejected(self):
@@ -505,19 +512,19 @@ print(json.dumps(view))
             copied = self.output(case)
             shutil.copytree(self.category_run, copied)
             ledger_path = copied / "worker/ledger.json"
-            ledger = json.loads(ledger_path.read_text())
+            ledger = json.loads(fixture_file(ledger_path).read_text())
             if case == "candidate":
                 a, b = ledger["candidates"][1:3]
-                (copied / a["artifact"]).write_bytes((copied / b["artifact"]).read_bytes())
+                (fixture_file(copied / a["artifact"])).write_bytes((fixture_file(copied / b["artifact"])).read_bytes())
             elif case == "result":
                 p = copied / "verification/0001/CATEGORY.json"
                 p.write_bytes(p.read_bytes() + b"\n")
             elif case == "ordinal":
                 ledger["validations"][0]["ordinal"] = 2
-                ledger_path.write_text(json.dumps(ledger))
+                fixture_file(ledger_path).write_text(json.dumps(ledger))
             else:
                 ledger["candidates"][1]["artifact"] = "../outside.json"
-                ledger_path.write_text(json.dumps(ledger))
+                fixture_file(ledger_path).write_text(json.dumps(ledger))
             with self.subTest(case=case), self.assertRaises(ValueError):
                 category_handoff.inspect_category_run(copied)
 

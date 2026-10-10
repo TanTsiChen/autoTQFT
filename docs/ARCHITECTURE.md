@@ -969,7 +969,7 @@ the shared Python/Julia process lifecycle; `backends.julia_process` retains
 Julia runtime/project selection and staging. The two former polling, capture,
 resource-stop and cleanup implementations are replaced, not retained as
 fallbacks. Existing lattice diagnostic defaults and public result meanings
-are unchanged. Original sources, copied inputs, generated code, outputs
+are unchanged. Original sources, selected immutable inputs, generated code, outputs
 and nonresults remain research material; they have no independent-check or
 numerical-evidence authority. The first execution backend is macOS Seatbelt,
 with read/write grants, denied network/children and clean environment. Missing
@@ -1027,12 +1027,40 @@ subject task, confined calculations and existing scoped report output. Its
 generated checker remains unqualified; mathematical independence, adequacy
 and scientific acceptance require separate claim-selected qualification.
 It imports no whole proposer history and owns no model or numerical study.
-Optional `principle.check_request` binds a construction question and selected
-materials. `research_loop.run_construction_research` routes those exact subjects
-through the same check role and full-history feedback writer before model
-selection. `research_decision` also allows a fresh research context without a
-model, principle or check: the original task, recorded intent and complete
-history supply the continuation. The lattice proposer owns method selection;
+The direct `lattice.research.decide` operation gives initial and feedback
+research one decision meaning: research, explicit check, selected candidate study,
+or scoped stop. `lattice.products.read_candidate` reads a selected proposal and
+its bound model/source independently of the producing Worker and target.
+`realization.study_handoff` owns complete invocation recovery and cross-domain
+joins; independent scientific product reading does not require those archives.
+The [candidate receiving unit](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-candidate-product-boundary-2026-10-04.md)
+qualifies their actual consumer separation. The [selected-check replacement](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-selected-check-boundary-2026-10-04.md)
+adds independent `checks.read_check` and `research.read_decision` operations.
+Named check subjects need no principle container. Actual analytical delivery now
+selects materials and original reports without importing whole research history.
+The host owns task packaging, discovery of committed decisions and invocation
+recovery. Existing byte-binding validation remains at each selected read boundary. The Worker resolves
+selected resources, calls operations and retains products; DSH exposes those
+calls and ends the turn on a successful decision. It does not own another
+scientific decision. Existing research routing sends explicitly selected checks
+to the separate check role and returns original evidence to lattice research.
+The shared `research_loop.run_lattice_research` consumes initial decisions and
+analytical or numerical feedback through the same research/check/study/stop
+semantics. The existing numerical handoff remains its own consumer;
+`research_question` owns the shared target-exposure validation without importing
+the numerical program. A supplied study callback may return independently
+prepared scientific-file feedback; this unit does not install the pending
+numerical reconstruction or replace the default numerical host. `lattice.materials` separately owns local file
+selection and retention:
+new scientific bytes live outside the host invocation, while ordinary task,
+calculation, checking and feedback views reference checked originals. A mutable
+draft freezes at selection. Explicit independent export validates and writes
+the selected scientific closure; ordinary references retain their original
+dependencies. The scientific product readers still consume ordinary bytes.
+Neither the locator index nor DSH state is a scientific contract or numerical
+storage format. The [material qualification](https://github.com/TanTsiChen/autoTQFT/blob/f1e96cc7/docs/reports/lattice-material-ownership-2026-10-04.md)
+records affected direct, host and real-agent controls.
+The lattice proposer owns method selection;
 the driver supplies no scientific recipe. Explicit pause/completion stops the
 route, while allocation exhaustion remains operational. It retains all requested outcomes, exact-version responses and
 remaining operational allocation. Explicit model selection keeps the existing
@@ -1368,11 +1396,17 @@ resolves either a recorded worker validation or an explicit retained complete
 category through the public reader. `study_handoff` and the driver share this
 selection boundary; a direct retained source carries no invented worker ledger.
 Prepared inputs must bind the same category before any model-provider launch.
-Candidate selection is an explicit `respond` choice. `run_candidate_checks`
-routes selected model/source bytes through `proposal_check_program` and fresh
-lattice feedback, including selected revisions after numerical comparison.
-The check reader reopens original inputs, calculations and bound report evidence;
-it supplies no generated-checker qualification. The driver reopens each actual result
+Candidate selection uses the exact record in `decide(action=study)`.
+`run_lattice_research` consumes all research/check/study/stop decisions in one
+loop, before a first study and after check or numerical feedback. Checks return
+scoped evidence to lattice research; only that role chooses the next action.
+The outer `run_loop` delivers the resulting candidate to numerical research,
+then comparison and lattice feedback; it does not reinterpret the action.
+A research context can retain a candidate without supplied checks, while study
+preparation still requires its own conformance evidence. The selected-check
+reader follows original request and bound evidence, not every calculation in
+the producer invocation, and grants no generated-checker qualification.
+The driver reopens each actual result
 before launching the next isolated
 role and imports prior lattice research through `construction_research`.
 It records each completed candidate summary, research decision and pending

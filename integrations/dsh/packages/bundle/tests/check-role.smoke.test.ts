@@ -1,7 +1,8 @@
+import { readFileSync } from './material-fixture.js'
 /** Actual isolated host/worker transport; generated science is not qualified here. */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -71,6 +72,7 @@ it('isolates check production and binds its unqualified report through the actua
   writeFileSync(join(task, 'inputs.json'), JSON.stringify({ role: 'proposal_check',
     files: files.map(([name, kind, raw]) => ({ name, kind, ...hash(raw) })) }))
   const args = [LAUNCH, '--program', 'proposal-check', '--check-task', task, '--run-root', run,
+    '--research-products', join(root, 'products'),
     '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--keep-home', '--no-tmux-check',
     '--dsh-patch', join(HERE, 'fixtures/mock-check-producer.patch.yml')]
   const env = { ...process.env, AUTOTQFT_LATTICE_TASK: join(root, 'unavailable-lattice'),
@@ -91,6 +93,8 @@ it('isolates check production and binds its unqualified report through the actua
     expect(body.validation_requests).toEqual([])
     expect(body.budget).toMatchObject({ slots: 0, proposal_slots_used: 0, max_validation_requests: 0 })
     expect(body.proposal_check.report.resource).toBe('report.json')
+    expect(existsSync(join(root, 'products/checks/report.json'))).toBe(true)
+    expect(existsSync(join(run, 'checks/report.json'))).toBe(false)
     expect(body.dsh.worker.exit_state).toBe('disposed')
     expect(readdirSync(join(run, 'dsh-home/skills'))).toEqual(['program-proposal-check'])
     expect(body.session.policy_denials).toBeGreaterThanOrEqual(2)

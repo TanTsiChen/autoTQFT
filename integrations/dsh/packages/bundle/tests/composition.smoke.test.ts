@@ -1,3 +1,4 @@
+import { fixtureFile, readFileSync } from './material-fixture.js'
 /**
  * Loader composition smoke (NFR-5, ADR 0054 Phase 1): boots the real
  * `autotqft-run` profile through the pinned dsh CLI with the real bundle,
@@ -10,7 +11,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
@@ -70,6 +71,7 @@ function launch(label: string, patch: string, extra: string[] = [], latticeTask?
 function cleanup(runRoot: string): void {
   if (process.env.AUTOTQFT_DSH_SMOKE_KEEP === '1') return
   rmSync(runRoot, { recursive: true, force: true })
+  rmSync(runRoot + '-products', { recursive: true, force: true })
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
@@ -1383,10 +1385,10 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(body.dsh.worker.exit_state).toBe('disposed')
       const ledger = JSON.parse(readFileSync(join(root, 'repair/worker/ledger.json'), 'utf8')).lattice_proposal
       expect(ledger.revisions).toHaveLength(1)
-      expect(ledger.responses).toHaveLength(1)
-      expect(ledger.responses[0].decision).toBe('revise')
-      expect(ledger.responses[0].successor.revision).toBe('r0001')
-      expect(ledger.responses[0].feedback.map((r: { resource: string }) => r.resource)).toEqual(['inputs/check-0001.json'])
+      const decision = JSON.parse(readFileSync(join(root, 'repair/lattice', ledger.decision.resource), 'utf8'))
+      expect(decision.action).toBe('study')
+      expect(decision.candidate.resource).toBe('revisions/r0001/record.json')
+      expect(decision.sources.map((r: { resource: string }) => r.resource)).toEqual(['inputs/check-0001.json'])
       const recheck = python(`
 from pathlib import Path
 from unittest.mock import patch
@@ -1403,7 +1405,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
     prepare_check_feedback_task(r/'fresh-input', proposal_run=r/'repair', revision='r0001', category_root=r/'category', checks=[r/'recheck.json'])
 w=Worker(r/'fresh', 'lattice-proposal', r/'fresh-input')
 previous=w.dispatch('lattice-proposal.describe', {})['predecessor']
-w.dispatch('lattice-proposal.respond', {'revision':'previous','decision':'continue','reason':'Fresh independent source-action check passes; this is no phase assessment.','feedback_resources':previous['required_feedback']})
+w.dispatch('lattice-proposal.decide', {'candidate':'inputs/proposal-record.json','action':'study','reason':'Fresh independent source-action check passes; this is no phase assessment.','sources':previous['required_feedback']})
 w.checkpoint()
 `)
       expect(recheck.status, recheck.stderr).toBe(0)
@@ -1423,8 +1425,9 @@ import sys
 from autotqft.realization.study_handoff_test import setup_fixture, CATEGORY
 from autotqft.realization.study_handoff import prepare_comparison_task
 from autotqft.realization.lattice_task import binding, json_text
+from autotqft.lattice import materials
 r=Path(sys.argv[1]); setup_fixture(r)
-record=__import__('json').loads((r/'proposal/lattice/revisions/r0001/record.json').read_bytes())
+record=__import__('json').loads(materials.read(r/'proposal/lattice', 'revisions/r0001/record.json'))
 check={'subject':{k:record[k] for k in ('model_binding','source_binding')},
        'checker':{'name':'explicit routing nonresult','source_binding':binding(b'synthetic routing control')},
        'checks':[{'id':'source','area':'source_fidelity','status':'unsupported',
@@ -1469,9 +1472,10 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(feedback.stderr).toContain('exiting accounted host after shutdown grace')
       const result = JSON.parse(readFileSync(join(root, 'feedback/worker/ledger.json'), 'utf8')).lattice_proposal
       expect(result.revisions).toEqual([])
-      expect(result.responses).toHaveLength(1)
-      expect(result.responses[0].revision).toBe('previous')
-      expect(result.responses[0].feedback.map((r: { resource: string }) => r.resource)).toEqual(['inputs/blind-analysis.json', 'inputs/comparison.json'])
+      const decision = JSON.parse(readFileSync(join(root, 'feedback/lattice', result.decision.resource), 'utf8'))
+      expect(decision.action).toBe('study')
+      expect(decision.candidate.resource).toBe('inputs/proposal-record.json')
+      expect(decision.sources.map((r: { resource: string }) => r.resource)).toEqual(['inputs/blind-analysis.json', 'inputs/comparison.json'])
       expect(readFileSync(join(root, 'numerical/numerical/analysis.json'))).toEqual(blind)
       expect(body.dsh.worker.exit_state).toBe('disposed')
       const continuation = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
@@ -1482,8 +1486,8 @@ from autotqft.realization.study_handoff_test import CATEGORY
 from autotqft.realization.study_handoff import prepare_followup_task
 from autotqft.realization.lattice_task import json_text
 r=Path(sys.argv[1])
-category={'validations':[{'outcome':'verifier_positive_identity_terminal','complete_category_input_ready':True,'retained_root':'validations/0001'}]}
-with patch('autotqft.realization.study_handoff.export_category_input', return_value=CATEGORY), patch('autotqft.realization.category_handoff.inspect_category_run', return_value=category):
+category=({'source_scope':'selected_category_validation','fixture':'category transport only'}, r/'category/validations/0001')
+with patch('autotqft.realization.study_handoff.export_category_input', return_value=CATEGORY), patch('autotqft.realization.category_handoff.select_category', return_value=category):
     route=prepare_followup_task(r/'next-input',category_run=r/'category',validation=1,
         proposal_run=r/'proposal',revision='r0001',numerical_run=r/'numerical',
         comparison_run=r/'comparison',feedback_run=r/'feedback',checks=[r/'check.json'],
@@ -1531,8 +1535,8 @@ def launch(program, task, run):
     if program=='lattice-proposal': command.append('Read and respond to previous.')
     with (run.parent/(program+'.log')).open('wb') as log:
         return subprocess.run(command,stdout=log,stderr=subprocess.STDOUT).returncode
-category={'validations':[{'outcome':'verifier_positive_identity_terminal','complete_category_input_ready':True,'retained_root':'validations/0001'}]}
-with patch('autotqft.realization.study_handoff.export_category_input',return_value=CATEGORY), patch('autotqft.realization.category_handoff.inspect_category_run',return_value=category):
+category=({'source_scope':'selected_category_validation','fixture':'category transport only'}, r/'category/validations/0001')
+with patch('autotqft.realization.study_handoff.export_category_input',return_value=CATEGORY), patch('autotqft.realization.category_handoff.select_category',return_value=category):
     result=run_loop(r/'loop', sources=dict(category_run=r/'category',validation=1,
         proposal_run=r/'proposal',revision='r0001',numerical_run=r/'numerical',
         comparison_run=r/'comparison',feedback_run=r/'feedback',checks=[r/'check.json']),
@@ -1552,10 +1556,10 @@ print(json_text(result))
       expect(loopResult.initial_control.status).toBe('round_limit_reached')
       expect(loopResult.initial_control.initial_study_completed).toBe(true)
       expect(loopResult.initial_control.additional_rounds_completed).toBe(0)
-      const generatedCheck = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/candidate-checks/check-0001/check-run/checks/report.json'), 'utf8'))
+      const generatedCheck = JSON.parse(readFileSync(join(root, 'initial-loop/lattice-0000/check-0001/check-run/checks/report.json'), 'utf8'))
       expect(generatedCheck.qualification).toBe('required_separately')
       expect(generatedCheck.checks[0].status).toBe('not_checked')
-      const checkedDirectory = join(root, 'initial-loop/step-0000/candidate-checks/check-0001')
+      const checkedDirectory = join(root, 'initial-loop/lattice-0000/check-0001')
       const evidence = JSON.parse(readFileSync(join(checkedDirectory, 'feedback-input/check-evidence.json'), 'utf8'))
       for (const [original, ref] of Object.entries(evidence.resources) as Array<[string, { resource: string }]>) {
         expect(readFileSync(join(checkedDirectory, 'feedback-run/lattice', ref.resource)))
@@ -2033,23 +2037,25 @@ freeze_task(r/'task',role='lattice_proposer',files={
       const first = JSON.parse(readFileSync(join(root, 'original/autotqft-dsh-run.json'), 'utf8')).body
       expect(first.terminal.state).toBe('failed')
       if (kind === 'proposal') {
-        const altered = join(root, 'altered'), rejected = join(root, 'rejected')
-        cpSync(join(root, 'original'), altered, { recursive: true })
+        const rejected = join(root, 'rejected')
         const resource = 'lattice/revisions/r0001/proposal.json'
-        const original = readFileSync(join(root, 'original', resource))
+        const originalFile = fixtureFile(join(root, 'original', resource))
+        const original = readFileSync(originalFile)
         const proposal = JSON.parse(original.toString())
         proposal.source.text = 'Changed explanation outside the original source.'
         proposal.assembly.notes = ['Changed claims outside the original record.']
-        writeFileSync(join(altered, resource), JSON.stringify(proposal))
+        // Corrupt this fixture's actual product, not a second file beside its locator.
+        writeFileSync(originalFile, JSON.stringify(proposal))
         const failure = spawnSync(process.execPath, [LAUNCH, '--program', 'lattice-proposal',
-          '--resume-run', altered, '--run-root', rejected, '--route', 'autotqft-mock',
+          '--resume-run', join(root, 'original'), '--run-root', rejected, '--route', 'autotqft-mock',
           '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-lattice.patch.yml'),
           '--no-tmux-check'], {
           env: { ...process.env, AUTOTQFT_MOCK_LATTICE_CONTINUATION: 'resume' }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
         })
         expect(failure.status).not.toBe(0)
-        expect(readFileSync(join(rejected, 'worker.log'), 'utf8')).toContain('Changed research artifact: revisions/r0001/proposal.json')
+        expect(readFileSync(join(rejected, 'worker.log'), 'utf8')).toMatch(/Changed research artifact: (revisions\/r0001\/)?proposal\.json/)
         expect(existsSync(join(rejected, 'lattice'))).toBe(false)
+        writeFileSync(originalFile, original)
         expect(readFileSync(join(root, 'original', resource))).toEqual(original)
       }
       // Inject the unregistered files that a stopped publication can leave.
@@ -2057,13 +2063,15 @@ freeze_task(r/'task',role='lattice_proposer',files={
       const interrupted = python(`
 from pathlib import Path
 import json,sys
+from autotqft.lattice.materials_test import fixture_file
 r=Path(sys.argv[1])/'original/lattice'
 if sys.argv[2]=='proposal':
     target=r/'revisions/r0002'; target.mkdir()
-    (target/'model.json').write_bytes((r/'revisions/r0001/model.json').read_bytes())
+    (target/'model.json').write_bytes(fixture_file(r/'revisions/r0001/model.json').read_bytes())
     (target/'record.json').write_text('{"uncommitted":true}')
 else:
-    (r/'responses/0002.json').write_text('{"uncommitted":true}')
+    target=r/'research/0002'; target.mkdir()
+    (target/'record.json').write_text('{"uncommitted":true}')
 `)
       expect(interrupted.status, interrupted.stderr).toBe(0)
       const original = readFileSync(join(root, 'original/worker/ledger.json'))
@@ -2083,12 +2091,90 @@ from pathlib import Path
 import sys
 from autotqft.realization.study_handoff import reopen_lattice_run
 r=Path(sys.argv[1]); view=reopen_lattice_run(r/'resumed')
-assert len(view['revisions'])==2 and len(view['responses'])==2
+assert len(view['revisions'])==2 and len(view['research'])==2
 assert view['request_errors']==[]
-assert view['responses'][-1]['revision']=='r0002'
+assert view['decision']['revision']=='r0002'
 `)
       expect(checked.status, checked.stderr).toBe(0)
     } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it.each([false, true])('receives independent scientific files and both reports (fixed charge: %s)', (fixedNumber) => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-scientific-feedback-'))
+    const prepared = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+import json,sys
+from pathlib import Path
+from unittest.mock import patch
+from autotqft.dshworker import Worker
+from autotqft.realization.dense_reference import solve
+from autotqft.realization import study_handoff as handoff
+from autotqft.realization.lattice_task import freeze_task,json_text
+from autotqft.lattice.numerical_input import prepare_numerical_input, prepare_numerical_study
+root=Path(sys.argv[1]); repo=Path(sys.argv[2])
+fixed=sys.argv[3]=='true'
+category={'fixture':'category transport only; no positive proof'}
+freeze_task(root/'input',role='lattice_proposer',files={
+ 'category.json':('category',json_text(category).encode()),'brief.md':('brief',b'Scientific feedback transport control.')})
+model=json.loads((repo/'harness/contracts/examples/lattice-v2/binary-cell.json').read_text())
+model['instance']['shape']=[1,1]
+worker=Worker(root/'proposal','lattice-proposal',root/'input')
+try:
+ worker.dispatch('lattice-proposal.write',{'name':'model.json','text':json_text(model)})
+ worker.dispatch('lattice-proposal.write',{'name':'source.md','text':'Finite density Hamiltonian; no phase claim.'})
+ scope={}
+ conditions={'charges':[{'sum':{'Q':'n'},'value':1}]}
+ if fixed:
+  worker.dispatch('lattice-proposal.write',{'name':'conditions.json','text':json_text(conditions)})
+  scope={'physical_conditions':'conditions.json'}
+ worker.dispatch('lattice-proposal.propose',{'model':'model.json','source':'source.md','assembly_notes':['Transport control.'],**scope})
+ worker.checkpoint()
+finally:
+ worker.close()
+evidence=root/'evidence'; evidence.mkdir()
+physical=prepare_numerical_input(model)
+(evidence/'model.json').write_text(json_text(physical))
+(evidence/'question.md').write_text('Inspect the finite spectrum; no target data supplied.')
+(evidence/'spectrum.json').write_text(json_text(solve(physical,max_dimension=16,tolerance=1e-9).summary()))
+(evidence/'assessment.md').write_text('A complete four-dimensional spectrum, without a scaling or phase claim. Fixed-charge interpretation, when requested, needs the appropriate support selection.')
+(evidence/'comparison.md').write_text('Finite spectral evidence alone does not identify the supplied target or exclude alternatives.')
+conditions_file={}
+if fixed:
+ packet=prepare_numerical_study(model,conditions)
+ (evidence/'conditions.json').write_text(json_text(packet['physical_conditions']))
+ conditions_file={'physical_conditions':evidence/'conditions.json'}
+with patch.object(handoff,'export_category_input',return_value=category), patch.object(handoff,'reopen_numerical',side_effect=AssertionError('No numerical study')):
+ candidate=handoff.reopen_proposal(root/'proposal','r0001',root/'category')
+ handoff.prepare_scientific_feedback(root/'feedback',candidate=candidate,
+  model=evidence/'model.json',question=evidence/'question.md',assessment=evidence/'assessment.md',
+  observations={'spectrum.json':evidence/'spectrum.json'},comparison=evidence/'comparison.md',**conditions_file)
+`, root, resolve(ROOT, '../..'), String(fixedNumber)], {
+      env: { ...process.env, PYTHONPATH: resolve(ROOT, '../../prototype') }, encoding: 'utf8', timeout: 30_000,
+    })
+    let run: ReturnType<typeof launch> | undefined
+    try {
+      expect(prepared.status, prepared.stderr).toBe(0)
+      run = launch('scientific-feedback', 'mock-lattice.patch.yml', [], join(root, 'feedback'), false,
+        { AUTOTQFT_MOCK_SCIENTIFIC_FEEDBACK: '1' })
+      expect(run.status, run.stderr).toBe(0)
+      expect(run.manifest!.body.terminal.state).toBe('completed')
+      const ledger = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
+      expect(ledger.errors).toEqual([])
+      const guide = JSON.parse(readFileSync(join(run.runRoot, 'lattice/inputs/numerical-feedback.json'), 'utf8'))
+      if (fixedNumber) {
+        expect(readFileSync(join(run.runRoot, 'lattice', guide.physical_conditions.resource))).toEqual(readFileSync(join(root, 'evidence/conditions.json')))
+      } else expect(guide.physical_conditions).toBeUndefined()
+      const decision = JSON.parse(readFileSync(join(run.runRoot, 'lattice', ledger.lattice_proposal.decision.resource), 'utf8'))
+      expect(decision.action).toBe('stop')
+      expect(decision.stop_kind).toBe('complete_episode')
+      expect(decision.sources.map((r: {resource: string}) => r.resource)).toEqual([guide.assessment.resource, guide.comparison.resource])
+      expect(readFileSync(join(run.runRoot, 'lattice', guide.assessment.resource))).toEqual(readFileSync(join(root, 'evidence/assessment.md')))
+      expect(readFileSync(join(run.runRoot, 'lattice', guide.observations['spectrum.json'].resource))).toEqual(readFileSync(join(root, 'evidence/spectrum.json')))
+      expect(existsSync(join(root, 'states.npz'))).toBe(false)
+      expect(existsSync(join(run.runRoot, 'numerical'))).toBe(false)
+    } finally {
+      if (run) cleanup(run.runRoot)
+      rmSync(root, { recursive: true, force: true })
+    }
   }, SMOKE_TIMEOUT_MS)
 
   it('runs lattice authoring and feedback separately from category validation', () => {
@@ -2121,12 +2207,12 @@ assert view['responses'][-1]['revision']=='r0002'
       expect(body.candidates).toEqual([])
       expect(body.validation_requests).toEqual([])
       expect(body.lattice_proposal.revisions.map((r: { status: string }) => r.status)).toEqual(['definition_invalid', 'definition_valid_proposal'])
-      expect(body.lattice_proposal.response_count).toBe(2)
+      expect(body.lattice_proposal.response_count).toBe(1)
       expect(body.firewall.program_class).toBe('literature_informed')
       expect(body.dsh.tool_roster.every((name: string) => !name.includes('finite_symmetry') && !name.includes('numerical'))).toBe(true)
       expect(readdirSync(join(run.runRoot, 'dsh-home/skills'))).toEqual(['program-lattice-proposal'])
       const worker = JSON.parse(readFileSync(join(run.runRoot, 'worker/ledger.json'), 'utf8'))
-      expect(worker.lattice_proposal.research).toHaveLength(4)
+      expect(worker.lattice_proposal.research).toHaveLength(6)
       const calculation = JSON.parse(readFileSync(join(run.runRoot, 'lattice', worker.lattice_proposal.research[0].resource), 'utf8'))
       expect(calculation.operation).toBe('proposal_calculation')
       expect(calculation.status).toBe(process.platform === 'darwin' ? 'completed' : 'unavailable')
@@ -2143,15 +2229,16 @@ assert view['responses'][-1]['revision']=='r0002'
         expect(readFileSync(join(run.runRoot, 'lattice', states.resource), 'utf8')).toBe('\n[[0,0,0,0,0,0]]\n')
       }
       expect(action.action?.columns).toBeUndefined()
-      const note = JSON.parse(readFileSync(join(run.runRoot, 'lattice', worker.lattice_proposal.research[2].resource), 'utf8'))
+      const note = JSON.parse(readFileSync(join(run.runRoot, 'lattice', worker.lattice_proposal.research[3].resource), 'utf8'))
       expect(note.operation).toBe('research_note')
       expect(note.status).toBe('recorded')
       expect(readFileSync(join(run.runRoot, 'lattice', note.files[0].resource), 'utf8')).toBe('Scripted retained note; no scientific claim.')
-      const principle = JSON.parse(readFileSync(join(run.runRoot, 'lattice', worker.lattice_proposal.research[3].resource), 'utf8'))
+      const principle = JSON.parse(readFileSync(join(run.runRoot, 'lattice', worker.lattice_proposal.research[4].resource), 'utf8'))
       expect(principle.operation).toBe('construction_principle')
       expect(principle.scientific_assessment).toBe('not_independently_established')
       expect(principle.phase_assessment).toBe('not_assessed')
-      expect(worker.lattice_proposal.responses[1].feedback.map((r: { resource: string }) => r.resource)).toEqual(['inputs/blind.json', 'inputs/aware.json'])
+      const decision = JSON.parse(readFileSync(join(run.runRoot, 'lattice', worker.lattice_proposal.decision.resource), 'utf8'))
+      expect(decision.sources.map((r: { resource: string }) => r.resource)).toEqual(['inputs/blind.json', 'inputs/aware.json'])
       expect(readFileSync(join(run.runRoot, 'lattice/revisions/r0002/model.json'))).toEqual(readFileSync(join(input, 'example-model.json')))
       const log = readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8')
       expect(log).toContain('Unknown resource')

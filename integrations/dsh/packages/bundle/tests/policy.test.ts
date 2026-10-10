@@ -57,6 +57,8 @@ describe('autotqft policy and tools', () => {
   })
 
   it.each([
+    ['proposal-check.report', {}],
+    ['lattice-proposal.decide', { status: 'decision_recorded' }],
     ['numerical-study.pause', { status: 'research_paused' }],
     ['numerical-study.analyze', { status: 'frozen' }],
     ['target-comparison.assess', { status: 'frozen' }],

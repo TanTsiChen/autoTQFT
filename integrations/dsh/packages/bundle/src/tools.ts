@@ -102,10 +102,12 @@ function renderResult(value: unknown, sourceRead = false): ContentBlock[] {
 function conclude(method: string, value: unknown, exec: { concludeTurn(): void }): void {
   if (isOperation(value)) return
   const [program, verb] = method.split('.')
+  if (program === 'proposal-check' && verb === 'report') exec.concludeTurn()
   if (value === null || typeof value !== 'object' || !('status' in value)) return
   const frozen = value.status === 'frozen' && ((program === 'numerical-study' && verb === 'analyze') || (program === 'target-comparison' && verb === 'assess'))
   const paused = program === 'numerical-study' && verb === 'pause' && value.status === 'research_paused'
-  if (frozen || paused) exec.concludeTurn()
+  const decided = program === 'lattice-proposal' && verb === 'decide' && value.status === 'decision_recorded'
+  if (frozen || paused || decided) exec.concludeTurn()
 }
 
 export const OPERATION_TOOL = 'autotqft_operation'

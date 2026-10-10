@@ -11,6 +11,7 @@ from __future__ import annotations
 from html.parser import HTMLParser
 import base64
 import importlib.util
+from importlib.resources import files as package_files
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,7 @@ import xml.etree.ElementTree as ET
 import jsonschema
 
 from autotqft.backends import confined
+from autotqft.lattice import materials
 
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
@@ -100,18 +102,18 @@ def pdf_page(raw, params):
 class ResearchRecords:
     """The shared write-once research store for prepared research sessions."""
 
-    def __init__(self, root):
+    def __init__(self, root, *, products=None):
+        self.products = Path(products) if products is not None else Path(root)
         self.root = Path(root)
         self.root.mkdir(exist_ok=False)
-        self.resources = {}
+        self.resources = materials.Files()
 
     def _store(self, resource, raw):
         """Only internally constructed keys reach this write-once boundary."""
-        path = self.root / resource
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(raw)
-        self.resources[resource] = bytes(raw)
+        original = materials.retain(self.products, resource, raw)
+        if self.products != self.root:
+            materials.retain(self.root, resource, original)
+        self.resources.add(resource, original)
 
     def record_research(self, operation, result, files):
         """Retain full source/calculation bytes separately from scientific checks."""
@@ -357,4 +359,29 @@ Path(os.environ['RESEARCH_OUTPUT'], 'action.json').write_text(json.dumps(result,
     if result["status"] == "completed" and "output-action.json" in files:
         result["action"] = {key: value for key, value in json.loads(files["output-action.json"]).items()
                             if key not in {"columns", "factors"}}
+    return result, files
+
+
+def algebra(raw, operation, *, seconds=30):
+    """Execute a source-bound, confined finite algebra query; no model verdict."""
+    code = ("import json, os, runpy\nfrom pathlib import Path\n"
+            "scalars = runpy.run_path('scalars.py')\n"
+            "kernel = runpy.run_path('algebra.py')\n"
+            "try:\n"
+            "    problem = scalars['load']('problem.json')\n"
+            "    result = kernel['evaluate'](problem, scalars['constant'], " + repr(operation) + ")\n"
+            "except kernel['BudgetExceeded'] as exc:\n"
+            "    result = {'status':'resource_limit','reason':str(exc)}\n"
+            "except kernel['Unresolved'] as exc:\n"
+            "    result = {'status':'unresolved','reason':str(exc)}\n"
+            "except (ValueError, KeyError, TypeError, RecursionError) as exc:\n"
+            "    result = {'status':'unsupported_or_invalid','reason':str(exc)}\n"
+            "result['phase_assessment'] = 'not_assessed'\n"
+            "Path(os.environ['RESEARCH_OUTPUT'], 'result.json').write_text(json.dumps(result, sort_keys=True, indent=1)+'\\n')\n").encode()
+    result, files = confined.isolated_python(code, {
+        "problem.json": raw, "algebra.py": package_files("autotqft.backends").joinpath("operator_algebra.py").read_bytes(),
+        "scalars.py": package_files("autotqft.lattice").joinpath("expressions.py").read_bytes()}, ["result.json"],
+        seconds=seconds)
+    if result["status"] == "completed" and "output-result.json" in files:
+        result["algebra"] = json.loads(files["output-result.json"])
     return result, files

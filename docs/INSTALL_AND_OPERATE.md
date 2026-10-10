@@ -2168,30 +2168,94 @@ must not need to switch projects between proposal, construction and validation.
 Import only the library needed by the method. An umbrella package that starts
 unneeded external tools is not a reason to expand execution permissions.
 
-The worker bridge separately defaults to a 3,600,000-ms **per-request**
-deadline. For a selected longer call, use the existing `--dsh-patch <file>`
-startup overlay with the `autotqft-worker` row:
+The shared Worker bridge waits up to 30,000 ms for a request's result by
+default. This is an **observation wait**, not a scientific computation deadline.
+A longer operation returns `kind: worker_operation` and its identifier. Use
+`autotqft_operation` with `action: wait` (optional `wait_ms`, default 60,000)
+or `action: status` to retrieve that same result. Omit the operation only with
+`status` to recover the current or latest operation after losing its reply.
+Read-only status sampling itself respects the observation limit and cancellation,
+including while waiting for the transport lock. A zero wait makes one bounded
+status sample without polling. An unavailable sample leaves the original
+operation intact; it does not establish computation failure. A positive wait
+retries unavailable samples within that same deadline; cancellation covers both
+the status subprocess and the retry wait. Synchronous callers use the same
+observer, not a second retry loop. Retained completion remains readable even
+when process observation is unavailable. Repeated observation
+neither re-executes the calculation nor charges another proposal/validation attempt.
+An already busy Worker refuses new calculations before admission; it does not
+quietly execute an expired queued request later.
+Once submission begins, cancellation waits for admission to be resolved. Mutating
+controls cannot be abandoned like read-only status queries. If a submission reply
+is lost, the transport checks the original operation against the same method and
+arguments before delivering its retained receipt; changing that request under
+the same identifier remains invalid.
 
-```yaml
-- id: autotqft-worker
-  config:
-    python: !!js process.env.AUTOTQFT_PYTHON
-    checkout: !!js process.env.AUTOTQFT_CHECKOUT
-    runRoot: !!js process.env.AUTOTQFT_RUN_ROOT
-    program: !!js process.env.AUTOTQFT_PROGRAM
-    requestTimeoutMs: 7200000
-```
+`action: stop` explicitly requests interruption at the scientific Worker.
+It reports `stopping` until dispatch and its native-child cleanup have returned.
+Stopping is an operational nonresult, never category nonexistence or invalidity.
+A completed proof retains its own mathematical authority. Native code must
+return control or respond to interruption for cleanup to finish; the adapter
+adds no automatic force-kill deadline.
+If signal delivery fails after recording `stopping`, repeat `stop` for the same
+operation. Delivery is retryable; the Worker consumes the interruption once,
+so repeated signals cannot interrupt native-child cleanup or result publication.
+Only the current attached connection may interrupt running work; a released or
+replaced connection cannot stop its successor's operation. Completed-result
+retrieval remains read-only and does not require a live execution owner.
 
-The overlay replaces this row's config, so retain its four launch bindings;
-a timeout-only config loses the interpreter/checkout settings.
-Two hours is an example, not a new default. A multi-slot call includes all
-its sequential executions and intake. Validation includes any needed completion,
-exact verification and retention; identity is a separate optional operation.
-Raising only the method grant does not raise this
-deadline. A bridge timeout/cancellation reports `unresolved` and drops a late
-reply; it does not itself stop the Python/native computation. Inspect the
-actual process and `worker.log` before restarting. `--identity-budget <seconds>`
-bounds only the exact identity subprocess, not completion or verification.
+The Worker runs in its own local tmux session. Releasing the DSH connection or
+losing inference does not kill admitted work. After completing it, the Worker
+exits when its connection was released or its owning client has exited.
+The original reply and scientific evidence remain readable. A connection can
+reattach to a live Worker, or read completed replies after it exits. Starting
+new work after exit requires a fresh research invocation; this is not an
+automatic restart of interrupted mathematics or full conversation recovery.
+Machine shutdown is outside tmux durability. Original evidence and the exact
+source/environment must be checked before any replacement calculation.
+
+Operation completion and owner health are distinct. Local transport status reports
+`owner_state`: `running`, `closing`, `closed` or `failed`. A closing owner no
+longer admits work, even while its process is cleaning up. An unexpected idle
+exit does not erase an already completed result, but is not ordinary disposal.
+The read-only `owner_alive` observation separately reports whether the recorded
+process identity is still alive. A terminal cleanup record alone does not prove
+process exit. Final joining waits for actual exit, including after failed cleanup,
+without replacing that observation with a fixed sleep or a second PID-only check.
+The accounted surface settles accepted work before numerical supervision,
+including follow-up turns, and joins the writer before sealing its manifest.
+If status observation is unavailable it waits rather than freezing a potentially
+changing ledger. This is observation retry, never automatic scientific rerun.
+Startup passes the filtered environment over a private one-use Unix socket,
+not tmux command arguments or a retained environment file.
+The adapter selects the configured Python command once from the caller's PATH
+and checkout, preserving virtual-environment symlinks. The selected path is used
+for both startup and subsequent controls; tmux's server PATH does not choose a
+different runtime. Startup diagnostics enter `worker.log` before the scientific
+module loads. A missing command or confirmed early process exit reports a
+startup failure; unavailable observation alone does not establish an exit.
+The 30-second readiness wait bounds only the caller's wait. Disposal still owns
+eventual startup and connection release; it waits for actual startup or confirmed
+failure and retries a failed detach for that same connection. Finalization and
+explicit disposal share this release operation. A later connection cannot be
+released by retrying an older connection's detach. Cleanup can therefore remain
+pending while startup or release is unavailable; it must not falsely report
+completion or terminate accepted science to meet the observation limit.
+
+The local control entry is `python -B -m autotqft.worker_transport <run-root>`;
+it reads a JSON action from stdin and returns exact JSON. A read-only example
+is `{"action":"status","operation":"<operation-id>"}`. Access is rooted in
+the selected research directory; the model-facing tool cannot choose another
+role's directory. Pending operations live in `worker/active.json`; completed
+replies live in `worker/operations/`. These are delivery records, not category
+proofs or an additional scientific database. `worker.log` retains progress.
+
+The existing `--dsh-patch <file>` startup overlay can set `requestTimeoutMs` on
+the `autotqft-worker` row. Preserve that row's interpreter, checkout, run-root
+and program bindings. Changing it changes how long a tool waits, not the
+allowed mathematical computation. Method execution grants and
+`--identity-budget <seconds>` retain their own explicitly scoped semantics.
+See the [implementation and acceptance boundary](reports/shared-host-lifetime-2026-10-09.md).
 
 For category output choose `complete-exact-nf-presentation@v1` or
 `complete-exact-nfr-presentation@v1`, scalar or matrix. Supply every required
@@ -2379,7 +2443,7 @@ wall time:
   --output "$AUTOTQFT_WORK/matrix-lattice-task-01"
 ```
 
-The direct `lattice_task` and brief-driven `research_loop` commands use
+The direct `lattice_task` command uses
 `--interpretation-profile` for the profile and the same two new flags. The
 operator's `lattice_task` transition accepts `interpretation_profile`,
 `interpretation_witness` and `interpretation_seconds`; file inputs must be
@@ -2389,6 +2453,30 @@ witness. Nonpredictions and their supplied witnesses remain inspectable in
 the prepared research task; a prepared-task continuation does not recompute
 them. Native progress is written to stderr. These inputs are never added to
 the blind numerical task. See the [receiving scope](reports/fullchain-matrix-interpretation-2026-10-01.md).
+
+### Lattice research preference and selected methods
+
+The existing task writer accepts `--preference microscopic`, `--preference exact`
+or `--preference neutral`; the Python argument is `preference`, also available
+on the operator's `lattice_task` preparation. Omission adds no output preference.
+State the scientific purpose in the research brief. The prepared task carries
+one `research_preference` text resource; `describe` exposes its value separately
+from `research_policy` permissions. The same tools, decisions and evidence
+standards apply to all three preferences. Feed a prepared task to `research_loop`
+through its existing `--proposal-task` option; no numerical mode is introduced.
+
+Continuation preserves the active task preference. Importing earlier methods
+or history does not activate that earlier task's preference. To change the
+research objective, prepare a new task and explicitly select useful original
+products. Do not edit an interrupted invocation's original inputs.
+
+For analytical continuation, selecting a calculation record carries that
+attempt's original program, inputs, outputs and failure information. The next
+context can discover it through `recall(kind="programs")` and run the original
+source against new explicit inputs. Renamed resource identifiers are resolved
+through their original bindings. No method installation, producer conversation
+or numerical implementation is needed. Execution and retention alone do not
+qualify a mathematical claim.
 
 ### Local Codex login for model tests
 
@@ -2456,6 +2544,30 @@ As with other routes, custom `--dsh-patch` files execute trusted host code and
 must be reviewed before use with real credentials.
 
 ## Lattice proposer session
+
+### Lattice research storage layout
+
+Prepared tasks and lattice/check/comparison invocations use bound references to
+original scientific files. New immutable results live outside the invocation:
+by default `<run>-products/<role>`, or the explicit local `--research-products`
+location. Fresh task bytes live under `<task>-materials` unless its caller names
+an explicit owner. Drafts and the native session remain invocation-owned.
+These local locations are not model-visible scientific identifiers or numerical
+state formats.
+
+`lattice.materials` resolves local selections. Use public readers rather than
+assuming every logical resource is a physical file under the task or run.
+Ordinary task, method, check and feedback preparation reuses checked originals;
+it does not copy the full producing invocation. A later independent read still
+rejects missing or changed required evidence. Removing an invocation is safe
+only after its required product/continuation dependencies have been inspected.
+
+For an independent copy, use `lattice.materials.export(output, selected)` on the
+explicit scientific closure, then reopen it at the receiver. This validates the
+selected originals before publication. Do not export an entire research archive
+merely to pass a candidate, derivation or report to another role. ED/MPS state
+retention remains numerical-owned.
+
 
 Use an existing supported retained category to prepare a fresh research input
 directory. This calls the public category exporter and snapshots the full data,
@@ -3516,7 +3628,7 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 
 `previous` identifies the original retained candidate, not a new submission in
 this session. The lattice proposer receives the complete original numerical analysis and
-separate comparison; `respond` requires both references. It may retain the model
+separate comparison; `decide` requires both references. It may retain the model
 with no new revision, or submit a justified successor. This does not overwrite
 earlier decisions, observations or comparisons and does not start a new numerical
 study. Follow-up microscopic proposals go through the physical input boundary
@@ -3709,42 +3821,47 @@ derived index supplies no truth rank or inherited program qualification.
 Add `--max-research-rounds 2` to enable up to two fresh lattice research contexts
 across initial selection and both candidate-feedback boundaries. The value is an example
 allocation, separate from candidate checks and numerical rounds. The lattice
-proposer can use `research_decision` with `decision = continue`, its own `reason`
-and immutable `sources`; the driver carries the same task and complete history
-forward without a new operator-written scientific brief. No model, principle or
-check is required. `pause` and `complete_episode` stop research routing without
-a phase verdict. End the current session to deliver these requests. The latest
-research decision applies before model selection.
-After candidate-check or numerical feedback, use `respond` on `previous` with
-`decision=research`, an intended inquiry in `reason`, and all required frozen
-feedback. This requests research without another numerical task or model edit.
-All three entry points share the invocation's research allowance. Use `stop`
-with a `stop_kind` to pause or complete a candidate episode. Old research guides
-remain historical references when a new comparison/feedback stage begins.
+proposer uses `decide(action=research)` with its intended inquiry and immutable
+`sources`; no Hamiltonian or principle is required. All initial and feedback
+entry points use this same operation and share the research allowance. Use
+`action=stop` and a scoped `stop_kind` to pause or complete an episode. Successful
+decision delivery ends the turn. A committed decision survives loss of its tool
+acknowledgement and can be restored without a fresh inference request.
 
-The lattice proposer requests a check using `principle.check_request` with `question` and
-immutable `resources`; the principle and its note are included automatically.
-No request is inferred from an unchecked principle. Every requested subject in
-one session receives a separate check context, followed by one fresh lattice
-feedback session containing all reports and original evidence. The current
-feedback guide supplies exact principle/check identifiers, the prior explicit
-continuation when present, and remaining rounds.
-Historical feedback is retained without becoming another unanswered batch.
+`decide(action=check)` explicitly selects named `subjects`, a `question`
+and allowed `resources`. A principle alone does not dispatch anything. Each
+selected subject receives a separate check context; a fresh lattice research
+context receives the original reports, programs, results and failures. Cite the
+current feedback before choosing the next action. No fabricated principle
+revision is required just to deliver a decision. Earlier guides remain historical
+references, not another batch of mandatory checks.
 
-`construction-checks/research-*/`, `candidate-checks/check-*/construction-research/`
-and `feedback-research-*/` preserve each request, check, evidence and
-feedback at their respective entry points. `result.json.research_rounds_completed`
-records total consumption, and `construction_research` / `research_continuations` record the
-current research run and pending requests. `research_round_limit_reached`,
-`research_feedback_required` and `stage_incomplete` are operational nonresults,
-not rejected principles or phases. `research_paused` and
-`research_episode_completed` report the lattice proposer's scoped research stop.
-A frozen model response explicitly selects
-the existing candidate path, leaving optional construction questions as research
-material. No model submission or positive check is required for a research-only
-episode. The public Python `run_construction_research` entry can also consume an
-existing lattice research run with the caller's isolated-role `launch` callback;
-it requires no numerical policy, execution pool or solver.
+`lattice-NNNN/research-*/` and `lattice-NNNN/check-*/` retain requests,
+original checks and fresh lattice feedback. Both branches return to the same
+`run_lattice_research` decision consumer. `result.json.research_rounds_completed`
+records total research-context consumption; `research_continuations` retains
+the decision, selected candidate, current run and pending work for each entry.
+`research_round_limit_reached`, `research_feedback_required`,
+`candidate_checks_required` and `stage_incomplete` do not reject a phase.
+A scoped stop preserves its `stop_kind`. No model submission or positive check
+is required for a research-only episode.
+
+The public Python `run_lattice_research` accepts a committed `research_run`, or
+an explicit `candidate` containing `proposal_run`, `revision` and original
+`checks`. Supply `category_root` and `max_check_rounds` when requesting automatic
+candidate conformance checks. Without a category/check allocation it can deliver
+an analytical decision without a numerical policy, execution pool or solver.
+The caller's `launch` callback retains role isolation. `completed_check_run`
+receives an already committed first candidate check against the exact prepared
+request; a changed candidate requires its own evidence. Missing allocation is
+reported as pending work, not an automatic retry or scientific refusal.
+
+The old nested `run_construction_research` and `run_candidate_checks` entry
+points are retired. Their scientific roles use this one consumer; historical
+reports retain their producing paths and readers. DSH still owns interrupted
+conversation recovery. Use its original checkpoint to resume an unfinished role,
+or deliver an independently completed check/study through its explicit input;
+this driver does not resume partial calculations or relaunch failed inference.
 
 `calculate(code=...)` accepts an exact immutable research resource as well as a
 draft. Supply the new input resources and declared outputs explicitly. Retained
@@ -3767,10 +3884,11 @@ It does not qualify supplied physical claims. A brief alone uses the existing
 default interpretation profile; an unavailable profile remains an explicit
 nonresult. Initial request provenance records which entry was supplied.
 
-The lattice proposer selects its initial submitted revision with a final
-`respond`/`continue` citing its record. In feedback it responds to `previous`,
-citing every required check or both frozen analyses. A revision selects its
-already submitted direct successor with `successor_revision`. The driver sends
+The lattice proposer uses `decide(action=study, candidate=...)` to select an
+exact candidate record resource from `describe.decision_guidance.candidates`.
+It cites the candidate and, in feedback, every required check or both frozen
+analyses. A revised candidate is selected directly; the original candidate need
+not act as an intermediate selector. The driver sends
 each selected model/source pair to a fresh `proposal-check` context and then
 returns the report to the lattice proposer. New candidates are checked again;
 the original checks and nonselected/failed submissions remain. Generated checks

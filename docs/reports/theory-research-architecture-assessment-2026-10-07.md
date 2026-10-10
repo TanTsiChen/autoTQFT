@@ -1386,3 +1386,32 @@ The later exact-coefficient follow-up does not require repeating
 unaffected matrix mathematics. No shared Worker change is included; #211 remains
 open at this checkpoint. The compact logs and recovery patch are retained;
 ordinary test staging is removed by the existing test owners.
+
+### Diagnostic repair merge closeout — 2026-10-10
+
+PR #215 is merged into main at `33e00776f8b7785c5c5a17204dd60bb58c375d5b`
+with user authorization; #214 is closed. Three independent reviews of
+`c343ef76c4f357b3ed04329a1e2e06fe2d35a556` found no actionable issue.
+Their overlapping selections of 69, 69 and 70 cases are not added together.
+The merge tree is identical to that reviewed head, and main's remote privacy
+check passes.
+
+Full-chain ran bounded checks on the exact merge commit:
+
+- Eight tests passed without skips in 102.108 seconds: persistent-worker
+  EOF/cleanup separation and known exits; operational nonresults; original
+  evidence binding; CLI native unavailability; actual Julia failure; genuine
+  multiplicity complete NF/NFR; and fresh matrix products with cold reopening.
+- `check_exit_diagnostics`, `check_scalar_exit_diagnostics`,
+  `check_observed_capture` and `probe_deadline_controls` passed. These include
+  real short-child exits/signals, captured versus streamed stderr, invalid
+  UTF-8, observation failure and process-deadline controls.
+
+The existing full-chain checkout and qualified environment were reused.
+Compact output is `WORK/shared-host-lifetime-20261009-09hcswhn/pr215-merged-checks.log`;
+test-owned temporary outputs were removed normally. Other sessions, active
+research and original scientific evidence were not modified. No large proof,
+live-model campaign, general discovery efficacy or full release was rerun.
+The repair does not recover the historical rank-24 exit code or establish its
+cause. The finite diagnostic correction is complete; #211 review/main
+integration and numerical-owner receiving remain separate obligations.

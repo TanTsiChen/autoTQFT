@@ -1,6 +1,7 @@
 """One-per-session Python worker for the DeepSeek Harness integration.
 
-Speaks newline-delimited JSON-RPC 2.0 on stdio.  Dispatches program verbs to
+The direct entry speaks newline-delimited JSON-RPC 2.0 on stdio; the hosted
+entry uses retained single-operation transport. Both dispatch program verbs to
 ``autotqft.search.programs`` and validation to the public evidence bridge.
 Separate proposal, numerical, comparison and check-production sessions bind
 their realization-owned tools; none is served in the category exploration union.
@@ -57,7 +58,7 @@ def _git(*args):
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
                  numerical_execution=None, check_task=None, numerical_context=None,
-                 operator_roots=None, operator_briefs=None, operator_policies=None, lattice_context=None):
+                 operator_roots=None, operator_briefs=None, operator_policies=None, lattice_context=None, research_products=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         # Realization roles and the operator are never included in the category exploration union.
@@ -73,7 +74,7 @@ class Worker:
             self.run_root.mkdir(parents=True, exist_ok=True)
         if program == "lattice-proposal":
             from autotqft.realization.lattice_program import Session
-            self.lattice_session = Session(self.run_root, lattice_task, context=lattice_context)
+            self.lattice_session = Session(self.run_root, lattice_task, context=lattice_context, products=research_products)
             self.ledger["lattice_proposal"] = self.lattice_session.ledger
             self.ledger["errors"] = self.lattice_session.previous_errors
         if program == "numerical-study":
@@ -90,11 +91,11 @@ class Worker:
                 raise
         if program == "proposal-check":
             from autotqft.realization.proposal_check_program import Session
-            self.check_session = Session(self.run_root, check_task)
+            self.check_session = Session(self.run_root, check_task, products=research_products)
             self.ledger["proposal_check"] = self.check_session.ledger
         if program == "target-comparison":
             from autotqft.realization.comparison_program import Session
-            self.comparison_session = Session(self.run_root, comparison_task)
+            self.comparison_session = Session(self.run_root, comparison_task, products=research_products)
             self.ledger["target_comparison"] = self.comparison_session.ledger
         if program == "operator":
             from autotqft.realization.operator_program import Session
@@ -142,6 +143,18 @@ class Worker:
              "served_in_this_session": p.manifest["name"] in served,
              "description": p.manifest["description"]}
             for p in self.registry.values()]}
+
+    def proposal_slots(self):
+        """Count retained work, independently of a containing call's outcome.
+
+        A method attempt which emits a candidate is already represented in
+        candidates. Its report or typed nonresult counts through experiments.
+        An unfinished input has no whole-attempt disposition to charge.
+        """
+        return (sum(isinstance(row.get("candidate_record_id"), str)
+                    for row in self.ledger["candidates"])
+                + sum(not isinstance(row.get("candidate_record_id"), str)
+                      for row in self.ledger.get("method_development", {}).get("experiments", [])))
 
     def _served_or_empty(self):
         try:
@@ -217,7 +230,7 @@ class Worker:
         return program.call(verb, params, self)
 
 
-def _error(cls, reason, code):
+def error_reply(cls, reason, code):
     return {"code": code, "message": reason, "data": {"class": cls, "reason": reason}}
 
 
@@ -257,8 +270,8 @@ def _frames(stdin):
             yield line.decode("utf-8", "replace")
 
 
-def serve(stdin=sys.stdin, stdout=sys.stdout):
-    worker = Worker(os.environ.get("AUTOTQFT_RUN_ROOT", ""),
+def configured_worker():
+    return Worker(os.environ.get("AUTOTQFT_RUN_ROOT", ""),
                     os.environ.get("AUTOTQFT_PROGRAM", "finite-symmetry"),
                     os.environ.get("AUTOTQFT_LATTICE_TASK"),
                     os.environ.get("AUTOTQFT_NUMERICAL_TASK"),
@@ -269,7 +282,28 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
                     os.environ.get("AUTOTQFT_OPERATOR_ROOTS"),
                     os.environ.get("AUTOTQFT_OPERATOR_BRIEFS"),
                     os.environ.get("AUTOTQFT_OPERATOR_POLICIES"),
-                    os.environ.get("AUTOTQFT_LATTICE_CONTEXT"))
+                    os.environ.get("AUTOTQFT_LATTICE_CONTEXT"),
+                    os.environ.get("AUTOTQFT_RESEARCH_PRODUCTS") or None)
+
+
+def execute(worker, request_id, method, params):
+    """Dispatch once; both transports retain the same typed result boundary."""
+    try:
+        result = worker.dispatch(method, params)
+        return {"jsonrpc": "2.0", "id": request_id, "result": result}
+    except Exception as exc:
+        if _is_refusal(exc):
+            worker.ledger["errors"].append({"method": method, "class": exc.cls, "reason": exc.reason})
+            error = error_reply(exc.cls, exc.reason, -32010)
+        else:
+            worker.ledger["errors"].append({"method": method, "class": "implementation_failure",
+                "reason": type(exc).__name__, "traceback": traceback.format_exc()})
+            error = error_reply("implementation_failure", "worker verb failed: " + type(exc).__name__, -32011)
+        return {"jsonrpc": "2.0", "id": request_id, "error": error}
+
+
+def serve(stdin=sys.stdin, stdout=sys.stdout):
+    worker = configured_worker()
     integer_error = False
 
     def parse_integer(token):
@@ -299,25 +333,13 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
             worker.close()
             _emit(stdout, {"jsonrpc": "2.0", "id": request_id, "result": {"ok": True}})
             return 0
-        try:
-            if integer_error:
-                raise WorkerRefused(
-                    "unsupported", "JSON integer exceeds the configured Python conversion limit "
-                    "(%s digits); no method was dispatched." % sys.get_int_max_str_digits())
-            result = worker.dispatch(method, params)
-            reply = {"jsonrpc": "2.0", "id": request_id, "result": result}
-        except Exception as exc:
-            if _is_refusal(exc):
-                # A typed nonresult; the class survives a __main__ import of this module.
-                worker.ledger["errors"].append({"method": method, "class": exc.cls, "reason": exc.reason})
-                reply = {"jsonrpc": "2.0", "id": request_id, "error": _error(exc.cls, exc.reason, -32010)}
-            else:  # implementation failure: traceback stays local
-                worker.ledger["errors"].append({
-                    "method": method, "class": "implementation_failure",
-                    "reason": type(exc).__name__, "traceback": traceback.format_exc()})
-                reply = {"jsonrpc": "2.0", "id": request_id,
-                         "error": _error("implementation_failure",
-                                         "worker verb failed: " + type(exc).__name__, -32011)}
+        if integer_error:
+            reply = {"jsonrpc": "2.0", "id": request_id, "error": error_reply("unsupported",
+                "JSON integer exceeds the configured Python conversion limit "
+                "(%s digits); no method was dispatched." % sys.get_int_max_str_digits(), -32010)}
+            worker.ledger["errors"].append({"method": method, **reply["error"]["data"]})
+        else:
+            reply = execute(worker, request_id, method, params)
         _reassert_blocking(stdin, stdout, sys.stderr)
         worker.checkpoint()
         _emit(stdout, reply)
@@ -333,6 +355,14 @@ def _emit(stdout, reply):
 
 def main():
     """Serve on a private duplicate of stdout; ordinary stdout joins stderr."""
+    if '--persistent' in sys.argv:
+        from autotqft.worker_transport import serve as persistent_serve
+        run_root = Path(os.environ['AUTOTQFT_RUN_ROOT'])
+        run_root.mkdir(parents=True, exist_ok=True)
+        with (run_root / 'worker.log').open('a', buffering=1) as log:
+            os.dup2(log.fileno(), sys.stdout.fileno())
+            os.dup2(log.fileno(), sys.stderr.fileno())
+            return persistent_serve(configured_worker, run_root)
     protocol = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8", buffering=1)
     sys.stdout.flush()
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())

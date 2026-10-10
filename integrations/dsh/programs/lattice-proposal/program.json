@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "General lattice-model@v2 research and authoring for a prepared category/TQFT task: read inputs, retrieve public sources, run confined diagnostics, retain construction principles and reasoned successors, check definitions, freeze proposals and respond to feedback. Research carries no independent-check, phase or admission authority. No numerical planning or generated-code adoption.",
+ "description": "General lattice-model@v2 research and authoring for a prepared category/TQFT task: read inputs, retrieve public sources, run confined diagnostics, retain construction principles and reasoned successors, check definitions, freeze proposals and select the next research, check, study or stop action. Research carries no independent-check, phase or admission authority. No numerical planning or generated-code adoption.",
  "verbs": [
   {
    "name": "category_data",
@@ -15,7 +15,9 @@
    "firewall_class": "literature_informed",
    "module": "autotqft.realization.lattice_program",
    "function": "category_data",
-   "output_schema": {"type": "object"}
+   "output_schema": {
+    "type": "object"
+   }
   },
   {
    "name": "describe",
@@ -73,16 +75,6 @@
    "firewall_class": "literature_informed",
    "module": "autotqft.realization.lattice_program",
    "function": "propose",
-   "output_schema": {
-    "type": "object"
-   }
-  },
-  {
-   "name": "respond",
-   "role": "author",
-   "firewall_class": "literature_informed",
-   "module": "autotqft.realization.lattice_program",
-   "function": "respond",
    "output_schema": {
     "type": "object"
    }
@@ -158,11 +150,11 @@
    }
   },
   {
-   "name": "research_decision",
+   "name": "decide",
    "role": "author",
    "firewall_class": "literature_informed",
    "module": "autotqft.realization.lattice_program",
-   "function": "research_decision",
+   "function": "decide",
    "output_schema": {
     "type": "object"
    }

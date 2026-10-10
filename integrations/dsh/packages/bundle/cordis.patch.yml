@@ -64,7 +64,7 @@
         checkout: !!js process.env.AUTOTQFT_CHECKOUT ?? process.cwd()
         runRoot: !!js process.env.AUTOTQFT_RUN_ROOT ?? ''
         program: !!js process.env.AUTOTQFT_PROGRAM ?? 'finite-symmetry'
-        requestTimeoutMs: 3600000
+        requestTimeoutMs: 30000
     - id: autotqft-tools
       name: '@autotqft/dsh-bundle/tools'
     - id: autotqft-policy

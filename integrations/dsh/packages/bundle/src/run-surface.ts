@@ -5,6 +5,7 @@
  * @module @autotqft/dsh-bundle/run-surface
  */
 
+import { SHARED_TOOLS } from './tools.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
@@ -82,6 +83,7 @@ interface WorkerLedger {
     input_binding: { sha256: string; byte_count: number }
     revisions: Array<{ revision: string; status: string; artifact: string; model_binding: { sha256: string; byte_count: number } }>
     responses: unknown[]
+    decision?: { resource: string; sha256: string; byte_count: number } | null
   }
   numerical_study?: {
     input_bindings: Record<string, { sha256: string; byte_count: number }>
@@ -177,7 +179,7 @@ export function profileDrift(input: {
     if (expectedProfile !== input.installedProfileDigest) return `installed profile patch ${input.installedProfileDigest} differs from the checkout's ${expectedProfile}`
   }
   const rank: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, prepared_context: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
-  const expected = new Set<string>(['autotqft_list_programs'])
+  const expected = new Set<string>(SHARED_TOOLS)
   for (const program of input.programs) {
     for (const tool of program.allowed_dsh_tools) expected.add(tool)
     for (const verb of program.verbs) {
@@ -379,12 +381,20 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   await agent.whenIdle()
   let terminal: 'completed' | 'failed' | 'interrupted' | 'accounting_mismatch' | 'profile_drift' = 'failed'
   try {
-    agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
-    await agent.whenIdle()
+    // The owning Worker has already validated a restored checkpoint. A committed
+    // lattice choice needs delivery, not another model request or re-execution.
+    const restoredDecision = resumeId !== undefined && worker.config.program === 'lattice-proposal'
+      && (await worker.call('ledger', {}) as WorkerLedger).lattice_proposal?.decision != null
+    if (!restoredDecision) {
+      agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
+      await agent.whenIdle()
+    }
     if (worker.config.program === 'numerical-study' && numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure) !== 'interrupted') {
+      await worker.drain()
       await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
         agent.followup(createUserMessage({ content: [{ type: 'text', text: message }], source: { kind: 'user' } }))
         await agent.whenIdle()
+        await worker.drain()
         return numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure)
       }, undefined, undefined, numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure))
     }
@@ -394,6 +404,14 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     terminal = worker.config.program === 'numerical-study' ? (numericalOutcome === 'unavailable' ? 'failed' : numericalOutcome)
       : ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
   } finally {
+    // Finish accounting from accepted operations without another model request.
+    // Closing this host elsewhere never kills their independent execution.
+    try { await worker.drain() }
+    catch (error) {
+      if (worker.workerExitState !== 'crashed') throw error
+      terminal = 'failed'
+      internals.stderr.write(`autotqft-run: accepted operation unavailable; preserving session and original evidence: ${error instanceof Error ? error.message : String(error)}\n`)
+    }
     // Export the durable in-memory session log as plain JSONL into the run
     // root (the backend's write-behind file may lag); keep the backend copy too.
     let logArtifact: string | null = null
@@ -422,7 +440,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     let workerLedger: WorkerLedger = {}
     let ledgerSource: 'rpc' | 'disk' | 'none' = 'none'
     try {
-      workerLedger = await worker.call('ledger', {}, 30_000) as WorkerLedger
+      workerLedger = await worker.call('ledger', {}) as WorkerLedger
       ledgerSource = 'rpc'
     } catch (error) {
       internals.stderr.write(`autotqft-run: worker ledger unavailable over the protocol: ${error instanceof Error ? error.message : String(error)}\n`)
@@ -443,8 +461,10 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const comparison = program?.coordinate === 'comparison'
     const checking = program?.coordinate === 'check'
     if (checking && workerLedger.proposal_check === undefined) terminal = 'accounting_mismatch'
+    else if (checking && workerLedger.proposal_check?.report != null) terminal = 'completed'
     const symbolic = program?.coordinate === 'symbolic'
     if (lattice && workerLedger.lattice_proposal === undefined) terminal = 'accounting_mismatch'
+    else if (lattice && workerLedger.lattice_proposal?.decision != null) terminal = 'completed'
     if (numerical && workerLedger.numerical_study === undefined) terminal = 'accounting_mismatch'
     if (comparison && workerLedger.target_comparison === undefined) terminal = 'accounting_mismatch'
     if (symbolic && workerLedger.symbolic_study === undefined) terminal = 'accounting_mismatch'
@@ -528,7 +548,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       program: {
         name: worker.config.program, version: program?.version ?? '0.0.0',
         coordinate: program?.coordinate ?? 'symmetry', heavy: hello.programs.some(p => p.heavy),
-        method_label: { program: worker.config.program, route: selection.provider, model: selection.model, ruleset: `dsh-tools-on@${config.bundleVersion}`, feedback_round_count: lattice ? workerLedger.lattice_proposal?.responses.length ?? 0 : policy.budget.validation_requests, configured_tools: [...policy.allowed].sort() },
+        method_label: { program: worker.config.program, route: selection.provider, model: selection.model, ruleset: `dsh-tools-on@${config.bundleVersion}`, feedback_round_count: lattice ? (workerLedger.lattice_proposal?.responses.length ?? 0) + Number(workerLedger.lattice_proposal?.decision != null) : policy.budget.validation_requests, configured_tools: [...policy.allowed].sort() },
       },
       firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: [program?.firewall_class ?? 'source_blind', 'none'], external_rows_loaded: false },
       budget: {
@@ -556,7 +576,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         lattice_proposal: {
           input_binding: workerLedger.lattice_proposal.input_binding,
           ledger_artifact: 'worker/ledger.json',
-          response_count: workerLedger.lattice_proposal.responses.length,
+          response_count: workerLedger.lattice_proposal.responses.length + Number(workerLedger.lattice_proposal.decision != null),
           revisions: workerLedger.lattice_proposal.revisions.map(({ revision, status, artifact, model_binding }) => ({ revision, status, artifact, model_binding })),
         },
       },
@@ -628,7 +648,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     // accounting_mismatch and the violations stay beside it.
     if (ledgerSource === 'rpc') {
       try {
-        const verdict = await worker.call('validate_run_manifest', { manifest: { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${'0'.repeat(64)}`, body } }, 30_000) as { conforms: boolean; errors: string[] }
+        const verdict = await worker.call('validate_run_manifest', { manifest: { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${'0'.repeat(64)}`, body } }) as { conforms: boolean; errors: string[] }
         if (!verdict.conforms) {
           internals.stderr.write(`autotqft-run: manifest violates autotqft-dsh-run@v1: ${verdict.errors.join('; ')}\n`)
           writeFileSync(join(root, 'session', 'contract-violations.json'), JSON.stringify({ authority: AUTHORITY, errors: verdict.errors }, null, 1) + '\n')
@@ -641,6 +661,16 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         terminal = 'accounting_mismatch'
       }
     }
+    // Join the writer, including cleanup and late accounting calls, before
+    // sealing its checkpoint. Observation outages leave finalization pending.
+    try { await worker.drain(true) }
+    catch (error) {
+      if (worker.workerExitState !== 'crashed') throw error
+      body.terminal.state = terminal = 'failed'
+    }
+    body.dsh.worker.exit_state = worker.workerExitState
+    if (body.session.worker_ledger_sha256 !== undefined)
+      body.session.worker_ledger_sha256 = sha256(readFileSync(join(root, 'worker/ledger.json')))
     const manifest = { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${sha256(JSON.stringify(body))}`, body }
     writeFileSync(join(root, 'autotqft-dsh-run.json'), JSON.stringify(manifest, null, 1) + '\n')
     internals.stdout.write(`autotqft-run: ${terminal} (worker ledger from ${ledgerSource}) ${join(root, 'autotqft-dsh-run.json')}\n`)

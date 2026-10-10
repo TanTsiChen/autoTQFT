@@ -1,4 +1,5 @@
 """Check-production boundaries; these controls do not qualify generated mathematics."""
+from autotqft.lattice.materials_test import fixture_file
 import json
 from pathlib import Path
 import tempfile
@@ -9,7 +10,7 @@ from autotqft.backends import confined
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import lattice_research
 from autotqft.realization.lattice_task import binding, json_text, read_scoped_check, read_task, freeze_task
-from autotqft.realization.proposal_check_program import prepare_check_task, reopen_check_run
+from autotqft.realization.proposal_check_program import prepare_check_task, reopen_check_run, read_check_product
 
 
 class CheckRoleTest(unittest.TestCase):
@@ -34,6 +35,78 @@ class CheckRoleTest(unittest.TestCase):
                            'claim': 'Selected finite relation', 'scope': 'Supplied input only',
                            'findings': 'No complete independent calculation in this fixture.'}],
                           'phase_assessment': phase})
+
+    def test_selected_check_reopens_without_worker_or_unrelated_attempts(self):
+        self.draft('unused.txt', "raise ValueError('unrelated failed attempt')")
+        unused = self.call('calculate', code='unused.txt', seconds=5)
+        self.assertEqual(unused['status'], 'execution_failed')
+        self.draft('checker.txt', 'print(3 * 7)')
+        selected = self.call('calculate', code='checker.txt', seconds=5)
+        output = next(ref for ref in selected['files'] if ref['resource'].endswith('/stdout.txt'))
+        self.draft('report.json', self.report_draft())
+        report = self.call('report', report='report.json', checker='calculations/0002/code.txt',
+                           evidence=[output['resource']])
+        self.worker.checkpoint()
+        root = self.root / 'run/checks'
+        before = read_check_product(root, self.root / 'task', report=report)
+        kept = {r['resource'] for r in before['resources']}
+        self.assertIn('calculations/0002/record.json', kept)
+        self.assertIn('calculations/0002/code.txt', kept)
+        self.assertFalse(any(key.startswith('calculations/0001/') for key in kept))
+        (fixture_file(self.root / 'run/worker/ledger.json')).unlink()
+        for path in (root / 'calculations/0001').iterdir():
+            fixture_file(path).unlink()
+        self.assertEqual(read_check_product(root, self.root / 'task', report=report), before)
+        (fixture_file(root / output['resource'])).write_bytes(b'changed result')
+        with self.assertRaises(ValueError):
+            read_check_product(root, self.root / 'task', report=report)
+
+    def test_check_reader_is_independent_of_theory_worker_and_research_history(self):
+        import subprocess
+        import sys
+
+        self.draft('report.json', self.report_draft())
+        report = self.call('report', report='report.json', checker='inputs/method.txt',
+                           evidence=['inputs/claim.json'])
+        _, files, _ = read_task(self.root / 'task', role='proposal_check')
+        payload = {'files': {name: raw.decode() for name, raw in files.items()},
+                   'resources': {name: raw.decode() for name, raw in self.worker.check_session.resources.items()},
+                   'report': report['report']}
+        probe = '''import builtins, json, sys
+original = builtins.__import__
+def isolated(name, *args, **kwargs):
+    if name.startswith(('autotqft.realization', 'autotqft.dshworker', 'autotqft.search', 'autotqft.backends')):
+        raise AssertionError('Scientific check reader imported its host: ' + name)
+    return original(name, *args, **kwargs)
+builtins.__import__ = isolated
+from autotqft.lattice.checks import read_check, subject_bindings
+d = json.load(sys.stdin)
+result = read_check(json.dumps(d['report']).encode(), subject=subject_bindings({k:v.encode() for k,v in d['files'].items()}),
+                    read=lambda ref: d['resources'][ref['resource']].encode())
+assert result['report']['checks'][0]['status'] == 'unresolved'
+assert result['report']['phase_assessment'] == 'not_assessed'
+'''
+        result = subprocess.run([sys.executable, '-B', '-c', probe], input=json_text(payload),
+                                text=True, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_check_product_binds_question_not_just_subject(self):
+        self.draft('report.json', self.report_draft())
+        report = self.call('report', report='report.json', checker='inputs/method.txt', evidence=['inputs/claim.json'])
+        with self.assertRaisesRegex(ValueError, 'committed report reference'):
+            read_check_product(self.root / 'run/checks', self.root / 'task', report=None)
+        prepare_check_task(self.root / 'different-question', brief='Prove a strictly stronger statement.',
+                           subjects={'principle_binding': ('claim.json', self.claim)},
+                           references=[('method.txt', b'def run(x): return x')])
+        with self.assertRaisesRegex(ValueError, 'selected request'):
+            read_check_product(self.root / 'run/checks', self.root / 'different-question', report=report)
+
+    def test_subject_names_do_not_choose_a_construction_framework(self):
+        raw = b'%PDF-1.7\nOriginal derivation transport control'
+        prepare_check_task(self.root / 'named', brief='Compare these explicitly identical subjects.',
+                           subjects={'derivation': ('derivation.pdf', raw), 'reference': ('derivation.pdf', raw)})
+        worker = Worker(self.root / 'named-run', 'proposal-check', check_task=self.root / 'named')
+        self.assertEqual(worker.check_session.subject, {'derivation': binding(raw), 'reference': binding(raw)})
 
     def test_control_subjects_are_bound_and_retained_without_candidate_rejection(self):
         from autotqft.realization.lattice_task import definition_or_source_defects
@@ -190,7 +263,7 @@ class CheckRoleTest(unittest.TestCase):
         example = Path(__file__).resolve().parents[3] / 'harness/contracts/examples/lattice-v2/square-fermion.json'
         model = {'format': 'lattice-model@v2', 'units': {'energy': 'E', 'length': 'a'},
             'lattice': {'vectors': [[1]], 'basis': [{'id': 'A', 'position': [0]}]},
-            'local_spaces': json.loads(example.read_text())['local_spaces'], 'assignment': {'A': 'F'},
+            'local_spaces': json.loads(fixture_file(example).read_text())['local_spaces'], 'assignment': {'A': 'F'},
             'domains': {'bond': {'members': ['a', 'b'], 'records': [{'id': 'selected', 'members': {
                 'a': {'basis': 'A', 'cell': [0]}, 'b': {'basis': 'A', 'cell': [2]}}}]}},
             'terms': [{'id': 'hop', 'domain': 'bond', 'coefficient': {'complex': [{'rational': [1, 3]}, {'rational': [1, 2]}]},
@@ -223,14 +296,14 @@ class CheckRoleTest(unittest.TestCase):
         with self.assertRaisesRegex(WorkerRefused, 'already frozen'):
             self.call('action', model=retained['resource'], states=[[0, 1, 1]])
         output = next(r for r in action['files'] if r['resource'].endswith('/output-action.json'))
-        (self.root / 'run/checks' / output['resource']).write_text('{}')
+        (fixture_file(self.root / 'run/checks' / output['resource'])).write_text('{}')
         with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
             reopen_check_run(self.root / 'run', self.root / 'task')
 
     def test_unrestricted_boson_action_is_not_a_hidden_cutoff_or_zero_on_invalid_input(self):
         import sympy as s
         path = Path(__file__).resolve().parents[3] / 'harness/contracts/examples/lattice-v2/ordinary-boson.json'
-        model = json.loads(path.read_text())
+        model = json.loads(fixture_file(path).read_text())
         model.pop('conditions')
         model['instance']['shape'] = [1, 1]
         model['domains'] = {'site': {'members': ['a'], 'records': [{'id': 'one', 'members': {
@@ -297,7 +370,7 @@ class CheckRoleTest(unittest.TestCase):
                  'subject.json': ('check_subject', b'{}')}
         with self.assertRaises(ValueError):
             freeze_task(self.root / 'target', role='proposal_check', files=files)
-        (self.root / 'task/claim.json').write_bytes(b'{}')
+        (fixture_file(self.root / 'task/claim.json')).write_bytes(b'{}')
         with self.assertRaises(ValueError):
             read_task(self.root / 'task', role='proposal_check')
         with self.assertRaises(WorkerRefused):
@@ -310,7 +383,7 @@ class CheckRoleTest(unittest.TestCase):
         self.draft('report.json', self.report_draft())
         self.draft('checker.txt', 'def check(x): return None')
         answer = self.call('report', report='report.json', checker='drafts/checker.txt', evidence=['inputs/claim.json'])
-        raw = (self.root / 'run/checks/report.json').read_bytes()
+        raw = (fixture_file(self.root / 'run/checks/report.json')).read_bytes()
         report = read_scoped_check(raw, {'principle_binding': binding(self.claim)})
         self.assertEqual(report['qualification'], 'required_separately')
         self.assertEqual(report['checker']['source_binding'], binding(b'def check(x): return None'))
@@ -319,7 +392,7 @@ class CheckRoleTest(unittest.TestCase):
                              ('calculate', {'code': 'checker.txt'}),
                              ('report', {'report': 'report.json', 'checker': 'inputs/method.txt', 'evidence': ['inputs/claim.json']})]:
             with self.assertRaises(WorkerRefused): self.call(verb, **params)
-        self.assertEqual(raw, (self.root / 'run/checks/report.json').read_bytes())
+        self.assertEqual(raw, (fixture_file(self.root / 'run/checks/report.json')).read_bytes())
         with self.assertRaises(ValueError): read_scoped_check(raw, {'principle_binding': binding(b'other')})
 
     def test_completed_check_reopening_requires_original_inputs_and_all_materials(self):
@@ -336,7 +409,7 @@ class CheckRoleTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'prepared inputs'):
             reopen_check_run(self.root / 'run', self.root / 'other')
         path = self.root / 'run/checks/materials/checker.txt'
-        path.write_text('changed checker')
+        fixture_file(path).write_text('changed checker')
         with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
             reopen_check_run(self.root / 'run', self.root / 'task')
 
@@ -356,8 +429,8 @@ class CheckRoleTest(unittest.TestCase):
         other.dispatch('proposal-check.write', {'name': 'report.json', 'text': self.report_draft()})
         other.dispatch('proposal-check.report', {'report': 'report.json', 'checker': 'inputs/method.txt',
                                                 'evidence': ['inputs/claim.json']})
-        self.assertEqual((self.root / 'run/checks/report.json').read_bytes(),
-                         (self.root / 'flat-run/checks/report.json').read_bytes())
+        self.assertEqual((fixture_file(self.root / 'run/checks/report.json')).read_bytes(),
+                         (fixture_file(self.root / 'flat-run/checks/report.json')).read_bytes())
 
     def test_invalid_phase_does_not_freeze_materials_or_prevent_correction(self):
         self.draft('report.json', self.report_draft(phase='verified'))
@@ -390,7 +463,7 @@ class CheckRoleTest(unittest.TestCase):
         ref = next(r for r in out['files'] if r['resource'].endswith('/stdout.txt'))
         self.assertEqual(self.call('read', resource=ref['resource'])['text'].strip(), '49')
         self.assertEqual(out['input_bindings'][0]['sha256'], binding(b'{"n":7}')['sha256'])
-        private = self.root / 'outside.txt'; private.write_text('outside-canary')
+        private = self.root / 'outside.txt'; fixture_file(private).write_text('outside-canary')
         self.draft('denied.txt', 'print(open(' + repr(str(private)) + ').read())')
         denied = self.call('calculate', code='denied.txt')
         self.assertNotEqual(denied['status'], 'completed')

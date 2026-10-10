@@ -14,14 +14,15 @@ from pathlib import Path
 import jsonschema
 
 from autotqft.backends import confined
+from autotqft.lattice import materials
+from autotqft.lattice.checks import read_check, subject_bindings
 from autotqft.realization import lattice_research
 from autotqft.realization.lattice_task import (
     JSON_SELECTION, JSON_SELECTIONS, JSON_KEYS, artifact_name, binding, freeze_task, json_text,
-    read_scoped_check, read_task, text_page)
+    read_scoped_check, read_task, text_page, reference_name)
 from autotqft.search.programs import AUTHORITY
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
-SUBJECTS = ({"principle_binding"}, {"model_binding", "source_binding"})
 
 
 def json_data(raw):
@@ -34,41 +35,26 @@ def json_data(raw):
     return value
 
 
-def subject_bindings(files):
-    """Bind the exact supplied claim/model; this authenticates no scientific origin."""
-    index = json_data(files["subject.json"])
-    if not isinstance(index, dict) or set(index) not in SUBJECTS:
-        raise ValueError("Select one principle or one model/source pair.")
-    result = {}
-    for key, ref in index.items():
-        if not isinstance(ref, dict) or set(ref) != {"name", "sha256", "byte_count"}:
-            raise ValueError("A check subject needs a bound input file.")
-        name = artifact_name(ref["name"])
-        if type(ref["byte_count"]) is not int or not isinstance(ref["sha256"], str):
-            raise ValueError("Invalid check subject binding types.")
-        expected = {k: ref[k] for k in ("sha256", "byte_count")}
-        if name in {"subject.json", "brief.md"} or name not in files or binding(files[name]) != expected:
-            raise ValueError("Missing or changed check subject.")
-        result[key] = expected
-    return result
-
-
 def prepare_check_task(output, *, brief, subjects, references=()):
     """Freeze an explicit check request without importing a proposer's whole history.
 
-subjects maps the existing subject-binding keys to (flat name, bytes) pairs.
+subjects maps explicit subject names to (flat name, bytes) pairs. Names are
+labels chosen by the caller, not a registry of allowed construction types.
 References are selected (flat name, bytes) pairs, never recursively followed.
 The caller owns scientific selection and exposure; a filename is not a firewall.
 """
-    if set(subjects) not in SUBJECTS or not brief.strip():
+    if not subjects or not brief.strip():
         raise ValueError("A nonempty brief and an explicit check subject are required.")
     files = {"brief.md": ("brief", brief.encode("utf-8"))}
     index = {}
     for key, (name, raw) in subjects.items():
-        artifact_name(name)
+        artifact_name(name, allow_pdf=True, allow_binary=True)
+        if name in files and files[name][1] == raw and name != 'brief.md':
+            index[key] = {"name": name, **binding(raw)}
+            continue
         if name.casefold() in {n.casefold() for n in files} | {"subject.json", "inputs.json"}:
             raise ValueError("Duplicate or reserved check input name.")
-        files[name] = ("check_subject", raw)
+        files[name] = ("reference" if name.endswith(('.pdf', '.bin')) else "check_subject", raw)
         index[key] = {"name": name, **binding(raw)}
     files["subject.json"] = ("check_subject", json_text(index).encode())
     for name, raw in references:
@@ -76,7 +62,7 @@ The caller owns scientific selection and exposure; a filename is not a firewall.
         if name.casefold() in {n.casefold() for n in files} | {"inputs.json"}:
             raise ValueError("Duplicate or reserved check reference name.")
         files[name] = ("reference", raw)
-    subject_bindings({name: raw for name, (_, raw) in files.items()})
+    subject_bindings({name: materials.data(raw) for name, (_, raw) in files.items()})
     return freeze_task(output, role="proposal_check", files=files)
 
 
@@ -86,7 +72,7 @@ def reopen_check_run(run, task):
     A completed report remains unqualified. This reader checks correspondence
     and retention; it does not certify the generated checker or its conclusions.
     """
-    from autotqft.realization.study_handoff import read_file
+    from autotqft.lattice.materials import read as read_file
 
     root = Path(run) / "checks"
     expected = read_task(task, role="proposal_check")
@@ -101,22 +87,13 @@ def reopen_check_run(run, task):
     if not ref or ref["resource"] != "report.json":
         raise ValueError("The check run has no frozen report.")
     raw = read_file(root, ref["resource"], ref)
-    report = read_scoped_check(raw, subject_bindings(actual[1]))
-    if report.get("qualification") != "required_separately":
-        raise ValueError("Generated checks cannot qualify themselves.")
-    resources = {"inputs/" + name: {"resource": "inputs/" + name, **binding(raw)}
-                 for name, raw in actual[1].items()}
-    resources[ref["resource"]] = ref
-    evidence = report["evidence"]
-    for item in evidence:
-        read_file(root, item["resource"], item, check_only=True)
-        resources[item["resource"]] = item
-    for row in report["checks"]:
-        if row.get("role") in {"control", "diagnostic"} and row["subject"] not in evidence:
-            raise ValueError("A check row's explicit subject is missing from its retained evidence.")
-    if not any({k: item[k] for k in ("sha256", "byte_count")} == report["checker"]["source_binding"]
-               for item in evidence):
-        raise ValueError("The report omitted its bound checker source.")
+    product = read_check(raw, subject=subject_bindings(actual[1]),
+                         read=lambda item: read_file(root, item['resource'], item))
+    report = product['report']
+    resources = {'inputs/' + name: {'resource': 'inputs/' + name, **binding(data)}
+                 for name, data in actual[1].items()}
+    resources.update({item['resource']: item for item in product['resources']})
+    resources[ref['resource']] = ref
     for ordinal, item in enumerate(ledger["calculations"], 1):
         prefix = "calculations/%04d/" % ordinal
         if item["resource"] != prefix + "record.json":
@@ -136,6 +113,27 @@ def reopen_check_run(run, task):
             "resources": list(resources.values()),
             "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             "input_binding": binding(actual[2]), "authority": "retention_only; qualification_required_separately"}
+
+
+def read_check_product(root, task, *, report):
+    """Receive a selected check, independently of its invocation/recovery files.
+
+    The caller supplies the original committed report reference, including on
+    first receipt. Operational history remains with the producing invocation;
+    it is not a dependency of this product.
+    """
+    from autotqft.lattice.materials import read as read_file
+
+    if not report or report.get('resource') != 'report.json':
+        raise ValueError('The original committed report reference is required.')
+    _, inputs, _ = read_task(task, role="proposal_check")
+    raw = read_file(root, "report.json", report)
+    result = read_check(raw, subject=subject_bindings(inputs),
+                        read=lambda ref: read_file(root, ref["resource"], ref))
+    if result["report"].get("request") != {name: binding(data) for name, data in inputs.items()}:
+        raise ValueError("The check report did not bind its selected request.")
+    result["resources"].append({"resource": "report.json", **binding(raw)})
+    return result
 
 
 def verb(properties=None, required=()):
@@ -160,27 +158,25 @@ def verb(properties=None, required=()):
 
 
 class Session:
-    def __init__(self, run_root, task_root):
+    def __init__(self, run_root, task_root, *, products=None):
         if not run_root or not task_root:
             raise ValueError("A fresh check session and prepared inputs are required.")
         manifest, files, raw_manifest = read_task(task_root, role="proposal_check")
         self.subject = subject_bindings(files)
         self.root = Path(run_root) / "checks"
         self.root.mkdir(exist_ok=False)
-        self.resources, self.drafts = {}, {}
+        self.products = materials.product_root(run_root, "checks", products)
+        self.resources, self.drafts = materials.Files(), {}
         self.ledger = {"input_binding": binding(raw_manifest), "calculations": [], "report": None}
-        for name, raw in {**files, "inputs.json": raw_manifest}.items():
-            self.store("inputs/" + name, raw)
+        for name in files:
+            self.store("inputs/" + name, files.selected(name))
+        self.store("inputs/inputs.json", raw_manifest)
 
     def store(self, key, raw):
-        path = self.root / key
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if any(p.is_symlink() for p in (self.root, path.parent, path)):
-            raise ValueError("Check artifacts must be private regular files.")
-        with path.open("xb") as stream:
-            stream.write(raw)
-        self.resources[key] = bytes(raw)
-        return {"resource": key, **binding(raw)}
+        original = materials.retain(self.products, key, raw)
+        materials.retain(self.root, key, original)
+        self.resources.add(key, original)
+        return {"resource": key, **binding(original.raw)}
 
     def material(self, key):
         if key.startswith("drafts/"):
@@ -275,6 +271,11 @@ def calculate(params, session):
         refs.append({**item, **binding(raw)})
     outputs = [artifact_name(name) for name in params.get("outputs", [])]
     result, files = confined.isolated_python(code, inputs, outputs, seconds=params.get("seconds", 30))
+    if key in session.resources:
+        files['code.txt'] = session.resources.selected(key)
+    for item in params.get('inputs', []):
+        if item['resource'] in session.resources:
+            files['input-' + item['name']] = session.resources.selected(item['resource'])
     return session.record_calculation({**result, "code_binding": binding(code), "input_bindings": refs}, files)
 
 
@@ -295,8 +296,12 @@ def action(params, session):
     if isinstance(states, str):
         states = session.material("drafts/" + states if states in session.drafts else states)
     result, files = lattice_research.physical_action(raw, states, seconds=params.get("seconds", 30))
+    if key in session.resources:
+        files['input-model.json'] = session.resources.selected(key)
     if isinstance(params["states"], str):
         result["states_resource"] = params["states"]
+        if params['states'] in session.resources:
+            files['input-states.json'] = session.resources.selected(params['states'])
     return session.record_calculation({**result, "operation": "model_action", "model_resource": key}, files)
 
 
@@ -340,7 +345,15 @@ their explicit input/proposition bytes; controls also declare expected_status
     read_scoped_check(json_text(document).encode(), session.subject, require_roles=True)
     refs = []
     pending = {}
-    for key in dict.fromkeys([params["checker"], *params["evidence"], *subject_resources]):
+    selected = dict.fromkeys([params["checker"], *params["evidence"], *subject_resources])
+    # A cited calculation output keeps its original code, inputs and outcome.
+    # Unrelated attempts remain in the invocation, outside the selected product.
+    for ref in session.ledger["calculations"]:
+        calculation = json_data(session.resources[ref["resource"]])
+        keys = [ref["resource"], *(item["resource"] for item in calculation["files"])]
+        if selected.keys() & set(keys):
+            selected.update(dict.fromkeys(keys))
+    for key in selected:
         data = session.material(key)
         if key.startswith("drafts/"):
             key = "materials/" + artifact_name(key[7:])
@@ -348,7 +361,9 @@ their explicit input/proposition bytes; controls also declare expected_status
                 raise ValueError("Conflicting frozen report material.")
             pending[key] = data
         refs.append({"resource": key, **binding(data)})
-    document.update(evidence=refs, qualification="required_separately")
+    document.update(evidence=refs, qualification="required_separately",
+                    request={key[7:]: binding(data) for key, data in session.resources.items()
+                             if key.startswith("inputs/") and key != "inputs/inputs.json"})
     encoded = json_text(document).encode()
     read_scoped_check(encoded, session.subject, require_roles=True)
     for key, data in pending.items():
@@ -363,14 +378,24 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True)
     parser.add_argument("--brief", required=True)
+    parser.add_argument("--subject", action="append", default=[], metavar="NAME=FILE",
+                        help="Explicitly named claim, derivation, code or model material.")
     parser.add_argument("--principle")
     parser.add_argument("--model")
     parser.add_argument("--source")
     parser.add_argument("--reference", action="append", default=[], metavar="NAME=FILE")
     args = parser.parse_args(argv)
     subjects = {}
+    for entry in args.subject:
+        label, filename = entry.split('=', 1)
+        if label in subjects:
+            raise ValueError('Duplicate check subject name.')
+        raw = Path(filename).read_bytes()
+        subjects[label] = (reference_name(filename, raw, prefix='subject'), raw)
     for field, filename in (("principle", args.principle), ("model", args.model), ("source", args.source)):
         if filename:
+            if field + '_binding' in subjects:
+                raise ValueError('Duplicate check subject name.')
             subjects[field + "_binding"] = (field + (".md" if field == "source" else ".json"), Path(filename).read_bytes())
     refs = []
     for entry in args.reference:

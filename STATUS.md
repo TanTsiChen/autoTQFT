@@ -53,10 +53,13 @@ finds an exited `UNRESOLVED` NF attempt, not a positive category proof. Its last
 pentagon observation is 260,158,692 of 5,488,570,368 coordinates and its largest
 child RSS is 22.92 GiB. The adapter discarded the native return code, so the
 review does not diagnose OOM or mathematical failure. The finite diagnostic
-correction ([#214](https://github.com/TanTsiChen/autoTQFT/issues/214)) passes 65
-selected tests, short-child/scalar failure controls and the common gate locally;
-independent review and main integration remain. The frozen source
-and original result remain unchanged.
+correction is merged in [#215](https://github.com/TanTsiChen/autoTQFT/pull/215)
+at `33e00776f`, after three independent no-findings reviews of `c343ef76c`.
+The [merge closeout](docs/reports/theory-research-architecture-assessment-2026-10-07.md#diagnostic-repair-merge-closeout--2026-10-10)
+passes eight selected tests and four diagnostic-control groups on that exact
+main commit, including real Julia failures, genuine-multiplicity positive
+NF/NFR and cold proof reads. Remote CI passes and #214 is closed. The frozen
+research source and original result remain unchanged.
 The researcher is reassessing source candidates and known-parent comparisons,
 not restarting that verification or C12. No new category is established.
 The [concurrent C7 multiplicity-two review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#concurrent-c7-multiplicity-two-scientific-review--2026-10-09)
@@ -125,12 +128,15 @@ that exact tree as `d2bd7cf73` into #211's publication branch, not main. The
 [merged-delivery closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
 records full-chain post-merge checks, original NF/NFR evidence and the completed
 theory implementation/receiving duty. Publication is now split: the shared
-Worker is assembled independently on main `33e00776f`; #211 retains the lattice
+Worker is published as PR #216 independently on main `33e00776f`; #211 retains the lattice
 products and research feedback on that prerequisite. The [split qualification](docs/reports/shared-host-lifetime-2026-10-09.md#independent-main-publication--2026-10-10)
 passes 18 transport, 71 DSH and 21 selected real-launcher controls. Both
-publications need independent review; main integration and #171 closure stay
-with full-chain. Theory already includes current main
-`8f468f285` and has not imported #211's unmerged lattice changes. No mathematical
+publications have independent no-findings reviews at their split heads.
+Expanded receiving corrects a scripted recovery fixture without changing
+production code; the updated heads remain subject to review and main
+integration. Issue #171 is closed remotely. The published theory diagnostic
+correction is on main
+`33e00776f`; #211's lattice changes remain outside main. No mathematical
 predicate, theory-specific runtime or research deadline is added.
 The separately merged report PR #166 does not contain these fixes.
 The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2026-10-04.md)
@@ -152,6 +158,84 @@ is a scoped consistency pass, not blanket approval of every mathematical
 assertion, command or consumer across all maintained documentation.
 
 ## Current code state
+
+The lattice research publication [#211](https://github.com/TanTsiChen/autoTQFT/pull/211)
+now depends on the independently main-based shared Worker [#216](https://github.com/TanTsiChen/autoTQFT/pull/216).
+Its scope is independent candidate/check/method reads, one research decision
+before and after feedback, original-material ownership and their actual
+consumers. The [split and repair report](docs/reports/lattice-core-publication-2026-10-09.md#split-publication-and-review-repairs--2026-10-10)
+records four confirmed review fixes: detached check feedback, invalid-subject
+repair, retained selected evidence and preserved research preference. Repeated
+reuse preserves original context without making old reports current checks or
+exposing target context to blind numerical research. The receiving runs cover
+354 distinct Python cases, with both optional MPS cases qualified separately,
+14 selected DSH controls and three native session-recovery cases. The build
+passes. A fresh three-invocation real-agent 2x2 spin source-conformance control
+returns `candidate_ready`; original checked evidence and the microscopic
+preference survive cold reuse. This bounded test stops before numerical study
+and makes no phase or novelty claim. Original commits, authors, review history and shared ledger prefix are
+preserved. Independent reviews report no findings on `5a2f6339d` and
+`a7b466845`. The [receiving audit](docs/reports/fullchain-incremental-receiving-2026-10-10.md)
+qualifies producer-independent reuse and identifies a scripted request-ID
+collision in older inference-recovery tests. Fixture correction `331f7ddb1`
+passes all three affected real-job controls and is received at `53031f91a`;
+production behavior is unchanged. Neither PR is merged by this audit.
+Numerical #217–#223 are separate scoped deliveries. Their current review
+bases inherit initial ED, local C and ordinary-file host code absent from
+#211; those foundations need explicit receiving publications before the
+increments can be composed. Draft #159/#160 remain on hold and must not be
+merged merely to supply that ancestry. The physical-condition contract and failed-
+submission repairs from merged #165 remain part of the candidate boundary.
+Joint release acceptance stays open.
+Shared-host wait/compute-lifetime issue #171 stays a separate responsibility.
+Its [local implementation and handoff](docs/reports/shared-host-lifetime-2026-10-09.md)
+now preserve one independent serial Worker, original operation retrieval and
+explicit stop, with deferred accounting and terminal delivery at the DSH adapter.
+Theory's independent receiving reproduced lost allocation for a completed
+prefix when a later input stopped. The local correction settles from the
+existing Worker records for success, failure and stop, without parsing replies
+or duplicating the attempt registry. The supplied reproductions, 13 Python
+controls, 46 DSH controls, 11 native-launcher cases and common gate pass.
+Theory has [independently received `75ea1281c`](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#corrected-source-rereceiving--2026-10-09):
+66 existing tests and both unchanged receiver probes pass, preserving complete
+NF/NFR outcomes and original proofs. That completed-prefix P2 is resolved,
+but independent PR #213 reviews subsequently found six other lifecycle defects.
+The [isolated corrective unit](docs/reports/shared-host-lifetime-2026-10-09.md#pr-213-corrective-unit)
+addresses these and the analogous stale-connection stop path in the existing
+transport, adapter and caller. Local qualification passes: 171 Python tests,
+68 distinct DSH controls, both unchanged scientific receiving probes, TypeScript
+build and the common gate. [Full-chain corrective receiving](docs/reports/shared-host-lifetime-2026-10-09.md#full-chain-corrective-receiving--2026-10-10)
+passes 17 focused Python tests, 52 DSH controls, 14 actual-launcher cases,
+two terminal-operation/inference-loss probes and both original receiving
+probes. That production correction was received unchanged. Subsequent review
+of `a66cad6c4` reproduced a PATH-command startup regression. The
+[startup correction](docs/reports/shared-host-lifetime-2026-10-09.md#startup-command-correction--2026-10-10)
+selects one interpreter for startup/control and retains early diagnostics;
+58 DSH tests, 17 focused Python controls and 15 actual-launcher cases pass,
+including a PATH-based public CLI run. Review of `739cb0109` then exposed an
+unbounded in-flight status observation. The
+[control-boundary correction](docs/reports/shared-host-lifetime-2026-10-09.md#control-boundary-correction--2026-10-10)
+also addresses typed post-admission reply loss and retryable stop delivery,
+while preserving single interruption during cleanup. Qualification passes
+19 focused Python tests, 62 DSH tests, 14 additional process probes and 15
+selected actual-launcher cases. Review of `d32adcd3f` subsequently reproduced
+late-start release loss. Theory's bounded ownership correction also unifies
+release retry and cancellable observation and distinguishes the terminal record
+from actual process exit. [Full-chain receiving](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#full-chain-receiving-of-the-ownership-correction--2026-10-10)
+accepts its two production files unchanged: 18 Python tests, 73 DSH controls,
+20 selected actual-launcher cases and both original scientific/accounting probes
+pass. The duplicate caller polling loop and fixed disposal sleep are removed;
+no extra registry, scientific deadline or numerical method is introduced.
+Three independent reviews found no actionable issue on `5f2dd10fd`. PR #213 is
+merged into its declared #211 branch at `d2bd7cf73`; that merge has the exact
+reviewed tree. The [merge closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#merge-closeout--2026-10-10)
+passes 18 transport tests and nine actual-launcher consumer cases on the merged
+head, with TypeScript and remote checks passing. This finite shared-host unit is
+closed. PR #216 publishes it independently for main review; #211's lattice
+changes follow separately. Issue #171 is closed remotely; main integration
+of the implementation still awaits #216.
+No complete lifecycle,
+reboot-survival or numerical-reconstruction qualification is implied.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed
@@ -195,7 +279,8 @@ Independent actual-consumer receiving and publication are now recorded in
 Remaining release work includes publication of the separate research/documentation
 reconciliation, shared-host lifetime coordination, the other owners' qualified
 packages, and final combined-source structural/scale and release acceptance.
-The current test-inclusive checkout has 467 executable sources /227,364 lines;
+At that theory reconciliation baseline, the test-inclusive checkout had 467
+executable sources /227,364 lines;
 the unchanged joint 300 /120,000 ceilings remain unmet, not waived. These
 remaining duties do not require repeating completed theory caller migrations
 or another core replacement.

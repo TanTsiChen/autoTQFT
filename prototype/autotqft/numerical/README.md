@@ -1,0 +1,34 @@
+# Independent ED operations
+
+These functions consume an interpreted lattice Hamiltonian or ordinary physical
+arrays. They do not require an agent, Study, Worker, command runner or producing
+session. The lattice contract owns physical coordinates, local spaces and imposed
+conditions; use its existing numerical-input preparation rather than dropping a
+fixed filling or other declared charge condition.
+
+- `hamiltonian.Hamiltonian` constructs the matrix-free Hermitian action in the
+  declared quasi-1D factor order. Charge and momentum coordinates remain explicit.
+- `ed.solve` performs one requested standard SLEPc Hermitian solve. Cold solving
+  is the default; fixed-H expansion can supply retained columns. Another method,
+  count or precision request is an explicit new operation.
+- `vectors` saves and loads ordinary physical arrays and their basis/sector
+  coordinates, computes overlaps, permutations, projections and regional entropy.
+- `entanglement.entropy_subtraction` combines selected regional entropies without
+  deciding their physical interpretation or replacing finite results by a target.
+
+Double precision is mandatory. Real and complex PETSc builds run in separate
+fresh Python processes. Native convergence, returned-pair residuals and Gram
+error are reported separately; none alone proves lowest-k coverage, a global
+ground sector, a thermodynamic gap or intrinsic topological order. Research
+compares relevant sectors, sizes and geometries and chooses useful next work.
+
+The solver workspace estimate covers the selected method, dimension and count.
+The caller also counts resident state/action data, runtime and other operations
+actually included in that command. Undecided expansion, robust recovery and
+later measurements are not silently reserved or executed.
+
+Function help owns arguments and numerical defaults. Standard algorithms remain
+in SLEPc/SciPy/LAPACK. The matrix-free actions and fermionic signs are checked
+against small explicit references; large Hamiltonians are not materialized by
+the production solver. This ED foundation adds no MPO/MPS entrypoint and does
+not replace main's existing hosted numerical route.

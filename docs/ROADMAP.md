@@ -1031,6 +1031,21 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
+Receive the [main-based numerical units](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
+in their explicit order: ED solve/state foundation, ED observations, native MPS,
+MPS observations, selected-operation memory, then physical-input consumers and
+benchmarks. Local C has separate optional PBS and ordinary-file host successors.
+These units preserve merged lattice/theory/Worker work and require neither
+closed #159/#160 nor a legacy numerical protocol. Full-chain owns the actual
+research/comparison/feedback join; numerics owns operations and their scientific
+qualification. Method scope belongs in the calling question, not a new mode layer.
+
+Preserve the five independently received ED-to-DMRG studies and receive the
+completed Checkerboard study. The larger candidate needs its own state and
+measurement assessment before joining the catalog. Neither ongoing long study
+blocks focused tool development or delivery review. Final receiving uses the
+actual combined candidate; historical evidence keeps its producing source.
+
 The first numerical release is defined by the current 2026-09-27 scientific
 discussion, not by completing every historical item below. Deliver a useful
 general ED/DMRG research capability for 2+1D intrinsic topological order:

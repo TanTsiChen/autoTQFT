@@ -1,0 +1,25 @@
+{
+  "charges": [
+    {
+      "sum": {
+        "h0": "o2"
+      },
+      "value": {
+        "multiply": [
+          {
+            "rational": [
+              1,
+              2
+            ]
+          },
+          {
+            "extent": 0
+          },
+          {
+            "extent": 1
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -467,3 +467,42 @@ fixtures and runtime configuration remain identical to the accepted commit.
 Theory's bounded receiving duty is complete and need not repeat without an
 affected change. Independent PR review, publication and #171 closure remain
 open. These controls do not claim a live-agent campaign or joint release.
+
+## Expanded inference-recovery receiving — 2026-10-10
+
+Independent review of PR #216 at `5a2f6339d` found no actionable issue within
+its selected scope. Full-chain receiving repeats 18 Python transport tests,
+71 DSH lifetime/policy/drift tests, six actual-launcher controls and the build;
+all pass. The transport implementation remains identical to the previously
+reviewed delivery. These checks use scripted models and real tools/processes.
+
+Widening the launcher selection exposes an unqualified fixture boundary in
+three existing inference-recovery cases. The numerical mock rewinds its
+scientific script step after the injected outage or progress pagination, then
+uses that step as a new tool-call ID. A recovered inspection/progress request
+therefore reuses an ID already bound to a different request. The Worker
+correctly refuses it; the mock loops instead of collecting the completed job.
+The interrupted test run is retained as a failure, not counted as a pass.
+
+Each newly emitted mock call now receives a fresh UUID; retransmission of the
+same emitted call keeps that ID. No production request check, supervision
+policy, scientific result or test assertion changes. Other scripted adapters
+do not rewind a step in these selected paths. Existing Worker tests continue
+to reject a changed request under the same ID.
+
+All three affected real-job cases pass after this correction: complete ED,
+partial-spectrum ED and resource-wait-to-execution recovery. They inspect and
+review the original job, recover after the injected inference outage, collect
+its result, measure retained states, run a second tiny finite control and
+freeze analysis without changing or resubmitting the original computation.
+The partial-spectrum case initially fails in the theory environment because
+PETSc/SLEPc is absent; the retained result correctly says `unavailable`.
+The same case passes in the existing qualified numerical environment.
+That environment correction changes neither solver settings nor the test.
+
+Compact successful and failed logs remain under
+`WORK/fullchain-receiving-review-20261010-4oil5ikz`. Test-owned computations
+are cleaned after diagnosis. No new live-model study, numerical rebuild,
+scientific release or PR merge is claimed. This fixture correction belongs to
+#216; #211 receives it as a prerequisite without importing numerical-owner
+implementation changes.

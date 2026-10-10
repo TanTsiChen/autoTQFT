@@ -1220,9 +1220,10 @@ class CausalProposalCampaignSession:
         try:
             self._process.stdin.close()
             trailing = self._process.stdout.read()
-            if self._process.wait() != 0 or trailing:
+            returncode = self._process.wait()
+            if returncode != 0 or trailing:
                 raise CausalProposalCampaignUnavailable(
-                    "persistent proposer worker did not close cleanly")
+                    f"persistent proposer worker did not close cleanly (returncode={returncode})")
         except (AttributeError, BrokenPipeError, OSError, ValueError) as exc:
             self._poison(
                 "persistent proposer worker could not close cleanly", exc)

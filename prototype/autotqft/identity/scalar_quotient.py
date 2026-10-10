@@ -452,9 +452,11 @@ def _run_kernel(kind, presentation_raws, *,
                                      "scalar_braiding_global_joint_quotient_replay_process"),
                 native_observation=observation)
         except (OSError, ValueError) as exc:
-            raise ScalarQuotientUnavailable("the executing scalar quotient runtime could not be observed") from exc
+            raise ScalarQuotientUnavailable("the executing scalar quotient runtime could not be observed "
+                f"(returncode={completed.returncode})") from exc
         if completed.returncode != 0 or not output.is_file():
-            return _implementation_failure(kind, "the exact quotient process did not emit a result"), attestation
+            return _implementation_failure(kind, "the exact quotient process did not emit a result "
+                f"(returncode={completed.returncode})"), attestation
         try:
             return CI.loads_exact_json(output.read_bytes().decode("utf-8")), attestation
         except (UnicodeDecodeError, ValueError):

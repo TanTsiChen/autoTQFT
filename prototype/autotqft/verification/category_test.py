@@ -212,6 +212,30 @@ class CategoryBatchTest(unittest.TestCase):
         finally:
             worker.close(abort=True)
 
+    def test_worker_exit_diagnostics_do_not_invent_cleanup_as_the_cause(self):
+        code = "import os,sys,time; sys.stdin.readline(); os.close(1); time.sleep(30)"
+        worker = EXECUTION._LineWorker([sys.executable, "-B", "-c", code],
+            root=EXECUTION._REPO, environment=os.environ, new_session=True)
+        try:
+            with self.assertRaisesRegex(RuntimeError, "exit status unavailable") as caught:
+                worker.request({}, deadline=time.monotonic() + 2)
+            self.assertNotIn("returncode=-9", str(caught.exception))
+            self.assertIsNotNone(worker.process.poll(), "failed request left its child alive")
+        finally:
+            worker.close(abort=True)
+
+    def test_worker_known_exit_status_survives_close_and_unavailability(self):
+        code = "import sys; sys.stdin.read(); raise SystemExit(7)"
+        worker = EXECUTION._LineWorker([sys.executable, "-B", "-c", code],
+            root=EXECUTION._REPO, environment=os.environ, new_session=True)
+        try:
+            with self.assertRaisesRegex(RuntimeError, "did not close normally: returncode=7"):
+                worker.close()
+            with self.assertRaisesRegex(RuntimeError, "no longer available: returncode=7"):
+                worker.request({})
+        finally:
+            worker.close(abort=True)
+
     @unittest.skipUnless(os.name == "posix", "process-group lifetime is POSIX-specific")
     def test_crashed_owner_cannot_leave_a_native_child_holding_the_pipe(self):
         with tempfile.TemporaryDirectory() as root:
@@ -398,6 +422,8 @@ class CategoryCoreTest(unittest.TestCase):
         environment = dict(JULIA_BIN="unlaunched-julia", JULIA_VERIFY_PROJECT=".")
         failures = (
             subprocess.CompletedProcess([], 7, b"", b"abrupt native exit"),
+            subprocess.CompletedProcess([], -9, b"", b""),
+            subprocess.CompletedProcess([], 23, b"", b"last stage: \xff"),
             subprocess.CompletedProcess([], 0, b"not JSON", b""),
             subprocess.CompletedProcess([], 0, b'{"runtime":null}', b""),
             OSError("native launch failed"),
@@ -420,6 +446,9 @@ class CategoryCoreTest(unittest.TestCase):
             self.assertEqual(result.scope, "R-on-NF" if conditional else "NFR")
             self.assertEqual(result.checks[-1]["stage"], "braiding" if conditional else "fusion")
             self.assertEqual(result.runtime, {}, "unobserved runtime was invented")
+            if isinstance(failure, subprocess.CompletedProcess) and failure.returncode:
+                self.assertIn(f"returncode={failure.returncode}", result.checks[-1]["detail"])
+                self.assertIn(failure.stderr.decode("utf-8", errors="replace"), result.checks[-1]["detail"])
             self.assertEqual(result.native_sources, EXECUTION._sources(
                 EXECUTION._REPO, EXECUTION._NATIVE_SOURCES))
             self.assertTrue(roots)
@@ -1146,6 +1175,7 @@ class NativeCategoryCoreTest(unittest.TestCase):
                     self.assertIn("e\u0301", record.body["checks"][-1]["detail"])
                 else:
                     self.assertEqual(record.body["runtime"], {})
+                    self.assertIn("returncode=7", record.body["checks"][-1]["detail"])
                 proof = Path(root) / "failure.json"
                 with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("cold read ran math")):
                     RECORD.retain(record, proof)

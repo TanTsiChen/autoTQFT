@@ -91,7 +91,8 @@ def native_check(raw, *, braided, dependent, environment, source_root=None,
             process = PROCESS.capture_process(command, repo=root, environment=environment,
                 deadline=deadline, observe_stderr_line=progress, new_session=new_session)
         if process.returncode:
-            raise RuntimeError("exact category process failed: " + process.stderr.decode("utf-8", errors="replace"))
+            raise RuntimeError("exact category process failed: " +
+                               PROCESS.process_failure_detail(process.returncode, process.stderr))
         result = JSON.loads_source_json(process.stdout, "category kernel result")
         if (not isinstance(result, dict) or not isinstance(result.get("runtime"), dict)
                 or result["runtime"].get("backend") != "julia"):
@@ -137,7 +138,8 @@ def verify_record(raw, *, braided, fusion_parent=None, environment=None,
         process = PROCESS.capture_process(command, repo=root, environment=env,
             deadline=deadline, observe_stderr_line=progress)
     if process.returncode:
-        raise RuntimeError("category proof execution failed: " + process.stderr.decode("utf-8", errors="replace"))
+        raise RuntimeError("category proof execution failed: " +
+                           PROCESS.process_failure_detail(process.returncode, process.stderr))
     record = CategoryRecord.load(process.stdout)
     if (record.input_bytes != raw or record.scope != ("NFR" if braided else "NF")
             or record.witnesses != witnesses or
@@ -160,7 +162,8 @@ class _LineWorker:
 
     def request(self, document, *, deadline=None, progress=None):
         if self.failed or self.process.poll() is not None:
-            raise RuntimeError("category worker is no longer available")
+            raise RuntimeError("category worker is no longer available: " +
+                               PROCESS.process_failure_detail(self.process.returncode))
         try:
             PROCESS.remaining_seconds(deadline)
             self.ordinal += 1
@@ -212,7 +215,7 @@ class _LineWorker:
             if response is not None:
                 return response
             raise RuntimeError("category worker ended without a complete response: " +
-                               diagnostic.decode("utf-8", errors="replace"))
+                               PROCESS.process_failure_detail(self.process.poll(), diagnostic))
         except BaseException:
             self.failed = True
             self.close(abort=True)
@@ -245,7 +248,8 @@ class _LineWorker:
             for stream in (child.stdin, child.stdout, child.stderr):
                 stream.close()
         if not abort and child.returncode:
-            raise RuntimeError("category worker did not close normally")
+            raise RuntimeError("category worker did not close normally: " +
+                               PROCESS.process_failure_detail(child.returncode))
 
 
 class _NativeSession:

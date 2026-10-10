@@ -199,7 +199,8 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
         completed = PROCESS.capture_process(command, repo=repo, environment=environment,
                                             deadline=deadline, text=True)
         if completed.returncode != 0:
-            raise ValueError("exact Julia runtime probe failed")
+            raise ValueError("exact Julia runtime probe failed: " +
+                             PROCESS.process_failure_detail(completed.returncode, completed.stderr))
         try:
             observation = CI.loads_exact_json(completed.stdout)
         except (TypeError, ValueError) as exc:

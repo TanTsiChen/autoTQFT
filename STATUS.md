@@ -44,8 +44,21 @@ at the user's direction: pursuing this rediscovery route further has insufficien
 new-category value. Original N/F, construction and logs remain; incomplete
 verification is not a positive proof. There is no automatic restart or obligation
 to finish the optional full verification/identity comparison.
-The user-authorized independent research continuation is active; the earlier
-known-family result is a checkpoint, not completion of its new-category goal.
+The user-authorized independent research retains its new-category goal. Its
+native goal has been resumed after inference interruption; subsequent inference
+availability and the independently running calculations are separate. The earlier
+known-family result is a checkpoint, not completion of that goal.
+The [rank-24 recovery review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
+finds an exited `UNRESOLVED` NF attempt, not a positive category proof. Its last
+pentagon observation is 260,158,692 of 5,488,570,368 coordinates and its largest
+child RSS is 22.92 GiB. The adapter discarded the native return code, so the
+review does not diagnose OOM or mathematical failure. The finite diagnostic
+correction ([#214](https://github.com/TanTsiChen/autoTQFT/issues/214)) passes 65
+selected tests, short-child/scalar failure controls and the common gate locally;
+independent review and main integration remain. The frozen source
+and original result remain unchanged.
+The researcher is reassessing source candidates and known-parent comparisons,
+not restarting that verification or C12. No new category is established.
 The [concurrent C7 multiplicity-two review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#concurrent-c7-multiplicity-two-scientific-review--2026-10-09)
 independently replays three restricted source exclusions, their complete affine
 reductions and conditional indicator arithmetic. It finds no defect in those

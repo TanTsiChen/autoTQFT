@@ -1303,3 +1303,86 @@ is copied. The original dependency remains
 for review; these case-specific receiving scripts are evidence, not maintained
 public tools. No production source, frozen research source or original proof
 was changed, and no new heavy verification was launched.
+
+### Research recovery and exact-process diagnostics — 2026-10-10
+
+This is operational receiving and a finite engineering correction, not new
+category acceptance or a novelty determination. The independent research
+source remains `954cba434` plus its retained patch; the development baseline
+for the correction is `992b37f86`. Neither the frozen source nor original
+category/proof files is edited.
+
+**Interrupted work.** The host remained alive but its native goal was stalled
+after an inference stream failure. All of its compute windows had exited.
+The rank-24 GH candidate over `C2^2 x C3` is multiplicity-one, not a new
+genuine-multiplicity qualification. Its retained NF result is `UNRESOLVED`:
+
+- `research/logs/gh-v4c3-frozen-nf-v1.log` records the last observation at
+  260,158,692 of 5,488,570,368 pentagon coordinates. This is a stage count,
+  not the fraction of a complete category proof or a reliable remaining ETA.
+- `research/work/gh-v4c3-nf-v1/frozen-nf-v1-resources.json` records wrapper
+  exit 2, 67,465.0359607907 elapsed seconds and 24,611,094,528 bytes largest
+  child RSS (22.92 GiB), not aggregate peak memory. The native observer's last
+  elapsed value is 78,557.494089208 seconds; these distinct clocks are not
+  substituted for one another or used to infer an exit cause.
+- `research/work/gh-v4c3-nf-v1/nf-proof-v1/CATEGORY.json` exists but contains
+  an operational nonresult. Its existence and completed earlier stages do not
+  authorize a positive NF or novelty claim.
+
+Those paths are within `WORK/theory-open-research-20261008-Z9K4Cxun`.
+The native status was dropped by `category_execution.native_check`; wrapper
+exit 2 is not the native exit status. The reviewed artifacts cannot establish
+whether the child failed, received a signal or exhausted memory. System-level
+diagnostics were unavailable to this review. No OOM diagnosis is made.
+
+**Reproduced gap and complete-path correction.** Controlled exits 23 and -9
+on the current source both lost their code in category diagnostics; matrix
+comparison also lost its captured stderr. Review found the same omission in
+the quantum-group and near-group constructors, exact coefficient products,
+runtime probe, persistent category/scalar transport and scalar
+identity/coverage/quotient boundaries. Preserve
+observed return codes at those owners and decode already captured stderr at
+the existing process utility. Routes that stream stderr continue streaming;
+they do not start retaining a second log. The persistent transport reports an
+unavailable exit status when EOF precedes actual process exit, rather than
+mislabeling its subsequent cleanup signal as the original failure.
+
+There is no new executor, exception hierarchy, protocol, hash, proof schema,
+timeout, automatic retry, resume checkpoint or scientific predicate. Existing
+exception types and mathematical nonresults are unchanged. Optional sysimage
+resolution still falls back when appropriate; the TQFT and confined execution
+paths already preserve their exit codes. This review does not change shared
+DSH/Worker ownership or widen what its privacy-filtered feedback exposes.
+
+**Research disposition.** The existing researcher received the actual failed-run
+facts, reconciled its progress/result files and resumed its native persistent
+goal using the existing host. It did not start a new agent or runtime. Its
+own notes already contain a substantive known-parent comparison for the rank-24
+source, but not a complete tensor/gauge identification; this receiving does not
+independently certify that comparison. Repeating generic NF verification would
+not itself decide novelty. Neither that run nor the retired C12 calculation was
+restarted. The selected next research unit is exact fixed-field analysis of
+the remaining degree-44 source-boundary factor, with its finite embedding/norm
+denominators recorded before launch. Its result may be a source lead or scoped
+exclusion, not a category proof. Experimental programs stay outside the core.
+
+**Qualification and limits.** Compact validation output is retained in
+`WORK/theory-exit-diagnostics-20261010-lpPb4f19`; no checkout, environment or DB
+copy was made. The initial test-helper scope/patch-call errors and a misspelled
+test-class selection were corrected; none is a mathematical result. The final
+64-test category/batch/CLI/comparison/constructor selection passes without skips
+in 74.162 seconds. It includes actual Julia failure and genuine-multiplicity
+positive NF/NFR controls and cold retained-evidence reads. Real short child
+exit/signal, scalar close, independent C6/C7, coverage/quotient, invalid-UTF8,
+observation and deadline controls also pass. The common development gate passes.
+No large NF campaign, full release qualification or novelty proof is rerun.
+The additional native exact-product/complete-semion-product test passes in
+3.623 seconds (65 distinct selected tests in total). The final common gate,
+explicit privacy scan of all 21 changed files and whitespace checks pass.
+The defect is tracked as [#214](https://github.com/TanTsiChen/autoTQFT/issues/214).
+This qualified batch is prepared for scoped publication; independent review
+and main integration remain, without a joint release claim.
+The later exact-coefficient follow-up does not require repeating
+unaffected matrix mathematics. No shared Worker change is included; #211 remains
+open at this checkpoint. The compact logs and recovery patch are retained;
+ordinary test staging is removed by the existing test owners.

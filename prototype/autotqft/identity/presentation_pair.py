@@ -71,7 +71,8 @@ def compare_inputs(left, right, *, braided, seconds=None, supplied_witness=None,
                 deadline=None if budget is None else time.monotonic() + budget,
                 observe_stderr_line=progress)
             if process.returncode:
-                raise MatrixPairEquivalenceUnavailable("exact comparison process did not complete")
+                raise MatrixPairEquivalenceUnavailable("exact comparison process did not complete: " +
+                    PROCESS.process_failure_detail(process.returncode, process.stderr))
             if any((root / name).read_bytes() != raw for name, raw in files.items()):
                 raise MatrixPairEquivalenceRejected("comparison changed its staged exact input")
             observed = CI.loads_source_json((root / "check.json").read_bytes(), "comparison result")

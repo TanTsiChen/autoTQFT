@@ -50,7 +50,8 @@ def complete(source_path, output_path, *, coefficient_arithmetic="relative_field
         cwd=PROTOTYPE.parent, env=environment, **input_options,
         stdout=subprocess.PIPE, stderr=None, check=False)
     if completed.returncode != 0:
-        raise RuntimeError("cyclic constructor did not return; no category verdict follows")
+        raise RuntimeError("cyclic constructor did not return; no category verdict follows "
+                           f"(returncode={completed.returncode})")
     return FILES.read_regular(output_path)
 
 

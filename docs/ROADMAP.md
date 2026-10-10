@@ -119,7 +119,15 @@ affected claim.
 Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
-1. **Close the remaining shared-host decision; do not reopen completed repairs.**
+1. **Conclude demonstrated operational corrections; receive reviewed main.**
+   The [rank-24 recovery](reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
+   exposed discarded native exit status, tracked in
+   [#214](https://github.com/TanTsiChen/autoTQFT/issues/214). The selected finite correction preserves
+   exit facts and existing stderr across construction, verification, comparison
+   and their scalar counterparts without changing verdicts, budgets or lifetime
+   ownership. End with affected short-child/native and retained-result controls,
+   source review and scoped publication; do not reopen the verifier mathematics
+   or turn the interrupted large proof into its acceptance gate.
    The [#167–#170 follow-up](reports/theory-engineering-ownership-2026-10-09.md#independent-review-and-merged-closeout)
    is closed in #212: independent 145-test review, merge `8f468f285`, local
    baseline receiving and evidence-linked issue closure are complete. Its
@@ -150,7 +158,9 @@ continuing independently:
    dependencies when their actual receivers no longer need them. This is not
    another whole-framework rewrite or an obligation to optimize every predicate.
 2. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**
-   The authorized independent discovery run continues in parallel. Agents may
+   The authorized independent discovery goal has resumed after inference failure;
+   the exited rank-24 proof remains unresolved, with no automatic heavy restart.
+   Agents may
    revise or bypass construction/completion tools; no mandatory family or route
    is introduced. Distinguish missing mathematics, representation/implementation
    limits, host/call failures and intrinsic exact-algebra cost. Fix a demonstrated

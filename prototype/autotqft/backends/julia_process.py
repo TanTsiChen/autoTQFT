@@ -61,6 +61,19 @@ class JuliaProcessExit:
     observer_failure_count: int
 
 
+def process_failure_detail(returncode: int | None, stderr: bytes | bytearray | str | None = None) -> str:
+    """Preserve observed process facts, without inferring a scientific verdict.
+
+    Negative return codes retain Python's POSIX signal convention; they do not
+    establish why a signal was sent. Pipe EOF alone is not an exit observation.
+    Do not expose the command/environment or invent a status after cleanup.
+    """
+    status = "exit status unavailable" if returncode is None else f"returncode={returncode}"
+    if isinstance(stderr, (bytes, bytearray)):
+        stderr = stderr.decode("utf-8", errors="replace")
+    return status + (": " + stderr if stderr else "")
+
+
 def _configured_string(
         environment: Mapping[str, str], name: str) -> str:
     value = environment.get(name, "")

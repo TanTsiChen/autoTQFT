@@ -140,7 +140,7 @@ merged by this local delivery.
 
 ## Independent receiving and completed-prefix correction — 2026-10-09
 
-Theory's `shared-host-lifetime-theory-receiving-2026-10-09.md` reviewed
+Theory's [independent receiving report](shared-host-lifetime-theory-receiving-2026-10-09.md) reviewed
 `05be810a6` and found one real P2: stopping the second input of a two-input
 method run retained the first report but refunded the whole allocation. We
 reproduced the receiver's failing assertion on that source before changing it.
@@ -172,10 +172,27 @@ not a paid/live-model campaign or general high-multiplicity qualification.
 Replaying the receiver's material here is implementation verification, not a
 replacement for independent theory rereceiving.
 
-The correction is the commit containing this section, directly after
-`05be810a6`. Return that fixed source for affected theory rereceiving, then
-independent publication review. Keep #171 open. Compact before/after logs and
+The correction is `75ea1281c`, directly after `05be810a6`. At that delivery,
+independent theory rereceiving and publication review remained pending.
+Compact before/after logs and
 the unchanged receiver scripts remain under
 `WORK/shared-host-lifetime-20261009-09hcswhn`; test-owned temporary runs are
 removed. Receiver-owned material stays available until receiving releases its
 dependency. No extra checkout or proof/database copy was created for this fix.
+
+## Independent acceptance recorded — 2026-10-09
+
+Theory independently accepts fixed implementation `75ea1281c` in the
+[corrected-source receiving](shared-host-lifetime-theory-receiving-2026-10-09.md#corrected-source-rereceiving--2026-10-09).
+All 20 selected Python tests and 46 DSH tests pass without skips. Both unchanged
+receiver probes pass: completed prefixes settle once, mathematical outcomes
+retain their original meanings, and original complete proofs reopen without
+calculation. No further actionable issue was identified in that correction.
+Full-chain checked the retained logs against the report and fixed source.
+
+This receiving-record update changes documentation and coordination only.
+The report and its theory handoff are imported unchanged; scientific source,
+fixtures and runtime configuration remain identical to the accepted commit.
+Theory's bounded receiving duty is complete and need not repeat without an
+affected change. Independent PR review, publication and #171 closure remain
+open. These controls do not claim a live-agent campaign or joint release.

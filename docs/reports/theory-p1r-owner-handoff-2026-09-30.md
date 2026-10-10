@@ -5306,14 +5306,14 @@ the joint scope/scale decision must resolve it explicitly.
    it is not another unreceived verifier change. Keep original proof archives,
    source recovery and active researcher inputs intact; retire temporary copies
    only after their actual consumers finish.
-2. Full-chain coordinates the existing [host lifetime item](theory-pr157-chain-audit-2026-10-08.md#shared-host-handoff-waiting-is-not-computation-lifetime).
-   A DSH wait timeout currently does not stop the serial Python calculation or
-   free its Worker. The release must not advertise cancellation/compute bounds
-   that this path does not supply. Decide whether the declared first-release
-   use requires that behavior or explicitly retains wait-only semantics; if
-   required, one shared owner qualifies cancellation, late results and subsequent
-   calls across affected consumers. Theory must not silently waive a real
-   requirement or build a second Worker/supervisor.
+2. Full-chain owns implementation/integration of the existing
+   [host lifetime item](theory-pr157-chain-audit-2026-10-08.md#shared-host-handoff-waiting-is-not-computation-lifetime),
+   under the confirmed allocation and finite acceptance packet below. A DSH
+   wait timeout currently does not stop the serial Python calculation or free
+   its Worker. The release must not advertise cancellation/compute bounds that
+   this path does not supply. Theory receives the changed construction and
+   verification paths; it neither silently waives a real requirement nor builds
+   a second Worker/supervisor.
 3. When the other owners' agreed implementations are ready, join their actual
    receiving, final-source affected qualification, current instructions and
    storage disposition; resolve the five structural conditions and numeric
@@ -5326,3 +5326,114 @@ author followup proceed separately. A new category, universal formal MB proof,
 R4 census or all external DB reproduction is not an additional release gate.
 The next implementation must fix an evidenced supported-capability gap; this
 reconciliation is not permission for another indefinite reconstruction cycle.
+
+## Shared-host lifetime handoff (#171) — 2026-10-09
+
+**Decision and ownership.** Full-chain owns the shared implementation and
+integration; theory supplies construction/verification requirements, the
+reproduction and scientific acceptance controls. This allocation is confirmed,
+not an outstanding owner-selection question. No shared runtime change has been
+implemented by this handoff; [#171](https://github.com/TanTsiChen/autoTQFT/issues/171)
+remains open. Increasing the RPC timeout is not the repair. The sender baseline
+is `2bc386574` (production tree from merged #212, `8f468f285`). Full-chain's
+inspected `42f6adeee` has concurrent tool, Worker and run-surface changes;
+integrate against that owner's selected current baseline rather than copying
+older shared files over it. Other worktrees and active research are untouched.
+
+### Reproduction and reusable mechanisms
+
+A bounded probe compiles the actual `worker.ts`/`exact-json.ts` in memory and
+connects its transport methods to the actual Python `dshworker.serve` loop.
+Diagnostic verbs substitute short controlled waits for science. Ten controls
+reproduce: timeout leaves work running; a queued call can time out before it
+executes and still execute later; caller abort sends no compute-cancellation
+message; late replies have no waiter; the server accepts a subsequent call
+after completing the earlier work. The child shuts down normally. These are
+positive reproductions of the open defect, not passing repair regressions.
+
+The installed, configured DSH runtime already has `dsh-jobs-local` and
+`dsh-tool-jobs`. Ten controlled registry assertions pass: bounded waiting and
+aborting a wait leave the producer running; completion remains readable more
+than once; explicit stop remains `stopping` until the producer settles. The
+project bundle disables `tool-jobs`. This is a reuse candidate, not permission
+to enable the whole tool catalogue or evidence of integrated qualification.
+The first probe invocation used an incorrect receiver-side teardown method;
+after changing it to the actual Cordis fiber disposal API, the complete probe
+exits successfully. No dependency or production source was patched.
+
+Important limits: this registry is process-local, and owner/service disposal
+calls its producer's cancellation hook. It neither independently executes
+category mathematics nor guarantees survival of host exit. A hook that only
+abandons `worker.call` would repeat the defect. Do not advertise host-independent
+computation merely by registering a Promise as a background job. Full-chain's
+separately delivered command executor is another possible execution primitive;
+its receipt/publication and applicability must be checked before any reuse.
+Theory adds no competing job store, supervisor or Worker fork.
+
+The compact receiver material is
+`WORK/theory-host-lifetime-20261009-jPLo1wAn/probe.mjs`. With the qualified local
+environment loaded, run `node "$PROBE" "$CHECKOUT"`; configuration remains
+local. It imports the selected runtime via the actual CLI package and reads
+the chosen checkout, without a source snapshot or category-data copy.
+
+### Finite acceptance at the actual shared caller
+
+| Scenario | Required observable behavior |
+| --- | --- |
+| A supplied complete NF/NFR verification outlives a tool wait | Return an identifiable running operation, not a mathematical rejection; query and later retrieve that same operation without re-verification. |
+| A structured candidate stalls before verification | Cover construction/preparation as well as verification; a kernel-only deadline must not impersonate whole-call control. No universal compute timeout. |
+| A short wait expires, or only that wait is cancelled | Computation continues under its declared owner. Repeated observation does not submit or charge another attempt. |
+| The serial Worker is busy | Status/result reads remain usable independently of the blocked command stream. A new computation is either explicitly admitted/queued with a visible handle or refused as busy; no invisible timeout-then-execute queue. Parallel computation on one mutable Worker is not required. |
+| Explicit computation stop | Act at the actual execution owner, expose stopping until resources are released, and preserve typed operational nonresults. Qualify nested child cleanup and a subsequent request. Never translate stop into category nonexistence. |
+| Completion races with waiting/cancellation | Preserve the actual complete outcome and original evidence. A lost RPC reply is not lost mathematical validity; do not fabricate success, delete a completed proof or launch a duplicate. |
+| Deferred proposal/validation result reaches the host | Preserve exact JSON, role-scoped access, proposal allocation, once-only validation accounting and terminal-turn behavior. An acknowledgement is not a completed proposal or proof. |
+| Host/agent disposal or restart | State and test the selected lifetime explicitly. Session-local jobs must not claim durable execution; if continued calculation is promised, it needs a real independent owner and a usable reconnect path. |
+
+The shared consumer review includes `worker.ts`, `tools.ts`, `policy.ts`,
+`run-surface.ts`, role profiles and the Python entry only where needed. Current
+proposal policy charges on the tool result, so simply returning a job handle
+can mischarge proposal slots; simply retrieving the result through another tool
+can miss terminal-turn behavior. The pending full-chain tool changes must be
+preserved. Do not resolve this by exposing another role's jobs or changing
+mathematical inputs, predicates, evidence formats or method permissions.
+
+### Theory controls and receiving node
+
+Seven selected existing tests pass without skips on the sender baseline:
+five category-core/CLI tests in 1.956 s and two Worker tests in 0.086 s.
+They establish the present mathematical/execution boundaries, not #171's fix:
+
+```text
+autotqft.verification.category_test.CategoryCoreTest
+  .test_record_deadline_bounds_input_algebra_too
+  .test_record_deadline_cleans_nested_native_process_and_staging
+  .test_direct_math_needs_neither_source_packaging_nor_record_creation
+  .test_full_nf_and_nfr_without_legacy_envelopes
+autotqft.verification.category_test.CategoryCommandTest
+  .test_operational_exception_and_deadline_do_not_publish_a_false_result
+autotqft.dshworker_test.DshWorkerTest
+  .test_operation_failures_do_not_mint_verifier_outcomes
+  .test_bound_verification_outcomes_reach_accounting_without_exceptions
+```
+
+Return one fixed shared-adapter source and its changed contracts to theory
+after full-chain's local implementation. Theory then checks the complete
+supplied/constructed NF/NFR paths, original-result reopening, interrupted
+nonresults and subsequent requests through the **actual changed adapter**.
+Use short controllable stalls for lifecycle races, plus small real proofs;
+do not restart C12 or repeat unchanged large mathematical qualifications.
+Full-chain owns other-role checks and independent-review/PR integration.
+Current passing lower-level tests and registry probes do not close the issue,
+qualify live-agent behavior or reopen the completed theory reconstruction.
+
+### Fixed-source receiving — 2026-10-09
+
+Full-chain initially delivered `05be810a6`. The independent
+[theory receiving report](shared-host-lifetime-theory-receiving-2026-10-09.md)
+records 59 passing existing tests, actual complete NF/NFR and original-proof
+controls, and one reproduced partial-batch stop accounting defect. Corrected
+`75ea1281c` is now independently received: 66 existing tests and both unchanged
+receiver probes pass, including completed-prefix accounting and complete NF/NFR
+with original-proof reads. Theory accepts this fixed source at the report's
+scope. Full-chain owns independent PR review/publication and #171 closure;
+the completed theory duty need not be repeated without affected changes.

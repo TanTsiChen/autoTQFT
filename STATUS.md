@@ -149,8 +149,11 @@ prefix when a later input stopped. The local correction settles from the
 existing Worker records for success, failure and stop, without parsing replies
 or duplicating the attempt registry. The supplied reproductions, 13 Python
 controls, 46 DSH controls, 11 native-launcher cases and common gate pass.
-Theory rereceiving and PR review remain open; this is not a merged release,
-live-model qualification or numerical reconstruction receiving.
+Theory has [independently received `75ea1281c`](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#corrected-source-rereceiving--2026-10-09):
+66 existing tests and both unchanged receiver probes pass, preserving complete
+NF/NFR outcomes and original proofs. The prior P2 is resolved. Independent PR
+review and publication remain open; this is not a merged release, live-model
+qualification or numerical reconstruction receiving.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed

@@ -251,6 +251,21 @@ directories or machine-local absolute paths. Local placement belongs in local
 configuration. No object-store service, common product database, global garbage
 collector, universal manifest or persistent validity cache is required.
 
+The invocation's output owner first retains a unit's immutable payloads, then
+stages its complete semantic record and ordered resource bindings before one
+checkpoint-state update. A selected research decision belongs in that same
+update. The existing Worker writes that state; a second operation journal is
+unnecessary. Interruption before commitment leaves the previous complete state
+recoverable and partial files in the original invocation. Interruption after
+commitment preserves the whole unit even if its acknowledgement was lost.
+Recovery checks that the catalogue describes exactly the committed units.
+It does not infer completion from the presence of output files.
+
+Committed reports retain the same evidence namespace in direct reading,
+recovery delivery and later research. Session recovery additionally checks its
+role, task and checkpoint; those operational conditions do not change which
+original resources a report may cite or its scientific authority.
+
 Ordinary task/check/feedback preparation records selections and new small task
 material. It must not turn every referenced proof, derivation, PDF or prior
 program into another permanent payload. Calculation records bind the actual

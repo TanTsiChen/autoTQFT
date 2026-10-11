@@ -61,15 +61,6 @@ def verb(properties=None, required=()):
     return decorate
 
 
-def check_invocation_root(run_root, *, context, extra_outputs=()):
-    """Keep recovery outputs outside the immutable source invocation."""
-    source = Path(context).resolve()
-    for target in (run_root, *extra_outputs):
-        destination = Path(target).resolve()
-        if destination == source or source in destination.parents or destination in source.parents:
-            raise ValueError("A resumed lattice invocation needs a separate output root.")
-
-
 class Session(lattice_research.ResearchRecords):
     """One proposal invocation over fixed inputs and checked retained work."""
 
@@ -80,6 +71,7 @@ class Session(lattice_research.ResearchRecords):
         retained = None
         drafts = {}
         if context is not None:
+            from autotqft.realization.research_invocation import check_invocation_root
             from autotqft.realization.study_handoff import reopen_lattice_run
             from autotqft.realization.resource_read import read_file
             context = Path(context).resolve()
@@ -171,19 +163,33 @@ class Session(lattice_research.ResearchRecords):
                 if json.loads(self.resources[key])["operation"] == "construction_principle":
                     self.principles.append(construction_research.view(key, self.resources))
 
-    def register_resources(self, names):
-        """Commit a completed unit's full bytes in their original catalogue order.
+    def commit_output(self, references, **completed):
+        """Commit semantic state and its ordered resources in one ledger update.
 
-        Unregistered partial writes stay outside the checkpoint. Bind immutable
-        payloads once, at publication, rather than rehashing them on every read.
+        Stage the update before changing the dictionary shared with Worker.
+        Uncommitted files stay in the original invocation for diagnosis.
         """
-        self.ledger['resources'].extend(
-            construction_research.reference(name, self.resources) for name in names)
+        completed['resources'] = [*self.ledger['resources'], *references]
+        self.ledger.update(completed)
 
     def record_research(self, operation, result, files):
-        recorded = super().record_research(operation, result, files)
-        self.ledger['resources'].extend(deepcopy(recorded['files'] + [self.ledger['research'][-1]]))
-        return recorded
+        """Publish research and any selected decision with their exact outputs."""
+        prefix = "research/%04d/" % (len(self.ledger["research"]) + 1)
+        refs = []
+        for name, raw in files.items():
+            key = prefix + name
+            self._store(key, raw)
+            refs.append({"resource": key, **binding(raw)})
+        record = {"operation": operation, **result, "files": refs,
+                  "research_authority": "research_material_not_independent_check_or_phase_evidence"}
+        key = prefix + "record.json"
+        self._store(key, json_text(record).encode("utf-8"))
+        ref = {"resource": key, **binding(self.resources[key])}
+        completed = {'research': [*self.ledger['research'], ref]}
+        if operation == 'lattice_decision':
+            completed['decision'] = ref
+        self.commit_output([*refs, ref], **completed)
+        return {"resource": key, **record}
 
     def discard_unregistered_resources(self):
         registered = {ref['resource'] for ref in self.ledger['resources']}
@@ -451,7 +457,6 @@ def decide(params, session):
         numerical_research=research, stop_kind=params.get('stop_kind'), required_sources=session.required_sources())
     result['input_binding'] = deepcopy(session.ledger['input_binding'])
     recorded = session.record_research('lattice_decision', result, {})
-    session.ledger['decision'] = deepcopy(session.ledger['research'][-1])
     return {**recorded, 'status': 'decision_recorded'}
 
 
@@ -725,10 +730,12 @@ def propose(params, session):
     if session.ledger["research"]:
         record["research"] = deepcopy(session.ledger["research"])
     session._store(prefix + "record.json", json_text(record).encode("utf-8"))
-    session.ledger["revisions"].append(deepcopy(record))
     if status == 'definition_valid_proposal':
         payloads += ['proposal.json', 'model.md']
-    session.register_resources([prefix + name for name in payloads + ['record.json']])
+    session.commit_output(
+        [construction_research.reference(prefix + name, session.resources)
+         for name in payloads + ['record.json']],
+        revisions=[*session.ledger['revisions'], deepcopy(record)])
     names = [prefix + name for name in ['record.json', *payloads]]
     return {**record, "read_resources": [construction_research.reference(name, session.resources)
             for name in names if name in session.resources]}

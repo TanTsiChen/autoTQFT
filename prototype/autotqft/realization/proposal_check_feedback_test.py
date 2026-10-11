@@ -157,7 +157,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         key = 'responses/0001.json'
         session._store(key, json_text(record).encode())
         session.ledger['responses'].append({'resource': key, **record})
-        session.register_resources([key])
+        session.commit_output([{'resource': key, **binding(session.resources[key])}])
         author.checkpoint()
         route = research_loop.run_lattice_research(self.root/'original-route',
             research_run=author.run_root, max_rounds=0,
@@ -195,7 +195,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         raw = json_text(record).encode()
         author.lattice_session._store(key, raw)
         author.lattice_session.ledger['responses'].append({'resource': key, **record})
-        author.lattice_session.register_resources([key])
+        author.lattice_session.commit_output([{'resource': key, **binding(raw)}])
         author.checkpoint()
         view = handoff.reopen_lattice_run(author.run_root)
         self.assertEqual(view['decision']['action'], 'study')

@@ -36,6 +36,187 @@ class CheckRoleTest(unittest.TestCase):
                            'findings': 'No complete independent calculation in this fixture.'}],
                           'phase_assessment': phase})
 
+    def test_recovery_keeps_drafts_completed_units_and_catalogue_order(self):
+        self.draft('checker.txt', 'print(3 * 7)')
+        calculation = self.call('calculate', code='checker.txt', seconds=5)
+        self.draft('notes.md', 'Unfinished reasoning, not a scientific report.')
+        self.worker.ledger['errors'].append({'method': 'proposal-check.read',
+                                            'class': 'invalid_request', 'reason': 'Unknown resource.'})
+        before = self.call('describe', count=50)
+        self.worker.checkpoint()
+        original = (self.root/'run/worker/ledger.json').read_bytes()
+        partial = self.root/'run/checks/calculations/0002'
+        partial.mkdir()
+        (partial/'uncommitted.txt').write_text('Not a completed calculation.')
+        (self.root/'run/checks/report.json').write_text('Interrupted publication, not a report.')
+        restored = Worker(self.root/'restored', 'proposal-check', check_task=self.root/'task',
+                          check_context=self.root/'run')
+        self.assertEqual(restored.dispatch('proposal-check.describe', {'count': 50})['resources'],
+                         before['resources'])
+        self.assertEqual(restored.check_session.ledger['calculations'],
+                         [{k: calculation[k] for k in ('resource', 'sha256', 'byte_count')}])
+        self.assertIsNone(restored.check_session.ledger['report'])
+        self.assertEqual(restored.check_session.material('drafts/notes.md'),
+                         b'Unfinished reasoning, not a scientific report.')
+        self.assertEqual(restored.ledger['errors'], self.worker.ledger['errors'])
+        self.assertFalse((self.root/'restored/checks/calculations/0002').exists())
+        self.assertEqual((self.root/'run/worker/ledger.json').read_bytes(), original)
+        self.assertTrue((partial/'uncommitted.txt').is_file())
+        restored.checkpoint()
+        again = Worker(self.root/'again', 'proposal-check', check_task=self.root/'task',
+                       check_context=self.root/'restored')
+        self.assertEqual(again.check_session.ledger, restored.check_session.ledger)
+
+    def test_recovery_rejects_changed_task_and_committed_material_before_writing(self):
+        self.draft('checker.txt', 'print(21)')
+        result = self.call('calculate', code='checker.txt', seconds=5)
+        self.worker.checkpoint()
+        prepare_check_task(self.root/'changed', brief='A different claim.',
+                           subjects={'principle_binding': ('claim.json', b'{}')})
+        with self.assertRaisesRegex(ValueError, 'original role and task'):
+            Worker(self.root/'wrong-task', 'proposal-check', check_task=self.root/'changed',
+                   check_context=self.root/'run')
+        self.assertFalse((self.root/'wrong-task').exists())
+        output = next(ref for ref in result['files'] if ref['resource'].endswith('/stdout.txt'))
+        fixture_file(self.root/'run/checks'/output['resource']).write_bytes(b'Changed evidence.')
+        with self.assertRaises(ValueError):
+            Worker(self.root/'corrupt', 'proposal-check', check_task=self.root/'task',
+                   check_context=self.root/'run')
+        self.assertFalse((self.root/'corrupt').exists())
+        with self.assertRaisesRegex(ValueError, 'separate output root'):
+            Worker(self.root/'run/child', 'proposal-check', check_task=self.root/'task',
+                   check_context=self.root/'run')
+        self.assertFalse((self.root/'run/child').exists())
+
+    def test_recovery_checks_manifest_checkpoint_and_keeps_report_closed(self):
+        self.draft('checker.txt', 'print(21)')
+        result = self.call('calculate', code='checker.txt', seconds=5)
+        self.draft('report.json', self.report_draft())
+        report = self.call('report', report='report.json', checker='calculations/0001/code.txt',
+                           evidence=[result['resource']])
+        self.worker.checkpoint()
+        ledger_path = self.root/'run/worker/ledger.json'
+        raw = ledger_path.read_bytes()
+        (self.root/'run/autotqft-dsh-run.json').write_text(json_text(
+            {'body': {'session': {'worker_ledger_sha256': binding(raw)['sha256']}}}))
+        restored = Worker(self.root/'restored', 'proposal-check', check_task=self.root/'task',
+                          check_context=self.root/'run')
+        read_check_product(self.root/'restored/checks', self.root/'task', report=report)
+        with self.assertRaisesRegex(WorkerRefused, 'already frozen'):
+            restored.dispatch('proposal-check.write', {'name': 'later.md', 'text': 'No new work.'})
+        value = json.loads(raw)
+        value['errors'].append({'reason': 'Changed after finalization.'})
+        ledger_path.write_text(json_text(value))
+        with self.assertRaisesRegex(ValueError, 'checkpoint differs'):
+            Worker(self.root/'mixed', 'proposal-check', check_task=self.root/'task',
+                   check_context=self.root/'run')
+        self.assertFalse((self.root/'mixed').exists())
+
+    def test_stopped_publication_exposes_only_checkpointed_resources(self):
+        from autotqft.worker_transport import OperationStopped
+
+        self.draft('checker.txt', 'print(21)')
+        session = self.worker.check_session
+        store = session.store
+        before = self.call('describe', count=50)['resources']
+        def interrupted_store(key, raw):
+            ref = store(key, raw)
+            if key == 'calculations/0001/record.json':
+                raise OperationStopped()
+            return ref
+        with patch.object(session, 'store', side_effect=interrupted_store):
+            with self.assertRaises(OperationStopped):
+                self.call('calculate', code='checker.txt', seconds=5)
+        self.assertEqual(self.call('describe', count=50)['resources'], before)
+        self.assertEqual(session.ledger['calculations'], [])
+        partial = fixture_file(self.root/'run/checks/calculations/0001/record.json')
+        original = partial.read_bytes()
+        self.worker.checkpoint()
+        restored = Worker(self.root/'restored', 'proposal-check', check_task=self.root/'task',
+                          check_context=self.root/'run')
+        result = restored.dispatch('proposal-check.calculate', {'code': 'checker.txt', 'seconds': 5})
+        self.assertEqual(result['resource'], 'calculations/0001/record.json')
+        self.assertEqual(len(restored.check_session.ledger['calculations']), 1)
+        self.assertEqual(partial.read_bytes(), original)
+
+    def test_calculation_and_report_stop_preserve_one_complete_commit(self):
+        from autotqft.worker_transport import OperationStopped
+
+        for operation in ('calculate', 'report'):
+            for committed in (False, True):
+                with self.subTest(operation=operation, committed=committed):
+                    root = self.root / (operation + str(committed))
+                    worker = Worker(root, 'proposal-check', check_task=self.root/'task')
+                    self.addCleanup(worker.close)
+                    call = lambda verb, **args: worker.dispatch('proposal-check.' + verb, args)
+                    call('write', name='checker.txt', text='print(21)')
+                    call('calculate', code='checker.txt', seconds=5)
+                    call('write', name='report.json', text=self.report_draft())
+                    session = worker.check_session
+                    publish = session.commit_output
+                    def stopped(*args, **kwargs):
+                        if committed:
+                            publish(*args, **kwargs)
+                        raise OperationStopped()
+                    with patch.object(session, 'commit_output', side_effect=stopped):
+                        with self.assertRaises(OperationStopped):
+                            if operation == 'calculate':
+                                call('calculate', code='checker.txt', seconds=5)
+                            else:
+                                call('report', report='report.json', checker='drafts/checker.txt',
+                                     evidence=['inputs/inputs.json'])
+                    worker.checkpoint()
+                    original = (root/'worker/ledger.json').read_bytes()
+                    restored = Worker(root.with_name(root.name+'-restored'), 'proposal-check',
+                                      check_task=self.root/'task', check_context=root)
+                    self.addCleanup(restored.close)
+                    current = restored.check_session
+                    self.assertEqual(current.ledger, session.ledger)
+                    self.assertEqual(len(current.ledger['calculations']),
+                                     1 + int(committed and operation == 'calculate'))
+                    if committed and operation == 'report':
+                        read_check_product(current.products, self.root/'task', report=current.ledger['report'])
+                        with self.assertRaisesRegex(WorkerRefused, 'already frozen'):
+                            restored.dispatch('proposal-check.write', {'name': 'new.txt', 'text': 'No new inference.'})
+                    else:
+                        self.assertIsNone(current.ledger['report'])
+                        expected = len(current.ledger['calculations']) + 1
+                        result = restored.dispatch('proposal-check.calculate', {'code': 'checker.txt', 'seconds': 5})
+                        self.assertEqual(result['resource'], 'calculations/%04d/record.json' % expected)
+                    self.assertEqual((root/'worker/ledger.json').read_bytes(), original)
+
+    def test_recovery_rejects_catalogue_without_a_committed_operation(self):
+        session = self.worker.check_session
+        orphan = session.store('calculations/0001/partial.txt', b'Interrupted publication.')
+        session.ledger['resources'].append(orphan)
+        self.worker.checkpoint()
+        with self.assertRaisesRegex(ValueError, 'catalogue differs from its committed operations'):
+            Worker(self.root/'restored', 'proposal-check', check_task=self.root/'task',
+                   check_context=self.root/'run')
+        self.assertFalse((self.root/'restored').exists())
+
+    def test_report_manifest_evidence_has_identical_read_and_recovery_meaning(self):
+        from autotqft.lattice import materials
+        self.draft('checker.txt', 'print(21)')
+        self.draft('report.json', self.report_draft())
+        ref = self.call('report', report='report.json', checker='drafts/checker.txt',
+                        evidence=['inputs/inputs.json'])
+        self.worker.checkpoint()
+        expected = read_check_product(self.worker.check_session.products, self.root/'task', report=ref)
+        restored = Worker(self.root/'restored', 'proposal-check', check_task=self.root/'task',
+                          check_context=self.root/'run')
+        self.addCleanup(restored.close)
+        actual = read_check_product(restored.check_session.products, self.root/'task', report=ref)
+        self.assertEqual(actual, expected)
+        self.assertIn('inputs/inputs.json', {item['resource'] for item in actual['resources']})
+        original = materials.select(self.worker.check_session.products, 'materials/checker.txt')
+        original.path.write_bytes(b'Changed committed evidence.')
+        with self.assertRaises(ValueError):
+            Worker(self.root/'corrupt', 'proposal-check', check_task=self.root/'task',
+                   check_context=self.root/'run')
+        with self.assertRaises(ValueError):
+            read_check_product(restored.check_session.products, self.root/'task', report=ref)
+
     def test_selected_check_reopens_without_worker_or_unrelated_attempts(self):
         self.draft('unused.txt', "raise ValueError('unrelated failed attempt')")
         unused = self.call('calculate', code='unused.txt', seconds=5)
@@ -185,7 +366,7 @@ assert result['report']['phase_assessment'] == 'not_assessed'
         for path in (['missing'], ['cases', '0'], ['cases', True], ['cases', -1], ['cases', 1]):
             with self.subTest(path=path), self.assertRaises(WorkerRefused):
                 self.call('read', resource=resource['resource'], json_path=path)
-        self.assertEqual(self.worker.check_session.drafts['results.json'], raw.encode())
+        self.assertEqual(self.worker.check_session.material('drafts/results.json'), raw.encode())
         for i, text in enumerate(('{"x":1,"x":2}', '{"x":NaN}', '{"x":Infinity}', 'not JSON')):
             key = self.draft('invalid-%d.txt' % i, text)['resource']
             self.assertEqual(self.call('read', resource=key)['text'], text)
@@ -208,7 +389,7 @@ assert result['report']['phase_assessment'] == 'not_assessed'
                 self.call('read', resource=hidden, json_paths=[[]])
         with self.assertRaises(WorkerRefused):
             self.call('read', resource=key, json_paths=[['failed'], ['missing']])
-        self.assertEqual(self.worker.check_session.drafts['batch.json'], raw.encode())
+        self.assertEqual(self.worker.check_session.material('drafts/batch.json'), raw.encode())
 
     def test_retained_check_program_transfers_with_new_inputs_and_keeps_failed_attempt(self):
         if not confined.execution_capability()['available']:

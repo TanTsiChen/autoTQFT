@@ -21,6 +21,15 @@ INCOMPLETE = frozenset({'stage_incomplete', 'host_interrupted', 'host_unavailabl
                         'host_active', 'research_pending'})
 
 
+def check_invocation_root(run_root, *, context, extra_outputs=()):
+    """Keep recovery outputs outside the original invocation and its parents."""
+    source = Path(context).resolve()
+    for target in (run_root, *extra_outputs):
+        destination = Path(target).resolve()
+        if destination == source or source in destination.parents or destination in source.parents:
+            raise ValueError('A resumed research invocation needs a separate output root.')
+
+
 @contextmanager
 def exclusive(root):
     """Hold one caller through waiting and invocation; children retain this FD.

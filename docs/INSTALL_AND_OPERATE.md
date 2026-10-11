@@ -2621,9 +2621,10 @@ The launcher selects `autotqft-lattice`, with a fresh home/session, only the
 lattice skill and the tools declared by its worker. Do not pass category `--slots`,
 or `--allocation`. The retired `--s1-task` is rejected for every program.
 
-For a lattice proposer invocation interrupted by an inference/connection failure,
-use `--program lattice-proposal --resume-run <interrupted-run> --run-root <fresh-run>`
-with the same model, effort and route. Do not supply a new task message. The
+For a lattice proposer or independent-check invocation interrupted by an
+inference/connection failure, use `--program lattice-proposal` or
+`--program proposal-check` with `--resume-run <interrupted-run> --run-root <fresh-run>`
+and the original role, model, effort and route. Do not supply a new task message. The
 launcher uses the original task, checks retained records, restores drafts and
 the original ordered resource catalogue, and loads the native DSH session with
 its complete conversation
@@ -2664,8 +2665,21 @@ retained research; no partial verifier or solver state is resumed and no new
 scientific authority follows. Changed inputs, corrupt evidence, a different
 role/model or a completed run cannot use this recovery path. A deliberate new
 scientific question still uses the existing research/feedback handoff instead.
-This entrypoint currently applies to lattice proposal only; numerical jobs
-retain their independent execution and continuation lifecycle.
+For independent checks, the existing Worker checkpoint retains editable text
+drafts and the ordered bindings of completed calculations. Recovery checks the
+original request and committed material before creating the successor store;
+uncommitted partial files remain in the failed invocation. A committed report
+needs delivery only, so recovery does not ask the model to write another report.
+Calculations, reports, lattice proposals and research decisions each commit
+their completion and resource bindings together. A stopped publication therefore
+restores either the preceding state or the complete new unit, including after
+lost acknowledgement. Recovery includes the originally advertised input
+manifest when a report cites it; its recorded scientific request is unchanged.
+This does not turn a generated checker into a qualified method. Interrupted
+check runs without these checkpoint fields require explicit selection of their
+available material for a fresh inquiry; native recovery does not reconstruct
+missing commitments from a transcript. Numerical jobs retain their independent
+execution and continuation lifecycle.
 
 The worker snapshots task resources under
 `lattice/inputs`, edits only `lattice/drafts`, and freezes submissions under

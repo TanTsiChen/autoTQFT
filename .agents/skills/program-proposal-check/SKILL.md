@@ -59,6 +59,10 @@ Each input has a flat `.json`, `.md`, `.txt`, `.pdf` or `.bin` `name` and a cata
 and read from the calculation's working directory. Output
 files must be declared and written under `os.environ['RESEARCH_OUTPUT']`.
 stdout, stderr, copied inputs, code and failures are retained automatically.
+After native session recovery, completed calculations and checkpointed drafts
+remain readable under their original resource names. Inspect those results and
+continue unfinished work; an inference interruption alone is not a reason to
+repeat a completed calculation or change its scientific outcome.
 No network, child process, host-file access, numerical job submission, other
 role or upstream writer is available. Programs remain quarantined data.
 

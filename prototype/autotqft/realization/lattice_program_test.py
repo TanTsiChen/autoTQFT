@@ -32,6 +32,57 @@ def candidate_ref(worker, revision):
 
 class LatticeProgramTest(unittest.TestCase):
 
+    def test_output_stop_commits_whole_proposal_research_and_decision(self):
+        from autotqft.realization.study_handoff import reopen_lattice_run
+        from autotqft.worker_transport import OperationStopped
+
+        for operation in ('valid_proposal', 'invalid_proposal', 'research', 'decision'):
+            for committed in (False, True):
+                with self.subTest(operation=operation, committed=committed):
+                    root = self.root/(operation + str(committed))
+                    worker = Worker(root, 'lattice-proposal', self.task)
+                    self.addCleanup(worker.close)
+                    call = lambda verb, **args: worker.dispatch('lattice-proposal.'+verb, args)
+                    call('write', name='model.json', text='{}' if operation == 'invalid_proposal' else EXAMPLE.read_text())
+                    call('write', name='source.md', text='Selected microscopic Hamiltonian, no phase claim.')
+                    session = worker.lattice_session
+                    publish = session.commit_output
+                    def stopped(*args, **kwargs):
+                        if committed:
+                            publish(*args, **kwargs)
+                        raise OperationStopped()
+                    with patch.object(session, 'commit_output', side_effect=stopped):
+                        with self.assertRaises(OperationStopped):
+                            if operation.endswith('proposal'):
+                                call('propose', model='model.json', source='source.md',
+                                     assembly_notes=['Output commitment control.'])
+                            elif operation == 'research':
+                                call('write', name='note.md', text='Unresolved research.', freeze=True)
+                            else:
+                                call('decide', action='research', reason='Investigate the selected inputs.',
+                                     sources=['inputs/brief.md'])
+                    worker.checkpoint()
+                    original = (root/'worker/ledger.json').read_bytes()
+                    restored = Worker(root.with_name(root.name+'-restored'), 'lattice-proposal', self.task,
+                                      lattice_context=root)
+                    self.addCleanup(restored.close)
+                    current = restored.lattice_session
+                    self.assertEqual(current.ledger, session.ledger)
+                    self.assertEqual(len(current.ledger['revisions']), int(committed and operation.endswith('proposal')))
+                    self.assertEqual(len(current.ledger['research']), int(committed and not operation.endswith('proposal')))
+                    if committed and operation == 'decision':
+                        self.assertEqual(current.ledger['decision'], current.ledger['research'][-1])
+                    else:
+                        self.assertIsNone(current.ledger['decision'])
+                        result = restored.dispatch('lattice-proposal.write',
+                            {'name': 'next.md', 'text': 'Next inquiry.', 'freeze': True})
+                        expected = 1 + int(committed and operation == 'research')
+                        self.assertEqual(result['retained']['resource'], 'research/%04d/record.json' % expected)
+                    restored.checkpoint()
+                    reopened = reopen_lattice_run(restored.run_root, checkpoint=True)
+                    self.assertEqual(len(reopened['revisions']), len(current.ledger['revisions']))
+                    self.assertEqual((root/'worker/ledger.json').read_bytes(), original)
+
     def test_condition_grammar_is_readable_and_executable_from_role_inputs(self):
         from autotqft.lattice.numerical_input import prepare_numerical_study
         from autotqft.lattice.physical_conditions import resolve_charges

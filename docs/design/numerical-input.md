@@ -146,6 +146,16 @@ must not supply preset topological answers or target-aware comparison feedback.
 
 ## Local resource planning
 
+The independent [numerical operations](../../prototype/autotqft/numerical/README.md)
+consume physical inputs and ordinary arrays/native tensors. Their estimates
+cover selected commands and never reserve an undecided larger window, recovery
+method or subsequent measurement. The separately published
+[command runner](https://github.com/TanTsiChen/autoTQFT/pull/224) consumes declared
+occupation; research chooses work and concurrency. The Study/connection/preview
+fields below describe retained predecessor consumers, not an interface to these
+independent functions. See the
+[receiving scope](../reports/numerical-contract-benchmarks-publication-2026-10-10.md).
+
 Current connection authorization is operational input, distinct from immutable
 research history. A trusted `numerical_jobs.authorize` update is exposed by
 `describe`/`inspect` as `execution_authorization`; it may replace a previous

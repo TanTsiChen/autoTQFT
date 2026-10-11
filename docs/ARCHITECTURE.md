@@ -1078,6 +1078,14 @@ interpreter's source closure and complete destinations in confinement. The
 check role owns its selected inputs and records. A shared interpreter is the
 implementation side of conformance, not an independent source oracle or phase
 assessment; its use does not qualify a generated checker.
+The independent `autotqft.numerical` package consumes the interpreted lattice
+contract and ordinary state data. ED actions/solves, native finite MPS,
+entropy/TEE, MES/modular observations and operation requirements have their own
+inputs and implementations. They import no execution, Worker or research-host
+owner. Research chooses and combines them; physical interpretation remains
+separate from numerical validity. The retained hosted predecessor below is not
+a dependency or compatibility interface for these independent operations.
+
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
 execution through `dense_reference` or the qualified `low_energy` consumer,
 and immutable initial analysis. It exposes

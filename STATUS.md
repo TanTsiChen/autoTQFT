@@ -514,29 +514,28 @@ receiving resumes on user notification, without polling unchanged owner heads.
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the
 [topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).
-The **strict first numerical release is not qualified**. The earlier local
-completion judgment on `f8968e17` is withdrawn. The earlier six cold studies and their
-independent finite arithmetic checks remain useful evidence, but they do not
-close autonomous cross-size research, ED/DMRG planning and all applicable
-topological-extraction obligations. The original task is reopened with its
-full [acceptance requirements](docs/ROADMAP.md#strict-numerical-release-acceptance)
-unchanged. See the [acceptance correction](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#acceptance-correction).
+The [main-based numerical delivery](docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md)
+supplies independent matrix-free ED, native finite MPS, regional entropy/TEE,
+MES/modular operations, selected-operation memory estimates and six anonymous
+physical contract inputs. Local C, optional PBS and ordinary-file host
+continuation are separate review units. Closed #159/#160 are not prerequisites;
+current main's theory, lattice and shared Worker owners remain intact.
 
-The composition repair and paired focused decision reviews now pass at their
-stated scopes. The fermion reviewer recommends a concrete costed continuation;
-the ordered control still justifies early stopping. These are retained-evidence
-reviews, not cold research qualification. Six replacement studies started on
-clean immutable `96ab8230`; its ordinary G0/G1 now passes in 2471.94 seconds.
-The new ordered-Ising endpoint passes independent small-ED, local/entropy and
-cross-size receiving and supports scoped conventional screening. The other
-five studies and final downstream acceptance remain open. The five research
-controllers subsequently exit because two additions to the shared Python
-environment trigger the execution environment guard; existing packages and
-the interpreter are unchanged. This is an operational interruption, with
-original contexts and compute jobs retained, not a scientific result. Separately, a real
-mixed-source comparison-consumer failure is repaired with 91 handoff tests
-passing. That downstream increment does not alter the running numerical role
-or computations. Overall release remains unqualified.
+The six-model unconstrained cluster study was independently received at its
+actual ED scope. The subsequent explicit small-ED/native-DMRG campaign has five
+independently received studies and 494 checks. Checkerboard has delivered and
+awaits independent receiving; the larger seventh candidate is still under
+scientific study and is not admitted to the benchmark catalog. Original
+scientific evidence is not relabelled as a fresh run on the publication head.
+
+**The complete numerical release remains unqualified.** Receive the combined
+published operations and actual host/comparison/feedback join, finish the
+remaining scientific receiving, and assess the larger candidate at its real
+scope. Numerical functions add no Study/Worker dependency or method-mode
+controller. The capability table and historical accounts below describe earlier
+consumer evidence, not interfaces to inherit into the independent path. The
+[earlier acceptance correction](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#acceptance-correction)
+remains in force; focused tests and publication do not finish autonomous release.
 
 | Capability | Qualified implementation and evidence | Remaining boundary |
 | --- | --- | --- |

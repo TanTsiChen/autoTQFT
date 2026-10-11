@@ -1446,6 +1446,15 @@ numerics nor creates an isolated agent session. The focused tests check model
 semantics and information transfer without an eigensolver. See the
 [input boundary](design/numerical-input.md) for scope and limitations.
 
+The [independent numerical operations](../prototype/autotqft/numerical/README.md)
+consume this contract and joint physical conditions directly. The
+[retained numerical benchmarks](../harness/benchmarks/numerical/README.md) use
+`prepare_numerical_study(model, physical_conditions)`; their developer identities
+and expected physics must stay outside the numerical agent's input. Focused
+receiving uses `autotqft.lattice.numerical_input_test`, the framework-free
+`autotqft.lattice.physical_conditions_test` and the actual native consumers in
+`autotqft.numerical.physical_conditions_test`.
+
 ## Known-category realization reference study
 
 This bounded control reuses the normal category writer, the existing pointed

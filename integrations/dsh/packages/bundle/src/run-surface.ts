@@ -331,7 +331,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const prior = JSON.parse(readFileSync(join(resumeRoot, 'autotqft-dsh-run.json'), 'utf8'))
     const body = prior.body
     const log = readFileSync(join(resumeRoot, 'session/session.jsonl'))
-    if (worker.config.program !== 'lattice-proposal' || body.program.name !== worker.config.program ||
+    if (!['lattice-proposal', 'proposal-check'].includes(worker.config.program) || body.program.name !== worker.config.program ||
         !['failed', 'interrupted'].includes(body.terminal.state) || body.dsh.profile !== config.profile ||
         body.dsh.route !== selection.provider || body.dsh.model !== selection.model ||
         body.dsh.reasoning_effort !== (selection.reasoningEffort ?? null) ||
@@ -382,10 +382,11 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   let terminal: 'completed' | 'failed' | 'interrupted' | 'accounting_mismatch' | 'profile_drift' = 'failed'
   try {
     // The owning Worker has already validated a restored checkpoint. A committed
-    // lattice choice needs delivery, not another model request or re-execution.
-    const restoredDecision = resumeId !== undefined && worker.config.program === 'lattice-proposal'
-      && (await worker.call('ledger', {}) as WorkerLedger).lattice_proposal?.decision != null
-    if (!restoredDecision) {
+    // scientific delivery needs no further model request or re-execution.
+    const restored = resumeId === undefined ? undefined : await worker.call('ledger', {}) as WorkerLedger
+    const restoredDelivery = (worker.config.program === 'lattice-proposal' && restored?.lattice_proposal?.decision != null)
+      || (worker.config.program === 'proposal-check' && restored?.proposal_check?.report != null)
+    if (!restoredDelivery) {
       agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
       await agent.whenIdle()
     }
@@ -564,7 +565,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       session: {
         session_id: String(agent.session.header.id ?? agent.session.header), session_log_artifact: logArtifact, session_log_sha256: logSha, event_count: agent.session.seq, assistant_messages: ledger.assistant_messages,
-        ...(worker.config.program === 'lattice-proposal' && existsSync(join(root, 'worker/ledger.json'))
+        ...(['lattice-proposal', 'proposal-check'].includes(worker.config.program) && existsSync(join(root, 'worker/ledger.json'))
           ? { worker_ledger_sha256: sha256(readFileSync(join(root, 'worker/ledger.json'))) } : {}),
         tool_calls: ledger.tool_calls.length, policy_denials: policy.budget.policy_denials, turn_end_kind: ledger.turn_end_kind,
         ...(ledger.turn_end_failure ? { inference_failure: { code: ledger.turn_end_failure.code, status: ledger.turn_end_failure.status, recovery: numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure) === 'unavailable' ? 'operator_action_required' : 'transient' } } : {}),

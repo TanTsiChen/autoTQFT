@@ -8,6 +8,7 @@ models, read another role, launch a numerical study, or qualify its own checker.
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -136,6 +137,57 @@ def read_check_product(root, task, *, report):
     return result
 
 
+def check_checkpoint(run, inputs, raw_manifest):
+    """Recover committed operations, not partial writes or an invented report."""
+    run = Path(run)
+    raw = materials.read(run, 'worker/ledger.json')
+    worker = json_data(raw)
+    manifest = run / 'autotqft-dsh-run.json'
+    if manifest.is_file() and json_data(manifest.read_bytes())['body']['session'].get(
+            'worker_ledger_sha256') != binding(raw)['sha256']:
+        raise ValueError('The check checkpoint differs from its retained invocation.')
+    ledger = worker['proposal_check']
+    if worker['program'] != 'proposal-check' or ledger['input_binding'] != binding(raw_manifest):
+        raise ValueError('Check continuation must preserve its original role and task.')
+    if 'resources' not in ledger or 'drafts' not in ledger:
+        raise ValueError('This checkpoint lacks recoverable check resources and drafts; '
+                         'select its retained materials for a fresh inquiry.')
+    original = read_task(run / 'checks/inputs', role='proposal_check')
+    if original[2] != raw_manifest:
+        raise ValueError('The original check task differs from its checkpoint.')
+    resources, refs = materials.Files(), {}
+    for ref in ledger['resources']:
+        key = ref['resource']
+        if key in refs or key.startswith('inputs/'):
+            raise ValueError('Invalid check recovery catalogue.')
+        resources.add(key, materials.select(run / 'checks', key, ref))
+        refs[key] = ref
+    for i, ref in enumerate(ledger['calculations'], 1):
+        prefix = 'calculations/%04d/' % i
+        if ref['resource'] != prefix + 'record.json' or refs.get(ref['resource']) != ref:
+            raise ValueError('Changed check-calculation commitment.')
+        record = json_data(resources[ref['resource']])
+        for item in record['files']:
+            if not item['resource'].startswith(prefix) or refs.get(item['resource']) != item:
+                raise ValueError('Changed check-calculation material.')
+    for name, text in ledger['drafts'].items():
+        artifact_name(name)
+        if not isinstance(text, str):
+            raise ValueError('A retained check draft must be text.')
+    report = ledger['report']
+    if report is not None:
+        if report['resource'] != 'report.json' or refs.get('report.json') != report:
+            raise ValueError('Changed check-report commitment.')
+        def read(ref):
+            if ref['resource'].startswith('inputs/'):
+                return inputs[ref['resource'][7:]]
+            return resources[ref['resource']]
+        checked = read_check(resources['report.json'], subject=subject_bindings(inputs), read=read)
+        if checked['report']['request'] != {name: binding(data) for name, data in inputs.items()}:
+            raise ValueError('The check report changed its original task.')
+    return worker, resources
+
+
 def verb(properties=None, required=()):
     def decorate(function):
         schema = {"type": "object", "properties": properties or {},
@@ -149,8 +201,10 @@ def verb(properties=None, required=()):
             try:
                 return {"authority": AUTHORITY, **function(params, worker.check_session)}
             except (ValueError, KeyError) as exc:
+                worker.check_session.discard_unregistered_resources()
                 raise WorkerRefused("invalid_request", str(exc)) from exc
             except OSError as exc:
+                worker.check_session.discard_unregistered_resources()
                 raise WorkerRefused("implementation_failure", type(exc).__name__) from exc
         call.parameters, call.__doc__ = schema, function.__doc__
         return call
@@ -158,19 +212,32 @@ def verb(properties=None, required=()):
 
 
 class Session:
-    def __init__(self, run_root, task_root, *, products=None):
+    def __init__(self, run_root, task_root, *, context=None, products=None):
         if not run_root or not task_root:
             raise ValueError("A fresh check session and prepared inputs are required.")
         manifest, files, raw_manifest = read_task(task_root, role="proposal_check")
+        restored = None
+        if context is not None:
+            from autotqft.realization.research_invocation import check_invocation_root
+            check_invocation_root(run_root, context=context)
+            restored = check_checkpoint(context, files, raw_manifest)
         self.subject = subject_bindings(files)
         self.root = Path(run_root) / "checks"
-        self.root.mkdir(exist_ok=False)
+        self.root.mkdir(parents=True, exist_ok=False)
         self.products = materials.product_root(run_root, "checks", products)
-        self.resources, self.drafts = materials.Files(), {}
-        self.ledger = {"input_binding": binding(raw_manifest), "calculations": [], "report": None}
+        self.resources = materials.Files()
+        self.ledger = {"input_binding": binding(raw_manifest), "calculations": [], "report": None,
+                       "resources": [], "drafts": {}}
+        self.previous_errors = []
         for name in files:
             self.store("inputs/" + name, files.selected(name))
         self.store("inputs/inputs.json", raw_manifest)
+        if restored is not None:
+            worker, resources = restored
+            self.ledger = deepcopy(worker['proposal_check'])
+            self.previous_errors = deepcopy(worker['errors'])
+            for key in resources:
+                self.store(key, resources.selected(key))
 
     def store(self, key, raw):
         original = materials.retain(self.products, key, raw)
@@ -180,7 +247,7 @@ class Session:
 
     def material(self, key):
         if key.startswith("drafts/"):
-            return self.drafts[artifact_name(key[7:])]
+            return self.ledger['drafts'][artifact_name(key[7:])].encode('utf-8')
         if key not in self.resources:
             raise ValueError("Unknown resource; read the catalogue.")
         return self.resources[key]
@@ -189,6 +256,13 @@ class Session:
         if self.ledger["report"] is not None:
             raise ValueError("This check report is already frozen; prepare a fresh task for further work.")
 
+    def discard_unregistered_resources(self):
+        registered = {ref['resource'] for ref in self.ledger['resources']}
+        for key in list(self.resources):
+            if not key.startswith('inputs/') and key not in registered:
+                del self.resources[key]
+                self.resources.originals.pop(key, None)
+
     def record_calculation(self, result, files):
         """Retain either generated diagnostics or public-interpreter actions."""
         self.mutable()
@@ -196,6 +270,7 @@ class Session:
         record = {**result, "files": [self.store(prefix + name, raw) for name, raw in files.items()],
                   "scientific_authority": "unqualified_check_calculation"}
         ref = self.store(prefix + "record.json", json_text(record).encode())
+        self.ledger['resources'].extend([*record['files'], ref])
         self.ledger["calculations"].append(ref)
         return {**ref, **record}
 
@@ -212,7 +287,7 @@ def describe(params, session):
     return {"role": "proposal_check", "subject": session.subject,
             "resources": [{"resource": k, **binding(v)} for k, v in rows[start:end]],
             "total_resources": len(rows), "next_offset": end if end < len(rows) else None,
-            "drafts": sorted(session.drafts), "report": session.ledger["report"],
+            "drafts": sorted(session.ledger['drafts']), "report": session.ledger["report"],
             "report_rows": "Each row needs role=subject_claim for a conclusion about the supplied subject, or role=control/diagnostic with subject_resource naming explicit bytes. A control also needs expected_status=passed/failed. Status is the observed outcome of that row's claim; an expected failed control is not a failed candidate. The host binds the selected subject and retains it as evidence. Historical unlabelled rows remain unlabelled.",
             "execution": confined.execution_capability(),
             "physical_action": "action evaluates complete H|ket> for self-selected product states using the existing interpreter. Compare with an independently derived source action; shared interpreter use is not algorithmic independence.",
@@ -243,10 +318,10 @@ def write(params, session):
     """Write a private draft; Python programs use .txt and run only through calculate."""
     session.mutable()
     name = artifact_name(params["name"])
-    if any(n.casefold() == name.casefold() and n != name for n in session.drafts):
+    if any(n.casefold() == name.casefold() and n != name for n in session.ledger['drafts']):
         raise ValueError("Case-aliased draft name.")
     raw = params["text"].encode("utf-8")
-    session.drafts[name] = raw
+    session.ledger['drafts'][name] = params['text']
     return {"resource": "drafts/" + name, **binding(raw)}
 
 
@@ -260,7 +335,7 @@ def calculate(params, session):
     """Execute draft or retained Python with explicit copied inputs; retain outputs, failures and costs."""
     session.mutable()
     key = params["code"]
-    code = session.material("drafts/" + key if key in session.drafts else key)
+    code = session.material("drafts/" + key if key in session.ledger['drafts'] else key)
     inputs, refs = {}, []
     for item in params.get("inputs", []):
         name = artifact_name(item["name"], allow_pdf=True, allow_binary=True)
@@ -291,10 +366,10 @@ def action(params, session):
     """
     session.mutable()
     key = params["model"]
-    raw = session.material("drafts/" + key if key in session.drafts else key)
+    raw = session.material("drafts/" + key if key in session.ledger['drafts'] else key)
     states = params["states"]
     if isinstance(states, str):
-        states = session.material("drafts/" + states if states in session.drafts else states)
+        states = session.material("drafts/" + states if states in session.ledger['drafts'] else states)
     result, files = lattice_research.physical_action(raw, states, seconds=params.get("seconds", 30))
     if key in session.resources:
         files['input-model.json'] = session.resources.selected(key)
@@ -320,7 +395,7 @@ their explicit input/proposition bytes; controls also declare expected_status
 (passed or failed). The host adds exact bindings and retains those resources.
 """
     session.mutable()
-    raw = session.drafts[artifact_name(params["report"].removeprefix("drafts/"))]
+    raw = session.material('drafts/' + artifact_name(params["report"].removeprefix("drafts/")))
     document = json_data(raw)
     if not isinstance(document, dict) or set(document) != {"checks", "phase_assessment"}:
         raise ValueError("Report drafts contain checks and phase_assessment only.")
@@ -370,6 +445,9 @@ their explicit input/proposition bytes; controls also declare expected_status
         if key not in session.resources:
             session.store(key, data)
     ref = session.store("report.json", encoded)
+    registered = {item['resource'] for item in session.ledger['resources']}
+    session.ledger['resources'].extend({'resource': key, **binding(data)}
+        for key, data in session.resources.items() if not key.startswith('inputs/') and key not in registered)
     session.ledger["report"] = ref
     return {**ref, "report": document}
 

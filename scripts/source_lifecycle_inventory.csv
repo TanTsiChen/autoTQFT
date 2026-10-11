@@ -16,6 +16,7 @@ integrations/dsh/packages/bundle/src/session-images.ts,live-core
 integrations/dsh/packages/bundle/src/tools.ts,live-core
 integrations/dsh/packages/bundle/src/web-workspace.ts,live-core
 integrations/dsh/packages/bundle/src/worker.ts,live-core
+integrations/dsh/packages/bundle/tests/check-resume.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/check-role.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/codex-home-auth.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/composition.smoke.test.ts,claim-scoped

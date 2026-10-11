@@ -58,7 +58,8 @@ def _git(*args):
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
                  numerical_execution=None, check_task=None, numerical_context=None,
-                 operator_roots=None, operator_briefs=None, operator_policies=None, lattice_context=None, research_products=None):
+                 operator_roots=None, operator_briefs=None, operator_policies=None, lattice_context=None, research_products=None,
+                 check_context=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         # Realization roles and the operator are never included in the category exploration union.
@@ -70,7 +71,7 @@ class Worker:
         self.ledger = {"program": program, "candidates": [], "validations": [], "errors": []}
         # Numerical startup must check its actual input/evidence owners before
         # creating an invocation directory; continuation may share another root.
-        if self.run_root is not None and program not in {"numerical-study", "lattice-proposal"}:
+        if self.run_root is not None and program not in {"numerical-study", "lattice-proposal", "proposal-check"}:
             self.run_root.mkdir(parents=True, exist_ok=True)
         if program == "lattice-proposal":
             from autotqft.realization.lattice_program import Session
@@ -91,8 +92,9 @@ class Worker:
                 raise
         if program == "proposal-check":
             from autotqft.realization.proposal_check_program import Session
-            self.check_session = Session(self.run_root, check_task, products=research_products)
+            self.check_session = Session(self.run_root, check_task, context=check_context, products=research_products)
             self.ledger["proposal_check"] = self.check_session.ledger
+            self.ledger['errors'] = self.check_session.previous_errors
         if program == "target-comparison":
             from autotqft.realization.comparison_program import Session
             self.comparison_session = Session(self.run_root, comparison_task, products=research_products)
@@ -283,7 +285,8 @@ def configured_worker():
                     os.environ.get("AUTOTQFT_OPERATOR_BRIEFS"),
                     os.environ.get("AUTOTQFT_OPERATOR_POLICIES"),
                     os.environ.get("AUTOTQFT_LATTICE_CONTEXT"),
-                    os.environ.get("AUTOTQFT_RESEARCH_PRODUCTS") or None)
+                    os.environ.get("AUTOTQFT_RESEARCH_PRODUCTS") or None,
+                    os.environ.get("AUTOTQFT_CHECK_CONTEXT"))
 
 
 def execute(worker, request_id, method, params):

@@ -16,7 +16,7 @@
  *        [--transport t] [--port n] [--retained-roots a:b]
  *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--dsh-patch f.yml]
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
- *        [--resume-run interrupted-run] (restore lattice context in a fresh run root)
+ *        [--resume-run interrupted-run] (restore lattice/check context in a fresh run root)
  *        [--numerical-task prepared-root] (for --program numerical-study only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
  *        [--check-task prepared-root] (for --program proposal-check only)
@@ -241,17 +241,18 @@ function main(): number {
   if (!operating && args.operatorRoots !== '' && process.env.AUTOTQFT_OPERATOR_ROOTS !== args.operatorRoots) { console.error('--operator-roots is only for --program operator'); return 2 }
   const separateRole = lattice || numerical || comparison || checking || files
   if (args.resumeRun !== '') {
-    if (!lattice || args.mode !== 'run' || args.task.trim() !== '') {
-      console.error('--resume-run restores an interrupted lattice-proposal task; do not supply a new task message'); return 2
+    if ((!lattice && !checking) || args.mode !== 'run' || args.task.trim() !== '') {
+      console.error('--resume-run restores an interrupted lattice-proposal or proposal-check task; do not supply a new task message'); return 2
     }
-    if (args.latticeTask === '') args.latticeTask = join(resolve(args.resumeRun), 'lattice', 'inputs')
+    if (lattice && args.latticeTask === '') args.latticeTask = join(resolve(args.resumeRun), 'lattice', 'inputs')
+    if (checking && args.checkTask === '') args.checkTask = join(resolve(args.resumeRun), 'checks', 'inputs')
     args.task = 'Continue the unfinished task after the connection interruption. Your original conversation, tool records, resource identifiers and drafts are restored. Completed calculations and checks remain available; do not repeat them solely because the connection failed. The original scientific scope and remaining allocation are unchanged.'
   }
-  if (checking && (args.mode !== 'run' || args.checkTask === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
+  if (checking && (args.mode !== 'run' || args.checkTask === '' || (args.resumeRun === '' && args.task.trim() !== '') || args.slots !== '' || args.allocation !== '')) {
     console.error('proposal-check needs --mode run and --check-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!checking && args.checkTask !== '') { console.error('--check-task is only for proposal-check'); return 2 }
-  if (checking) args.task = 'Read the program-proposal-check skill and the bound check request. Independently select and develop checks for the actual claims, run useful controls, retain failures and limitations, and freeze a scoped report. Your report and generated checker require separate qualification.'
+  if (checking && args.resumeRun === '') args.task = 'Read the program-proposal-check skill and the bound check request. Independently select and develop checks for the actual claims, run useful controls, retain failures and limitations, and freeze a scoped report. Your report and generated checker require separate qualification.'
   if (lattice && (args.mode !== 'run' || args.latticeTask === '' || args.slots !== '' || args.allocation !== '')) {
     console.error('lattice-proposal needs --mode run and --lattice-task; category slots and allocation do not apply'); return 2
   }
@@ -291,7 +292,7 @@ function main(): number {
   if (separateRole && existsSync(dshHome)) { console.error('separate roles require a fresh DSH home'); return 2 }
   if (args.resumeRun !== '') {
     const check = spawnSync(python, ['-B', '-c',
-      'import sys\nfrom autotqft.realization.lattice_program import check_invocation_root\n' +
+      'import sys\nfrom autotqft.realization.research_invocation import check_invocation_root\n' +
       'check_invocation_root(sys.argv[1], context=sys.argv[2], extra_outputs=[sys.argv[3]])',
       runRoot, resolve(args.resumeRun), dshHome], {
       cwd: checkout, env: { ...process.env, PYTHONPATH: join(checkout, 'prototype') }, encoding: 'utf8',

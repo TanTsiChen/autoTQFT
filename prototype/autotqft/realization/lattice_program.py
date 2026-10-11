@@ -61,15 +61,6 @@ def verb(properties=None, required=()):
     return decorate
 
 
-def check_invocation_root(run_root, *, context, extra_outputs=()):
-    """Keep recovery outputs outside the immutable source invocation."""
-    source = Path(context).resolve()
-    for target in (run_root, *extra_outputs):
-        destination = Path(target).resolve()
-        if destination == source or source in destination.parents or destination in source.parents:
-            raise ValueError("A resumed lattice invocation needs a separate output root.")
-
-
 class Session(lattice_research.ResearchRecords):
     """One proposal invocation over fixed inputs and checked retained work."""
 
@@ -80,6 +71,7 @@ class Session(lattice_research.ResearchRecords):
         retained = None
         drafts = {}
         if context is not None:
+            from autotqft.realization.research_invocation import check_invocation_root
             from autotqft.realization.study_handoff import reopen_lattice_run
             from autotqft.realization.resource_read import read_file
             context = Path(context).resolve()

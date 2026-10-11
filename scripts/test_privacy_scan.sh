@@ -191,6 +191,14 @@ expect_cluster_finding() {
   fi
   cluster_cases=$((cluster_cases + 1))
 }
+expect_cluster_safe() {
+  printf '%s\n' "$1" >"$repo/cluster-probe.txt"
+  if ! output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1); then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_safe_scalar' >&2
+    exit 1
+  fi
+  cluster_cases=$((cluster_cases + 1))
+}
 host_field=compute_'host'
 server_field=PBS_'SERVER'
 probe_host=synthetic-private-node.lab.invalid
@@ -230,6 +238,36 @@ for expression in 'os.getenv("CLUSTER_HOST")' 'os.environ["COMPUTE_HOST"]' 'proc
     cluster_cases=$((cluster_cases + 1))
   done
 done
+# A trailing comment is not part of a scalar value. Quotes and escaped hashes
+# remain data; a hash attached to an unquoted shell word is not a comment.
+for expression in '${CLUSTER_LOGIN}' '$CLUSTER_LOGIN' '"${CLUSTER_LOGIN}"' \
+  'os.getenv("CLUSTER_HOST")' 'os.environ["COMPUTE_HOST"]' \
+  'record.get("exec_host")' 'login.example.invalid' \
+  '"login.example.invalid"' "'login.example.invalid'" 'null'; do
+  expect_cluster_safe "$host_field=$expression # operator supplied"
+  expect_cluster_safe "$(printf '%s=%s\t# comment with unmatched quotes: \"\047\n' "$host_field" "$expression")"
+done
+expect_cluster_safe "export $host_field=login.example.invalid; # example"
+expect_cluster_safe "{\"label\":\"quoted # data\",\"$host_field\":\"login.example.invalid\"} # example"
+expect_cluster_finding private_cluster_setting "$host_field=$probe_host # operator supplied"
+expect_cluster_finding private_cluster_setting "$host_field=\"$probe_host\" # operator supplied"
+expect_cluster_finding private_cluster_setting "$host_field='login.example.invalid # $probe_host' # outside"
+expect_cluster_finding private_cluster_setting "$host_field=\"login.example.invalid # $probe_host\" # outside"
+expect_cluster_finding private_cluster_setting "$host_field=\"login.example.invalid\\\" # $probe_host\" # outside"
+expect_cluster_finding private_cluster_setting "$host_field=login.example.invalid#$probe_host"
+expect_cluster_finding private_cluster_setting "$host_field=login.example.invalid\\#$probe_host # outside"
+expect_cluster_finding private_cluster_setting "$host_field='login.example.invalid # unterminated"
+expect_cluster_finding private_cluster_setting "$host_field=os.getenv(\"COMPUTE_HOST\", \"$probe_host\") # fallback"
+expect_cluster_finding private_cluster_setting "$host_field='os.getenv(\"COMPUTE_HOST\")' # literal"
+expect_cluster_finding private_cluster_setting "{\"$host_field\":\"login.example.invalid\",\"label\":\"# data\",\"$server_field\":\"$probe_host\"} # outside"
+
+# The older generic assignment reader must use the same comment boundary.
+token_field=API_'TOKEN'
+expect_cluster_safe "$token_field=\${API_TOKEN} # operator supplied"
+expect_cluster_safe "$token_field=os.getenv(\"API_TOKEN\") # operator supplied"
+expect_cluster_finding credential_literal "$token_field=\${API_TOKEN}#literal-suffix"
+expect_cluster_finding credential_literal "$token_field=\"\${API_TOKEN} # literal-suffix\" # outside"
+expect_cluster_finding credential_literal "$token_field=\${API_TOKEN}\\#literal-suffix # outside"
 printf '"login_%s": ["private-login"]\n' 'hosts' >"$repo/cluster-probe.txt"
 output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
 if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_ssh_destination'; then

@@ -140,6 +140,23 @@ my $environment_lookup = qr{(?:
   | os\.environ\[\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\]
 )}x;
 
+sub without_inline_comment {
+  my ($raw) = @_;
+  my ($quote, $escaped) = (q{}, 0);
+  for my $i (0 .. length($raw) - 1) {
+    my $char = substr($raw, $i, 1);
+    if ($escaped) { $escaped = 0; next; }
+    if ($char eq "\\") { $escaped = 1; next; }
+    if ($quote ne q{}) { $quote = q{} if $char eq $quote; next; }
+    if ($char eq q{'} || $char eq q{"}) { $quote = $char; next; }
+    # Whitespace separates a comment from a value. An attached or escaped hash
+    # may be literal shell data, and hashes inside quotes always remain data.
+    return substr($raw, 0, $i)
+      if $char eq '#' && ($i == 0 || substr($raw, $i - 1, 1) =~ /\s/);
+  }
+  return $raw;
+}
+
 sub value {
   my ($raw) = @_;
   $raw =~ s/^\s+|\s+$//g;
@@ -188,6 +205,7 @@ sub safe_ssh_destination {
 
 sub safe_cluster_setting {
   my ($raw) = @_;
+  $raw = without_inline_comment($raw);
   return 1 if safe_ssh_destination($raw);
   # Runtime expressions are permitted only as unquoted scalar source values.
   # Lists, URI authorities and quoted scalars remain literal destinations.
@@ -223,8 +241,9 @@ sub scan_handle {
   while (my $line = <$blob>) {
     $line_number++;
 
-    if ($line =~ /^\s*(?:export\s+)?['"]?([A-Za-z_][A-Za-z0-9_.-]*)['"]?\s*[:=]\s*([^#\r\n]*)/) {
+    if ($line =~ /^\s*(?:export\s+)?['"]?([A-Za-z_][A-Za-z0-9_.-]*)['"]?\s*[:=]\s*([^\r\n]*)/) {
       my ($key, $raw) = ($1, $2);
+      $raw = without_inline_comment($raw);
       $key =~ s/([a-z0-9])([A-Z])/$1_$2/g;
       $key = lc($key);
       $key =~ s/[^a-z0-9]+/_/g;

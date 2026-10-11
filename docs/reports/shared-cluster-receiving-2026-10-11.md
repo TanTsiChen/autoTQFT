@@ -123,3 +123,33 @@ site-scheduler or scientific qualification. Earlier remote results keep their
 original source. Whole-host placement and confined research-host access remain
 separate receiving tasks. This repair is prepared for independent PR review;
 no merge or automatic restart of active calculations is part of it.
+
+## Scalar-comment receiving repair
+
+Independent review of `403af2474` found that cluster scalar checks included
+trailing comments in the value. Eight matched source forms reproduced the
+false rejection: shell references, Python environment/mapping lookups and
+quoted or unquoted reserved example destinations passed without a comment
+and failed with one. Existing self-tests did not cover this formatting.
+
+Both the cluster scalar reader and the older generic assignment reader now
+use one small extraction function. It skips quoted and escaped characters
+and removes whitespace-separated hash comments outside those values.
+An attached hash can be literal shell data and remains checked. The generic
+reader no longer truncates every hash, including those inside literal values.
+This changes value extraction, not permitted destinations or the literal/source
+distinction. Full-line leak checks still inspect the original line; the lint
+does not become a source-language parser or evaluate expressions.
+
+All 99 privacy self-tests pass, including 38 new controls. The added tests fail
+on the prior implementation before the repair. Separate public-scanner probes
+confirm 24 repaired commented-value cases, eight unchanged plain safe values
+and 18 rejected literal/fallback cases. Actual staged reads fail on the old
+scanner and pass on the repaired scanner; cold and warm history scans of the
+portable fixture both pass. Shell syntax, outgoing-source privacy, lifecycle,
+ledger and diff checks pass. Test material is synthetic and diagnostics do not
+echo the candidate values.
+
+PBS execution, scientific consumers and runtime configuration are unchanged.
+This repair does not repeat the earlier execution or remote scientific
+qualification. The updated PR still requires independent review.

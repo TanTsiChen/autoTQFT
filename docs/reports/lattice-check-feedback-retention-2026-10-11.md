@@ -47,8 +47,8 @@ their older internal host records. Scientific products remain unchanged.
 
 ## Validation
 
-- 222 affected Python tests pass: host/reentry, independent check feedback,
-  lattice decisions and retained study handoff. Controls cover changed selected
+- 267 affected Python tests pass: host/reentry, independent check feedback,
+  lattice decisions, retained study handoff and construction research. Controls cover changed selected
   reports, missing evidence, two checks with identically named but different
   sources, target blindness, retained successor context and unchanged response
   obligations.
@@ -67,7 +67,18 @@ their older internal host records. Scientific products remain unchanged.
   rejecting copied or changed evidence. No production change followed from
   that overstrict test assumption.
 
-Native scientific feedback on the corrected source and publication review are
-separate remaining checks. These results establish evidence transport and
+One real lattice-proposer invocation on committed `31b530544` completes in
+339 seconds including launch, using `gpt-6-astra` with maximum reasoning effort.
+It reads and cites both original checks and five selected evidence resources,
+then chooses a bounded geometry-resolved analytical inquiry with the unchanged
+microscopic candidate. It explicitly distinguishes earlier local/straight-loop
+controls from the tilted finite quotients and notes that the retained patch
+program requires revision. It preserves the magnetic alternative and unresolved
+TQFT classification. This caller stops at that decision: it dispatches no new
+numerical study or analytical calculation. The delivered product cold-opens.
+This is receiving qualification, not a comparative model-performance experiment.
+
+The common gate passes on that commit in 17.3 seconds. Publication review
+remains separate. These results establish evidence transport and actual agent
 access, not the truth of generated checks, a TQFT realization, research novelty
 or joint release qualification.

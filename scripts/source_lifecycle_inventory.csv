@@ -92,6 +92,8 @@ prototype/autotqft/evidence/scalar_batch_test.py,claim-scoped
 prototype/autotqft/execution/__init__.py,live-core
 prototype/autotqft/execution/local.py,live-core
 prototype/autotqft/execution/local_test.py,claim-scoped
+prototype/autotqft/execution/pbs.py,live-core
+prototype/autotqft/execution/pbs_test.py,claim-scoped
 prototype/autotqft/identity/__init__.py,live-core
 prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/complete_scalar_test.py,claim-scoped

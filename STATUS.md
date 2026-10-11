@@ -1299,6 +1299,15 @@ scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
 
+The optional [PBS command receiving](docs/reports/shared-cluster-receiving-2026-10-11.md)
+qualifies separate theory and numerical environments through ordinary remote
+commands on the current scientific source. Seven complete-category controls,
+two-dimensional real/complex ED and finite-MPS controls, and original-product
+reads pass. Theory and numerical setup instructions and evidence remain separate;
+only the generic execution/access principles are shared. PR #227 is open for
+independent review. Authorized sessions can use the received command interface;
+the confined `research-files` host still provides local execution only.
+
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.
 It retains configured ED-window/robust-path coverage and explicit allocator

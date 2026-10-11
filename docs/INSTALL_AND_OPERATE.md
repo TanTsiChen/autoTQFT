@@ -94,6 +94,133 @@ Check the environment:
 The theory check runs the pinned exact Julia stack and may take materially
 longer than the core check.
 
+### Theory environment setup
+
+Theory owns its Python dependencies, exact Julia runtime/project/depot and
+mathematical verification controls. Use the pinned Python requirements and the
+Julia manifest described above in a theory-selected environment. A numerical
+ED/DMRG installation is not a prerequisite or a substitute for this setup.
+Install dependencies into the selected interpreter's environment: exact
+verification replaces `PYTHONPATH` in its child with frozen scientific source,
+so dependencies supplied only through a parent-process overlay are insufficient.
+
+For remote execution, stage the required source and original mathematical
+inputs and select this environment in the ordinary
+[PBS command](../prototype/autotqft/execution/PBS.md). Supply Julia settings and
+thread counts per job. Qualify the actual compute-side complete N/F and N/F/R
+paths, counterexamples, unavailable-runtime behavior and retained-proof reads
+for the intended mathematical scope. A scalar control alone does not qualify
+multiplicity data; missing runtime support is an operational nonresult.
+Theory instructions and receiving evidence remain separate from numerical
+runtime/BLAS qualification. Keep concrete deployment settings private.
+Reuse the qualified runtime for routine jobs. Repeat the affected environment
+controls when setup changes or execution evidence contradicts that qualification,
+not for every submission. Each new mathematical claim still requires its own
+scientific verification.
+
+### Numerical environment setup
+
+Numerical research owns its ED/DMRG interpreters, native solvers, math-library
+linkage, per-command threading and scientific controls. A remote
+[PBS command](../prototype/autotqft/execution/PBS.md) selects that qualified
+environment explicitly; it does not load theory's Julia or verifier settings.
+Models and physical conditions, retained states and their numerical readers keep
+their existing interfaces. No category target or new scientific result format
+is introduced by selecting a remote execution destination.
+
+#### Reuse and binary installation before compilation
+
+The default is to reuse a suitable installed environment. If a change is needed,
+prefer a maintained binary distribution that supplies a compatible Python,
+NumPy, SciPy and native math stack together, such as a suitable Conda/Anaconda
+environment. Source compilation is a fallback for an identified missing build
+or capability, not the first response to a missing command or an unexpected
+BLAS backend.
+
+1. Inspect the compute platform, site instructions, shared software, environment
+   modules and existing Conda prefixes. `conda env list` describes environments
+   known to that installation; it is not a complete inventory of site software.
+   Check package/build metadata before creating another environment.
+2. Distinguish an unloaded environment from an absent installation. A compiler
+   missing from `PATH` does not show that it is uninstalled. Inspect the site's
+   initialization script/module and compiler installation; for example, Intel
+   Fortran may be available as `ifx` even when `ifort` is absent. Load the selected
+   environment in the job rather than modifying global shell configuration.
+3. If the installed versions do not meet the scientific code's requirements,
+   use the existing package manager to inspect a binary installation plan in a
+   new prefix. Select the math backend as part of that plan. Do not overwrite
+   an active environment, silently replace Conda's math stack with pip wheels,
+   or change numerical algorithms to accommodate an unsuitable old package.
+   A separately qualified dependency update is preferable to rebuilding solely
+   to preserve incidental versions from an earlier experiment; record the new
+   resolved versions and do not claim the original environment is unchanged.
+4. Compile only the component for which the available binaries lack a required
+   feature or compatible build. Record that concrete gap, the source version,
+   build options and resulting libraries. Check the upstream build instructions
+   and the already installed compiler/runtime before installing another toolchain.
+
+For compatible compute nodes with a shared software filesystem, install once
+in a shared prefix and reuse it. Different jobs and agent sessions do not need
+separate package installations. Node-local working directories hold scratch,
+wavefunctions and MPS data; they are not a reason to replicate environments.
+Separate environments are justified by actual OS/architecture/ABI or dependency
+differences, not by the number of nodes. Keep package installation and scientific
+computation off login nodes where the site requires compute allocations.
+
+After qualification, retain the resolved package/build list, actual library
+observations and the command needed to select the environment. Reuse this record;
+do not rebuild or rerun the full qualification for every job. Concrete prefixes,
+hosts, accounts and activation paths belong in private deployment configuration.
+See Conda's [environment management](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)
+for prefix selection and exports. This is an installation workflow, not a new
+runtime controller or scientific admission gate.
+
+#### Native runtime qualification
+
+The person or agent creating or changing a numerical environment owns its
+runtime configuration and verification. A **qualified numerical environment**
+means that the selected package builds, actual native math libraries and
+numerical controls have been checked for the intended compute host. Successful
+imports, matching package versions or correct small numerical results alone do
+not establish that the intended backend and thread configuration are in use.
+The core installation checker does not perform this native-runtime qualification.
+
+Select the backend for the **actual compute host**, independently of the
+agent/submission host. CPU vendor and OS matter; `x86_64` alone does not identify
+Intel hardware.
+
+| Compute platform | Deployment choice | Per-job library settings |
+| --- | --- | --- |
+| Intel CPU on an OS supported by the selected MKL release | MKL-backed BLAS/LAPACK | `MKL_NUM_THREADS`, `OMP_NUM_THREADS` |
+| Apple Silicon/macOS | Qualified native Accelerate build | `VECLIB_MAXIMUM_THREADS` |
+| Other platforms | A supported, maintained native backend qualified with the numerical operations | Corresponding library settings; for example, `OPENBLAS_NUM_THREADS` for OpenBLAS |
+
+Use compatible package builds, following the upstream
+[NumPy](https://numpy.org/doc/stable/building/blas_lapack.html) and
+[SciPy](https://docs.scipy.org/doc/scipy/building/blas_lapack.html) instructions
+where a build is needed. Installing MKL, setting `MKL_NUM_THREADS`, or adding a
+library search path does not convert a package linked to another backend.
+Keep the BLAS integer ABI compatible with downstream extensions such as TeNPy;
+integer ABI is distinct from floating-point precision.
+
+Check `numpy.show_config()`, `scipy.show_config()` and the actual native
+libraries used by TeNPy and the selected eigensolver in the intended execution
+environment. Confirm applicable thread settings before numerical imports, and
+retain the observations with the selected ED/DMRG numerical controls. Resolve
+backend/configuration mismatches before describing the environment as qualified.
+`threadpoolctl` supplies observations for supported runtimes; an empty result
+does not establish absent BLAS or serial execution, in particular for Accelerate.
+Thread configuration is distinct from an enforced job-wide CPU limit; see the
+[execution semantics](../prototype/autotqft/execution/README.md#cpu-and-thread-semantics).
+
+Research agents normally reuse the supplied qualified environment. Revisit its
+configuration when changing dependencies or investigating contrary execution
+evidence; do not reinstall or repeat qualification for each experiment. C starts
+the selected command and sets its per-job thread environment; it neither selects
+nor qualifies the math library. Qualify replacements separately before using
+them for new commands, preserving environments used by active jobs. Keep concrete
+host settings and environment paths in ignored local configuration.
+
 ## Mathematical construction research
 
 Theory-category research can call the mathematical tools directly or use the

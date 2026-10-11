@@ -46,7 +46,7 @@ version, compatibility runtime, or DSH-core patch is introduced.
 
 ## Validation
 
-- All 89 affected Python tests pass, including original-material corruption,
+- All 90 affected Python tests pass, including original-material corruption,
   changed request/checkpoint, output overlap, partial publication, repeated
   continuation, draft/error preservation and completed-report controls.
 - Seven native DSH controls pass: three new check recovery cases, three
@@ -60,6 +60,12 @@ version, compatibility runtime, or DSH-core patch is introduced.
 
 The first native test exposed a missing checkpoint hash in check finalization;
 the finalization owner was corrected and all three cases were rerun successfully.
+A subsequent stop-path probe reproduced uncommitted calculation files remaining
+visible in the live catalogue when publication receives `OperationStopped`.
+The same operation boundary now removes unregistered catalogue entries for
+all exceptional exits while propagating stop unchanged, as lattice publication
+already does. The regression preserves the original partial files and verifies
+that recovery can commit the next complete calculation at its proper ordinal.
 The first two local build commands failed at package-manager setup before
 compilation; the existing compiler was then invoked directly, without changing
 the shared dependency installation.

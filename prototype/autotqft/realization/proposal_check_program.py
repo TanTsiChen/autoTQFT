@@ -200,12 +200,13 @@ def verb(properties=None, required=()):
                 raise WorkerRefused("invalid_request", error.message[:300])
             try:
                 return {"authority": AUTHORITY, **function(params, worker.check_session)}
-            except (ValueError, KeyError) as exc:
+            except BaseException as exc:
                 worker.check_session.discard_unregistered_resources()
-                raise WorkerRefused("invalid_request", str(exc)) from exc
-            except OSError as exc:
-                worker.check_session.discard_unregistered_resources()
-                raise WorkerRefused("implementation_failure", type(exc).__name__) from exc
+                if isinstance(exc, (ValueError, KeyError)):
+                    raise WorkerRefused("invalid_request", str(exc)) from exc
+                if isinstance(exc, OSError):
+                    raise WorkerRefused("implementation_failure", type(exc).__name__) from exc
+                raise
         call.parameters, call.__doc__ = schema, function.__doc__
         return call
     return decorate

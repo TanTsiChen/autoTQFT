@@ -112,6 +112,33 @@ class CheckRoleTest(unittest.TestCase):
                    check_context=self.root/'run')
         self.assertFalse((self.root/'mixed').exists())
 
+    def test_stopped_publication_exposes_only_checkpointed_resources(self):
+        from autotqft.worker_transport import OperationStopped
+
+        self.draft('checker.txt', 'print(21)')
+        session = self.worker.check_session
+        store = session.store
+        before = self.call('describe', count=50)['resources']
+        def interrupted_store(key, raw):
+            ref = store(key, raw)
+            if key == 'calculations/0001/record.json':
+                raise OperationStopped()
+            return ref
+        with patch.object(session, 'store', side_effect=interrupted_store):
+            with self.assertRaises(OperationStopped):
+                self.call('calculate', code='checker.txt', seconds=5)
+        self.assertEqual(self.call('describe', count=50)['resources'], before)
+        self.assertEqual(session.ledger['calculations'], [])
+        partial = fixture_file(self.root/'run/checks/calculations/0001/record.json')
+        original = partial.read_bytes()
+        self.worker.checkpoint()
+        restored = Worker(self.root/'restored', 'proposal-check', check_task=self.root/'task',
+                          check_context=self.root/'run')
+        result = restored.dispatch('proposal-check.calculate', {'code': 'checker.txt', 'seconds': 5})
+        self.assertEqual(result['resource'], 'calculations/0001/record.json')
+        self.assertEqual(len(restored.check_session.ledger['calculations']), 1)
+        self.assertEqual(partial.read_bytes(), original)
+
     def test_selected_check_reopens_without_worker_or_unrelated_attempts(self):
         self.draft('unused.txt', "raise ValueError('unrelated failed attempt')")
         unused = self.call('calculate', code='unused.txt', seconds=5)

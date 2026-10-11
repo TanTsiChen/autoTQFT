@@ -391,6 +391,55 @@ class LocalCommandTest(unittest.TestCase):
         local.stop(job, force=True)
         self.until(job, lambda x: not x['resources_held'])
 
+    def test_forced_stop_does_not_wait_for_its_drivers_pool_lock(self):
+        # Schedule the actual driver inside its normal lock at registration,
+        # waiting admission and finalization. Only the scheduling point changes.
+        spawn = os.posix_spawn
+        for name, acquisition, memory in [('registration', 1, 60),
+                                          ('waiting', 3, 101), ('finalization', 3, 60)]:
+            with self.subTest(phase=name):
+                marker = self.root/(name+'-locked')
+                wrapper = self.root/(name+'-driver.py')
+                wrapper.write_text(
+                    'import os,signal,sys\nfrom pathlib import Path\n'
+                    'from contextlib import contextmanager\n'
+                    'from autotqft.execution import local\n'
+                    'original=local._lock\ncount=0\n'
+                    '@contextmanager\ndef scheduled(pool):\n'
+                    ' global count\n with original(pool):\n  count+=1\n'
+                    f'  if count=={acquisition}:\n   Path({str(marker)!r}).touch()\n'
+                    '   os.kill(os.getpid(),signal.SIGSTOP)\n  yield\n'
+                    'local._lock=scheduled\nlocal._drive(Path(sys.argv[1]))\n')
+                def launch(executable, argv, env, **kwargs):
+                    return spawn(executable, [executable, '-B', str(wrapper), argv[-1]], env, **kwargs)
+                with patch.object(local.os, 'posix_spawn', launch):
+                    job = self.submit(name, 'print("finished")', memory_bytes=memory)
+                driver = None
+                try:
+                    self.wait_file(marker.name)
+                    driver = local._process(json.loads((job/'state.json').read_text())['driver'])
+                    deadline = time.monotonic()+5
+                    while driver.status() != psutil.STATUS_STOPPED:
+                        self.assertLess(time.monotonic(), deadline)
+                        time.sleep(.01)
+                    # A timeout fails the regression without hanging its test
+                    # runner or leaving a suspended owner for teardown.
+                    stopped = subprocess.run([sys.executable, '-B', '-c',
+                        'import sys;from autotqft.execution import local;local.stop(sys.argv[1],force=True)',
+                        str(job)], capture_output=True, text=True, timeout=5)
+                    self.assertEqual(stopped.returncode, 0, stopped.stderr)
+                finally:
+                    if driver is not None:
+                        try:
+                            driver.kill()
+                            driver.wait(timeout=5)
+                        except psutil.NoSuchProcess:
+                            pass
+                state = self.until(job, lambda x: x['status'] == 'stopped' and not x['resources_held'])
+                self.assertNotIn('usage', state)
+                self.assertNotIn('returncode', state)
+                self.complete(self.submit(name+'-next', 'print("next")'))
+
     def test_accepted_cancellation_cannot_be_undone_by_estimate_correction(self):
         code = "from pathlib import Path; Path('unwanted').touch()"
         job = self.submit('cancel-first', code, memory_bytes=101)
@@ -570,7 +619,8 @@ class LocalCommandTest(unittest.TestCase):
         other = self.submit('other', 'import time; time.sleep(60)', memory_bytes=40)
         state = self.until(other, lambda x: x['status'] == 'running')
         saved = json.loads((old/'state.json').read_text())
-        saved.update(status='running', driver=None, command_process=dict(state['command_process'], created_at=0))
+        saved.update(status='running', driver=dict(state['driver'], created_at=0),
+                     command_process=dict(state['command_process'], created_at=0))
         (old/'state.json').write_text(json.dumps(saved))
         local.stop(old, force=True)
         self.assertEqual(local.inspect(other)['status'], 'running')

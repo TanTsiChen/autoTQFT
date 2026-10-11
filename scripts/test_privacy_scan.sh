@@ -176,6 +176,36 @@ for field in 'pbs_server' 'compute_host'; do
     exit 1
   fi
 done
+
+# Formatting and literal context must not change host-field qualification.
+# Every fixture is synthetic; diagnostics must never echo the candidate value.
+cluster_cases=0
+expect_cluster_finding() {
+  local rule=$1 text=$2
+  printf '%s\n' "$text" >"$repo/cluster-probe.txt"
+  output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
+  if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q "rule=$rule" ||
+    printf '%s' "$output" | grep -Fq 'synthetic-private-node'; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_literal_context' >&2
+    exit 1
+  fi
+  cluster_cases=$((cluster_cases + 1))
+}
+host_field=compute_'host'
+server_field=PBS_'SERVER'
+probe_host=synthetic-private-node.lab.invalid
+expect_cluster_finding private_cluster_setting "{\"$host_field\":\"$probe_host\"}"
+expect_cluster_finding private_cluster_setting "{\"label\":\"example\",\"$host_field\":\"$probe_host\"}"
+expect_cluster_finding private_cluster_setting "{\"$host_field\":\"compute.example.invalid\",\"$server_field\":\"$probe_host\"}"
+expect_cluster_finding private_cluster_setting "{\"request\":{\"$host_field\":\"$probe_host\"}}"
+expect_cluster_finding private_cluster_setting "$server_field=$probe_host"
+expect_cluster_finding private_cluster_setting "export $server_field=$probe_host"
+expect_cluster_finding private_cluster_setting "$host_field: $probe_host"
+expect_cluster_finding private_cluster_setting "\"$host_field\": \"$probe_host\""
+expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "{\"ssh_hops\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "ssh://$probe_host"
+expect_cluster_finding private_cluster_setting "$server_field=record.get(\"host\", \"$probe_host\")"
 printf '"login_%s": ["private-login"]\n' 'hosts' >"$repo/cluster-probe.txt"
 output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
 if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_ssh_destination'; then
@@ -186,7 +216,10 @@ printf '%s\n' '192.0.2.20 198.51.100.4 203.0.113.9 version 10.2.3' \
   'ssh_host=${CLUSTER_LOGIN}' 'execution_host=record.get("exec_host"))' \
   'compute_host=cluster.compute_host)' \
   'compute_host=self.hostname, login_hosts=["login.example.invalid"],' \
-  '"pbs_server": null' >"$repo/cluster-probe.txt"
+  '"pbs_server": null' \
+  '{"compute_host":"compute.example.invalid","pbs_server":null}' \
+  '{"login_hosts":["login.example.invalid"]}' \
+  'ssh://login.example.invalid' >"$repo/cluster-probe.txt"
 if ! output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1); then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_safe_examples' >&2
   exit 1
@@ -425,4 +458,4 @@ if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=28'
+printf 'privacy_scan_selftest=PASS cases=%d\n' "$((28 + cluster_cases))"

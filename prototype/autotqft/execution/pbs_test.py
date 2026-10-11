@@ -4,9 +4,12 @@ import json
 import os
 from pathlib import Path
 import shlex
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -27,7 +30,8 @@ root=Path(__file__).parent.parent
 name=Path(sys.argv[0]).name
 with (root/'calls.jsonl').open('a') as f: f.write(json.dumps([name,*sys.argv[1:]])+'\\n')
 if name=='qsub':
-    subprocess.run(['sh',sys.argv[-1]],env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid'})
+    if not (root/'defer-command').exists():
+        subprocess.run(['sh',sys.argv[-1]],env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid'})
     print('42.server.example.invalid')
 elif name=='qstat':
     p=root/'native.json'
@@ -153,6 +157,63 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(state['status'],'failed')
         self.assertEqual(state['exit_code'],17)
         self.assertNotIn('converged',state)
+
+    def test_command_environment_does_not_change_completion_receipt(self):
+        for code in (0, 17):
+            with self.subTest(exit_code=code):
+                job=self.submit(name=f'environment-{code}',
+                    code='import os,json; print(json.dumps(dict(os.environ))); '
+                         f'raise SystemExit({code})',
+                    env={'PATH':str(self.bin), 'PBS_JOBID':'child-value',
+                         'LABEL':'spaces; $(false) "quoted"\nsecond line'})
+                observed=json.loads(Path(job,'output.log').read_text())
+                self.assertEqual(observed['PATH'],str(self.bin))
+                self.assertEqual(observed['PBS_JOBID'],'child-value')
+                self.assertEqual(observed['LABEL'],'spaces; $(false) "quoted"\nsecond line')
+                state=pbs.inspect(self.cluster,job)
+                self.assertEqual(state['status'],'completed' if code==0 else 'failed')
+                self.assertEqual(state['exit_code'],code)
+                self.assertEqual(state['command_exit']['job_id'],'42.server.example.invalid')
+                self.assertGreater(state['command_exit']['finished_at'],0)
+
+    def test_termination_is_failed_without_scheduler_history(self):
+        (self.root/'defer-command').touch()
+        shells=[['sh']]
+        if shutil.which('bash'):
+            shells.append(['bash','--posix'])
+        if shutil.which('dash'):
+            shells.append(['dash'])
+        for shell in shells:
+            for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT, signal.SIGKILL):
+                with self.subTest(shell=shell,signal=sig):
+                    name=f'{shell[0]}-{sig.name}'
+                    started=self.root/(name+'-started')
+                    finished=self.root/(name+'-finished')
+                    job=self.submit(name=name,
+                        code=f'from pathlib import Path; import time; '
+                             f'Path({str(started)!r}).touch(); time.sleep(30); '
+                             f'Path({str(finished)!r}).touch()')
+                    process=subprocess.Popen([*shell,str(Path(job,'run.sh'))],
+                        env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid'},
+                        start_new_session=True)
+                    try:
+                        deadline=time.monotonic()+5
+                        while not started.exists() and time.monotonic()<deadline:
+                            time.sleep(.01)
+                        self.assertTrue(started.exists())
+                        os.killpg(process.pid,sig)
+                        process.wait(timeout=5)
+                        self.assertFalse(finished.exists())
+                        state=pbs.inspect(self.cluster,job)
+                        self.assertEqual(state['status'],'unknown' if sig==signal.SIGKILL else 'failed')
+                        if sig==signal.SIGKILL:
+                            self.assertNotIn('command_exit',state)
+                        else:
+                            self.assertEqual(state['exit_code'],128+sig)
+                    finally:
+                        if process.poll() is None:
+                            os.killpg(process.pid,signal.SIGKILL)
+                            process.wait(timeout=5)
 
     def test_existing_directory_never_resubmits(self):
         job=self.submit(code='from pathlib import Path; Path("science").write_text("retained")')

@@ -212,6 +212,13 @@ returned directory to `inspect`, not by resubmitting. If submission loses its
 response, inspect the expected directory and the native queue before replacing
 the command. A repeated name cannot overwrite or launch a second job.
 
+Explicit environment overrides apply only to the scientific child command.
+The wrapper retains its own utility search path and the scheduler's original
+job identity when writing the receipt. HUP, INT and TERM produce nonzero exits;
+an interrupted foreground command cannot acquire a successful fallback receipt.
+An uncatchable kill or node loss can leave no receipt and remains unknown when
+the scheduler also has no terminal record.
+
 The script writes its live command output directly to the shared operational
 directory. Native `qsub -k oe` keeps PBS's bootstrap output on the execution host;
 it avoids an unnecessary PBS copy-back of an otherwise empty scheduler stream

@@ -60,3 +60,27 @@ retired after the independent environments and original-product reads pass;
 existing owner environments and original scientific results are preserved.
 Connection loss and temporary resource waiting are not scientific rejection.
 PR #227 remains subject to independent review; this unit does not merge it.
+
+## Follow-up execution and privacy repair
+
+Independent review of `7d438cf28` exposed four gaps beyond the earlier receiving:
+signal termination could yield a successful fallback receipt; child environment
+overrides could damage receipt generation; compact JSON host fields were missed;
+and bare DNS values could be mistaken for source references. The DNS issue also
+affected host lists and SSH URI authorities.
+
+The repair keeps one command wrapper. Explicit signal traps preserve nonzero
+termination, and `env` confines runtime overrides to the child. The wrapper's
+utility environment and PBS identity remain intact. The scanner distinguishes
+literal endpoints from explicit scalar source syntax and checks compact fields,
+including later and nested fields. No scheduling, scientific admission or
+automatic recovery policy is added.
+
+The new adverse controls reproduce the original failures before repair. After
+repair, 80 local/PBS controls pass, including actual generated scripts under
+the available sh, Bash POSIX and dash shells, successful/failed commands with
+isolated child environments, and TERM/HUP/INT/KILL interruption with scheduler
+history absent. Forty privacy controls cover compact/pretty JSON, shell/YAML
+settings, host lists, SSH URIs, safe examples and nondisclosing diagnostics.
+These checks extend the execution boundary; original remote scientific receiving
+retains its original source and scope. Active computations are unchanged.

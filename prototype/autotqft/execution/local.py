@@ -16,6 +16,7 @@ import resource
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 import psutil
@@ -30,9 +31,15 @@ def _read(path):
 
 
 def _write(path, value):
-    temporary = path.with_suffix(path.suffix+'.tmp')
-    temporary.write_text(json.dumps(value, indent=2)+'\n')
-    temporary.replace(path)
+    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix='.'+path.name,
+                                     suffix='.tmp', delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(json.dumps(value, indent=2)+'\n')
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
 @contextmanager
@@ -66,22 +73,12 @@ def configure(directory, *, memory_bytes, threads):
     return pool
 
 
-def _held(job):
-    with (job/'lease').open('a') as lease:
-        try:
-            fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return True
-    return False
-
-
 def _occupied(pool):
     recorded = _read(pool/'active.json')
-    active = [name for name in recorded if _occupation_alive(pool/'jobs'/name)]
-    # The lease also belongs to the child command. An interrupted driver cannot
-    # release a still-running calculation's declared resources.
-    if active != recorded:
-        _write(pool/'active.json', active)
+    # Inspection is read-only. The next admission writes the reconciled list.
+    # Completed operational directories may be retired by their owner.
+    active = [name for name in recorded if (pool/'jobs'/name).is_dir()
+              and _occupation_alive(pool/'jobs'/name)]
     requests = [_read(pool/'jobs'/name/'request.json') for name in active]
     return active, {key: sum(x[key] for x in requests)
                     for key in ('memory_bytes', 'threads')}
@@ -110,8 +107,14 @@ def _process(identity):
     return None
 
 
-def _group_alive(identity):
-    """The command's own group, including children left after its leader exits."""
+def _group_alive(identity, *, exclude=None):
+    """One job's group; zombies occupy no execution resources.
+
+    A live leader is the normal constant-cost case. After leader loss, or once
+    the foreground command returns, inspect group membership rather than a
+    parent/child tree: surviving children can have been reparented. Only PID,
+    group and process status are read, never arguments or scientific data.
+    """
     if identity is None:
         return False
     try:
@@ -121,35 +124,61 @@ def _group_alive(identity):
         pass  # The original group can outlive its leader, without a new leader.
     try:
         os.killpg(identity['pid'], 0)
-        return True
     except ProcessLookupError:
         return False
     except PermissionError:
-        # Some POSIX kernels also report EPERM while a group is exiting.
-        # Existence without signal permission is not evidence of released RAM.
+        # macOS can return EPERM for a group containing only an unreaped
+        # zombie. Resolve membership below; permission alone proves neither
+        # live computation nor release.
+        pass
+    leader = _process(identity)
+    if leader is not None and leader.pid != exclude:
         return True
+    for pid in psutil.pids():
+        # macOS lists kernel PID 0; POSIX getpgid(0) means our own group.
+        if pid <= 0 or pid == exclude:
+            continue
+        try:
+            if os.getpgid(pid) == identity['pid'] and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE:
+                return True
+        except (ProcessLookupError, psutil.NoSuchProcess):
+            pass
+    return False
 
 
 def _occupation_alive(job):
-    # The lease covers launch before the command registers. Group ownership
-    # survives programs closing inherited descriptors and failed group leaders.
-    return _held(job) or _group_alive(_read(job/'state.json').get('command_process'))
+    return _group_alive(_read(job/'state.json').get('driver'))
+
+
+def _stop_signal(job):
+    # Monotone, atomic intent markers need no lock owned by a running process.
+    # Concurrent gentle/force requests cannot downgrade a forced stop.
+    if (job/'kill').exists():
+        return signal.SIGKILL
+    if (job/'stop').exists():
+        return signal.SIGTERM
+    return None
 
 
 def _observation(job):
     state = _read(job/'state.json')
     driver_alive = _process(state.get('driver')) is not None
     held = job.name in _read(job.parent.parent/'active.json') and _occupation_alive(job)
-    if state['status'] == 'stopping':
-        if not driver_alive and not held:
-            state = dict(state, status='stopped')
+    requested = _stop_signal(job)
+    if requested and not driver_alive and not held and state['status'] not in TERMINAL:
+        state = dict(state, status='stopped')
     elif not driver_alive and (state['status'] not in TERMINAL or held):
         state = dict(state, status='interrupted')
-    if (job/'stop.json').exists():
-        stop = _read(job/'stop.json')
-        state = dict(state, stop_requested=stop['signal'])
-        if 'error' in stop:
-            state['stop_error'] = stop['error']
+    elif driver_alive and state['status'] in TERMINAL:
+        # The final record is written before the driver exits. Do not report
+        # complete release while that process is still finalizing the job.
+        state = dict(state, status='stopping' if requested else 'running')
+    if requested:
+        state = dict(state, stop_requested=int(requested))
+    try:
+        state['stop_error'] = _read(job/'stop-error.json')['error']
+    except FileNotFoundError:
+        pass
     return dict(state, driver_alive=driver_alive, resources_held=held)
 
 
@@ -190,7 +219,7 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
             if any(old[key] != request[key] for key in ('command', 'cwd', 'env')):
                 raise ValueError('This job name already denotes a different command.')
             if any(old[key] != request[key] for key in requirements):
-                if _observation(job)['status'] != 'waiting' or (job/'stop.json').exists():
+                if _observation(job)['status'] != 'waiting' or _stop_signal(job):
                     raise ValueError('Only a waiting command can revise its requirements.')
                 _write(job/'request.json', request)
             return job
@@ -218,66 +247,46 @@ def inspect(job):
     """Return facts, retained exit costs and paths; never load scientific data."""
     job = Path(job).resolve()
     pool = job.parent.parent
-    with _lock(pool):
-        request = _read(job/'request.json')
-        state = _observation(job)
-        _, occupied = _occupied(pool)
-        allocation = _read(pool/'allocation.json')
-        return dict(state, request=request, allocation=allocation, occupied=occupied,
-                    job=str(job), log=str(job/'output.log'), driver_log=str(job/'driver.log'))
+    request = _read(job/'request.json')
+    state = _observation(job)
+    _, occupied = _occupied(pool)
+    allocation = _read(pool/'allocation.json')
+    return dict(state, request=request, allocation=allocation, occupied=occupied,
+                job=str(job), log=str(job/'output.log'), driver_log=str(job/'driver.log'))
 
 
 def stop(job, *, force=False):
     """Request termination explicitly; no elapsed-time or estimate kill rule."""
     job = Path(job).resolve()
-    if force:
-        # The driver may itself be suspended inside the pool lock. Its atomic
-        # identity record can be read without that lock; psutil also checks PID
-        # reuse before signalling. Children keep their own resource lease.
-        driver = _process(_read(job/'state.json').get('driver'))
-        if driver is not None:
-            try:
-                driver.kill()
-            except psutil.NoSuchProcess:
-                pass
-    with _lock(job.parent.parent):
-        state = _observation(job)
-        if state['status'] not in TERMINAL or state['resources_held']:
-            requested = int(signal.SIGKILL if force or state.get('stop_requested') == signal.SIGKILL
-                            else signal.SIGTERM)
-            _write(job/'stop.json', {'signal': requested})
-            _send_stop(job, state.get('command_process'), requested)
-            if requested == signal.SIGKILL:
-                # The command group may still be exiting or its launcher may
-                # not yet have registered. Only actual liveness releases it.
-                _write(job/'state.json', dict(_read(job/'state.json'), status='stopping'))
+    state = _observation(job)
+    if state['status'] not in TERMINAL or state['resources_held']:
+        (job/('kill' if force else 'stop')).touch()
+        _send_stop(job, state.get('driver'), _stop_signal(job))
     return inspect(job)
 
 
 def _send_stop(job, identity, requested):
-    """Called under the pool lock; keep signal failure visible to the caller."""
+    """Signal the pre-registered job group without taking its pool lock."""
     if _group_alive(identity):
         try:
             os.killpg(identity['pid'], requested)
         except ProcessLookupError:
             pass
         except PermissionError as error:
-            _write(job/'stop.json', {'signal': requested, 'error': str(error)})
+            _write(job/'stop-error.json', {'signal': int(requested), 'error': str(error)})
+        else:
+            (job/'stop-error.json').unlink(missing_ok=True)
 
 
 def _command(job):
-    """Publish the command identity before exec, even if the driver just died.
+    """Check cancellation immediately before exec; no locks or state writes.
 
-    This short launcher is replaced by the command, not another supervisor.
-    It retains the inherited resource lease and owns its POSIX process group.
+    The driver already owns and records this process group. This small bootstrap
+    closes the cancellation/driver-loss window between Popen and native exec.
     """
-    with _lock(job.parent.parent):
-        state = _read(job/'state.json')
-        if (job/'stop.json').exists() or _process(state.get('driver')) is None:
-            return
-        _write(job/'state.json', dict(state, status='running', pid=os.getpid(),
-                                    command_process=_identity(os.getpid()), started_at=time.time()))
-        request = _read(job/'request.json')
+    if _stop_signal(job) or _process(_read(job/'state.json').get('driver')) is None:
+        return
+    request = _read(job/'request.json')
     # Python ignores these signals during its own startup. Match Popen's
     # restore_signals=True when replacing this short launcher by a native tool.
     for name in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):
@@ -289,79 +298,76 @@ def _command(job):
 def _drive(job):
     pool = job.parent.parent
     process = None
-    with (job/'lease').open('a') as lease:
-        fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        with _lock(pool):
-            state = _read(job/'state.json')
-            state['driver'] = _identity(os.getpid())
-            _write(job/'state.json', state)
-        result = {}
-        try:
-            while True:
-                with _lock(pool):
-                    if (job/'stop.json').exists():
-                        result = dict(status='stopped', finished_at=time.time())
-                        return
-                    request = _read(job/'request.json')
-                    limits = _read(pool/'allocation.json')
-                    active, occupied = _occupied(pool)
-                    fits = all(occupied[key]+request[key] <= limits[key] for key in limits)
-                    if fits:
-                        _write(pool/'active.json', [*active, job.name])
-                        state = dict(state, status='starting')
-                        _write(job/'state.json', state)
-                        break
-                    reason = ('request_exceeds_allocation' if any(request[k] > limits[k] for k in limits)
-                              else 'occupied_resources')
-                    _write(job/'state.json', dict(state, waiting_for=reason))
-                time.sleep(1)
-            environment = os.environ.copy()
-            environment.update(request['env'])
-            environment.update({key: str(request['threads']) for key in THREAD_ENV})
-            environment['PYTHONUNBUFFERED'] = '1'
-            with (job/'output.log').open('ab', buffering=0) as output:
-                started = time.monotonic()
-                process = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()),
-                                            str(job), '--command'], cwd=request['cwd'], env=environment,
-                    stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
-                    pass_fds=(lease.fileno(),))
-                sent = None
-                while process.poll() is None:
-                    if (job/'stop.json').exists():
-                        with _lock(pool):
-                            requested = _read(job/'stop.json')['signal']
-                            if sent != requested:
-                                _send_stop(job, _read(job/'state.json').get('command_process'), requested)
-                                sent = requested
-                    time.sleep(.1)
-                status = ('stopped' if (job/'stop.json').exists()
-                          else 'completed' if process.returncode == 0 else 'failed')
-                # One foreground child per driver. OS exit accounting needs no
-                # process walk or client permission; it is an observation only.
-                usage = resource.getrusage(resource.RUSAGE_CHILDREN)
-                result = dict(status=status, returncode=process.returncode, finished_at=time.time(),
-                    usage={'elapsed_seconds': time.monotonic()-started,
-                           'user_cpu_seconds': usage.ru_utime,
-                           'system_cpu_seconds': usage.ru_stime,
-                           'max_rss_bytes': int(usage.ru_maxrss)*(1 if sys.platform == 'darwin' else 1024),
-                           'rss_scope': 'OS child high-water mark; not a sum of concurrent descendants.'})
-        except Exception as error:
-            # If the driver failed while its child is alive, keep its lease and
-            # resource entry: the child inherited the descriptor. No auto retry.
-            result = dict(status='interrupted' if process is not None and process.poll() is None else 'failed',
-                          execution_error=str(error), finished_at=time.time())
-        finally:
+    # Catch, rather than ignore, TERM: native exec restores a caught handler to
+    # the default. A gentle group stop leaves this driver to collect the child.
+    signal.signal(signal.SIGTERM, lambda *_: (job/'stop').touch())
+    with _lock(pool):
+        state = _read(job/'state.json')
+        state['driver'] = _identity(os.getpid())
+        _write(job/'state.json', state)
+    result = {}
+    try:
+        while True:
             with _lock(pool):
-                state = dict(_read(job/'state.json'), **result)
-                remaining = _group_alive(state.get('command_process'))
-                if remaining:
-                    state.update(status='interrupted', execution_error=state.get('execution_error',
-                        'The foreground command exited with processes still in its group.'))
+                if _stop_signal(job):
+                    result = dict(status='stopped', finished_at=time.time())
+                    return
+                request = _read(job/'request.json')
+                limits = _read(pool/'allocation.json')
+                active, occupied = _occupied(pool)
+                fits = all(occupied[key]+request[key] <= limits[key] for key in limits)
+                if fits:
+                    _write(pool/'active.json', [*active, job.name])
+                    state = dict(state, status='starting')
+                    _write(job/'state.json', state)
+                    break
+                reason = ('request_exceeds_allocation' if any(request[k] > limits[k] for k in limits)
+                          else 'occupied_resources')
+                _write(job/'state.json', dict(state, waiting_for=reason))
+            time.sleep(1)
+        environment = os.environ.copy()
+        environment.update(request['env'])
+        environment.update({key: str(request['threads']) for key in THREAD_ENV})
+        environment['PYTHONUNBUFFERED'] = '1'
+        with (job/'output.log').open('ab', buffering=0) as output:
+            started = time.monotonic()
+            process = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()),
+                                        str(job), '--command'], cwd=request['cwd'], env=environment,
+                stdout=output, stderr=subprocess.STDOUT)
+            # Same pre-registered group throughout startup, exec and computation.
+            # The child never acquires the pool lock or writes this state.
+            with _lock(pool):
+                state = dict(state, status='running', pid=process.pid, started_at=time.time())
                 _write(job/'state.json', state)
-                if ((process is None or process.poll() is not None)
-                        and not remaining):
-                    active = _read(pool/'active.json')
-                    _write(pool/'active.json', [x for x in active if x != job.name])
+            sent = None
+            while process.poll() is None:
+                requested = _stop_signal(job)
+                if requested is not None and sent != requested:
+                    _send_stop(job, state['driver'], requested)
+                    sent = requested
+                time.sleep(.1)
+            status = ('stopped' if _stop_signal(job)
+                      else 'completed' if process.returncode == 0 else 'failed')
+            usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+            result = dict(status=status, returncode=process.returncode, finished_at=time.time(),
+                usage={'elapsed_seconds': time.monotonic()-started,
+                       'user_cpu_seconds': usage.ru_utime,
+                       'system_cpu_seconds': usage.ru_stime,
+                       'max_rss_bytes': int(usage.ru_maxrss)*(1 if sys.platform == 'darwin' else 1024),
+                       'rss_scope': 'OS child high-water mark; not a sum of concurrent descendants.'})
+    except Exception as error:
+        result = dict(status='interrupted' if process is not None and process.poll() is None else 'failed',
+                      execution_error=str(error), finished_at=time.time())
+    finally:
+        remaining = _group_alive(state['driver'], exclude=os.getpid())
+        with _lock(pool):
+            state = dict(state, **result)
+            if remaining:
+                state.update(status='interrupted', execution_error=state.get('execution_error',
+                    'The foreground command exited with processes still in its group.'))
+            _write(job/'state.json', state)
+        # Do not release on intent or while this driver is alive. Read-only
+        # observations and the next admission derive release from group exit.
 
 
 if __name__ == '__main__':

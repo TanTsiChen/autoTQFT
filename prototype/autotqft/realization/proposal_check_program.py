@@ -127,9 +127,10 @@ def read_check_product(root, task, *, report):
     if not report or report.get('resource') != 'report.json':
         raise ValueError('The original committed report reference is required.')
     _, inputs, _ = read_task(task, role="proposal_check")
-    raw = read_file(root, "report.json", report)
+    original = materials.select(root, "report.json", report)
+    raw = original.raw
     result = read_check(raw, subject=subject_bindings(inputs),
-                        read=lambda ref: read_file(root, ref["resource"], ref))
+                        read=lambda ref: read_file(original.path.parent, ref["resource"], ref))
     if result["report"].get("request") != {name: binding(data) for name, data in inputs.items()}:
         raise ValueError("The check report did not bind its selected request.")
     result["resources"].append({"resource": "report.json", **binding(raw)})

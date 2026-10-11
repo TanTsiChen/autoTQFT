@@ -217,6 +217,58 @@ class ResearchHostTest(unittest.TestCase):
         shutil.rmtree(view)
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
 
+    def test_generated_check_view_preserves_its_original_evidence_owner(self):
+        from autotqft.realization import proposal_check_program as checks
+
+        task = self.root/'check-task'
+        checks.prepare_check_task(task, brief='Inspect the selected source correspondence.',
+            subjects={name+'_binding': (name+'.json' if name == 'model' else 'source.md',
+                self.candidate['files'][name+'.json' if name == 'model' else 'source.md'])
+                for name in ('model', 'source')})
+        worker = Worker(self.root/'checker', 'proposal-check', check_task=task)
+        self.addCleanup(worker.close)
+        worker.dispatch('proposal-check.write', {'name': 'checker.txt', 'text': 'print(21)'})
+        draft = {'checks': [{'id': 'scope', 'role': 'subject_claim', 'area': 'source_fidelity',
+            'status': 'unresolved', 'claim': 'The source corresponds to the supplied model.',
+            'scope': 'Evidence transport only.', 'findings': 'No scientific conclusion.'}],
+            'phase_assessment': 'not_assessed'}
+        worker.dispatch('proposal-check.write', {'name': 'report.json', 'text': json.dumps(draft)})
+        ref = worker.dispatch('proposal-check.report', {'report': 'report.json',
+            'checker': 'drafts/checker.txt', 'evidence': ['inputs/inputs.json']})
+        product = worker.check_session.products
+        original = materials.select(product, 'report.json', ref)
+        view = self.root/'report-view'
+        materials.retain(view, 'report.json', original)
+        self.assertEqual(materials.names(view), {'report.json'})
+        worker.close()
+        shutil.rmtree(worker.run_root)
+
+        direct = checks.read_check_product(product, task, report=ref)
+        self.assertEqual(checks.read_check_product(view, task, report=ref), direct)
+        selected = study_handoff.candidate_inputs(candidate=self.candidate, checks=[view/'report.json'])
+        expected = study_handoff.candidate_inputs(candidate=self.candidate, checks=[product/'report.json'])
+        self.assertEqual({k: (kind, materials.data(raw)) for k, (kind, raw) in selected.items()},
+                         {k: (kind, materials.data(raw)) for k, (kind, raw) in expected.items()})
+        for name, (kind, raw) in selected.items():
+            if name.startswith('check-evidence-'):
+                self.assertIsInstance(raw, materials.Material)
+                self.assertEqual(raw.path, expected[name][1].path)
+        episode = self.root/'selected-episode'
+        self.host.prepare(episode, self.candidate, None, self.category, checks=[view/'report.json'])
+        self.assertEqual(self.host.episode(episode)['status'], 'feedback_ready')
+        source = materials.select(product, 'materials/checker.txt').path
+        for mode in ('changed', 'missing'):
+            if mode == 'changed':
+                source.write_bytes(b'Not the committed checker.')
+            else:
+                source.unlink()
+            for root in (product, view):
+                with self.subTest(mode=mode, selection=root.name):
+                    with self.assertRaises(ValueError):
+                        checks.read_check_product(root, task, report=ref)
+                    with self.assertRaises(ValueError):
+                        study_handoff.candidate_inputs(candidate=self.candidate, checks=[root/'report.json'])
+
     def test_selected_check_and_evidence_survive_numerics_without_exposure(self):
         source = self.root/'checker.txt'
         source.write_text('TARGET_CONTEXT: independently checked coefficient correction.\n')

@@ -1157,7 +1157,7 @@ def candidate_inputs(*, candidate, checks=(), resources=()):
             # Follow that product namespace, never the producing invocation.
             from autotqft.lattice.checks import read_check
             def read(ref):
-                value = materials.select(path.parent, ref['resource'], ref)
+                value = materials.select(original.path.parent, ref['resource'], ref)
                 target = reference_name(ref['resource'], value, prefix='check-evidence')
                 add(target, 'reference', value)
                 evidence[name + '/' + ref['resource']] = {**ref, 'resource': 'inputs/' + target}

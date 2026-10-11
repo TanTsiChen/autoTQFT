@@ -82,3 +82,30 @@ The common gate passes on that commit in 17.3 seconds. Publication review
 remains separate. These results establish evidence transport and actual agent
 access, not the truth of generated checks, a TQFT realization, research novelty
 or joint release qualification.
+
+## Original-owner receiving correction
+
+Independent review at `4e6cd1c38` reproduces a valid report-only material view
+being rejected. Selection resolves the report bytes correctly but the callback
+looks for request/evidence beside the view, not beside the original report.
+An audit confirms the same ownership assumption in the standalone completed
+check-product reader. Both consumers now resolve the closure from the selected
+original report, while the existing `read_check` continues to validate the
+scientific subject and exact evidence bindings.
+
+This keeps the existing storage architecture and resource grammar. Views refer
+to one durable original; there is no copied evidence directory, invocation
+dependency, resolver service, or added numerical exposure. The new control
+creates a report with a complete request and manifest evidence, retains only
+a reference to that report in another view, retires the producer invocation,
+and checks equal direct/view products and feedback. Both readers still reject
+changed or missing original checker evidence. The actual host consumes this
+report while preserving its existing numerical/comparison boundaries and
+response obligations. The independent #239 correction owns operation commitment
+and session recovery, so neither PR acquires the other's runtime responsibility.
+
+The corrected source passes 30 host tests and 259 additional affected consumer
+tests without skips. This includes the new direct/view equivalence, producer
+retirement, and changed/missing-evidence controls. Original-study receiving and
+combined-head controls remain separately recorded publication evidence; the
+correction does not establish new mathematical or physical results.

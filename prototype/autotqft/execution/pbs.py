@@ -13,7 +13,8 @@ import subprocess
 
 
 THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
-              'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS')
+              'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS',
+              'NUMBA_NUM_THREADS')
 
 
 def _positive(value, name):
@@ -147,7 +148,7 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     Only scheduler-unit rounding is added here. Native PBS memory enforcement
     remains a site policy; this adapter does not infer numerical feasibility.
     threads requests ncpus/ompthreads and sets supported library thread variables,
-    including MKL_NUM_THREADS and VECLIB_MAXIMUM_THREADS. Aggregate CPU
+    including MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and NUMBA_NUM_THREADS. Aggregate CPU
     enforcement is site-dependent;
     library settings alone do not enforce a process-wide quota.
     """

@@ -2661,6 +2661,11 @@ drafts and the ordered bindings of completed calculations. Recovery checks the
 original request and committed material before creating the successor store;
 uncommitted partial files remain in the failed invocation. A committed report
 needs delivery only, so recovery does not ask the model to write another report.
+Calculations, reports, lattice proposals and research decisions each commit
+their completion and resource bindings together. A stopped publication therefore
+restores either the preceding state or the complete new unit, including after
+lost acknowledgement. Recovery includes the originally advertised input
+manifest when a report cites it; its recorded scientific request is unchanged.
 This does not turn a generated checker into a qualified method. Interrupted
 check runs without these checkpoint fields require explicit selection of their
 available material for a fresh inquiry; native recovery does not reconstruct

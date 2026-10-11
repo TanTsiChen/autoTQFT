@@ -51,7 +51,7 @@ class CheckResumeMock extends LlmAdapter {
       call('write', { name: 'report.json', text: JSON.stringify(report) })
     } else if ((!continued && step === 3) || (continued && step === 2)) {
       call('report', { report: 'report.json', checker: 'calculations/0001/code.txt',
-        evidence: ['calculations/0001/record.json', 'drafts/notes.md'] })
+        evidence: ['calculations/0001/record.json', 'drafts/notes.md', 'inputs/inputs.json'] })
     } else {
       yield { type: 'finish', reason: { kind: 'stop' } }
       return

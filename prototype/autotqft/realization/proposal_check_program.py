@@ -162,14 +162,17 @@ def check_checkpoint(run, inputs, raw_manifest):
             raise ValueError('Invalid check recovery catalogue.')
         resources.add(key, materials.select(run / 'checks', key, ref))
         refs[key] = ref
+    committed = set()
     for i, ref in enumerate(ledger['calculations'], 1):
         prefix = 'calculations/%04d/' % i
         if ref['resource'] != prefix + 'record.json' or refs.get(ref['resource']) != ref:
             raise ValueError('Changed check-calculation commitment.')
         record = json_data(resources[ref['resource']])
+        committed.add(ref['resource'])
         for item in record['files']:
             if not item['resource'].startswith(prefix) or refs.get(item['resource']) != item:
                 raise ValueError('Changed check-calculation material.')
+            committed.add(item['resource'])
     for name, text in ledger['drafts'].items():
         artifact_name(name)
         if not isinstance(text, str):
@@ -178,13 +181,19 @@ def check_checkpoint(run, inputs, raw_manifest):
     if report is not None:
         if report['resource'] != 'report.json' or refs.get('report.json') != report:
             raise ValueError('Changed check-report commitment.')
+        input_resources = {**inputs, 'inputs.json': raw_manifest}
         def read(ref):
             if ref['resource'].startswith('inputs/'):
-                return inputs[ref['resource'][7:]]
+                return input_resources[ref['resource'][7:]]
             return resources[ref['resource']]
         checked = read_check(resources['report.json'], subject=subject_bindings(inputs), read=read)
         if checked['report']['request'] != {name: binding(data) for name, data in inputs.items()}:
             raise ValueError('The check report changed its original task.')
+        committed.update(ref['resource'] for ref in checked['resources']
+                         if not ref['resource'].startswith('inputs/'))
+        committed.add('report.json')
+    if committed != set(refs):
+        raise ValueError('The check catalogue differs from its committed operations.')
     return worker, resources
 
 
@@ -264,6 +273,16 @@ class Session:
                 del self.resources[key]
                 self.resources.originals.pop(key, None)
 
+    def commit_output(self, references, **completed):
+        """Publish one complete operation into the existing checkpoint object.
+
+        Prepare both catalogue and semantic state before the single update.
+        Worker holds this same dictionary; replacing it would detach its ledger.
+        Payload writes precede commitment and remain diagnostic if interrupted.
+        """
+        completed['resources'] = [*self.ledger['resources'], *references]
+        self.ledger.update(completed)
+
     def record_calculation(self, result, files):
         """Retain either generated diagnostics or public-interpreter actions."""
         self.mutable()
@@ -271,8 +290,8 @@ class Session:
         record = {**result, "files": [self.store(prefix + name, raw) for name, raw in files.items()],
                   "scientific_authority": "unqualified_check_calculation"}
         ref = self.store(prefix + "record.json", json_text(record).encode())
-        self.ledger['resources'].extend([*record['files'], ref])
-        self.ledger["calculations"].append(ref)
+        self.commit_output([*record['files'], ref],
+                           calculations=[*self.ledger['calculations'], ref])
         return {**ref, **record}
 
 
@@ -442,14 +461,12 @@ their explicit input/proposition bytes; controls also declare expected_status
                              if key.startswith("inputs/") and key != "inputs/inputs.json"})
     encoded = json_text(document).encode()
     read_scoped_check(encoded, session.subject, require_roles=True)
+    published = []
     for key, data in pending.items():
         if key not in session.resources:
-            session.store(key, data)
+            published.append(session.store(key, data))
     ref = session.store("report.json", encoded)
-    registered = {item['resource'] for item in session.ledger['resources']}
-    session.ledger['resources'].extend({'resource': key, **binding(data)}
-        for key, data in session.resources.items() if not key.startswith('inputs/') and key not in registered)
-    session.ledger["report"] = ref
+    session.commit_output([*published, ref], report=ref)
     return {**ref, "report": document}
 
 

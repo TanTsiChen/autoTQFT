@@ -230,6 +230,16 @@ def inspect(job):
 def stop(job, *, force=False):
     """Request termination explicitly; no elapsed-time or estimate kill rule."""
     job = Path(job).resolve()
+    if force:
+        # The driver may itself be suspended inside the pool lock. Its atomic
+        # identity record can be read without that lock; psutil also checks PID
+        # reuse before signalling. Children keep their own resource lease.
+        driver = _process(_read(job/'state.json').get('driver'))
+        if driver is not None:
+            try:
+                driver.kill()
+            except psutil.NoSuchProcess:
+                pass
     with _lock(job.parent.parent):
         state = _observation(job)
         if state['status'] not in TERMINAL or state['resources_held']:
@@ -238,14 +248,8 @@ def stop(job, *, force=False):
             _write(job/'stop.json', {'signal': requested})
             _send_stop(job, state.get('command_process'), requested)
             if requested == signal.SIGKILL:
-                # A forced stop must not depend on a paused/hung driver to
-                # release its lease. No exit code or usage is invented.
-                driver = _process(state.get('driver'))
-                if driver is not None:
-                    try:
-                        driver.kill()
-                    except psutil.NoSuchProcess:
-                        pass
+                # The command group may still be exiting or its launcher may
+                # not yet have registered. Only actual liveness releases it.
                 _write(job/'state.json', dict(_read(job/'state.json'), status='stopping'))
     return inspect(job)
 

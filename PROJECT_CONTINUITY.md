@@ -879,6 +879,8 @@ to the linked library, such as `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and
 `OMP_NUM_THREADS`. Keep the settings in the child environment so concurrent
 jobs can have different allocations without changing the submitting process.
 The existing C execution boundary already supplies this environment.
+Compiled matrix-free ED also uses `NUMBA_NUM_THREADS`, independently of BLAS
+settings. C passes the same declared thread allocation before Numba is imported.
 
 `threads=N` declares CPU occupation and sets supported library thread parameters;
 it does not itself enforce a process-wide CPU quota. Independent or nested

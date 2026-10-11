@@ -27,6 +27,13 @@ Use an available qualified operation when it fits; develop isolated scientific
 code when a concrete missing capability or measured cost justifies it, and check
 that code against suitable references. Inherit the job's numerical thread
 settings; change them only for an explicit allocation or measured reason.
+For runtime linkage and CPU observations, use the shared
+[execution semantics](../execution/README.md#cpu-and-thread-semantics).
+The optional compiled fixed-population binary ED action parallelizes independent
+output rows in shared memory, including momentum blocks. It uses
+`NUMBA_NUM_THREADS` from the job environment; the eigensolver remains SLEPc.
+Other representations retain their existing NumPy actions. A thread allocation
+alone does not make every operation parallel or guarantee a speedup.
 Begin with practical small ED, or reuse qualified data that already supplies
 that baseline. Choose the next geometry, size, state count or permitted method
 from what it can resolve. Keep useful states for subsequent operations. Consult

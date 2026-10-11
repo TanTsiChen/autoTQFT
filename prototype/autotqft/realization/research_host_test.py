@@ -213,9 +213,91 @@ class ResearchHostTest(unittest.TestCase):
         root = self.root/'episode'
         self.host.prepare(root, self.candidate, None, self.category, checks=[view/'report.json'])
         selected = json.loads((root/'episode.json').read_bytes())
-        self.assertEqual(selected['checks'], [str(self.check)])
+        self.assertEqual(selected['checks'], [research_host.selected_file(self.check)])
         shutil.rmtree(view)
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+
+    def test_selected_check_and_evidence_survive_numerics_without_exposure(self):
+        source = self.root/'checker.txt'
+        source.write_text('TARGET_CONTEXT: independently checked coefficient correction.\n')
+        report = json.loads(self.check.read_bytes())
+        report['checker']['source_binding'] = lattice_task.binding(source.read_bytes())
+        report['qualification'] = 'required_separately'
+        report['evidence'] = [{'resource': source.name, **lattice_task.binding(source.read_bytes())}]
+        self.check.write_text(lattice_task.json_text(report))
+        root = self.prepare()
+        received = self.host.episode(root)
+        manifest, inputs, _ = lattice_task.read_task(root/'feedback-input')
+        self.assertEqual(inputs['check-0001.json'], self.check.read_bytes())
+        evidence = json.loads(inputs['check-evidence.json'])['resources']
+        ref = evidence['check-0001.json/checker.txt']
+        self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')], source.read_bytes())
+        original = inputs.selected(ref['resource'].removeprefix('inputs/'))
+        self.assertEqual(original.path, source)
+        context = lattice_task.candidate_context(manifest, inputs)
+        self.assertIn('check-0001.json', context)
+        self.assertIn('check-evidence.json', context)
+        self.assertIn(ref['resource'].removeprefix('inputs/'), context)
+        # The existing launch control verifies target blindness and exactly two
+        # required feedback sources. Prior checks are available, not re-armed.
+        self.assertEqual(received['status'], 'feedback_ready')
+        for role in ('numerical', 'comparison'):
+            reads = json.loads((root/(role+'-0001-grants.json')).read_bytes())['read_paths']
+            self.assertNotIn(str(self.check), reads)
+            self.assertNotIn(str(source), reads)
+
+    def test_changed_selected_check_is_not_silently_reselected_for_feedback(self):
+        root = self.prepare()
+        report = json.loads(self.check.read_bytes())
+        report['checks'][0]['status'] = 'passed'
+        self.check.write_text(lattice_task.json_text(report))
+        with self.assertRaises(ValueError):
+            self.host.episode(root)
+        self.assertNotIn('lattice', self.calls)
+        self.assertFalse((root/'feedback-input').exists())
+        self.assertTrue((root/'numerical-report.json').exists())
+
+    def test_missing_check_evidence_does_not_publish_incomplete_feedback(self):
+        source = self.root/'checker.txt'
+        source.write_text('Original selected check source.\n')
+        report = json.loads(self.check.read_bytes())
+        report['checker']['source_binding'] = lattice_task.binding(source.read_bytes())
+        report['qualification'] = 'required_separately'
+        report['evidence'] = [{'resource': source.name, **lattice_task.binding(source.read_bytes())}]
+        self.check.write_text(lattice_task.json_text(report))
+        root = self.prepare()
+        source.unlink()
+        with self.assertRaises(ValueError):
+            self.host.episode(root)
+        self.assertFalse((root/'feedback-input').exists())
+        self.assertNotIn('lattice', self.calls)
+
+    def test_multiple_checks_keep_distinct_evidence_namespaces(self):
+        checks = []
+        for ordinal in (1, 2):
+            root = self.root/('check-owner-%d' % ordinal)
+            root.mkdir()
+            source = root/'checker.txt'
+            source.write_text('Selected derivation %d; independent scope.\n' % ordinal)
+            report = json.loads(self.check.read_bytes())
+            report['checker']['source_binding'] = lattice_task.binding(source.read_bytes())
+            report['qualification'] = 'required_separately'
+            report['evidence'] = [{'resource': source.name, **lattice_task.binding(source.read_bytes())}]
+            selected = root/'report.json'
+            selected.write_text(lattice_task.json_text(report))
+            checks.append(selected)
+        root = self.root/'two-checks'
+        self.host.prepare(root, self.candidate, None, self.category, checks=checks)
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        _, inputs, _ = lattice_task.read_task(root/'feedback-input')
+        index = json.loads(inputs['check-evidence.json'])['resources']
+        self.assertEqual(set(index), {'check-0001.json/checker.txt', 'check-0002.json/checker.txt'})
+        for ordinal, path in enumerate(checks, 1):
+            name = 'check-%04d.json' % ordinal
+            self.assertEqual(inputs[name], path.read_bytes())
+            ref = index[name+'/checker.txt']
+            self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')],
+                             (path.parent/'checker.txt').read_bytes())
 
     def test_continue_after_comparison_failure_reuses_original_numerics(self):
         root = self.prepare()

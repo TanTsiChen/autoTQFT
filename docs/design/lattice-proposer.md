@@ -180,6 +180,13 @@ not make old reports current obligations. Named checks retain their selected
 checker/input/output closure, and numerical feedback retains its original
 observations and separate target-aware assessment. Neither historical context
 nor a soft preference enters the blind numerical input.
+The ordinary-file study host also carries its explicitly selected checks into
+the later proposer feedback. Candidate input preparation owns each report's
+declared evidence closure; `check-evidence.json` qualifies original resource
+names by report name, so several checks cannot overwrite one another. These
+prior checks remain available without becoming new response obligations or
+numerical inputs. The host binds the selected original report bytes when it
+prepares an episode; continuation cannot silently select changed reports.
 Choosing an independent candidate does not implicitly select its producing
 research history. An explicitly selected ongoing research session can retain
 that history for continuation; numerical inputs still exclude this target-aware

@@ -557,9 +557,10 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         _, final_inputs, _ = read_task(self.root / "automatic/check-0002/feedback-input")
         self.assertIn(old_report, final_inputs.values())
         evidence = json.loads(final_inputs["check-evidence.json"])["resources"]
-        self.assertIn("materials/checker.txt", evidence)
+        self.assertIn("check-0001.json/materials/checker.txt", evidence)
         reader = Worker(self.root / "evidence-reader", "lattice-proposal", self.root / "automatic/check-0002/feedback-input")
         for original, ref in evidence.items():
+            original = original.split('/', 1)[1]
             expected = (fixture_file(self.root / "automatic/check-0002/check-run/checks" / original)).read_bytes()
             self.assertEqual(final_inputs[ref["resource"].removeprefix("inputs/")], expected)
             chunks, offset = [], 0
@@ -599,6 +600,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
             source_refs = [(name, ref) for name, ref in index.items() if name.endswith('.py')]
             self.assertTrue(source_refs)
             for original, ref in source_refs:
+                original = original.split('/', 1)[1]
                 self.assertTrue(ref['resource'].endswith('.txt'))
                 self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')],
                                  (fixture_file(step / 'check-run/checks' / original)).read_bytes())

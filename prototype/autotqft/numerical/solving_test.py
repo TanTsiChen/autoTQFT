@@ -5,6 +5,7 @@ Dense matrices below are independent small references, not iterative inputs.
 """
 
 from copy import deepcopy
+import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
@@ -77,6 +78,87 @@ class MatrixFreeComposition(unittest.TestCase):
         gram = np.linalg.norm(states.conj().T @ states-np.eye(len(energies)))
         self.assertAlmostEqual(diagnostic['orthonormality_frobenius_error'], gram, places=14)
         self.assertEqual(diagnostic['orthonormality_tolerance_met'], gram <= 1e-8)
+
+    @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
+    def test_parallel_binary_action_native_solves_against_full_diagonalization(self):
+        from numba import config, get_num_threads, set_num_threads
+        from autotqft.lattice import interpret
+        from autotqft.numerical.binary_rows import compile_action
+        from autotqft.numerical.hamiltonian import Hamiltonian
+        from autotqft.numerical.hamiltonian_test import reference
+        from autotqft.numerical.translations_test import periodic
+
+        complex_action = self.dtype.kind == 'c'
+        h = Hamiltonian(interpret(periodic(
+            'spinless_fermion' if complex_action else 'hardcore_boson',
+            length=10, complex_hopping=complex_action)))
+        space = h.translations([0], charges=[[0, 1]]*10, target=[5])
+        action, q = space.sector([int(complex_action)])
+        self.assertEqual(action.dtype, self.dtype)
+        # Small full ED is the reference; explicitly compile its rows instead
+        # of requiring a large Hilbert space merely to enter the optimized path.
+        compiled = compile_action(space._binary, space.indices,
+            q.representatives, q.sizes, q.columns, q.amplitudes, sites=10,
+            dtype=np.result_type(action.dtype, space._product_dtype))
+        def apply(values):
+            result = compiled(values.reshape(action.shape[0], -1))
+            return result.reshape(values.shape)
+        operator = LinearOperator(action.shape, matvec=apply, matmat=apply, dtype=action.dtype)
+        frame = q.expand(np.eye(action.shape[0], dtype=action.dtype))
+        full = reference(h.model)[np.ix_(space.indices, space.indices)]
+        exact = frame.conj().T @ full @ frame
+        original_threads = get_num_threads()
+        try:
+            for threads in sorted({1, min(4, config.NUMBA_NUM_THREADS)}):
+                set_num_threads(threads)
+                for method in ('lobpcg', 'gd'):
+                    with self.subTest(threads=threads, method=method):
+                        energies, states, diagnostic = ed.solve(
+                            operator, 3, method=method, residual_tolerance=1e-10)
+                        self.assertEqual(len(energies), 3)
+                        self.compare(exact, energies, states)
+                        self.check_residual_report(exact, energies, states, diagnostic)
+        finally:
+            set_num_threads(original_threads)
+
+    @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
+    def test_parallel_action_recovers_complete_degenerate_ground_space(self):
+        from numba import config, get_num_threads, set_num_threads
+        from autotqft.lattice import interpret
+        from autotqft.numerical.binary_rows import compile_action
+        from autotqft.numerical.hamiltonian import Hamiltonian
+        from autotqft.numerical.translations_test import periodic
+
+        # Two identical disconnected rings, one particle: exactly two ground
+        # states, with an independent exact-contract matrix for this whole sector.
+        doc = periodic('spinless_fermion', length=20, complex_hopping=self.dtype.kind == 'c')
+        doc['domains']['bonds']['patterns'][0]['members']['b']['offset'] = [2]
+        h = Hamiltonian(interpret(doc))
+        space = h.translations([0], charges=[[0, 1]]*20, target=[1])
+        rows = space.indices
+        exact_basis = [tuple((int(row) >> bit) & 1 for bit in reversed(range(20))) for row in rows]
+        full = np.array(h.model.matrix(exact_basis).evalf(), dtype=self.dtype)
+        spectrum = eigh(full, eigvals_only=True)
+        self.assertLess(abs(spectrum[1]-spectrum[0]), 1e-12)
+        self.assertGreater(spectrum[2]-spectrum[1], 1e-3)
+        compiled = compile_action(space._binary, rows, rows, np.ones(len(rows), np.int64),
+            np.arange(len(rows)), np.ones(len(rows)), sites=20, dtype=self.dtype)
+        def apply(values):
+            return compiled(values.reshape(len(rows), -1)).reshape(values.shape)
+        operator = LinearOperator(full.shape, matvec=apply, matmat=apply, dtype=self.dtype)
+        original_threads = get_num_threads()
+        try:
+            for threads in sorted({1, min(4, config.NUMBA_NUM_THREADS)}):
+                set_num_threads(threads)
+                for method in ('lobpcg', 'gd'):
+                    with self.subTest(threads=threads, method=method):
+                        energies, states, diagnostics = ed.solve(
+                            operator, 2, method=method, residual_tolerance=1e-10)
+                        self.assertEqual(len(energies), 2)
+                        self.compare(full, energies, states)
+                        self.check_residual_report(full, energies, states, diagnostics)
+        finally:
+            set_num_threads(original_threads)
 
     def test_cold_save_explicit_expand_same_k_robust_refine_measure(self):
         operator, h, basis = spin_problem(self.dtype, free_pair=True)

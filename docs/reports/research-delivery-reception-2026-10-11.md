@@ -4,8 +4,10 @@
 
 This is the full-chain reception part of
 [issue #234](https://github.com/TanTsiChen/autoTQFT/issues/234), based on the
-ordinary-file host in #231 at `a22aad5da0c22250176f98ceea50ca1595ef4924`.
-It does not receive C's separate command-lifetime correction in #224.
+ordinary-file host in #231, now received at `2a42dd1fa`. Its prerequisite
+includes the independently reviewed C correction `11b15ec0d` from #224.
+The incremental scope of this PR remains delivery reception; it does not
+implement or republish the command-lifetime correction.
 
 The repeated failures have a shared cause: the callers independently decided
 whether a role had finished. Some discarded a committed scientific product
@@ -50,8 +52,8 @@ work, including a normal return without delivery; its workspace and named C
 commands remain the continuity mechanism. This respects existing adapter
 capabilities rather than widening native recovery or prescribing more science.
 
-The macOS smoke fixture separately canonicalizes its temporary root before
-deriving relative interpreter grants. Production grant semantics are unchanged.
+The macOS smoke fixture correction belongs to prerequisite #231. It is no
+longer part of this incremental diff. Production grant semantics are unchanged.
 
 ## Validation
 
@@ -80,9 +82,9 @@ the category value in that fixture is explicitly transport-only.
 
 ## Remaining receiving boundary
 
-C's separate cancellation/ownership correction must pass its own real-process
-tests and independent receiving. Only then join the numerical APIs, C and this
-host for the bounded ordinary research E2E and live-agent study. The current
+C's cancellation/ownership correction passed separate real-process tests and
+full-chain receiving at `11b15ec0d`. The next qualification joins the numerical
+APIs, C and this host for bounded ordinary research and a live-agent study. The current
 work does not qualify that combined release or close all of #234. It changes
 neither numerical solver results nor theory verification, and it makes no
 TQFT or novelty claim.

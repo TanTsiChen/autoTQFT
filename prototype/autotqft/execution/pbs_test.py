@@ -107,6 +107,42 @@ elif name=='qdel': (root/'cancelled').touch()
                         login_hosts=['login.example.invalid'])
         self.assertFalse((self.root/'calls.jsonl').exists())
 
+    def test_profile_requests_whole_host_without_inflating_command_resources(self):
+        cfg=self.root/'profiles.json'
+        profile=dict(work_root=str(self.root/'jobs'),pbs_bin=str(self.bin),
+                     compute_host=self.hostname,login_hosts=['login.example.invalid'],
+                     walltime_seconds=60)
+        for exclusive in (False,True):
+            with self.subTest(exclusive=exclusive):
+                cfg.write_text(json.dumps({'clusters':{'assigned':dict(profile,exclusive_host=exclusive)}}))
+                self.cluster=pbs.load(cfg,'assigned')
+                job=self.submit(name='exclusive' if exclusive else 'default')
+                args=[call for call in self.calls() if call[0]=='qsub'][-1]
+                self.assertEqual('place=exclhost' in args,exclusive)
+                self.assertIn('select=1:ncpus=3:mpiprocs=1:ompthreads=3:mem=2kb:host='+self.hostname,args)
+                # Inspection retains both requested and effective native facts;
+                # it does not manufacture an isolation guarantee from the request.
+                self.native(Resource_List={'place':'free:exclhost' if exclusive else 'free'})
+                state=pbs.inspect(self.cluster,job)
+                self.assertIs(state['request']['exclusive_host'],exclusive)
+                self.assertEqual(state['resources']['place'],'free:exclhost' if exclusive else 'free')
+        for invalid in ('false',1,None):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError,'boolean'):
+                pbs.Cluster(**dict(profile,exclusive_host=invalid))
+
+    def test_exclusive_request_refusal_never_falls_back_to_shared_submission(self):
+        self.cluster.exclusive_host=True
+        script=self.bin/'qsub'
+        script.write_text(script.read_text().replace("if name=='qsub':", "if name=='qsub':\n    sys.exit(17)"))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.submit()
+        calls=[call for call in self.calls() if call[0]=='qsub']
+        self.assertEqual(len(calls),1)
+        self.assertIn('place=exclhost',calls[0])
+        state=pbs.inspect(self.cluster,str(self.root/'jobs/probe'))
+        self.assertEqual(state['status'],'submission_unknown')
+        self.assertIs(state['request']['exclusive_host'],True)
+
     def test_profiles_for_one_endpoint_cannot_share_a_physical_host(self):
         cfg=self.root/'profiles.json'
         first=dict(work_root=str(self.root),compute_host='compute-a.example.invalid',

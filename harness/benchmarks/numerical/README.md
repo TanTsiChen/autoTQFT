@@ -1,9 +1,78 @@
 # Numerical research benchmarks
 
-These are ordinary `lattice-model@v2` Hamiltonians and separate explicit
-`physical_conditions` documents. `cases.json` lists the active cases; it is
-data, not a launcher, method selector or scientific acceptance program.
-The six initial inputs retain the exact physical bytes used in the
+The benchmark catalog has four testsets, listed in [sets.json](sets.json):
+
+| Testset | Catalog | Manifest | Entries | Prepared | Pending | Scope |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| set-1 | [Original controls](set-1/README.md) | [cases.json](set-1/cases.json) | 6 | 6 | 0 | Four topological candidates and two gapped Ising controls; retained finite ED and matched ED/DMRG studies have been received. |
+| set-2 | [Unprojected literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 14 | 10 | 4 | Broader real-space models with finite-system reference evidence; fresh campaign qualification remains incomplete. |
+| set-3 | [Flat-band-projected models](set-3/README.md) | [cases.json](set-3/cases.json) | 2 | 0 | 2 | Kagome and honeycomb fermions at filling 1/3, with the interaction projected into the lowest flattened band. |
+| set-4 | [iDMRG-dependent reference extraction](set-4/README.md) | [cases.json](set-4/cases.json) | 1 | 1 | 0 | Kagome exchange/chirality, previously set-2/case-004; the cited S/T extraction starts from iDMRG. |
+
+Each set owns its catalog and manifest. Prepared inputs consist of
+`model.json` and `physical_conditions.json`; pending entries have no placeholder
+Hamiltonian files. The directory layout is:
+
+```text
+numerical/
+  README.md
+  sets.json
+  set-1/  README.md, cases.json, case-NNN/{model,physical_conditions}.json
+  set-2/  README.md, cases.json, case-NNN/{model,physical_conditions}.json
+  set-3/  README.md, cases.json
+  set-4/  README.md, cases.json, case-NNN/{model,physical_conditions}.json
+```
+
+The 23 catalog entries represent 20 distinct candidates. Three set-2 entries
+reference set-1 files: 001 -> 002, 007 -> 004, and 012 -> 003. Thus the 17
+prepared entries use 14 physical-input pairs, stored once each. Original case
+numbers remain stable: 008/009 moved to set 3 and 004 moved from set 2 to set 4;
+the unidentified honeycomb Z2
+entry 013 is excluded. Numbering gaps do not denote missing files.
+
+## Published methods and topological evidence
+
+Each set records the corresponding papers' methods, geometries, sizes, bond
+dimensions and extracted observables: [set 1](set-1/literature.md),
+[set 2](set-2/literature.md), [set 3](set-3/literature.md), and
+[set 4](set-4/literature.md). These are evaluator references, not prescribed
+simulation parameters or claims about this project's results.
+
+Set 4 separates cases whose cited benchmark topological extraction relies on
+iDMRG, without a verified finite-ED/finite-DMRG extraction of that result.
+Constructing a finite torus from an infinite MPS still belongs to that route.
+A paper that also uses iDMRG does not erase its independently demonstrated
+finite-system results; mixed-method entries identify each observable's route.
+This classification does not add iDMRG to the current numerical tools or imply
+that finite methods could never work. Newly verified reference paths can change
+the classification. Unknown methods are marked unverified, not guessed.
+
+Sizes distinguish physical sites, unit cells and projected band orbitals.
+Bond counts preserve the paper's symmetry convention: SU(2) multiplets are not
+interchangeable with U(1) states. ED has no MPS bond dimension. "Not reported"
+means the inspected text omits the value; "unverified" means the needed source
+has not been checked. ES denotes entanglement spectrum; PES denotes particle
+ES. Entropy differences between MES, cylinder intercepts and disk TEE are
+different measurements. A paper's modular U is recorded as T only with its
+convention stated. Absence of a reported observable does not prove that the
+observable is impossible to obtain.
+
+## Physical inputs
+
+These manifests are data, not launchers, method selectors or scientific
+acceptance programs. Case IDs are local to their testset; identify an evaluator
+record by both set and case. Paths are relative to their containing manifest.
+A pair of null input paths means that the Hamiltonian and physical conditions
+have not yet been prepared; that entry is not executable. Non-null paths refer
+to ordinary `lattice-model@v2` Hamiltonians and separate explicit
+`physical_conditions` documents. Shared entries reference the same files.
+
+Catalog membership, a prepared input and a scientifically qualified result are
+different facts. A campaign explicitly records the cases it ran and the cases
+left unprepared or untested; a runnable subset is not a whole-set pass.
+Catalog inclusion does not enlarge every development test into a campaign.
+
+The six original inputs, now under `set-1/`, retain the exact physical bytes used in the
 [native-capability campaign](../../../docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md#physical-input-and-qualification).
 
 All new autonomous benchmark studies use the same input boundary as an actual
@@ -28,25 +97,17 @@ Independent Hamiltonian implementations remain valuable evaluator controls.
 The retained-input check lives in
 `autotqft.lattice.numerical_input_test.NumericalInputChecks.test_retained_benchmarks_use_joint_physical_input`.
 It checks joint preparation, selected exact Hamiltonian columns and preservation
-of physical conditions after a size change for every listed case. It is a
-transport regression test, not a substitute for autonomous E2E qualification.
+of physical conditions after a size change for every distinct prepared input
+across all sets. It is a transport regression test, not a substitute for
+autonomous E2E qualification.
 
 ## Evaluator information
 
-This section, case labels, literature and prior answers stay outside the
-numerical agent's input. The preparer anonymizes identifiers; the launcher
+This section, all catalogs, case labels, literature and prior answers stay
+outside the numerical agent's input. The preparer anonymizes identifiers; the launcher
 must also avoid disclosing the developer's directory names and annotations.
 Reusing a physical input does not disclose a target TQFT or a successful
 size/geometry/bond recipe.
-
-| Case | Developer identity | Physical scope |
-| --- | --- | --- |
-| case-001 | Toric code | Unrestricted |
-| case-002 | Honeycomb hard-core boson | Particle number = unit-cell count / 2 |
-| case-003 | Checkerboard hard-core boson | Particle number = unit-cell count / 4 |
-| case-004 | Honeycomb spinless fermion | Particle number = unit-cell count / 3 |
-| case-005 | Ordered gapped square Ising | Unrestricted |
-| case-006 | Disordered gapped square Ising | Unrestricted |
 
 The [roadmap](../../../docs/ROADMAP.md) owns the scientific release scope.
 Review actual state accuracy, low-energy coverage, geometry and gap reasoning,
@@ -56,16 +117,10 @@ need sufficient conventional-physics evidence, not compulsory expensive
 topological measurements. A missing T or unclassified TQFT is not by itself
 evidence against intrinsic order.
 
-The seventh candidate, a finite kagome exchange/chirality model, is selected
-and undergoing [qualification](../../../docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md#ongoing-seventh-candidate).
-It is not yet admitted to this set. It must expose a
-consequential limitation of practical ED for the needed topological assessment
-or classification, with a useful finite-DMRG alternative. An artificially
-reduced allocation, a forced DMRG call or a literature label cannot qualify
-it. Add its Hamiltonian and explicit conditions to this same directory and
-`cases.json` only after fresh autonomous E2E and independent scientific
-receiving pass. That receiving report records the actual scope and limitations;
-it does not create a new runtime gate or a model-specific instruction.
+Scientific qualification is documented under each set and in the
+[receiving report](../../../docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md#physical-input-and-qualification).
+Original studies keep their recorded identities, evidence and limitations;
+reorganizing the catalog neither reruns nor upgrades them.
 
 Complete campaigns test integrated research planning on a clean reviewed
 candidate. Focused numerical and real-agent tests qualify local changes; a

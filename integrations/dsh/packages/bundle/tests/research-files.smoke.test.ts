@@ -1,7 +1,7 @@
 /** Actual native DSH composition, ordinary C job and surviving scientific files. */
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { expect, it } from 'vitest'
@@ -10,7 +10,7 @@ it.each(['absolute', 'relative'])('delivers an original report using %s grants w
   const python = process.env.AUTOTQFT_PYTHON
   if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
   const checkout = resolve(import.meta.dirname, '../../../../..')
-  const root = mkdtempSync(join(tmpdir(), 'autotqft-files-host-'))
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'autotqft-files-host-')))
   const science = join(root, 'science'), run = join(root, 'invocation'), pool = join(root, 'execution')
   mkdirSync(science)
   const input = join(root, 'input.txt'); writeFileSync(input, 'selected original')

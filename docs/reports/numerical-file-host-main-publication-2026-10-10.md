@@ -29,3 +29,19 @@ dependencies. Local runtime grants and authentication are not published.
 Exact commands and logs remain in the existing split-delivery work record;
 test fixtures clean temporary state and the original scientific studies remain
 with their existing owners.
+
+## Scoped receiving correction — 2026-10-11
+
+The host now includes the independently received local-command lifetime source
+`11b15ec0d` by an ordinary merge, preserving its author and separate PR #224.
+The host's own smoke fixture resolves its temporary directory before deriving
+relative runtime grants. This puts the correction in PR #231, where the test
+is introduced, rather than requiring the later delivery-reception PR #235.
+Production grant resolution is unchanged from `a22aad5da`.
+
+On this composition, all 30 host/invocation tests, eight confined-file tests,
+five native continuation controls and six TypeScript/launcher tests pass;
+the TypeScript build passes. The native controls use actual DSH and detached
+command processes with scripted model choices. They do not claim autonomous
+scientific qualification. Publication keeps C, the file host and delivery
+reception independently reviewable; no PR is merged into main by this update.

@@ -12,7 +12,7 @@ from scipy import linalg
 from scipy.sparse.linalg import LinearOperator
 
 from autotqft.lattice import interpret
-from autotqft.numerical import ed, vectors
+from autotqft.numerical import ed, vectors, mes, modular
 from autotqft.numerical.hamiltonian import Hamiltonian
 from autotqft.numerical.hamiltonian_test import chain, reference
 
@@ -278,6 +278,28 @@ class TranslationBlocks(unittest.TestCase):
                 np.testing.assert_allclose(action @ np.ones(1), [expected], atol=2e-13, rtol=0)
                 self.assertAlmostEqual(np.linalg.norm(q.expand(np.ones((1, 1)))), 1.)
 
+    def test_native_solve_reuse_and_detached_measurements(self):
+        h = Hamiltonian(interpret(periodic(length=10, complex_hopping=True)))
+        family = h.translations([0], charges=[[0, 1]]*10, target=[4])
+        action, q = family.sector([2]); block = action @ np.eye(action.shape[0], dtype=action.dtype)
+        reference_e, reference_v = linalg.eigh(block)
+        e, c, first = ed.solve(action, 2, method='gd', residual_tolerance=1e-9)
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)/'physical.npz'; vectors.save(path, q.expand(c), h.basis, indices=q.indices)
+            v, b, rows = vectors.load(path)
+            e, c, expanded = ed.solve(action, 4, initial=q.compress(v), method='gd', residual_tolerance=1e-9)
+            np.testing.assert_allclose(e, reference_e[:4], atol=1e-9, rtol=0)
+            np.testing.assert_allclose(c @ c.conj().T, reference_v[:, :4] @ reference_v[:, :4].conj().T, atol=1e-8, rtol=0)
+            self.assertEqual(expanded['retained_initial_columns'], 2)
+            physical = q.expand(c)
+            result = vectors.entropy(physical, b, indices=rows, region=[0, 2, 4])
+            self.assertEqual(len(result['states']), 4)
+            candidates = mes.minimize_entropy(physical[:, :2], b, indices=rows, region=[0, 2, 4], starts=3)
+            self.assertEqual(candidates['coordinates'].shape, (2, 3))
+            overlap = candidates['coordinates'].conj().T @ candidates['coordinates']
+            raw = overlap[:2, :2]
+            fixed = modular.phase_fixed_overlap(raw)
+            np.testing.assert_allclose(abs(fixed['matrix']), abs(raw), atol=1e-14)
 
 
 if __name__ == '__main__':

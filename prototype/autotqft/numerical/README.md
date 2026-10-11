@@ -15,6 +15,15 @@ fixed filling or other declared charge condition.
   coordinates, computes overlaps, permutations, projections and regional entropy.
 - `entanglement.entropy_subtraction` combines selected regional entropies without
   deciding their physical interpretation or replacing finite results by a target.
+- `mes` searches a supplied ED subspace for entropy minima and reports
+  stationarity, curvature and independent-ray diagnostics. It does not choose
+  the physical ground-state subspace or classify the resulting phase.
+- `modular` computes overlaps and projections of specified physical operations.
+  Applicability, orientation and the physical meaning of S or T remain explicit;
+  an overlap matrix alone is not a modular transformation.
+
+`lattice.geometry.torus_band` constructs primitive torus cuts in the declared
+physical coordinates. The same factor order is used for solving and measuring.
 
 Double precision is mandatory. Real and complex PETSc builds run in separate
 fresh Python processes. Native convergence, returned-pair residuals and Gram

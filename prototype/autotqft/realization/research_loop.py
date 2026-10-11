@@ -593,10 +593,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             selected["checks"] = [str(check_run / "checks/report.json")]
             store(str(directory.relative_to(root) / "check-result.json"), checked)
             stage = "prepare_check_feedback"
-            resources = _check_resources(check_run, checked)
             task, next_run = directory / "feedback-input", directory / "feedback-run"
-            files = study_handoff.candidate_inputs(candidate=proposal,
-                checks=selected['checks'], resources=resources.items())
+            files = study_handoff.candidate_inputs(candidate=proposal, checks=selected['checks'])
             freeze_task(task, role="lattice_proposer", files=files)
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "lattice-proposal.json"), {"task": str(task), "run": str(next_run)})

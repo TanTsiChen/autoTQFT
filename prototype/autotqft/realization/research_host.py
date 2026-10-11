@@ -142,7 +142,7 @@ class Host:
         store(root / 'episode.json', {'candidate': candidate['reference'],
             'category_root': str(Path(category_root).resolve(strict=True)),
             'inputs': text_files(inputs), 'history': history,
-            'checks': [str(p) for p in checks]})
+            'checks': [selected_file(p) for p in checks]})
         # Runtime paths and credentials never enter scientific products or prompts.
         store(root / 'runtime.json', self.runtime)
         return root
@@ -280,7 +280,8 @@ class Host:
                 physical_conditions=inputs.get('physical_conditions.json'),
                 assessment=checked_file(numerical['report']), comparison=checked_file(comparison['report']),
                 observations={k: checked_file(v) for k, v in numerical['files'].items()},
-                comparisons={k: checked_file(v) for k, v in comparison['files'].items()})
+                comparisons={k: checked_file(v) for k, v in comparison['files'].items()},
+                checks=[checked_file(ref) for ref in selection['checks']])
         previous = attempts(root / 'hosts', 'feedback')
         if previous and (previous[-1] / 'worker/ledger.json').exists():
             latest = previous[-1]
@@ -337,7 +338,7 @@ def main():
         selected = {'candidate_root': str(original / 'candidate'),
                     'candidate_reference': selection['candidate'],
                     'revision': PurePosixPath(selection['candidate']['resource']).parent.name,
-                    'checks': selection['checks']}
+                    'checks': [str(checked_file(ref)) for ref in selection['checks']]}
     elif args.proposal_task:
         research = root / 'proposal-run'
         task = Path(args.proposal_task).resolve()

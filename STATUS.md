@@ -517,21 +517,24 @@ topological order described by TQFT**, at the
 The [main-based numerical delivery](docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 supplies independent matrix-free ED, native finite MPS, regional entropy/TEE,
 MES/modular operations, selected-operation memory estimates and six anonymous
-physical contract inputs. Local C, optional PBS and ordinary-file host
-continuation are separate review units. Closed #159/#160 are not prerequisites;
-current main's theory, lattice and shared Worker owners remain intact.
+physical contract inputs. Foundations #224–#226 and #228–#232 are merged;
+#235, #239 and #240 preserve scientific delivery and current consumer recovery.
+Optional PBS #227 and later attention/parallel increments have separate reviews.
+Closed #159/#160 are not prerequisites; current main's theory, lattice and
+shared Worker owners remain intact.
 
 The six-model unconstrained cluster study was independently received at its
-actual ED scope. The subsequent explicit small-ED/native-DMRG campaign has five
-independently received studies and 494 checks. Checkerboard has delivered and
-awaits independent receiving; the larger seventh candidate is still under
-scientific study and is not admitted to the benchmark catalog. Original
-scientific evidence is not relabelled as a fresh run on the publication head.
+actual ED scope. The subsequent explicit small-ED/native-DMRG campaign has
+[all six studies independently received](docs/reports/numerical-six-model-receiving-2026-10-11.md),
+with 3,782 comparisons, including 3,288 for Checkerboard. This qualifies the
+requested finite ED/DMRG method study, not unconstrained DMRG selection or a
+fresh campaign on main. The larger kagome candidate remains under separate
+scientific study; catalog inclusion does not imply scientific qualification.
 
-**The complete numerical release remains unqualified.** Receive the combined
-published operations and actual host/comparison/feedback join, finish the
-remaining scientific receiving, and assess the larger candidate at its real
-scope. Numerical functions add no Study/Worker dependency or method-mode
+**The complete numerical release remains unqualified.** Complete autonomous
+qualification of the reviewed combined research/comparison/feedback candidate,
+preserving received operations, focused join controls, completed finite
+scientific receiving and the larger candidate's separate scope. Numerical functions add no Study/Worker dependency or method-mode
 controller. The capability table and historical accounts below describe earlier
 consumer evidence, not interfaces to inherit into the independent path. The
 [earlier acceptance correction](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#acceptance-correction)

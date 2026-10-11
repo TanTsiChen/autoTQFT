@@ -119,6 +119,7 @@ def _script(directory, command, cwd, env, compute_host):
         '"$PBS_JOBID" "$code" "$(date +%s)" > '+q(directory+'/exit.json.tmp'),
         '  mv -- '+q(directory+'/exit.json.tmp')+' '+q(directory+'/exit.json'),
         '  exit "$code"', '}', 'trap finish 0',
+        "trap 'exit 129' HUP", "trap 'exit 130' INT", "trap 'exit 143' TERM",
         'exec > '+q(directory+'/output.log')+' 2>&1',
         'test -n "${PBS_JOBID:-}" || { echo "PBS allocation required" >&2; exit 125; }',
         'actual_host=$(hostname -s) || exit',
@@ -126,8 +127,9 @@ def _script(directory, command, cwd, env, compute_host):
         ' || { echo "Unexpected execution host; command not started" >&2; exit 125; }',
         'printf \'{"hostname":"%s"}\\n\' "$actual_host" > '+q(directory+'/execution.json'),
         'cd -- '+q(cwd)+' || exit',
-        *['export '+key+'='+q(value) for key, value in env.items()],
-        shlex.join(command), '',
+        # Runtime selection belongs to the child. PATH and PBS_JOBID overrides
+        # must not change the wrapper's utilities or completion identity.
+        shlex.join(['env', *[key+'='+value for key, value in env.items()], *command]), '',
     ])
 
 

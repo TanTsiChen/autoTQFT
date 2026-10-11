@@ -176,13 +176,25 @@ sub safe_ssh_destination {
   my $v = value($raw);
   return 1 if safe_value($v);
   return 1 if $v =~ /^(?:null|None)$/;
-  # A plain field lookup contains no host/account value; inspect its producer
-  # where a literal is assigned. Do not allow a literal fallback argument.
-  return 1 if $v =~ /^[A-Za-z_][A-Za-z0-9_.]*\.get\(['"][A-Za-z_][A-Za-z0-9_]*['"]\)[),]*$/;
-  return 1 if $raw !~ /^\s*["']/ && $v =~ /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+[)]*$/;
   return 1 if $v =~ /^(?:[A-Za-z0-9_.-]+\@)?(?:[A-Za-z0-9.-]+\.)?example\.(?:invalid|test|com|net|org)$/i;
   return 1 if $v =~ /^(?:[A-Za-z0-9_.-]+\@)?(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/;
   return 0;
+}
+
+sub safe_cluster_setting {
+  my ($raw) = @_;
+  return 1 if safe_ssh_destination($raw);
+  # Only scalar source syntax may be a field reference. Bare dotted values
+  # are also DNS names; list members and URI authorities are always literals.
+  # An explicit call delimiter or following keyword argument disambiguates
+  # an attribute lookup. Plain .get(key) is allowed without a literal fallback.
+  return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_.]*\.get\(['"][A-Za-z_][A-Za-z0-9_]*['"]\)[)]*\s*(?:[,}]|$)/;
+  return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\s*(?:\)+\s*(?:[,}]|$)|,\s*[A-Za-z_][A-Za-z0-9_]*\s*=)/;
+  return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\s*,\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*:.*[}\]]\)+\s*$/;
+  # Read one scalar, preserving quotes and leaving later fields to the caller.
+  if ($raw =~ /^((['"])(?:\\.|(?!\2).)*?\2)\s*(?:[,}\])]|$)/) { $raw = $1; }
+  elsif ($raw =~ /^([^,}\r\n]+)/) { $raw = $1; }
+  return safe_ssh_destination($raw);
 }
 
 sub scan_handle {
@@ -238,13 +250,9 @@ sub scan_handle {
       $finding->($line_number, 'private_network_address')
         if @octets == 4 && !grep { $_ > 255 } @octets;
     }
-    if ($line =~ /^\s*(["']?)(ssh_host|ssh_user|login_host|jump_host|cluster_host|compute_host|pbs_server|job_owner|exec_host|execution_host|exec_vnode|PBS_O_HOST)\1\s*[:=]\s*(.*?)\s*,?\s*$/i) {
-      my $setting = $3;
-      # Read this scalar field, not subsequent fields on the same source/JSON
-      # line. Quoted literals remain distinguishable from runtime references.
-      if ($setting =~ /^((['"]).*?\2)\s*(?:[,}\])]|$)/) { $setting = $1; }
-      elsif ($setting =~ /^([^,]+),/) { $setting = $1; }
-      $finding->($line_number, 'private_cluster_setting') unless safe_ssh_destination($setting);
+    while ($line =~ /(?:^\s*(?:export\s+)?|[{,]\s*(?=["']))(["']?)(ssh_host|ssh_user|login_host|jump_host|cluster_host|compute_host|pbs_server|job_owner|exec_host|execution_host|exec_vnode|PBS_O_HOST)\1\s*[:=]\s*/ig) {
+      my $setting = substr($line, pos($line));
+      $finding->($line_number, 'private_cluster_setting') unless safe_cluster_setting($setting);
     }
     my $hop_text = $line;
     if ($line =~ /["']?(?:ssh_hops|login_hosts)["']?\s*[:=]\s*\[(.*)/) {

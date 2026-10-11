@@ -15,6 +15,8 @@ import unittest
 from autotqft.execution import local
 from autotqft.realization import research_host
 from autotqft.realization import research_host_test
+from autotqft.realization import research_loop, study_handoff
+from autotqft.realization import proposal_check_feedback_test
 
 
 class NativeContinuationTest(unittest.TestCase):
@@ -96,6 +98,43 @@ class NativeContinuationTest(unittest.TestCase):
 
     def test_native_interruption_requires_explicit_reentry_and_keeps_the_command(self):
         self.control('interrupted')
+
+    def test_native_committed_feedback_survives_late_exit_and_respects_interruption(self):
+        if not os.environ.get('AUTOTQFT_DSH_BIN'):
+            self.fail('Use the qualified pinned DSH runtime for this native test.')
+        for code in (17, 130):
+            with self.subTest(outer_returncode=code):
+                fixture = proposal_check_feedback_test.ProposalCheckFeedbackTest()
+                fixture.setUp()
+                self.addCleanup(fixture.doCleanups)
+                calls, native_runs = [], []
+                ordinary = fixture.routing_launcher(calls)
+                def launch(program, task, run):
+                    if program != 'lattice-proposal' or native_runs:
+                        return ordinary(program, task, run)
+                    command = ['node', str(research_host.REPO/'integrations/dsh/packages/bundle/lib/launch.js'),
+                        '--program', program, '--lattice-task', str(task), '--run-root', str(run),
+                        '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                        '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-proposal-check.patch.yml'),
+                        '--keep-home', '--no-tmux-check', 'Read the original check feedback and deliver your research decision.']
+                    with (fixture.root/'native-feedback.log').open('a') as log:
+                        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=100)
+                    self.assertEqual(result.returncode, 0)
+                    self.assertIsNotNone(study_handoff.read_lattice_decision(run, task=task))
+                    native_runs.append(run)
+                    return code
+                result = research_loop.run_lattice_research(fixture.root/'native-routing',
+                    candidate={'proposal_run': fixture.root/'proposal', 'revision': 'r0001', 'checks': []},
+                    category_root=fixture.root/'category', max_check_rounds=2, launch=launch)
+                self.assertEqual(result['status'], 'candidate_ready' if code == 17 else 'host_interrupted', result)
+                self.assertEqual(len(native_runs), 1)
+                before = study_handoff.read_lattice_decision(native_runs[0])
+                received = research_loop.run_lattice_research(fixture.root/'explicit-reentry',
+                    research_run=native_runs[0], candidate=result['candidate'],
+                    category_root=fixture.root/'category', max_check_rounds=2,
+                    launch=fixture.routing_launcher([]))
+                self.assertEqual(received['status'], 'candidate_ready', received)
+                self.assertEqual(before, study_handoff.read_lattice_decision(native_runs[0]))
 
 
 if __name__ == '__main__':

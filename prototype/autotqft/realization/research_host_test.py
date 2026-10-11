@@ -332,6 +332,70 @@ class ResearchHostTest(unittest.TestCase):
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
+    def test_interruption_after_each_delivery_stops_dispatch_and_reuses_the_original(self):
+        for role in ('numerical', 'comparison', 'lattice'):
+            with self.subTest(role=role):
+                self.calls.clear()
+                root = self.prepare('interrupted-'+role)
+                def launch(program, task, run, **options):
+                    self.launch(program, task, run, **options)
+                    current = 'lattice' if program == 'lattice-proposal' else run.name.split('-')[0]
+                    return 130 if current == role else 0
+                self.host.launch = launch
+                result = self.host.episode(root, follow=False)
+                self.assertEqual(result['status'], 'host_interrupted', result)
+                self.assertTrue(result['delivery_available'])
+                count = ('numerical', 'comparison', 'lattice').index(role)+1
+                self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'][:count])
+                self.host.launch = self.launch
+                self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+                self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_interrupted_feedback_never_starts_another_numerical_episode(self):
+        self.stop = False
+        def launch(program, task, run, **options):
+            self.launch(program, task, run, **options)
+            return 130 if program == 'lattice-proposal' else 0
+        self.host.launch = launch
+        def study(root, candidate, question, checks):
+            self.host.prepare(root, candidate, question, self.category, checks=checks)
+            return self.host.episode(root, follow=False)
+        selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
+                    'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+        result = research_loop.run_lattice_research(self.root/'halted-loop', launch=launch,
+            candidate=selected, category_root=self.category, study=study, max_studies=2)
+        self.assertEqual(result['status'], 'host_interrupted', result)
+        self.assertEqual(len(result['studies']), 1)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        run = result['pending_episode']['feedback_run']
+        self.assertEqual(study_handoff.read_lattice_decision(run)['action'], 'study')
+
+    def test_initial_decision_survives_failure_but_respects_interruption(self):
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        for code in (17, 130):
+            with self.subTest(code=code):
+                output = self.root/('initial-'+str(code))
+                def launch(program, task, run, **options):
+                    worker = Worker(run, program, lattice_task=task)
+                    self.addCleanup(worker.close)
+                    worker.dispatch('lattice-proposal.decide', {
+                        'action': 'stop', 'stop_kind': 'complete_episode',
+                        'reason': 'The scoped research inquiry is concluded.',
+                        'sources': ['inputs/brief.md']})
+                    worker.checkpoint()
+                    return code
+                args = ['research-host', '--proposal-task', str(self.root/'task'),
+                    '--category-root', str(self.category), '--runtime', str(config),
+                    '--output', str(output), '--max-studies', '0']
+                with patch('sys.argv', args), patch('builtins.print') as printed, \
+                     patch.object(research_host.Host, 'launch_native', side_effect=launch):
+                    status = research_host.main()
+                result = json.loads(printed.call_args.args[0])
+                self.assertEqual(result['status'], 'research_episode_completed' if code == 17 else 'host_interrupted')
+                self.assertEqual(status, 0 if code == 17 else 1)
+                self.assertEqual(study_handoff.read_lattice_decision(output/'proposal-run')['stop_kind'], 'complete_episode')
+
     def test_feedback_startup_failure_does_not_repeat_completed_roles(self):
         root = self.prepare()
         self.fail_role = 'lattice'

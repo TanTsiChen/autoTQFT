@@ -8,10 +8,17 @@ tmux (or another persistent service); restarting it reads the retained review.
 from contextlib import contextmanager
 import fcntl
 import json
+import logging
 import math
 import os
 from pathlib import Path
 import time
+
+
+# Operational outcomes that do not authorize another scientific dispatch.
+# Only supervise() may revisit research_pending at its declared review time.
+INCOMPLETE = frozenset({'stage_incomplete', 'host_interrupted', 'host_unavailable',
+                        'host_active', 'research_pending'})
 
 
 @contextmanager
@@ -38,16 +45,59 @@ def interval(value):
     return float(value)
 
 
-def returned(run, code, review_seconds=300):
-    """Read explicit return intent or the current native terminal event only."""
+def invoke(run, launch, read, review_seconds=300):
+    """Invoke once, receive a selected product, then decide continuation.
+
+    The supplied reader owns input/evidence validation and may return None
+    when no delivery was made. A reader failure is never a scientific verdict.
+    There are no retries or product writes here. Explicit later reuse calls the
+    product reader directly; it does not replay an old interruption.
+    """
+    launch_error = None
+    try:
+        code = launch()
+    except KeyboardInterrupt:
+        code = 130
+    except OSError as exc:
+        code, launch_error = None, type(exc).__name__
+    error = None
+    try:
+        delivery = read()
+    except (OSError, ValueError, KeyError) as exc:
+        delivery, error = None, type(exc).__name__
+    outcome = returned(run, code, review_seconds, delivered=delivery is not None)
+    if error is not None:
+        outcome = {'status': 'host_interrupted' if outcome['status'] == 'host_interrupted'
+                   else 'stage_incomplete', 'host': str(run), 'launch_returncode': code,
+                   'error_type': error}
+    if launch_error is not None:
+        outcome['launch_error_type'] = launch_error
+    if code != 0 or error is not None:
+        logging.getLogger(__name__).warning(
+            'Research invocation %s: returncode=%s, delivery_available=%s, disposition=%s',
+            Path(run).name, code, delivery is not None, outcome['status'])
+    return delivery, {**outcome, 'delivery_available': delivery is not None}
+
+
+def returned(run, code, review_seconds=300, *, delivered=False):
+    """Read invocation intent; only a checked delivery can authorize progress."""
     run = Path(run)
     result = {'status': 'stage_incomplete', 'host': str(run), 'launch_returncode': code}
     terminal = run / 'turn.json'
     turn = json.loads(terminal.read_bytes()) if terminal.is_file() else {}
-    if code < 0 or code in (130, 143) or turn.get('kind') in ('interrupted', 'aborted'):
+    # The ordinary-file adapter records turn.json; the Worker adapter retains
+    # the same terminal fact in its existing invocation manifest.
+    manifest = run / 'autotqft-dsh-run.json'
+    if not turn and manifest.is_file():
+        body = json.loads(manifest.read_bytes())['body']
+        turn = {'kind': body.get('session', {}).get('turn_end_kind')}
+        if body.get('terminal', {}).get('state') == 'interrupted':
+            turn = {'kind': 'interrupted'}
+    if (type(code) is int and (code < 0 or code in (130, 143))
+            or turn.get('kind') in ('interrupted', 'aborted')):
         return {**result, 'status': 'host_interrupted'}
-    if (run / 'delivered.json').is_file():
-        return {'status': 'delivered', 'host': str(run)}
+    if delivered:
+        return {**result, 'status': 'delivered'}
     if (run / 'pending.json').is_file():
         pending = json.loads((run / 'pending.json').read_bytes())
         review_at = interval(pending['review_at'])
@@ -66,6 +116,11 @@ def returned(run, code, review_seconds=300):
         delay = max(interval(review_seconds), float(turn.get('retry_after_ms', 0)) / 1000)
         return {**result, 'status': 'research_pending', 'review_at': time.time() + delay,
                 'reason': 'Retry the transient inference failure; inspect original jobs before new work.'}
+    if manifest.is_file() and turn.get('kind') == 'completed':
+        # The native Worker session can resume failed/interrupted invocations,
+        # not a completed turn that never selected a scientific delivery.
+        return {**result, 'next_action': 'Select the retained research for a new inquiry; '
+                'the completed invocation supplied no decision for automatic routing.'}
     if code == 0 or turn.get('kind') == 'max-tokens':
         return {**result, 'status': 'research_pending',
                 'review_at': time.time() + interval(review_seconds),

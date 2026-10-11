@@ -114,9 +114,47 @@ class InvocationTest(unittest.TestCase):
                 (run / 'turn.json').write_text('{"kind":"error","code":"TRANSPORT","retryable":true}')
                 return invocation.returned(run, 1, .01)
             (run / 'delivered.json').write_text('{"file":"assessment.md"}')
-            return invocation.returned(run, 0, .01)
+            _, outcome = invocation.invoke(run, lambda: 0,
+                lambda: json.loads((run / 'delivered.json').read_bytes()), .01)
+            return outcome
         self.assertEqual(invocation.supervise(step, self.root/'resume.json')['status'], 'delivered')
         self.assertEqual(len(calls), 3)
+
+    def test_delivery_and_interruption_remain_separate_even_after_keyboard_interrupt(self):
+        run = self.root/'delivery'
+        run.mkdir()
+        def launch():
+            (run/'result.json').write_text('{"claim":"unresolved"}')
+            raise KeyboardInterrupt()
+        read = lambda: json.loads((run/'result.json').read_bytes())
+        delivery, outcome = invocation.invoke(run, launch, read)
+        self.assertEqual(delivery, {'claim': 'unresolved'})
+        self.assertEqual(outcome['status'], 'host_interrupted')
+        self.assertTrue(outcome['delivery_available'])
+        self.assertEqual(read(), delivery)
+
+    def test_delivery_marker_is_not_itself_an_accepted_product(self):
+        run = self.root/'bad-delivery'
+        run.mkdir()
+        (run/'delivered.json').write_text('{"file":"missing"}')
+        self.assertNotEqual(invocation.returned(run, 0)['status'], 'delivered')
+        def read():
+            raise ValueError('Changed original evidence.')
+        for code in (0, 17, 130):
+            delivery, outcome = invocation.invoke(run, lambda: code, read)
+            self.assertIsNone(delivery)
+            self.assertFalse(outcome['delivery_available'])
+            self.assertEqual(outcome['status'], 'host_interrupted' if code == 130 else 'stage_incomplete')
+
+    def test_worker_terminal_interruption_blocks_dispatch_even_with_zero_exit(self):
+        run = self.root/'worker-delivery'
+        run.mkdir()
+        (run/'autotqft-dsh-run.json').write_text(json.dumps({'body': {
+            'terminal': {'state': 'interrupted'}, 'session': {'turn_end_kind': 'interrupted'}}}))
+        value, outcome = invocation.invoke(run, lambda: 0, lambda: {'record': 'checked'})
+        self.assertEqual(value, {'record': 'checked'})
+        self.assertEqual(outcome['status'], 'host_interrupted')
+        self.assertTrue(outcome['delivery_available'])
 
     def test_pending_survives_native_shutdown_failure_and_never_becomes_delivery(self):
         run = self.root / 'run'
@@ -129,6 +167,21 @@ class InvocationTest(unittest.TestCase):
         self.assertEqual(invocation.returned(run, -signal.SIGTERM)['status'], 'host_interrupted')
         (run/'turn.json').write_text('{"kind":"aborted"}')
         self.assertEqual(invocation.returned(run, 0)['status'], 'host_interrupted')
+
+    def test_completed_worker_without_decision_does_not_schedule_unsupported_session_recovery(self):
+        run = self.root/'completed'
+        run.mkdir()
+        (run/'autotqft-dsh-run.json').write_text(json.dumps({'body': {
+            'session': {'turn_end_kind': 'completed'}, 'terminal': {'state': 'completed'}}}))
+        calls = []
+        def step():
+            calls.append(1)
+            return invocation.invoke(run, lambda: 0, lambda: None, .01)[1]
+        result = invocation.supervise(step, self.root/'continuation.json')
+        self.assertEqual(result['status'], 'stage_incomplete')
+        self.assertFalse(result['delivery_available'])
+        self.assertNotIn('review_at', result)
+        self.assertEqual(calls, [1])
 
     def test_one_owner_and_surviving_inference_child_keep_the_lock(self):
         with invocation.exclusive(self.root) as fd:

@@ -260,6 +260,73 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
             launch=self.routing_launcher(calls, **options))
         return result, calls
 
+    def test_checked_products_survive_late_exit_failure_for_each_role(self):
+        for failing_role in ('proposal-check', 'lattice-proposal'):
+            with self.subTest(role=failing_role):
+                calls = []
+                ordinary = self.routing_launcher(calls)
+                def launch(program, task, run):
+                    code = ordinary(program, task, run)
+                    return 17 if program == failing_role else code
+                result = research_loop.run_lattice_research(self.root/('late-'+failing_role),
+                    candidate={'proposal_run': self.root/'proposal', 'revision': 'r0001', 'checks': []},
+                    category_root=self.root/'category', max_check_rounds=2, launch=launch)
+                self.assertEqual(result['status'], 'candidate_ready', result)
+                self.assertEqual(calls, ['proposal-check', 'lattice-proposal']*2)
+
+    def test_interrupted_delivery_waits_for_explicit_receiving_without_repeating_it(self):
+        for stopped_role in ('proposal-check', 'lattice-proposal'):
+            with self.subTest(role=stopped_role):
+                calls, selected = [], []
+                ordinary = self.routing_launcher(calls)
+                def launch(program, task, run):
+                    ordinary(program, task, run)
+                    if program == stopped_role:
+                        selected.append(run)
+                        return 130
+                    return 0
+                candidate = {'proposal_run': self.root/'proposal', 'revision': 'r0001', 'checks': []}
+                result = research_loop.run_lattice_research(self.root/('stop-'+stopped_role),
+                    candidate=candidate, category_root=self.root/'category',
+                    max_check_rounds=2, launch=launch)
+                self.assertEqual(result['status'], 'host_interrupted', result)
+                self.assertTrue(result['delivery_available'])
+                self.assertEqual(calls, ['proposal-check'] if stopped_role == 'proposal-check'
+                                 else ['proposal-check', 'lattice-proposal'])
+                original = {p: fixture_file(p).read_bytes() for p in fixture_tree(selected[0])}
+                resumed_calls = []
+                options = ({'completed_check_run': selected[0]} if stopped_role == 'proposal-check'
+                           else {'research_run': selected[0]})
+                resumed = research_loop.run_lattice_research(self.root/('reuse-'+stopped_role),
+                    candidate=candidate, category_root=self.root/'category', max_check_rounds=2,
+                    launch=self.routing_launcher(resumed_calls), **options)
+                self.assertEqual(resumed['status'], 'candidate_ready', resumed)
+                self.assertEqual(resumed_calls,
+                    ['lattice-proposal', 'proposal-check', 'lattice-proposal'] if stopped_role == 'proposal-check'
+                    else ['proposal-check', 'lattice-proposal'])
+                self.assertEqual({p: fixture_file(p).read_bytes() for p in original}, original)
+
+    def test_late_failure_cannot_receive_changed_check_or_decision_bytes(self):
+        for corrupted_role in ('proposal-check', 'lattice-proposal'):
+            with self.subTest(role=corrupted_role):
+                calls = []
+                ordinary = self.routing_launcher(calls)
+                def launch(program, task, run):
+                    ordinary(program, task, run)
+                    if program == corrupted_role:
+                        ledger = json.loads(materials.read(run, 'worker/ledger.json'))
+                        ref = (ledger['proposal_check']['report'] if program == 'proposal-check'
+                               else ledger['lattice_proposal']['decision'])
+                        part = 'checks' if program == 'proposal-check' else 'lattice'
+                        path = materials.select(run/part, ref['resource']).path
+                        path.write_bytes(path.read_bytes()+b' ')
+                    return 17
+                result = research_loop.run_lattice_research(self.root/('bad-'+corrupted_role),
+                    candidate={'proposal_run': self.root/'proposal', 'revision': 'r0001', 'checks': []},
+                    category_root=self.root/'category', max_check_rounds=2, launch=launch)
+                self.assertEqual(result['status'], 'stage_incomplete', result)
+                self.assertFalse(result['delivery_available'])
+
     def test_selected_candidate_survives_analytical_feedback_without_resubmission(self):
         self.worker.dispatch('lattice-proposal.decide', {
             'action': 'check', 'candidate': candidate_ref(self.worker, 'r0001'),

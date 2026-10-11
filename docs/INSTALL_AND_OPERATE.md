@@ -2843,6 +2843,13 @@ name `workspace`, `read_paths`, `runtime_paths`, `python`, `pool` and the select
 job `environment`. Keep these grants outside Git; paths and host capacity are
 installation choices. Configure the pool with `autotqft.execution.local.configure`
 and keep the writable scientific workspace separate from host invocation roots.
+Relative grant paths are resolved against the caller's working directory when
+the host reads the configuration, before DSH changes directories. Frozen grants
+contain absolute locations; the selected Python executable keeps its virtual
+environment entry rather than being replaced by its symlink target. For
+`research_host` continuation from another directory, use the episode's saved
+`runtime.json` as `--runtime`. Its resolved locations preserve the original
+workspace, inputs and execution pool.
 
 ```sh
 node integrations/dsh/packages/bundle/lib/launch.js \

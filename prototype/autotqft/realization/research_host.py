@@ -79,6 +79,13 @@ def retain_candidate(root, candidate):
 class Host:
     def __init__(self, runtime, *, launch=None):
         self.runtime = dict(runtime)
+        # Local paths acquire their meaning at this entry, before an invocation
+        # changes cwd. Episodes retain these locations for later continuation.
+        for key in ('read_paths', 'runtime_paths'):
+            self.runtime[key] = [str(Path(p).resolve()) for p in runtime[key]]
+        self.runtime['pool'] = str(Path(runtime['pool']).resolve())
+        # Dereferencing a venv's executable can silently select system Python.
+        self.runtime['python'] = os.path.abspath(runtime['python'])
         self.launch = launch or self.launch_native
         self.review_seconds = research_invocation.interval(self.runtime.get('review_interval_seconds', 300))
         self._lock_fd = None

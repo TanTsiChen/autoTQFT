@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 import unittest
+from contextlib import chdir
 from unittest.mock import patch
 from types import SimpleNamespace
 
@@ -126,6 +127,40 @@ class ResearchHostTest(unittest.TestCase):
             checked = process.call_args.args[0]
             self.assertEqual(checked[-1], '--no-tmux-check')
             self.assertNotIn(initial[-1], checked)
+
+    def test_relative_runtime_is_bound_before_launch_and_reused_from_another_directory(self):
+        # Runtime availability is checked by execution, not by report reuse.
+        # Preserve the configured executable even when it is a symlink.
+        runtime = self.root/'runtime'; runtime.mkdir()
+        python = runtime/'python'; python.symlink_to(sys.executable)
+        declared = {**self.runtime, 'python': 'runtime/python', 'pool': 'pool',
+                    'read_paths': ['check.json'], 'runtime_paths': ['runtime']}
+        with chdir(self.root):
+            host = research_host.Host(declared, launch=self.launch)
+        root = self.root/'relative-episode'
+        host.prepare(root, self.candidate, None, self.category)
+        frozen = json.loads((root/'runtime.json').read_bytes())
+        self.assertEqual(frozen['python'], str(python))
+        self.assertEqual(frozen['pool'], str(self.root/'pool'))
+        self.assertEqual(frozen['read_paths'], [str(self.check)])
+        self.assertEqual(frozen['runtime_paths'], [str(runtime)])
+        self.assertEqual(declared['python'], 'runtime/python')
+
+        def pause(program, task, run, **options):
+            run.mkdir()
+            research_host.store(run/'pending.json', {'reason': 'Continue existing research',
+                                                    'review_at': time.time()+.01})
+            return 0
+        host.launch = pause
+        self.assertEqual(host.episode(root, follow=False)['status'], 'research_pending')
+        elsewhere = self.root/'elsewhere'; elsewhere.mkdir()
+        with chdir(elsewhere):
+            resumed = research_host.Host(frozen, launch=self.launch)
+            self.assertEqual(resumed.episode(root)['status'], 'feedback_ready')
+        first = json.loads((root/'numerical-0001-grants.json').read_bytes())
+        second = json.loads((root/'numerical-0002-grants.json').read_bytes())
+        self.assertEqual(first, second)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
     def test_complete_episode_reopens_without_producer_or_c(self):
         root = self.prepare()

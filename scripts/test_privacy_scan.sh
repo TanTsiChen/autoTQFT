@@ -205,6 +205,10 @@ expect_cluster_finding private_cluster_setting "\"$host_field\": \"$probe_host\"
 expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"$probe_host\"]}"
 expect_cluster_finding private_ssh_destination "{\"ssh_hops\":[\"$probe_host\"]}"
 expect_cluster_finding private_ssh_destination "ssh://$probe_host"
+probe_host=process.env.synthetic_private_node
+expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "ssh://$probe_host"
+probe_host=synthetic-private-node.lab.invalid
 expect_cluster_finding private_cluster_setting "$server_field=record.get(\"host\", \"$probe_host\")"
 printf '"login_%s": ["private-login"]\n' 'hosts' >"$repo/cluster-probe.txt"
 output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)

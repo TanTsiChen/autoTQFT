@@ -143,11 +143,12 @@ sub value {
 }
 
 sub safe_value {
-  my ($raw) = @_;
+  my ($raw, $literal) = @_;
   my $v = value($raw);
   return 1 if $v eq q{} || $v =~ /^(?:REDACTED|PLACEHOLDER|DUMMY|TEST_ONLY|NOT_A_SECRET)$/i;
   return 1 if $v =~ /^\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})$/;
   return 1 if $v =~ /^\$\{\{\s*(?:secrets|env|vars)\.[A-Za-z_][A-Za-z0-9_]*\s*\}\}$/;
+  return 0 if $literal;
   return 1 if $v =~ /^process\.env\.[A-Za-z_][A-Za-z0-9_]*$/;
   return 1 if $v =~ /^os\.getenv\(\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\)$/;
   return 1 if $v =~ /^os\.environ\[\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\]$/;
@@ -174,7 +175,7 @@ sub safe_endpoint {
 sub safe_ssh_destination {
   my ($raw) = @_;
   my $v = value($raw);
-  return 1 if safe_value($v);
+  return 1 if safe_value($v, 1);
   return 1 if $v =~ /^(?:null|None)$/;
   return 1 if $v =~ /^(?:[A-Za-z0-9_.-]+\@)?(?:[A-Za-z0-9.-]+\.)?example\.(?:invalid|test|com|net|org)$/i;
   return 1 if $v =~ /^(?:[A-Za-z0-9_.-]+\@)?(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/;

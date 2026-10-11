@@ -97,7 +97,7 @@ def lattice_resource_reader(root, references, reader):
 
 
 
-def read_lattice_decision(run, *, checkpoint=False):
+def read_lattice_decision(run, *, checkpoint=False, task=None):
     """Read a committed decision and its selected evidence, not an entire run.
 
     Invocation discovery owns the input/ledger join. Independent product readers
@@ -111,14 +111,17 @@ def read_lattice_decision(run, *, checkpoint=False):
     reader = materials.reader()
     worker, _, references = lattice_checkpoint(run, checkpoint=checkpoint, reader=reader)
     ledger = worker['lattice_proposal']
+    root = Path(run) / 'lattice'
+    prepared = read_task(root / 'inputs')
+    if task is not None and read_task(task) != prepared:
+        raise ValueError('The lattice decision did not consume its prepared inputs.')
     ref = ledger.get('decision')
     if ref is None:
         # Pre-cutover archives have no explicit decision receipt. Their existing
         # reader owns that one-time interpretation; new products never use it.
         return reopen_lattice_run(run, checkpoint=checkpoint).get('decision')
-    root = Path(run) / 'lattice'
     read = lattice_resource_reader(root, references, reader)
-    _, inputs, manifest = read_task(root / 'inputs')
+    _, inputs, manifest = prepared
     if binding(manifest) != ledger['input_binding']:
         raise ValueError('The decision invocation changed its prepared inputs.')
     feedback = read_research_feedback({'inputs/' + name: raw for name, raw in inputs.items()})
@@ -1125,12 +1128,6 @@ def candidate_inputs(*, candidate, checks=(), resources=()):
     researched before checking or studying it, without a new model submission.
     """
     proposal = candidate
-    reports = []
-    for path in checks:
-        path = Path(path)
-        original = materials.select(path.parent, path.name)
-        read_proposal_check(original.raw, proposal["record"])
-        reports.append(original)
     # Old inputs remain research context, not new checks of this revision.
     files = inherited_context(proposal['context'])
 
@@ -1147,9 +1144,30 @@ def candidate_inputs(*, candidate, checks=(), resources=()):
     for name in proposal['files']:
         raw = proposal['files'].selected(name) if isinstance(proposal['files'], materials.Files) else proposal['files'][name]
         add("proposal-" + name, "reference", raw)
-    names = ["check-%04d.json" % i for i in range(1, len(reports) + 1)]
-    for name, raw in zip(names, reports):
-        add(name, "proposal_check", raw)
+    names, evidence = [], {}
+    for ordinal, path in enumerate(checks, 1):
+        path = Path(path)
+        original = materials.select(path.parent, path.name)
+        report = read_proposal_check(original.raw, proposal["record"])
+        name = "check-%04d.json" % ordinal
+        names.append(name)
+        add(name, "proposal_check", original)
+        if 'evidence' in report or 'request' in report:
+            # Generated reports bind their question and selected evidence.
+            # Follow that product namespace, never the producing invocation.
+            from autotqft.lattice.checks import read_check
+            def read(ref):
+                value = materials.select(original.path.parent, ref['resource'], ref)
+                target = reference_name(ref['resource'], value, prefix='check-evidence')
+                add(target, 'reference', value)
+                evidence[name + '/' + ref['resource']] = {**ref, 'resource': 'inputs/' + target}
+                return value.raw
+            read_check(original.raw, subject=report['subject'], read=read)
+    if evidence:
+        add('check-evidence.json', 'reference', json_text({
+            'resources': evidence,
+            'scope': 'Original selected check evidence, keyed by report name and original resource. '
+                     'Read as research material; no checker qualification or tool adoption.'}).encode())
     parent = {"origin": proposal["origin"],
               "category_binding": binding(proposal["context"]["category.json"][1]),
               "files": {name: {"name": "proposal-" + name, **binding(raw)}
@@ -1193,7 +1211,7 @@ def prepare_feedback_task(output, *, comparison_run):
 
 
 def prepare_scientific_feedback(output, *, candidate, model, question, assessment, observations,
-                                comparison, comparisons=(), physical_conditions=None):
+                                comparison, comparisons=(), physical_conditions=None, checks=()):
     """Return selected scientific files and two independent reports to lattice research.
 
     ``candidate`` is the checked value from selected_proposal; no producing
@@ -1210,6 +1228,8 @@ def prepare_scientific_feedback(output, *, candidate, model, question, assessmen
     It does not verify report reasoning, discover omitted citations, choose a
     phase or claim that other measured points equal the initiating Hamiltonian.
     Target comparisons must already have been made separately from numerics.
+    Explicitly selected checks and their original evidence remain available to
+    the proposer; they are neither numerical inputs nor new response obligations.
     """
     # Conditions are bound to the initiating problem, not inferred from a report
     # or the charge of a chosen state. Preserve absence for historical inputs.
@@ -1226,7 +1246,7 @@ def prepare_scientific_feedback(output, *, candidate, model, question, assessmen
     owners = {Path(path).parent for _kind, path in selected}
     owners.update(Path(path).parent for _group, paths in groups for path in paths.values())
     storage.require_external_output(output, owners)
-    files = candidate_inputs(candidate=candidate)
+    files = candidate_inputs(candidate=candidate, checks=checks)
     expected = candidate['physical']
     index = {}
 

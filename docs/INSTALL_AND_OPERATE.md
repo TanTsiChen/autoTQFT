@@ -1541,6 +1541,15 @@ numerics nor creates an isolated agent session. The focused tests check model
 semantics and information transfer without an eigensolver. See the
 [input boundary](design/numerical-input.md) for scope and limitations.
 
+The [independent numerical operations](../prototype/autotqft/numerical/README.md)
+consume this contract and joint physical conditions directly. The
+[retained numerical benchmarks](../harness/benchmarks/numerical/README.md) use
+`prepare_numerical_study(model, physical_conditions)`; their developer identities
+and expected physics must stay outside the numerical agent's input. Focused
+receiving uses `autotqft.lattice.numerical_input_test`, the framework-free
+`autotqft.lattice.physical_conditions_test` and the actual native consumers in
+`autotqft.numerical.physical_conditions_test`.
+
 ## Known-category realization reference study
 
 This bounded control reuses the normal category writer, the existing pointed
@@ -2707,9 +2716,10 @@ The launcher selects `autotqft-lattice`, with a fresh home/session, only the
 lattice skill and the tools declared by its worker. Do not pass category `--slots`,
 or `--allocation`. The retired `--s1-task` is rejected for every program.
 
-For a lattice proposer invocation interrupted by an inference/connection failure,
-use `--program lattice-proposal --resume-run <interrupted-run> --run-root <fresh-run>`
-with the same model, effort and route. Do not supply a new task message. The
+For a lattice proposer or independent-check invocation interrupted by an
+inference/connection failure, use `--program lattice-proposal` or
+`--program proposal-check` with `--resume-run <interrupted-run> --run-root <fresh-run>`
+and the original role, model, effort and route. Do not supply a new task message. The
 launcher uses the original task, checks retained records, restores drafts and
 the original ordered resource catalogue, and loads the native DSH session with
 its complete conversation
@@ -2750,8 +2760,21 @@ retained research; no partial verifier or solver state is resumed and no new
 scientific authority follows. Changed inputs, corrupt evidence, a different
 role/model or a completed run cannot use this recovery path. A deliberate new
 scientific question still uses the existing research/feedback handoff instead.
-This entrypoint currently applies to lattice proposal only; numerical jobs
-retain their independent execution and continuation lifecycle.
+For independent checks, the existing Worker checkpoint retains editable text
+drafts and the ordered bindings of completed calculations. Recovery checks the
+original request and committed material before creating the successor store;
+uncommitted partial files remain in the failed invocation. A committed report
+needs delivery only, so recovery does not ask the model to write another report.
+Calculations, reports, lattice proposals and research decisions each commit
+their completion and resource bindings together. A stopped publication therefore
+restores either the preceding state or the complete new unit, including after
+lost acknowledgement. Recovery includes the originally advertised input
+manifest when a report cites it; its recorded scientific request is unchanged.
+This does not turn a generated checker into a qualified method. Interrupted
+check runs without these checkpoint fields require explicit selection of their
+available material for a fresh inquiry; native recovery does not reconstruct
+missing commitments from a transcript. Numerical jobs retain their independent
+execution and continuation lifecycle.
 
 The worker snapshots task resources under
 `lattice/inputs`, edits only `lattice/drafts`, and freezes submissions under
@@ -2928,6 +2951,46 @@ principle subjects. These reports still need separate scientific qualification.
 prefix mode. No filesystem search, generated-code installation or inference of
 unprovided histories occurs. The proposer uses `recall` to choose experience;
 ordinary notes remain references rather than invented principle records.
+
+### Ordinary-file numerical research
+
+The optional `research-files` host gives an agent ordinary scientific files,
+an explicitly selected Python environment and the independent local command
+runner. It does not require a numerical Study or Worker. Its local JSON grants
+name `workspace`, `read_paths`, `runtime_paths`, `python`, `pool` and the selected
+job `environment`. Keep these grants outside Git; paths and host capacity are
+installation choices. Configure the pool with `autotqft.execution.local.configure`
+and keep the writable scientific workspace separate from host invocation roots.
+Relative grant paths are resolved against the caller's working directory when
+the host reads the configuration, before DSH changes directories. Frozen grants
+contain absolute locations; the selected Python executable keeps its virtual
+environment entry rather than being replaced by its symlink target. For
+`research_host` continuation from another directory, use the episode's saved
+`runtime.json` as `--runtime`. Its resolved locations preserve the original
+workspace, inputs and execution pool.
+
+```sh
+node integrations/dsh/packages/bundle/lib/launch.js \
+  --program research-files --file-config "$RESEARCH_GRANTS" \
+  --run-root "$INVOCATION_ROOT" \
+  "Read the supplied physical input and investigate its low-energy physics."
+```
+
+The selected scientific functions are imported by ordinary scripts. The agent
+reads and writes files, explicitly submits and inspects commands, requests a
+later review with `pause`, or delivers a report with `finish`. A normal model
+return without `finish` is not scientific delivery. A pending return names the
+next attention time even when no numerical output has changed. Stopping the
+inference host does not stop an accepted calculation.
+
+The optional lattice-to-numerics caller is
+`python -m autotqft.realization.research_host --help`. It consumes a prepared
+lattice task or committed research decision, prepares target-blind physical
+inputs, follows numerical reviews, and returns completed evidence through the
+existing comparison/lattice decision loop. `--once` returns responsibility for
+pending re-entry to its caller. `--continue-episode` resumes the original
+workspace and jobs; it does not clone state arrays or resubmit calculations.
+The original `research_loop` CLI remains a distinct supported entrypoint.
 
 ### Independent numerical session
 

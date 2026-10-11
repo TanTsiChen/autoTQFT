@@ -16,10 +16,11 @@
  *        [--transport t] [--port n] [--retained-roots a:b]
  *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--dsh-patch f.yml]
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
- *        [--resume-run interrupted-run] (restore lattice context in a fresh run root)
+ *        [--resume-run interrupted-run] (restore lattice/check context in a fresh run root)
  *        [--numerical-task prepared-root] (for --program numerical-study only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
  *        [--check-task prepared-root] (for --program proposal-check only)
+ *        [--file-config local-grants.json] (for --program research-files only)
  *        [--research-products durable-root] (lattice/check/comparison outputs, outside invocation)
  *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
  *
@@ -39,7 +40,8 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve, sep } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
+import { constants } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 interface Args {
@@ -72,6 +74,7 @@ interface Args {
   operatorRoots: string
   operatorBriefs: string
   operatorPolicies: string
+  fileConfig: string
 }
 
 const DSH_VERSION = '0.1.2-rc.1'
@@ -87,6 +90,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', methodRoots: env.AUTOTQFT_METHOD_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
     slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', researchProducts: env.AUTOTQFT_RESEARCH_PRODUCTS ?? '', resumeRun: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
     operatorRoots: env.AUTOTQFT_OPERATOR_ROOTS ?? '', operatorBriefs: env.AUTOTQFT_OPERATOR_BRIEFS ?? '', operatorPolicies: env.AUTOTQFT_OPERATOR_POLICIES ?? '',
+    fileConfig: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -94,6 +98,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     const next = (): string => { const v = argv[++i]; if (v === undefined) throw new Error(`missing value for ${a}`); return v }
     if (a === '--mode') { const m = next(); if (m !== 'run' && m !== 'web') throw new Error('--mode must be run or web'); out.mode = m }
     else if (a === '--program') out.program = next()
+    else if (a === '--file-config') out.fileConfig = next()
     else if (a === '--run-root') out.runRoot = next()
     else if (a === '--route') out.route = next()
     else if (a === '--model') out.model = next()
@@ -224,24 +229,30 @@ function main(): number {
   const comparison = args.program === 'target-comparison'
   const checking = args.program === 'proposal-check'
   const operating = args.program === 'operator'
+  const files = args.program === 'research-files'
+  if (files && (args.mode !== 'run' || args.fileConfig === '' || args.task.trim() === '' || args.slots !== '' || args.allocation !== '')) {
+    console.error('research-files needs --mode run, --file-config and an explicit research task; category controls do not apply'); return 2
+  }
+  if (!files && args.fileConfig !== '') { console.error('--file-config is only for research-files'); return 2 }
   if (operating && (args.mode !== 'web' || args.operatorRoots === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '' || args.retainedRoots !== '')) {
     console.error('operator needs --mode web and --operator-roots (or AUTOTQFT_OPERATOR_ROOTS); task text, category slots, allocation and retained roots do not apply'); return 2
   }
   // An inherited AUTOTQFT_OPERATOR_ROOTS is ignored by other roles; an explicit flag is a mistake.
   if (!operating && args.operatorRoots !== '' && process.env.AUTOTQFT_OPERATOR_ROOTS !== args.operatorRoots) { console.error('--operator-roots is only for --program operator'); return 2 }
-  const separateRole = lattice || numerical || comparison || checking
+  const separateRole = lattice || numerical || comparison || checking || files
   if (args.resumeRun !== '') {
-    if (!lattice || args.mode !== 'run' || args.task.trim() !== '') {
-      console.error('--resume-run restores an interrupted lattice-proposal task; do not supply a new task message'); return 2
+    if ((!lattice && !checking) || args.mode !== 'run' || args.task.trim() !== '') {
+      console.error('--resume-run restores an interrupted lattice-proposal or proposal-check task; do not supply a new task message'); return 2
     }
-    if (args.latticeTask === '') args.latticeTask = join(resolve(args.resumeRun), 'lattice', 'inputs')
+    if (lattice && args.latticeTask === '') args.latticeTask = join(resolve(args.resumeRun), 'lattice', 'inputs')
+    if (checking && args.checkTask === '') args.checkTask = join(resolve(args.resumeRun), 'checks', 'inputs')
     args.task = 'Continue the unfinished task after the connection interruption. Your original conversation, tool records, resource identifiers and drafts are restored. Completed calculations and checks remain available; do not repeat them solely because the connection failed. The original scientific scope and remaining allocation are unchanged.'
   }
-  if (checking && (args.mode !== 'run' || args.checkTask === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
+  if (checking && (args.mode !== 'run' || args.checkTask === '' || (args.resumeRun === '' && args.task.trim() !== '') || args.slots !== '' || args.allocation !== '')) {
     console.error('proposal-check needs --mode run and --check-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!checking && args.checkTask !== '') { console.error('--check-task is only for proposal-check'); return 2 }
-  if (checking) args.task = 'Read the program-proposal-check skill and the bound check request. Independently select and develop checks for the actual claims, run useful controls, retain failures and limitations, and freeze a scoped report. Your report and generated checker require separate qualification.'
+  if (checking && args.resumeRun === '') args.task = 'Read the program-proposal-check skill and the bound check request. Independently select and develop checks for the actual claims, run useful controls, retain failures and limitations, and freeze a scoped report. Your report and generated checker require separate qualification.'
   if (lattice && (args.mode !== 'run' || args.latticeTask === '' || args.slots !== '' || args.allocation !== '')) {
     console.error('lattice-proposal needs --mode run and --lattice-task; category slots and allocation do not apply'); return 2
   }
@@ -281,7 +292,7 @@ function main(): number {
   if (separateRole && existsSync(dshHome)) { console.error('separate roles require a fresh DSH home'); return 2 }
   if (args.resumeRun !== '') {
     const check = spawnSync(python, ['-B', '-c',
-      'import sys\nfrom autotqft.realization.lattice_program import check_invocation_root\n' +
+      'import sys\nfrom autotqft.realization.research_invocation import check_invocation_root\n' +
       'check_invocation_root(sys.argv[1], context=sys.argv[2], extra_outputs=[sys.argv[3]])',
       runRoot, resolve(args.resumeRun), dshHome], {
       cwd: checkout, env: { ...process.env, PYTHONPATH: join(checkout, 'prototype') }, encoding: 'utf8',
@@ -300,10 +311,13 @@ function main(): number {
     })
     if (check.status !== 0) { console.error(check.error?.message ?? check.stderr); return 2 }
   }
-  const workspace = join(runRoot, 'workspace')
+  // Scientific work survives a host invocation. Its existing directory and
+  // read grants are operator configuration, not another scientific contract.
+  const fileGrants = files ? prepareFileGrants(args.fileConfig, runRoot, dshHome) : undefined
+  const workspace = fileGrants?.workspace ?? join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
   mkdirSync(dshHome, { recursive: true })
-  const profile = operating ? 'autotqft-operator' : checking ? 'autotqft-check' : comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
+  const profile = files ? 'autotqft-files' : operating ? 'autotqft-operator' : checking ? 'autotqft-check' : comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
   const preset = operating ? 'autotqft-operator' : 'autotqft'
   const env: NodeJS.ProcessEnv = {
     ...process.env, DSH_HOME: dshHome, DSH_TELEMETRY_DISABLED: '1', AUTOTQFT_CHECKOUT: checkout, AUTOTQFT_RUN_ROOT: runRoot,
@@ -315,6 +329,8 @@ function main(): number {
   // manager's inherited NODE_PATH can otherwise select another checkout's
   // bundle even though this profile explicitly installs the current one.
   delete env.NODE_PATH
+  if (fileGrants) env.AUTOTQFT_FILE_CONFIG = fileGrants.configFile
+  else delete env.AUTOTQFT_FILE_CONFIG
   if ((lattice || checking || comparison) && args.researchProducts !== '') env.AUTOTQFT_RESEARCH_PRODUCTS = resolve(args.researchProducts)
   else delete env.AUTOTQFT_RESEARCH_PRODUCTS
   if (lattice) env.AUTOTQFT_LATTICE_TASK = resolve(args.latticeTask)
@@ -405,14 +421,48 @@ function main(): number {
   const dshArgs = args.mode === 'web'
     ? ['--profile', profile, ...overlay, '--no-open', '--port', args.port]
     : ['--profile', profile, ...overlay, args.task]
-  const run = spawnSync(dsh, dshArgs, { env, stdio: 'inherit', cwd: workspace })
-  const status = run.status ?? 1
+  // The ordinary-file caller's lock outlives its Python process when the native
+  // inference child survives. Never pass this descriptor into scientific jobs.
+  const lock = Number(env.AUTOTQFT_RESEARCH_LOCK_FD)
+  const stdio: Array<'inherit' | 'ignore' | number> = ['inherit', 'inherit', 'inherit']
+  if (Number.isInteger(lock) && lock >= 3) {
+    while (stdio.length < lock) stdio.push('ignore')
+    stdio.push(lock)
+  }
+  const run = spawnSync(dsh, dshArgs, { env, stdio, cwd: workspace })
+  const status = run.status ?? (run.signal ? 128 + constants.signals[run.signal] : 1)
   // The per-run Harness home is scaffolding: once the accounted manifest
   // exists it is deleted so the retained run root holds evidence only.
   if (args.mode === 'run' && !args.keepHome && existsSync(join(runRoot, 'autotqft-dsh-run.json')) && disposableHome(runRoot, dshHome)) {
     rmSync(dshHome, { recursive: true, force: true })
   }
   return status
+}
+
+/** Freeze operator grants outside writable research files before starting DSH. */
+export function prepareFileGrants(configPath: string, runRoot: string, dshHome: string): { workspace: string; configFile: string } {
+  const config = JSON.parse(readFileSync(configPath, 'utf8')) as {
+    workspace: string; read_paths: string[]; runtime_paths: string[]; pool: string; python: string
+  }
+  const workspace = realpathSync(resolve(config.workspace))
+  const physical = (path: string): string => existsSync(path)
+    ? realpathSync(path) : join(physical(dirname(path)), basename(path))
+  for (const path of [runRoot, dshHome].map(path => physical(resolve(path)))) {
+    if (path === workspace || path.startsWith(workspace + sep) || workspace.startsWith(path + sep)) {
+      throw new Error('Scientific workspace must be separate from the host run root and DSH home.')
+    }
+  }
+  // Resolve local configuration before DSH changes cwd. Preserve the selected
+  // virtual-environment executable spelling rather than dereferencing its link.
+  const grants = { ...config, workspace, python: resolve(config.python),
+    pool: physical(resolve(config.pool)),
+    read_paths: config.read_paths.map(path => physical(resolve(path))),
+    runtime_paths: config.runtime_paths.map(path => physical(resolve(path))),
+  }
+  mkdirSync(runRoot, { recursive: true })
+  const configFile = join(runRoot, 'file-grants.json')
+  writeFileSync(configFile, JSON.stringify(grants), { flag: 'wx', mode: 0o600 })
+  return { workspace, configFile }
 }
 
 /** A completed run may remove only its strict descendant home, never a sibling, symlink escape or the run itself. */

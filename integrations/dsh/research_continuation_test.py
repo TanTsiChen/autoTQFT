@@ -1,0 +1,141 @@
+"""Native DSH -> detached C -> host review -> original results -> lattice feedback.
+
+Only model choices and the mathematical fixture are scripted. Both inference
+hosts and C commands are real processes. These are operational qualifications.
+"""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import unittest
+
+from autotqft.execution import local
+from autotqft.realization import research_host
+from autotqft.realization import research_host_test
+from autotqft.realization import research_loop, study_handoff
+from autotqft.realization import proposal_check_feedback_test
+
+
+class NativeContinuationTest(unittest.TestCase):
+    def control(self, mode):
+        if not os.environ.get('AUTOTQFT_DSH_BIN'):
+            self.fail('Use the qualified pinned DSH runtime for this native test.')
+        fixture = research_host_test.ResearchHostTest()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        pool = local.configure(fixture.root/'pool', memory_bytes=256*1024**2, threads=1)
+        fixture.runtime = {'read_paths': [], 'python': sys.executable, 'pool': str(pool),
+            'runtime_paths': [sys.prefix, sys.base_prefix], 'review_interval_seconds': .05,
+            'environment': {'PATH': '/usr/bin:/bin', 'PYTHONPATH': ''}}
+        fixture.host = research_host.Host(fixture.runtime)
+        native = fixture.host.launch_native
+        numerical_calls = []
+        terminal_returns = []
+        def launch(program, task, run, **options):
+            if not run.name.startswith('numerical-'):
+                return fixture.launch(program, task, run, **options)
+            numerical_calls.append(run.name)
+            # Keep the actual Host launch/lock plumbing; only append a mock
+            # provider to its normal native command.
+            execute = subprocess.run
+            def selected(command, **kwargs):
+                command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                    '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-continuation.patch.yml')]
+                kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_RETURN': mode,
+                                 'AUTOTQFT_MOCK_ATTEMPT': str(len(numerical_calls))}
+                kwargs['timeout'] = 75
+                return execute(command, **kwargs)
+            from unittest.mock import patch
+            with patch.object(research_host.subprocess, 'run', side_effect=selected):
+                code = native(program, task, run, **options)
+            terminal = run/'turn.json'
+            terminal_returns.append({'code': code,
+                'turn': json.loads(terminal.read_bytes()) if terminal.exists() else None})
+            return code
+        fixture.host.launch = launch
+        root = fixture.prepare()
+        job = pool/'jobs/original'
+        def stop():
+            if job.exists() and local.inspect(job)['status'] not in local.TERMINAL:
+                local.stop(job, force=True)
+                for _ in range(100):
+                    if local.inspect(job)['status'] in local.TERMINAL:
+                        break
+                    time.sleep(.02)
+        self.addCleanup(stop)
+        result = fixture.host.episode(root)
+        if mode in ('unavailable', 'interrupted'):
+            self.assertEqual(result['status'],
+                'host_unavailable' if mode == 'unavailable' else 'host_interrupted',
+                {'result': result, 'returns': terminal_returns})
+            self.assertEqual(len(numerical_calls), 1)
+            self.assertFalse((root/'feedback-input').exists())
+            # Explicit repaired-host re-entry preserves and observes the job.
+            result = fixture.host.episode(root)
+        self.assertEqual(result['status'], 'feedback_ready', result)
+        self.assertGreater(len(numerical_calls), 1)
+        self.assertEqual((root/'numerical/executions.txt').read_text().splitlines(), ['once'])
+        self.assertEqual((root/'numerical/observation.txt').read_text(), 'original command completed')
+        self.assertEqual(local.inspect(job)['status'], 'completed')
+        self.assertEqual(len(list((pool/'jobs').iterdir())), 1)
+        self.assertEqual(fixture.calls, ['comparison', 'lattice'])
+        self.assertFalse(any(p.name == 'worker' for p in (root/'hosts').glob('numerical-*/*')))
+
+    def test_explicit_pause_reenters_and_delivers_without_resubmitting(self):
+        self.control('pause')
+
+    def test_normal_return_without_delivery_reenters(self):
+        self.control('return')
+
+    def test_native_transport_failure_reenters(self):
+        self.control('failure')
+
+    def test_native_account_failure_preserves_jobs_for_explicit_reentry(self):
+        self.control('unavailable')
+
+    def test_native_interruption_requires_explicit_reentry_and_keeps_the_command(self):
+        self.control('interrupted')
+
+    def test_native_committed_feedback_survives_late_exit_and_respects_interruption(self):
+        if not os.environ.get('AUTOTQFT_DSH_BIN'):
+            self.fail('Use the qualified pinned DSH runtime for this native test.')
+        for code in (17, 130):
+            with self.subTest(outer_returncode=code):
+                fixture = proposal_check_feedback_test.ProposalCheckFeedbackTest()
+                fixture.setUp()
+                self.addCleanup(fixture.doCleanups)
+                calls, native_runs = [], []
+                ordinary = fixture.routing_launcher(calls)
+                def launch(program, task, run):
+                    if program != 'lattice-proposal' or native_runs:
+                        return ordinary(program, task, run)
+                    command = ['node', str(research_host.REPO/'integrations/dsh/packages/bundle/lib/launch.js'),
+                        '--program', program, '--lattice-task', str(task), '--run-root', str(run),
+                        '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                        '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-proposal-check.patch.yml'),
+                        '--keep-home', '--no-tmux-check', 'Read the original check feedback and deliver your research decision.']
+                    with (fixture.root/'native-feedback.log').open('a') as log:
+                        result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=100)
+                    self.assertEqual(result.returncode, 0)
+                    self.assertIsNotNone(study_handoff.read_lattice_decision(run, task=task))
+                    native_runs.append(run)
+                    return code
+                result = research_loop.run_lattice_research(fixture.root/'native-routing',
+                    candidate={'proposal_run': fixture.root/'proposal', 'revision': 'r0001', 'checks': []},
+                    category_root=fixture.root/'category', max_check_rounds=2, launch=launch)
+                self.assertEqual(result['status'], 'candidate_ready' if code == 17 else 'host_interrupted', result)
+                self.assertEqual(len(native_runs), 1)
+                before = study_handoff.read_lattice_decision(native_runs[0])
+                received = research_loop.run_lattice_research(fixture.root/'explicit-reentry',
+                    research_run=native_runs[0], candidate=result['candidate'],
+                    category_root=fixture.root/'category', max_check_rounds=2,
+                    launch=fixture.routing_launcher([]))
+                self.assertEqual(received['status'], 'candidate_ready', received)
+                self.assertEqual(before, study_handoff.read_lattice_decision(native_runs[0]))
+
+
+if __name__ == '__main__':
+    unittest.main()

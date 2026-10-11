@@ -24,3 +24,16 @@ tests cover native-command construction, scheduler state, lost responses, result
 reuse, explicit stop and refusal without scientific misclassification. Exact
 commands and logs remain in the existing split-delivery work record; fixtures
 remove their temporary artifacts and original scientific evidence is retained.
+
+## Main receiving update — 2026-10-11
+
+Merged main `aae848e5a` into this publication after #224 was accepted. The local
+execution implementation and its tests remain byte-identical to that main;
+the documentation conflict preserves both PBS qualification and the new local
+runner's live-job transition boundary. No active pool is switched or copied.
+
+All 78 current local/PBS controls pass, including the newly merged local
+process-group lifetime and cancellation regressions. The privacy suite passes
+all 28 cases. The common development gate is rerun on the publication head.
+This updates integration evidence, not the original real-cluster scientific
+qualification. PBS remains optional; independent review is still required.

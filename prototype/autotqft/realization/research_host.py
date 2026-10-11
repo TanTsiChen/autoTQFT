@@ -1,0 +1,373 @@
+"""Hosted research over ordinary scientific files and one lattice decision loop.
+
+This is an integration adapter, not a numerical program or a scientific
+controller. DSH owns inference, C owns commands, and the domains own their
+decisions and products. Local runtime grants are operator configuration.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path, PurePosixPath
+import subprocess
+
+from autotqft.lattice import materials
+from autotqft.lattice.numerical_input import prepare_numerical_study
+from autotqft.realization import study_handoff
+from autotqft.realization import research_invocation
+from autotqft.realization.lattice_task import binding, json_text
+
+
+REPO = Path(__file__).resolve().parents[3]
+TEXT = {'.json', '.md', '.txt', '.csv', '.py'}
+QUESTION = {
+    'question': 'Characterize the low-energy physics of this Hamiltonian in its stated physical '
+                'conditions. Begin with informative small ED; examine manifold structure, gaps, '
+                'geometry and competing physical explanations. Pursue applicable topological '
+                'entanglement and modular evidence when informative. Preserve finite scope and '
+                'uncertainty, and identify useful next research or reasons to conclude.',
+    'resources': {}, 'target_answers': 'not_supplied',
+}
+
+
+def store(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('x', encoding='utf-8') as stream:
+        stream.write(json_text(value))
+
+
+def selected_file(path):
+    path = Path(path).resolve(strict=True)
+    return {'file': str(path), **binding(path.read_bytes())}
+
+
+def checked_file(ref):
+    path = Path(ref['file'])
+    materials.select(path.parent, path.name, ref)
+    return path
+
+
+def text_files(workspace):
+    """Select original small records, not state arrays or temporary runtimes."""
+    return {str(p.relative_to(workspace)): selected_file(p) for p in sorted(workspace.rglob('*'))
+            if p.is_file() and p.suffix.lower() in TEXT
+            and not any(part.startswith('.') for part in p.relative_to(workspace).parts)}
+
+
+def attempts(root, role):
+    """Host attempts only; sibling scientific product directories are not hosts."""
+    return sorted((p for p in root.glob(role + '-*')
+                   if p.is_dir() and p.name.removeprefix(role + '-').isdigit()),
+                  key=lambda p: int(p.name.removeprefix(role + '-')))
+
+
+def retain_candidate(root, candidate):
+    """Retain selected product locators; recovery needs no producer invocation."""
+    reference = candidate['reference']
+    prefix = PurePosixPath(reference['resource']).parent
+    for name in candidate['files']:
+        materials.retain(root, str(prefix / name), candidate['files'].selected(name))
+    for ref in [candidate['proposal']['category_resource'], *candidate['proposal'].get('research_context', [])]:
+        name = PurePosixPath(ref['resource']).name
+        _kind, raw = candidate['context'].selected(name)
+        materials.retain(root, ref['resource'], raw)
+
+
+class Host:
+    def __init__(self, runtime, *, launch=None):
+        self.runtime = dict(runtime)
+        # Local paths acquire their meaning at this entry, before an invocation
+        # changes cwd. Episodes retain these locations for later continuation.
+        for key in ('read_paths', 'runtime_paths'):
+            self.runtime[key] = [str(Path(p).resolve()) for p in runtime[key]]
+        self.runtime['pool'] = str(Path(runtime['pool']).resolve())
+        # Dereferencing a venv's executable can silently select system Python.
+        self.runtime['python'] = os.path.abspath(runtime['python'])
+        self.launch = launch or self.launch_native
+        self.review_seconds = research_invocation.interval(self.runtime.get('review_interval_seconds', 300))
+        self._lock_fd = None
+
+    def launch_native(self, program, task, run, *, prompt='', resume=None):
+        flags = {'lattice-proposal': '--lattice-task', 'proposal-check': '--check-task',
+                 'research-files': '--file-config'}
+        command = ['node', str(REPO / 'integrations/dsh/packages/bundle/lib/launch.js'),
+                   '--program', program, flags[program], str(task), '--run-root', str(run),
+                   '--keep-home', '--no-tmux-check']
+        if resume is not None:
+            command += ['--resume-run', str(resume)]
+        elif program == 'lattice-proposal':
+            command.append(prompt or 'Read the prepared task and original feedback. '
+                           'Choose and deliver the next research action using decide.')
+        elif prompt:
+            command.append(prompt)
+        environment = dict(os.environ)
+        if self._lock_fd is not None:
+            environment['AUTOTQFT_RESEARCH_LOCK_FD'] = str(self._lock_fd)
+        for key in ('AUTOTQFT_NUMERICAL_EXECUTION', 'AUTOTQFT_NUMERICAL_CONTEXT',
+                    'AUTOTQFT_SLOTS', 'AUTOTQFT_ALLOCATION', 'AUTOTQFT_RETAINED_ROOTS',
+                    'AUTOTQFT_METHOD_ROOTS', 'AUTOTQFT_OPERATOR_ROOTS'):
+            environment.pop(key, None)
+        run.parent.mkdir(parents=True, exist_ok=True)
+        # Preflight can fail before the launcher creates its run directory.
+        # Retrying that unstarted host keeps all of its startup diagnostics.
+        with run.with_suffix('.log').open('ab') as stream:
+            return subprocess.run(command, env=environment, stdout=stream,
+                                  stderr=subprocess.STDOUT, check=False,
+                                  pass_fds=() if self._lock_fd is None else (self._lock_fd,)).returncode
+
+    def prepare(self, root, candidate, question, category_root, *, history=(), checks=()):
+        root = Path(root).resolve()
+        # A checker invocation may expose only a bound locator. Select its
+        # scientific original before crossing into ordinary-file receiving.
+        checks = [materials.select(Path(p).parent, Path(p).name).path for p in checks]
+        owners = [Path(category_root).resolve(), *(Path(p).resolve() for p in history)]
+        owners += [value.path.parent for value in candidate['files'].originals.values()]
+        if any(root.is_relative_to(owner) for owner in owners):
+            raise ValueError('Create an episode outside its original evidence.')
+        root.mkdir(parents=True, exist_ok=False)
+        retain_candidate(root / 'candidate', candidate)
+        declared = candidate['proposal'].get('physical_conditions')
+        physical = (prepare_numerical_study(candidate['model'], declared) if declared is not None
+                    else {'model': candidate['physical']})
+        inputs = root / 'input'
+        inputs.mkdir()
+        for name, value in physical.items():
+            store(inputs / (name + '.json'), value)
+        question = study_handoff.numerical_research(question) or QUESTION
+        store(inputs / 'question.json', question)
+        history = [str(Path(p).resolve(strict=True)) for p in history]
+        store(root / 'episode.json', {'candidate': candidate['reference'],
+            'category_root': str(Path(category_root).resolve(strict=True)),
+            'inputs': text_files(inputs), 'history': history,
+            'checks': [selected_file(p) for p in checks]})
+        # Runtime paths and credentials never enter scientific products or prompts.
+        store(root / 'runtime.json', self.runtime)
+        return root
+
+    def _files_role(self, root, role, reads, prompt):
+        receipt = root / (role + '-report.json')
+        if receipt.exists():
+            result = json.loads(receipt.read_bytes())
+            checked_file(result['report'])
+            for ref in result['files'].values():
+                checked_file(ref)
+            return result
+        workspace = root / role
+        workspace.mkdir(exist_ok=True)
+        hosts = root / 'hosts'
+        hosts.mkdir(exist_ok=True)
+        def read_delivery(path):
+            if not path.exists():
+                return None
+            raw = json.loads(path.read_bytes())
+            report = {'file': raw['file'], 'sha256': raw['sha256'], 'byte_count': raw['bytes']}
+            for ref in [report, *raw.get('files', {}).values()]:
+                if not checked_file(ref).resolve().is_relative_to(workspace):
+                    raise ValueError('Delivered evidence is outside its scientific workspace.')
+            return {'status': 'delivered', 'report': report, 'files': raw.get('files', {})}
+        previous = attempts(hosts, role)
+        # A durable delivery is usable even if the launcher subsequently failed.
+        delivered = next((p / 'delivered.json' for p in reversed(previous)
+                          if (p / 'delivered.json').is_file()), None)
+        if delivered is None:
+            run = hosts / (role + '-%04d' % (len(previous) + 1))
+            config = {**self.runtime, 'workspace': str(workspace),
+                      'review_interval_seconds': self.review_seconds,
+                      'read_paths': [*self.runtime['read_paths'], *map(str, reads)]}
+            grants = root / (run.name + '-grants.json')
+            if grants.exists():
+                if json.loads(grants.read_bytes()) != config:
+                    raise ValueError('Continue with the host original file grants.')
+            else:
+                store(grants, config)
+            prompt += ('\nOn continuation, read existing workspace files and list research_job without a '
+                       'name before submitting anything. Reuse original commands and results; a network '
+                       'or inference interruption does not authorize a second solve. The workspace and '
+                       'C jobs survive this host. If research needs later attention (including waiting '
+                       'for resources before submission), save useful notes and use research_pause '
+                       'with the next review interval. The caller will return at that time even without '
+                       'new output. Use research_finish only when delivering your final scoped assessment; '
+                       'scientific uncertainty may remain in that assessment. Deliver your report, '
+                       'selecting completed cited text records in files. Do not freeze mutable progress '
+                       'or scratch; numerical arrays remain in their original files.')
+            result, disposition = research_invocation.invoke(run,
+                lambda: self.launch('research-files', grants, run, prompt=prompt),
+                lambda: read_delivery(run / 'delivered.json'), self.review_seconds)
+            if disposition['status'] != 'delivered':
+                return {**disposition, 'stage': role}
+        else:
+            # A new explicit entry may receive an earlier committed delivery,
+            # including one retained during interruption, without relaunch.
+            result = read_delivery(delivered)
+        store(receipt, result)
+        return result
+
+    def episode(self, root, *, follow=True):
+        """Follow one research episode, or explicitly hand re-entry to a caller.
+
+        The host's attention timer never stops computation or decides science.
+        Run this caller persistently; re-entry uses the saved review and files.
+        """
+        root = Path(root).resolve(strict=True)
+        with research_invocation.exclusive(root) as descriptor:
+            if descriptor is None:
+                return {'status': 'host_active', 'episode': str(root)}
+            self._lock_fd = descriptor
+            try:
+                return research_invocation.supervise(lambda: self._episode(root),
+                    root / 'continuation.json', follow=follow)
+            finally:
+                self._lock_fd = None
+
+    def _episode(self, root):
+        root = Path(root).resolve(strict=True)
+        selection = json.loads((root / 'episode.json').read_bytes())
+        # Resume with the original grants. A new machine/runtime is a separate
+        # explicit operation, not a silent substitution in a pending command.
+        if json.loads((root / 'runtime.json').read_bytes()) != self.runtime:
+            raise ValueError('Continue with the episode original runtime grants.')
+        candidate = study_handoff.selected_proposal(selection['candidate'],
+            category_root=selection['category_root'],
+            read=lambda ref: materials.select(root / 'candidate', ref['resource'], ref))
+        inputs = {name: checked_file(ref) for name, ref in selection['inputs'].items()}
+        history = []
+        for prior in selection['history']:
+            prior = Path(prior)
+            previous = json.loads((prior / 'numerical-report.json').read_bytes())
+            checked_file(previous['report'])
+            for ref in previous['files'].values():
+                checked_file(ref)
+            # Only this adapter's original blind inputs and numerical workspace
+            # cross this boundary; comparison and proposer feedback never do.
+            previous_input = json.loads((prior / 'episode.json').read_bytes())['inputs']
+            history.extend(checked_file(ref) for ref in previous_input.values())
+            history.append(prior / 'numerical')
+        numerical_inputs = [*inputs.values(), *history]
+        numerical = self._files_role(root, 'numerical', numerical_inputs,
+            'You are independent numerical research. Read the supplied model, physical conditions '
+            '(absence means unspecified), question.json and the numerical API research guidance. '
+            'No target answers are supplied. Use the methods available in this qualified runtime; '
+            'choose informative points, sizes and accuracy from the question and evidence. Preserve '
+            'actual H, geometry, physical scope, computational coverage, state precision and raw '
+            'observations. Earlier numerical work, if supplied, retains its own input and scope. '
+            'A changed parameter or physical restriction does not inherit an earlier spectrum. '
+            'Make a useful scoped physical assessment and identify missing evidence without '
+            'turning unavailable computation into a scientific rejection.')
+        if numerical['status'] != 'delivered':
+            return {**numerical, 'episode': str(root)}
+        target = []
+        for ref in [dict(candidate['proposal']['category_resource'], kind='category'),
+                    *candidate['proposal'].get('research_context', [])]:
+            if ref['kind'] in {'category', 'physical_interpretation'}:
+                target.append(materials.location(root / 'candidate', ref['resource'])[0])
+        comparison = self._files_role(root, 'comparison',
+            [*numerical_inputs, root / 'numerical', *target],
+            'Compare the original numerical observations and assessment with the separately supplied '
+            'category and any conditional TQFT interpretation. Read the actual assumptions and '
+            'geometry before matching data. This is independent target-aware comparison, not new '
+            'numerical evidence. No new solves. Preserve supported alternative physics and '
+            'unresolved classification. Do not promote finite evidence to proof or treat absent '
+            'or inapplicable measurements as refutation. Cite original files and deliver a report.')
+        if comparison['status'] != 'delivered':
+            return {**comparison, 'episode': str(root)}
+        task = root / 'feedback-input'
+        if not task.exists():
+            study_handoff.prepare_scientific_feedback(task, candidate=candidate,
+                model=inputs['model.json'], question=inputs['question.json'],
+                physical_conditions=inputs.get('physical_conditions.json'),
+                assessment=checked_file(numerical['report']), comparison=checked_file(comparison['report']),
+                observations={k: checked_file(v) for k, v in numerical['files'].items()},
+                comparisons={k: checked_file(v) for k, v in comparison['files'].items()},
+                checks=[checked_file(ref) for ref in selection['checks']])
+        previous = attempts(root / 'hosts', 'feedback')
+        if previous and (previous[-1] / 'worker/ledger.json').exists():
+            latest = previous[-1]
+            decision = study_handoff.read_lattice_decision(latest, checkpoint=True, task=task)
+            if decision is not None:
+                return {'status': 'feedback_ready', 'episode': str(root), 'feedback_run': str(latest)}
+        run = root / 'hosts' / ('feedback-%04d' % (len(previous) + 1))
+        decision, disposition = research_invocation.invoke(run,
+            lambda: self.launch('lattice-proposal', task, run,
+                **({'resume': previous[-1]} if previous and (previous[-1] / 'worker/ledger.json').exists()
+                   else {'prompt': 'Read both original reports and decide the next research action.'})),
+            lambda: study_handoff.read_lattice_decision(run, task=task), self.review_seconds)
+        return {**disposition, 'status': 'feedback_ready' if disposition['status'] == 'delivered' else disposition['status'],
+                'stage': 'lattice_feedback', 'episode': str(root), 'feedback_run': str(run)}
+
+
+def main():
+    from autotqft.realization.research_loop import run_lattice_research
+    parser = argparse.ArgumentParser(description=__doc__)
+    start = parser.add_mutually_exclusive_group(required=True)
+    start.add_argument('--proposal-task', help='Existing prepared lattice inputs, including selected theory data.')
+    start.add_argument('--research-run', help='Committed lattice decision to follow.')
+    start.add_argument('--continue-episode', help='Continue original workspaces and C jobs; do not submit a new episode.')
+    parser.add_argument('--category-root', required=True)
+    parser.add_argument('--runtime', required=True, help='Local research-files grants without workspace; never commit credentials.')
+    parser.add_argument('--output', required=True, help='Fresh routing output; original scientific files stay with their owners.')
+    parser.add_argument('--max-studies', type=int, required=True, help='Additional episodes, not a scientific criterion.')
+    parser.add_argument('--max-check-rounds', type=int, default=1)
+    parser.add_argument('--max-research-rounds', type=int, default=1)
+    parser.add_argument('--completed-check-run', help='Reuse a completed independent candidate check after checking its original inputs; continue at lattice feedback.')
+    parser.add_argument('--once', action='store_true', help='Return after one invocation; the caller owns any pending re-entry. Default follows scheduled reviews.')
+    args = parser.parse_args()
+    root = Path(args.output).resolve()
+    owners = [args.category_root, args.proposal_task, args.research_run,
+              args.continue_episode, args.completed_check_run]
+    if any(root.is_relative_to(Path(p).resolve()) for p in owners if p is not None):
+        parser.error('Place routing output outside selected scientific and invocation inputs.')
+    if min(args.max_studies, args.max_check_rounds, args.max_research_rounds) < 0:
+        parser.error('Research allocations must be nonnegative; they are not scientific stopping rules.')
+    root.mkdir(parents=True, exist_ok=False)
+    host = Host(json.loads(Path(args.runtime).read_bytes()))
+    history = []
+    selected = None
+    if args.continue_episode:
+        received = host.episode(args.continue_episode, follow=not args.once)
+        store(root / 'continued.json', received)
+        if received['status'] != 'feedback_ready':
+            print(json_text(received))
+            return 1
+        research = Path(received['feedback_run'])
+        original = Path(args.continue_episode).resolve(strict=True)
+        selection = json.loads((original / 'episode.json').read_bytes())
+        history = [*selection['history'], str(original)]
+        selected = {'candidate_root': str(original / 'candidate'),
+                    'candidate_reference': selection['candidate'],
+                    'revision': PurePosixPath(selection['candidate']['resource']).parent.name,
+                    'checks': [str(checked_file(ref)) for ref in selection['checks']]}
+    elif args.proposal_task:
+        research = root / 'proposal-run'
+        task = Path(args.proposal_task).resolve()
+        _, disposition = research_invocation.invoke(research,
+            lambda: host.launch('lattice-proposal', task, research,
+                prompt='Read the prepared research question and deliver a cited decide action.'),
+            lambda: study_handoff.read_lattice_decision(research, task=task), host.review_seconds)
+        if disposition['status'] != 'delivered':
+            print(json_text({**disposition, 'stage': 'lattice-proposal', 'run': str(research)}))
+            return 1
+    else:
+        research = Path(args.research_run).resolve(strict=True)
+
+    def study(directory, candidate, question, checks):
+        host.prepare(directory, candidate, question, args.category_root, history=history, checks=checks)
+        result = host.episode(directory, follow=not args.once)
+        if result['status'] == 'feedback_ready':
+            history.append(str(directory))
+        return result
+
+    result = run_lattice_research(root / 'research', research_run=research,
+        candidate=selected,
+        category_root=Path(args.category_root).resolve(strict=True), launch=host.launch,
+        completed_check_run=args.completed_check_run,
+        max_rounds=args.max_research_rounds, max_check_rounds=args.max_check_rounds,
+        max_studies=args.max_studies, study=study)
+    print(json_text(result))
+    return 1 if result['status'] in research_invocation.INCOMPLETE else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

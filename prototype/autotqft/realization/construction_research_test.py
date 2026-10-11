@@ -644,7 +644,7 @@ class ConstructionResearchTest(unittest.TestCase):
         self.request(self.worker)
         for name, rounds, kwargs, status in [
                 ("zero", 0, {}, "research_round_limit_reached"),
-                ("unanswered", 1, {"acknowledge": False}, "research_feedback_required"),
+                ("unanswered", 1, {"acknowledge": False}, "research_pending"),
                 ("unfinished", 1, {"failure": "proposal-check"}, "stage_incomplete")]:
             with self.subTest(name=name):
                 calls = []
@@ -664,6 +664,26 @@ class ConstructionResearchTest(unittest.TestCase):
             max_rounds=3, launch=self.research_launcher(calls))
         self.assertEqual(result["status"], "no_decision_recorded", result)
         self.assertEqual(calls, [])
+
+    def test_material_check_delivery_survives_late_failure_but_interruption_stops_dispatch(self):
+        self.request(self.worker)
+        for role in ('proposal-check', 'lattice-proposal'):
+            for code in (17, 130):
+                with self.subTest(role=role, code=code):
+                    calls = []
+                    ordinary = self.research_launcher(calls)
+                    def launch(program, task, run):
+                        result = ordinary(program, task, run)
+                        return code if program == role else result
+                    result = self.run_research(self.root / (role + str(code)),
+                        research_run=self.root / 'first', max_rounds=1, launch=launch)
+                    self.assertEqual(result['status'], 'research_episode_completed' if code == 17
+                                     else 'host_interrupted', result)
+                    self.assertEqual([p for p, _, _ in calls], ['proposal-check']
+                                     if code == 130 and role == 'proposal-check'
+                                     else ['proposal-check', 'lattice-proposal'])
+                    if code == 130:
+                        self.assertTrue(result['delivery_available'])
 
     def test_plain_claim_checks_and_feedback_do_not_require_principles_or_whole_runs(self):
         note = self.worker.dispatch('lattice-proposal.write',

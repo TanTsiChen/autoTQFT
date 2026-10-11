@@ -1,0 +1,693 @@
+"""Ordinary-file receiving and recovery through the actual lattice consumer.
+
+Scripted role choices test transport, not scientific acceptance. The public
+mathematical-reader fixture is substituted; no positive proof is invented.
+"""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from contextlib import chdir
+from unittest.mock import patch
+from types import SimpleNamespace
+
+from autotqft.dshworker import Worker
+from autotqft.lattice import materials
+from autotqft.realization import lattice_task, research_host, research_loop, study_handoff
+from autotqft.realization.lattice_program_test import candidate_ref
+
+
+REPO = Path(__file__).resolve().parents[3]
+
+
+class ResearchHostTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.category = self.root / 'category'
+        self.category.mkdir()
+        self.target = {'fixture': 'TARGET_CONTEXT: transport only', 'retained_members': {}}
+        exporter = patch.object(study_handoff, 'export_category_input', return_value=self.target)
+        exporter.start(); self.addCleanup(exporter.stop)
+        brief = self.root / 'brief.md'
+        brief.write_text('Research a physical family. TARGET_CONTEXT stays outside numerics.\n')
+        with patch.object(lattice_task, 'read_category_input', return_value=(self.target, {})):
+            lattice_task.prepare_lattice_task(self.root/'task', category_root=self.category, brief=brief)
+        self.author = Worker(self.root/'author', 'lattice-proposal', self.root/'task')
+        for name, text in [('model.json', (REPO/'harness/contracts/examples/lattice-v2/square-fermion.json').read_text()),
+                           ('source.md', 'The explicitly ordered interacting fermion Hamiltonian.\n'),
+                           ('conditions.json', '{"charges":[{"sum":{"F":"n"},"value":2}]}')]:
+            self.author.dispatch('lattice-proposal.write', {'name': name, 'text': text})
+        self.author.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+            'physical_conditions': 'conditions.json', 'assembly_notes': ['Physical filling is explicit.']})
+        self.author.checkpoint()
+        self.candidate = study_handoff.reopen_proposal(self.author.run_root, 'r0001', self.category)
+        self.check = self.root / 'check.json'
+        self.check.write_text(lattice_task.json_text({
+            'subject': {k: self.candidate['record'][k] for k in ('model_binding', 'source_binding')},
+            'checker': {'name': 'transport control', 'source_binding': lattice_task.binding(b'fixture')},
+            'checks': [{'id': 'source', 'area': 'source_fidelity', 'status': 'unsupported',
+                        'claim': 'Transport only.', 'scope': 'No scientific check claim.', 'findings': {}}],
+            'phase_assessment': 'not_assessed'}))
+        self.calls = []
+        self.stop = True
+        self.fail_role = None
+        self.runtime = {'read_paths': [], 'python': '/operator/python', 'runtime_paths': [],
+                        'pool': str(self.root/'pool'), 'environment': {}}
+        self.host = research_host.Host(self.runtime, launch=self.launch)
+
+    def launch(self, program, task, run, **options):
+        role = 'lattice' if program == 'lattice-proposal' else run.name.split('-')[0]
+        self.calls.append(role)
+        if self.fail_role == role:
+            run.mkdir(parents=True)
+            return 17
+        if program == 'research-files':
+            grants = json.loads(task.read_bytes())
+            workspace = Path(grants['workspace'])
+            exposed = [Path(p) for p in grants['read_paths']]
+            if role == 'numerical':
+                self.assertFalse(any('candidate' in p.parts or p == self.category for p in exposed))
+                self.assertFalse(any(b'TARGET_CONTEXT' in p.read_bytes() for p in exposed if p.is_file()))
+                conditions = json.loads(next(p for p in exposed if p.name == 'physical_conditions.json').read_bytes())
+                self.assertEqual(conditions['charges'][0]['value'], 2)
+            else:
+                self.assertTrue(any(b'TARGET_CONTEXT' in p.read_bytes() for p in exposed if p.is_file()))
+            (workspace/'record.json').write_text('{"scope":"scripted transport only; not a numerical observation"}')
+            (workspace/'assessment.md').write_text('Read record.json. Original scripted evidence; no phase claim.\n')
+            # A binary state remains with the numerical owner, never in feedback.
+            if role == 'numerical':
+                (workspace/'state.npz').write_bytes(b'not a real state; transport sentinel')
+            report = research_host.selected_file(workspace/'assessment.md')
+            research_host.store(run/'delivered.json', {'file': report['file'],
+                'sha256': report['sha256'], 'bytes': report['byte_count'],
+                'files': {'record.json': research_host.selected_file(workspace/'record.json')}})
+        else:
+            worker = Worker(run, 'lattice-proposal', task)
+            index = json.loads(worker.lattice_session.resources['inputs/numerical-feedback.json'])
+            self.assertNotIn('state.npz', index['observations'])
+            sources = worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources']
+            self.assertEqual(len(sources), 2)
+            worker.dispatch('lattice-proposal.decide', {
+                'action': 'stop' if self.stop else 'study',
+                'candidate': candidate_ref(worker, 'previous'), 'sources': sources,
+                'reason': 'Both original reports inform this explicitly scoped research choice.',
+                **({'stop_kind': 'complete_episode'} if self.stop else {
+                    'numerical_research': {'question': 'Resolve a distinct finite-size uncertainty.',
+                        'resources': {}, 'target_answers': 'not_supplied'}})})
+            worker.checkpoint()
+        return 0
+
+    def prepare(self, name='episode', **extra):
+        root = self.root/name
+        self.host.prepare(root, self.candidate, None, self.category, checks=[self.check], **extra)
+        return root
+
+    def test_native_task_messages_match_each_roles_start_and_resume_boundary(self):
+        host = research_host.Host(self.runtime)
+        with patch.object(research_host.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as process:
+            host.launch_native('lattice-proposal', self.root/'task', self.root/'initial')
+            initial = process.call_args.args[0]
+            self.assertIn('prepared task', initial[-1])
+            self.assertIn('decide', initial[-1])
+            host.launch_native('lattice-proposal', self.root/'task', self.root/'resumed',
+                               resume=self.root/'initial')
+            resumed = process.call_args.args[0]
+            self.assertEqual(resumed[-2:], ['--resume-run', str(self.root/'initial')])
+            self.assertNotIn(initial[-1], resumed)
+            host.launch_native('proposal-check', self.root/'task', self.root/'checker')
+            checked = process.call_args.args[0]
+            self.assertEqual(checked[-1], '--no-tmux-check')
+            self.assertNotIn(initial[-1], checked)
+
+    def test_relative_runtime_is_bound_before_launch_and_reused_from_another_directory(self):
+        # Runtime availability is checked by execution, not by report reuse.
+        # Preserve the configured executable even when it is a symlink.
+        runtime = self.root/'runtime'; runtime.mkdir()
+        python = runtime/'python'; python.symlink_to(sys.executable)
+        declared = {**self.runtime, 'python': 'runtime/python', 'pool': 'pool',
+                    'read_paths': ['check.json'], 'runtime_paths': ['runtime']}
+        with chdir(self.root):
+            host = research_host.Host(declared, launch=self.launch)
+        root = self.root/'relative-episode'
+        host.prepare(root, self.candidate, None, self.category)
+        frozen = json.loads((root/'runtime.json').read_bytes())
+        self.assertEqual(frozen['python'], str(python))
+        self.assertEqual(frozen['pool'], str(self.root/'pool'))
+        self.assertEqual(frozen['read_paths'], [str(self.check)])
+        self.assertEqual(frozen['runtime_paths'], [str(runtime)])
+        self.assertEqual(declared['python'], 'runtime/python')
+
+        def pause(program, task, run, **options):
+            run.mkdir()
+            research_host.store(run/'pending.json', {'reason': 'Continue existing research',
+                                                    'review_at': time.time()+.01})
+            return 0
+        host.launch = pause
+        self.assertEqual(host.episode(root, follow=False)['status'], 'research_pending')
+        elsewhere = self.root/'elsewhere'; elsewhere.mkdir()
+        with chdir(elsewhere):
+            resumed = research_host.Host(frozen, launch=self.launch)
+            self.assertEqual(resumed.episode(root)['status'], 'feedback_ready')
+        first = json.loads((root/'numerical-0001-grants.json').read_bytes())
+        second = json.loads((root/'numerical-0002-grants.json').read_bytes())
+        self.assertEqual(first, second)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_complete_episode_reopens_without_producer_or_c(self):
+        root = self.prepare()
+        shutil.rmtree(self.author.run_root)
+        result = self.host.episode(root)
+        self.assertEqual(result['status'], 'feedback_ready', result)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        self.host.episode(root)
+        self.assertEqual(len(self.calls), 3)
+        _, files, _ = lattice_task.read_task(root/'feedback-input')
+        index = json.loads(files['numerical-feedback.json'])
+        path, _ = materials.location(root/'feedback-input', index['assessment']['resource'].removeprefix('inputs/'))
+        self.assertEqual(path, root/'numerical/assessment.md')
+        self.assertEqual((root/'numerical/state.npz').read_bytes(), b'not a real state; transport sentinel')
+
+    def test_completed_feedback_does_not_depend_on_an_unselected_attempt(self):
+        from autotqft.lattice.materials_test import fixture_file
+
+        original = self.host.launch
+        def launch(program, task, run, **options):
+            if program != 'lattice-proposal':
+                return original(program, task, run, **options)
+            self.calls.append('lattice')
+            worker = Worker(run, program, task)
+            worker.dispatch('lattice-proposal.write', {'name': 'model.json', 'text': '{}'})
+            worker.dispatch('lattice-proposal.write', {'name': 'source.md', 'text': 'Discarded incomplete trial.'})
+            worker.dispatch('lattice-proposal.propose', {'model': 'model.json', 'source': 'source.md',
+                                                       'assembly_notes': ['Incomplete definition.']})
+            worker.dispatch('lattice-proposal.decide', {
+                'action': 'stop', 'candidate': candidate_ref(worker, 'previous'),
+                'sources': worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources'],
+                'reason': 'Retain the original candidate and both independent reports.',
+                'stop_kind': 'complete_episode'})
+            worker.checkpoint()
+            fixture_file(run/'lattice/revisions/r0001/record.json').write_text('{}')
+            return 0
+        self.host.launch = launch
+        root = self.prepare()
+        result = self.host.episode(root)
+        self.assertEqual(result['status'], 'feedback_ready', result)
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        with self.assertRaises(ValueError):
+            study_handoff.reopen_lattice_run(result['feedback_run'], checkpoint=True)
+
+    def test_check_locator_becomes_an_original_file_not_a_producer_dependency(self):
+        view = self.root/'check-invocation'
+        materials.retain(view, 'report.json', materials.select(self.check.parent, self.check.name))
+        self.assertFalse((view/'report.json').exists())
+        root = self.root/'episode'
+        self.host.prepare(root, self.candidate, None, self.category, checks=[view/'report.json'])
+        selected = json.loads((root/'episode.json').read_bytes())
+        self.assertEqual(selected['checks'], [research_host.selected_file(self.check)])
+        shutil.rmtree(view)
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+
+    def test_generated_check_view_preserves_its_original_evidence_owner(self):
+        from autotqft.realization import proposal_check_program as checks
+
+        task = self.root/'check-task'
+        checks.prepare_check_task(task, brief='Inspect the selected source correspondence.',
+            subjects={name+'_binding': (name+'.json' if name == 'model' else 'source.md',
+                self.candidate['files'][name+'.json' if name == 'model' else 'source.md'])
+                for name in ('model', 'source')})
+        worker = Worker(self.root/'checker', 'proposal-check', check_task=task)
+        self.addCleanup(worker.close)
+        worker.dispatch('proposal-check.write', {'name': 'checker.txt', 'text': 'print(21)'})
+        draft = {'checks': [{'id': 'scope', 'role': 'subject_claim', 'area': 'source_fidelity',
+            'status': 'unresolved', 'claim': 'The source corresponds to the supplied model.',
+            'scope': 'Evidence transport only.', 'findings': 'No scientific conclusion.'}],
+            'phase_assessment': 'not_assessed'}
+        worker.dispatch('proposal-check.write', {'name': 'report.json', 'text': json.dumps(draft)})
+        ref = worker.dispatch('proposal-check.report', {'report': 'report.json',
+            'checker': 'drafts/checker.txt', 'evidence': ['inputs/inputs.json']})
+        product = worker.check_session.products
+        original = materials.select(product, 'report.json', ref)
+        view = self.root/'report-view'
+        materials.retain(view, 'report.json', original)
+        self.assertEqual(materials.names(view), {'report.json'})
+        worker.close()
+        shutil.rmtree(worker.run_root)
+
+        direct = checks.read_check_product(product, task, report=ref)
+        self.assertEqual(checks.read_check_product(view, task, report=ref), direct)
+        selected = study_handoff.candidate_inputs(candidate=self.candidate, checks=[view/'report.json'])
+        expected = study_handoff.candidate_inputs(candidate=self.candidate, checks=[product/'report.json'])
+        self.assertEqual({k: (kind, materials.data(raw)) for k, (kind, raw) in selected.items()},
+                         {k: (kind, materials.data(raw)) for k, (kind, raw) in expected.items()})
+        for name, (kind, raw) in selected.items():
+            if name.startswith('check-evidence-'):
+                self.assertIsInstance(raw, materials.Material)
+                self.assertEqual(raw.path, expected[name][1].path)
+        episode = self.root/'selected-episode'
+        self.host.prepare(episode, self.candidate, None, self.category, checks=[view/'report.json'])
+        self.assertEqual(self.host.episode(episode)['status'], 'feedback_ready')
+        source = materials.select(product, 'materials/checker.txt').path
+        for mode in ('changed', 'missing'):
+            if mode == 'changed':
+                source.write_bytes(b'Not the committed checker.')
+            else:
+                source.unlink()
+            for root in (product, view):
+                with self.subTest(mode=mode, selection=root.name):
+                    with self.assertRaises(ValueError):
+                        checks.read_check_product(root, task, report=ref)
+                    with self.assertRaises(ValueError):
+                        study_handoff.candidate_inputs(candidate=self.candidate, checks=[root/'report.json'])
+
+    def test_selected_check_and_evidence_survive_numerics_without_exposure(self):
+        source = self.root/'checker.txt'
+        source.write_text('TARGET_CONTEXT: independently checked coefficient correction.\n')
+        report = json.loads(self.check.read_bytes())
+        report['checker']['source_binding'] = lattice_task.binding(source.read_bytes())
+        report['qualification'] = 'required_separately'
+        report['evidence'] = [{'resource': source.name, **lattice_task.binding(source.read_bytes())}]
+        self.check.write_text(lattice_task.json_text(report))
+        root = self.prepare()
+        received = self.host.episode(root)
+        manifest, inputs, _ = lattice_task.read_task(root/'feedback-input')
+        self.assertEqual(inputs['check-0001.json'], self.check.read_bytes())
+        evidence = json.loads(inputs['check-evidence.json'])['resources']
+        ref = evidence['check-0001.json/checker.txt']
+        self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')], source.read_bytes())
+        original = inputs.selected(ref['resource'].removeprefix('inputs/'))
+        self.assertEqual(original.path, source)
+        context = lattice_task.candidate_context(manifest, inputs)
+        self.assertIn('check-0001.json', context)
+        self.assertIn('check-evidence.json', context)
+        self.assertIn(ref['resource'].removeprefix('inputs/'), context)
+        # The existing launch control verifies target blindness and exactly two
+        # required feedback sources. Prior checks are available, not re-armed.
+        self.assertEqual(received['status'], 'feedback_ready')
+        for role in ('numerical', 'comparison'):
+            reads = json.loads((root/(role+'-0001-grants.json')).read_bytes())['read_paths']
+            self.assertNotIn(str(self.check), reads)
+            self.assertNotIn(str(source), reads)
+
+    def test_changed_selected_check_is_not_silently_reselected_for_feedback(self):
+        root = self.prepare()
+        report = json.loads(self.check.read_bytes())
+        report['checks'][0]['status'] = 'passed'
+        self.check.write_text(lattice_task.json_text(report))
+        with self.assertRaises(ValueError):
+            self.host.episode(root)
+        self.assertNotIn('lattice', self.calls)
+        self.assertFalse((root/'feedback-input').exists())
+        self.assertTrue((root/'numerical-report.json').exists())
+
+    def test_missing_check_evidence_does_not_publish_incomplete_feedback(self):
+        source = self.root/'checker.txt'
+        source.write_text('Original selected check source.\n')
+        report = json.loads(self.check.read_bytes())
+        report['checker']['source_binding'] = lattice_task.binding(source.read_bytes())
+        report['qualification'] = 'required_separately'
+        report['evidence'] = [{'resource': source.name, **lattice_task.binding(source.read_bytes())}]
+        self.check.write_text(lattice_task.json_text(report))
+        root = self.prepare()
+        source.unlink()
+        with self.assertRaises(ValueError):
+            self.host.episode(root)
+        self.assertFalse((root/'feedback-input').exists())
+        self.assertNotIn('lattice', self.calls)
+
+    def test_multiple_checks_keep_distinct_evidence_namespaces(self):
+        checks = []
+        for ordinal in (1, 2):
+            root = self.root/('check-owner-%d' % ordinal)
+            root.mkdir()
+            source = root/'checker.txt'
+            source.write_text('Selected derivation %d; independent scope.\n' % ordinal)
+            report = json.loads(self.check.read_bytes())
+            report['checker']['source_binding'] = lattice_task.binding(source.read_bytes())
+            report['qualification'] = 'required_separately'
+            report['evidence'] = [{'resource': source.name, **lattice_task.binding(source.read_bytes())}]
+            selected = root/'report.json'
+            selected.write_text(lattice_task.json_text(report))
+            checks.append(selected)
+        root = self.root/'two-checks'
+        self.host.prepare(root, self.candidate, None, self.category, checks=checks)
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        _, inputs, _ = lattice_task.read_task(root/'feedback-input')
+        index = json.loads(inputs['check-evidence.json'])['resources']
+        self.assertEqual(set(index), {'check-0001.json/checker.txt', 'check-0002.json/checker.txt'})
+        for ordinal, path in enumerate(checks, 1):
+            name = 'check-%04d.json' % ordinal
+            self.assertEqual(inputs[name], path.read_bytes())
+            ref = index[name+'/checker.txt']
+            self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')],
+                             (path.parent/'checker.txt').read_bytes())
+
+    def test_continue_after_comparison_failure_reuses_original_numerics(self):
+        root = self.prepare()
+        self.fail_role = 'comparison'
+        result = self.host.episode(root)
+        self.assertEqual(result['status'], 'stage_incomplete')
+        original = (root/'numerical/record.json').read_bytes()
+        self.fail_role = None
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'comparison', 'lattice'])
+        self.assertEqual((root/'numerical/record.json').read_bytes(), original)
+
+    def test_pending_return_reenters_numerics_before_any_comparison_or_feedback(self):
+        root = self.prepare()
+        visits = []
+        original = self.host.launch
+        def launch(program, task, run, **options):
+            visits.append(run.name)
+            if run.name == 'numerical-0001':
+                run.mkdir()
+                research_host.store(run/'pending.json', {'reason': 'Review the quiet command',
+                                                        'review_at': time.time()+.02})
+                return 0
+            if run.name == 'numerical-0002':
+                self.assertFalse((root/'numerical-report.json').exists())
+            return original(program, task, run, **options)
+        self.host.launch = launch
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual(visits, ['numerical-0001', 'numerical-0002', 'comparison-0001', 'feedback-0001'])
+        self.assertEqual(json.loads((root/'continuation.json').read_text())['status'], 'feedback_ready')
+
+    def test_manual_pending_is_preserved_without_feedback_and_resumes_existing_workspace(self):
+        root = self.prepare()
+        original = self.host.launch
+        def pause(program, task, run, **options):
+            run.mkdir()
+            (root/'numerical/notes.md').write_text('Next action; no final physical assessment.')
+            research_host.store(run/'pending.json', {'reason': 'Await resource availability', 'review_at': time.time()+.01})
+            return 17  # Durable pause is authoritative despite later shutdown failure.
+        self.host.launch = pause
+        result = self.host.episode(root, follow=False)
+        self.assertEqual(result['status'], 'research_pending')
+        self.assertFalse((root/'feedback-input').exists())
+        self.host.launch = original
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual((root/'numerical/notes.md').read_text(), 'Next action; no final physical assessment.')
+
+    def test_concurrent_reentry_does_not_launch_a_second_agent(self):
+        root = self.prepare()
+        entered, release = threading.Event(), threading.Event()
+        original = self.host.launch
+        def launch(*args, **kwargs):
+            entered.set()
+            self.assertTrue(release.wait(5))
+            return original(*args, **kwargs)
+        self.host.launch = launch
+        results = []
+        thread = threading.Thread(target=lambda: results.append(self.host.episode(root)))
+        thread.start()
+        try:
+            self.assertTrue(entered.wait(5))
+            other = research_host.Host(self.runtime, launch=lambda *a, **k: self.fail('Concurrent inference'))
+            self.assertEqual(other.episode(root)['status'], 'host_active')
+        finally:
+            release.set(); thread.join(10)
+        self.assertEqual(results[0]['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_native_preflight_failure_can_retry_without_a_host_directory(self):
+        for failed_role in ('numerical', 'comparison', 'lattice'):
+            with self.subTest(role=failed_role):
+                self.calls.clear()
+                root = self.prepare('preflight-' + failed_role)
+                native = research_host.Host(self.runtime)
+                def launch(program, task, run, **options):
+                    role = 'lattice' if program == 'lattice-proposal' else run.name.split('-')[0]
+                    if role == failed_role:
+                        with patch.dict(os.environ, {'AUTOTQFT_DSH_BIN': str(self.root/'missing-dsh')}):
+                            return native.launch_native(program, task, run, **options)
+                    return self.launch(program, task, run, **options)
+                self.host.launch = launch
+                name = 'feedback' if failed_role == 'lattice' else failed_role
+                log = root/'hosts'/(name+'-0001.log')
+                for attempt in range(2):
+                    result = self.host.episode(root)
+                    self.assertEqual(result['status'], 'stage_incomplete', result)
+                    self.assertFalse((root/'hosts'/(name+'-0001')).exists())
+                    self.assertEqual(log.read_text().count('dsh executable not found'), attempt+1)
+                self.host.launch = self.launch
+                self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+                self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_unstarted_host_does_not_replace_changed_file_grants(self):
+        root = self.prepare()
+        self.host.launch = lambda *args, **kwargs: 2
+        self.assertEqual(self.host.episode(root)['status'], 'stage_incomplete')
+        grants = root/'numerical-0001-grants.json'
+        changed = json.loads(grants.read_bytes())
+        changed['read_paths'].append(str(self.category))
+        grants.write_text(json.dumps(changed))
+        self.host.launch = self.launch
+        with self.assertRaisesRegex(ValueError, 'original file grants'):
+            self.host.episode(root)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(json.loads(grants.read_bytes()), changed)
+
+    def test_delivered_report_is_usable_after_launcher_failure(self):
+        root = self.prepare()
+        original = self.host.launch
+        def failing_exit(*args, **kwargs):
+            original(*args, **kwargs)
+            return 17
+        self.host.launch = failing_exit
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_interruption_after_each_delivery_stops_dispatch_and_reuses_the_original(self):
+        for role in ('numerical', 'comparison', 'lattice'):
+            with self.subTest(role=role):
+                self.calls.clear()
+                root = self.prepare('interrupted-'+role)
+                def launch(program, task, run, **options):
+                    self.launch(program, task, run, **options)
+                    current = 'lattice' if program == 'lattice-proposal' else run.name.split('-')[0]
+                    return 130 if current == role else 0
+                self.host.launch = launch
+                result = self.host.episode(root, follow=False)
+                self.assertEqual(result['status'], 'host_interrupted', result)
+                self.assertTrue(result['delivery_available'])
+                count = ('numerical', 'comparison', 'lattice').index(role)+1
+                self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'][:count])
+                self.host.launch = self.launch
+                self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+                self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_interrupted_feedback_never_starts_another_numerical_episode(self):
+        self.stop = False
+        def launch(program, task, run, **options):
+            self.launch(program, task, run, **options)
+            return 130 if program == 'lattice-proposal' else 0
+        self.host.launch = launch
+        def study(root, candidate, question, checks):
+            self.host.prepare(root, candidate, question, self.category, checks=checks)
+            return self.host.episode(root, follow=False)
+        selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
+                    'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+        result = research_loop.run_lattice_research(self.root/'halted-loop', launch=launch,
+            candidate=selected, category_root=self.category, study=study, max_studies=2)
+        self.assertEqual(result['status'], 'host_interrupted', result)
+        self.assertEqual(len(result['studies']), 1)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        run = result['pending_episode']['feedback_run']
+        self.assertEqual(study_handoff.read_lattice_decision(run)['action'], 'study')
+
+    def test_initial_decision_survives_failure_but_respects_interruption(self):
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        for code in (17, 130):
+            with self.subTest(code=code):
+                output = self.root/('initial-'+str(code))
+                def launch(program, task, run, **options):
+                    worker = Worker(run, program, lattice_task=task)
+                    self.addCleanup(worker.close)
+                    worker.dispatch('lattice-proposal.decide', {
+                        'action': 'stop', 'stop_kind': 'complete_episode',
+                        'reason': 'The scoped research inquiry is concluded.',
+                        'sources': ['inputs/brief.md']})
+                    worker.checkpoint()
+                    return code
+                args = ['research-host', '--proposal-task', str(self.root/'task'),
+                    '--category-root', str(self.category), '--runtime', str(config),
+                    '--output', str(output), '--max-studies', '0']
+                with patch('sys.argv', args), patch('builtins.print') as printed, \
+                     patch.object(research_host.Host, 'launch_native', side_effect=launch):
+                    status = research_host.main()
+                result = json.loads(printed.call_args.args[0])
+                self.assertEqual(result['status'], 'research_episode_completed' if code == 17 else 'host_interrupted')
+                self.assertEqual(status, 0 if code == 17 else 1)
+                self.assertEqual(study_handoff.read_lattice_decision(output/'proposal-run')['stop_kind'], 'complete_episode')
+
+    def test_feedback_startup_failure_does_not_repeat_completed_roles(self):
+        root = self.prepare()
+        self.fail_role = 'lattice'
+        result = self.host.episode(root)
+        self.assertEqual(result['status'], 'stage_incomplete')
+        self.fail_role = None
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice', 'lattice'])
+
+    def test_changed_original_is_rejected_at_continuation(self):
+        root = self.prepare()
+        self.fail_role = 'comparison'
+        self.host.episode(root)
+        (root/'numerical/record.json').write_text('{"changed":true}')
+        with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+            self.host.episode(root)
+        self.assertEqual(self.calls, ['numerical', 'comparison'])
+
+    def test_mutable_progress_is_not_silently_promoted_to_completed_evidence(self):
+        root = self.prepare()
+        self.fail_role = 'comparison'
+        self.host.episode(root)
+        (root/'numerical/progress.json').write_text('{"running":true}')
+        self.fail_role = None
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        _, files, _ = lattice_task.read_task(root/'feedback-input')
+        observations = json.loads(files['numerical-feedback.json'])['observations']
+        self.assertEqual(set(observations), {'record.json'})
+
+    def test_new_question_uses_original_blind_history_without_target_feedback(self):
+        old = self.prepare()
+        self.host.episode(old)
+        new = self.prepare('second', history=[old])
+        self.host.episode(new)
+        grants = json.loads((new/'numerical-0001-grants.json').read_bytes())
+        self.assertIn(str(old/'numerical'), grants['read_paths'])
+        self.assertFalse(any('/comparison' in p or '/feedback' in p for p in grants['read_paths']))
+        self.assertFalse((new/'numerical/state-copy.npz').exists())
+
+    def test_comparison_can_read_original_history_without_copying_or_exposing_it_as_writable(self):
+        old = self.prepare()
+        self.host.episode(old)
+        new = self.prepare('second', history=[old])
+        self.host.episode(new)
+        (self.root/'pool').mkdir()
+        original = old/'numerical/record.json'
+        before = original.read_bytes()
+
+        def call(role, operation, **arguments):
+            return subprocess.run([sys.executable, '-B', str(REPO/'integrations/dsh/research_files.py'),
+                str(new/(role+'-0001-grants.json'))],
+                input=json.dumps({'operation': operation, 'arguments': arguments}),
+                text=True, capture_output=True, check=False)
+
+        result = call('comparison', 'read', path=str(original))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(json.loads(result.stdout)['result']['text'], before.decode())
+        result = call('comparison', 'write', path=str(original), text='replacement')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('outside the selected file grants', result.stdout)
+        self.assertEqual(original.read_bytes(), before)
+        result = call('numerical', 'read', path=str(old/'comparison/assessment.md'))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('outside the selected file grants', result.stdout)
+        self.assertFalse((new/'comparison/record-copy.json').exists())
+
+    def test_same_decision_loop_consumes_scientific_feedback_and_stops(self):
+        selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
+                    'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+        def study(root, candidate, question, checks):
+            self.host.prepare(root, candidate, question, self.category, checks=checks)
+            return self.host.episode(root)
+        result = research_loop.run_lattice_research(self.root/'routing', launch=self.launch,
+            candidate=selected, category_root=self.category, study=study, max_studies=1)
+        self.assertEqual(result['status'], 'stopped_by_proposer', result)
+        self.assertEqual(len(result['studies']), 1)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_file_host_cli_keeps_the_decision_when_no_study_is_allocated(self):
+        self.author.dispatch('lattice-proposal.decide', {
+            'action': 'study', 'candidate': candidate_ref(self.author, 'r0001'),
+            'reason': 'A finite physical question, independent of this invocation allocation.',
+            'sources': ['inputs/brief.md']})
+        self.author.checkpoint()
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        args = ['research_loop', '--research-run', str(self.author.run_root),
+                '--category-root', str(self.category), '--runtime', str(config),
+                '--output', str(self.root/'default'), '--max-studies', '0']
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=AssertionError('No allocation')):
+            self.assertEqual(research_host.main(), 0)
+        result = json.loads((self.root/'default/research/result.json').read_bytes())
+        self.assertEqual(result['status'], 'study_limit_reached')
+        self.assertEqual(result['decision']['action'], 'study')
+
+    def test_continuation_decision_at_limit_is_preserved_without_new_solve(self):
+        self.stop = False
+        root = self.prepare()
+        result = self.host.episode(root)
+        selected = {'candidate_root': str(root/'candidate'), 'revision': 'r0001',
+                    'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+        with patch.object(study_handoff, 'reopen_proposal', side_effect=AssertionError('No producer reconstruction')):
+            routed = research_loop.run_lattice_research(self.root/'continued', launch=self.launch,
+                research_run=result['feedback_run'], candidate=selected, category_root=self.category,
+                study=lambda *_: self.fail('Study allocation exhausted'), max_studies=0)
+        self.assertEqual(routed['status'], 'study_limit_reached', routed)
+        self.assertEqual(routed['decision']['action'], 'study')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_cli_continuation_preserves_earlier_blind_observations(self):
+        first = self.prepare('first')
+        self.host.episode(first)
+        second = self.prepare('second', history=[first])
+        self.stop = False
+        self.host.episode(second)
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        output = self.root/'continued'
+        args = ['research_loop', '--continue-episode', str(second),
+                '--category-root', str(self.category), '--runtime', str(config),
+                '--output', str(output), '--max-studies', '1']
+        self.stop = True
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
+            self.assertEqual(research_host.main(), 0)
+        third = output/'research/study-0001'
+        selected = json.loads((third/'episode.json').read_bytes())
+        self.assertEqual(selected['history'], [str(first), str(second)])
+        reads = json.loads((third/'numerical-0001-grants.json').read_bytes())['read_paths']
+        self.assertIn(str(first/'numerical'), reads)
+        self.assertIn(str(second/'numerical'), reads)
+        self.assertFalse(any('/comparison' in p or '/feedback' in p for p in reads))
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 3)
+
+    def test_feedback_question_returns_to_numerics_in_the_same_loop(self):
+        history = []
+        def launch(program, task, run, **options):
+            if program == 'lattice-proposal':
+                self.stop = self.calls.count('numerical') == 2
+            return self.launch(program, task, run, **options)
+        self.host.launch = launch
+        def study(root, candidate, question, checks):
+            self.host.prepare(root, candidate, question, self.category, checks=checks, history=history)
+            result = self.host.episode(root)
+            history.append(root)
+            return result
+        selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
+                    'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+        result = research_loop.run_lattice_research(self.root/'two', launch=launch,
+            candidate=selected, category_root=self.category, study=study, max_studies=2)
+        self.assertEqual(result['status'], 'stopped_by_proposer', result)
+        self.assertEqual(len(result['studies']), 2)
+        question = json.loads((history[1]/'input/question.json').read_bytes())
+        self.assertEqual(question['question'], 'Resolve a distinct finite-size uncertainty.')
+        self.assertEqual(question['selection_context'], 'target_aware_lattice_proposer')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
+
+
+if __name__ == '__main__':
+    unittest.main()

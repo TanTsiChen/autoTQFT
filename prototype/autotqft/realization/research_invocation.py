@@ -1,0 +1,162 @@
+"""Invocation lifetime only: one caller, an explicit return, and the next review.
+
+No scientific state or C job is owned here. Callers supply a step that reads the
+original workspace/jobs and returns operational status. Run the calling host in
+tmux (or another persistent service); restarting it reads the retained review.
+"""
+
+from contextlib import contextmanager
+import fcntl
+import json
+import logging
+import math
+import os
+from pathlib import Path
+import time
+
+
+# Operational outcomes that do not authorize another scientific dispatch.
+# Only supervise() may revisit research_pending at its declared review time.
+INCOMPLETE = frozenset({'stage_incomplete', 'host_interrupted', 'host_unavailable',
+                        'host_active', 'research_pending'})
+
+
+def check_invocation_root(run_root, *, context, extra_outputs=()):
+    """Keep recovery outputs outside the original invocation and its parents."""
+    source = Path(context).resolve()
+    for target in (run_root, *extra_outputs):
+        destination = Path(target).resolve()
+        if destination == source or source in destination.parents or destination in source.parents:
+            raise ValueError('A resumed research invocation needs a separate output root.')
+
+
+@contextmanager
+def exclusive(root):
+    """Hold one caller through waiting and invocation; children retain this FD.
+
+    Never unlink the lock: another process may already have opened its inode.
+    The descriptor is passed to the inference process, never to C commands.
+    """
+    with (Path(root) / '.research-host.lock').open('a') as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield None
+            return
+        # Do not explicitly LOCK_UN: a surviving inference child must continue
+        # holding the same open-file-description lock if its caller is killed.
+        yield stream.fileno()
+
+
+def interval(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+        raise ValueError('The review interval must be a finite positive number of seconds.')
+    return float(value)
+
+
+def invoke(run, launch, read, review_seconds=300):
+    """Invoke once, receive a selected product, then decide continuation.
+
+    The supplied reader owns input/evidence validation and may return None
+    when no delivery was made. A reader failure is never a scientific verdict.
+    There are no retries or product writes here. Explicit later reuse calls the
+    product reader directly; it does not replay an old interruption.
+    """
+    launch_error = None
+    try:
+        code = launch()
+    except KeyboardInterrupt:
+        code = 130
+    except OSError as exc:
+        code, launch_error = None, type(exc).__name__
+    error = None
+    try:
+        delivery = read()
+    except (OSError, ValueError, KeyError) as exc:
+        delivery, error = None, type(exc).__name__
+    outcome = returned(run, code, review_seconds, delivered=delivery is not None)
+    if error is not None:
+        outcome = {'status': 'host_interrupted' if outcome['status'] == 'host_interrupted'
+                   else 'stage_incomplete', 'host': str(run), 'launch_returncode': code,
+                   'error_type': error}
+    if launch_error is not None:
+        outcome['launch_error_type'] = launch_error
+    if code != 0 or error is not None:
+        logging.getLogger(__name__).warning(
+            'Research invocation %s: returncode=%s, delivery_available=%s, disposition=%s',
+            Path(run).name, code, delivery is not None, outcome['status'])
+    return delivery, {**outcome, 'delivery_available': delivery is not None}
+
+
+def returned(run, code, review_seconds=300, *, delivered=False):
+    """Read invocation intent; only a checked delivery can authorize progress."""
+    run = Path(run)
+    result = {'status': 'stage_incomplete', 'host': str(run), 'launch_returncode': code}
+    terminal = run / 'turn.json'
+    turn = json.loads(terminal.read_bytes()) if terminal.is_file() else {}
+    # The ordinary-file adapter records turn.json; the Worker adapter retains
+    # the same terminal fact in its existing invocation manifest.
+    manifest = run / 'autotqft-dsh-run.json'
+    if not turn and manifest.is_file():
+        body = json.loads(manifest.read_bytes())['body']
+        turn = {'kind': body.get('session', {}).get('turn_end_kind')}
+        if body.get('terminal', {}).get('state') == 'interrupted':
+            turn = {'kind': 'interrupted'}
+    if (type(code) is int and (code < 0 or code in (130, 143))
+            or turn.get('kind') in ('interrupted', 'aborted')):
+        return {**result, 'status': 'host_interrupted'}
+    if delivered:
+        return {**result, 'status': 'delivered'}
+    if (run / 'pending.json').is_file():
+        pending = json.loads((run / 'pending.json').read_bytes())
+        review_at = interval(pending['review_at'])
+        if not isinstance(pending['reason'], str) or not pending['reason'].strip():
+            raise ValueError('A pending invocation needs its reason and next action.')
+        return {'status': 'research_pending', 'host': str(run),
+                'review_at': review_at, 'reason': pending['reason']}
+    if turn.get('kind') == 'blocked':
+        return {**result, 'status': 'host_unavailable',
+                'next_action': 'Resolve the host permission/input requirement, then resume this same research.'}
+    if turn.get('kind') == 'error':
+        result['failure'] = turn
+        if not turn.get('retryable', False):
+            return {**result, 'status': 'host_unavailable',
+                    'next_action': 'Correct the inference/runtime failure, then resume this same research.'}
+        delay = max(interval(review_seconds), float(turn.get('retry_after_ms', 0)) / 1000)
+        return {**result, 'status': 'research_pending', 'review_at': time.time() + delay,
+                'reason': 'Retry the transient inference failure; inspect original jobs before new work.'}
+    if manifest.is_file() and turn.get('kind') == 'completed':
+        # The native Worker session can resume failed/interrupted invocations,
+        # not a completed turn that never selected a scientific delivery.
+        return {**result, 'next_action': 'Select the retained research for a new inquiry; '
+                'the completed invocation supplied no decision for automatic routing.'}
+    if code == 0 or turn.get('kind') == 'max-tokens':
+        return {**result, 'status': 'research_pending',
+                'review_at': time.time() + interval(review_seconds),
+                'reason': 'The invocation returned without a final delivery; review existing research.'}
+    # A startup/configuration failure or unknown process error is actionable,
+    # not evidence of failed science and not an invented network retry.
+    return {**result, 'next_action': 'Inspect this invocation failure and resume the existing workspace.'}
+
+
+def supervise(step, state_path, *, follow=True):
+    """Call again at the saved attention time, independent of output movement.
+
+    The caller holds exclusive ownership. A one-step/manual caller receives the
+    same pending status and deadline; it must arrange re-entry itself. Signals
+    interrupt this host, not accepted commands. No job is submitted here.
+    """
+    path = Path(state_path)
+    previous = json.loads(path.read_bytes()) if path.is_file() else {}
+    while True:
+        if follow and previous.get('status') == 'research_pending':
+            delay = previous['review_at'] - time.time()
+            if delay > 0:
+                time.sleep(delay)
+        result = step()
+        temporary = path.with_suffix(path.suffix + '.tmp')
+        temporary.write_text(json.dumps(result, indent=2) + '\n')
+        os.replace(temporary, path)
+        if not follow or result.get('status') != 'research_pending':
+            return result
+        previous = result

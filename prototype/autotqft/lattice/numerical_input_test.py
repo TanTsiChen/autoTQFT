@@ -6,6 +6,7 @@ from decimal import Decimal
 from itertools import product
 import json
 from pathlib import Path
+import random
 import re
 import subprocess
 import sys
@@ -18,7 +19,8 @@ from autotqft.lattice import interpretation_test as source_oracles
 from autotqft.lattice.expressions import DefinitionError, load
 from autotqft.lattice.model import FORMAT, interpret
 from autotqft.lattice.render import render
-from autotqft.lattice.numerical_input import prepare_numerical_input
+from autotqft.lattice.numerical_input import prepare_numerical_input, prepare_numerical_study
+from autotqft.lattice.physical_conditions import resolve_charges
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -47,6 +49,38 @@ def labelled(document, marker):
 
 
 class NumericalInputChecks(unittest.TestCase):
+    def test_retained_benchmarks_use_joint_physical_input(self):
+        root = ROOT / 'harness/benchmarks/numerical'
+        cases = load(root / 'cases.json')
+        self.assertEqual(len({case['case'] for case in cases}), len(cases))
+        for case in cases:
+            with self.subTest(case=case['case']):
+                model = load(root / case['model'])
+                conditions = load(root / case['physical_conditions'])
+                prepared = prepare_numerical_study(model, conditions)
+                self.assertEqual(prepare_numerical_study(
+                    prepared['model'], prepared['physical_conditions']), prepared)
+                before, after = interpret(model), interpret(prepared['model'])
+                self.assertEqual(before.dimension, after.dimension)
+                self.assertEqual(
+                    [before.geometry.position(*factor) for factor in before.geometry.factors],
+                    [after.geometry.position(*factor) for factor in after.geometry.factors])
+                rng = random.Random(122)
+                # Receive selected exact columns, not another eigensolver test
+                # or a complete qualification of each benchmark's physics.
+                for _ in range(8):
+                    ket = tuple(rng.randrange(before.spaces[name].dimension)
+                                for name in before.assignment)
+                    self.assertEqual(before.column(ket), after.column(ket))
+                for extent_multiplier in (1, 2):
+                    original = deepcopy(model)
+                    transported = deepcopy(prepared['model'])
+                    original['instance']['shape'][0] *= extent_multiplier
+                    transported['instance']['shape'][0] *= extent_multiplier
+                    self.assertEqual(
+                        resolve_charges(interpret(original), conditions),
+                        resolve_charges(interpret(transported), prepared['physical_conditions']))
+
     def test_double_digit_names_survive_sorted_json_with_identical_exact_action(self):
         source = load(EXAMPLES / "binary-cell.json")
         domain = source['domains']['cells']

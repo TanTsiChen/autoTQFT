@@ -2892,6 +2892,26 @@ class EpisodeHandoffTest(unittest.TestCase):
                 research_loop.run_cohort(output, requests=[request], launch=lambda *_: 0)
             self.assertFalse(output.exists())
 
+    def test_cohort_propagates_interruption_without_starting_the_next_candidate(self):
+        request = {'sources': self.sources, 'policy': {'max_dimension': 256, 'max_cells': 8,
+                   'max_runs': 1, 'quality_tolerance': 1e-9}, 'max_rounds': 1}
+        calls = []
+        ordinary = self.loop_launcher([], calls)
+        def launch(program, task, run):
+            ordinary(program, task, run)
+            return 130
+        result = research_loop.run_cohort(self.root/'interrupted-cohort',
+            requests=[request, request], launch=launch)
+        self.assertEqual(result['status'], 'host_interrupted')
+        self.assertEqual(result['unstarted'], ['entry-0002'])
+        self.assertEqual(calls, ['numerical-study'])
+        self.assertTrue(result['entries'][0]['result']['delivery_available'])
+        self.assertFalse((self.root/'interrupted-cohort/entry-0002').exists())
+        from autotqft.realization import research_report
+        report = self.root/'interrupted-report.md'
+        research_report.write_loop_report(self.root/'interrupted-cohort/entry-0001', report)
+        self.assertIn('did not authorize automatic continuation', report.read_text())
+
     def test_linked_report_reopens_original_evidence_without_calculation(self):
         from autotqft.realization import dense_reference, research_report
         result, _ = self.run_loop('reported', ['stop'], rounds=1)
@@ -3200,7 +3220,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         downstream = self.root / 'downstream'
         result = research_loop.continue_completed_step(downstream, step=self.root / 'paused-loop' / paused['pending_step'],
                                                       numerical_run=worker.run_root, launch=interrupt)
-        self.assertEqual(result['status'], 'stage_incomplete', result)
+        self.assertEqual(result['status'], 'host_interrupted', result)
         self.assertEqual(launches, ['target-comparison', 'lattice-proposal'])
         partial = downstream / 'lattice-run'
         original = {p: fixture_file(p).read_bytes() for p in fixture_tree(partial) }
@@ -3218,6 +3238,25 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(numerical_before, {p: fixture_file(p).read_bytes() for p in numerical_before})
         self.assertEqual(original, {p: fixture_file(p).read_bytes() for p in fixture_tree(partial) })
         self.assertEqual(comparison, handoff.reopen_comparison(downstream / 'comparison-run'))
+
+    def test_completed_role_delivery_survives_late_exit_without_ignoring_interruption(self):
+        roles = ['numerical-study', 'target-comparison', 'lattice-proposal']
+        for role in roles:
+            for code in (17, 130):
+                with self.subTest(role=role, code=code):
+                    calls = []
+                    ordinary = self.loop_launcher(['stop'], calls)
+                    def launch(program, task, run):
+                        result = ordinary(program, task, run)
+                        return code if program == role else result
+                    result = research_loop.run_loop(self.root / (role + str(code)),
+                        sources=self.sources, max_rounds=1, launch=launch,
+                        policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 2, 'quality_tolerance': 1e-9})
+                    self.assertEqual(result['status'], 'stopped_by_proposer' if code == 17
+                                     else 'host_interrupted', result)
+                    self.assertEqual(calls, roles if code == 17 else roles[:roles.index(role)+1])
+                    if code == 130:
+                        self.assertTrue(result['delivery_available'])
 
     def test_launch_failure_preserves_only_a_verified_research_pause(self):
         for corrupt in (False, True):

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest'
+import { runtimeEnvironment } from '../src/research-files.js'
+import { parse, prepareFileGrants } from '../src/launch.js'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
+
+describe('ordinary file research host', () => {
+  it('keeps authentication and unrelated role configuration out of command execution', () => {
+    expect(runtimeEnvironment({ PATH: '/runtime/bin', LANG: 'en_US.UTF-8', HOME: '/personal',
+      CODEX_HOME: '/account', OPENAI_API_KEY: 'test-only-secret', AUTOTQFT_COMPARISON_TASK: '/target',
+      AUTOTQFT_PETSC_REAL_ARCH: 'real-double' })).toEqual({ PATH: '/runtime/bin', LANG: 'en_US.UTF-8',
+        AUTOTQFT_PETSC_REAL_ARCH: 'real-double' })
+  })
+  it('uses the shared model selection without scientific mode controls', () => {
+    const args = parse(['--program', 'research-files', '--file-config', '/local/grants.json',
+      '--run-root', '/invocation', 'Investigate the physical question.'], {})
+    expect(args.fileConfig).toBe('/local/grants.json')
+    expect(args.model).toBe('gpt-6-astra')
+    expect(args.effort).toBe('max')
+    expect(args.task).toBe('Investigate the physical question.')
+  })
+  it('freezes local grants outside the scientific workspace, including through aliases', () => {
+    const root = mkdtempSync(join(tmpdir(), 'research-grants-'))
+    try {
+      const science = join(root, 'science'), alias = join(root, 'alias')
+      mkdirSync(science); symlinkSync(science, alias)
+      const config = join(science, 'local.json')
+      const grants = { workspace: science, read_paths: ['/selected'], runtime_paths: [],
+        python: '/runtime/python', pool: join(root, 'pool') }
+      writeFileSync(config, JSON.stringify(grants))
+      expect(() => prepareFileGrants(config, join(alias, 'invocation'), join(root, 'home'))).toThrow('separate')
+      expect(() => prepareFileGrants(config, join(root, 'invocation'), join(alias, 'home'))).toThrow('separate')
+      const accepted = prepareFileGrants(config, join(root, 'invocation'), join(root, 'home'))
+      writeFileSync(config, JSON.stringify({ ...grants, read_paths: ['/unexposed'] }))
+      expect(JSON.parse(readFileSync(accepted.configFile, 'utf8')).read_paths).toEqual(['/selected'])
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+  it('freezes every relative grant while preserving the selected interpreter entry', () => {
+    const root = mkdtempSync(join(tmpdir(), 'research-relative-grants-'))
+    try {
+      const science = join(root, 'science'), runtime = join(root, 'runtime')
+      mkdirSync(science); mkdirSync(runtime)
+      const python = join(runtime, 'python'), system = join(runtime, 'system-python')
+      writeFileSync(system, 'interpreter control'); symlinkSync(system, python)
+      const input = join(root, 'input.txt'); writeFileSync(input, 'selected original')
+      const relativePath = (path: string) => relative(process.cwd(), path)
+      const config = join(root, 'grants.json'), pool = join(root, 'future-pool')
+      writeFileSync(config, JSON.stringify({ workspace: relativePath(science),
+        read_paths: [relativePath(input)], runtime_paths: [relativePath(runtime)],
+        python: relativePath(python), pool: relativePath(pool), environment: { NOTE: 'unchanged' } }))
+      const accepted = prepareFileGrants(config, join(root, 'invocation'), join(root, 'home'))
+      const actual = JSON.parse(readFileSync(accepted.configFile, 'utf8'))
+      // Host directory aliases are canonicalized; the Python entry is not.
+      const physicalRoot = realpathSync(root)
+      expect(actual).toEqual({ workspace: accepted.workspace, read_paths: [join(physicalRoot, 'input.txt')],
+        runtime_paths: [join(physicalRoot, 'runtime')], pool: join(physicalRoot, 'future-pool'),
+        python, environment: { NOTE: 'unchanged' } })
+      expect(readFileSync(actual.read_paths[0], 'utf8')).toBe('selected original')
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+})

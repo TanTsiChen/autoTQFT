@@ -51,6 +51,35 @@ distinguishes the usable lattice core from the separately pending numerical and
 ordinary-file host reconstruction. Prior reports linked below retain the exact
 scope of their original source; they do not qualify later owner development.
 
+### Invocation reception and scientific delivery
+
+After a fresh role invocation, the host receives its selected committed output
+through the owning domain reader. That reader checks the original request,
+bindings and necessary evidence. The invocation adapter separately interprets
+the process return and recorded interruption. `research_invocation.invoke`
+applies this order for checks, lattice decisions and ordinary-file reports;
+the maintained Study-format driver uses the same reception rule.
+
+A valid delivery survives a later launcher failure. The abnormal return remains
+an operational diagnostic in the host log; it does not negate scientific data.
+An explicit interruption still prevents automatic dispatch of another role,
+even when `delivery_available` is true. Explicit later reentry may select that
+original product without replaying the old interruption or recomputing it.
+Missing or changed evidence never becomes accepted because the process exited
+successfully. Host outcomes propagate through batch callers and CLI exit status.
+
+Timed attention remains an invocation responsibility. Ordinary-file research
+can revisit its existing workspace and commands after a pending return. Native
+Worker session recovery retains its failed/interrupted-session scope: a normally
+completed turn without a committed decision is a selection boundary, not grounds
+for repeatedly attempting unsupported session recovery. Scientific `stop` and
+its retained evidence never become an infrastructure retry.
+
+This adds no product schema, recovery database or scientific decision policy.
+C alone owns commands and resource occupation; neither reception nor invocation
+interruption cancels an accepted numerical command. See the
+[bounded receiving report](../reports/research-delivery-reception-2026-10-11.md).
+
 ## Existing foundations and the missing capability
 
 The [realization design](realization-protocol.md) owns scientific requirements,
@@ -151,6 +180,13 @@ not make old reports current obligations. Named checks retain their selected
 checker/input/output closure, and numerical feedback retains its original
 observations and separate target-aware assessment. Neither historical context
 nor a soft preference enters the blind numerical input.
+The ordinary-file study host also carries its explicitly selected checks into
+the later proposer feedback. Candidate input preparation owns each report's
+declared evidence closure; `check-evidence.json` qualifies original resource
+names by report name, so several checks cannot overwrite one another. These
+prior checks remain available without becoming new response obligations or
+numerical inputs. The host binds the selected original report bytes when it
+prepares an episode; continuation cannot silently select changed reports.
 Choosing an independent candidate does not implicitly select its producing
 research history. An explicitly selected ongoing research session can retain
 that history for continuation; numerical inputs still exclude this target-aware
@@ -221,6 +257,21 @@ reader; they do not know provider homes, producer worktrees, numerical job
 directories or machine-local absolute paths. Local placement belongs in local
 configuration. No object-store service, common product database, global garbage
 collector, universal manifest or persistent validity cache is required.
+
+The invocation's output owner first retains a unit's immutable payloads, then
+stages its complete semantic record and ordered resource bindings before one
+checkpoint-state update. A selected research decision belongs in that same
+update. The existing Worker writes that state; a second operation journal is
+unnecessary. Interruption before commitment leaves the previous complete state
+recoverable and partial files in the original invocation. Interruption after
+commitment preserves the whole unit even if its acknowledgement was lost.
+Recovery checks that the catalogue describes exactly the committed units.
+It does not infer completion from the presence of output files.
+
+Committed reports retain the same evidence namespace in direct reading,
+recovery delivery and later research. Session recovery additionally checks its
+role, task and checkpoint; those operational conditions do not change which
+original resources a report may cite or its scientific authority.
 
 Ordinary task/check/feedback preparation records selections and new small task
 material. It must not turn every referenced proof, derivation, PDF or prior
@@ -465,7 +516,9 @@ does not choose sizes, methods, fits or measured outcomes.
 | `stop` | Retain the stop kind, reason and independent candidate summary; create no new task. |
 | Additional-round allocation exhausted | Return `round_limit_reached`, preserving research intent and all uncertainty. This is not convergence. |
 | Check/feedback allocation exhausted | Return `check_round_limit_reached`, retaining the selected untested revision and every preceding check. This is not rejection. |
-| Interrupted/failed launch or incomplete artifact | Return `stage_incomplete` with the pending stage and last completed round; do not retry or cancel numerical jobs. |
+| Late launcher failure after a validated delivery | Consume the original result; retain the abnormal return as an operational diagnostic. |
+| Explicit interruption | Return `host_interrupted`, preserving any validated delivery, pending stage and completed work; do not dispatch another role or cancel numerical jobs. |
+| Missing/corrupt delivery or unavailable host | Preserve an operational nonresult. Only a recorded pending/retryable invocation receives timed attention from its owning host. |
 | Explicitly supplied completed study | Reopen the frozen result against all prepared numerical inputs before launching comparison; reject incomplete or mismatched substitutes, and the predecessor of a continuation. |
 
 Each completed round records the exact source locations, candidate summary and

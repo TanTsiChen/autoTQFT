@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
-from autotqft.realization import numerical_storage
+from autotqft.realization import numerical_storage, research_invocation
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, prepare_lattice_task, read_task, reference_name, REFERENCES
 from autotqft.verification.tqft import PROFILE
@@ -207,10 +207,15 @@ def continue_completed_step(output, *, step, launch, numerical_run=None):
                 if read_task(task, role=role) != read_task(run / directory / "inputs", role=role):
                     raise ValueError("The completed role does not match the newly prepared inputs; retain it as history, not attempt resume.")
             else:
-                code = launch(program, task, run)
-                if type(code) is not int or code != 0:
-                    result = {"status": "stage_incomplete", "stage": stage,
-                              "launch_returncode": code if type(code) is int else None}
+                def read_delivery():
+                    if read_task(task, role=role) != read_task(run / directory / "inputs", role=role):
+                        raise ValueError("The role did not consume its prepared inputs.")
+                    return (study_handoff.reopen_comparison(run) if program == 'target-comparison'
+                            else study_handoff.reopen_lattice_run(run))
+                _, outcome = research_invocation.invoke(run,
+                    lambda: launch(program, task, run), read_delivery)
+                if outcome['status'] != 'delivered':
+                    result = {**outcome, "stage": stage}
                     store("result.json", result)
                     return result
             sources["comparison_run" if program == "target-comparison" else "feedback_run"] = str(run)
@@ -222,6 +227,12 @@ def continue_completed_step(output, *, step, launch, numerical_run=None):
         result = {"status": "stage_incomplete", "stage": stage, "error_type": type(exc).__name__}
     store("result.json", result)
     return result
+
+
+def _check_delivery(run, task):
+    """Discover the committed selection, then read only its evidence closure."""
+    receipt = json.loads(material_store.read(run, 'worker/ledger.json'))['proposal_check']['report']
+    return proposal_check_program.read_check_product(Path(run) / 'checks', task, report=receipt)
 
 
 def _check_resources(run, checked, *, index_name="check-evidence.json"):
@@ -422,15 +433,11 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     stage = "proposal-check"
                     store(str(directory.relative_to(root) / ("check-request-%04d.json" % ordinal)),
                           {"task": str(check_task), "run": str(check_run), "subjects": request['subjects']})
-                    code = launch(stage, check_task, check_run)
-                    if type(code) is not int or code != 0:
-                        return finish("stage_incomplete", stage=stage, launch_returncode=code if type(code) is int else None)
-                    # The host discovers the producer's committed output reference;
-                    # the scientific reader needs only that reference and its data.
-                    receipt = json.loads(material_store.read(check_run, 'worker/ledger.json'))['proposal_check']['report']
-                    if not receipt or receipt['resource'] != 'report.json':
-                        raise ValueError('The independent check has no committed report.')
-                    checked = proposal_check_program.read_check_product(check_run / 'checks', check_task, report=receipt)
+                    checked, outcome = research_invocation.invoke(check_run,
+                        lambda: launch(stage, check_task, check_run),
+                        lambda: _check_delivery(check_run, check_task))
+                    if outcome['status'] != 'delivered':
+                        return finish(stage=stage, **outcome)
                     store(str(directory.relative_to(root) / ("check-result-%04d.json" % ordinal)), checked)
                     resources.update(_check_resources(check_run, checked,
                         index_name="check-evidence-index-" + checked["binding"]["sha256"] + ".json"))
@@ -501,13 +508,12 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 stage = "lattice-proposal"
                 store(str(directory.relative_to(root) / "feedback-request.json"),
                       {"task": str(task), "run": str(next_run), "required_responses": required})
-                code = launch(stage, task, next_run)
-                if type(code) is not int or code != 0:
-                    return finish("stage_incomplete", stage=stage, launch_returncode=code if type(code) is int else None)
-                if read_task(task) != read_task(next_run / "lattice/inputs"):
-                    raise ValueError("Research feedback did not consume its prepared inputs.")
+                choice, outcome = research_invocation.invoke(next_run,
+                    lambda: launch(stage, task, next_run),
+                    lambda: study_handoff.read_lattice_decision(next_run, task=task))
+                if outcome['status'] != 'delivered':
+                    return finish(stage=stage, **outcome)
                 stage = "read_research_feedback"
-                choice = study_handoff.read_lattice_decision(next_run)
                 answered = []
                 for obligation in required:
                     refs = (choice or {}).get('sources', [])
@@ -577,29 +583,29 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             store(str(directory.relative_to(root) / "proposal-check.json"), {
                 "task": str(task), "run": str(check_run), "completed_input": received})
             if not received:
-                code = launch(stage, task, check_run)
-                if type(code) is not int or code != 0:
-                    return finish("stage_incomplete", stage=stage, check_round=check_completed + 1,
-                                  launch_returncode=code if type(code) is int else None)
-            receipt = json.loads(material_store.read(check_run, 'worker/ledger.json'))['proposal_check']['report']
-            checked = proposal_check_program.read_check_product(Path(check_run) / 'checks', task, report=receipt)
+                checked, outcome = research_invocation.invoke(check_run,
+                    lambda: launch(stage, task, check_run),
+                    lambda: _check_delivery(check_run, task))
+                if outcome['status'] != 'delivered':
+                    return finish(stage=stage, check_round=check_completed + 1, **outcome)
+            else:
+                checked = _check_delivery(check_run, task)
             selected["checks"] = [str(check_run / "checks/report.json")]
             store(str(directory.relative_to(root) / "check-result.json"), checked)
             stage = "prepare_check_feedback"
-            resources = _check_resources(check_run, checked)
             task, next_run = directory / "feedback-input", directory / "feedback-run"
-            files = study_handoff.candidate_inputs(candidate=proposal,
-                checks=selected['checks'], resources=resources.items())
+            files = study_handoff.candidate_inputs(candidate=proposal, checks=selected['checks'])
             freeze_task(task, role="lattice_proposer", files=files)
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "lattice-proposal.json"), {"task": str(task), "run": str(next_run)})
-            code = launch(stage, task, next_run)
-            if type(code) is not int or code != 0:
-                return finish("stage_incomplete", stage=stage, check_round=check_completed + 1,
-                              launch_returncode=code if type(code) is int else None)
-            if read_task(task) != read_task(next_run / "lattice/inputs"):
-                raise ValueError("Check feedback did not consume its prepared research inputs.")
-            feedback = study_handoff.reopen_check_feedback(next_run, candidate=proposal, checks=selected['checks'])
+            def read_feedback():
+                if read_task(task) != read_task(next_run / "lattice/inputs"):
+                    raise ValueError("Check feedback did not consume its prepared research inputs.")
+                return study_handoff.reopen_check_feedback(next_run, candidate=proposal, checks=selected['checks'])
+            feedback, outcome = research_invocation.invoke(next_run,
+                lambda: launch(stage, task, next_run), read_feedback)
+            if outcome['status'] != 'delivered':
+                return finish(stage=stage, check_round=check_completed + 1, **outcome)
             store(str(directory.relative_to(root) / "feedback.json"), feedback)
             run = next_run
             check_completed += 1
@@ -637,6 +643,8 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     allocation; it does not require exact solvability or a positive check.
 
     launch(program, prepared_task, fresh_run) returns the process exit code.
+    The common invocation receiver independently checks the selected delivery
+    and explicit interruption; an exit code alone cannot accept or discard it.
     It must enforce the isolated role boundary. Numerical research receives
     no supplied target answers. An explicitly selected numerical_research
     packet accompanies the first numerical task of this invocation; later tasks
@@ -821,13 +829,14 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                 construction_research.prepare_research_collection(task, base_task=base, research_runs=selected_research)
             stage = "lattice-proposal"
             store("proposal-request.json", {"task": str(task), "run": str(run)})
-            code = launch(stage, task, run)
-            if type(code) is not int or code != 0:
-                return finish("stage_incomplete", stage=stage,
-                              launch_returncode=code if type(code) is int else None)
-            if read_task(task) != read_task(run / "lattice/inputs"):
-                raise ValueError("Candidate generation did not consume its prepared inputs.")
-            generated = study_handoff.reopen_lattice_run(run)
+            def read_generated():
+                if read_task(task) != read_task(run / "lattice/inputs"):
+                    raise ValueError("Candidate generation did not consume its prepared inputs.")
+                return study_handoff.reopen_lattice_run(run)
+            generated, outcome = research_invocation.invoke(run,
+                lambda: launch(stage, task, run), read_generated)
+            if outcome['status'] != 'delivered':
+                return finish(stage=stage, **outcome)
             store("proposal-result.json", generated)
             if not generated.get("decision"):
                 return finish("candidate_selection_required" if generated["revisions"] else "candidate_not_submitted")
@@ -907,29 +916,27 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                 store(str(directory.relative_to(root) / (program + ".json")),
                       {"program": program, "task": task.name, "run": str(run),
                        "completed_input": program == "numerical-study" and completed_numerical_run is not None})
-                code = 0 if program == "numerical-study" and completed_numerical_run is not None else launch(program, task, run)
-                launch_failed = type(code) is not int or code != 0
-                if program == "numerical-study":
-                    # The accepted pause is a checkpoint handover, not a claim
-                    # that inference/launcher shutdown succeeded. Verify its
-                    # actual inputs and evidence before returning that handover.
-                    try:
-                        checked = study_handoff.reopen_followup(route, run)
-                    except Exception:
-                        if not launch_failed:
-                            raise
-                    else:
-                        if checked["status"] == "numerical_research_paused":
-                            return finish(checked["status"], pending_step=directory.name,
-                                          numerical_context=str(run), numerical_task=str(task),
-                                          research_pause=checked["research_pause"],
-                                          **({"launch_returncode": code if type(code) is int else None}
-                                             if launch_failed else {}))
-                if launch_failed:
-                    return finish("stage_incomplete", stage=stage, pending_step=directory.name,
-                                  launch_returncode=code if type(code) is int else None)
-                if program == "target-comparison":
-                    study_handoff.reopen_comparison(run)
+                def read_delivery():
+                    if program == 'numerical-study':
+                        return study_handoff.reopen_followup(route, run)
+                    part = 'comparison' if program == 'target-comparison' else 'lattice'
+                    role = 'target_comparison' if program == 'target-comparison' else 'lattice_proposer'
+                    if read_task(task, role=role) != read_task(run / part / 'inputs', role=role):
+                        raise ValueError('The role did not consume its prepared inputs.')
+                    return (study_handoff.reopen_comparison(run) if program == 'target-comparison'
+                            else study_handoff.reopen_lattice_run(run))
+                if program == 'numerical-study' and completed_numerical_run is not None:
+                    checked, outcome = read_delivery(), {'status': 'delivered', 'launch_returncode': 0}
+                else:
+                    checked, outcome = research_invocation.invoke(run,
+                        lambda: launch(program, task, run), read_delivery)
+                if outcome['status'] != 'delivered':
+                    return finish(stage=stage, pending_step=directory.name, **outcome)
+                if program == 'numerical-study' and checked['status'] == 'numerical_research_paused':
+                    return finish(checked['status'], pending_step=directory.name,
+                                  numerical_context=str(run), numerical_task=str(task),
+                                  research_pause=checked['research_pause'],
+                                  launch_returncode=outcome['launch_returncode'])
             next_episode = study_handoff.inspect_episode(**selected)
         except (Exception, KeyboardInterrupt) as exc:
             # Logs and original artifacts retain the actual error; never echo
@@ -989,10 +996,11 @@ def run_cohort(output, *, requests, launch):
         entry = {'entry': name, 'result': result}
         (root/(name+'.json')).write_text(json_text(entry))
         entries.append(entry)
-        if result['status'] == 'stage_incomplete':
+        if result['status'] in research_invocation.INCOMPLETE:
             break
     record = {'status': 'allocation_completed' if len(entries) == len(declared) and
-              entries[-1]['result']['status'] != 'stage_incomplete' else 'stage_incomplete',
+              entries[-1]['result']['status'] not in research_invocation.INCOMPLETE
+              else entries[-1]['result']['status'],
               'requested': len(declared), 'entries': entries,
               'unstarted': ['entry-%04d' % i for i in range(len(entries)+1, len(declared)+1)],
               'scope': 'Declared independent research allocation; no acceptance rate, automatic retry or phase verdict.'}
@@ -1054,7 +1062,7 @@ def main():
                     return 1
                 result = continue_completed_step(args.output, step=args.step, launch=make_launcher(), numerical_run=args.numerical_run)
         print(json_text(result))
-        return 1 if result.get("status") in {"stage_incomplete", "not_ready"} else 0
+        return 1 if result.get("status") in research_invocation.INCOMPLETE | {'not_ready'} else 0
     parser = argparse.ArgumentParser(description=__doc__)
     category = parser.add_mutually_exclusive_group(required=True)
     category.add_argument("--category-run")
@@ -1140,7 +1148,7 @@ def main():
                                           for entry in args.proposal_reference],
                       research_runs=args.research_run)
     print(json_text(result))
-    return 1 if result["status"] == "stage_incomplete" else 0
+    return 1 if result["status"] in research_invocation.INCOMPLETE else 0
 
 
 if __name__ == "__main__":

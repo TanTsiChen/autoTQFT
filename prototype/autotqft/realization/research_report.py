@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from urllib.parse import quote
 
-from autotqft.realization import numerical_storage, study_handoff
+from autotqft.realization import numerical_storage, study_handoff, research_invocation
 from autotqft.lattice import materials
 from autotqft.realization.lattice_task import read_task
 
@@ -267,9 +267,10 @@ def write_loop_report(loop, output):
     if not rounds:
         sections.append('No completed candidate → numerical study → comparison → feedback episode '
                         'is recorded in this allocation. This does not refute a category or a candidate.\n')
-    if state['status'] == 'stage_incomplete':
-        sections.append('An operational stage remains incomplete. Original attempts and errors are retained; '
-                        'there is no scientific outcome for that missing stage.\n')
+    if state['status'] in research_invocation.INCOMPLETE:
+        sections.append('The invocation did not authorize automatic continuation. '
+                        'Original attempts, diagnostics and any validated delivery are retained; '
+                        'this operational status is not a scientific conclusion.\n')
     if state['status'] == 'numerical_research_paused':
         context = Path(state['numerical_context'])
         numerical_storage.require_external_output(destination, numerical_storage.study_owners(context))

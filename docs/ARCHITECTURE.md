@@ -1049,8 +1049,11 @@ analytical or numerical feedback through the same research/check/study/stop
 semantics. The existing numerical handoff remains its own consumer;
 `research_question` owns the shared target-exposure validation without importing
 the numerical program. A supplied study callback may return independently
-prepared scientific-file feedback; this unit does not install the pending
-numerical reconstruction or replace the default numerical host. `lattice.materials` separately owns local file
+prepared scientific-file feedback. The optional `research_host` caller connects
+that callback to ordinary scientific files and detached commands. Its
+`research_invocation` helper owns caller exclusivity and scheduled re-entry,
+not scientific state or jobs. The default registered numerical host remains
+separate. `lattice.materials` separately owns local file
 selection and retention:
 new scientific bytes live outside the host invocation, while ordinary task,
 calculation, checking and feedback views reference checked originals. A mutable
@@ -1075,6 +1078,14 @@ interpreter's source closure and complete destinations in confinement. The
 check role owns its selected inputs and records. A shared interpreter is the
 implementation side of conformance, not an independent source oracle or phase
 assessment; its use does not qualify a generated checker.
+The independent `autotqft.numerical` package consumes the interpreted lattice
+contract and ordinary state data. ED actions/solves, native finite MPS,
+entropy/TEE, MES/modular observations and operation requirements have their own
+inputs and implementations. They import no execution, Worker or research-host
+owner. Research chooses and combines them; physical interpretation remains
+separate from numerical validity. The retained hosted predecessor below is not
+a dependency or compatibility interface for these independent operations.
+
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
 execution through `dense_reference` or the qualified `low_energy` consumer,
 and immutable initial analysis. It exposes

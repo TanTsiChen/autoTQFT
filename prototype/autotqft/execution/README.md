@@ -110,7 +110,7 @@ layer to C, and a resource wait is not a completed scientific assessment.
 
 Completed commands retain elapsed time, CPU time and the operating system's
 child RSS high-water mark in their small job record. Inspection after reconnect
-reads that same record without loading states or inspecting unrelated processes.
+reads that same record without loading scientific states.
 For a single-process numerical command this supplies a useful measured peak;
 it is not a simultaneous sum for commands running several child processes.
 An unstarted command has no invented zero-cost observation. Costs inform a
@@ -125,22 +125,36 @@ its allocation before numerical imports. The command must remain in the
 foreground, wait for its compute children and keep them in its process group.
 Deliberately detached services or remote workers need their own execution backend.
 
-The launcher records the command's process identity before executing it. A small
-inherited lease covers startup; the recorded process group also preserves
-occupation when a program closes inherited descriptors or its leader dies
-before its compute children. An interrupted driver is reported as `interrupted`,
+One detached driver owns the job's process group and runtime state. Its identity
+is registered before a scientific child can start. The exec bootstrap inherits
+that group and checks cancellation/driver loss immediately before native exec;
+it takes no pool lock and writes no job state. No inherited lease or second
+command-group registration is needed. Group ownership also preserves occupation
+when a program closes inherited descriptors or its leader dies before its
+compute children. An interrupted driver is reported as `interrupted`,
 even if computation is still running. `resources_held` refers to this job;
 `occupied` is the whole pool. A waiting job holds no numerical allocation.
 Explicit stopping still reaches the recorded group after driver loss. Signals
 are checked against process identity, including PID reuse. A force request cannot
 be downgraded by a later gentle request; signal errors remain visible. A gentle
 stop leaves the driver to collect the actual exit. A forced stop also ends the
-driver, so a paused driver cannot strand the allocation. It reports `stopping`
-until the driver and resource hold are gone, then `stopped`; unavailable exit
-codes and costs remain absent. Inspect again to confirm release.
+driver, so a paused driver cannot strand the allocation. `stop_requested` records
+intent separately from observed execution status. An interrupted/still-running
+group keeps its resource hold; once it exits, an unfinished cancelled job reports
+`stopped`. Unavailable exit codes and costs remain absent. Inspect again to
+confirm release.
 Lost exit status is not reconstructed as success or
 invented cost data. A parent's exit with surviving compute children is likewise
 reported as interrupted and remains controllable and charged.
+
+The pool lock serializes allocation changes, submissions and admission. Inspection
+and stop do not acquire it or rewrite running state, so a suspended lock owner
+cannot prevent its own cancellation. Inspection reads atomic records and current
+liveness; it is an observation, not a transactional admission decision. Normally
+the recorded driver's liveness answers occupation directly. At foreground exit
+or after driver loss, C checks OS group membership using PID, group and process
+status only. Zombies count as exited, while surviving computation remains
+charged. This adds no process-tree watcher, RSS sampler or scheduling service.
 
 A host restart or interrupted driver needs inspection before an explicit
 replacement; C does not automatically retry science. Repeated submissions do
@@ -158,3 +172,8 @@ usable after their producing job directory is removed. Small reads and analysis
 can run directly without C. Focused qualification includes actual ED and native
 DMRG solve/continuation/measurement compositions. These controls do not establish
 general autonomous agent/host integration or release acceptance.
+
+Running jobs keep their producing execution implementation. Do not switch a
+live pool created by the earlier two-group/lease runner to this implementation;
+finish or explicitly stop those jobs through their original source, then use a
+fresh pool. Scientific files need no conversion or operational job directory.

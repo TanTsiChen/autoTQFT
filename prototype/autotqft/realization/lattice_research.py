@@ -115,23 +115,6 @@ class ResearchRecords:
             materials.retain(self.root, resource, original)
         self.resources.add(resource, original)
 
-    def record_research(self, operation, result, files):
-        """Retain full source/calculation bytes separately from scientific checks."""
-        from autotqft.realization.lattice_task import binding, json_text
-
-        prefix = "research/%04d/" % (len(self.ledger["research"]) + 1)
-        refs = []
-        for name, raw in files.items():
-            key = prefix + name
-            self._store(key, raw)
-            refs.append({"resource": key, **binding(raw)})
-        record = {"operation": operation, **result, "files": refs,
-                  "research_authority": "research_material_not_independent_check_or_phase_evidence"}
-        key = prefix + "record.json"
-        self._store(key, json_text(record).encode("utf-8"))
-        self.ledger["research"].append({"resource": key, **binding(self.resources[key])})
-        return {"resource": key, **record}
-
 
 def _public_url(url):
     parsed = urllib.parse.urlsplit(url)

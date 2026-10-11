@@ -1,0 +1,218 @@
+{
+  "format": "lattice-model@v2",
+  "units": {
+    "energy": "E0",
+    "length": "a0"
+  },
+  "lattice": {
+    "vectors": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "basis": [
+      {
+        "id": "b0",
+        "position": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "local_spaces": {
+    "h0": {
+      "basis": {
+        "states": [
+          0,
+          1
+        ]
+      },
+      "operators": {
+        "o0": {
+          "matrix": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "o1": {
+          "matrix": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "domains": {
+    "d0": {
+      "members": [
+        "s0"
+      ],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "outside": "omit"
+    },
+    "d1": {
+      "members": [
+        "s0",
+        "s1"
+      ],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                1,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "outside": "omit"
+    },
+    "d2": {
+      "members": [
+        "s0",
+        "s1"
+      ],
+      "patterns": [
+        {
+          "id": "r0",
+          "members": {
+            "s0": {
+              "basis": "b0",
+              "offset": [
+                0,
+                0
+              ]
+            },
+            "s1": {
+              "basis": "b0",
+              "offset": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "outside": "omit"
+    }
+  },
+  "terms": [
+    {
+      "id": "t0",
+      "domain": "d1",
+      "coefficient": -1,
+      "operators": [
+        [
+          "h0",
+          "o1",
+          "s0"
+        ],
+        [
+          "h0",
+          "o1",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "id": "t1",
+      "domain": "d2",
+      "coefficient": -1,
+      "operators": [
+        [
+          "h0",
+          "o1",
+          "s0"
+        ],
+        [
+          "h0",
+          "o1",
+          "s1"
+        ]
+      ]
+    },
+    {
+      "id": "t2",
+      "domain": "d0",
+      "coefficient": {
+        "rational": [
+          -5,
+          1
+        ]
+      },
+      "operators": [
+        [
+          "h0",
+          "o0",
+          "s0"
+        ]
+      ]
+    }
+  ],
+  "instance": {
+    "shape": [
+      3,
+      3
+    ],
+    "periodic": [
+      true,
+      true
+    ],
+    "parameters": {}
+  },
+  "assignment": {
+    "b0": "h0"
+  },
+  "reference_order": {
+    "axes": [
+      0,
+      1
+    ],
+    "basis": [
+      "b0"
+    ]
+  }
+}

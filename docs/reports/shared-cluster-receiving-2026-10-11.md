@@ -153,3 +153,34 @@ echo the candidate values.
 PBS execution, scientific consumers and runtime configuration are unchanged.
 This repair does not repeat the earlier execution or remote scientific
 qualification. The updated PR still requires independent review.
+
+## Deployment boundary closeout
+
+The architecture review of `5d5e715f2` found one unnecessary coupling: loading
+one profile inspected every other profile in the same file to reject duplicate
+physical hosts. This also rejected same-owner alternative queue configurations
+and unfinished unrelated profiles, while separate files bypassed that check.
+It did not establish cross-session theory/numerical host isolation.
+
+`load` now constructs only the selected profile through the existing `Cluster`
+validation. Deployment owners retain the requirement to keep theory and
+numerical physical assignments disjoint, including aliases and separate
+configuration files. Selected-profile validation, exclusion of declared login
+nodes, native host selection and the actual startup-host check remain intact.
+No role field, assignment registry, resource estimator or scheduling layer is
+introduced. The operations guide distinguishes deployment qualification from
+routine allocation/progress observations and reuses qualified runtimes.
+
+The previous global-uniqueness assertion is replaced with actual generated
+command controls for a selected profile alone, beside a same-host alternative
+queue, and beside an unfinished profile. The last two cases fail on the prior
+implementation. All three now execute with the selected queue and retain
+readable completion records. Separate adverse controls preserve rejection of
+invalid selected destinations, paths and walltimes before any command starts.
+
+All 83 local/PBS tests and 99 privacy self-tests pass. The execution suite
+retains signal, command/environment isolation, host mismatch, lost-response
+and original-receipt controls. This is a finite command/configuration change;
+it neither repeats the earlier remote scientific receiving nor qualifies
+site-wide exclusivity or hosted-agent remote access. Those remain separate
+receiving obligations, and the changed head requires independent review.

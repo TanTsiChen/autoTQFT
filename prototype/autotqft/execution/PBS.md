@@ -62,11 +62,15 @@ private file. A different queue, job directory or resource pool is insufficient.
 This remote-host isolation rule does not apply to the local development
 machine; local theory and numerical tasks may share its authorized allocation.
 
-Use a separate destination profile for each assigned compute host, with the same
-SSH endpoint notation for profiles on one PBS service. `load` rejects duplicate
-physical destinations within that endpoint; configuration rejects a compute host
-listed as a login host. Owners select their assigned profiles. C does not infer
-a scientific role from command text or manage changing host ownership.
+During deployment, owners check that their private theory and numerical host
+assignments are disjoint, resolving physical identities across SSH aliases and
+configuration files. Repeat that check when assignments change. Multiple
+profiles may describe the same assigned host with different queues or command
+settings; their names and grouping in a file do not establish role isolation.
+`load` reads and validates only the selected profile. Its compute destination
+cannot be one of its declared login hosts. Cross-session assignment is a
+deployment responsibility, not a profile-loader check or a role registry in C.
+Owners submit only to their assigned hosts.
 
 Submission includes the native `select=...:host=...` constraint. Research selects
 an idle authorized host before submission as described below. PBS can still
@@ -81,6 +85,13 @@ this file is configuration, not a second scheduler or a substitute for site
 access controls.
 
 ## Shared-host observations and access
+
+Deployment qualifies each owner's runtime, host assignment and site behavior;
+routine jobs reuse that setup. Requalify the relevant part after a setup change
+or contrary observations, rather than reinstalling or repeating full scientific
+environment controls for each submission. Routine reviews check the current
+allocation, occupancy and command progress as needed. Profile loading performs
+no host probing, package installation or scientific qualification.
 
 Before submitting a new remote scientific job, select an actually idle,
 authorized compute node. If a computation is already running there, whether

@@ -107,16 +107,39 @@ elif name=='qdel': (root/'cancelled').touch()
                         login_hosts=['login.example.invalid'])
         self.assertFalse((self.root/'calls.jsonl').exists())
 
-    def test_profiles_for_one_endpoint_cannot_share_a_physical_host(self):
+    def test_selected_profile_is_independent_of_other_profiles(self):
         cfg=self.root/'profiles.json'
-        first=dict(work_root=str(self.root),compute_host='compute-a.example.invalid',
-                   login_hosts=['login.example.invalid'],ssh_hops=['login.example.invalid'])
-        second=dict(first,compute_host='compute-a')
-        cfg.write_text(json.dumps({'clusters':{'first':first,'second':second}}))
-        with self.assertRaisesRegex(ValueError,'distinct physical hosts'): pbs.load(cfg,'first')
-        second['compute_host']='compute-b.example.invalid'
-        cfg.write_text(json.dumps({'clusters':{'first':first,'second':second}}))
-        self.assertEqual(pbs.load(cfg,'first').compute_host,'compute-a.example.invalid')
+        selected=dict(work_root=str(self.root/'jobs'),pbs_bin=str(self.bin),
+                      compute_host=self.hostname,login_hosts=['login.example.invalid'],
+                      queue='example',walltime_seconds=60)
+        for name, other in (
+                ('alone', {}),
+                ('alternate_queue', {'other':dict(selected,queue='example-alternate')}),
+                ('unfinished', {'other':{'queue':'example-alternate'}})):
+            with self.subTest(name=name):
+                cfg.write_text(json.dumps({'clusters':dict(selected=selected,**other)}))
+                cluster=pbs.load(cfg,'selected')
+                self.assertEqual(cluster.queue,'example')
+                job=pbs.submit(cluster,name,[sys.executable,'-c','print("selected runtime")'],
+                               cwd=str(self.root),memory_bytes=1025,threads=1)
+                self.assertEqual(pbs.inspect(cluster,job)['status'],'completed')
+                self.assertEqual(pbs.tail(cluster,job).strip(),'selected runtime')
+        submissions=[args for args in self.calls() if args[0]=='qsub']
+        self.assertEqual(len(submissions),3)
+        self.assertTrue(all(args[args.index('-q')+1]=='example' for args in submissions))
+
+    def test_selected_profile_still_requires_valid_execution_settings(self):
+        cfg=self.root/'profiles.json'
+        selected=dict(work_root=str(self.root),compute_host='compute.example.invalid',
+                      login_hosts=['login.example.invalid'])
+        for change, message in ((dict(compute_host='LOGIN.example.invalid'),'login host'),
+                                (dict(work_root='relative'),'absolute'),
+                                (dict(walltime_seconds=0),'walltime_seconds')):
+            with self.subTest(change=change):
+                cfg.write_text(json.dumps({'clusters':{
+                    'selected':dict(selected,**change),'other':selected}}))
+                with self.assertRaisesRegex(ValueError,message): pbs.load(cfg,'selected')
+        self.assertFalse((self.root/'calls.jsonl').exists())
 
     def test_misplaced_job_does_not_start_science(self):
         self.cluster.compute_host='different-compute.example.invalid'

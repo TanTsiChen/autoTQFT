@@ -8,9 +8,11 @@ depend on a numerical study or a common scientific-result protocol. All callers
 using one local host allocation share its configured pool.
 
 Operator configuration assigns theory and numerical computation to different
-physical hosts on remote machines, including clusters. This separation does not
-apply to the local development machine: local tasks may coexist within its
-shared authorized resource allocation. The two uses share this implementation.
+physical hosts on remote machines, including clusters. Deployment owners check
+those assignments; loading a profile does not validate cross-role separation.
+This separation does not apply to the local development machine: local tasks
+may coexist within its shared authorized resource allocation. The two uses
+share this implementation.
 
 Local execution is the default. A cluster profile only makes an optional
 execution destination available; it does not select that destination. The

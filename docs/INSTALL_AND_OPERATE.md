@@ -113,6 +113,10 @@ for the intended mathematical scope. A scalar control alone does not qualify
 multiplicity data; missing runtime support is an operational nonresult.
 Theory instructions and receiving evidence remain separate from numerical
 runtime/BLAS qualification. Keep concrete deployment settings private.
+Reuse the qualified runtime for routine jobs. Repeat the affected environment
+controls when setup changes or execution evidence contradicts that qualification,
+not for every submission. Each new mathematical claim still requires its own
+scientific verification.
 
 ### Numerical environment setup
 

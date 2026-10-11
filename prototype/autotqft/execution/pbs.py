@@ -95,15 +95,9 @@ class Cluster:
 
 
 def load(path, name):
-    """Read one entry from the common, operator-owned clusters JSON file."""
+    """Read and validate only the selected private site profile."""
     document = json.loads(Path(path).read_text())
-    profiles = document['clusters']
-    cluster = Cluster(**profiles[name])
-    for other_name, profile in profiles.items():
-        if (other_name != name and tuple(profile.get('ssh_hops', ())) == cluster.ssh_hops
-                and _host(profile['compute_host']) == _host(cluster.compute_host)):
-            raise ValueError('Destination profiles on one PBS endpoint must use distinct physical hosts.')
-    return cluster
+    return Cluster(**document['clusters'][name])
 
 
 def _script(directory, command, cwd, env, compute_host):

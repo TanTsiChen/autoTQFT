@@ -94,7 +94,35 @@ Check the environment:
 The theory check runs the pinned exact Julia stack and may take materially
 longer than the core check.
 
+### Theory environment setup
+
+Theory owns its Python dependencies, exact Julia runtime/project/depot and
+mathematical verification controls. Use the pinned Python requirements and the
+Julia manifest described above in a theory-selected environment. A numerical
+ED/DMRG installation is not a prerequisite or a substitute for this setup.
+Install dependencies into the selected interpreter's environment: exact
+verification replaces `PYTHONPATH` in its child with frozen scientific source,
+so dependencies supplied only through a parent-process overlay are insufficient.
+
+For remote execution, stage the required source and original mathematical
+inputs and select this environment in the ordinary
+[PBS command](../prototype/autotqft/execution/PBS.md). Supply Julia settings and
+thread counts per job. Qualify the actual compute-side complete N/F and N/F/R
+paths, counterexamples, unavailable-runtime behavior and retained-proof reads
+for the intended mathematical scope. A scalar control alone does not qualify
+multiplicity data; missing runtime support is an operational nonresult.
+Theory instructions and receiving evidence remain separate from numerical
+runtime/BLAS qualification. Keep concrete deployment settings private.
+
 ### Numerical environment setup
+
+Numerical research owns its ED/DMRG interpreters, native solvers, math-library
+linkage, per-command threading and scientific controls. A remote
+[PBS command](../prototype/autotqft/execution/PBS.md) selects that qualified
+environment explicitly; it does not load theory's Julia or verifier settings.
+Models and physical conditions, retained states and their numerical readers keep
+their existing interfaces. No category target or new scientific result format
+is introduced by selecting a remote execution destination.
 
 #### Reuse and binary installation before compilation
 

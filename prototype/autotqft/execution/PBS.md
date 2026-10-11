@@ -234,6 +234,30 @@ lost response does not establish that the submitted calculation failed; inspect
 its existing record before deciding on another action. Submissions are not
 automatically retried. PBS rerunning is disabled for these ordinary commands.
 
+## Scientific callers and host access
+
+Theory and full-chain sessions use this same public command interface. The
+controller needs its private profile and ordinary SSH access; the submitted
+process needs its own qualified runtime, source and inputs. Qualification covers
+the actual child processes, not just imports in the controller. Scientific
+owners retain separate environment instructions, tasks and receiving evidence:
+see [theory environment setup](../../../docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
+and [numerical environment setup](../../../docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
+Neither scientific environment is defined by the other's installation. They
+may reuse suitable common dependencies without inheriting each other's solver,
+verifier or research configuration. C receives an ordinary command and does not
+translate scientific tasks or qualify their conclusions.
+
+Availability of this library does not silently change a host's permissions.
+The current `research-files` adapter's `research_run` is a read-confined local
+Python tool with networking denied. It does not become a PBS tool when a
+profile file is present. A session with explicitly authorized ordinary SSH and
+Python control can use this interface directly. Any later PBS exposure in the
+confined file host belongs at that host adapter, with its own execution and
+file grants; it must not add scheduling or remote-path responsibilities to
+category verification, lattice products or numerical operations. Keep local
+execution usable without a cluster profile.
+
 ## Walltime, completion and release
 
 PBS walltime is an enforceable external execution limit, distinct from a research

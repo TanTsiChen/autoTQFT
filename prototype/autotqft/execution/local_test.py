@@ -239,7 +239,8 @@ class LocalCommandTest(unittest.TestCase):
         self.assertTrue((self.root/'finished').exists())
 
     def test_driver_loss_remains_controllable_and_releases_waiting_work(self):
-        job = self.submit('orphan', "import time; print('ready', flush=True); time.sleep(60)")
+        job = self.submit('orphan', "import time; from pathlib import Path; Path('native-ready').touch(); time.sleep(60)")
+        self.wait_file('native-ready')
         self.until(job, lambda x: x['status'] == 'running')
         other = self.submit('next', "from pathlib import Path; Path('next-result').touch()")
         self.until(other, lambda x: x.get('waiting_for') == 'occupied_resources')
@@ -259,7 +260,8 @@ class LocalCommandTest(unittest.TestCase):
         self.assertEqual(state['stop_requested'], signal.SIGKILL)
 
     def test_orphan_natural_exit_releases_without_producer_inspection(self):
-        job = self.submit('orphan', "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)")
+        job = self.submit('orphan', "from pathlib import Path; import time; Path('native-ready').touch();\nwhile not Path('release').exists(): time.sleep(.02)")
+        self.wait_file('native-ready')
         self.until(job, lambda x: x['status'] == 'running')
         self.lose_driver(job)
         other = self.submit('next', 'print(1)')
@@ -375,7 +377,8 @@ class LocalCommandTest(unittest.TestCase):
                 pass
 
     def test_signal_error_is_visible_and_does_not_release_a_live_command(self):
-        job = self.submit('stop-error', 'import time; time.sleep(60)')
+        job = self.submit('stop-error', "import time; from pathlib import Path; Path('native-ready').touch(); time.sleep(60)")
+        self.wait_file('native-ready')
         self.until(job, lambda x: x['status'] == 'running')
         self.lose_driver(job)
         native = os.killpg
@@ -391,25 +394,76 @@ class LocalCommandTest(unittest.TestCase):
         local.stop(job, force=True)
         self.until(job, lambda x: not x['resources_held'])
 
-    def test_forced_stop_does_not_wait_for_its_drivers_pool_lock(self):
-        # Schedule the actual driver inside its normal lock at registration,
-        # waiting admission and finalization. Only the scheduling point changes.
+    def test_concurrent_stop_requests_keep_force_and_signal_errors(self):
+        job = self.submit('concurrent-stop', "import time; from pathlib import Path; Path('native-ready').touch(); time.sleep(60)")
+        self.wait_file('native-ready')
+        self.lose_driver(job)
+        native = os.killpg
+        def denied(pid, sig):
+            if sig:
+                raise PermissionError('signal permission control')
+            return native(pid, sig)
+        with patch.object(local.os, 'killpg', side_effect=denied):
+            with ThreadPoolExecutor(max_workers=4) as workers:
+                observations = list(workers.map(lambda i: local.stop(job, force=i % 3 == 0), range(12)))
+        self.assertTrue(all(x['resources_held'] for x in observations))
+        state = local.inspect(job)
+        self.assertEqual(state['stop_requested'], signal.SIGKILL)
+        self.assertIn('signal permission control', state['stop_error'])
+        local.stop(job)
+        self.until(job, lambda x: x['status'] == 'stopped' and not x['resources_held'])
+
+    def test_another_suspended_lock_owner_cannot_block_observation_or_stop(self):
+        running = self.submit('running', "import time; from pathlib import Path; Path('native-ready').touch(); time.sleep(60)")
+        self.wait_file('native-ready')
+        marker = self.root/'locked'
+        wrapper = self.root/'driver.py'
+        wrapper.write_text('import os,signal,sys\nfrom pathlib import Path\n'
+            'from autotqft.execution import local\noriginal=local._write\n'
+            'def scheduled(path,value):\n'
+            ' if path.name=="state.json" and "waiting_for" in value:\n'
+            f'  Path({str(marker)!r}).touch()\n  os.kill(os.getpid(),signal.SIGSTOP)\n'
+            ' original(path,value)\n'
+            'local._write=scheduled\nlocal._drive(Path(sys.argv[1]))\n')
         spawn = os.posix_spawn
-        for name, acquisition, memory in [('registration', 1, 60),
-                                          ('waiting', 3, 101), ('finalization', 3, 60)]:
+        with patch.object(local.os, 'posix_spawn',
+                lambda executable, argv, env, **kwargs:
+                    spawn(executable, [executable, '-B', str(wrapper), argv[-1]], env, **kwargs)):
+            locked = self.submit('locked', 'print(1)', memory_bytes=101)
+        try:
+            self.wait_file(marker)
+            result = subprocess.run([sys.executable, '-B', '-c',
+                'import sys;from autotqft.execution import local;local.inspect(sys.argv[1]);local.stop(sys.argv[1],force=True)',
+                str(running)], capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.until(running, lambda x: x['status'] == 'stopped' and not x['resources_held'])
+            self.assertTrue(local.inspect(locked)['driver_alive'])
+        finally:
+            local.stop(locked, force=True)
+        self.complete(self.submit('next', 'print(1)'))
+
+    def test_forced_stop_does_not_wait_for_its_drivers_pool_lock(self):
+        # Pause at semantic writes inside the actual driver, rather than count
+        # lock acquisitions (which changes when lifecycle ownership changes).
+        spawn = os.posix_spawn
+        phases = [('registration', "value['status']=='waiting' and 'waiting_for' not in value", 60),
+                  ('waiting', "'waiting_for' in value", 101),
+                  ('admission', "value['status']=='starting'", 60),
+                  ('command-registration', "value['status']=='running'", 60),
+                  ('finalization', "'finished_at' in value", 60)]
+        for name, predicate, memory in phases:
             with self.subTest(phase=name):
                 marker = self.root/(name+'-locked')
                 wrapper = self.root/(name+'-driver.py')
                 wrapper.write_text(
                     'import os,signal,sys\nfrom pathlib import Path\n'
-                    'from contextlib import contextmanager\n'
                     'from autotqft.execution import local\n'
-                    'original=local._lock\ncount=0\n'
-                    '@contextmanager\ndef scheduled(pool):\n'
-                    ' global count\n with original(pool):\n  count+=1\n'
-                    f'  if count=={acquisition}:\n   Path({str(marker)!r}).touch()\n'
-                    '   os.kill(os.getpid(),signal.SIGSTOP)\n  yield\n'
-                    'local._lock=scheduled\nlocal._drive(Path(sys.argv[1]))\n')
+                    'original=local._write\n'
+                    'def scheduled(path,value):\n'
+                    f' if path.name=="state.json" and ({predicate}):\n'
+                    f'  Path({str(marker)!r}).touch()\n'
+                    '  os.kill(os.getpid(),signal.SIGSTOP)\n original(path,value)\n'
+                    'local._write=scheduled\nlocal._drive(Path(sys.argv[1]))\n')
                 def launch(executable, argv, env, **kwargs):
                     return spawn(executable, [executable, '-B', str(wrapper), argv[-1]], env, **kwargs)
                 with patch.object(local.os, 'posix_spawn', launch):
@@ -425,7 +479,9 @@ class LocalCommandTest(unittest.TestCase):
                     # A timeout fails the regression without hanging its test
                     # runner or leaving a suspended owner for teardown.
                     stopped = subprocess.run([sys.executable, '-B', '-c',
-                        'import sys;from autotqft.execution import local;local.stop(sys.argv[1],force=True)',
+                        'import sys;from autotqft.execution import local;'
+                        'local.inspect(sys.argv[1]);local.stop(sys.argv[1]);'
+                        'local.stop(sys.argv[1],force=True)',
                         str(job)], capture_output=True, text=True, timeout=5)
                     self.assertEqual(stopped.returncode, 0, stopped.stderr)
                 finally:
@@ -614,13 +670,102 @@ class LocalCommandTest(unittest.TestCase):
         self.assertFalse((self.root/'unwanted').exists())
         self.complete(self.submit('next', 'print(1)'))
 
+    def test_force_stop_owns_bootstrap_before_and_after_command_pid_publication(self):
+        spawn = os.posix_spawn
+        for before_publication in (True, False):
+            with self.subTest(before_publication=before_publication):
+                name = 'before-pid' if before_publication else 'after-pid'
+                site = self.root/name; site.mkdir()
+                ready = site/'bootstrap-ready'
+                driver_ready = site/'driver-paused'
+                unwanted = site/'science-ran'
+                (site/'sitecustomize.py').write_text(
+                    'import os,signal,sys\nfrom pathlib import Path\n'
+                    "if '--command' in sys.argv:\n"
+                    f' Path({str(ready)!r}).write_text(str(os.getpid()))\n'
+                    ' os.kill(os.getpid(),signal.SIGSTOP)\n')
+                wrapper = site/'driver.py'
+                wrapper.write_text(
+                    'import os,signal,sys,time\nfrom pathlib import Path\n'
+                    'from autotqft.execution import local\n'
+                    'original=local.subprocess.Popen\n'
+                    'def scheduled(*args,**kwargs):\n p=original(*args,**kwargs)\n'
+                    f' while not Path({str(ready)!r}).exists(): time.sleep(.01)\n'
+                    f' Path({str(driver_ready)!r}).touch()\n'
+                    ' os.kill(os.getpid(),signal.SIGSTOP)\n return p\n'
+                    'local.subprocess.Popen=scheduled\nlocal._drive(Path(sys.argv[1]))\n')
+                def launch(executable, argv, env, **kwargs):
+                    if before_publication:
+                        argv = [executable, '-B', str(wrapper), argv[-1]]
+                    return spawn(executable, argv, env, **kwargs)
+                with patch.object(local.os, 'posix_spawn', launch):
+                    job = self.submit(name, f'from pathlib import Path; Path({str(unwanted)!r}).touch()',
+                        env={'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')})
+                try:
+                    self.wait_file(ready)
+                    if before_publication:
+                        self.wait_file(driver_ready)
+                    else:
+                        self.until(job, lambda x: x['status'] == 'running')
+                    state = local.inspect(job)
+                    self.assertEqual('pid' in state, not before_publication)
+                    self.assertEqual(os.getpgid(int(ready.read_text())), state['driver']['pid'])
+                    self.assertTrue(state['resources_held'])
+                    result = subprocess.run([sys.executable, '-B', '-c',
+                        'import sys;from autotqft.execution import local;local.stop(sys.argv[1],force=True)',
+                        str(job)], capture_output=True, text=True, timeout=5)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.until(job, lambda x: x['status'] == 'stopped' and not x['resources_held'])
+                    self.assertFalse(unwanted.exists())
+                    self.complete(self.submit(name+'-next', 'print(1)'))
+                finally:
+                    identity = json.loads((job/'state.json').read_text())['driver']
+                    try:
+                        os.killpg(identity['pid'], signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+
+    def test_driver_loss_before_native_exec_does_not_start_science(self):
+        site = self.root/'bootstrap'; site.mkdir()
+        (site/'sitecustomize.py').write_text(
+            "import sys,time\nfrom pathlib import Path\nif '--command' in sys.argv:\n"
+            " Path('launcher-ready').touch()\n while not Path('launcher-release').exists(): time.sleep(.02)\n")
+        job = self.submit('lost-before-exec', "from pathlib import Path; Path('unwanted').touch()",
+                          env={'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')})
+        self.wait_file('launcher-ready')
+        self.assertTrue(self.lose_driver(job)['resources_held'])
+        following = self.submit('next', 'print(1)')
+        self.until(following, lambda x: x.get('waiting_for') == 'occupied_resources')
+        (self.root/'launcher-release').touch()
+        self.complete(following)
+        state = local.inspect(job)
+        self.assertEqual(state['status'], 'interrupted')
+        self.assertFalse(state['resources_held'])
+        self.assertFalse((self.root/'unwanted').exists())
+
+    def test_unreaped_driver_does_not_keep_resources_in_another_client(self):
+        job = self.submit('unreaped', 'print(1)')
+        # Do not inspect/reap the producer: test the other client's admission,
+        # including systems returning EPERM for killpg(0) on a zombie group.
+        deadline = time.monotonic()+15
+        pid = json.loads((job/'state.json').read_text())['driver']['pid']
+        while psutil.Process(pid).status() != psutil.STATUS_ZOMBIE:
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(.02)
+        client = subprocess.run([sys.executable, '-B', '-c',
+            'import sys,json;from autotqft.execution import local;print(json.dumps(local.inspect(sys.argv[1])))',
+            str(job)], capture_output=True, text=True, timeout=5, check=True)
+        state = json.loads(client.stdout)
+        self.assertEqual(state['status'], 'completed')
+        self.assertFalse(state['resources_held'])
+        self.complete(self.submit('next', 'print(1)'))
+
     def test_wrong_process_birth_binding_does_not_signal_another_command(self):
         old = self.submit('old', 'print(1)'); self.complete(old)
         other = self.submit('other', 'import time; time.sleep(60)', memory_bytes=40)
         state = self.until(other, lambda x: x['status'] == 'running')
         saved = json.loads((old/'state.json').read_text())
-        saved.update(status='running', driver=dict(state['driver'], created_at=0),
-                     command_process=dict(state['command_process'], created_at=0))
+        saved.update(status='running', driver=dict(state['driver'], created_at=0))
         (old/'state.json').write_text(json.dumps(saved))
         local.stop(old, force=True)
         self.assertEqual(local.inspect(other)['status'], 'running')

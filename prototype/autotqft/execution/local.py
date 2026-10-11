@@ -22,7 +22,8 @@ import time
 import psutil
 
 THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
-              'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS')
+              'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS',
+              'NUMBA_NUM_THREADS')
 TERMINAL = {'completed', 'failed', 'stopped'}
 
 
@@ -194,8 +195,8 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
     reviewed process allowance. C accounts that value unchanged; it neither
     calls a numerical estimator nor adds another margin or RSS kill limit.
     threads declares CPU occupation and sets each supported library's thread
-    environment before startup, including MKL_NUM_THREADS and
-    VECLIB_MAXIMUM_THREADS. These are not a
+    environment before startup, including MKL_NUM_THREADS,
+    VECLIB_MAXIMUM_THREADS and NUMBA_NUM_THREADS. These are not a
     process-wide CPU limit; independent native thread pools can overlap.
     """
     requirements = _requirements(memory_bytes, threads)

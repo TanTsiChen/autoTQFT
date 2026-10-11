@@ -151,7 +151,14 @@ Importing research grants no program-installation or scientific-admission author
   The policy refuses to compose the operator outside `ask` mode. See the
   [operator guide](docs/OPERATOR_GUIDE.md#24-the-operator-surface).
 
-These surfaces use one serial Python Worker per research run, independently
+The optional **`autotqft-files`** profile is selected with
+`--program research-files --file-config <local-grants.json>` and an explicit
+research task. It reads/writes granted ordinary files and submits detached
+commands through C, without a scientific Worker. `pause` and `finish` end the
+native turn with different meanings. See the
+[ordinary-file operating guide](../../docs/INSTALL_AND_OPERATE.md#ordinary-file-numerical-research).
+
+The other role surfaces use one serial Python Worker per research run, independently
 owned by tmux. Short file-based control calls admit and observe operations;
 waiting or releasing the DSH connection does not cancel accepted computation.
 A pending tool result supplies its operation identifier for `autotqft_operation`.

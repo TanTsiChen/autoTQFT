@@ -84,3 +84,32 @@ These observations do not themselves establish exclusivity or qualify a new
 scientific campaign. The PR remains draft pending the actual receiving controls
 and independent review. Theory's in-progress exact-verifier parallelism remains
 with its owner; no uncommitted theory or numerical source is imported here.
+
+## Site-policy outcome on the merged base
+
+The bounded controls used committed source `282724a6c`, with separate original
+job directories and runtime selections for theory and numerics. Both first
+submissions returned native exit status 32 before returning a job identifier.
+Neither controller automatically resubmitted its original command. Inspection
+of those original directories and the queue found no started control.
+
+A separate minimal, non-scientific submission retained the native diagnostic:
+whole-host exclusivity conflicts with the site's CPU-pool arrangement and an
+administrator-provided exclusive-host job is required. It also retained the
+requested exclusive placement without falling back to shared execution.
+This is a site-policy refusal, not a category/numerical result or a reason to
+add a scheduler, modify site configuration or inflate resource requests in C.
+
+Consequently the two-command exclusivity control and in-allocation capacity
+observations remain unqualified. PR #251 stays draft; issue #246 requires the
+authorized site owner to provide and qualify a supported exclusive allocation.
+The code/publication update keeps the reviewed #227 boundary intact and the
+common development gate passes on the combined source. Native receipts and
+diagnostics remain in the existing private work unit; no new scientific output
+or whole-study copy is created.
+
+The next independent full-chain unit is PR #242's research attention and
+same-role continuation review. Its local command/re-entry checks do not depend
+on this site's exclusive-placement capability. Hosted remote access (#247)
+still needs its own qualified execution and domain receiving before a broader
+autonomous-remote claim.

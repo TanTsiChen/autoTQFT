@@ -17,7 +17,7 @@ from autotqft.lattice import materials
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
-from autotqft.realization.lattice_task import binding, json_text, read_task
+from autotqft.realization.lattice_task import binding, json_text
 
 
 REPO = Path(__file__).resolve().parents[3]
@@ -159,6 +159,15 @@ class Host:
         workspace.mkdir(exist_ok=True)
         hosts = root / 'hosts'
         hosts.mkdir(exist_ok=True)
+        def read_delivery(path):
+            if not path.exists():
+                return None
+            raw = json.loads(path.read_bytes())
+            report = {'file': raw['file'], 'sha256': raw['sha256'], 'byte_count': raw['bytes']}
+            for ref in [report, *raw.get('files', {}).values()]:
+                if not checked_file(ref).resolve().is_relative_to(workspace):
+                    raise ValueError('Delivered evidence is outside its scientific workspace.')
+            return {'status': 'delivered', 'report': report, 'files': raw.get('files', {})}
         previous = attempts(hosts, role)
         # A durable delivery is usable even if the launcher subsequently failed.
         delivered = next((p / 'delivered.json' for p in reversed(previous)
@@ -184,22 +193,15 @@ class Host:
                        'scientific uncertainty may remain in that assessment. Deliver your report, '
                        'selecting completed cited text records in files. Do not freeze mutable progress '
                        'or scratch; numerical arrays remain in their original files.')
-            code = self.launch('research-files', grants, run, prompt=prompt)
-            delivered = run / 'delivered.json'
-            disposition = research_invocation.returned(run, code, self.review_seconds)
+            result, disposition = research_invocation.invoke(run,
+                lambda: self.launch('research-files', grants, run, prompt=prompt),
+                lambda: read_delivery(run / 'delivered.json'), self.review_seconds)
             if disposition['status'] != 'delivered':
                 return {**disposition, 'stage': role}
-        raw = json.loads(delivered.read_bytes())
-        report = {'file': raw['file'], 'sha256': raw['sha256'], 'byte_count': raw['bytes']}
-        path = checked_file(report)
-        if not path.resolve().is_relative_to(workspace):
-            raise ValueError('Delivered report is outside its scientific workspace.')
-        records = raw.get('files', {})
-        for ref in records.values():
-            path = checked_file(ref)
-            if not path.resolve().is_relative_to(workspace):
-                raise ValueError('Delivered record is outside its scientific workspace.')
-        result = {'status': 'delivered', 'report': report, 'files': records}
+        else:
+            # A new explicit entry may receive an earlier committed delivery,
+            # including one retained during interruption, without relaunch.
+            result = read_delivery(delivered)
         store(receipt, result)
         return result
 
@@ -282,25 +284,17 @@ class Host:
         previous = attempts(root / 'hosts', 'feedback')
         if previous and (previous[-1] / 'worker/ledger.json').exists():
             latest = previous[-1]
-            decision = study_handoff.read_lattice_decision(latest, checkpoint=True)
-            if read_task(task) != read_task(latest / 'lattice/inputs'):
-                raise ValueError('Lattice feedback used different inputs.')
+            decision = study_handoff.read_lattice_decision(latest, checkpoint=True, task=task)
             if decision is not None:
                 return {'status': 'feedback_ready', 'episode': str(root), 'feedback_run': str(latest)}
         run = root / 'hosts' / ('feedback-%04d' % (len(previous) + 1))
-        code = self.launch('lattice-proposal', task, run,
-            **({'resume': previous[-1]} if previous and (previous[-1] / 'worker/ledger.json').exists()
-               else {'prompt': 'Read both original reports and decide the next research action.'}))
-        try:
-            decision = study_handoff.read_lattice_decision(run)
-            if read_task(task) != read_task(run / 'lattice/inputs'):
-                raise ValueError('Lattice feedback used different inputs.')
-            ready = decision is not None
-        except (OSError, ValueError):
-            ready = False
-        return {'status': 'feedback_ready' if ready else 'stage_incomplete',
-                'stage': 'lattice_feedback', 'episode': str(root), 'feedback_run': str(run),
-                'launch_returncode': code}
+        decision, disposition = research_invocation.invoke(run,
+            lambda: self.launch('lattice-proposal', task, run,
+                **({'resume': previous[-1]} if previous and (previous[-1] / 'worker/ledger.json').exists()
+                   else {'prompt': 'Read both original reports and decide the next research action.'})),
+            lambda: study_handoff.read_lattice_decision(run, task=task), self.review_seconds)
+        return {**disposition, 'status': 'feedback_ready' if disposition['status'] == 'delivered' else disposition['status'],
+                'stage': 'lattice_feedback', 'episode': str(root), 'feedback_run': str(run)}
 
 
 def main():
@@ -346,10 +340,13 @@ def main():
                     'checks': selection['checks']}
     elif args.proposal_task:
         research = root / 'proposal-run'
-        code = host.launch('lattice-proposal', Path(args.proposal_task).resolve(), research,
-                           prompt='Read the prepared research question and deliver a cited decide action.')
-        if code != 0:
-            print(json_text({'status': 'stage_incomplete', 'stage': 'lattice-proposal', 'run': str(research)}))
+        task = Path(args.proposal_task).resolve()
+        _, disposition = research_invocation.invoke(research,
+            lambda: host.launch('lattice-proposal', task, research,
+                prompt='Read the prepared research question and deliver a cited decide action.'),
+            lambda: study_handoff.read_lattice_decision(research, task=task), host.review_seconds)
+        if disposition['status'] != 'delivered':
+            print(json_text({**disposition, 'stage': 'lattice-proposal', 'run': str(research)}))
             return 1
     else:
         research = Path(args.research_run).resolve(strict=True)
@@ -368,8 +365,7 @@ def main():
         max_rounds=args.max_research_rounds, max_check_rounds=args.max_check_rounds,
         max_studies=args.max_studies, study=study)
     print(json_text(result))
-    return 1 if result['status'] in {'stage_incomplete', 'host_unavailable', 'host_interrupted',
-                                   'host_active', 'research_pending'} else 0
+    return 1 if result['status'] in research_invocation.INCOMPLETE else 0
 
 
 if __name__ == '__main__':

@@ -97,7 +97,7 @@ def lattice_resource_reader(root, references, reader):
 
 
 
-def read_lattice_decision(run, *, checkpoint=False):
+def read_lattice_decision(run, *, checkpoint=False, task=None):
     """Read a committed decision and its selected evidence, not an entire run.
 
     Invocation discovery owns the input/ledger join. Independent product readers
@@ -111,14 +111,17 @@ def read_lattice_decision(run, *, checkpoint=False):
     reader = materials.reader()
     worker, _, references = lattice_checkpoint(run, checkpoint=checkpoint, reader=reader)
     ledger = worker['lattice_proposal']
+    root = Path(run) / 'lattice'
+    prepared = read_task(root / 'inputs')
+    if task is not None and read_task(task) != prepared:
+        raise ValueError('The lattice decision did not consume its prepared inputs.')
     ref = ledger.get('decision')
     if ref is None:
         # Pre-cutover archives have no explicit decision receipt. Their existing
         # reader owns that one-time interpretation; new products never use it.
         return reopen_lattice_run(run, checkpoint=checkpoint).get('decision')
-    root = Path(run) / 'lattice'
     read = lattice_resource_reader(root, references, reader)
-    _, inputs, manifest = read_task(root / 'inputs')
+    _, inputs, manifest = prepared
     if binding(manifest) != ledger['input_binding']:
         raise ValueError('The decision invocation changed its prepared inputs.')
     feedback = read_research_feedback({'inputs/' + name: raw for name, raw in inputs.items()})

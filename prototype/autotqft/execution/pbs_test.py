@@ -176,6 +176,38 @@ elif name=='qdel': (root/'cancelled').touch()
                 self.assertEqual(state['command_exit']['job_id'],'42.server.example.invalid')
                 self.assertGreater(state['command_exit']['finished_at'],0)
 
+    def test_command_paths_and_arguments_keep_their_literal_meaning(self):
+        directory=self.root/'run=1 quoted'
+        directory.mkdir()
+        executable=directory/'compute=phase'
+        marker=self.root/'executed.json'
+        executable.write_text('#!'+sys.executable+'\n'
+            'import json,os,sys\nfrom pathlib import Path\n'
+            f'Path({str(marker)!r}).write_text(json.dumps(sys.argv[1:]))\n'
+            'raise SystemExit(int(os.environ["RESULT_CODE"]))\n')
+        executable.chmod(0o700)
+        spellings=[str(executable),str(executable.relative_to(self.root)),executable.name]
+        for index,spelling in enumerate(spellings):
+            for code,args in [(0,[]),(17,['a b','literal=$(false)',"quote'\nnext"])]:
+                with self.subTest(spelling=index,exit_code=code):
+                    marker.unlink(missing_ok=True)
+                    job=pbs.submit(self.cluster,f'literal-{index}-{code}',[spelling,*args],
+                        cwd=str(self.root),memory_bytes=1025,threads=3,
+                        env={'PATH':str(directory),'RESULT_CODE':str(code),'PBS_JOBID':'child-value'})
+                    self.assertTrue(marker.exists(),Path(job,'output.log').read_text())
+                    self.assertEqual(json.loads(marker.read_text()),args)
+                    state=pbs.inspect(self.cluster,job)
+                    self.assertEqual(state['status'],'completed' if code==0 else 'failed')
+                    self.assertEqual(state['exit_code'],code)
+                    self.assertEqual(state['command_exit']['job_id'],'42.server.example.invalid')
+
+    def test_runtime_startup_failure_keeps_a_failed_receipt(self):
+        job=pbs.submit(self.cluster,'missing-runtime',['unavailable-runtime'],
+            cwd=str(self.root),memory_bytes=1025,threads=1,env={'PATH':str(self.bin)})
+        state=pbs.inspect(self.cluster,job)
+        self.assertEqual(state['status'],'failed')
+        self.assertEqual(state['exit_code'],127)
+
     def test_termination_is_failed_without_scheduler_history(self):
         (self.root/'defer-command').touch()
         shells=[['sh']]

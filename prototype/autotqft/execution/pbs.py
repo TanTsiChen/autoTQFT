@@ -126,9 +126,12 @@ def _script(directory, command, cwd, env, compute_host):
         ' || { echo "Unexpected execution host; command not started" >&2; exit 125; }',
         'printf \'{"hostname":"%s"}\\n\' "$actual_host" > '+q(directory+'/execution.json'),
         'cd -- '+q(cwd)+' || exit',
-        # Runtime selection belongs to the child. PATH and PBS_JOBID overrides
-        # must not change the wrapper's utilities or completion identity.
-        shlex.join(['env', *[key+'='+value for key, value in env.items()], *command]), '',
+        # Keep child settings separate from the receipt writer. A subshell also
+        # keeps argv[0] out of env's NAME=VALUE grammar (paths may contain '=').
+        '(',
+        *['  export '+q(key+'='+value)+' || exit' for key, value in env.items()],
+        '  command -- '+shlex.join(command),
+        ')', '',
     ])
 
 

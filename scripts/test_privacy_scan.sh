@@ -210,6 +210,26 @@ expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"$probe_host\
 expect_cluster_finding private_ssh_destination "ssh://$probe_host"
 probe_host=synthetic-private-node.lab.invalid
 expect_cluster_finding private_cluster_setting "$server_field=record.get(\"host\", \"$probe_host\")"
+expect_cluster_finding private_ssh_destination "{\"ssh_hops\":[],\"login_hosts\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"login.example.invalid\"],\"ssh_hops\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "{\"clusters\":{\"a\":{\"login_hosts\":[\"login.example.invalid\"]},\"b\":{\"login_hosts\":[\"$probe_host\"]}}}"
+expect_cluster_finding private_ssh_destination "$(printf '{\"ssh_hops\":[\n\"login.example.invalid\"\n],\"login_hosts\":[\"%s\"]}' "$probe_host")"
+expect_cluster_finding private_ssh_destination "$(printf '{\"ssh_hops\":[],\n\"login_hosts\":[\n\"%s\"\n]}' "$probe_host")"
+expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"login.example.invalid\"],\"ssh_hops\":[\"process.env.synthetic_private_node\"]}"
+expect_cluster_finding private_cluster_setting "$host_field=os.getenv(\"COMPUTE_HOST\", \"$probe_host\")"
+expect_cluster_finding private_cluster_setting "$host_field=process.env.COMPUTE_HOST || \"$probe_host\""
+expect_cluster_finding private_cluster_setting "$host_field='os.getenv(\"COMPUTE_HOST\")'"
+expect_cluster_finding private_cluster_setting "$host_field=\"process.env.COMPUTE_HOST\""
+for expression in 'os.getenv("CLUSTER_HOST")' 'os.environ["COMPUTE_HOST"]' 'process.env.COMPUTE_HOST'; do
+  for ending in '' ';' ', "label": "example"}'; do
+    printf '%s=%s%s\n' "$host_field" "$expression" "$ending" >"$repo/cluster-probe.txt"
+    if ! output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1); then
+      printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_environment_reference' >&2
+      exit 1
+    fi
+    cluster_cases=$((cluster_cases + 1))
+  done
+done
 printf '"login_%s": ["private-login"]\n' 'hosts' >"$repo/cluster-probe.txt"
 output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
 if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_ssh_destination'; then

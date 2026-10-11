@@ -134,6 +134,12 @@ cat >"$tmp/scan_engine.pl" <<'PERL'
 use strict;
 use warnings;
 
+my $environment_lookup = qr{(?:
+  process\.env\.[A-Za-z_][A-Za-z0-9_]*
+  | os\.getenv\(\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\)
+  | os\.environ\[\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\]
+)}x;
+
 sub value {
   my ($raw) = @_;
   $raw =~ s/^\s+|\s+$//g;
@@ -149,9 +155,7 @@ sub safe_value {
   return 1 if $v =~ /^\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})$/;
   return 1 if $v =~ /^\$\{\{\s*(?:secrets|env|vars)\.[A-Za-z_][A-Za-z0-9_]*\s*\}\}$/;
   return 0 if $literal;
-  return 1 if $v =~ /^process\.env\.[A-Za-z_][A-Za-z0-9_]*$/;
-  return 1 if $v =~ /^os\.getenv\(\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\)$/;
-  return 1 if $v =~ /^os\.environ\[\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\]$/;
+  return 1 if $v =~ /^$environment_lookup$/;
   return 0;
 }
 
@@ -185,6 +189,9 @@ sub safe_ssh_destination {
 sub safe_cluster_setting {
   my ($raw) = @_;
   return 1 if safe_ssh_destination($raw);
+  # Runtime expressions are permitted only as unquoted scalar source values.
+  # Lists, URI authorities and quoted scalars remain literal destinations.
+  return 1 if $raw =~ /^$environment_lookup\s*(?:[,;}\])]|$)/;
   # Only scalar source syntax may be a field reference. Bare dotted values
   # are also DNS names; list members and URI authorities are always literals.
   # An explicit call delimiter or following keyword argument disambiguates
@@ -256,15 +263,14 @@ sub scan_handle {
       $finding->($line_number, 'private_cluster_setting') unless safe_cluster_setting($setting);
     }
     my $hop_text = $line;
-    if ($line =~ /["']?(?:ssh_hops|login_hosts)["']?\s*[:=]\s*\[(.*)/) {
-      $ssh_hops = 1;
-      $hop_text = $1;
-    }
-    if ($ssh_hops) {
-      while ($hop_text =~ /["']([^"']*)["']|(\])/g) {
-        if (defined $2) { $ssh_hops = 0; last; }
-        $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($1);
+    while (1) {
+      if (!$ssh_hops) {
+        last unless $hop_text =~ /["']?(?:ssh_hops|login_hosts)["']?\s*[:=]\s*\[/g;
+        $ssh_hops = 1;
       }
+      last unless $hop_text =~ /(["'])((?:\\.|(?!\1).)*?)\1|(\])/g;
+      if (defined $3) { $ssh_hops = 0; next; }
+      $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($2);
     }
     while ($line =~ m{\bssh://([^\s/"'<>]+)}g) {
       $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($1);

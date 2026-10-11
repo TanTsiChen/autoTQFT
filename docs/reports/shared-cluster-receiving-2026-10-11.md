@@ -84,3 +84,42 @@ history absent. Forty privacy controls cover compact/pretty JSON, shell/YAML
 settings, host lists, SSH URIs, safe examples and nondisclosing diagnostics.
 These checks extend the execution boundary; original remote scientific receiving
 retains its original source and scope. Active computations are unchanged.
+
+## Command and source-context review follow-through
+
+Independent review of `15cc21706` reproduced three remaining boundary errors:
+an executable containing `=` could be consumed as an environment assignment and
+reported complete without running; only the first host list on a compact JSON
+line was inspected; and permitted scalar environment lookups were rejected as
+literal hostnames. The third regression came from the preceding literal-context
+repair. Passing its original controls did not qualify these additional inputs.
+
+The command wrapper now applies child settings in a subshell and invokes the
+literal command through the shell's `command` builtin. The parent still owns
+receipt generation and PBS identity. Environment declaration and startup failures
+remain nonzero; quoting, PATH lookup and argument boundaries remain explicit.
+There is no new execution owner or scheduler. Local C already passes argv and
+environment separately and needs no analogous correction.
+
+The scanner walks every host list, continuing after each closing bracket and
+across line breaks. One environment-expression pattern is shared with its
+existing value checks, but only unquoted scalar source values may use that
+exception. Quoted values, list members and URI authorities retain literal
+semantics; literal fallbacks are still rejected. This remains a plaintext lint,
+not a general source evaluator or configuration parser.
+
+Validation covers 54 unchanged local-command controls and all 28 PBS controls,
+including the six newly reproduced executable-path/argument cases, missing
+runtime startup, child-only environments and signal interruption under the
+available sh, Bash POSIX and dash shells. All 61 privacy self-tests pass, including
+compact/multiline multiple lists, later profiles, safe runtime references and
+unsafe quoted/fallback values. An intermediate shell invocation failed the dash
+controls before correction; original failed logs remain retained. The repaired
+shell path also passes 24 separate generated-script controls for literal names,
+PATH lookup, argument values and successful/nonzero receipts across those shells.
+
+These are actual local processes with PBS control-command fixtures, not fresh
+site-scheduler or scientific qualification. Earlier remote results keep their
+original source. Whole-host placement and confined research-host access remain
+separate receiving tasks. This repair is prepared for independent PR review;
+no merge or automatic restart of active calculations is part of it.

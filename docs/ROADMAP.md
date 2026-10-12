@@ -1049,6 +1049,9 @@ normally lead characterization. Independent TEE is selected support or a
 cross-check, not a compulsory stage; T has its own applicability. Keep the
 entropy tools qualified without demanding their repeated use in each study.
 Focused method/decision tests continue independently of long E2E campaigns.
+The [retained-state general-agent control](reports/numerical-modular-priority-qualification-2026-10-12.md)
+qualifies useful finite modular follow-through and selected entropy stopping.
+It does not replace difficult-MES or actual comparison/feedback receiving.
 
 The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 are merged: ED solve/state and observations, native MPS and observations,

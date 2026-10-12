@@ -496,9 +496,14 @@ The current research priority (#266) is low-energy evidence and its physical
 origin, then suitable MES/S characterization of supported candidates.
 Independent TEE is supporting evidence or a cross-check when useful; T is
 qualified separately. The general role and on-demand notes now express this
-priority. Focused decision and comparison/feedback qualification remains open;
-guidance changes alone do not complete autonomous release. Numerical receiving
-of #257/#262 is the immediate full-chain E2E input dependency.
+priority. A fresh general-role retained-state test supplies positive finite
+modular follow-through, a justified stop of microscopic TEE refinement and a
+correct conventional-span explanation; independent checks cover 48 entropy
+rays and 32 label branches. See the
+[focused receiving report](docs/reports/numerical-modular-priority-qualification-2026-10-12.md).
+Difficult/incomplete MES and actual comparison/feedback qualification remain
+open; this does not complete autonomous release. Numerical receiving of
+#257/#262 is the immediate full-chain E2E input dependency.
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the

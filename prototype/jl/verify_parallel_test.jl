@@ -9,6 +9,43 @@ const EB = Verify.EquationBlocks
 const PIO = Verify.SpecIO
 const NTHREADS = Threads.nthreads(:default)
 
+@testset "coarse scalar blocks preserve every pentagon and both hexagons" begin
+    mktempdir() do root
+        rank = 6
+        label(a) = string(mod(a,rank))
+        spec = Dict("schema"=>"spec@v3", "indexing"=>"scalar@v1",
+            "labels"=>label.(0:rank-1), "unit"=>label(0),
+            "N"=>[[label(a),label(b),label(a+b),1] for a in 0:rank-1 for b in 0:rank-1],
+            "F"=>Dict(join(label.((a,b,c,a+b+c,a+b,b+c)),"|")=>Dict("rat"=>[1,1])
+                for a in 1:rank-1 for b in 1:rank-1 for c in 1:rank-1),
+            "R"=>Dict(join(label.((a,b,a+b)),"|")=>Dict("rat"=>[1,1])
+                for a in 1:rank-1 for b in 1:rank-1))
+        path=joinpath(root,"cyclic.json")
+        write(path,JSON.json(spec))
+        for (operation, phase, total) in (
+                (Verify.ClosedScalar.verify_fusion_extension,"SCALAR_PENTAGON",rank^5),
+                (Verify.ClosedScalar.verify_braiding,"SCALAR_HEXAGON",2rank^4))
+            loaded=Verify._load_complete_category(path)[2]
+            for threads in unique([1,NTHREADS])
+                events=[]
+                @test operation(loaded;threads=threads,progress=e->push!(events,e))[1]==:PROVED
+                terminal=only(filter(e->e.phase==phase && e.state=="RETURNED",events))
+                @test terminal.completed==terminal.total==total
+            end
+            # Several failing blocks must retain the original traversal's first
+            # counterexample; the complete positive denominator stays unchanged.
+            table=phase=="SCALAR_PENTAGON" ? loaded.data[4] : loaded.data[5]
+            for key in keys(table)
+                table[key]*=Verify.QQBAR(2)
+            end
+            serial=operation(loaded;threads=1)
+            @test serial[1]==:DISPROVED
+            @test operation(loaded;threads=NTHREADS)==serial
+        end
+    end
+end
+
+
 @testset "bounded iterator, private scratch, joined failures, inert observers" begin
     for threads in unique([1,NTHREADS])
         events = []

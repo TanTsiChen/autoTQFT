@@ -240,11 +240,13 @@ function verify_fusion_extension(loaded; progress = nothing, threads=Threads.nth
     pentagon_progress = start_progress(
         progress, "SCALAR_PENTAGON",
         () -> _scalar_pentagon_equation_count(labels, Nc; support = support))
-    blocks = ((a,b,c,d,e) for a in labels for b in labels for c in labels
-              for d in labels for e in labels)
-    failure = EquationBlocks.check_blocks(blocks; progress=pentagon_progress, threads=threads) do _, (a,b,c,d,e), tracker
+    # A block owns the remaining label loops, not one often-trivial predicate.
+    # Keep their order and exact counters without per-predicate dispatch/locks.
+    blocks = ((a,b) for a in labels for b in labels)
+    failure = EquationBlocks.check_blocks(blocks; progress=pentagon_progress, threads=threads) do _, (a,b), tracker
         local f,g,k,l,h,lhs,rhs
-        for f in support.outputs[(a,b)], g in support.left[(d,e)],
+        for c in labels, d in labels, e in labels,
+            f in support.outputs[(a,b)], g in support.left[(d,e)],
             k in support.right[(a,e)], l in support.outputs[(c,d)]
             # Missing vertices prove this original row is 0=0, not an omission.
             if Nc(f,c,g) && Nc(b,l,k)
@@ -300,32 +302,34 @@ function verify_braiding(
     hexagon_progress = start_progress(
         progress, "SCALAR_HEXAGON",
         () -> _scalar_hexagon_predicate_count(labels, Nc))
-    blocks = ((a,b,c,d,e) for a in labels for b in labels for c in labels
-              for d in labels for e in labels if Nc(e,b,d))
-    failure = EquationBlocks.check_blocks(blocks; progress=hexagon_progress, threads=threads) do _, (a,b,c,d,e), tracker
+    blocks = ((a,b) for a in labels for b in labels)
+    failure = EquationBlocks.check_blocks(blocks; progress=hexagon_progress, threads=threads) do _, (a,b), tracker
         local g,f,F0,lhs1,lhs2,rhs1,rhs2,fac
-        for g in labels
-            Nc(a, g, d) || continue
-            F0 = FK(a, c, b, d, e, g)
-            lhs1 = R(c, a, e) * F0 * R(c, b, g)
-            lhs2 = Rinv(a, c, e) * F0 * Rinv(b, c, g)
-            rhs1 = Z; rhs2 = Z
-            for f in labels
-                fac = FK(c, a, b, d, e, f) * FK(a, b, c, d, f, g)
-                iszero(fac) && continue
-                rhs1 += fac * R(c, f, d)
-                rhs2 += fac * Rinv(f, c, d)
+        for c in labels, d in labels, e in labels
+            Nc(e, b, d) || continue
+            for g in labels
+                Nc(a, g, d) || continue
+                F0 = FK(a, c, b, d, e, g)
+                lhs1 = R(c, a, e) * F0 * R(c, b, g)
+                lhs2 = Rinv(a, c, e) * F0 * Rinv(b, c, g)
+                rhs1 = Z; rhs2 = Z
+                for f in labels
+                    fac = FK(c, a, b, d, e, f) * FK(a, b, c, d, f, g)
+                    iszero(fac) && continue
+                    rhs1 += fac * R(c, f, d)
+                    rhs2 += fac * Rinv(f, c, d)
+                end
+                if !iszero(lhs1 - rhs1)
+                    fail_progress!(tracker, (a, b, c, d, e, g); orientation="hexR")
+                    return (:DISPROVED, "hexR ($a,$b,$c,$d,$e,$g)")
+                end
+                advance_progress!(tracker, (a, b, c, d, e, g); orientation="hexR")
+                if !iszero(lhs2 - rhs2)
+                    fail_progress!(tracker, (a, b, c, d, e, g); orientation="hexRinv")
+                    return (:DISPROVED, "hexRinv ($a,$b,$c,$d,$e,$g)")
+                end
+                advance_progress!(tracker, (a, b, c, d, e, g); orientation="hexRinv")
             end
-            if !iszero(lhs1 - rhs1)
-                fail_progress!(tracker, (a, b, c, d, e, g); orientation="hexR")
-                return (:DISPROVED, "hexR ($a,$b,$c,$d,$e,$g)")
-            end
-            advance_progress!(tracker, (a, b, c, d, e, g); orientation="hexR")
-            if !iszero(lhs2 - rhs2)
-                fail_progress!(tracker, (a, b, c, d, e, g); orientation="hexRinv")
-                return (:DISPROVED, "hexRinv ($a,$b,$c,$d,$e,$g)")
-            end
-            advance_progress!(tracker, (a, b, c, d, e, g); orientation="hexRinv")
         end
         nothing
     end

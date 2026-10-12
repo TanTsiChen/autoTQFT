@@ -21,7 +21,8 @@ joined errors and progress aggregation. The mathematical kernels own every
 predicate. There is no equation-level subprocess/PBS job, saved partial proof,
 global result cache or new scheduling protocol.
 
-Scalar blocks retain all original inner predicates, including support-certified
+Scalar blocks fix an `(a,b)` pair and keep the remaining label loops inside
+the kernel, retaining every original predicate, including support-certified
 zero equalities. Matrix blocks are complete input rows, not only object-label
 blocks: a dominant high-multiplicity object can use several workers without
 repeating each row's prefix contraction for every output entry. The existing
@@ -224,3 +225,61 @@ The ordinary pre-push hook runs the common development gate on the clean final
 commit. Independent review remains required before merge; neither these focused
 tests nor the performance samples establish full release or live-agent research
 qualification.
+
+## Scalar granularity correction — 2026-10-12
+
+The independent review of PR #255 identified a real efficiency regression on
+complete pointed scalar inputs: dispatching each label quintuple created almost
+one work item per cheap predicate. The serial callback/iterator allocation and
+parallel admission/publication locks could cost more than the equations.
+
+The mathematical owner now groups the remaining scalar label loops under each
+`(a,b)` pair, for both pentagon and hexagon traversal. The equations, traversal
+order within a block, support-certified zero predicates, exact total counters
+and first counterexample are unchanged. `EquationBlocks.jl` still owns only
+bounded admission, private progress/scratch and joined failures; it needs no
+new batching policy, size threshold or alternate verifier. Matrix input-row
+blocks retain their existing prefix reuse and are unchanged.
+
+A complete cyclic rank-six regression checks the full positive pentagon and
+both hexagon denominators in one/four-thread execution, then checks the same
+first counterexample with multiple failing blocks. All **59 one-thread and
+85 four-thread block assertions** pass. The **42,897 exact-progress assertions**
+and **39 selected public consumer tests** pass without skips. The public
+selection includes complete/adverse scalar and genuine-multiplicity inputs in
+both thread configurations, original-byte cold reads and native failure
+classification.
+
+The original review's C32 workload was repeated through
+`verify_record(..., braided=False)`, retaining the original record and
+reopening it. Complete N uses cyclic addition; every admissible nonunit F is
+one, and R is empty. All three configurations return the same positive checks,
+original input and **33,554,432 pentagon predicates**.
+
+| Source / threads | Complete public path, seconds | Pentagon phase, seconds |
+| --- | ---: | ---: |
+| Main `07c9c6561`, 1 | 33.062 | 5.468 |
+| Corrected scalar blocks, 1 | 33.656 | 5.549 |
+| Corrected scalar blocks, 4 | 28.935 | 1.630 |
+
+The corrected serial path is near the baseline in this sequential shared-host
+sample; the former large regression is absent. Four threads improve the
+pentagon phase and the complete public path. These are measurements, not a
+universal speedup guarantee. The smaller C16 public control also preserves all
+1,048,576 predicates and cold reads; its roughly 12–13.5 seconds total is
+dominated by startup and surrounding work.
+
+Separate warmed C16 calls give about 0.43–0.45 seconds for corrected serial
+execution and 0.30 seconds for four threads, including associator preparation.
+Steady cumulative allocations return to about **61 MB** in both modes, compared
+with about **883 MB / 1,957 MB** on the reviewed serial/four-thread implementation.
+These are cumulative allocations, not peak RSS. No timing threshold or rank
+special case is added to the verifier or its scientific tests.
+
+The same-cause audit includes both scalar traversals, matrix row granularity,
+progress/counterexample behavior and the public original-record consumers.
+Matrix kernels and the shared admission engine were not changed. The original
+remote multiplicity benchmark remains evidence from its producing revision;
+it was not rerun or relabeled as a new measurement. This correction does not
+qualify the full release, live-agent research or PBS site behavior. Updated-head
+independent review and merge remain separate.

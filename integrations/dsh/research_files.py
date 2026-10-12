@@ -196,7 +196,18 @@ class Files:
         if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
             raise ValueError('Use the original single job name.')
         job = self.pool / name
-        if job.exists():
+        present = job.exists()
+        if not present and command is None:
+            raise FileNotFoundError('No original PBS submission with this name.')
+        operation = 'inspect'
+        try:
+            if not present:
+                operation = 'submit'
+                # C exclusively creates the directory. Losing a concurrent
+                # creation is a control nonresult, never permission to reuse
+                # the winner without validating its original request.
+                pbs.submit(cluster, name, command, cwd=str(self.workspace), **requirements)
+            operation = 'inspect'
             request_file = job / 'request.json'
             if not request_file.exists():
                 return {'name': name, 'status': 'submission_unknown',
@@ -209,13 +220,6 @@ class Files:
                 expected['env'] = {**expected['env'], **{k: str(requirements['threads']) for k in pbs.THREAD_ENV}}
                 if any(request[k] != value for k, value in expected.items()):
                     raise ValueError('Use a new name for a changed PBS command or requirement.')
-        elif command is None:
-            raise FileNotFoundError('No original PBS submission with this name.')
-        operation = 'inspect'
-        try:
-            if command is not None and not job.exists():
-                operation = 'submit'
-                pbs.submit(cluster, name, command, cwd=str(self.workspace), **requirements)
             if stop:
                 operation = 'stop'
                 pbs.stop(cluster, str(job))

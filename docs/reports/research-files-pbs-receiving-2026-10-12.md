@@ -101,3 +101,37 @@ submitted in this unit. Numerical issues remain open for numerical-owner review.
 Only small implementation, test and report files are published. Authentication,
 site profiles, raw operational logs, original scientific files and qualification
 installation paths remain outside Git in the originating work unit.
+
+## Concurrent request ownership correction
+
+Independent review of `f1ee7aa6f` reproduced a real isolation defect. The host
+validated an existing request in one branch, then checked directory existence
+again when deciding whether to submit. A competing caller could create its job
+between those observations. The second caller then skipped both submission and
+ownership validation and received the first caller's status, script and output.
+The same interleaving also accepted a different command in the same workspace.
+
+Creation now uses C's exclusive directory creation, followed by one common
+retained-request validation before inspection or stop. A concurrent creation
+loss returns a control nonresult with the original name; it exposes no request
+or scientific output. Re-entry checks workspace, command, environment and
+requirements against the retained request. No new lock, registry, retry loop
+or scheduler is introduced. Local C already checks request identity under its
+pool lock; its submission and host observation paths were inspected and remain
+unchanged.
+
+Both cross-workspace and changed-command controls fail on the reviewed head
+and pass after the correction. The regression also covers different thread
+requirements. Each winner executes one actual confined command under the
+scheduler fixture; the loser cannot observe its output or submit a second
+computation. Existing same-workspace concurrency, lost replies, stop and cold
+re-entry still pass.
+
+All 92 distinct selected Python controls pass after supplying the required
+launcher environment; the initially unconfigured native-preflight test was
+rerun successfully for all three role subcases. The final ten PBS-host tests
+also pass as one suite. Two selected DSH controls pass: frozen PBS grants and
+the actual native PBS-host delivery (scheduler fixture). Eight unrelated DSH
+cases were excluded by this selection. No new live-model campaign or actual
+compute-node allocation was run. The corrected draft requires independent
+review and retains the separate native site/placement obligations above.

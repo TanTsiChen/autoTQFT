@@ -183,6 +183,40 @@ print(os.environ['OMP_NUM_THREADS'])
                 self.files.run('control', script, 64*1024**2, threads)
         self.assertEqual(len(self.submissions()), 1)
 
+    def test_racing_creation_cannot_replace_workspace_or_command_identity(self):
+        self.files.write('original.py', 'print("ORIGINAL_SCIENCE")\n')
+        self.files.write('changed.py', 'print("DIFFERENT_SCIENCE")\n')
+        other = self.root/'other'; other.mkdir()
+        other_files = Files({**self.config, 'workspace': str(other)})
+        other_files.write('original.py', 'print("OTHER_WORKSPACE")\n')
+        for name, contender, script, threads, error in (
+                ('different-owner', other_files, 'original.py', 1, 'another research workspace'),
+                ('different-command', self.files, 'changed.py', 1, 'changed PBS command'),
+                ('different-resources', self.files, 'original.py', 2, 'changed PBS command')):
+            with self.subTest(name=name):
+                job = self.root/'pbs-jobs'/name
+                original_exists = Path.exists
+                raced = False
+                def exists(path):
+                    nonlocal raced
+                    observed = original_exists(path)
+                    if path == job and not observed and not raced:
+                        raced = True
+                        self.files.run(name, 'original.py', 64*1024**2, 1)
+                        self.assertEqual(self.wait(name)['status'], 'completed')
+                    return observed
+                # Publish the original between the contender's existence
+                # observation and next step; commands and PBS receipts are real.
+                with patch.object(Path, 'exists', exists):
+                    result = contender.run(name, script, 64*1024**2, threads)
+                self.assertTrue(raced)
+                self.assertEqual(result['status'], 'observation_unavailable', result)
+                self.assertNotIn('script', result)
+                self.assertNotIn('output_tail', result)
+                with self.assertRaisesRegex(ValueError, error):
+                    contender.run(name, script, 64*1024**2, threads)
+        self.assertEqual(len(self.submissions()), 3)
+
     def test_explicit_stop_preserves_completed_files(self):
         self.files.write('work.py', "import time\nfrom pathlib import Path\nPath('partial.txt').write_text('retained')\ntime.sleep(60)\n")
         self.files.run('control', 'work.py', 64*1024**2, 1)

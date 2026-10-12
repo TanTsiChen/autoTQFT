@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
+import time
 
 from autotqft.lattice import materials
 from autotqft.lattice.numerical_input import prepare_numerical_study
@@ -173,7 +174,16 @@ class Host:
         delivered = next((p / 'delivered.json' for p in reversed(previous)
                           if (p / 'delivered.json').is_file()), None)
         if delivered is None:
-            run = hosts / (role + '-%04d' % (len(previous) + 1))
+            handoff = next((p / 'pending.json' for p in reversed(previous)
+                            if (p / 'pending.json').is_file()), None)
+            pending = None if handoff is None else research_invocation.read_pause(handoff, self.review_seconds)
+            # A pause can outlive a caller that exits before checkpointing.
+            # Honor the latest committed time before launching another model.
+            if (pending is not None and handoff.parent == previous[-1]
+                    and 'attention_error' not in pending and pending['review_at'] > time.time()):
+                return {'status': 'research_pending', 'host': str(previous[-1]), 'stage': role, **pending}
+            ordinal = int(previous[-1].name.rsplit('-', 1)[1]) + 1 if previous else 1
+            run = hosts / (role + '-%04d' % ordinal)
             config = {**self.runtime, 'workspace': str(workspace),
                       'review_interval_seconds': self.review_seconds,
                       'read_paths': [*self.runtime['read_paths'], *map(str, reads)]}
@@ -183,12 +193,22 @@ class Host:
                     raise ValueError('Continue with the host original file grants.')
             else:
                 store(grants, config)
-            prompt += ('\nOn continuation, read existing workspace files and list research_job without a '
-                       'name before submitting anything. Reuse original commands and results; a network '
+            if pending is not None:
+                # Same-role notes, not scientific authority or another role's
+                # target-aware context. Original jobs/output remain the source.
+                prompt += ('\nLast saved handoff from this research role (check against current output):\n'
+                           + pending['reason'] + '\n')
+            prompt += ('\nOn continuation, start with that handoff and inspect original jobs using '
+                       'research_job. Read changed output and the needed sections of notes or method '
+                       'help; a new invocation does not require rereading all documentation or history. '
+                       'List existing jobs before submitting anything. Reuse original commands and results; a network '
                        'or inference interruption does not authorize a second solve. The workspace and '
                        'C jobs survive this host. If research needs later attention (including waiting '
                        'for resources before submission), save useful notes and use research_pause '
-                       'with the next review interval. The caller will return at that time even without '
+                       'with the next review interval and its reason. Choose the interval from the observed '
+                       'stage, progress rate and next decision or possible intervention; review unfamiliar '
+                       'initialization sooner. The host interval is a fallback, not a fixed cadence. '
+                       'The caller will return at that time even without '
                        'new output. Use research_finish only when delivering your final scoped assessment; '
                        'scientific uncertainty may remain in that assessment. Deliver your report, '
                        'selecting completed cited text records in files. Do not freeze mutable progress '
@@ -247,7 +267,7 @@ class Host:
             history.append(prior / 'numerical')
         numerical_inputs = [*inputs.values(), *history]
         numerical = self._files_role(root, 'numerical', numerical_inputs,
-            'You are independent numerical research. Read the supplied model, physical conditions '
+            'You are independent numerical research. On first entry read the supplied model, physical conditions '
             '(absence means unspecified), question.json and the numerical API research guidance. '
             'No target answers are supplied. Use the methods available in this qualified runtime; '
             'choose informative points, sizes and accuracy from the question and evidence. Preserve '
@@ -288,7 +308,8 @@ class Host:
             decision = study_handoff.read_lattice_decision(latest, checkpoint=True, task=task)
             if decision is not None:
                 return {'status': 'feedback_ready', 'episode': str(root), 'feedback_run': str(latest)}
-        run = root / 'hosts' / ('feedback-%04d' % (len(previous) + 1))
+        ordinal = int(previous[-1].name.rsplit('-', 1)[1]) + 1 if previous else 1
+        run = root / 'hosts' / ('feedback-%04d' % ordinal)
         decision, disposition = research_invocation.invoke(run,
             lambda: self.launch('lattice-proposal', task, run,
                 **({'resume': previous[-1]} if previous and (previous[-1] / 'worker/ledger.json').exists()

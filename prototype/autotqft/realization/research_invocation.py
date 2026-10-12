@@ -54,6 +54,29 @@ def interval(value):
     return float(value)
 
 
+def read_pause(path, review_seconds=300):
+    """Read attention timing and render advisory notes without changing them.
+
+    A malformed attention record needs another agent review, not abandoned
+    research. This fallback does not accept a product or touch numerical jobs.
+    """
+    path = Path(path)
+    try:
+        pending = json.loads(path.read_bytes())
+        review_at = interval(pending['review_at'])
+        reason = pending.get('reason')
+        if not isinstance(reason, str):
+            reason = json.dumps(reason, ensure_ascii=False) if reason is not None else ''
+        return {'review_at': review_at, 'reason': reason.strip() or
+                'Review the original jobs and output; no handoff note was supplied.'}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        error = f'{type(exc).__name__}: {exc}'
+        return {'review_at': time.time() + interval(review_seconds),
+                'reason': f'Invalid attention record {path}: {error}. Review original jobs and output; '
+                          'record a new pause with a valid interval if later attention is needed.',
+                'attention_error': error}
+
+
 def invoke(run, launch, read, review_seconds=300):
     """Invoke once, receive a selected product, then decide continuation.
 
@@ -92,6 +115,8 @@ def returned(run, code, review_seconds=300, *, delivered=False):
     """Read invocation intent; only a checked delivery can authorize progress."""
     run = Path(run)
     result = {'status': 'stage_incomplete', 'host': str(run), 'launch_returncode': code}
+    if type(code) is int and (code < 0 or code in (130, 143)):
+        return {**result, 'status': 'host_interrupted'}
     terminal = run / 'turn.json'
     turn = json.loads(terminal.read_bytes()) if terminal.is_file() else {}
     # The ordinary-file adapter records turn.json; the Worker adapter retains
@@ -102,18 +127,13 @@ def returned(run, code, review_seconds=300, *, delivered=False):
         turn = {'kind': body.get('session', {}).get('turn_end_kind')}
         if body.get('terminal', {}).get('state') == 'interrupted':
             turn = {'kind': 'interrupted'}
-    if (type(code) is int and (code < 0 or code in (130, 143))
-            or turn.get('kind') in ('interrupted', 'aborted')):
+    if turn.get('kind') in ('interrupted', 'aborted'):
         return {**result, 'status': 'host_interrupted'}
     if delivered:
         return {**result, 'status': 'delivered'}
     if (run / 'pending.json').is_file():
-        pending = json.loads((run / 'pending.json').read_bytes())
-        review_at = interval(pending['review_at'])
-        if not isinstance(pending['reason'], str) or not pending['reason'].strip():
-            raise ValueError('A pending invocation needs its reason and next action.')
         return {'status': 'research_pending', 'host': str(run),
-                'review_at': review_at, 'reason': pending['reason']}
+                **read_pause(run / 'pending.json', review_seconds)}
     if turn.get('kind') == 'blocked':
         return {**result, 'status': 'host_unavailable',
                 'next_action': 'Resolve the host permission/input requirement, then resume this same research.'}
@@ -153,10 +173,20 @@ def supervise(step, state_path, *, follow=True):
             delay = previous['review_at'] - time.time()
             if delay > 0:
                 time.sleep(delay)
-        result = step()
-        temporary = path.with_suffix(path.suffix + '.tmp')
-        temporary.write_text(json.dumps(result, indent=2) + '\n')
-        os.replace(temporary, path)
+        result = None
+        try:
+            result = step()
+        except Exception as exc:
+            # Preserve the original exception for diagnosis. A failed caller
+            # is not still waiting, and no automatic scientific retry follows.
+            result = {'status': 'stage_incomplete', 'error_type': type(exc).__name__,
+                      'next_action': 'Inspect the caller failure, then resume original research.'}
+            raise
+        finally:
+            if result is not None:
+                temporary = path.with_suffix(path.suffix + '.tmp')
+                temporary.write_text(json.dumps(result, indent=2) + '\n')
+                os.replace(temporary, path)
         if not follow or result.get('status') != 'research_pending':
             return result
         previous = result

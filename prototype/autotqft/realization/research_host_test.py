@@ -397,6 +397,109 @@ class ResearchHostTest(unittest.TestCase):
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.assertEqual((root/'numerical/notes.md').read_text(), 'Next action; no final physical assessment.')
 
+    def test_restart_honors_committed_pause_before_continuation_checkpoint(self):
+        root = self.prepare()
+        # The old continuation is overdue. A separate process commits a later
+        # attention time, then exits before the outer caller saves it.
+        research_host.store(root/'continuation.json', {'status': 'research_pending', 'review_at': 1})
+        script = """
+import json, os, pathlib, sys, time
+run = pathlib.Path(sys.argv[1])/'hosts/numerical-0001'
+run.mkdir(parents=True)
+(run/'pending.json').write_text(json.dumps({'reason': 'Review original output later',
+                                          'review_at': time.time()+.4}))
+os._exit(19)
+"""
+        self.assertEqual(subprocess.run([sys.executable, '-c', script, str(root)], timeout=5).returncode, 19)
+        pending = root/'hosts/numerical-0001/pending.json'
+        original_bytes = pending.read_bytes()
+        due = json.loads(original_bytes)['review_at']
+        original = self.host.launch
+        visits = []
+        def launch(program, task, run, **options):
+            visits.append((run.name, time.time()))
+            self.assertGreaterEqual(visits[-1][1], due)
+            return original(program, task, run, **options)
+        self.host.launch = launch
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual([name for name, _ in visits], ['numerical-0002', 'comparison-0001', 'feedback-0001'])
+        self.assertEqual(pending.read_bytes(), original_bytes)
+
+    def test_resume_carries_same_role_handoff_without_target_context(self):
+        root = self.prepare()
+        original = self.host.launch
+        reasons = {'numerical': 'Original solve: sector 2 is active; read progress.json after its next iteration.',
+                   'comparison': 'TARGET_CONTEXT comparison still needs a convention check.'}
+        seen = {}
+        def launch(program, task, run, **options):
+            if program == 'research-files':
+                role = run.name.split('-')[0]
+                prompt = options['prompt']
+                seen.setdefault(role, []).append(prompt)
+                if role == 'numerical':
+                    self.assertNotIn('TARGET_CONTEXT', prompt)
+                if run.name.endswith('-0001'):
+                    run.mkdir()
+                    research_host.store(run/'pending.json', {'reason': reasons[role],
+                                                            'review_at': time.time()+.01})
+                    return 0
+                self.assertIn(reasons[role], prompt)
+                other = 'comparison' if role == 'numerical' else 'numerical'
+                self.assertNotIn(reasons[other], prompt)
+            return original(program, task, run, **options)
+        self.host.launch = launch
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual({k: len(v) for k, v in seen.items()}, {'numerical': 2, 'comparison': 2})
+
+    def test_plain_response_does_not_stop_ordinary_file_research(self):
+        self.host = research_host.Host({**self.runtime, 'review_interval_seconds': .01}, launch=self.launch)
+        root = self.prepare()
+        visits = []
+        original = self.host.launch
+        def launch(program, task, run, **options):
+            visits.append(run.name)
+            if run.name == 'numerical-0001':
+                run.mkdir()
+                (root/'numerical/notes.md').write_text('Review original output later; no final assessment.')
+                research_host.store(run/'turn.json', {'kind': 'completed'})
+                return 0
+            if run.name == 'numerical-0002':
+                self.assertFalse((root/'numerical-report.json').exists())
+                self.assertTrue((root/'numerical/notes.md').exists())
+            return original(program, task, run, **options)
+        self.host.launch = launch
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual(visits, ['numerical-0001', 'numerical-0002', 'comparison-0001', 'feedback-0001'])
+
+    def test_pause_note_representation_does_not_block_resumed_report_delivery(self):
+        for index, note in enumerate([json.dumps({'reason': {'observation': 'Original job completed',
+                                                'next_action': 'Verify retained output'}, 'review_at': 1}), '{']):
+            with self.subTest(note=note):
+                root = self.prepare(name=f'pause-note-{index}')
+                host = research_host.Host({**self.runtime, 'review_interval_seconds': .01}, launch=self.launch)
+                original = host.launch
+                visits = []
+                def launch(program, task, run, **options):
+                    visits.append(run.name)
+                    if len(visits) == 1:
+                        run.mkdir()
+                        (run/'pending.json').write_text(note)
+                        return 0
+                    if note == '{':
+                        self.assertIn('record a new pause', options['prompt'])
+                    else:
+                        self.assertIn('Verify retained output', options['prompt'])
+                    return original(program, task, run, **options)
+                host.launch = launch
+                with research_host.research_invocation.exclusive(root):
+                    result = research_host.research_invocation.supervise(
+                        lambda: host._files_role(root, 'numerical', list((root/'input').iterdir()),
+                                                'Review original research.'),
+                        root/'continuation.json')
+                self.assertEqual(result['status'], 'delivered')
+                self.assertEqual(visits, ['numerical-0001', 'numerical-0002'])
+                self.assertEqual((root/'hosts/numerical-0001/pending.json').read_text(), note)
+
     def test_concurrent_reentry_does_not_launch_a_second_agent(self):
         root = self.prepare()
         entered, release = threading.Event(), threading.Event()
@@ -455,6 +558,23 @@ class ResearchHostTest(unittest.TestCase):
             self.host.episode(root)
         self.assertEqual(self.calls, [])
         self.assertEqual(json.loads(grants.read_bytes()), changed)
+
+    def test_retiring_an_earlier_attempt_does_not_collide_with_a_retained_attempt(self):
+        for role in ('numerical', 'comparison', 'feedback'):
+            with self.subTest(role=role):
+                root = self.prepare('retired-prefix-' + role)
+                # Only a failed later attempt remains; its directory is not
+                # scientific data and must not determine an ordinal by count.
+                retained = root/'hosts'/(role+'-0002')
+                retained.mkdir(parents=True)
+                (retained/'startup.log').write_text('retained startup diagnostic')
+                def launch(program, task, run, **options):
+                    if run.name.startswith(role+'-'):
+                        self.assertEqual(run.name, role+'-0003')
+                    return self.launch(program, task, run, **options)
+                self.host.launch = launch
+                self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+                self.assertEqual((retained/'startup.log').read_text(), 'retained startup diagnostic')
 
     def test_delivered_report_is_usable_after_launcher_failure(self):
         root = self.prepare()

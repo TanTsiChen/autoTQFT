@@ -51,12 +51,28 @@ def labelled(document, marker):
 class NumericalInputChecks(unittest.TestCase):
     def test_retained_benchmarks_use_joint_physical_input(self):
         root = ROOT / 'harness/benchmarks/numerical'
-        cases = load(root / 'cases.json')
-        self.assertEqual(len({case['case'] for case in cases}), len(cases))
-        for case in cases:
-            with self.subTest(case=case['case']):
-                model = load(root / case['model'])
-                conditions = load(root / case['physical_conditions'])
+        sets = load(root / 'sets.json')
+        self.assertEqual(len({entry['set'] for entry in sets}), len(sets))
+        inputs = {}
+        for entry in sets:
+            manifest = root / entry['cases']
+            cases = load(manifest)
+            self.assertEqual(len({case['case'] for case in cases}), len(cases))
+            for case in cases:
+                if case['model'] is None:
+                    self.assertIsNone(case['physical_conditions'])
+                    continue
+                self.assertIsNotNone(case['physical_conditions'])
+                paths = tuple((manifest.parent / case[key]).resolve()
+                              for key in ('model', 'physical_conditions'))
+                inputs.setdefault(paths, []).append(f"{entry['set']}/{case['case']}")
+        # Shared models are received once; null entries are unprepared, not
+        # qualified scientific cases. Missing non-null files still fail below.
+        self.assertTrue(inputs)
+        for (model_path, conditions_path), cases in inputs.items():
+            with self.subTest(cases=cases):
+                model = load(model_path)
+                conditions = load(conditions_path)
                 prepared = prepare_numerical_study(model, conditions)
                 self.assertEqual(prepare_numerical_study(
                     prepared['model'], prepared['physical_conditions']), prepared)

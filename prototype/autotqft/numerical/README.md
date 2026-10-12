@@ -27,6 +27,12 @@ Use an available qualified operation when it fits; develop isolated scientific
 code when a concrete missing capability or measured cost justifies it, and check
 that code against suitable references. Inherit the job's numerical thread
 settings; change them only for an explicit allocation or measured reason.
+The optional compiled fixed-population binary ED action parallelizes independent
+output rows in shared memory, including momentum blocks. It uses
+`NUMBA_NUM_THREADS` from the caller's environment, set before importing Numba;
+the eigensolver remains SLEPc. Direct numerical calls require no execution backend.
+Other representations retain their existing NumPy actions. A thread allocation
+alone does not make every operation parallel or guarantee a speedup.
 Begin with practical small ED, or reuse qualified data that already supplies
 that baseline. Choose the next geometry, size, state count or permitted method
 from what it can resolve. Keep useful states for subsequent operations. Consult
@@ -34,6 +40,13 @@ the [ED research notes](ed-research.md) when planning spectra, geometry comparis
 or topological interpretation; operation help owns computational defaults.
 Inspect initialization and revisit numerical output, including quiet or waiting
 work. Elapsed time prompts review, not an automatic scientific rejection or stop.
+Choose the next review interval from the observed stage, iteration/sweep/sector
+duration, numerical trend and possible intervention; unfamiliar initialization
+needs earlier attention than established long iterations. When returning for
+later review, leave a concise account of the latest observation, original job
+and output locations, next decision and reason for that interval. On re-entry,
+inspect those jobs and changed output first; consult further notes and method
+help as needed. Useful independent analysis may continue while a job runs.
 
 Keep returned-pair accuracy, lowest-state coverage, a candidate low-energy
 manifold and a physical gap distinct. First investigate low-energy structure

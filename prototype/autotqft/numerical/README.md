@@ -95,6 +95,7 @@ why to stop; do not repeat work just to complete an irrelevant requested window.
 | Graded physical factor action, distinct from a passive chain reorder | `mps.permute` |
 | Explicit graded factor action and raw ED projection with direct subspace leakage | `vectors.permute`, `vectors.project` |
 | Phase-fixed two-cut representative, three-cut S and generators from an explicitly justified physical action | `modular.phase_fixed_overlap`, `modular.s_from_three_cuts`, `modular.from_action` |
+| Conditional relative-spin branches using retained three-cut phases and explicit attachment/vacuum hypotheses | `modular.spins_from_three_cuts` |
 
 DMRG constructs its input with `hamiltonian.mpo(model, charges=..., moduli=...)`.
 It shares physical interpretation, Hermiticity and declared-charge checks with

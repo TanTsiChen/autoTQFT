@@ -369,6 +369,9 @@ class NativeModularS(unittest.TestCase):
         result = modular.s_from_three_cuts(mps.overlap(b,basis,a,basis),
                     mps.overlap(b,basis,c,basis),mps.overlap(c,basis,a,basis))
         np.testing.assert_allclose(result['S'],expected,atol=3e-13,rtol=0)
+        r21,_,r31 = [x['right_phases'] for x in result['phase_conventions']]
+        spin = modular.spins_from_three_cuts(result['S'],r21,r31,attachment=0,vacuum=0)
+        np.testing.assert_allclose(spin['relative_spins'],np.diag(t),atol=3e-13,rtol=0)
 
     def test_hu_ground_states_to_two_mes_cuts_and_s(self):
         from autotqft.lattice import interpret

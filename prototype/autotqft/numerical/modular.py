@@ -65,7 +65,8 @@ def s_from_three_cuts(overlap21, overlap23, overlap31):
 
     Raw finite overlaps need not be unitary. A singular solve fails normally;
     its condition number is reported, not repaired with a pseudoinverse.
-    No T is inferred from this formula alone.
+    No T is inferred from this formula alone. Retained right phases for X21
+    and X31 can additionally enter spins_from_three_cuts under its hypotheses.
 
     Match bra/ket conventions before comparing with an active operation. If
     M2 = A M1, then X21 = M2† M1 = M1† A† M1, the adjoint of the active
@@ -79,6 +80,53 @@ def s_from_three_cuts(overlap21, overlap23, overlap31):
         raise ValueError('All three overlaps must have the same dimension.')
     s = linalg.solve(a, b @ c)
     return {'S': s, 'phase_conventions': fixed, 'solve_condition_number': float(np.linalg.cond(a))}
+
+
+def spins_from_three_cuts(s, right21, right31, *, attachment, vacuum):
+    """One conditional relative-spin branch from retained three-cut phases.
+
+    Implements Zhang--Grover--Vishwanath, arXiv:1412.0677v2, Eq. (24):
+    theta[a] is proportional to right31[a]/right21[a] * abs(S[a,p])/S[a,p].
+    Supply S and the X21/X31 right_phases from s_from_three_cuts, in the same
+    cut-1 column order. No new state, overlap or matrix solve is needed.
+
+    All three-cut MES/span/cycle assumptions still apply. ``attachment`` is
+    ONE hypothesized Abelian anyon p, not a label selected here from S.
+    ``vacuum`` is an explicit cut-1 identity hypothesis used to fix the common
+    phase. Repeat for other justified attachments/anchors if unresolved; a
+    single returned branch does not establish uniqueness or Abelian character.
+    Label permutations must also be applied to the phase vectors. Conjugating
+    the complete oriented input conjugates the result; S alone is insufficient.
+
+    This estimator uses phases by definition, including the phases of the two
+    supplied vectors. It does not unitarize S or change original overlaps.
+    Keep those arrays, their Gram/quality diagnostics and physical assumptions
+    with the result. Small nonzero S-column entries are retained with their
+    minimum magnitude for sensitivity analysis; an exact zero has no phase.
+    No physical tolerance, target fit or branch ranking is imposed.
+
+    These are relative-spin candidates, not a measured Dehn-twist action,
+    common framing phase or chiral central charge. Fermionic application needs
+    separately justified spin-structure and particle-attachment conventions;
+    this formula does not establish a unique fermionic T.
+    """
+    s = _matrix(s)
+    if any(type(i) is not int or not 0 <= i < len(s) for i in (attachment, vacuum)):
+        raise ValueError('Select explicit attachment and vacuum label hypotheses.')
+    phases = [double_array(v, 'Three-cut right phases') for v in (right21, right31)]
+    if any(v.shape != (len(s),) or not np.all(np.isfinite(v)) or np.any(v == 0)
+           for v in phases):
+        raise ValueError('Supply two finite nonzero phase vectors in the S label order.')
+    column = s[:, attachment]
+    minimum = float(np.min(abs(column)))
+    if minimum == 0:
+        raise ValueError('A zero S-column entry leaves this spin branch unresolved.')
+    ratio = np.exp(1j*(np.angle(phases[1])-np.angle(phases[0])))
+    correction = np.exp(-1j*np.angle(column))
+    spin = ratio*correction
+    return {'relative_spins': spin/spin[vacuum], 'attachment': attachment,
+            'vacuum': vacuum, 'phase_ratio': ratio, 'column_phase_correction': correction,
+            'minimum_column_magnitude': minimum}
 
 
 def from_action(matrix, *, word, vacuum):

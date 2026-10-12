@@ -166,7 +166,10 @@ itself with the requested external program. It imports no scientific package
 and neither waits for nor retries an executed program. The command keeps its
 original argument list, working directory and environment; its PATH is searched
 through actual execution attempts, including fallback after an unavailable
-interpreter. Startup failures remain failed operational receipts. The parent
+interpreter. The launcher restores Python's ignored native-child signals and
+the job's original `LC_CTYPE` presence/value before applying explicit command
+overrides; Python's own startup locale is not exported to the command.
+Startup failures remain failed operational receipts. The parent
 shell writes receipts using its original control environment. This launch
 requirement does not select or combine the theory and numerical environments.
 The supplied memory already includes the scientific caller's reviewed process

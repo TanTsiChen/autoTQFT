@@ -21,9 +21,20 @@ THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
 # interpreter), and shell/env operands reinterpret some literal program names.
 # Bootstrap before applying the scientific command's environment; -I -S keeps
 # its Python settings and packages out of this standard-library-only process.
-_EXEC_COMMAND = """import errno, json, os, sys
+_EXEC_COMMAND = """import errno, json, os, signal, sys
 command, overrides = json.loads(sys.argv[1])
-environment = dict(os.environ, **overrides)
+environment = dict(os.environ)
+# Python can coerce LC_CTYPE during startup, even with -I. The shell passes
+# the original presence/value separately; explicit command settings win last.
+if sys.argv[2]:
+    environment['LC_CTYPE'] = sys.argv[3]
+else:
+    environment.pop('LC_CTYPE', None)
+environment.update(overrides)
+# Match the local runner and subprocess's native-child signal defaults.
+for name in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):
+    if hasattr(signal, name):
+        signal.signal(getattr(signal, name), signal.SIG_DFL)
 paths = ([command[0]] if '/' in command[0] else
          [os.path.join(part or '.', command[0]) for part in os.get_exec_path(environment)])
 failure = None
@@ -152,7 +163,7 @@ def _script(directory, command, cwd, env, compute_host, launcher_python='python3
         'cd -- '+q(cwd)+' || exit',
         # The launcher replaces this child; it owns no queue, waiter or retry.
         # The parent retains receipt writing in its original control environment.
-        '(exec '+launch+')', '',
+        '(exec '+launch+' "${LC_CTYPE+x}" "${LC_CTYPE-}")', '',
     ])
 
 

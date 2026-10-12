@@ -379,6 +379,64 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(state['status'],'failed')
         self.assertEqual(state['exit_code'],127)
 
+    def test_native_commands_preserve_signal_defaults(self):
+        (self.root/'defer-command').touch()
+        self.cluster.launcher_python=sys.executable
+        shells=[['sh']]
+        if shutil.which('bash'): shells.append(['bash','--posix'])
+        if shutil.which('dash'): shells.append(['dash'])
+        for name in ('SIGPIPE','SIGXFZ','SIGXFSZ'):
+            if not hasattr(signal,name): continue
+            marker=self.root/('survived-'+name)
+            command=['/bin/sh','-c',f'kill -{name[3:]} $$; printf survived > '+shlex.quote(str(marker))]
+            reference=subprocess.run(command,capture_output=True)
+            self.assertEqual(reference.returncode,-getattr(signal,name))
+            self.assertFalse(marker.exists())
+            for shell in shells:
+                with self.subTest(signal=name,shell=shell):
+                    job=pbs.submit(self.cluster,f'signal-{name}-{shell[0]}',command,
+                        cwd=str(self.root),memory_bytes=1025,threads=1)
+                    result=subprocess.run([*shell,str(Path(job,'run.sh'))],
+                        env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid'},
+                        capture_output=True,timeout=5)
+                    self.assertEqual(result.returncode,128-reference.returncode)
+                    self.assertFalse(marker.exists())
+                    state=pbs.inspect(self.cluster,job)
+                    self.assertEqual(state['status'],'failed')
+                    self.assertEqual(state['exit_code'],128-reference.returncode)
+
+    def test_native_commands_preserve_job_locale_and_explicit_overrides(self):
+        (self.root/'defer-command').touch()
+        self.cluster.launcher_python=sys.executable
+        shells=[['sh']]
+        if shutil.which('bash'): shells.append(['bash','--posix'])
+        if shutil.which('dash'): shells.append(['dash'])
+        command=['/bin/sh','-c',
+            'printf "%s\\n" "${LANG+x}:$LANG" "${LC_CTYPE+x}:$LC_CTYPE" "${LC_ALL+x}:$LC_ALL"; '
+            "printf '\\303\\251\\n' | "+shlex.quote(shutil.which('grep'))+" -q '^[[:alpha:]]$'"]
+        cases=[
+            ({},{}), ({'LANG':'C'},{}), ({'LANG':'C','LC_CTYPE':'C'},{}),
+            ({'LANG':'C','LC_CTYPE':''},{}), ({'LANG':'POSIX','LC_CTYPE':'POSIX'},{}),
+            ({'LANG':'C','LC_ALL':'C'},{}),
+            ({},{'LANG':'C'}), ({},{'LC_CTYPE':'C'}),
+            ({'LANG':'C','LC_CTYPE':'C'},{'LC_CTYPE':''}),
+            ({'LANG':'C','LC_CTYPE':'C'},{'LANG':'POSIX','LC_ALL':'C'}),
+        ]
+        for index,(inherited,overrides) in enumerate(cases):
+            environment={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid',**inherited}
+            reference=subprocess.run(command,env=dict(environment,**overrides),capture_output=True)
+            for shell in shells:
+                with self.subTest(case=index,shell=shell):
+                    job=pbs.submit(self.cluster,f'locale-{index}-{shell[0]}',command,
+                        cwd=str(self.root),memory_bytes=1025,threads=1,env=overrides)
+                    result=subprocess.run([*shell,str(Path(job,'run.sh'))],
+                        env=environment,capture_output=True,timeout=5)
+                    self.assertEqual(Path(job,'output.log').read_bytes(),reference.stdout+reference.stderr)
+                    self.assertEqual(result.returncode,reference.returncode)
+                    state=pbs.inspect(self.cluster,job)
+                    self.assertEqual(state['exit_code'],reference.returncode)
+                    self.assertEqual(state['status'],'completed' if reference.returncode==0 else 'failed')
+
     def test_unavailable_launcher_keeps_a_failed_receipt_without_running_command(self):
         self.cluster.launcher_python=str(self.root/'missing-python')
         job=self.submit(name='missing-launcher')

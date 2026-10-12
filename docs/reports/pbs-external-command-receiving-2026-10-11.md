@@ -18,16 +18,17 @@ Relative paths receive an explicit `./` prefix without resolving symlinks or
 changing the child environment; this also protects option-leading script names
 from interpretation by their shebang runtime.
 
-The parent shell still owns signals and completion receipts. The launcher
+The parent shell still owns its signal traps and completion receipts. The launcher
 starts before applying command overrides, with `-I -S`, and imports no
 scientific package. Compute-side Python 3 is now an explicit prerequisite;
 the private `launcher_python` profile field defaults to `python3` and can
 select another installed interpreter. This is a process replacement, not a
 new supervisor, scheduler, scientific environment or policy layer.
 
-The same-boundary audit checked the local runner, SSH command quoting and the
-generated PBS script. Local execution already uses `os.execvpe`; it needs no
-correction. The fixed SSH control commands do not select user scientific
+The same-boundary PATH audit checked the local runner, SSH command quoting and
+the generated PBS script. Local execution already uses `os.execvpe`; its PATH
+lookup needs no correction. The later startup-state audit below records a
+separate existing local environment defect. Fixed SSH control commands do not select user scientific
 programs through the defective builtin path. The shared correction belongs
 here; numerical kernels do not need a workaround or a PBS dependency.
 
@@ -132,3 +133,52 @@ The compute-side Python 3 prerequisite must be included in deployment checks.
 PR #251 remains draft and must receive the corrected prerequisite before its
 separate native exclusive-placement acceptance. Independent review of this
 publication is still required; no merge is performed by this correction.
+
+## Bootstrap-state correction — 2026-10-12
+
+Independent reviews of `b4b028721` confirmed two regressions: an ignored
+SIGPIPE/SIGXFSZ could turn native termination into completion, and Python's
+startup locale coercion could change the command's text classification. These
+share a launch-boundary cause. Correct argv/PATH resolution does not make an
+intermediate runtime transparent to the program it subsequently executes.
+
+The correction keeps one command replacement and the existing receipt owner:
+
+- Restore SIGPIPE, SIGXFZ and SIGXFSZ where available, matching the existing
+  local runner and Python's documented
+  [native-child signal restoration](https://docs.python.org/3/library/subprocess.html#subprocess.Popen).
+  Other signal dispositions are not broadly reset.
+- Capture the original `LC_CTYPE` presence and value in the shell before
+  Python starts. Restore it in the child environment, then apply the command's
+  explicit overrides. Absent and empty values remain different; setting
+  `LC_ALL` or `LANG` does not inadvertently inherit a coerced `LC_CTYPE`.
+  This contains Python's documented
+  [locale-coercion effect](https://docs.python.org/3/using/cmdline.html#envvar-PYTHONCOERCECLOCALE)
+  without imposing a locale on either the launcher or the scientific runtime.
+
+No additional process, persistent artifact, configuration option, scheduler,
+scientific default or inference dependency is introduced. PATH attempts,
+literal argv, command-specific environments and original receipt writing
+retain their existing owners.
+
+Before repair, two new public submission/inspection tests reproduce 24 failing
+subcases. On the corrected source all **92 local/PBS tests pass without skips**.
+The added controls cover six signal cases and thirty locale cases across `sh`,
+POSIX Bash and `dash`, including inherited/explicit C/POSIX settings, missing
+and empty variables and `LC_ALL` precedence. Native grep behavior, environment
+values, command side effects and exit receipts match direct native controls.
+An initial signal assertion mistook Bash's diagnostic echo of the command text
+for program output; the corrected control inspects an actual output file and
+the exit status instead. Original unsuccessful logs are retained.
+All 54 independent literal-program/argument controls also pass unchanged.
+
+The same-class local audit also reproduces an existing defect outside this PBS
+patch: explicit `LC_CTYPE=C` is applied before the local Python command bootstrap
+and becomes `C.UTF-8` before native exec. Its signal restoration already works.
+That environment repair has a separate implementation/publication boundary;
+the unchanged local test suite does not qualify locale transparency.
+
+These controls exercise real processes with scheduler fixtures, not a live PBS
+allocation or site exclusion. Corrected-head independent review remains needed.
+PR #251 stays draft. PR #255 is not merged: theory's ongoing verifier-performance
+research and owner closeout remain separate from its passing fixed-head reviews.

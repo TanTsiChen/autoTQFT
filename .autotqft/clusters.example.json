@@ -6,6 +6,7 @@
       "queue": "example",
       "login_hosts": ["login.example.invalid"],
       "compute_host": "compute-a.example.invalid",
+      "exclusive_host": true,
       "work_root": "/shared/example/pbs-commands",
       "walltime_seconds": null
     }

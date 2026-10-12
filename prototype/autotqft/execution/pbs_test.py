@@ -232,11 +232,12 @@ elif name=='qdel': (root/'cancelled').touch()
                     self.assertEqual(state['exit_code'],code)
                     self.assertEqual(state['command_exit']['job_id'],'42.server.example.invalid')
 
-    def test_external_commands_do_not_resolve_as_shell_builtins(self):
+    def test_external_commands_are_neither_shell_builtins_nor_exec_options(self):
         (self.root/'defer-command').touch()
         marker=self.root/'external-command.json'
         arguments=['nonempty','a b','x=y','$(false)','--']
-        for name in ('test','true','printf','exec'):
+        names=('test','true','printf','exec','-c','--','-a','-l')
+        for name in names:
             executable=self.bin/name
             executable.write_text('#!'+sys.executable+'\n'
                 'import json,os,sys\nfrom pathlib import Path\n'
@@ -249,22 +250,78 @@ elif name=='qdel': (root/'cancelled').touch()
         if shutil.which('dash'):
             shells.append(['dash'])
         for shell in shells:
-            for name in ('test','true','printf','exec'):
-                for code in (0,17):
+            for index,name in enumerate(names):
+                for code,args in ((0,arguments),(17,[]),(17,arguments)):
                     with self.subTest(shell=shell,command=name,exit_code=code):
                         marker.unlink(missing_ok=True)
-                        job=pbs.submit(self.cluster,f'{shell[0]}-{name}-{code}',
-                            [name,*arguments],cwd=str(self.root),memory_bytes=1025,threads=1,
+                        job=pbs.submit(self.cluster,f'{shell[0]}-{index}-{code}-{len(args)}',
+                            [name,*args],cwd=str(self.root),memory_bytes=1025,threads=1,
                             env={'PATH':str(self.bin),'RESULT_CODE':str(code)})
                         completed=subprocess.run([*shell,str(Path(job,'run.sh'))],
                             env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid'},
                             capture_output=True,text=True,timeout=5)
                         self.assertTrue(marker.exists(),Path(job,'output.log').read_text())
-                        self.assertEqual(json.loads(marker.read_text()),arguments)
+                        self.assertEqual(json.loads(marker.read_text()),args)
                         self.assertEqual(completed.returncode,code)
                         state=pbs.inspect(self.cluster,job)
                         self.assertEqual(state['exit_code'],code)
                         self.assertEqual(state['status'],'completed' if code==0 else 'failed')
+
+    def test_external_path_search_preserves_order_empty_entries_and_environment(self):
+        (self.root/'defer-command').touch()
+        marker=self.root/'path-command.json'
+        selected=self.root/'selected path=1 [literal]\n'
+        selected.mkdir()
+        blocked=self.root/'not-executable'; blocked.mkdir()
+        (blocked/'-c').write_text('not executable\n')
+        directory=self.root/'directory-command'; (directory/'-c').mkdir(parents=True)
+        missing=self.root/'missing'
+        inherited={'program':'preserved', 'executable':'unchanged',
+                   'remaining':'a b\nnext', 'path':'literal=$(false)', 'IFS':' ,'}
+        arguments=['a b',"quote'\nnext",'x=y','--']
+        for folder,label in ((self.root,'cwd'),(selected,'selected')):
+            executable=folder/'-c'
+            executable.write_text('#!'+sys.executable+'\n'
+                'import json,os,sys\nfrom pathlib import Path\n'
+                f'Path({str(marker)!r}).write_text(json.dumps(dict(selected={label!r}, '
+                f'args=sys.argv[1:], env={{k:os.environ[k] for k in {list(inherited)!r}}})))\n'
+                'raise SystemExit(17)\n')
+            executable.chmod(0o700)
+        cases=[
+            ('', 'cwd', 17),
+            (str(selected)+':', 'selected', 17),
+            (':'+str(selected), 'cwd', 17),
+            (str(missing)+':', 'cwd', 17),
+            (str(missing)+'::'+str(selected), 'cwd', 17),
+            ('./'+selected.name, 'selected', 17),
+            (str(blocked)+':'+str(directory)+':'+str(selected), 'selected', 17),
+            (str(missing), None, 127),
+            (str(blocked), None, 126),
+        ]
+        shells=[['sh']]
+        if shutil.which('bash'): shells.append(['bash','--posix'])
+        if shutil.which('dash'): shells.append(['dash'])
+        for shell in shells:
+            for index,(search_path,selection,code) in enumerate(cases):
+                with self.subTest(shell=shell,case=index):
+                    marker.unlink(missing_ok=True)
+                    job=pbs.submit(self.cluster,f'path-{shell[0]}-{index}',
+                        ['-c',*arguments],cwd=str(self.root),memory_bytes=1025,threads=1,
+                        env={'PATH':search_path, 'IFS':inherited['IFS']})
+                    completed=subprocess.run([*shell,str(Path(job,'run.sh'))],
+                        env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid',**inherited},
+                        capture_output=True,text=True,timeout=5)
+                    self.assertEqual(completed.returncode,code,Path(job,'output.log').read_text())
+                    if selection is None:
+                        self.assertFalse(marker.exists())
+                    else:
+                        observed=json.loads(marker.read_text())
+                        self.assertEqual(observed['selected'],selection)
+                        self.assertEqual(observed['args'],arguments)
+                        self.assertEqual(observed['env'],inherited)
+                    state=pbs.inspect(self.cluster,job)
+                    self.assertEqual(state['exit_code'],code)
+                    self.assertEqual(state['status'],'failed')
 
     def test_runtime_startup_failure_keeps_a_failed_receipt(self):
         job=pbs.submit(self.cluster,'missing-runtime',['unavailable-runtime'],

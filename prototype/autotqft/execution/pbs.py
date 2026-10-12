@@ -103,6 +103,30 @@ def load(path, name):
 
 def _script(directory, command, cwd, env, compute_host):
     q = shlex.quote
+    program, *arguments = command
+    if '/' in program:
+        # An explicit path cannot become an exec option, even when relative.
+        executable = program if program.startswith('/') else './'+program
+        launch = ['exec '+shlex.join([executable, *arguments])]
+    else:
+        # Resolve only external programs, in the command's compute-side PATH.
+        # Neither command (which selects builtins) nor exec -- (not portable)
+        # provides this contract. Positional scratch state preserves all named
+        # environment settings: remaining PATH, failure status, candidate path.
+        launch = [
+            'set -- "${PATH-}:" 127',
+            'while [ -n "$1" ]; do',
+            '  set -- "${1#*:}" "$2" "${1%%:*}"',
+            '  set -- "$1" "$2" "${3:-.}/"'+q(program),
+            '  case "$3" in /*) ;; *) set -- "$1" "$2" "./$3" ;; esac',
+            '  if [ -f "$3" ] && [ -x "$3" ]; then',
+            '    exec "$3" '+shlex.join(arguments),
+            '  fi',
+            '  if [ -e "$3" ]; then set -- "$1" 126; fi',
+            'done',
+            "printf 'Cannot execute external program: %s\\n' "+q(program)+' >&2',
+            'exit "$2"',
+        ]
     # A completion receipt is needed on sites without PBS job history. It says
     # only that the foreground command exited, never that the science converged.
     # SIGKILL/node loss can leave no receipt; absence never means success.
@@ -123,11 +147,9 @@ def _script(directory, command, cwd, env, compute_host):
         'cd -- '+q(cwd)+' || exit',
         # Keep child settings separate from the receipt writer. A subshell also
         # keeps argv[0] out of env's NAME=VALUE grammar (paths may contain '=').
-        # exec uses external executable lookup; command could select a shell
-        # builtin instead. Plain exec also works in POSIX shells without --.
         '(',
         *['  export '+q(key+'='+value)+' || exit' for key, value in env.items()],
-        '  exec '+shlex.join(command),
+        *['  '+line for line in launch],
         ')', '',
     ])
 

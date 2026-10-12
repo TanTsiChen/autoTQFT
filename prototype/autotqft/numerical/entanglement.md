@@ -4,6 +4,9 @@ Read this when selecting or interpreting an entropy measurement. An accurate
 entropy is a property of a specified state and partition; its topological
 interpretation needs additional physical premises. None of these observations
 is a mandatory gate on another measurement or a standalone phase classifier.
+Independent TEE supplies supporting evidence or a cross-check when informative;
+it need not be repeated in every study with useful modular data. D and log(D)
+inferred from S remain dependent modular evidence, not measured entropy.
 
 ## Regions and state coordinates
 

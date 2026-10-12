@@ -1042,6 +1042,14 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
+The current receiving order prioritizes the full-chain input dependency
+#257/#262, then the trajectory-driven research priority in #266 and its
+measurement consumers. For a supported candidate, suitable MES bases and S
+normally lead characterization. Independent TEE is selected support or a
+cross-check, not a compulsory stage; T has its own applicability. Keep the
+entropy tools qualified without demanding their repeated use in each study.
+Focused method/decision tests continue independently of long E2E campaigns.
+
 The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 are merged: ED solve/state and observations, native MPS and observations,
 selected-operation memory, physical-input consumers, local C and the
@@ -1102,7 +1110,9 @@ Release requires three kinds of actual evidence:
    changed physical assumptions. Check ED and native-MPS routes where applicable against
    full small-system ED, qualified independent references or already validated
    modules. Check states/subspaces and complete complex matrices as well as
-   scalar energies. Derived quantities need not be measured twice.
+   scalar energies. Derived quantities need not be measured twice. In
+   particular, D and log(D) obtained from S are dependent modular evidence,
+   distinct from an independently measured entropy constant.
 2. **Observable accuracy and applicability.** State the justified precision
    goal for the actual quantity and demonstrate refinement or independent
    agreement at that precision. Separate contraction/solver error, state error,
@@ -1512,9 +1522,11 @@ received lifecycle. The remaining order is:
 
 1. Validate the integrated spectral, ED/MPS, measurement, cross-size and
    comparison consumers while preserving original evidence and execution.
-2. Close demonstrated independent TEE and physically interpreted S/relative-T
-   delivery gaps. Retain useful finite conclusions and real unresolved
-   conventions; do not make a bulk-limit or general sewing proof a prerequisite.
+2. Close demonstrated MES/S and applicable relative-T delivery gaps. Qualify
+   independent TEE as selected supporting evidence and a cross-check, without
+   making it compulsory in every numerical study. Retain useful finite
+   conclusions and real unresolved conventions; do not make a bulk-limit or
+   general sewing proof a prerequisite.
 3. Qualify general research choices with focused actual-agent tests. Leave
    the decision under test open, including noticing missing evidence, selecting
    refinement, screening conventional order and making a useful conclusion.
@@ -1523,9 +1535,11 @@ received lifecycle. The remaining order is:
    checkerboard HCB and honeycomb spinless fermion) plus ordered/disordered
    gapped Ising. Use the same general instruction, starting from physical H
    without retained research states, supplied model names or evaluator answers.
-   Toric must actually supply independent entropy/TEE, full complex S and
-   applicable relative T. Other promising cases address every applicable
-   useful comparison quantity; an untried or unimplemented key route cannot
+   Positive cases must demonstrate qualified complex S and applicable relative-T
+   extraction across the suite. Exact entropy controls separately qualify TEE;
+   an autonomous case need not repeat it when it adds no useful information.
+   Promising cases address applicable useful comparison quantities, with MES/S
+   normally prioritized; an untried or unimplemented key route cannot
    pass as inapplicable. Ising can end with justified conventional screening.
 5. Independently check correctness, physical applicability, planning and
    stopping, then downstream comparison/feedback and local release closeout.

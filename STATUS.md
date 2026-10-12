@@ -492,6 +492,14 @@ receiving resumes on user notification, without polling unchanged owner heads.
 
 ### Numerical capability and qualification
 
+The current research priority (#266) is low-energy evidence and its physical
+origin, then suitable MES/S characterization of supported candidates.
+Independent TEE is supporting evidence or a cross-check when useful; T is
+qualified separately. The general role and on-demand notes now express this
+priority. Focused decision and comparison/feedback qualification remains open;
+guidance changes alone do not complete autonomous release. Numerical receiving
+of #257/#262 is the immediate full-chain E2E input dependency.
+
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the
 [topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).
@@ -1413,8 +1421,8 @@ pass. This establishes the integration baseline, not scientific release.
 The subsequent [scientific receiving](docs/reports/numerical-science-receiving-2026-09-29.md)
 integrates the prior staged-research, per-quantity extraction, finite-data
 comparison and periodic-review increments while retaining this lifecycle.
-Scientific release remains open: independent TEE follow-through, physically
-calibrated modular delivery, useful actual-agent decisions and the fresh
+Scientific release remains open: physically calibrated modular delivery,
+useful independent entropy cross-checks, actual-agent decisions and the fresh
 common-head six-case acceptance retain their explicit obligations.
 The [finite modular interpretation increment](docs/reports/numerical-finite-interpretation-2026-09-29.md)
 now delivers physically selected S/relative twists through the existing

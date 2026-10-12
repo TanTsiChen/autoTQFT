@@ -1,5 +1,6 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+harness/benchmarks/numerical/set-2/square_inputs.py,claim-scoped
 integrations/dsh/e2e/dsh_e2e.py,claim-scoped
 integrations/dsh/e2e/dsh_e2e_test.py,claim-scoped
 integrations/dsh/packages/bundle/src/accounting.ts,live-core
@@ -126,6 +127,7 @@ prototype/autotqft/lattice/products.py,live-core
 prototype/autotqft/lattice/release_test.py,claim-scoped
 prototype/autotqft/lattice/render.py,live-core
 prototype/autotqft/lattice/research.py,live-core
+prototype/autotqft/lattice/square_benchmark_test.py,claim-scoped
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/numerical/__init__.py,live-core
 prototype/autotqft/numerical/basis.py,live-core

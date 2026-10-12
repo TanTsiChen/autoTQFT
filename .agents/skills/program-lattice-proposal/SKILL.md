@@ -108,7 +108,7 @@ remain recorded. The returned record is a candidate product, not a request to
 run numerics. Select it explicitly in the subsequent decision.
 
 Read `inputs/physical-conditions.md` for the separate charge-condition grammar.
-Supply filling, magnetization or parity through `physical_conditions` when
+Supply filling, magnetization, parity or local diagonal constraints through `physical_conditions` when
 these are part of the physical question; a solver block or model name does not
 define them. The original condition bytes remain available even for an invalid
 submission. Reuse the returned resource, or `previous.physical_conditions_resource`

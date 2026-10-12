@@ -184,12 +184,16 @@ def prepare_numerical_study(document, conditions):
     """
     model, names, result = _prepare(document)
     validate_conditions(model, conditions)
-    mapped = {'charges': [
-        {'sum': {names.spaces[space]: names.operators[space][operator]
-                 for space, operator in condition['sum'].items()},
-         'value': names.expression(condition['value']),
-         **({'modulus': condition['modulus']} if 'modulus' in condition else {})}
-        for condition in conditions['charges']]}
+    mapped = {'charges': []}
+    for condition in conditions['charges']:
+        domain = condition.get('domain')
+        terms = ([[names.spaces[space], names.operators[space][operator], names.members[domain][member]]
+                  for space, operator, member in condition['sum']] if domain is not None else
+                 {names.spaces[space]: names.operators[space][operator]
+                  for space, operator in condition['sum'].items()})
+        mapped['charges'].append({'sum': terms, 'value': names.expression(condition['value'], domain=domain),
+            **({'domain': names.domains[domain]} if domain is not None else {}),
+            **({'modulus': condition['modulus']} if 'modulus' in condition else {})})
     return {'model': result, 'physical_conditions': mapped}
 
 

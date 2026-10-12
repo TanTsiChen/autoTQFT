@@ -102,6 +102,15 @@ actual input and controls; larger-size basis construction and constrained MPS
 remain separate capabilities. The benchmark catalog's prepared status is an
 input fact, not a phase result.
 
+One separate capability gap was exposed by the actual trajectory: the current
+momentum adapter requires each charge component to remain fixed, while a
+translation can permute the local hexagon equations and preserve their common
+allowed space. Independent physical permutations preserve all 88 indices and
+commute exactly with the small reference H, but `Hamiltonian.translations`
+rejects this input. Issue #270 tracks qualification of that existing adapter.
+The ordinary constrained solve used here is correct; momentum reduction and
+large-size enumeration must not be inferred from this finite acceptance.
+
 Raw qualification outputs remain outside the repository with the work unit.
 Small regression controls and the actual physical inputs are retained here;
 no large state archive or private execution configuration is published. The

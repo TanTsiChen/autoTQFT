@@ -205,6 +205,95 @@ class ModularFormulas(unittest.TestCase):
                 out = modular.s_from_three_cuts(b.conj().T @ a,b.conj().T @ c,c.conj().T @ a)
                 np.testing.assert_allclose(out['S'],s[np.ix_(orders[0],orders[0])],atol=3e-15)
 
+    def test_three_cut_spins_match_independent_modular_representations(self):
+        # Known quadratic forms and non-Abelian modular representations check
+        # the extracted phases independently of the implemented Eq. (24).
+        j = np.arange(3)
+        z3_s = np.exp(2j*np.pi*np.outer(j,j)/3)/np.sqrt(3)
+        z3_t = np.exp(-2j*np.pi*j*j/3)
+        j = np.arange(4)
+        z4_s = np.exp(2j*np.pi*np.outer(j,j)/4)/2
+        z4_t = np.exp(1j*np.pi*j*j/4)
+        labels = np.arange(1,5)
+        su2_s = np.sqrt(2/5)*np.sin(np.pi*np.outer(labels,labels)/5)
+        su2_t = np.exp(2j*np.pi*(labels**2-1)/20)
+        ising_s = np.array([[1,np.sqrt(2),1],[np.sqrt(2),0,-np.sqrt(2)],[1,-np.sqrt(2),1]])/2
+        ising_t = np.array([1,np.exp(3j*np.pi/8),-1])
+        rng = np.random.default_rng(261)
+        for s,theta in [(z3_s,z3_t),(z4_s,z4_t),(su2_s,su2_t),(ising_s,ising_t)]:
+            for conjugate in (False,True):
+                s0 = s.conj() if conjugate else s
+                t0 = theta.conj() if conjugate else theta
+                for _ in range(6):
+                    n = len(s0)
+                    orders = [np.r_[0,rng.permutation(np.arange(1,n))] for _ in range(3)]
+                    frames = [v[:,p]*np.exp(1j*rng.uniform(-np.pi,np.pi,n)) for v,p in
+                              zip([np.eye(n),s0.conj().T,t0[:,None]*s0.conj().T*t0],orders)]
+                    a,b,c = frames
+                    out = modular.s_from_three_cuts(b.conj().T @ a,b.conj().T @ c,c.conj().T @ a)
+                    r21,_,r31 = [x['right_phases'] for x in out['phase_conventions']]
+                    spin = modular.spins_from_three_cuts(out['S'],r21,r31,attachment=0,vacuum=0)
+                    np.testing.assert_allclose(spin['relative_spins'],t0[orders[0]],atol=5e-15)
+                    # A common relabeling can move the identity away from 0;
+                    # both vectors must follow S's cut-1 labels.
+                    order = rng.permutation(n)
+                    vacuum = int(np.flatnonzero(order==0)[0])
+                    moved = modular.spins_from_three_cuts(out['S'][np.ix_(order,order)],
+                                                         r21[order],r31[order],
+                                                         attachment=vacuum,vacuum=vacuum)
+                    np.testing.assert_allclose(moved['relative_spins'],t0[orders[0]][order],atol=5e-15)
+
+    def test_three_cut_spins_preserve_toric_attachment_ambiguity(self):
+        # The paper's actual MES frames, Eqs. (29), (31), (33), without the
+        # arbitrary ray phases. None of the first rays is declared the answer.
+        a = np.array([[1,1,0,0],[1,-1,0,0],[0,0,1,1],[0,0,1,-1]])/np.sqrt(2)
+        b = np.array([[1,0,0,1],[0,1,1,0],[-1,0,0,1],[0,-1,1,0]])/np.sqrt(2)
+        c = np.array([[0,0,1,1],[1,1,0,0],[1,-1,0,0],[0,0,-1,1]])/np.sqrt(2)
+        out = modular.s_from_three_cuts(b.T @ a,b.T @ c,c.T @ a)
+        r21,_,r31 = [x['right_phases'] for x in out['phase_conventions']]
+        expected = {(1,-1,-1,-1),(1,-1,1,1),(1,1,-1,1),(1,1,1,-1)}
+        actual = set()
+        for p in range(4):
+            branch = modular.spins_from_three_cuts(out['S'],r21,r31,attachment=p,vacuum=0)
+            value = branch['relative_spins']
+            self.assertLess(np.linalg.norm(value.imag),1e-14)
+            actual.add(tuple(np.rint(value.real).astype(int)))
+        self.assertEqual(actual,expected)
+        # Do not select toric versus the three-fermion branch by a target.
+        self.assertEqual(len(actual),4)
+
+    def test_three_cut_spin_finite_data_and_reference_are_not_repaired(self):
+        s = np.array([[.71,.69+.02j],[.70-.01j,-.73+.015j]])
+        r21 = np.exp(1j*np.array([.12,-.37]))
+        r31 = np.exp(1j*np.array([.23,1.19]))
+        saved = [v.copy() for v in (s,r21,r31)]
+        self.assertGreater(np.linalg.norm(s.conj().T @ s-np.eye(2)),.01)
+        first = modular.spins_from_three_cuts(s,r21,r31,attachment=1,vacuum=0)
+        other = modular.spins_from_three_cuts(s,r21,r31,attachment=1,vacuum=1)
+        np.testing.assert_allclose(other['relative_spins'],first['relative_spins']/first['relative_spins'][1],atol=1e-15)
+        for original,value in zip(saved,(s,r21,r31)):
+            np.testing.assert_array_equal(value,original)
+        tiny = s.copy(); tiny[1,1] *= 1e-18
+        small = modular.spins_from_three_cuts(tiny,r21,r31,attachment=1,vacuum=0)
+        self.assertLess(small['minimum_column_magnitude'],1e-18)
+        np.testing.assert_allclose(small['relative_spins'],first['relative_spins'],atol=1e-15)
+        # Same S, different measured right phases: S by itself cannot fix spin.
+        changed = modular.spins_from_three_cuts(s,r21,r31*np.array([1,1j]),attachment=1,vacuum=0)
+        self.assertGreater(np.linalg.norm(changed['relative_spins']-first['relative_spins']),1.)
+
+    def test_three_cut_spins_reject_undefined_arithmetic_only(self):
+        s = np.array([[1.,1.],[1.,-1.]])/np.sqrt(2)
+        phases = np.ones(2,np.complex128)
+        for p,v in [(-1,0),(2,0),(0,2),(True,0)]:
+            with self.assertRaises(ValueError):
+                modular.spins_from_three_cuts(s,phases,phases,attachment=p,vacuum=v)
+        for bad in [np.ones(3),np.array([1.,np.nan]),np.array([1.,0.]),np.ones((2,1)),np.ones(2,np.float32)]:
+            for left,right in [(bad,phases),(phases,bad)]:
+                with self.assertRaises(ValueError):
+                    modular.spins_from_three_cuts(s,left,right,attachment=0,vacuum=0)
+        with self.assertRaises(ValueError):
+            modular.spins_from_three_cuts(np.eye(2),phases,phases,attachment=0,vacuum=0)
+
     def test_active_operation_and_transformed_bra_use_opposite_directions(self):
         # A complex Abelian representation detects the error hidden by the
         # real toric-code S. The physical A maps the first MES frame to the

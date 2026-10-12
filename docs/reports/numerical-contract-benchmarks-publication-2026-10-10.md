@@ -35,8 +35,8 @@ on these publication commits.
 | Campaign | Established evidence | Remaining boundary |
 | --- | --- | --- |
 | Unconstrained six-model PBS research | Six studies independently received; 95 state/entropy/modular checks over 40 commands. Every study selected affordable ED. | This does not qualify six DMRG studies. |
-| Explicit small ED to native finite DMRG | Toric control: 34 independent checks; ordered Ising: 67; honeycomb fermion: 116; disordered Ising: 96; honeycomb HCB: 181. Total: 494. Anonymous physical inputs and one general research question. | Checkerboard HCB has delivered; independent receiving remains open. The requested-method campaign does not prove autonomous method selection. |
-| Larger seventh candidate | A separate small-ED baseline, retained native states and actual larger finite-DMRG convergence observations. | No qualified larger manifold or completed topological characterization; not an admitted seventh benchmark. |
+| Explicit small ED to native finite DMRG | All six independently received: toric 34; ordered Ising 67; honeycomb fermion 116; disordered Ising 96; honeycomb HCB 181; Checkerboard HCB 3,288. Total: 3,782. Anonymous physical inputs and one general research question. | The [final receiving](numerical-six-model-receiving-2026-10-11.md) qualifies finite method execution, not autonomous method selection or a fresh campaign on the publication head. |
+| Larger seventh candidate | A separate small-ED baseline, retained native states and actual larger finite-DMRG convergence observations. | No qualified larger manifold or completed topological characterization; outside the completed original-six qualification. |
 
 Finite KP subtraction, MES and modular observations retain their measured
 scope. Region-dependent KP values are not universal TEE. Missing universal data
@@ -58,10 +58,10 @@ runtime records and negative results remain with their existing owners.
 
 ## Ongoing seventh candidate
 
-The finite kagome exchange/chirality candidate must demonstrate a consequential
-limit of practical ED and useful DMRG follow-through before entering the catalog.
-It is not admitted through a literature label, artificially reduced allocation
-or a forced DMRG call. Its larger convergence work proceeds separately and does
+The finite kagome exchange/chirality candidate is separate from the original six.
+Scientific qualification requires useful DMRG follow-through and reliable
+observations, not a literature label, artificially reduced allocation or a
+forced DMRG call. Catalog membership alone establishes none of these. Its larger convergence work proceeds separately and does
 not block review of unrelated numerical tools.
 
 ## Receiving and release
@@ -69,8 +69,8 @@ not block review of unrelated numerical tools.
 Receive each coherent increment and rerun its affected native/input controls
 in the qualified environment. Then qualify the actual combined ordinary-file
 research, separate comparison and lattice feedback entry. Preserve the six
-original physical inputs and general target-blind guidance. Finish independent
-receiving of Checkerboard and assess the larger candidate at its actual scope.
+original physical inputs and general target-blind guidance. Preserve completed
+six-model receiving and assess the larger candidate at its actual scope.
 
 The complete numerical release is not asserted by these focused tests or by
 publishing the branches. Long research does not suspend focused development.

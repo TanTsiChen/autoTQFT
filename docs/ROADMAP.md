@@ -1031,20 +1031,22 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
-Receive the [main-based numerical units](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
-in their explicit order: ED solve/state foundation, ED observations, native MPS,
-MPS observations, selected-operation memory, then physical-input consumers and
-benchmarks. Local C has separate optional PBS and ordinary-file host successors.
+The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
+are merged: ED solve/state and observations, native MPS and observations,
+selected-operation memory, physical-input consumers, local C and the
+ordinary-file host. Review optional PBS and subsequent scoped increments
+separately before receiving the final combined research candidate.
 These units preserve merged lattice/theory/Worker work and require neither
 closed #159/#160 nor a legacy numerical protocol. Full-chain owns the actual
 research/comparison/feedback join; numerics owns operations and their scientific
 qualification. Method scope belongs in the calling question, not a new mode layer.
 
-Preserve the five independently received ED-to-DMRG studies and receive the
-completed Checkerboard study. The larger candidate needs its own state and
-measurement assessment before joining the catalog. Neither ongoing long study
-blocks focused tool development or delivery review. Final receiving uses the
-actual combined candidate; historical evidence keeps its producing source.
+Preserve the [six independently received ED-to-DMRG studies](reports/numerical-six-model-receiving-2026-10-11.md)
+at their requested-method and finite-system scope. The larger candidate needs
+its own state and measurement assessment; catalog inclusion is not scientific
+qualification. Long studies do not block focused tool development or delivery
+review. Final receiving uses the actual combined candidate; historical evidence
+keeps its producing source.
 
 The first numerical release is defined by the current 2026-09-27 scientific
 discussion, not by completing every historical item below. Deliver a useful

@@ -1,0 +1,193 @@
+# Full-chain lifecycle receiving on merged main
+
+Source: `07c9c6561096ee7aba87ca2f7c3fd00c45a29c09`.
+Scope: the remaining joined receiving for
+[issue #234](https://github.com/TanTsiChen/autoTQFT/issues/234).
+The source and original inputs stay fixed throughout these controls. Local
+runtime, credentials and machine settings are not repository content.
+
+## Decision and boundary
+
+Main already contains the independent command lifetime, numerical operations,
+scientific-product reception, check recovery and attention continuations.
+The useful next unit is to qualify their composition before extending an
+open-ended construction study. No second scheduler, result registry or
+scientific protocol is introduced.
+
+A scientific reader validates its original product and evidence. C owns an
+accepted command and its lifetime. The host owns invocation diagnostics and
+attention. Routing consumes the validated product and the explicit research
+decision. A late process failure does not invalidate a valid product;
+an explicit interruption still prevents new dispatch. Original wrong-subject,
+corrupt and incomplete products remain unavailable.
+
+This receiving separates three propositions:
+
+1. Controlled failures qualify delivery, recovery and nonduplication.
+2. Real model calls qualify actual use of the available path in one bounded
+   physical investigation.
+3. Autonomous model discovery and numerical scientific release require their
+   own evidence; neither follows from this receiving.
+
+## Focused and native controls
+
+All **293 tests** in the following modules pass on the named source:
+
+- `autotqft.realization.research_host_test`
+- `autotqft.realization.research_invocation_test`
+- `autotqft.realization.proposal_check_feedback_test`
+- `autotqft.realization.construction_research_test`
+- `autotqft.realization.study_handoff_test`
+- `autotqft.execution.local_test`
+
+The selected whole-path controls include late failure after committed initial
+decisions, checks and feedback; adverse source checks and repaired successors;
+changed original evidence; explicit interruption; accepted command reconnection;
+command-launch/cancellation lock windows; and re-entry without a second
+scientific submission. A no-decision return does not manufacture a delivery.
+
+The TypeScript build passes. **Eleven selected native launcher controls** pass:
+four ordinary-file delivery/attention cases, two original-session/cursor
+continuations, one committed analytical-decision acknowledgement-loss case,
+two interrupted lattice proposal/research cases and two independent scientific
+report/feedback cases with and without a fixed charge. Other native cases,
+including PDF attachment controls, were outside this selection; no full DSH
+suite claim is made.
+
+## Actual two-dimensional numerical composition
+
+A scripted-role control uses the public retained-category reader, lattice
+product writer, ordinary-file adapter, local C and native finite MPS operations.
+Its physical input is the existing
+`harness/contracts/examples/lattice-v2/square-fermion.json`: six spinless
+fermion orbitals on a 3 by 2 torus, nonuniform complex hopping, onsite terms
+and a density interaction. Half filling means N=3; the selected sector has
+dimension 20 inside the 64-dimensional product space.
+
+Three explicit interaction points, 0, 3/7 and -2/5, qualify the physical
+condition and native-state consumers. Independent Jordan-Wigner/dense
+references agree with native energies to at most 3.20e-14, state residuals
+are at most 2.18e-14 and graded regional entropies agree to at most 2.89e-15.
+These are finite method controls, not phase classification.
+
+The first numerical invocation submits one actual command, saves attention
+and returns a simulated late exit 17. Re-entry collects that original command.
+The subsequent numerical report, comparison and lattice decision each also
+return exit 17 after their valid delivery. The host reaches `feedback_ready`
+through exactly four invocations and **one accepted command**. Retiring the
+candidate producer and later the execution pool does not prevent product
+reopening or state measurements; repeated entropy values are identical.
+State arrays remain with their numerical owner and are absent from lattice
+feedback. The numerical input includes the physical conditions and excludes
+the category/target context.
+
+## Live-agent receiving
+
+The live control uses `gpt-6-astra` with maximum reasoning effort for independent
+numerical research, separate target comparison and lattice proposer feedback.
+It starts from the supplied two-dimensional candidate above; the initial
+candidate is a controlled input, not a claimed autonomous construction.
+
+The question is explicitly limited to the tabulated 3 by 2 Hamiltonian and
+N=3. Solver choice, low-energy coverage, retained-state diagnostics and
+interpretation remain agent decisions. No expected degeneracy, target category,
+S/T or desired verdict is exposed to numerical research. A larger size or
+parameter investigation can be recommended, but is outside this finite
+receiving episode.
+
+The numerical agent completed one solve command and a distinct retained
+diagnostic command without another eigensolve. It compares four native complex
+GD states with the complete 20-state fixed-number spectrum, then evaluates
+densities, correlations and graded regional entropies from retained states.
+The neutral finite-sector gap is 4.216645982279444 in the input energy units,
+with residuals of order 1e-14. This is a finite-sector observation, not an
+established thermodynamic gap or TQFT result.
+
+The episode completes through three actual model invocations: numerical
+research, target-aware comparison and lattice proposer feedback. All use the
+declared model and effort. The host returns `feedback_ready` after about
+17 minutes 26 seconds. There are two numerical commands and one comparison
+command that only preserves/inspects completed text; the comparison does not
+solve or remeasure states.
+
+The numerical report supports a unique finite-sector ground ray and a
+predominantly vertical-bonding, nearly Slater-determinantal state. Its squared
+overlap with the explicit vertical-bonding trial ray is 0.996904277. The
+comparison distinguishes this observed alternative from the supplied
+conditional TQFT predictions. Four returned eigenstates are not evidence for
+four ground sectors. Microscopic regional entropies are not a measured TEE,
+and absent or inapplicable S/T data are not negative measurements. Neither
+report claims thermodynamic triviality or refutes the category.
+
+The lattice proposer records `action=stop`, `stop_kind=complete_episode`,
+citing both original reports and retaining the unchanged candidate. It judges
+the finite question complete without certifying a phase or abandoning the
+candidate. A future charge-response study or two-dimensional continuation
+would need its own explicit physical question; neither is scheduled here.
+
+Public cold reopening returns the same feedback without another model call.
+The ordinary research loop consumes the original decision with zero additional
+research/check/study allocations and preserves `complete_episode`; the
+selected-candidate status is `stopped_by_proposer`, not a scientific rejection.
+All 43 selected scientific files remain byte-identical, the original three
+commands remain the only commands, and no extra launch occurs. Physical
+condition preservation is checked through the public resolver: six local
+number spectra [0,1], additive total N=3. Authoring aliases are not mistaken
+for the canonical operator identifiers. The numerical inputs still exclude
+target context, and no numerical arrays enter lattice feedback.
+
+No actionable production defect was identified in this receiving. These
+controls [close the finite joined-delivery obligation of #234](https://github.com/TanTsiChen/autoTQFT/issues/234#issuecomment-6117625044); they do not
+complete numerical release #136, autonomous discovery, a multi-size TQFT
+identification or remote site qualification.
+
+## Parallel receiving and subsequent work
+
+The separate numerical multicore obligation #241 is closed after verifying
+the accepted scope of merged #253/#254 and their original measurements and
+post-merge receiving. The current three numerical code files match the delivered
+implementation. No larger performance experiment was repeated. Core selection
+#248 and numerical release #136 remain open.
+
+Theory #249 has a separate fixed publication, [#255](https://github.com/TanTsiChen/autoTQFT/pull/255),
+at `e6828a9b69df231c5907cbdc9e5bbc72fc98349e`. Independent review finds no
+actionable defect in the inspected scope: the block iterator owns worker-local
+scratch, joins and progress; the existing mathematical kernels still own the
+complete predicates. The four selected-source consumers include the dependency.
+On that exact source, 73 Julia assertions and 39 public Python tests pass
+without skips, including serial/parallel complete and adverse inputs, genuine
+multiplicity, retained proof reads and operational failure classification.
+The full release battery and original larger performance measurements were not
+rerun. The [review is posted separately](https://github.com/TanTsiChen/autoTQFT/pull/255#pullrequestreview-5486455420); this full-chain publication neither
+contains nor merges the theory implementation. Existing running research is
+not hotpatched.
+
+PBS #252 still needs independent review of its corrected head. Draft #251
+retains the actual site's exclusive-placement refusal, without substituting
+weaker sharing or retrying science under an unqualified placement. The
+research-files adapter currently exposes local execution; thin remote access
+#247 remains to be implemented and qualified with separate theory/numerical
+environment grants. Those remote obligations do not stop local research.
+
+The next work follows ownership and actual dependencies:
+
+| Order | Owner | Concrete outcome |
+| --- | --- | --- |
+| Receiving | Full chain with each implementation owner | Record the completed #234 receiving; finish corrected-head independent review of #252 and the separate #255 acceptance. Keep their publications independent. |
+| Remote access | Full chain | Implement #247 as a thin exposure of existing execution/observation operations. Numerical and theory environments and permissions remain separate. Scientific consumers do not acquire PBS inputs or scheduler policy. |
+| Remote qualification | Execution/site operator, then each scientific owner | Resolve the native whole-host placement condition in draft #251 and qualify actual capacity/domain separation #246. Theory #250 measures its own selected heavy jobs; it does not infer safe allocation from numerical estimates. |
+| Numerical science | Numerical session | Finish workload-based core selection #248 and the current-source autonomous qualification #136. Keep method correctness, resources and study decisions distinct; review older numerical issues against actual replacement consumers before closing them. |
+| Theory science | Theory session | After acceptance, use the qualified block verifier in new selected work through the existing job environment. Continue the selected research and method work; preserve running frozen sources and original proofs. |
+| Construction research | Full chain / lattice proposer | Continue a consequential construction or parameter-family question using original independent observations. Record why to revise H or its parameters, obtain more evidence, preserve an alternative phase, or stop. A repeated study needs a new scientific question; operational retry is not a new solve. |
+
+Native-goal recovery #233 and cumulative study authorization #236 remain
+separate scoped work. Neither is implicitly completed by the controls here,
+nor should either turn this finite receiving into a general orchestration
+rewrite. Local construction and method development can proceed while remote
+site configuration or another owner's release qualification remains pending.
+
+The original tests, scripts, numerical records and agent outputs are retained
+in the external receiving work unit. Existing immutable source and qualified
+runtimes are reused. This publication contains only documentation and task records; no credentials,
+machine paths, private host data or expanded scientific output trees are copied
+into Git.

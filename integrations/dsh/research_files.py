@@ -110,7 +110,10 @@ class Files:
         namespace, allowing a theory script to invoke its granted verifier.
         """
         if sys.platform == 'linux':
-            from autotqft.execution.pbs import THREAD_ENV
+            if self.pbs is None:
+                from autotqft.execution.local import THREAD_ENV
+            else:
+                from autotqft.execution.pbs import THREAD_ENV
             launcher = self.bubblewrap
             if launcher is None or not Path(launcher).is_file() or not os.access(launcher, os.X_OK):
                 raise RuntimeError('This host needs a qualified bubblewrap installation.')
@@ -231,12 +234,8 @@ class Files:
             if Path(request['cwd']).resolve() != self.workspace:
                 raise ValueError('Job belongs to another research workspace.')
             if command is not None:
-                expected = dict(command=command, cwd=str(self.workspace), **requirements)
-                seconds = requirements.get('walltime_seconds')
-                expected['walltime_seconds'] = cluster.walltime_seconds if seconds is None else seconds
-                expected['compute_host'] = cluster.compute_host
-                expected['env'] = {**expected['env'], **{k: str(requirements['threads']) for k in pbs.THREAD_ENV}}
-                if any(request[k] != value for k, value in expected.items()):
+                expected = pbs.command_request(cluster, command, cwd=str(self.workspace), **requirements)
+                if request != expected:
                     raise ValueError('Use a new name for a changed PBS command or requirement.')
             if stop:
                 operation = 'stop'

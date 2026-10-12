@@ -231,6 +231,7 @@ with Path('observed.json').open('x') as output:
         job = self.pool/'jobs'/'threads'
         self.addCleanup(lambda: local.stop(job, force=True) if job.exists() else None)
         with patch('research_files.sys.platform', 'linux'), \
+                patch.dict(sys.modules, {'autotqft.execution.pbs': None}), \
                 patch.dict(os.environ, {'UNGRANTED_CONTROL_SENTINEL': 'private', 'OMP_NUM_THREADS': '77'}):
             first = self.files.run('threads', 'thread control.py', 64*1024**2, 4)
             self.assertEqual(first['status'], 'waiting')

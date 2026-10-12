@@ -267,3 +267,52 @@ entrypoints, Linux/macOS command builders and local/PBS consumers. This is the
 implementation author's review, not independent approval. No live-model
 campaign or actual PBS compute allocation was run for this launch-path repair;
 native placement and separate theory/numerical remote receiving remain open.
+
+## Execution and parallel boundary audit
+
+The additional receiving audit follows ordinary calls through both backends,
+scientific operations and the shared host. It is not another scheduler design.
+
+| Owner | Responsibility and excluded authority |
+| --- | --- |
+| Scientific operations | Exact category predicates, Hamiltonian actions, solves and observations. Direct calls need no C, PBS or host session. |
+| Research caller | Select the question, useful method, command and resource requirements in its separately qualified theory or numerical environment. |
+| Shared file host | Granted files, confinement, explicit backend selection, original-job lookup and delivery. No estimates, scientific verdicts or placement policy. |
+| Local C / PBS | Effective command requirements and execution facts. Local C admits declared occupation; native PBS owns remote allocation. Neither chooses a scientific method. |
+| Site/operator | Physical assignments, actual capacity and qualified isolation. Theory and numerical hosts/environments remain separate; profile names alone do not establish isolation. |
+
+Two boundary defects were reproduced. First, the Linux local command builder
+imported PBS merely for thread-variable names. With PBS import disabled, a
+real local waiting-command control failed before submission. The host now uses
+only the selected backend's thread settings. The repaired control executes,
+corrects waiting requirements and reads the original result with PBS unavailable;
+the reciprocal PBS control runs with the local backend unavailable.
+
+Second, combining the previous host with the pending #251 implementation
+accepted the same original shared job after the profile requested whole-host
+exclusivity. Its retained request still said nonexclusive. The cause was a
+host-owned reconstruction of a subset of the backend's request. The correction
+moves effective request construction into the pure public
+`pbs.command_request(...)` operation, used by both submission and reuse. It
+performs no I/O and adds no plan, record type, registry or controller. The host
+compares the complete value, without a list of PBS-specific requirement fields.
+The separately received #251 placement field belongs in this same PBS owner;
+its native site qualification remains open.
+
+All 175 affected host, execution and invocation tests pass without skips after
+the correction. Existing command environment, literal argv, locale, signal,
+ownership, waiting-thread and uncertain-submission controls remain intact.
+Eight actual real/complex compiled-row controls pass with execution, Worker
+and realization imports forbidden, including one-versus-two-thread equality.
+The theory public serial/parallel control likewise passes with those imports
+forbidden: 18 scalar/matrix/genuine-multiplicity positive and adverse N/F/R
+verifications at one and four Julia threads retain identical checks and cold
+proof readability. The native control takes 42.271 seconds; it is not another
+large performance benchmark or a remote allocation.
+
+The parallel kernels contain no PBS allocation, host-role or scientific-target
+policy. Numerical library settings are per command; Julia worker selection
+belongs to the explicit exact-runtime environment. Their qualifications do not
+imply that PBS enforces physical limits. The site obligations in #246/#251,
+heavy-theory receiving #250 and numerical core-choice research #248 stay separate.
+No theory/numerical runtime or dataset is copied for this audit.

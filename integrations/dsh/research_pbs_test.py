@@ -297,7 +297,8 @@ from pathlib import Path
 with Path('observed.json').open('x') as output:
     json.dump(dict(os.environ), output)
 ''')
-        with patch('research_files.sys.platform', 'linux'):
+        with patch('research_files.sys.platform', 'linux'), \
+                patch.dict(sys.modules, {'autotqft.execution.local': None}):
             self.files.run('control', 'work.py', 64*1024**2, 2)
             result = self.wait('control')
             self.assertEqual(result['status'], 'completed', result)

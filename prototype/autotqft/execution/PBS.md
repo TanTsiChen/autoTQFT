@@ -329,6 +329,12 @@ existing local interface. Submitted PBS requests retain the immutable reuse
 rule above. Neither backend inherits arbitrary controller environment variables
 into the Linux sandbox.
 
+`pbs.command_request(...)` resolves the effective command, environment and
+resource requirements without I/O. Submission and host reuse checks use that
+same value; the host does not maintain another list of PBS request fields.
+Each backend owns its request semantics. Linux confinement forwards the thread
+settings of the selected backend and does not import the unselected backend.
+
 This host increment does not establish site isolation or autonomous remote
 scientific qualification. Before use, qualify shared paths and confinement on
 the actual allocation and apply the placement/observation requirements above.

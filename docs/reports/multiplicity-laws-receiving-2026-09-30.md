@@ -1231,3 +1231,41 @@ certificates address their stated deductions, not those categorical existence
 theorems. General even/nonbraided MB, contribution/priority and final author
 wording remain scientific/publication work, not prerequisites for using the
 qualified category verifier or closing its completed reconstruction unit.
+
+### Author-packet recheck — 2026-10-12
+
+The current supplied `nature-draft` was reread at its actual statements, not
+assumed to have incorporated this handoff. No manuscript, proof source or
+category record was edited. The completed formal/certificate audits above
+were reused, not rerun or enlarged.
+
+The abstract and Methods still correctly distinguish odd maximum multiplicity,
+the braided consequence, the open even/nonbraided case, the original 27-module /
+305-declaration audit and its external categorical inputs. The later 35-module
+continuation is not currently described there; including it is an author
+decision, not a correction to the original audit's valid scope.
+
+Four handoff items remain observable in the supplied draft:
+
+- `evidence-map.md`, origin paragraph: the original Session 28 material is
+  still described as not located in the inspected committed records. That
+  historical Git observation is not false, but the account needs the subsequent
+  supplied trajectory and its limits, rather than implying continuing absence.
+- `evidence-map.md`, prior-art paragraph: the full Budinski thesis is still
+  described as unobtained; the later acquisition/review above closes that gap,
+  without establishing priority over uninspected work.
+- `references.bib` and Supplement S1/S4: the three explicit predecessor entries
+  listed above are still absent. Author-name discussion does not supply those
+  citation keys, and the known quadratic bound/mechanism must retain its credit.
+- `author-notes.md`, development relationship: its blanket unimplemented
+  fermionic-interpretation wording needs to distinguish the published pointed
+  #158 scope from general spin/nonpointed interpretation and unqualified phase
+  identification. No numerical conclusion changes.
+
+The bounded receiving/author packet is therefore complete at the recorded
+scope, but author incorporation, specialist categorical-premise review and
+final contribution/priority judgment are not. These are explicit remaining
+scientific/publication decisions, not a reason to rebuild unchanged Lean files,
+claim the full conjecture, or add another runtime framework. The next useful
+review acts on these precise claims; it does not count additional local search
+branches as proof of either novelty or scientific completeness.

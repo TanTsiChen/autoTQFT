@@ -492,6 +492,15 @@ receiving resumes on user notification, without polling unchanged owner heads.
 
 ### Numerical capability and qualification
 
+Numerical receiving of the local-condition contract in PR #262 passes 43
+existing consumers and four actual constrained-kagome controls. The prepared
+case-014 input preserves each hexagon equation, original physical coordinates,
+matrix-free action and retained-state measurements; 12/18-site correctness and
+24-site basis-construction cost are checked. See the
+[receiving report](docs/reports/numerical-local-constraint-receiving-2026-10-12.md).
+This is bounded input/method qualification; generic-agent use remains under
+issue #257, independently of larger-size phase research or constrained MPS.
+
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the
 [topological comparison boundary](docs/design/first-round-numerical-protocol.md#topological-comparison-boundary).

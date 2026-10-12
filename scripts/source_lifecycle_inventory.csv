@@ -1,5 +1,6 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+harness/benchmarks/numerical/set-2/kagome_ring_input.py,claim-scoped
 integrations/dsh/e2e/dsh_e2e.py,claim-scoped
 integrations/dsh/e2e/dsh_e2e_test.py,claim-scoped
 integrations/dsh/packages/bundle/src/accounting.ts,live-core
@@ -139,6 +140,7 @@ prototype/autotqft/numerical/entanglement.py,live-core
 prototype/autotqft/numerical/entanglement_test.py,claim-scoped
 prototype/autotqft/numerical/hamiltonian.py,live-core
 prototype/autotqft/numerical/hamiltonian_test.py,claim-scoped
+prototype/autotqft/numerical/local_constraint_test.py,claim-scoped
 prototype/autotqft/numerical/local_products.py,live-core
 prototype/autotqft/numerical/low_energy_test.py,claim-scoped
 prototype/autotqft/numerical/mes.py,live-core

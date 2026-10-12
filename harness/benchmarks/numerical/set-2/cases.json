@@ -46,8 +46,8 @@
   },
   {
     "case": "case-014",
-    "model": null,
-    "physical_conditions": null
+    "model": "case-014/model.json",
+    "physical_conditions": "case-014/physical_conditions.json"
   },
   {
     "case": "case-015",

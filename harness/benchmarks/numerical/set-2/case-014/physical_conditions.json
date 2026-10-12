@@ -1,0 +1,40 @@
+{
+  "charges": [
+    {
+      "domain": "hexagons",
+      "sum": [
+        [
+          "spin",
+          "z",
+          "s0"
+        ],
+        [
+          "spin",
+          "z",
+          "s1"
+        ],
+        [
+          "spin",
+          "z",
+          "s2"
+        ],
+        [
+          "spin",
+          "z",
+          "s3"
+        ],
+        [
+          "spin",
+          "z",
+          "s4"
+        ],
+        [
+          "spin",
+          "z",
+          "s5"
+        ]
+      ],
+      "value": 0
+    }
+  ]
+}

@@ -121,4 +121,3 @@ new builtin-collision controls and the unchanged exclusive-placement controls.
 The original histories are preserved and the five existing owner events are
 replayed through the ledger writer after the main-based prefix. This adds no
 site qualification: the recorded native refusal and draft status are unchanged.
-

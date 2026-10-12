@@ -56,6 +56,38 @@ reachable suffix charge sets; many local constraints can grow those sets well
 beyond the final selected dimension. Review that cost before a larger research
 request rather than inferring it from the final vector size.
 
+## General-agent finite input use
+
+A fresh agent consumed the neutral prepared input and ordinary operation help
+from clean source `9ac9cbbe9`. It received the supplied finite instance and a
+general low-energy research question, without the benchmark name, expected
+phase, ground-state count, reference spectrum or prescribed measurement recipe.
+The explicit test scope was this finite instance, not a size campaign.
+
+The agent resolved all four hexagon conditions and retained the 88-dimensional
+allowed basis, rather than the 924 states allowed by global magnetization alone.
+It ran a native 12-state solve, then used the small complete diagonalization to
+resolve coverage and multiplicity. Four native excited pairs had residuals
+slightly above the requested target; the agent preserved that diagnostic and
+used the complete reference, whose largest residual is 4.83e-15. It did not
+confuse accurate energies with individually qualified eigenvectors.
+
+The finite ground space has dimension three at energy -4, with exterior
+separation 1.1715728752538066. Local two-site correlations distinguish its rays.
+The agent therefore retained the finite manifold, microscopic entropy and
+conditional modular observations without claiming a universal phase from the
+degeneracy or the simple-looking overlap matrix. It neither replaced the
+constraints nor inferred a negative bulk conclusion from this tiny torus.
+
+Independent receiving rebuilt the graph/bit-action reference, checked all 88
+levels and the ground projector (Frobenius difference 7.34e-15), three local
+projected correlations and 12 returned MES-ray Renyi-2 entropies (maximum
+independent entropy difference 1.34e-15). All 43 supplied input/help/source files
+remain unchanged. The agent reached its terminal assessment with no active
+jobs in approximately 24 minutes. This qualifies actual input consumption and
+finite physical-coordinate analysis, not the universality of its conditional
+S/T interpretation or the benchmark's thermodynamic phase.
+
 ## Receiving boundary
 
 The numerical owner accepts PR #262's contract and existing consumer boundary.
@@ -63,9 +95,17 @@ The independent numerical operations need no adaptation to consume this
 finite diagonal case. Full-chain may receive the contract independently of a
 larger scientific campaign. This report does not establish intrinsic order,
 TEE, modular matrices, scalable constrained MPS or full release acceptance.
-Issue #257 retains its generic-agent input-use qualification; the benchmark
-catalog's prepared status is an input fact, not a phase result.
+Issue #257's bounded numerical receiving, including generic-agent input use,
+is implemented and qualified in PR #267, stacked on #262. Independent review
+and integration remain outstanding. Receive #262's contract before #267's
+actual input and controls; larger-size basis construction and constrained MPS
+remain separate capabilities. The benchmark catalog's prepared status is an
+input fact, not a phase result.
 
 Raw qualification outputs remain outside the repository with the work unit.
 Small regression controls and the actual physical inputs are retained here;
-no large state archive or private execution configuration is published.
+no large state archive or private execution configuration is published. The
+finite agent workspace, original trajectory, states and external independent
+checker remain with the receiving work unit. The supplied paper is preserved;
+temporary PDF-reader dependencies can be removed after extracting the model
+definition. No large campaign or new numerical environment was created.

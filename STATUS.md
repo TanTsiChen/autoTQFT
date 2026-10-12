@@ -498,8 +498,11 @@ case-014 input preserves each hexagon equation, original physical coordinates,
 matrix-free action and retained-state measurements; 12/18-site correctness and
 24-site basis-construction cost are checked. See the
 [receiving report](docs/reports/numerical-local-constraint-receiving-2026-10-12.md).
-This is bounded input/method qualification; generic-agent use remains under
-issue #257, independently of larger-size phase research or constrained MPS.
+A fresh general-role agent also consumed the neutral 12-site input, resolved
+the complete allowed spectrum and retained physical-coordinate observations;
+independent spectrum, projector, local-operator and MES-entropy checks agree.
+PR #267 supplies this bounded receiving on #262; independent review and
+integration remain separate from larger-size phase research or constrained MPS.
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the

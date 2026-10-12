@@ -224,6 +224,40 @@ elif name=='qdel': (root/'cancelled').touch()
                     self.assertEqual(state['exit_code'],code)
                     self.assertEqual(state['command_exit']['job_id'],'42.server.example.invalid')
 
+    def test_external_commands_do_not_resolve_as_shell_builtins(self):
+        (self.root/'defer-command').touch()
+        marker=self.root/'external-command.json'
+        arguments=['nonempty','a b','x=y','$(false)','--']
+        for name in ('test','true','printf','exec'):
+            executable=self.bin/name
+            executable.write_text('#!'+sys.executable+'\n'
+                'import json,os,sys\nfrom pathlib import Path\n'
+                f'Path({str(marker)!r}).write_text(json.dumps(sys.argv[1:]))\n'
+                'raise SystemExit(int(os.environ["RESULT_CODE"]))\n')
+            executable.chmod(0o700)
+        shells=[['sh']]
+        if shutil.which('bash'):
+            shells.append(['bash','--posix'])
+        if shutil.which('dash'):
+            shells.append(['dash'])
+        for shell in shells:
+            for name in ('test','true','printf','exec'):
+                for code in (0,17):
+                    with self.subTest(shell=shell,command=name,exit_code=code):
+                        marker.unlink(missing_ok=True)
+                        job=pbs.submit(self.cluster,f'{shell[0]}-{name}-{code}',
+                            [name,*arguments],cwd=str(self.root),memory_bytes=1025,threads=1,
+                            env={'PATH':str(self.bin),'RESULT_CODE':str(code)})
+                        completed=subprocess.run([*shell,str(Path(job,'run.sh'))],
+                            env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid'},
+                            capture_output=True,text=True,timeout=5)
+                        self.assertTrue(marker.exists(),Path(job,'output.log').read_text())
+                        self.assertEqual(json.loads(marker.read_text()),arguments)
+                        self.assertEqual(completed.returncode,code)
+                        state=pbs.inspect(self.cluster,job)
+                        self.assertEqual(state['exit_code'],code)
+                        self.assertEqual(state['status'],'completed' if code==0 else 'failed')
+
     def test_runtime_startup_failure_keeps_a_failed_receipt(self):
         job=pbs.submit(self.cluster,'missing-runtime',['unavailable-runtime'],
             cwd=str(self.root),memory_bytes=1025,threads=1,env={'PATH':str(self.bin)})

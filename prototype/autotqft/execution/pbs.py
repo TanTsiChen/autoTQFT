@@ -122,9 +122,11 @@ def _script(directory, command, cwd, env, compute_host):
         'cd -- '+q(cwd)+' || exit',
         # Keep child settings separate from the receipt writer. A subshell also
         # keeps argv[0] out of env's NAME=VALUE grammar (paths may contain '=').
+        # exec uses external executable lookup; command could select a shell
+        # builtin instead. Plain exec also works in POSIX shells without --.
         '(',
         *['  export '+q(key+'='+value)+' || exit' for key, value in env.items()],
-        '  command -- '+shlex.join(command),
+        '  exec '+shlex.join(command),
         ')', '',
     ])
 

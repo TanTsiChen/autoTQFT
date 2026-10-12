@@ -16,6 +16,29 @@ THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
               'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS',
               'NUMBA_NUM_THREADS')
 
+# Use the local runner's exec-failure lookup semantics. Shell file tests
+# cannot determine whether exec will succeed (for example, a missing shebang
+# interpreter), and shell/env operands reinterpret some literal program names.
+# Bootstrap before applying the scientific command's environment; -I -S keeps
+# its Python settings and packages out of this standard-library-only process.
+_EXEC_COMMAND = """import errno, json, os, sys
+command, overrides = json.loads(sys.argv[1])
+environment = dict(os.environ, **overrides)
+paths = ([command[0]] if '/' in command[0] else
+         [os.path.join(part or '.', command[0]) for part in os.get_exec_path(environment)])
+failure = None
+for path in paths:
+    try:
+        # An explicit path also prevents shebang interpreters from treating a
+        # relative script name such as -c as one of their own options.
+        os.execve(path if os.path.isabs(path) else './'+path, command, environment)
+    except OSError as error:
+        if failure is None or failure.errno in (errno.ENOENT, errno.ENOTDIR):
+            failure = error
+print(str(failure), file=sys.stderr)
+sys.exit(127 if failure.errno in (errno.ENOENT, errno.ENOTDIR) else 126)
+"""
+
 
 def _positive(value, name):
     if type(value) is not int or value < 1:
@@ -55,7 +78,7 @@ class Cluster:
     """
 
     def __init__(self, *, work_root, compute_host, login_hosts, ssh_hops=(), pbs_bin='', queue=None,
-                 account=None, project=None, walltime_seconds=None):
+                 account=None, project=None, walltime_seconds=None, launcher_python='python3'):
         self.work_root = _absolute(work_root)
         if not isinstance(login_hosts, (list, tuple)) or not login_hosts:
             raise ValueError('Declare the login hosts separately from the compute host.')
@@ -73,6 +96,10 @@ class Cluster:
         if walltime_seconds is not None:
             _positive(walltime_seconds, 'walltime_seconds')
         self.walltime_seconds = walltime_seconds
+        if (not isinstance(launcher_python, str) or not launcher_python or
+                '\0' in launcher_python or launcher_python.startswith('-')):
+            raise ValueError('Select a compute-side Python 3 launcher command or path.')
+        self.launcher_python = launcher_python
 
     def run(self, arguments, *, input=None, check=True):
         """Short control command, also usable for native site inspection/staging.
@@ -101,32 +128,10 @@ def load(path, name):
     return Cluster(**document['clusters'][name])
 
 
-def _script(directory, command, cwd, env, compute_host):
+def _script(directory, command, cwd, env, compute_host, launcher_python='python3'):
     q = shlex.quote
-    program, *arguments = command
-    if '/' in program:
-        # An explicit path cannot become an exec option, even when relative.
-        executable = program if program.startswith('/') else './'+program
-        launch = ['exec '+shlex.join([executable, *arguments])]
-    else:
-        # Resolve only external programs, in the command's compute-side PATH.
-        # Neither command (which selects builtins) nor exec -- (not portable)
-        # provides this contract. Positional scratch state preserves all named
-        # environment settings: remaining PATH, failure status, candidate path.
-        launch = [
-            'set -- "${PATH-}:" 127',
-            'while [ -n "$1" ]; do',
-            '  set -- "${1#*:}" "$2" "${1%%:*}"',
-            '  set -- "$1" "$2" "${3:-.}/"'+q(program),
-            '  case "$3" in /*) ;; *) set -- "$1" "$2" "./$3" ;; esac',
-            '  if [ -f "$3" ] && [ -x "$3" ]; then',
-            '    exec "$3" '+shlex.join(arguments),
-            '  fi',
-            '  if [ -e "$3" ]; then set -- "$1" 126; fi',
-            'done',
-            "printf 'Cannot execute external program: %s\\n' "+q(program)+' >&2',
-            'exit "$2"',
-        ]
+    launch = shlex.join([launcher_python, '-I', '-S', '-c', _EXEC_COMMAND,
+                         json.dumps([list(command), env])])
     # A completion receipt is needed on sites without PBS job history. It says
     # only that the foreground command exited, never that the science converged.
     # SIGKILL/node loss can leave no receipt; absence never means success.
@@ -145,12 +150,9 @@ def _script(directory, command, cwd, env, compute_host):
         ' || { echo "Unexpected execution host; command not started" >&2; exit 125; }',
         'printf \'{"hostname":"%s"}\\n\' "$actual_host" > '+q(directory+'/execution.json'),
         'cd -- '+q(cwd)+' || exit',
-        # Keep child settings separate from the receipt writer. A subshell also
-        # keeps argv[0] out of env's NAME=VALUE grammar (paths may contain '=').
-        '(',
-        *['  export '+q(key+'='+value)+' || exit' for key, value in env.items()],
-        *['  '+line for line in launch],
-        ')', '',
+        # The launcher replaces this child; it owns no queue, waiter or retry.
+        # The parent retains receipt writing in its original control environment.
+        '(exec '+launch+')', '',
     ])
 
 
@@ -206,7 +208,8 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
         'set -eu', 'umask 077', 'mkdir -p -- '+q(cluster.work_root),
         'mkdir -- '+q(directory),
         'printf %s '+q(json.dumps(request, sort_keys=True))+' > '+q(directory+'/request.json'),
-        'printf %s '+q(_script(directory, command, cwd, overrides, cluster.compute_host))+' > '+q(directory+'/run.sh'),
+        'printf %s '+q(_script(directory, command, cwd, overrides, cluster.compute_host,
+                              cluster.launcher_python))+' > '+q(directory+'/run.sh'),
         shlex.join(args)+' > '+q(directory+'/job_id.tmp'),
         'mv -- '+q(directory+'/job_id.tmp')+' '+q(directory+'/job_id'),
         'cat -- '+q(directory+'/job_id'),

@@ -37,6 +37,7 @@ the profile contains no password or private key material.
 | --- | --- |
 | `ssh_hops` | Ordered SSH destinations/aliases. Each subsequent SSH runs on the preceding host. Empty means execute PBS commands locally; one configured OpenSSH alias may instead own ProxyJump, ports and keys. |
 | `pbs_bin` | Directory containing native PBS commands, or empty to use PATH. |
+| `launcher_python` | Compute-side Python 3 for the standard-library command launcher; defaults to `python3` in the original job PATH. An explicit path selects a site-installed interpreter. It is independent of the scientific runtime. |
 | `queue` | Optional native queue; omission uses the site's default. |
 | `login_hosts` | Required physical login/submission hostnames, which are excluded from computation. |
 | `compute_host` | Required physical hostname from PBS node resources. One destination per profile; never an SSH alias or login host. |
@@ -159,6 +160,15 @@ Actual CPU enforcement depends on site configuration. See the
 [shared thread semantics and runtime qualification](README.md#cpu-and-thread-semantics).
 Only explicit environment overrides enter
 the script. The adapter never uses `qsub -V` to export the control environment.
+Compute nodes need the selected Python 3 launcher. It starts with `-I -S`
+before applying command overrides, uses only the standard library, and replaces
+itself with the requested external program. It imports no scientific package
+and neither waits for nor retries an executed program. The command keeps its
+original argument list, working directory and environment; its PATH is searched
+through actual execution attempts, including fallback after an unavailable
+interpreter. Startup failures remain failed operational receipts. The parent
+shell writes receipts using its original control environment. This launch
+requirement does not select or combine the theory and numerical environments.
 The supplied memory already includes the scientific caller's reviewed process
 allowance; the adapter adds no second margin and runs no estimator. PBS may
 enforce this resource as a memory limit according to site configuration

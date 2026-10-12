@@ -69,11 +69,13 @@ elif name=='qdel': (root/'cancelled').touch()
         cfg.write_text(json.dumps({'clusters':{
             'first':{'ssh_hops':['user@gateway.example.invalid','user@login.example.invalid'],
                      'work_root':'/shared/example/jobs','queue':'batch','walltime_seconds':86400,
+                     'launcher_python':'/shared/example/bootstrap/bin/python3',
                      'compute_host':'compute-a.example.invalid','login_hosts':['login.example.invalid']},
             'second':{'work_root':str(self.root),'pbs_bin':str(self.bin),
                       'compute_host':self.hostname,'login_hosts':['login.example.invalid']}}}))
         first=pbs.load(cfg,'first'); second=pbs.load(cfg,'second')
         self.assertEqual(len(first.ssh_hops),2)
+        self.assertEqual(first.launcher_python,'/shared/example/bootstrap/bin/python3')
         self.assertEqual(second.ssh_hops,())
         self.assertIsNone(second.walltime_seconds)
 
@@ -323,12 +325,67 @@ elif name=='qdel': (root/'cancelled').touch()
                     self.assertEqual(state['exit_code'],code)
                     self.assertEqual(state['status'],'failed')
 
+    def test_exec_time_path_failures_try_later_programs_but_real_exits_do_not(self):
+        (self.root/'defer-command').touch()
+        first=self.root/'first'; first.mkdir()
+        later=self.root/'later'; later.mkdir()
+        marker=self.root/'selected-command'
+        blocked=self.root/'blocked-interpreter'
+        blocked.write_text('#!/bin/sh\nexit 0\n'); blocked.chmod(0o600)
+        shells=[['sh']]
+        if shutil.which('bash'): shells.append(['bash','--posix'])
+        if shutil.which('dash'): shells.append(['dash'])
+        for name in ('program', '-c', 'key=value'):
+            (later/name).write_text('#!/bin/sh\nprintf later > '+shlex.quote(str(marker))+'\nexit 17\n')
+            (later/name).chmod(0o700)
+            for failure, expected in (('missing',17), ('blocked',17), ('exit126',126), ('exit127',127)):
+                if failure.startswith('exit'):
+                    body='#!/bin/sh\nprintf first > '+shlex.quote(str(marker))+'\nexit '+str(expected)+'\n'
+                else:
+                    body='#!'+str(blocked if failure=='blocked' else self.root/'missing-interpreter')+'\n'
+                (first/name).write_text(body); (first/name).chmod(0o700)
+                for shell in shells:
+                    with self.subTest(program=name,failure=failure,shell=shell):
+                        marker.unlink(missing_ok=True)
+                        job=pbs.submit(self.cluster,f'lookup-{shell[0]}-{name.replace("=", "-")}-{failure}'.replace('--','-'),
+                            [name],cwd=str(self.root),memory_bytes=1025,threads=1,
+                            env={'PATH':str(first)+':'+str(later)})
+                        result=subprocess.run([*shell,str(Path(job,'run.sh'))],
+                            env={'PATH':os.defpath,'PBS_JOBID':'42.server.example.invalid'},
+                            capture_output=True,text=True,timeout=5)
+                        self.assertEqual(result.returncode,expected,Path(job,'output.log').read_text())
+                        self.assertEqual(marker.read_text(),'first' if failure.startswith('exit') else 'later')
+                        self.assertEqual(pbs.inspect(self.cluster,job)['exit_code'],expected)
+
+    def test_launcher_is_separate_from_the_command_environment(self):
+        launcher=self.root/'launcher python'
+        launcher.symlink_to(sys.executable)
+        self.cluster.launcher_python=str(launcher)
+        command=self.bin/'key=value'
+        command.write_text('#!/bin/sh\nprintf "%s\\n" "$PYTHONHOME" "$PYTHONPATH" "$LABEL"\nexit 17\n')
+        command.chmod(0o700)
+        job=pbs.submit(self.cluster,'separate-launcher',['key=value'],cwd=str(self.root),
+            memory_bytes=1025,threads=1,
+            env={'PATH':str(self.bin), 'PYTHONHOME':'not-a-python-home',
+                 'PYTHONPATH':'not-a-python-path', 'LABEL':'literal value'})
+        self.assertEqual(Path(job,'output.log').read_text().splitlines(),
+                         ['not-a-python-home','not-a-python-path','literal value'])
+        self.assertEqual(pbs.inspect(self.cluster,job)['exit_code'],17)
+
     def test_runtime_startup_failure_keeps_a_failed_receipt(self):
         job=pbs.submit(self.cluster,'missing-runtime',['unavailable-runtime'],
             cwd=str(self.root),memory_bytes=1025,threads=1,env={'PATH':str(self.bin)})
         state=pbs.inspect(self.cluster,job)
         self.assertEqual(state['status'],'failed')
         self.assertEqual(state['exit_code'],127)
+
+    def test_unavailable_launcher_keeps_a_failed_receipt_without_running_command(self):
+        self.cluster.launcher_python=str(self.root/'missing-python')
+        job=self.submit(name='missing-launcher')
+        state=pbs.inspect(self.cluster,job)
+        self.assertEqual(state['status'],'failed')
+        self.assertNotEqual(state['exit_code'],0)
+        self.assertNotIn('done',Path(job,'output.log').read_text())
 
     def test_termination_is_failed_without_scheduler_history(self):
         (self.root/'defer-command').touch()

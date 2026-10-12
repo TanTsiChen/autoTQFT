@@ -9,15 +9,21 @@ was absent although the retained command receipt reported exit zero.
 
 The PBS adapter accepts an external program and an argument list, as the local
 command runner does. Shell builtin selection is not an alternate scientific
-execution method. Resolve the external executable in the command's working
-directory and compute-side PATH, then pass its explicit path to `exec` in the
-existing child subshell. This avoids both builtin selection and interpretation
-of a program name as an `exec` option. The enclosing shell still owns the
-completion receipt and signal handling. Command environment overrides remain
-isolated from receipt writing. The PATH scan uses only positional scratch
-state, so it does not overwrite inherited or selected environment variables.
-No executor, runtime dependency, scheduling policy or scientific decision is
-added.
+execution method. A standard-library Python launcher now owns the literal
+argument list and actual `os.execve` attempts. `os.get_exec_path` supplies
+the ordered command PATH; only an execution failure permits trying its next
+entry. A successful exec replaces the launcher, so an actual program's exit
+126 or 127 can never cause another program to run. Explicit paths bypass search.
+Relative paths receive an explicit `./` prefix without resolving symlinks or
+changing the child environment; this also protects option-leading script names
+from interpretation by their shebang runtime.
+
+The parent shell still owns signals and completion receipts. The launcher
+starts before applying command overrides, with `-I -S`, and imports no
+scientific package. Compute-side Python 3 is now an explicit prerequisite;
+the private `launcher_python` profile field defaults to `python3` and can
+select another installed interpreter. This is a process replacement, not a
+new supervisor, scheduler, scientific environment or policy layer.
 
 The same-boundary audit checked the local runner, SSH command quoting and the
 generated PBS script. Local execution already uses `os.execvpe`; it needs no
@@ -25,7 +31,7 @@ correction. The fixed SSH control commands do not select user scientific
 programs through the defective builtin path. The shared correction belongs
 here; numerical kernels do not need a workaround or a PBS dependency.
 
-## Review correction
+## Earlier shell-only corrections
 
 The first repair at `fe79385da` replaced `command` with plain `exec`. All 84
 then-current local/PBS tests passed, including 24 builtin-collision controls,
@@ -35,14 +41,17 @@ requested executable was absent while the receipt still reported success.
 
 This was an incomplete external-program boundary, not a scheduler or numerical
 defect. Merely adding `--` would break the tested `dash`; wrapping with `env`
-would reinterpret names containing `=`. Explicit path execution resolves the
-whole input distinction once. Absolute and relative explicit paths bypass
-PATH lookup; bare names search the selected compute-side PATH in order,
-including empty entries denoting the working directory. Missing and
-non-executable programs leave failed receipts. No controller-side resolution
-or additional compute runtime is required.
+would reinterpret names containing `=`. The next repair at `e6e6c95ae`
+resolved explicit paths using shell file/permission checks. Those checks
+removed operand reinterpretation, but did not establish that exec could
+succeed: a script with a missing or non-executable interpreter passed them.
+On dash, the base continued to a later valid PATH executable while that
+repair stopped with 127 or 126. Native local lookup confirmed the regression.
+The current launch boundary replaces those predictive filesystem checks with
+the operating system's actual exec result and preserves the original argv
+and environment. There is no controller-side executable resolution.
 
-## Corrected-source validation
+## Earlier corrected-source validation
 
 The correction is composed with merged main `07c9c6561`. All 87 local/PBS tests
 pass without skips. The expanded program-name regression covers eight names,
@@ -81,3 +90,45 @@ No larger numerical performance campaign was repeated.
 
 PR #251 remains a separate draft for native exclusive placement and site
 qualification. Its site prerequisite does not block local scientific research.
+
+## Exec-failure boundary correction — 2026-10-12
+
+Independent review of `512f8429b` reproduced missing and non-executable shebang
+interpreters blocking a later valid PATH program. The standard-library launcher
+above replaces the shell prediction loop. Actual program exits never trigger
+PATH retry, and no new command state or numerical dependency is introduced.
+
+The related audit covers explicit/relative/PATH spellings, empty PATH components,
+option-leading script names, literal argv/environment, failed bootstrap, signal
+handling and receipt writing. Python's direct `execvpe` passes an unprefixed
+relative script name to the kernel for an empty PATH component; shebang runtimes
+can then interpret `-c` as an option. The explicit path prefix preserves the
+already supported literal-script case without changing the child PATH or
+resolving symlinks. The command itself still owns its scientific runtime.
+
+Validation of the resulting source:
+
+- All **35 PBS tests** pass without skips, including **36 new actual-script
+  cases** for missing/blocked interpreters and real exits 126/127 across three
+  program names and three shells.
+- All **55 unchanged local-execution tests** pass in the accompanying run.
+- The existing **54 independent literal-program controls** pass across absolute,
+  relative and PATH spellings, preserving original PATH values and arguments.
+- **12 additional corrected-head differential cases**, against the original
+  main script and native local lookup, preserve selected programs and exit
+  receipts. The previously failing dash cases now run the later executable
+  and return 17. Successful programs returning 126/127 run only once.
+- The bootstrap environment and scientific environment are tested separately,
+  including deliberately unusable scientific Python settings with a non-Python
+  command, a selected launcher path, and an absent launcher.
+
+An initial test draft incorrectly required one shell-specific missing-launcher
+exit code; the corrected assertion requires failure and no scientific execution.
+The existing PATH tests caught the shebang operand detail before publication;
+their assertions were preserved.
+
+These are generated-script and process controls, not live PBS/site qualification.
+The compute-side Python 3 prerequisite must be included in deployment checks.
+PR #251 remains draft and must receive the corrected prerequisite before its
+separate native exclusive-placement acceptance. Independent review of this
+publication is still required; no merge is performed by this correction.

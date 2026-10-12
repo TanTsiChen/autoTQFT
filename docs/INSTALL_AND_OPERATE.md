@@ -3013,19 +3013,40 @@ ordinary notes remain references rather than invented principle records.
 ### Ordinary-file numerical research
 
 The optional `research-files` host gives an agent ordinary scientific files,
-an explicitly selected Python environment and the independent local command
-runner. It does not require a numerical Study or Worker. Its local JSON grants
-name `workspace`, `read_paths`, `runtime_paths`, `python`, `pool` and the selected
-job `environment`. Keep these grants outside Git; paths and host capacity are
+an explicitly selected Python environment and the independent command runner.
+It does not require a numerical Study or Worker. Its local JSON grants
+name `workspace`, `read_paths`, `runtime_paths`, `python`, either `pool` or an
+explicit `pbs` profile, and the selected job `environment`.
+Keep these grants outside Git; paths and host capacity are
 installation choices. Configure the pool with `autotqft.execution.local.configure`
 and keep the writable scientific workspace separate from host invocation roots.
 Relative grant paths are resolved against the caller's working directory when
 the host reads the configuration, before DSH changes directories. Frozen grants
 contain absolute locations; the selected Python executable keeps its virtual
-environment entry rather than being replaced by its symlink target. For
+environment entry rather than being replaced by its symlink target. On Linux,
+the optional `bubblewrap` setting selects the confinement executable. Its
+relative path or PATH-selected name (default `bwrap`) is resolved to an absolute
+physical location outside the writable workspace before a directory change.
+Frozen grants preserve that selection, including `null` when lookup failed;
+new execution cannot discover a replacement in the research directory. Missing
+confinement still permits existing-file, report and job inspection. For
 `research_host` continuation from another directory, use the episode's saved
 `runtime.json` as `--runtime`. Its resolved locations preserve the original
 workspace, inputs and execution pool.
+
+Optional PBS use follows the [shared-file host boundary](../prototype/autotqft/execution/PBS.md#scientific-callers-and-host-access).
+Select only the assigned private cluster profile as `pbs`; do not pass a whole
+cluster catalogue. The controller and compute node must share the exact paths.
+The adapter performs no transfers or automatic local-to-remote routing. Linux
+execution needs qualified bubblewrap/user namespaces; neither a missing runtime
+nor a failed transport permits unconfined execution. Theory and numerical roles
+use separate granted environments and physical host assignments. Deployment
+qualifies actual capacity, occupancy, placement and confinement; subsequent
+research reviews the relevant current observations without repeating setup.
+Scheduler requests and recorded usage are not proof of physical capacity or
+enforcement. Inspect the original job after a control interruption; do not
+rename and resubmit an uncertain calculation. Native remote agent receiving
+and site isolation remain open under #247 and #246/#251.
 
 ```sh
 node integrations/dsh/packages/bundle/lib/launch.js \

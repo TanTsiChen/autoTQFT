@@ -9,7 +9,7 @@ const EB = Verify.EquationBlocks
 const PIO = Verify.SpecIO
 const NTHREADS = Threads.nthreads(:default)
 
-@testset "coarse scalar blocks preserve every pentagon and both hexagons" begin
+@testset "cheap scalar and matrix blocks preserve complete predicates" begin
     mktempdir() do root
         rank = 6
         label(a) = string(mod(a,rank))
@@ -37,6 +37,37 @@ const NTHREADS = Threads.nthreads(:default)
             table=phase=="SCALAR_PENTAGON" ? loaded.data[4] : loaded.data[5]
             for key in keys(table)
                 table[key]*=Verify.QQBAR(2)
+            end
+            serial=operation(loaded;threads=1)
+            @test serial[1]==:DISPROVED
+            @test operation(loaded;threads=NTHREADS)==serial
+        end
+        # Matrix encoding of the same pointed input must keep its own complete
+        # supported-coordinate denominator, without a rank/multiplicity switch.
+        spec["indexing"]="multiplicity@v2"
+        spec["F"]=Dict(key*"|1|1|1|1"=>value for (key,value) in spec["F"])
+        spec["R"]=Dict(key*"|1|1"=>value for (key,value) in spec["R"])
+        write(path,JSON.json(spec))
+        for (operation, phase, total, table_index) in (
+                ((loaded;options...)->Verify._verify_matrix_equations(
+                    loaded,Verify.QQBAR,nothing;pentagon_count=rank^4,options...),
+                    "MATRIX_PENTAGON",rank^4,4),
+                ((loaded;options...)->Verify._verify_matrix_hexagons(
+                    loaded,Verify.QQBAR;options...),"MATRIX_HEXAGON",2rank^3,5))
+            loaded=Verify._load_matrix_spec_envelope(path)
+            original=deepcopy(loaded.data)
+            for threads in unique([1,NTHREADS])
+                events=[]
+                @test operation(loaded;threads=threads,progress=e->push!(events,e))[1]==:PROVED
+                terminal=only(filter(e->e.phase==phase && e.state=="RETURNED",events))
+                @test terminal.completed==terminal.total==total
+                if phase=="MATRIX_PENTAGON"
+                    @test terminal.strict_unit_identities==rank^4-(rank-1)^4
+                end
+            end
+            @test loaded.data==original
+            for block in values(loaded.data[table_index]), index in keys(block)
+                block[index]*=Verify.QQBAR(2)
             end
             serial=operation(loaded;threads=1)
             @test serial[1]==:DISPROVED

@@ -283,3 +283,91 @@ remote multiplicity benchmark remains evidence from its producing revision;
 it was not rerun or relabeled as a new measurement. This correction does not
 qualify the full release, live-agent research or PBS site behavior. Updated-head
 independent review and merge remain separate.
+
+## Matrix granularity follow-through — 2026-10-12
+
+The later independent review of `39d8cb8fe` also measured a cheap matrix-encoded
+C32 input. Although its conclusions reported no additional actionable finding,
+its numbers exposed the analogous serial overhead: 45.18 s on the base versus
+48.39 s on that head, with pentagon time increasing from 5.16 s to 8.84 s.
+The already corrected scalar path does not qualify this different encoding.
+
+A bounded allocation probe reproduces the cause on complete matrix C16.
+Warmed cumulative allocation is about 1.403 GB on that head versus 0.454 GB
+on the original serial base. Sampled allocation stacks locate the added work
+in the deeply nested per-row iterator states. These are cumulative allocations,
+not resident-memory peaks or a mathematical complexity lower bound.
+
+The matrix pentagon now dispatches one fixed first fusion vertex `(a,b,f,m1)`.
+Its other input-row loops execute inside that block. This partitions exactly
+the same row domain: each original row has one such vertex, and retains all
+its output coordinates and contraction indices. Row-local prefix/product reuse
+and worker-local column indexes are unchanged. Distinct `m1` basis vectors
+remain separate blocks, providing parallel work in the rank-17 control;
+this does not promise balanced blocks for arbitrary fusion rules.
+The warmed C16 allocation returns to about 0.454 GB.
+The matrix hexagon's independent label ranges use a standard Cartesian product,
+with reversed bindings to retain their existing traversal order and avoid
+nested outer iterator states. No second mathematical verifier is introduced.
+
+Pentagon traversal now orders the first vertex before the remaining labels.
+Serial and parallel runs select the same first counterexample in that order;
+when several counterexamples exist, its coordinate need not equal the previous
+version's first coordinate. Every reported coordinate is an actually checked
+failure. This does not rewrite or invalidate an original retained proof.
+
+The public thread setting remains explicit. There is no rank/multiplicity
+threshold, auto-tuning experiment, new scheduling interface or scientific
+admission policy. Arithmetic that mutates shared operands still stays serial.
+The shared admission/progress implementation and all selected-source callers
+remain unchanged.
+
+Qualification passes 70 one-thread and 101 four-thread native block assertions,
+42,897 exact-progress assertions and 6,842 matrix-hexagon assertions: 49,910 in
+total. The 52 selected public/selected-witness tests pass without skips in
+529.497 s. The expanded public batch exercises scalar, one-dimensional matrix
+and genuine-multiplicity inputs, each with valid, false-F and false-R cases in
+both thread configurations. Complete counts, strict-unit accounting, original
+input immutability and cold reads remain covered. D(A4) passes both generic
+and splitting proof routes. No live agent or broader release is qualified.
+
+Fresh complete-path comparisons use the original `07c9c6561` sources and a
+fixed snapshot of this correction, the same supplied inputs, the same local
+environment, and sequential runs. Every call executes public verification,
+retains its original record and cold-opens it. For each of the three inputs,
+the original input, outcome and mathematical checks agree across configurations.
+The exact pentagon totals
+are 33,554,432 for scalar C32, 1,048,576 for matrix C32 and 20,190,001 for
+rank-17/max-15; the last also checks all 156,226 hexagon predicates.
+
+| Input / execution | Whole path (s) | Pentagon (s) | Child CPU (s) | Sampled tree RSS (GiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Scalar C32 / original serial | 33.524 | 5.374 | 36.814 | 1.903 |
+| Scalar C32 / corrected serial | 33.660 | 5.647 | 37.188 | 1.894 |
+| Scalar C32 / corrected four threads | 55.008 | 1.649 | 65.916 | 1.575 |
+| Matrix C32 / original serial | 44.984 | 5.110 | 49.207 | 6.218 |
+| Matrix C32 / corrected serial | 44.143 | 4.737 | 48.512 | 5.876 |
+| Matrix C32 / corrected four threads | 39.794 | 1.969 | 52.313 | 7.328 |
+| Rank-17/max-15 / original serial | 109.013 | 84.940 | 116.430 | 2.633 |
+| Rank-17/max-15 / corrected serial | 112.168 | 87.453 | 120.463 | 2.597 |
+| Rank-17/max-15 / corrected four threads | 47.447 | 24.786 | 119.956 | 2.448 |
+
+These are single sequential shared-host samples, not exact peak-RSS bounds or
+universal speedups. The heavy matrix whole path improves by 2.30x with four
+threads, with about 3% more child CPU. Matrix C32 improves too, while using
+more sampled memory; serial differences and all original measurements remain
+visible. The anomalous scalar four-thread whole-path result is retained, not
+discarded because its pentagon phase improves. Two further calls on the same
+fixed source take 30.160 and 29.197 s, with pentagon times about 1.62 and 1.61 s;
+an intervening call on `39d8cb8fe` takes 28.899 s. All preserve the same original
+input, checks and 33,554,432 predicates. Added arrival timestamps put about
+27--28 s before the pentagon in the corrected repeats; retention and cold read
+each take less than 0.01 s. The 55 s sample had no absolute arrival timestamps,
+so its specific extra pre/post-phase cause is not established. The large
+whole-path anomaly did not recur, but these controls do not promise stable
+startup latency or a universal scalar speedup.
+
+Original reports and measurements above keep their producing-source scope;
+they are not relabelled as qualification of this matrix change. This unit does
+not requalify live-agent research, arbitrary arithmetic backends, the complete
+release or a PBS site. Its updated head needs independent review before merge.

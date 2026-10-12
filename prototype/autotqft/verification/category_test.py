@@ -1099,8 +1099,14 @@ class NativeCategoryCoreTest(unittest.TestCase):
                for a in range(1,n) for b in range(1,n) for c in range(1,n)},
             R={"|".join(map(str, (a,b,(a+b) % n))): {"rat": [1,1]}
                for a in range(1,n) for b in range(1,n)})
+        matrix_scalar = copy.deepcopy(scalar)
+        matrix_scalar["indexing"] = "multiplicity@v2"
+        matrix_scalar["F"] = {key + "|1|1|1|1": value
+                              for key, value in matrix_scalar["F"].items()}
+        matrix_scalar["R"] = {key + "|1|1": value
+                              for key, value in matrix_scalar["R"].items()}
         subjects = []
-        for spec in (scalar, self.spec):
+        for spec in (scalar, matrix_scalar, self.spec):
             subjects.append(input_bytes(spec))
             for table in ("F", "R"):
                 bad = copy.deepcopy(spec)
@@ -1117,7 +1123,7 @@ class NativeCategoryCoreTest(unittest.TestCase):
                 records = session.verify_many(subjects, braided=True,
                     deadline=time.monotonic()+180, progress=events.append)
             self.assertEqual([record.outcome for record in records],
-                             ["PROVED", "DISPROVED", "DISPROVED"]*2)
+                             ["PROVED", "DISPROVED", "DISPROVED"]*3)
             if previous is not None:
                 self.assertEqual([r.body["checks"] for r in records], previous)
             previous = [r.body["checks"] for r in records]

@@ -498,6 +498,10 @@ The old `verification.closed_object` CLI is removed, without a forwarding shim.
 Native complete pentagon and both hexagon checks use the job's
 `JULIA_NUM_THREADS` default thread pool. Set it before launching the Python
 caller (for example `JULIA_NUM_THREADS=4`); `1` selects serial execution.
+Keep serial execution as the ordinary baseline; additional threads are an
+explicit job configuration supported by measured workload benefit. The verifier
+does not choose a thread count from rank or multiplicity, run an automatic
+calibration, or require a performance classifier before accepting an input.
 The same environment choice works inside an ordinary PBS job; requesting PBS
 CPUs alone does not configure Julia. Keep the pool within the actual allocated
 CPU capacity. This is within-category equation-block concurrency, not concurrent

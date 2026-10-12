@@ -1547,90 +1547,92 @@ function _verify_matrix_equations(
             column
         end
     end
-    # One complete input row per block. Splitting only by object labels would
-    # leave a high-multiplicity object's dominant row space on one worker.
-    rows = ((a,b,c,d,e,f,g,k,m1,m2,m3)
-        for a in labels for b in labels for c in labels for d in labels for e in labels
-        for f in positive_outputs[(a,b)] for g in positive_outputs[(f,c)] if Nc(g,d,e)
-        for k in positive_right_inputs[(a,e)]
-        for m1 in 1:Nv(a,b,f) for m2 in 1:Nv(f,c,g) for m3 in 1:Nv(g,d,e))
-    failure = EquationBlocks.check_blocks(rows; initialize=column_cache,
+    # A fixed first fusion vertex groups cheap rows while keeping its m1 basis
+    # vectors in separate blocks for genuine-multiplicity work. Every row still
+    # owns its prefix/products across all output columns.
+    # This is a traversal order, not a canonical ordering of counterexamples.
+    vertices = ((a,b,f,m1) for a in labels for b in labels
+        for f in positive_outputs[(a,b)] for m1 in 1:Nv(a,b,f))
+    failure = EquationBlocks.check_blocks(vertices; initialize=column_cache,
             progress=pentagon_progress, threads=threads,
-            parallel_safe=EquationBlocks.readonly_arithmetic(coefficient_field)) do rhs_columns, (a,b,c,d,e,f,g,k,m1,m2,m3), tracker
-        local l,n1,r1,r2,n2,h,s1,t1,coordinate,lhs,rhs,first,second,third,prefix
+            parallel_safe=EquationBlocks.readonly_arithmetic(coefficient_field)) do rhs_columns, (a,b,f,m1), tracker
+        local c,d,e,g,k,m2,m3,l,n1,r1,r2,n2,h,s1,t1,coordinate,lhs,rhs,first,second,third,prefix
         # The already checked strict-unit Kronecker entries collapse either
         # pentagon path to the same F entry, for arbitrary nonunit F values:
         # a=1 -> F[b,c,d;e], b=1 -> F[a,c,d;e],
         # c=1 -> F[a,b,d;e], d=1 -> F[a,b,c;e].
         # Multiplicity indices are identified by those Kronecker deltas;
         # no other pentagon equation or invertibility premise is used.
-        strict_unit = a == unit || b == unit || c == unit || d == unit
-        # Neither prefix factor depends on (l,n1,r1). Sum s2
-        # once per supported (h,s1,t1,r2), across every l for
-        # this row, then discard the cache before the next row.
-        rhs_prefix_cache = Dict{
-            Tuple{String,Int,Int,Int},typeof(Z)}()
-        product = _row_product_evaluator(Z, O)
         unit_rows = 0
-        for l in positive_outputs[(c, d)]
-            Nc(b, l, k) || continue
-            for n1 in 1:Nv(c, d, l),
-                r1 in 1:Nv(b, l, k),
-                r2 in 1:Nv(a, k, e)
-                coordinate = (
-                    a, b, c, d, e, f, g, k, l,
-                    m1, m2, m3, n1, r1, r2)
-                if strict_unit
-                    unit_rows += 1
-                    advance_progress!(tracker, coordinate;
-                        orientation="strict-unit-identity")
-                    continue
-                end
-                lhs = Z
-                rhs = Z
-                for n2 in 1:Nv(f, l, e)
-                    first = FMel_known_supported(
-                        f, c, d, e, g, l, m2, m3, n1, n2)
-                    iszero(first) && continue
-                    second = FMel_known_supported(
-                        a, b, l, e, f, k, m1, n2, r1, r2)
-                    iszero(second) || (lhs += product(first, second))
-                end
-                for h in positive_outputs[(b, c)]
-                    (Nc(a, h, g) && Nc(h, d, k)) || continue
-                    for (s1, t1, third) in
-                            rhs_column(rhs_columns, b, c, d, k, h, l, n1, r1)
-                        prefix = get!(rhs_prefix_cache, (h, s1, t1, r2)) do
-                            value = Z
-                            for s2 in 1:Nv(a, h, g)
-                                left_factor = FMel_known_supported(
-                                    a, b, c, g, f, h,
-                                    m1, m2, s1, s2)
-                                iszero(left_factor) && continue
-                                right_factor = FMel_known_supported(
-                                    a, h, d, e, g, k,
-                                    s2, m3, t1, r2)
-                                iszero(right_factor) && continue
-                                value += product(left_factor, right_factor)
-                            end
-                            value
+        for c in labels, d in labels, e in labels,
+            g in positive_outputs[(f,c)]
+            Nc(g,d,e) || continue
+            strict_unit = a == unit || b == unit || c == unit || d == unit
+            for k in positive_right_inputs[(a,e)],
+                m2 in 1:Nv(f,c,g), m3 in 1:Nv(g,d,e)
+                # Neither prefix factor depends on (l,n1,r1). Sum s2
+                # once per supported (h,s1,t1,r2), across every l for
+                # this row, then discard the cache before the next row.
+                rhs_prefix_cache = Dict{
+                    Tuple{String,Int,Int,Int},typeof(Z)}()
+                product = _row_product_evaluator(Z, O)
+                for l in positive_outputs[(c, d)]
+                    Nc(b, l, k) || continue
+                    for n1 in 1:Nv(c, d, l),
+                        r1 in 1:Nv(b, l, k),
+                        r2 in 1:Nv(a, k, e)
+                        coordinate = (
+                            a, b, c, d, e, f, g, k, l,
+                            m1, m2, m3, n1, r1, r2)
+                        if strict_unit
+                            unit_rows += 1
+                            advance_progress!(tracker, coordinate;
+                                orientation="strict-unit-identity")
+                            continue
                         end
-                        iszero(prefix) || (rhs += product(prefix, third))
+                        lhs = Z
+                        rhs = Z
+                        for n2 in 1:Nv(f, l, e)
+                            first = FMel_known_supported(
+                                f, c, d, e, g, l, m2, m3, n1, n2)
+                            iszero(first) && continue
+                            second = FMel_known_supported(
+                                a, b, l, e, f, k, m1, n2, r1, r2)
+                            iszero(second) || (lhs += product(first, second))
+                        end
+                        for h in positive_outputs[(b, c)]
+                            (Nc(a, h, g) && Nc(h, d, k)) || continue
+                            for (s1, t1, third) in
+                                    rhs_column(rhs_columns, b, c, d, k, h, l, n1, r1)
+                                prefix = get!(rhs_prefix_cache, (h, s1, t1, r2)) do
+                                    value = Z
+                                    for s2 in 1:Nv(a, h, g)
+                                        left_factor = FMel_known_supported(
+                                            a, b, c, g, f, h,
+                                            m1, m2, s1, s2)
+                                        iszero(left_factor) && continue
+                                        right_factor = FMel_known_supported(
+                                            a, h, d, e, g, k,
+                                            s2, m3, t1, r2)
+                                        iszero(right_factor) && continue
+                                        value += product(left_factor, right_factor)
+                                    end
+                                    value
+                                end
+                                iszero(prefix) || (rhs += product(prefix, third))
+                            end
+                        end
+                        holds = iszero(lhs - rhs)
+                        if !holds
+                            tracker === nothing || fail_progress!(tracker, coordinate)
+                            return (
+                                :DISPROVED,
+                                "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
+                                "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
+                        end
+                        tracker === nothing || advance_progress!(tracker, coordinate)
                     end
                 end
-                holds = iszero(lhs - rhs)
-                if !holds
-                    tracker === nothing ||
-                        fail_progress!(
-                            tracker, coordinate)
-                    return (
-                        :DISPROVED,
-                        "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
-                        "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
-                end
-                tracker === nothing ||
-                    advance_progress!(
-                        tracker, coordinate)
             end
         end
         unit_rows == 0 || Threads.atomic_add!(strict_unit_identities, unit_rows)
@@ -1907,7 +1909,7 @@ function _verify_matrix_hexagons(loaded, coefficient_field; progress=nothing,
     # Build path bases once per object block; dispatch rows, not individual
     # matrix entries. Each prefix still serves all of that row's final columns.
     rows = ((a,b,c,d,row,entry,final)
-        for a in labels for b in labels for c in labels for d in labels
+        for (d,c,b,a) in Iterators.product(labels,labels,labels,labels)
         for initial in ([(e,al,be) for e in labels
             for al in 1:Nv(c,a,e) for be in 1:Nv(e,b,d)],) if !isempty(initial)
         for final in ([(g,ga,de) for g in labels

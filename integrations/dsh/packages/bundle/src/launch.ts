@@ -442,20 +442,21 @@ function main(): number {
 /** Freeze operator grants outside writable research files before starting DSH. */
 export function prepareFileGrants(configPath: string, runRoot: string, dshHome: string): { workspace: string; configFile: string } {
   const config = JSON.parse(readFileSync(configPath, 'utf8')) as {
-    workspace: string; read_paths: string[]; runtime_paths: string[]; pool: string; python: string
+    workspace: string; read_paths: string[]; runtime_paths: string[]; pool?: string; python: string
+    pbs?: Record<string, unknown>
   }
   const workspace = realpathSync(resolve(config.workspace))
   const physical = (path: string): string => existsSync(path)
     ? realpathSync(path) : join(physical(dirname(path)), basename(path))
-  for (const path of [runRoot, dshHome].map(path => physical(resolve(path)))) {
+  for (const path of [configPath, runRoot, dshHome].map(path => physical(resolve(path)))) {
     if (path === workspace || path.startsWith(workspace + sep) || workspace.startsWith(path + sep)) {
-      throw new Error('Scientific workspace must be separate from the host run root and DSH home.')
+      throw new Error('Scientific workspace must be separate from operator configuration, the host run root and DSH home.')
     }
   }
   // Resolve local configuration before DSH changes cwd. Preserve the selected
   // virtual-environment executable spelling rather than dereferencing its link.
   const grants = { ...config, workspace, python: resolve(config.python),
-    pool: physical(resolve(config.pool)),
+    ...(config.pool === undefined ? {} : { pool: physical(resolve(config.pool)) }),
     read_paths: config.read_paths.map(path => physical(resolve(path))),
     runtime_paths: config.runtime_paths.map(path => physical(resolve(path))),
   }

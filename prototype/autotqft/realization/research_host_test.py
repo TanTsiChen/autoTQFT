@@ -128,6 +128,20 @@ class ResearchHostTest(unittest.TestCase):
             self.assertEqual(checked[-1], '--no-tmux-check')
             self.assertNotIn(initial[-1], checked)
 
+    def test_explicit_pbs_grant_keeps_the_existing_blind_file_handoff(self):
+        runtime = {key: value for key, value in self.runtime.items() if key != 'pool'}
+        runtime['pbs'] = dict(work_root=str(self.root/'commands'),
+            compute_host='compute.example.invalid', login_hosts=['login.example.invalid'],
+            walltime_seconds=3600)
+        self.host = research_host.Host(runtime, launch=self.launch)
+        root = self.prepare('shared-files')
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        for role in ('numerical', 'comparison'):
+            grants = json.loads((root/(role+'-0001-grants.json')).read_bytes())
+            self.assertEqual(grants['pbs'], runtime['pbs'])
+            self.assertNotIn('pool', grants)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
     def test_relative_runtime_is_bound_before_launch_and_reused_from_another_directory(self):
         # Runtime availability is checked by execution, not by report reuse.
         # Preserve the configured executable even when it is a symlink.

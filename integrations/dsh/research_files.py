@@ -10,6 +10,8 @@ import codecs
 import json
 import math
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import time
 
@@ -21,7 +23,11 @@ class Files:
         # Reads check the requested original; execution checks its pool/runtime.
         self.reads = [Path(p).resolve() for p in config['read_paths']]
         self.python = Path(config['python']).absolute()
-        self.pool = Path(config['pool']).resolve()
+        self.pbs = config.get('pbs')
+        if self.pbs is not None and 'pool' in config:
+            raise ValueError('Select either a local pool or an explicit PBS profile.')
+        self.pool = Path(config['pool'] if self.pbs is None else self.pbs['work_root']).resolve()
+        self.bubblewrap = config.get('bubblewrap', 'bwrap')
         self.runtime = [Path(p).resolve() for p in config['runtime_paths']]
         self.environment = dict(config.get('environment', {}))
         self.review_seconds = config.get('review_interval_seconds', 300)
@@ -89,9 +95,33 @@ class Files:
                 '(allow file-read* file-write* (literal "/dev/null") (literal "/dev/urandom"))\n'
                 '(allow file-write* (subpath '+quote(self.workspace)+'))\n')
 
+    def command(self, source, env, threads):
+        """Confinement belongs to the host, not to either command backend.
+
+        PBS deployments share these exact paths with the controller. Linux
+        requires site-qualified bubblewrap/user namespaces; never fall back to
+        unconfined execution. Child runtimes remain inside the same file/network
+        namespace, allowing a theory script to invoke its granted verifier.
+        """
+        if sys.platform == 'linux':
+            from autotqft.execution.pbs import THREAD_ENV
+            launcher = shutil.which(self.bubblewrap)
+            if launcher is None:
+                raise RuntimeError('This host needs a qualified bubblewrap installation.')
+            command = [launcher, '--unshare-all', '--new-session', '--die-with-parent',
+                       '--cap-drop', 'ALL', '--clearenv', '--proc', '/proc', '--dev', '/dev']
+            roots = [*self.reads, *self.runtime, self.python, self.python.resolve()]
+            # Only platform runtime files, not host /etc, /run, /home or /tmp.
+            roots += [Path(p) for p in ('/usr/lib', '/usr/lib64', '/lib', '/lib64', '/etc/ld.so.cache') if Path(p).exists()]
+            for root in dict.fromkeys(roots):
+                command += ['--ro-bind', str(root), str(root)]
+            command += ['--bind', str(self.workspace), str(self.workspace), '--chdir', str(self.workspace)]
+            for key, value in {**env, **{k: str(threads) for k in THREAD_ENV}}.items():
+                command += ['--setenv', key, value]
+            return [*command, '--', str(self.python), '-B', str(source)]
+        return ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)]
+
     def run(self, name, script, memory_bytes, threads):
-        from autotqft.execution import local
-        self.pool.resolve(strict=True)
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Submit a Python script in the research workspace.')
@@ -99,12 +129,19 @@ class Files:
         scratch.mkdir(exist_ok=True)
         env = {**self.environment, 'HOME': str(scratch), 'TMPDIR': str(scratch),
                'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
+        command = self.command(source, env, threads)
+        self.pool.resolve(strict=True)
+        if self.pbs is not None:
+            return self.pbs_job(name, command=command, memory_bytes=memory_bytes, threads=threads, env=env)
+        from autotqft.execution import local
         job = local.submit(self.pool, name,
-            ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)],
+            command,
             cwd=self.workspace, memory_bytes=memory_bytes, threads=threads, env=env)
         return self.job(job.name)
 
     def job(self, name=None, stop=False):
+        if self.pbs is not None:
+            return self.pbs_job(name, stop=stop)
         from autotqft.execution import local
         self.pool.resolve(strict=True)
         if name is None:
@@ -136,6 +173,79 @@ class Files:
                 stream.seek(max(0, output.stat().st_size-16000))
                 facts['output_tail'] = stream.read(16000).decode('utf-8', errors='replace')
         return facts
+
+    def pbs_job(self, name, *, stop=False, command=None, **requirements):
+        """Use C's original job directory, not a second host job registry.
+
+        The controller and compute allocation must see the same shared paths.
+        Failed control calls preserve the original name for later inspection;
+        they do not authorize a replacement command or a scientific verdict.
+        """
+        from autotqft.execution import pbs
+        cluster = pbs.Cluster(**self.pbs)
+        self.pool.resolve(strict=True)
+        if name is None:
+            if stop:
+                raise ValueError('Select a job before requesting termination.')
+            jobs = []
+            for path in sorted(self.pool.glob('*/request.json')):
+                request = json.loads(path.read_bytes())
+                if Path(request['cwd']).resolve() == self.workspace:
+                    jobs.append(self.pbs_job(path.parent.name))
+            return {'jobs': jobs}
+        if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
+            raise ValueError('Use the original single job name.')
+        job = self.pool / name
+        if job.exists():
+            request_file = job / 'request.json'
+            if not request_file.exists():
+                return {'name': name, 'status': 'submission_unknown',
+                        'message': 'Original submission is incomplete. Inspect it; do not replace it.'}
+            request = json.loads(request_file.read_bytes())
+            if Path(request['cwd']).resolve() != self.workspace:
+                raise ValueError('Job belongs to another research workspace.')
+            if command is not None:
+                expected = dict(command=command, cwd=str(self.workspace), **requirements)
+                expected['env'] = {**expected['env'], **{k: str(requirements['threads']) for k in pbs.THREAD_ENV}}
+                if any(request[k] != value for k, value in expected.items()):
+                    raise ValueError('Use a new name for a changed PBS command or requirement.')
+        elif command is None:
+            raise FileNotFoundError('No original PBS submission with this name.')
+        operation = 'inspect'
+        try:
+            if command is not None and not job.exists():
+                operation = 'submit'
+                pbs.submit(cluster, name, command, cwd=str(self.workspace), **requirements)
+            if stop:
+                operation = 'stop'
+                pbs.stop(cluster, str(job))
+            operation = 'inspect'
+            facts = pbs.inspect(cluster, str(job))
+        except (OSError, subprocess.SubprocessError) as error:
+            # Native command arguments and diagnostics contain private site
+            # configuration. Do not expose them as tool errors or phase failures.
+            return {'name': name, 'status': 'observation_unavailable',
+                    'control_operation': operation, 'error_type': type(error).__name__,
+                    'message': 'Inspect this original job again when control access returns; do not resubmit under a new name.'}
+        request = facts['request']
+        result = {key: facts[key] for key in ('status', 'native_state', 'exit_code', 'stop_requested') if key in facts}
+        result.update(name=name, script=request['command'][-1],
+                      requirements={k: request[k] for k in ('memory_bytes', 'threads', 'walltime_seconds')})
+        for key in ('resources', 'usage'):
+            if key in facts:
+                result[key] = {k: v for k, v in facts[key].items()
+                               if k in {'ncpus', 'ompthreads', 'mem', 'vmem', 'walltime', 'cput', 'cpupercent'}}
+        if 'execution' in facts:
+            result['assigned_host_confirmed'] = True
+        if 'command_exit' in facts:
+            result['command_exit'] = {k: facts['command_exit'][k] for k in ('exit_code', 'finished_at')}
+        # Logs are scientific command output; raw scheduler metadata stays with C.
+        output = job / 'output.log'
+        if output.exists():
+            with output.open('rb') as stream:
+                stream.seek(max(0, output.stat().st_size - 16000))
+                result['output_tail'] = stream.read(16000).decode('utf-8', errors='replace')
+        return result
 
     def pause(self, reason, review_after_seconds=None):
         """Return control without delivering science or changing any command."""

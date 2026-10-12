@@ -218,7 +218,8 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     prepare = '\n'.join([
         'set -eu', 'umask 077', 'mkdir -p -- '+q(cluster.work_root),
         'mkdir -- '+q(directory),
-        'printf %s '+q(json.dumps(request, sort_keys=True))+' > '+q(directory+'/request.json'),
+        'printf %s '+q(json.dumps(request, sort_keys=True))+' > '+q(directory+'/request.json.tmp'),
+        'mv -- '+q(directory+'/request.json.tmp')+' '+q(directory+'/request.json'),
         'printf %s '+q(_script(directory, command, cwd, overrides, cluster.compute_host,
                               cluster.launcher_python))+' > '+q(directory+'/run.sh'),
         shlex.join(args)+' > '+q(directory+'/job_id.tmp'),
@@ -250,6 +251,12 @@ def inspect(cluster, directory):
     result = dict(directory=directory, request=json.loads(raw_request),
                   log=directory+'/output.log')
     identifier = _read(cluster, directory, 'job_id')
+    receipt = _read(cluster, directory, 'exit.json')
+    # A lost qsub response can leave the accepted command without job_id.
+    # Its original completion receipt supplies the scheduler identity without
+    # another submission, queue-name matching or a second host registry.
+    if not identifier and receipt:
+        identifier = json.loads(receipt)['job_id']
     if not identifier:
         return dict(result, status='submission_unknown', job_id=None,
                     message='Check the PBS queue before replacing this submission.')
@@ -282,7 +289,6 @@ def inspect(cluster, directory):
             result['status'] = 'completed' if result['exit_code'] == 0 else 'failed'
     else:
         result.update(status='unknown', native_state=None)
-    receipt = _read(cluster, directory, 'exit.json')
     if receipt:
         completion = json.loads(receipt)
         if completion['job_id'] != identifier:

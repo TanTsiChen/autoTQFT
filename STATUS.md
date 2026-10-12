@@ -1321,9 +1321,11 @@ qualifies separate theory and numerical environments through ordinary remote
 commands on the current scientific source. Seven complete-category controls,
 two-dimensional real/complex ED and finite-MPS controls, and original-product
 reads pass. Theory and numerical setup instructions and evidence remain separate;
-only the generic execution/access principles are shared. PR #227 is open for
-independent review. Authorized sessions can use the received command interface;
-the confined `research-files` host still provides local execution only.
+only the generic execution/access principles are shared. PR #227 and its
+command-boundary corrections are merged. Authorized sessions can use that
+command interface. The [explicit shared-file PBS research-host increment](docs/reports/research-files-pbs-receiving-2026-10-12.md)
+is prepared for draft publication under #247; its native remote agent and placement qualification
+remain separate from the original developer-driven scientific controls.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.

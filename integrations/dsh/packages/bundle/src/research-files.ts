@@ -22,9 +22,14 @@ export function runtimeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 export async function callFiles(operation: string, args: unknown): Promise<unknown> {
   const checkout = process.env.AUTOTQFT_CHECKOUT!
   const config = process.env.AUTOTQFT_FILE_CONFIG!
+  // Only the PBS control client may use the operator's SSH agent. Scientific
+  // commands receive neither its socket nor the host's inference credentials.
+  const pbs = JSON.parse(readFileSync(config, 'utf8')).pbs !== undefined
   return await new Promise((resolve, reject) => {
     const child = spawn(process.env.AUTOTQFT_PYTHON!, ['-B', join(checkout, 'integrations/dsh/research_files.py'), config], {
-      env: { ...runtimeEnvironment(process.env), PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' },
+      env: { ...runtimeEnvironment(process.env),
+        ...(pbs && process.env.SSH_AUTH_SOCK ? { SSH_AUTH_SOCK: process.env.SSH_AUTH_SOCK } : {}),
+        PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' },
       stdio: ['pipe', 'pipe', 'pipe'],
     })
     let stdout = '', stderr = ''
@@ -54,7 +59,7 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
   { operation: 'run', description: 'Submit a Python script through the independent command runner. Work outlives inference and network interruptions. Name identifies one submission; repeating it observes the same job. Estimate the whole command peak (sequential phases do not add), with runtime allowance. Requirements are occupancy estimates, not a scientific rejection or memory kill threshold. Waiting jobs can be revisited.', parameters: {
     name: string('Unique single job name.'), script: string('Existing Python script in the research workspace.'),
     memory_bytes: { type: 'integer', required: true, description: 'Estimated whole-command peak memory including runtime and outputs.' },
-    threads: { type: 'integer', required: true, description: 'Per-job thread ceiling, set before numerical imports.' },
+    threads: { type: 'integer', required: true, description: 'Requested CPU occupation and per-library thread setting before imports; aggregate enforcement is site-dependent.' },
   } },
   { operation: 'job', description: 'Inspect a submitted command and its output tail, including after reconnecting. Process success is not scientific acceptance. Stop only when research or execution evidence justifies it.', parameters: {
     name: { type: 'string', description: 'Original job name. Omit to list this workspace\'s jobs, including after interruption.' }, stop: { type: 'boolean', description: 'Request termination of this job; default false.' },
@@ -110,9 +115,9 @@ export function apply(ctx: Context): void {
       process.exit(process.exitCode)
     }, 6000).unref()
   })
-  const config = JSON.parse(readFileSync(process.env.AUTOTQFT_FILE_CONFIG!, 'utf8')) as { workspace: string; read_paths: string[] }
+  const config = JSON.parse(readFileSync(process.env.AUTOTQFT_FILE_CONFIG!, 'utf8')) as { workspace: string; read_paths: string[]; pbs?: unknown }
   ctx.systemPrompt.section({ name: 'autotqft:selected-files', order: 4900,
-    text: `Research workspace: ${config.workspace}\nSelected read-only originals and API documentation:\n${config.read_paths.join('\n')}\nUse research_* tools. Python runs without network or credentials and can read only selected files and its configured runtime. Scientific results remain ordinary files, independent of host sessions and execution records. The task supplies the scientific question and role; these tools impose no research method or phase verdict.` })
+    text: `Research workspace: ${config.workspace}\nSelected read-only originals and API documentation:\n${config.read_paths.join('\n')}\nExecution destination: ${config.pbs === undefined ? 'local command pool' : 'explicitly assigned PBS allocation; shared files retain their original paths'}. Use research_* tools. Python runs without network or credentials and can read only selected files and its configured runtime. Scientific results remain ordinary files, independent of host sessions and execution records. The task supplies the scientific question and role; these tools impose no research method or phase verdict. Unavailable control observations do not mean failed computation. Inspect original jobs after re-entry; do not duplicate an uncertain submission.` })
   let returned = false
   for (const tool of tools) ctx.tools.register(defineTool({
     name: `research_${tool.operation}`, description: tool.description, parameters: tool.parameters,

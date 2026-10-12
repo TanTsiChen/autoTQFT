@@ -84,7 +84,8 @@ class Host:
         # changes cwd. Episodes retain these locations for later continuation.
         for key in ('read_paths', 'runtime_paths'):
             self.runtime[key] = [str(Path(p).resolve()) for p in runtime[key]]
-        self.runtime['pool'] = str(Path(runtime['pool']).resolve())
+        if 'pool' in runtime:
+            self.runtime['pool'] = str(Path(runtime['pool']).resolve())
         # Dereferencing a venv's executable can silently select system Python.
         self.runtime['python'] = os.path.abspath(runtime['python'])
         self.launch = launch or self.launch_native

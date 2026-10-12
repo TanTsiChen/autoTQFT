@@ -6,6 +6,23 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
 describe('ordinary file research host', () => {
+  it('freezes only the selected PBS destination without a local pool', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'research-pbs-grants-')))
+    try {
+      const science = join(root, 'science'); mkdirSync(science)
+      const config = join(root, 'local.json')
+      const selected = { work_root: '/shared/example/jobs',
+        compute_host: 'compute.example.invalid', login_hosts: ['login.example.invalid'],
+        ssh_hops: [], walltime_seconds: 3600 }
+      writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [],
+        python: '/runtime/python', pbs: selected }))
+      const accepted = prepareFileGrants(config, join(root, 'run'), join(root, 'home'))
+      writeFileSync(config, '{}')
+      const frozen = JSON.parse(readFileSync(accepted.configFile, 'utf8'))
+      expect(frozen.pbs).toEqual(selected)
+      expect(frozen.pool).toBeUndefined()
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
   it('keeps authentication and unrelated role configuration out of command execution', () => {
     expect(runtimeEnvironment({ PATH: '/runtime/bin', LANG: 'en_US.UTF-8', HOME: '/personal',
       CODEX_HOME: '/account', OPENAI_API_KEY: 'test-only-secret', AUTOTQFT_COMPARISON_TASK: '/target',
@@ -25,10 +42,14 @@ describe('ordinary file research host', () => {
     try {
       const science = join(root, 'science'), alias = join(root, 'alias')
       mkdirSync(science); symlinkSync(science, alias)
-      const config = join(science, 'local.json')
+      const config = join(root, 'local.json')
       const grants = { workspace: science, read_paths: ['/selected'], runtime_paths: [],
         python: '/runtime/python', pool: join(root, 'pool') }
       writeFileSync(config, JSON.stringify(grants))
+      const exposed = join(science, 'exposed.json')
+      writeFileSync(exposed, JSON.stringify(grants))
+      expect(() => prepareFileGrants(exposed, join(root, 'invocation'), join(root, 'home'))).toThrow('separate')
+      rmSync(exposed)
       expect(() => prepareFileGrants(config, join(alias, 'invocation'), join(root, 'home'))).toThrow('separate')
       expect(() => prepareFileGrants(config, join(root, 'invocation'), join(alias, 'home'))).toThrow('separate')
       const accepted = prepareFileGrants(config, join(root, 'invocation'), join(root, 'home'))

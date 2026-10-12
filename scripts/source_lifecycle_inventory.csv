@@ -34,6 +34,7 @@ integrations/dsh/packages/bundle/tests/worker-lifetime.test.ts,claim-scoped
 integrations/dsh/research_continuation_test.py,claim-scoped
 integrations/dsh/research_files.py,live-core
 integrations/dsh/research_files_test.py,claim-scoped
+integrations/dsh/research_pbs_test.py,claim-scoped
 integrations/dsh/vitest.config.ts,claim-scoped
 prototype/a4_neargroup_certificate_test.py,claim-scoped
 prototype/anyonwiki_based_ring_scientific_inventory.py,claim-scoped

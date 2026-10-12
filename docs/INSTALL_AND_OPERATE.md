@@ -2621,8 +2621,11 @@ on the operator's `lattice_task` preparation. Omission adds no output preference
 State the scientific purpose in the research brief. The prepared task carries
 one `research_preference` text resource; `describe` exposes its value separately
 from `research_policy` permissions. The same tools, decisions and evidence
-standards apply to all three preferences. Feed a prepared task to `research_loop`
-through its existing `--proposal-task` option; no numerical mode is introduced.
+standards apply to all three preferences. For new hosted research, pass the
+prepared task to `research_host --proposal-task`; numerical work then uses
+ordinary physical files. The retained Study-format `research_loop` has its own
+older preparation/recovery interface and is not a fallback for unsupported
+physical inputs.
 
 Continuation preserves the active task preference. Importing earlier methods
 or history does not activate that earlier task's preference. To change the
@@ -3071,9 +3074,21 @@ inputs, follows numerical reviews, and returns completed evidence through the
 existing comparison/lattice decision loop. `--once` returns responsibility for
 pending re-entry to its caller. `--continue-episode` resumes the original
 workspace and jobs; it does not clone state arrays or resubmit calculations.
-The original `research_loop` CLI remains a distinct supported entrypoint.
+The original `research_loop` CLI remains available for explicitly selected
+Study-format episodes and their recovery. It is not the default for new hosted
+research. Its numerical preparation contains H only; it must not be used to
+bypass physical conditions unsupported by that older format. Existing scientific
+records retain their original readers and declared support. Numerical-owner
+review determines further retirement; this guidance does not delete those
+consumers or extend the successor with their protocol.
 
 ### Independent numerical session
+
+The following commands describe the retained **Study-format** interface.
+Use the ordinary-file research entry above for new numerical investigations.
+This section remains for interpreting and continuing explicitly selected older
+episodes; its selectors and operational policy are not requirements on the
+independent `autotqft.numerical` operations.
 
 Prepare inputs on the trusted handoff side. Select the operational cell,
 dimension and run budgets and the numerical quality tolerance for this study;

@@ -254,3 +254,34 @@ in the external receiving work unit. Existing immutable source and qualified
 runtimes are reused. This publication contains only documentation and task records; no credentials,
 machine paths, private host data or expanded scientific output trees are copied
 into Git.
+
+## Active and retained research entries — 2026-10-12
+
+The issue review on main `609b608ef` distinguishes current numerical operations
+from earlier executable Study consumers. New hosted investigations use
+`realization.research_host` / `run_lattice_research`, target-blind physical
+files, the `research-files` adapter and independent `autotqft.numerical`
+operations. The selected comparison and lattice-feedback roles receive the
+original completed reports. A numerical operation does not require a Study,
+Worker or producing session.
+
+`research_loop.run_loop`, `numerical_program` and the
+`--program numerical-study` launcher remain executable for explicitly selected
+Study-format episodes and their recovery. Some historical issues concern
+selectors or restrictions in those consumers. Successor tests cannot establish
+that those old paths were repaired. Their H-only preparation must not replace
+a newly constrained physical question or serve as an automatic fallback.
+
+The operating guide and DSH surface description now identify these two entries
+at their actual usage points. This is a routing clarification, not removal of
+old operations or a new compatibility mechanism. Original evidence and its
+necessary readers remain usable. Further retirement of fresh-producing Study
+entrypoints requires numerical-owner review of the remaining actual consumers;
+do not preserve old request/receipt envelopes as successor requirements or
+close numerical issues based only on this documentation change.
+
+Separate draft #259 now implements the first opt-in shared-file PBS adapter.
+Its tests and real-agent fixture episode have their own source and receiving
+report. Native compute-node placement and separate theory/numerical agent
+qualification remain open; the earlier lifecycle experiments in this report
+are unchanged.

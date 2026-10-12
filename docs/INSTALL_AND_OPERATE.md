@@ -3015,6 +3015,32 @@ return without `finish` is not scientific delivery. A pending return names the
 next attention time even when no numerical output has changed. Stopping the
 inference host does not stop an accepted calculation.
 
+The agent chooses the attention interval using actual execution stage, recent
+progress duration and the next possible decision or intervention. Review new
+initialization sooner; stable long iterations can justify a longer interval.
+Save the reason with the latest observation, original job/output references and
+next action in the existing pause record. The next invocation receives that
+same-role handoff and checks original jobs and changed output first; full notes
+and method help remain available on demand. There is no automatic stage
+classifier, walltime stop or numerical accuracy change in this mechanism.
+
+The persistent caller, not the prompt, owns re-entry. `research_invocation.supervise`
+honors the saved time across restart and without new output. A normal ordinary-file
+response with neither pause nor validated delivery is scheduled again using
+the configured fallback interval. Explicit interruption, nonretryable host
+failure and final delivery remain separate outcomes. The launcher command above
+runs one invocation only: use the following caller or an equivalent persistent
+caller for unattended research. Starting an invocation alone is not monitoring.
+Pause notes are advisory: structured JSON notes are rendered as text. An invalid
+attention record is retained with a visible diagnostic and uses the fallback
+review interval; it must not strand research or bypass scientific delivery checks.
+A pending record alone does not establish that its persistent caller is alive.
+On restart, the file host honors a latest committed pause even if the outer
+continuation checkpoint was not saved. A callback exception records
+`stage_incomplete` before propagating its diagnostic; it does not leave an old
+pending status or automatically retry scientific work. Process interruption
+is recognized before reading auxiliary terminal metadata.
+
 The optional lattice-to-numerics caller is
 `python -m autotqft.realization.research_host --help`. It consumes a prepared
 lattice task or committed research decision, prepares target-blind physical

@@ -60,8 +60,8 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
     name: { type: 'string', description: 'Original job name. Omit to list this workspace\'s jobs, including after interruption.' }, stop: { type: 'boolean', description: 'Request termination of this job; default false.' },
   } },
   { operation: 'pause', description: 'Return control for later research review, including waiting for resources before any submission. Save useful notes first. The calling host schedules another review even if command output is unchanged. This does not deliver a scientific assessment or stop any job.', parameters: {
-    reason: string('Why control is returning and what to inspect or decide next.'),
-    review_after_seconds: { type: 'number', description: 'Positive attention interval in seconds; defaults to the calling host\'s configured review interval. Not a computation timeout.' },
+    reason: string('Concise handoff: latest observation, original jobs/files, next decision and why this review interval fits the observed stage.'),
+    review_after_seconds: { type: 'number', description: 'Positive attention interval in seconds, chosen from observed progress and the next decision or possible intervention. The host interval is a fallback when timing is unknown, not a fixed cadence or computation timeout.' },
   } },
   { operation: 'finish', description: 'Deliver the final scoped research assessment and end this research role. Scientific uncertainty may remain; final means no further work is being scheduled in this role. Use pause if research must continue later. Cite original observations, assumptions, limitations and useful future work. This receipt is not automatic scientific acceptance. Pending commands are not stopped.', parameters: {
     report: string('Workspace-relative report filename.'),

@@ -86,6 +86,9 @@ Review contractibility and boundary/region-size dependence. Microscopic regions
 can supply a labelled finite diagnostic even without an asymptotic plateau;
 do not silently call it a universal constant or automatically refuse to measure.
 Additional regions or sizes are useful when they can resolve that uncertainty.
+Consult the [entanglement notes](entanglement.md) when choosing disk/annulus
+subtractions, a cylinder width study or a conditional torus entropy contrast.
+They have different geometric premises and do not measure the same constant.
 
 For MES/S, state the candidate span, physical cuts/cycles and extraction
 assumptions. Separate optimizer convergence from finite nonorthogonality or

@@ -130,10 +130,10 @@ class Files:
         env = {**self.environment, 'HOME': str(scratch), 'TMPDIR': str(scratch),
                'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
         command = self.command(source, env, threads)
-        self.pool.resolve(strict=True)
         if self.pbs is not None:
             return self.pbs_job(name, command=command, memory_bytes=memory_bytes, threads=threads, env=env)
         from autotqft.execution import local
+        self.pool.resolve(strict=True)
         job = local.submit(self.pool, name,
             command,
             cwd=self.workspace, memory_bytes=memory_bytes, threads=threads, env=env)
@@ -183,7 +183,6 @@ class Files:
         """
         from autotqft.execution import pbs
         cluster = pbs.Cluster(**self.pbs)
-        self.pool.resolve(strict=True)
         if name is None:
             if stop:
                 raise ValueError('Select a job before requesting termination.')
@@ -217,6 +216,9 @@ class Files:
                 raise ValueError('Job belongs to another research workspace.')
             if command is not None:
                 expected = dict(command=command, cwd=str(self.workspace), **requirements)
+                seconds = requirements.get('walltime_seconds')
+                expected['walltime_seconds'] = cluster.walltime_seconds if seconds is None else seconds
+                expected['compute_host'] = cluster.compute_host
                 expected['env'] = {**expected['env'], **{k: str(requirements['threads']) for k in pbs.THREAD_ENV}}
                 if any(request[k] != value for k, value in expected.items()):
                     raise ValueError('Use a new name for a changed PBS command or requirement.')

@@ -138,6 +138,45 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(len(self.submissions()), 1)
         self.assertEqual(len(self.files.job()['jobs']), 1)
 
+    def test_first_submission_creates_the_pbs_operational_root(self):
+        self.files.write('work.py', "from pathlib import Path\nPath('once').open('x').write('original')\n")
+        # The shared filesystem exists, but only C owns creation of its small
+        # operational directory. File access and empty job listing need no pool.
+        self.files.pool.rmdir()
+        self.assertEqual(self.files.job(), {'jobs': []})
+        path = self.root/'grants.json'
+        path.write_text(json.dumps(self.config))
+        child = subprocess.run([sys.executable, '-B', str(Path(__file__).with_name('research_files.py')), str(path)],
+            input=json.dumps({'operation': 'run', 'arguments': dict(
+                name='fresh', script='work.py', memory_bytes=64*1024**2, threads=1)}),
+            capture_output=True, text=True)
+        self.assertEqual(child.returncode, 0, child.stdout+child.stderr)
+        self.assertEqual(self.wait('fresh')['status'], 'completed')
+        self.assertEqual((self.workspace/'once').read_text(), 'original')
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_changed_profile_requirements_refuse_run_but_preserve_original_queries(self):
+        self.files.write('work.py', 'print("original science")\n')
+        self.files.run('original', 'work.py', 64*1024**2, 1)
+        original = self.wait('original')
+        request = self.files.pool/'original/request.json'
+        original_bytes = request.read_bytes()
+        for field, value in (('walltime_seconds', 1200),
+                             ('compute_host', 'different.example.invalid')):
+            with self.subTest(field=field):
+                changed = Files({**self.config, 'pbs': {**self.config['pbs'], field: value}})
+                with self.assertRaisesRegex(ValueError, 'changed PBS command'):
+                    changed.run('original', 'work.py', 64*1024**2, 1)
+                observed = changed.job('original')
+                self.assertEqual(observed['status'], 'completed')
+                self.assertEqual(observed['command_exit'], original['command_exit'])
+                self.assertEqual(observed['requirements']['walltime_seconds'], 600)
+                self.assertEqual(changed.job()['jobs'], [observed])
+                self.assertEqual(request.read_bytes(), original_bytes)
+        self.assertEqual(Files(self.config).run('original', 'work.py', 64*1024**2, 1)['command_exit'],
+                         original['command_exit'])
+        self.assertEqual(len(self.submissions()), 1)
+
     def test_lost_control_reply_does_not_duplicate_or_refute_science(self):
         self.files.write('work.py', "from pathlib import Path\nPath('once').open('x').write('retained')\n")
         original = pbs.Cluster.run
@@ -223,7 +262,11 @@ print(os.environ['OMP_NUM_THREADS'])
         deadline = time.monotonic()+10
         while not (self.workspace/'partial.txt').exists() and time.monotonic() < deadline:
             time.sleep(.04)
-        result = self.files.job('control', stop=True)
+        # Query/stop concerns the original request, even when future runs have
+        # a different selected host or deadline in the operator's profile.
+        changed = Files({**self.config, 'pbs': {**self.config['pbs'],
+            'walltime_seconds': 1200, 'compute_host': 'different.example.invalid'}})
+        result = changed.job('control', stop=True)
         self.assertTrue(result['stop_requested'])
         self.assertNotEqual(self.wait('control')['status'], 'completed')
         self.assertEqual((self.workspace/'partial.txt').read_text(), 'retained')

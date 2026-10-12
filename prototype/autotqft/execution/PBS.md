@@ -294,8 +294,13 @@ map remote paths, synchronize workspaces or copy states on reconnection.
 The host retains the original grants outside writable research files. Its
 `run` submits an ordinary confined command; `job` uses this workspace's original
 C directories for inspection and explicit stop. Repeating the same name and
-command observes that submission. Different commands or requirements need a new
-name; inspect and explicitly stop an old job before replacing its calculation.
+command observes that submission only when the effective requirements still
+match, including the profile's selected compute host and walltime. Different
+commands or requirements need a new name; inspect and explicitly stop an old
+job before replacing its calculation. `job()` reads the original request and
+remains available after these profile values change. PBS submission owns
+creation of a fresh operational work root on the granted shared filesystem;
+the preconfigured-pool requirement belongs only to local execution.
 A lost control response returns `observation_unavailable`; a submitted
 directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost

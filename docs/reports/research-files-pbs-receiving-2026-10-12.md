@@ -135,3 +135,34 @@ the actual native PBS-host delivery (scheduler fixture). Eight unrelated DSH
 cases were excluded by this selection. No new live-model campaign or actual
 compute-node allocation was run. The corrected draft requires independent
 review and retains the separate native site/placement obligations above.
+
+## First-use and effective-request correction
+
+Independent review of `672803e41` identified two further host-boundary defects.
+The local pool's existence requirement had been applied to PBS, preventing C
+from creating a fresh operational directory. Reuse also compared call arguments
+without the selected profile's effective walltime and compute host, so a changed
+request could return a different original allocation as if it matched.
+
+The local backend retains its preconfigured-pool requirement. PBS submission
+owns directory creation, including first use through the actual file-tool CLI.
+There is one reuse comparison against the retained command request, including
+effective walltime and selected host. A changed request needs a new name;
+`job()` continues to inspect or explicitly stop the original job after profile
+changes. No new state, lock, registry, scheduler or scientific policy is added.
+
+The new controls fail on the reviewed head: first use raises before submission,
+and both profile changes silently reuse the original request. After correction,
+all 58 affected file-host, local-file and PBS command tests pass without skips.
+Three additional actual-command controls cover other request fields during a
+creation race, cross-workspace inspection/stop, and unavailable observation
+followed by reuse without another submission. All pass. One selected native
+DSH PBS-host delivery passes; four unrelated cases are deselected. Scheduler
+commands are fixtures, while the confined commands and host entrypoints are
+real. Original request bytes and one-submission identity are preserved.
+
+The adjacent native-launcher grant and local-execution paths were inspected;
+neither adds another PBS-root requirement. This is bounded integration
+qualification, not a new live-model campaign or native compute-node test.
+The corrected draft still requires independent review and the separate site
+qualification above. No numerical issue is closed.

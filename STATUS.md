@@ -503,6 +503,10 @@ the complete allowed spectrum and retained physical-coordinate observations;
 independent spectrum, projector, local-operator and MES-entropy checks agree.
 PR #267 supplies this bounded receiving on #262; independent review and
 integration remain separate from larger-size phase research or constrained MPS.
+The trajectory's separate #270 momentum restriction is corrected by checking
+the selected physical support in the existing orbit construction. All 89 affected
+tests and a 24-site matrix-free composition probe pass; publication and review
+remain separate from the contract handoff. No larger phase claim is added.
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the

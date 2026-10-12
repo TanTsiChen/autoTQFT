@@ -198,6 +198,52 @@ class TranslationBlocks(unittest.TestCase):
         empty, _ = family.sector([1])
         self.assertEqual((empty @ np.empty((0, 2))).shape, (0, 2))
 
+    def test_permuted_redundant_and_modular_equations_preserve_the_space(self):
+        for name, options in [('spinless_fermion', {}), ('spin_one', {}),
+                              ('boson', {'cutoff': 2})]:
+            doc = periodic(name, length=4, **options)
+            doc['terms'] = doc['terms'][1:]  # Density terms conserve each local equation.
+            d = len(interpret(doc).spaces['q'].labels)
+            # Translation exchanges even/odd sums. The redundant doubled-even
+            # equation has no literal translated counterpart, but adds no new
+            # restriction. Acceptance concerns the physical space, not syntax.
+            tables = [[[s*int(i % 2 == 0), s*int(i % 2 == 1), s,
+                        2*s*int(i % 2 == 0)] for s in range(d)] for i in range(4)]
+            for moduli, target in [([1, 1, 1, 1], [d-1, d-1, 2*(d-1), 2*(d-1)]),
+                                    ([2, 2, 2, 4], [1, 1, 0, 2])]:
+                with self.subTest(family=name, moduli=moduli):
+                    _, space = self.compare(doc, [0], charges=tables, target=target, moduli=moduli)
+                    expected = []
+                    for index, digits in enumerate(product(range(d), repeat=4)):
+                        values = np.sum([tables[i][s] for i, s in enumerate(digits)], axis=0)
+                        if all((v == t if m == 1 else (v-t) % m == 0)
+                               for v, t, m in zip(values, target, moduli)):
+                            expected.append(index)
+                    np.testing.assert_array_equal(space.indices, expected)
+
+    def test_local_domain_conditions_with_fermionic_translation_signs(self):
+        from autotqft.lattice.physical_conditions import resolve_charges
+        from autotqft.lattice.physical_conditions_test import square, pair_conditions
+        for fermion in (False, True):
+            with self.subTest(fermion=fermion):
+                doc = square((2, 3), fermion=fermion)
+                # Horizontal hopping in each pair; translation cycles the
+                # three pair-number equations. Both axes remain symmetries.
+                doc['domains']['bonds']['patterns'] = doc['domains']['bonds']['patterns'][:1]
+                selection = resolve_charges(interpret(doc), pair_conditions())
+                _, space = self.compare(doc, [0, 1], **selection)
+                self.assertEqual(len(space.indices), 8)
+
+    def test_nonuniform_targets_reject_the_actual_noninvariant_space(self):
+        doc = periodic(length=4); doc['terms'] = doc['terms'][1:]
+        h = Hamiltonian(interpret(doc))
+        tables = [[[0, 0], [int(i % 2 == 0), int(i % 2 == 1)]] for i in range(4)]
+        for moduli in ([1, 1], [2, 2]):
+            for target in ([0, 1], [1, 0]):
+                with self.subTest(moduli=moduli, target=target):
+                    with self.assertRaisesRegex(ValueError, 'physical support'):
+                        h.translations([0], charges=tables, target=target, moduli=moduli)
+
     def test_generic_local_rows_and_charge_cancellations(self):
         doc = periodic('spin_one')
         doc['local_spaces']['q']['operators']['mixed'] = {'matrix': [[1, 2, 3], [2, 0, 1], [3, 1, -1]]}
@@ -231,7 +277,7 @@ class TranslationBlocks(unittest.TestCase):
             Hamiltonian(interpret(doc)).translations([0])
         doc = periodic(length=4); doc['terms'] = doc['terms'][1:]
         h = Hamiltonian(interpret(doc))
-        with self.assertRaisesRegex(ValueError, 'commute'):
+        with self.assertRaisesRegex(ValueError, 'physical support'):
             h.translations([0], charges=[[0, 1], [0, 0]]*2, target=[1])
         for axes in ([], [0, 0], [1]):
             with self.assertRaises(ValueError): h.translations(axes)
@@ -259,12 +305,9 @@ class TranslationBlocks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'not invariant'):
                 h.translations([0], charges=[[0, 1]]*8, target=[4])
 
-        doc = periodic(length=8); doc['terms'] = doc['terms'][1:]
-        h = Hamiltonian(interpret(doc))
-        with patch.object(hamiltonian.product_indices, 'array',
-                          side_effect=AssertionError('Materialized incompatible charge support')):
-            with self.assertRaisesRegex(ValueError, 'commute'):
-                h.translations([0], charges=[[0, 1], [0, 0]]*4, target=[2])
+        # A site-dependent charge table alone cannot prove incompatibility:
+        # translation may permute equations while preserving their intersection.
+        # Actual support refusal is covered separately after enumeration.
 
     def test_shared_construction_and_exact_large_product_labels(self):
         h = Hamiltonian(interpret(periodic(length=70)))

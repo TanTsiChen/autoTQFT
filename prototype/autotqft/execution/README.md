@@ -126,7 +126,12 @@ research notes before deleting an operational job directory.
 Each job runs in an independent POSIX session, inheriting the submitting
 process's environment without saving a copy of that environment. Explicit
 `env` overrides apply to the command; numerical thread variables then follow
-its allocation before numerical imports. The command must remain in the
+its allocation before numerical imports. Apply these settings only at final
+exec: the controller's Python runtime starts the driver and command bootstrap,
+while the selected program owns its Python home, module path and startup hooks.
+The original `LC_CTYPE` presence/value crosses control-process startup without
+exporting Python's coerced locale. This transient value is not a saved copy of
+the ambient environment. The command must remain in the
 foreground, wait for its compute children and keep them in its process group.
 Deliberately detached services or remote workers need their own execution backend.
 

@@ -18,6 +18,38 @@ from autotqft.numerical.binary_rows import compile_action
 
 @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
 class CompiledRows(unittest.TestCase):
+    def test_thread_counts_preserve_each_row_and_shared_inputs(self):
+        from numba import config, get_num_threads, set_num_threads
+
+        if config.NUMBA_NUM_THREADS < 2:
+            self.skipTest('This process was allocated only one Numba thread.')
+        original_threads = get_num_threads()
+        rng = np.random.default_rng(193)
+        try:
+            for family, complex_hopping in [('hardcore_boson', False), ('spinless_fermion', True)]:
+                h = Hamiltonian(interpret(periodic(family, length=22, complex_hopping=complex_hopping)))
+                selection = {'charges': [[0, 1]]*22, 'target': [5]}
+                plain, _ = h.sector(**selection)
+                space = h.translations([0], **selection)
+                for action in (plain, space.sector([0])[0], space.sector([1])[0]):
+                    for dtype, order in product((np.float64, np.complex128), ('C', 'F')):
+                        values = rng.normal(size=(action.shape[0], 6)).astype(dtype, order=order)
+                        if dtype == np.complex128:
+                            values += 1j*rng.normal(size=values.shape)
+                        before = values.copy()
+                        # Strided columns exercise the same entry as PETSc block
+                        # actions, independently of its chosen storage order.
+                        for block in (values[:, 0], values, values[:, ::2]):
+                            set_num_threads(1)
+                            expected = action @ block
+                            for threads in sorted({2, min(4, config.NUMBA_NUM_THREADS)}):
+                                set_num_threads(threads)
+                                for _ in range(2):
+                                    np.testing.assert_array_equal(action @ block, expected)
+                        np.testing.assert_array_equal(values, before)
+        finally:
+            set_num_threads(original_threads)
+
     def test_plain_charge_action_matches_full_tensor_action_without_translation(self):
         rng = np.random.default_rng(815)
         for family, hopping, boundary in product(

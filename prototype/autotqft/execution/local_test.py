@@ -1,6 +1,7 @@
 """Real process controls for the thin ordinary-command execution boundary."""
 
 import json
+import importlib.util
 import os
 from pathlib import Path
 import signal
@@ -128,9 +129,19 @@ class LocalCommandTest(unittest.TestCase):
 
     def test_thread_environment_is_set_before_child_imports(self):
         code = 'import json,os; print(json.dumps({k:os.environ[k] for k in '+repr(local.THREAD_ENV)+'}))'
-        job = self.submit('threads', code, threads=2, env={'OMP_NUM_THREADS':'99'})
+        job = self.submit('threads', code, threads=2,
+                          env={'OMP_NUM_THREADS':'99', 'NUMBA_NUM_THREADS':'99'})
         result = self.complete(job)
         self.assertEqual(set(json.loads(Path(result['log']).read_text()).values()), {'2'})
+
+    @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
+    def test_child_numba_pool_uses_the_declared_allocation(self):
+        job = self.submit('numba-threads',
+            'import json; from numba import config,get_num_threads; '
+            'print(json.dumps([config.NUMBA_NUM_THREADS,get_num_threads()]))',
+            threads=2, env={'NUMBA_NUM_THREADS':'99'})
+        result = self.complete(job)
+        self.assertEqual(json.loads(Path(result['log']).read_text()), [2, 2])
 
     def test_thread_occupation_can_wait_even_when_memory_fits(self):
         code = "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)"

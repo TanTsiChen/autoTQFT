@@ -62,6 +62,9 @@ The selected command's interpreter and installed libraries determine its
 backend. The person or agent preparing that environment owns
 [platform selection and native-runtime qualification](../../../docs/INSTALL_AND_OPERATE.md#numerical-environment-setup).
 C sets per-job thread variables; it neither selects nor qualifies the backend.
+This includes `NUMBA_NUM_THREADS` for compiled matrix-free Hamiltonian actions;
+BLAS/OpenMP variables alone do not set Numba's pool size. Configure it before
+the child imports Numba, just like the other numerical runtimes.
 Remote submission does not inherit the controller's math library. ED/DMRG APIs
 and double-precision requirements stay the same across qualified platforms.
 

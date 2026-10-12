@@ -1,6 +1,7 @@
 """Portable command/SSH controls; real PBS receiving is recorded separately."""
 
 import json
+import importlib.util
 import os
 from pathlib import Path
 import shlex
@@ -90,7 +91,7 @@ elif name=='qdel': (root/'cancelled').touch()
 
     def test_explicit_resources_thread_environment_and_no_ambient_export(self):
         job=self.submit(code='import os,json; print(json.dumps(dict(os.environ)))',
-                        env={'OMP_NUM_THREADS':'99','LABEL':'a b'})
+                        env={'OMP_NUM_THREADS':'99','NUMBA_NUM_THREADS':'99','LABEL':'a b'})
         args=self.calls()[0]
         self.assertIn('select=1:ncpus=3:mpiprocs=1:ompthreads=3:mem=2kb:host='+self.hostname,args)
         self.assertIn('walltime=168:00:00',args)
@@ -100,6 +101,13 @@ elif name=='qdel': (root/'cancelled').touch()
         env=json.loads(Path(job,'output.log').read_text())
         self.assertTrue(all(env[k]=='3' for k in pbs.THREAD_ENV))
         self.assertEqual(env['LABEL'],'a b')
+
+    @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
+    def test_submitted_script_initializes_numba_with_requested_threads(self):
+        job = self.submit(code='import json; from numba import config,get_num_threads; '
+            'print(json.dumps([config.NUMBA_NUM_THREADS,get_num_threads()]))',
+            env={'NUMBA_NUM_THREADS':'99'})
+        self.assertEqual(json.loads(Path(job, 'output.log').read_text()), [3, 3])
 
     def test_login_host_is_not_an_execution_destination(self):
         with self.assertRaisesRegex(ValueError,'login host'):

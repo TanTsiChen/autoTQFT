@@ -147,8 +147,9 @@ class ResearchHostTest(unittest.TestCase):
         # Preserve the configured executable even when it is a symlink.
         runtime = self.root/'runtime'; runtime.mkdir()
         python = runtime/'python'; python.symlink_to(sys.executable)
+        launcher = runtime/'bwrap'; launcher.write_text('#!/bin/sh\nexit 0\n'); launcher.chmod(0o700)
         declared = {**self.runtime, 'python': 'runtime/python', 'pool': 'pool',
-                    'read_paths': ['check.json'], 'runtime_paths': ['runtime']}
+                    'read_paths': ['check.json'], 'runtime_paths': ['runtime'], 'bubblewrap': 'runtime/bwrap'}
         with chdir(self.root):
             host = research_host.Host(declared, launch=self.launch)
         root = self.root/'relative-episode'
@@ -158,6 +159,7 @@ class ResearchHostTest(unittest.TestCase):
         self.assertEqual(frozen['pool'], str(self.root/'pool'))
         self.assertEqual(frozen['read_paths'], [str(self.check)])
         self.assertEqual(frozen['runtime_paths'], [str(runtime)])
+        self.assertEqual(frozen['bubblewrap'], str(launcher))
         self.assertEqual(declared['python'], 'runtime/python')
 
         def pause(program, task, run, **options):
@@ -175,6 +177,20 @@ class ResearchHostTest(unittest.TestCase):
         second = json.loads((root/'numerical-0002-grants.json').read_bytes())
         self.assertEqual(first, second)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_confinement_path_search_is_frozen_with_the_runtime(self):
+        runtime = self.root/'confinement'; runtime.mkdir()
+        launcher = runtime/'bwrap'; launcher.write_text('#!/bin/sh\nexit 0\n'); launcher.chmod(0o700)
+        with chdir(self.root), patch.dict(os.environ, {'PATH': 'confinement'}):
+            host = research_host.Host({**self.runtime, 'bubblewrap': 'bwrap'}, launch=self.launch)
+            absent = research_host.Host({**self.runtime, 'bubblewrap': 'not-installed'}, launch=self.launch)
+        self.assertEqual(host.runtime['bubblewrap'], str(launcher))
+        self.assertIsNone(absent.runtime['bubblewrap'])
+        launcher.unlink()
+        elsewhere = self.root/'elsewhere'; elsewhere.mkdir()
+        with chdir(elsewhere), patch.dict(os.environ, {'PATH': str(runtime)}):
+            self.assertEqual(research_host.Host(host.runtime, launch=self.launch).runtime, host.runtime)
+            self.assertIsNone(research_host.Host(absent.runtime, launch=self.launch).runtime['bubblewrap'])
 
     def test_complete_episode_reopens_without_producer_or_c(self):
         root = self.prepare()

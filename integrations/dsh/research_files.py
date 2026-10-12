@@ -9,6 +9,7 @@ import hashlib
 import codecs
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -27,7 +28,12 @@ class Files:
         if self.pbs is not None and 'pool' in config:
             raise ValueError('Select either a local pool or an explicit PBS profile.')
         self.pool = Path(config['pool'] if self.pbs is None else self.pbs['work_root']).resolve()
-        self.bubblewrap = config.get('bubblewrap', 'bwrap')
+        # Bind the operator's launcher before C or DSH changes cwd. A missing
+        # selection stays absent; execution may not discover a workspace copy.
+        launcher = config.get('bubblewrap', 'bwrap')
+        if launcher is not None and not os.path.dirname(launcher):
+            launcher = shutil.which(launcher)
+        self.bubblewrap = None if launcher is None else str(Path(launcher).resolve())
         self.runtime = [Path(p).resolve() for p in config['runtime_paths']]
         self.environment = dict(config.get('environment', {}))
         self.review_seconds = config.get('review_interval_seconds', 300)
@@ -105,9 +111,11 @@ class Files:
         """
         if sys.platform == 'linux':
             from autotqft.execution.pbs import THREAD_ENV
-            launcher = shutil.which(self.bubblewrap)
-            if launcher is None:
+            launcher = self.bubblewrap
+            if launcher is None or not Path(launcher).is_file() or not os.access(launcher, os.X_OK):
                 raise RuntimeError('This host needs a qualified bubblewrap installation.')
+            if Path(launcher).resolve().is_relative_to(self.workspace):
+                raise ValueError('The confinement launcher must be outside the writable research workspace.')
             command = [launcher, '--unshare-all', '--new-session', '--die-with-parent',
                        '--cap-drop', 'ALL', '--proc', '/proc', '--dev', '/dev']
             roots = [*self.reads, *self.runtime, self.python, self.python.resolve()]

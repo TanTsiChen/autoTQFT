@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { runtimeEnvironment } from '../src/research-files.js'
 import { parse, prepareFileGrants } from '../src/launch.js'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
@@ -79,5 +79,32 @@ describe('ordinary file research host', () => {
         python, environment: { NOTE: 'unchanged' } })
       expect(readFileSync(actual.read_paths[0], 'utf8')).toBe('selected original')
     } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+  it('binds confinement paths before DSH changes directory or PATH', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'research-confinement-grants-')))
+    try {
+      const science = join(root, 'science'), runtime = join(root, 'runtime')
+      mkdirSync(science); mkdirSync(runtime)
+      const launcher = join(runtime, 'selected'), alias = join(runtime, 'bwrap')
+      writeFileSync(launcher, '#!/bin/sh\nexit 0\n'); chmodSync(launcher, 0o700); symlinkSync(launcher, alias)
+      const config = join(root, 'grants.json')
+      for (const [index, selected] of [relative(process.cwd(), alias), 'bwrap', launcher].entries()) {
+        vi.stubEnv('PATH', relative(process.cwd(), runtime))
+        writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [],
+          python: '/runtime/python', pool: join(root, 'pool'), bubblewrap: selected }))
+        const accepted = prepareFileGrants(config, join(root, 'run-'+index), join(root, 'home-'+index))
+        vi.stubEnv('PATH', science)
+        expect(JSON.parse(readFileSync(accepted.configFile, 'utf8')).bubblewrap).toBe(launcher)
+      }
+      // A missing executable does not prevent read/report-only invocations,
+      // but its absence must not trigger discovery in a later writable cwd.
+      for (const [index, selected] of ['not-installed', null, join(root, 'retired-launcher')].entries()) {
+        writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [],
+          python: '/retired/python', pool: join(root, 'retired-pool'), bubblewrap: selected }))
+        const accepted = prepareFileGrants(config, join(root, 'absent-'+index), join(root, 'absent-home-'+index))
+        expect(JSON.parse(readFileSync(accepted.configFile, 'utf8')).bubblewrap)
+          .toBe(index === 2 ? selected : null)
+      }
+    } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
   })
 })

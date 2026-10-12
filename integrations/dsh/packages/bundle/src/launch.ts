@@ -39,8 +39,8 @@
 
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve, sep } from 'node:path'
+import { accessSync, constants as fsConstants, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { basename, delimiter, dirname, join, resolve, sep } from 'node:path'
 import { constants } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
@@ -443,7 +443,7 @@ function main(): number {
 export function prepareFileGrants(configPath: string, runRoot: string, dshHome: string): { workspace: string; configFile: string } {
   const config = JSON.parse(readFileSync(configPath, 'utf8')) as {
     workspace: string; read_paths: string[]; runtime_paths: string[]; pool?: string; python: string
-    pbs?: Record<string, unknown>
+    pbs?: Record<string, unknown>; bubblewrap?: string | null
   }
   const workspace = realpathSync(resolve(config.workspace))
   const physical = (path: string): string => existsSync(path)
@@ -455,7 +455,21 @@ export function prepareFileGrants(configPath: string, runRoot: string, dshHome: 
   }
   // Resolve local configuration before DSH changes cwd. Preserve the selected
   // virtual-environment executable spelling rather than dereferencing its link.
+  let bubblewrap: string | null | undefined
+  if (process.platform === 'linux' || config.bubblewrap !== undefined) {
+    const selected = config.bubblewrap === undefined ? 'bwrap' : config.bubblewrap
+    const launcher = selected === null ? null : selected.includes(sep) ? resolve(selected)
+      : (process.env.PATH ?? '/bin:/usr/bin').split(delimiter).map(path => resolve(path, selected))
+        .find(path => {
+          try { accessSync(path, fsConstants.X_OK); return statSync(path).isFile() }
+          catch { return false }
+        })
+    // Absence is frozen too. Reads and report reuse need no launcher; a later
+    // run must not search again under the writable research directory.
+    bubblewrap = launcher ? physical(resolve(launcher)) : null
+  }
   const grants = { ...config, workspace, python: resolve(config.python),
+    ...(bubblewrap === undefined ? {} : { bubblewrap }),
     ...(config.pool === undefined ? {} : { pool: physical(resolve(config.pool)) }),
     read_paths: config.read_paths.map(path => physical(resolve(path))),
     runtime_paths: config.runtime_paths.map(path => physical(resolve(path))),

@@ -3023,7 +3023,13 @@ and keep the writable scientific workspace separate from host invocation roots.
 Relative grant paths are resolved against the caller's working directory when
 the host reads the configuration, before DSH changes directories. Frozen grants
 contain absolute locations; the selected Python executable keeps its virtual
-environment entry rather than being replaced by its symlink target. For
+environment entry rather than being replaced by its symlink target. On Linux,
+the optional `bubblewrap` setting selects the confinement executable. Its
+relative path or PATH-selected name (default `bwrap`) is resolved to an absolute
+physical location outside the writable workspace before a directory change.
+Frozen grants preserve that selection, including `null` when lookup failed;
+new execution cannot discover a replacement in the research directory. Missing
+confinement still permits existing-file, report and job inspection. For
 `research_host` continuation from another directory, use the episode's saved
 `runtime.json` as `--runtime`. Its resolved locations preserve the original
 workspace, inputs and execution pool.

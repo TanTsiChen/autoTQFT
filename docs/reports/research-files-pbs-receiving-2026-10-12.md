@@ -215,3 +215,55 @@ Review of the adjacent local/PBS command builders and host consumers found no
 other copy of this mutable-requirement/command-identity mistake. Independent
 rereview of the updated PR and the original native site/placement obligations
 remain open; no merge, release, or scientific issue closure is implied.
+
+## Confinement-launcher selection correction
+
+Independent review of `f632fd13a` found a P1 host-boundary defect. A relative
+`bubblewrap` override or relative PATH entry could resolve in the controller
+but execute from the scientific workspace. An identically named workspace
+program then ran before confinement. The receiving reproduction confirmed an
+outside-workspace sentinel write; without a shadow program, the selected
+launch failed. Earlier tests used absolute launcher paths and did not exercise
+this configuration-to-execution transition.
+
+The repair makes executable selection part of configuration intake. Direct
+file tools, episode runtime retention and DSH grant preparation bind the
+launcher to an absolute physical location before changing directories. They
+preserve an unavailable PATH selection as explicit absence, rather than search
+again in a later directory. A launcher within the writable workspace is refused
+at execution. Launcher availability is checked only for new execution; reads,
+reports, pause and original-job inspection do not acquire that dependency.
+Python virtual-environment paths keep their existing entry-point semantics.
+The scientific packages, local/PBS execution cores, command identity and thread
+revision rules are unchanged. No new registry, scheduler or host policy layer
+is introduced.
+
+The new regression controls fail before repair and pass afterward. They cover
+relative overrides, relative PATH lookup, the default name, absolute paths,
+symlink selection followed by alias retargeting, workspace shadows, missing
+launchers and continuation from another directory. Actual local C commands
+execute once through the intended launcher. Frozen missing selections still
+allow report reuse, but never acquire a later workspace executable.
+
+Validation of the correction:
+
+- All 175 selected Python tests pass after supplying the qualified launcher
+  environment. The initial run passed 174 tests; the native-preflight test's
+  three role subcases failed because its launcher environment was not supplied.
+  That unchanged test passes with the required environment. No optional skips.
+- Six TypeScript grant tests and the TypeScript build pass. All five native
+  scripted DSH file-host cases pass, including relative grants, PBS-fixture
+  delivery, and plain/pause re-entry.
+- Five actual Linux bubblewrap launches pass for the relative, PATH, default,
+  retargeted-alias and absolute selections. After cwd and PATH change, each uses
+  the original launcher and never executes the workspace shadow. Selected
+  reads, denied original writes, hidden unselected files and parent environment,
+  network isolation, child Python, literal values and all seven thread variables
+  remain correct. The setup uses a disposable directory and does not change
+  shared deployment files or install runtime packages.
+
+The follow-through audit covered saved runtime/grants, direct and native host
+entrypoints, Linux/macOS command builders and local/PBS consumers. This is the
+implementation author's review, not independent approval. No live-model
+campaign or actual PBS compute allocation was run for this launch-path repair;
+native placement and separate theory/numerical remote receiving remain open.

@@ -309,7 +309,12 @@ Only selected execution facts and scientific log tails enter the tool result;
 raw profiles, scheduler identities and native site diagnostics remain private.
 
 Linux file execution requires a site-qualified `bubblewrap` command (default
-`bwrap`, overridable in private grants). It mounts selected originals and
+`bwrap`, overridable in private grants). Configuration intake resolves a relative
+path or PATH-selected name to its absolute physical location before changing
+directories. The selected launcher must be outside the writable workspace.
+Saved grants preserve that location or its explicit absence; execution never
+searches again from the research directory. An unavailable launcher prevents
+new execution, not existing-file, report or job inspection. It mounts selected originals and
 runtimes read-only, the scientific workspace writable, and uses private process
 and network namespaces with an explicit environment. Granted child runtimes
 stay inside that confinement. There is no unconfined fallback. The existing

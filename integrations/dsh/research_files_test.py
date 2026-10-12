@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from contextlib import chdir
 from unittest.mock import patch
 
 from research_files import Files
@@ -216,6 +217,7 @@ print(os.environ['OMP_NUM_THREADS'])
 
     def test_linux_waiting_threads_are_applied_at_actual_start(self):
         launcher = linux_arguments_fixture(self.root)
+        self.config['bubblewrap'] = str(launcher)
         local.configure(self.pool, memory_bytes=1, threads=2)
         literal = 'literal " $HOME $(printf unexpected) `printf unexpected`'
         self.config['environment'].update(CONTROL_LITERAL=literal, OMP_NUM_THREADS='99')
@@ -229,7 +231,6 @@ with Path('observed.json').open('x') as output:
         job = self.pool/'jobs'/'threads'
         self.addCleanup(lambda: local.stop(job, force=True) if job.exists() else None)
         with patch('research_files.sys.platform', 'linux'), \
-                patch('research_files.shutil.which', return_value=str(launcher)), \
                 patch.dict(os.environ, {'UNGRANTED_CONTROL_SENTINEL': 'private', 'OMP_NUM_THREADS': '77'}):
             first = self.files.run('threads', 'thread control.py', 64*1024**2, 4)
             self.assertEqual(first['status'], 'waiting')
@@ -258,6 +259,68 @@ with Path('observed.json').open('x') as output:
         self.assertEqual(observed['CONTROL_LITERAL'], literal)
         self.assertNotIn('UNGRANTED_CONTROL_SENTINEL', observed)
         self.assertIn('--clearenv', json.loads((self.workspace/'launch.json').read_text())['arguments'])
+
+    def test_linux_launcher_is_bound_before_cwd_or_path_changes(self):
+        for selection in ('relative', 'path', 'default', 'alias', 'absolute'):
+            with self.subTest(selection=selection):
+                root = self.root/selection; root.mkdir()
+                runtime = root/'runtime'; runtime.mkdir()
+                launcher = linux_arguments_fixture(runtime)
+                alias = runtime/'bwrap'; alias.symlink_to(launcher)
+                science = root/'science'; science.mkdir()
+                shadow = science/'runtime'; shadow.mkdir()
+                marker = root/'outside-science'
+                replacement = shadow/'bwrap'
+                replacement.write_text('#!'+sys.executable+'\nfrom pathlib import Path\n'
+                                       +f'Path({str(marker)!r}).write_text("unconfined")\n')
+                replacement.chmod(0o700)
+                pool = local.configure(root/'pool', memory_bytes=128*1024**2, threads=1)
+                config = {**self.config, 'workspace': str(science), 'pool': str(pool)}
+                if selection != 'default':
+                    config['bubblewrap'] = {'relative': 'runtime/bwrap', 'path': 'bwrap',
+                        'alias': 'runtime/bwrap', 'absolute': str(launcher)}[selection]
+                with patch('research_files.sys.platform', 'linux'):
+                    with chdir(root), patch.dict(os.environ, {'PATH': 'runtime'}):
+                        self.files = Files(config)
+                    if selection == 'alias':
+                        alias.unlink(); alias.symlink_to(replacement)
+                    self.files.write('work.py', 'from pathlib import Path\nPath("observed").open("x").write("selected")\n')
+                    job = pool/'jobs'/'selected'
+                    self.addCleanup(lambda job=job: local.stop(job, force=True) if job.exists() else None)
+                    with chdir(science), patch.dict(os.environ, {'PATH': str(shadow)}):
+                        self.files.run('selected', 'work.py', 64*1024**2, 1)
+                        self.wait('selected')
+                self.assertFalse(marker.exists())
+                self.assertEqual((science/'observed').read_text(), 'selected')
+                self.assertEqual(self.files.bubblewrap, str(launcher.resolve()))
+
+    def test_unavailable_launcher_does_not_rebind_or_block_report_reuse(self):
+        self.files.write('assessment.md', 'Retained finite evidence.\n')
+        launcher = linux_arguments_fixture(self.root)
+        with patch('research_files.sys.platform', 'linux'):
+            with patch.dict(os.environ, {'PATH': str(self.root/'missing')}):
+                missing = Files(self.config)
+            retired = Files({**self.config, 'bubblewrap': str(launcher)})
+            launcher.unlink()
+            # A subsequently visible program cannot replace the original
+            # selection (or its recorded absence), including in a fresh client.
+            replacement = self.workspace/'bwrap'
+            replacement.write_text('#!/bin/sh\nexit 0\n'); replacement.chmod(0o700)
+            absent = Files({**self.config, 'bubblewrap': None})
+            for files in (missing, retired, absent):
+                with chdir(self.workspace), patch.dict(os.environ, {'PATH': str(self.workspace)}):
+                    self.assertIn('finite evidence', files.read('assessment.md')['text'])
+                    self.assertTrue(files.finish('assessment.md')['sha256'])
+                    self.assertTrue(files.pause('Review existing evidence')['review_at'])
+                    with self.assertRaisesRegex(RuntimeError, 'qualified bubblewrap'):
+                        files.run('unavailable', 'assessment.md', 64*1024**2, 1)
+            for selected in (replacement, self.root/'workspace-alias'):
+                if selected != replacement:
+                    selected.symlink_to(replacement)
+                files = Files({**self.config, 'bubblewrap': str(selected)})
+                with self.assertRaisesRegex(ValueError, 'outside.*workspace'):
+                    files.run('unavailable', 'assessment.md', 64*1024**2, 1)
+        self.assertFalse((self.pool/'jobs'/'unavailable').exists())
 
     def test_shared_pool_does_not_grant_other_jobs(self):
         other = self.root/'other'

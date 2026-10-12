@@ -289,6 +289,7 @@ print(os.environ['OMP_NUM_THREADS'])
 
     def test_linux_launch_receives_threads_but_pbs_requirements_stay_immutable(self):
         launcher = linux_arguments_fixture(self.root)
+        self.config['bubblewrap'] = str(launcher)
         self.config['environment']['OMP_NUM_THREADS'] = '99'
         self.files = Files(self.config)
         self.files.write('work.py', '''import json, os
@@ -296,8 +297,7 @@ from pathlib import Path
 with Path('observed.json').open('x') as output:
     json.dump(dict(os.environ), output)
 ''')
-        with patch('research_files.sys.platform', 'linux'), \
-                patch('research_files.shutil.which', return_value=str(launcher)):
+        with patch('research_files.sys.platform', 'linux'):
             self.files.run('control', 'work.py', 64*1024**2, 2)
             result = self.wait('control')
             self.assertEqual(result['status'], 'completed', result)

@@ -97,6 +97,69 @@ def direct_entropy(column, sites, region, *, renyi2=False):
 
 
 class KagomeLocalConstraint(unittest.TestCase):
+    def test_all_momenta_recover_constrained_spectrum_and_physical_states(self):
+        for shape in ((2, 2), (3, 2)):
+            with self.subTest(shape=shape):
+                original, conditions = source(shape)
+                packet = prepare_numerical_study(original, conditions)
+                model = interpret(packet['model']); h = Hamiltonian(model)
+                rows, full = independent(shape, interpret(original).geometry.factors)
+                physical = full[rows][:, rows].toarray()
+                space = h.translations([0, 1], **resolve_charges(model, packet['physical_conditions']))
+                np.testing.assert_array_equal(space.indices, rows)
+                # Independent bit permutations on the physical support. No
+                # production orbit/reorder helper enters the reference.
+                count = len(h.basis.factors)
+                digits = (rows[:, None] >> np.arange(count-1, -1, -1)) & 1
+                translations = []
+                factors = list(model.geometry.factors)
+                for axis in (0, 1):
+                    order = [factors.index((tuple((x-int(a == axis)) % shape[a]
+                                                 for a, x in enumerate(cell)), name))
+                             for cell, name in factors]
+                    moved = (digits[:, order]*(1 << np.arange(count-1, -1, -1))).sum(axis=1)
+                    locations = np.searchsorted(rows, moved)
+                    np.testing.assert_array_equal(rows[locations], moved)
+                    translation = np.zeros(physical.shape)
+                    translation[locations, np.arange(len(rows))] = 1
+                    np.testing.assert_allclose(translation @ physical, physical @ translation, atol=0)
+                    translations.append(translation)
+                values, states = [], []
+                for momenta in product(*(range(p) for p in shape)):
+                    action, coordinates = space.sector(momenta)
+                    size = action.shape[0]
+                    q = coordinates.expand(np.eye(size, dtype=action.dtype))
+                    block = action @ np.eye(size, dtype=action.dtype)
+                    np.testing.assert_allclose(block, q.conj().T @ physical @ q, atol=5e-14)
+                    np.testing.assert_allclose(q.conj().T @ q, np.eye(size), atol=3e-14)
+                    for translation, k, period in zip(translations, momenta, shape):
+                        np.testing.assert_allclose(translation @ q, np.exp(2j*np.pi*k/period)*q, atol=3e-14)
+                    e, v = eigh(block)
+                    values.extend(e); states.append(q @ v)
+                reference_values, reference_states = eigh(physical)
+                joined = np.column_stack(states)[:, np.argsort(values)]
+                np.testing.assert_allclose(sorted(values), reference_values, atol=6e-13, rtol=0)
+                np.testing.assert_allclose(joined @ joined.conj().T, np.eye(len(rows)), atol=2e-13)
+                selected = np.flatnonzero(reference_values < reference_values[0]+1e-9)
+                ground = joined[:, selected]
+                ref = reference_states[:, selected]
+                np.testing.assert_allclose(ground @ ground.conj().T, ref @ ref.conj().T, atol=2e-12)
+                if shape == (2, 2):
+                    action, coordinates = space.sector([0, 0])
+                    e, v, diagnostic = ed.solve(action, 4, seed=11)
+                    np.testing.assert_allclose(e, eigh(action @ np.eye(action.shape[0]), eigvals_only=True)[:4],
+                                               atol=2e-10, rtol=0)
+                    with tempfile.TemporaryDirectory() as directory:
+                        path = Path(directory)/'momentum.npz'
+                        vectors.save(path, coordinates.expand(v), h.basis, indices=coordinates.indices)
+                        saved, basis, indices = vectors.load(path)
+                    np.testing.assert_array_equal(indices, rows)
+                    measured = vectors.entropy(saved, basis, region=[0, 1, 2], indices=indices)
+                    for column, result in zip(saved.T, measured['states']):
+                        embedded = np.zeros(2**count, dtype=column.dtype); embedded[rows] = column
+                        self.assertAlmostEqual(result['entropy_nats'],
+                            direct_entropy(embedded, count, [0, 1, 2]), places=12)
+
     def test_public_input_support_action_and_complete_small_spectrum(self):
         for shape in ((2, 2), (3, 2)):
             with self.subTest(shape=shape):

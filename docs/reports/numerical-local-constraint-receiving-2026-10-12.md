@@ -1,8 +1,9 @@
 # Numerical receiving of repeated local physical conditions
 
 This receives the contract at `6435b09c3` (PR #262) and prepares the finite
-kagome ring-exchange benchmark in issue #257. The benchmark input and tests
-add no production solver, projector, state protocol or constraint language.
+kagome ring-exchange benchmark in issue #257. The initial input and tests add
+no production solver, projector, state protocol or constraint language. The
+separate issue #270 correction below qualifies the existing momentum adapter.
 
 ## Scientific input
 
@@ -102,14 +103,53 @@ actual input and controls; larger-size basis construction and constrained MPS
 remain separate capabilities. The benchmark catalog's prepared status is an
 input fact, not a phase result.
 
-One separate capability gap was exposed by the actual trajectory: the current
+One separate capability gap was exposed by the actual trajectory: its source
 momentum adapter requires each charge component to remain fixed, while a
 translation can permute the local hexagon equations and preserve their common
 allowed space. Independent physical permutations preserve all 88 indices and
 commute exactly with the small reference H, but `Hamiltonian.translations`
-rejects this input. Issue #270 tracks qualification of that existing adapter.
+rejects this input on the agent's producing revision. Issue #270 tracks this
+existing adapter; the separately qualified correction follows below.
 The ordinary constrained solve used here is correct; momentum reduction and
 large-size enumeration must not be inferred from this finite acceptance.
+
+## Momentum reduction for invariant physical support (#270)
+
+The correction replaces the charge-table equality restriction with exact
+membership checks in the generator maps already needed to construct translation
+orbits. A translation may exchange or redundantly represent local equations;
+what must remain invariant is their common selected physical space. No equation
+matching language, new solver, additional basis enumeration or physical
+classification rule is introduced. The existing Hamiltonian invariance,
+local-label/grading and charge-conservation checks remain in their owners.
+
+All 89 affected tests pass without skips, in separate native scalar processes:
+16 translation controls, five actual constrained-input controls, 38 Hamiltonian
+and compiled-action controls, and 30 physical-condition consumers. New controls
+cover permuted and redundant equations, integer and modular targets, several
+local spaces, fermionic translation signs, and nonuniform selections which must
+still be refused. The complete 12- and 18-site momentum spectra, expanded
+eigenstates and ground projectors agree with independent physical-coordinate
+references. A native small momentum solve, ordinary save/load and local entropy
+also agree. Neither partial-sector coverage nor a selected momentum is treated
+as the global ground space.
+
+A separate 24-site public-operation probe retains 3,040 allowed product states.
+The eight momentum dimensions are 410, 376, 362, 376, 402, 376, 362 and 376;
+their sum recovers the selected space. Applying the ordinary constrained action
+to expanded random columns agrees with expanding each momentum action, with
+maximum Frobenius difference 6.30e-16. Compression/expansion differences remain
+below 3.16e-16. Both real and complex character blocks use double precision.
+No ambient dense Hamiltonian or large solve is constructed.
+
+In that process, ordinary support/action construction took 1.668 seconds,
+translation construction 1.620 seconds, and the eight composition checks 0.043
+seconds. Peak process RSS was 726.1 MB for the probe which builds both
+representations sequentially; this is not the memory of the final blocks or an
+isolated incremental-cost measurement. These observations do not qualify the
+larger many-constraint suffix-set enumeration mentioned above. The correction
+is a separate reviewable increment on PR #267; it is not a prerequisite for
+receiving the already qualified ordinary constrained path in #262/#267.
 
 Raw qualification outputs remain outside the repository with the work unit.
 Small regression controls and the actual physical inputs are retained here;

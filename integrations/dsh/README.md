@@ -117,8 +117,13 @@ Importing research grants no program-installation or scientific-admission author
   [actual-model pilot](../../docs/reports/local-codex-auth-lattice-pilot-2026-09-08.md)
   exercised one submission and feedback correction. Formula conformance and
   numerical results retain separate scientific checks.
-- **`autotqft-numerical`** (accounted numerical study): selected by `--program
-  numerical-study --numerical-task <prepared-root>`. A fresh session receives
+- **`autotqft-numerical`** (retained Study-format numerical interface): selected by `--program
+  numerical-study --numerical-task <prepared-root>` for explicitly selected
+  older episodes and their recovery. New hosted research uses the ordinary-file
+  `research-files` surface and `realization.research_host` caller described in
+  the [operating guide](../../docs/INSTALL_AND_OPERATE.md#ordinary-file-numerical-research).
+  This older interface is not a fallback for unsupported physical conditions.
+  An invocation receives
   the physical model, numeric policy, optional explicit research hypotheses and
   bound original history. The `prepared_context` boundary grants access only to
   supplied resources; known-target planning does not certify spectral coverage. Its

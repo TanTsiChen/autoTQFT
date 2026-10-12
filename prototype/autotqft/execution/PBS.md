@@ -41,6 +41,7 @@ the profile contains no password or private key material.
 | `queue` | Optional native queue; omission uses the site's default. |
 | `login_hosts` | Required physical login/submission hostnames, which are excluded from computation. |
 | `compute_host` | Required physical hostname from PBS node resources. One destination per profile; never an SSH alias or login host. |
+| `exclusive_host` | Optional boolean. `true` requests native `place=exclhost` for every command using this profile. Omission/`false` leaves sharing to site defaults; it does not force shared placement. |
 | `account`, `project` | Optional native accounting/project strings. |
 | `work_root` | Absolute shared directory for small operational job records and logs. This is not the numerical state workspace. |
 | `walltime_seconds` | Optional operator-selected PBS walltime request. If absent, supply it for the command. No repository-wide duration is assumed. |
@@ -84,6 +85,21 @@ Hostnames use the PBS physical host identity; short and qualified forms of the
 same hostname are treated alike. Keep assignments consistent across sessions;
 this file is configuration, not a second scheduler or a substitute for site
 access controls.
+
+For an assigned host that must run only one PBS job, set `exclusive_host: true`
+in its operator-owned profile. This requests the entire physical host, including
+its other vnodes, without increasing the command's declared memory or thread
+requirement. Heavy theory jobs whose memory needs are not yet characterized use
+such a profile; this does not invent a memory estimate for them. Numerical owners
+select their own qualified profile and resources. Neither command text nor a
+numerical method is used to infer a role or placement policy.
+
+The original request records `exclusive_host`; inspection retains the site's
+effective `Resource_List.place`. Qualify node `sharing` attributes and placement
+hooks too: they can override a request. A refused exclusive request is never
+retried as shared. Existing installations must update the adapter before adding
+the optional field to a shared private profile. Do not change another session's
+profile or site policy as part of ordinary research.
 
 ## Shared-host observations and access
 
@@ -131,6 +147,66 @@ or through site-permitted access during that allocation. An access refusal
 alone does not establish that the node is down or the job failed. Do not bypass
 the access restriction. Stage small progress observations for later inspection
 and retain needed scientific outputs before the allocation ends.
+
+## Qualify actual compute capacity
+
+Setup qualification compares three different facts: the scheduler's configured
+capacity, the selected allocation, and the operating system's effective limits.
+Keep observations timestamped in private operations records. They are not new
+scientific input fields or a resource-estimation subsystem in C.
+
+1. Through the configured submission endpoint, inspect native `qstat -f -F json`
+   and `pbsnodes -av -F json`. Identify all vnodes for the assigned physical host;
+   record configured/assigned CPU and memory resources, jobs, state and sharing.
+   The host summary from `pbsnodes -a` can combine different vnode states as
+   `<various>`; it is insufficient for this check.
+   `free` can coexist with a running job. Keep theory and numerical assignments
+   disjoint by actual host identity, even when SSH aliases or queues differ.
+2. Submit a short observation command to that assigned host. On a Linux compute
+   environment, the following ordinary shell commands expose the relevant
+   facts; run them inside the allocation, not merely through `Cluster.run()`
+   on a login endpoint:
+
+   ```sh
+   hostname -s
+   lscpu -e=CPU,CORE,SOCKET,ONLINE
+   sed -n '/^Cpus_allowed_list:/p;/^Mems_allowed_list:/p' /proc/self/status
+   sed -n '/^MemTotal:/p;/^MemAvailable:/p' /proc/meminfo
+   cat /proc/self/cgroup
+   findmnt -rn -t cgroup,cgroup2 -o TARGET,FSROOT,FSTYPE,OPTIONS
+   ulimit -a
+   ps -eo pcpu,rss,comm --sort=-pcpu
+   ```
+
+   Resolve the process's cgroup paths against those mounts. For cgroup v2, read
+   `cpu.max`, `cpuset.cpus.effective`, `memory.max`, `memory.high` and
+   `memory.current` in that group and applicable ancestors. For v1, inspect the
+   corresponding CPU quota/period, cpuset and memory controller limits. Missing
+   files mean unavailable observations, not unlimited resources. Distinguish
+   online logical CPUs, unique online socket/core pairs, the allowed CPU set
+   and any CPU quota. Physical RAM, transient available memory, a job request
+   and an effective memory ceiling likewise have different meanings;
+   `memory.high` is a pressure threshold, not the hard ceiling `memory.max`.
+3. Reconcile discrepancies with the authorized site operator. A lower PBS
+   capacity can be intentional; never increase it merely to match hardware.
+   Overadvertised capacity or an ineffective requested isolation policy needs
+   a site correction or a qualified restricted destination before expensive
+   work. Do not silently reduce a scientific request to make it fit. An
+   unresolved observation or temporary occupation is an execution condition,
+   never a negative mathematical or physical result.
+4. Qualify exclusivity with two harmless commands: keep one exclusive command
+   running, submit a small otherwise admissible command to the same host, and
+   verify that it stays queued without starting. Release the first command and
+   verify the second then starts. Inspect all relevant vnodes and retain the
+   actual allocation observations. This controlled conflict is a setup test,
+   not permission for competing scientific submissions. It does not establish
+   isolation from processes started outside PBS.
+
+Repeat setup qualification after relevant site/runtime changes. Routine progress
+review reads the existing job and selected pressure/convergence observations;
+it does not repeat this entire audit or introduce an automatic cancellation loop.
+Theory and numerical runtime qualification remain separate after this shared
+execution check.
 
 ## Ordinary use
 
@@ -323,6 +399,8 @@ Native semantics are documented in
 [qsub](https://github.com/openpbs/openpbs/blob/master/doc/man1/qsub.1B),
 [qstat](https://github.com/openpbs/openpbs/blob/master/doc/man1/qstat.1B) and
 [PBS resources](https://github.com/openpbs/openpbs/blob/master/doc/man1/pbs_resources.7B).
+The [pbsnodes manual](https://github.com/openpbs/openpbs/blob/master/doc/man8/pbsnodes.8B)
+defines the distinction between host summaries and individual vnodes.
 
 ## Qualification, 2026-10-08
 

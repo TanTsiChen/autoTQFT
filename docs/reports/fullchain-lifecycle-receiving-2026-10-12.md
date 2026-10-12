@@ -149,20 +149,26 @@ post-merge receiving. The current three numerical code files match the delivered
 implementation. No larger performance experiment was repeated. Core selection
 #248 and numerical release #136 remain open.
 
-Theory #249 has a separate fixed publication, [#255](https://github.com/TanTsiChen/autoTQFT/pull/255),
-at `e6828a9b69df231c5907cbdc9e5bbc72fc98349e`. Independent review finds no
-actionable defect in the inspected scope: the block iterator owns worker-local
-scratch, joins and progress; the existing mathematical kernels still own the
-complete predicates. The four selected-source consumers include the dependency.
-On that exact source, 73 Julia assertions and 39 public Python tests pass
-without skips, including serial/parallel complete and adverse inputs, genuine
-multiplicity, retained proof reads and operational failure classification.
-The full release battery and original larger performance measurements were not
-rerun. The [review is posted separately](https://github.com/TanTsiChen/autoTQFT/pull/255#pullrequestreview-5486455420); this full-chain publication neither
-contains nor merges the theory implementation. Existing running research is
-not hotpatched.
+Theory #249 has a separate publication, [#255](https://github.com/TanTsiChen/autoTQFT/pull/255).
+The initial `e6828a9b6` receiving passed 73 native assertions and 39 public tests;
+subsequent performance review identified overly fine scalar block dispatch.
+Corrected `39d8cb8fe` preserves the complete predicates in larger work blocks.
+The [latest independent review](https://github.com/TanTsiChen/autoTQFT/pull/255#pullrequestreview-5486975892)
+reports 49,883 native assertions, 46 public consumers and a complete C32 public
+verification/retention/read comparison, with no actionable finding. Its measured
+scope and small-matrix overhead remain explicit limits. These are independent
+review results, not measurements rerun for this documentation update.
 
-PBS #252 still needs independent review of its corrected head. Draft #251
+The theory owner is still conducting verifier-performance research/review.
+Passing review of one fixed head does not close that owner duty. Keep #255
+unmerged until its final handoff is identified and received. This full-chain
+publication contains no theory implementation and does not hotpatch research.
+
+PBS #252 corrects the reviewed native-signal and locale regressions at
+`0e1cd7627`. All 92 local/PBS tests and 54 independent literal-program controls
+pass; the new head still needs independent review. The same-class audit records
+a separate existing local-command environment defect for a separate repair.
+Draft #251
 retains the actual site's exclusive-placement refusal, without substituting
 weaker sharing or retrying science under an unqualified placement. The
 research-files adapter currently exposes local execution; thin remote access
@@ -173,12 +179,13 @@ The next work follows ownership and actual dependencies:
 
 | Order | Owner | Concrete outcome |
 | --- | --- | --- |
-| Receiving | Full chain with each implementation owner | Record the completed #234 receiving; finish corrected-head independent review of #252 and the separate #255 acceptance. Keep their publications independent. |
+| Receiving | Full chain with each implementation owner | Record the completed #234 receiving; finish corrected-head independent review of #252. Hold #255 until the theory owner completes its performance review and identifies the final handoff. Keep publications independent. |
 | Remote access | Full chain | Implement #247 as a thin exposure of existing execution/observation operations. Numerical and theory environments and permissions remain separate. Scientific consumers do not acquire PBS inputs or scheduler policy. |
 | Remote qualification | Execution/site operator, then each scientific owner | Resolve the native whole-host placement condition in draft #251 and qualify actual capacity/domain separation #246. Theory #250 measures its own selected heavy jobs; it does not infer safe allocation from numerical estimates. |
 | Numerical science | Numerical session | Finish workload-based core selection #248 and the current-source autonomous qualification #136. Keep method correctness, resources and study decisions distinct; review older numerical issues against actual replacement consumers before closing them. |
 | Theory science | Theory session | After acceptance, use the qualified block verifier in new selected work through the existing job environment. Continue the selected research and method work; preserve running frozen sources and original proofs. |
 | Construction research | Full chain / lattice proposer | Continue a consequential construction or parameter-family question using original independent observations. Record why to revise H or its parameters, obtain more evidence, preserve an alternative phase, or stop. A repeated study needs a new scientific question; operational retry is not a new solve. |
+| Local physical constraints | Full chain and numerical owner | Address #257 through geometry-defined diagonal local supports and targets, ED allowed-basis/action checks and physical-coordinate measurements. Existing global charges remain valid. Do not substitute a global constraint, finite penalty or different Hamiltonian for the supplied scientific question. |
 
 Native-goal recovery #233 and cumulative study authorization #236 remain
 separate scoped work. Neither is implicitly completed by the controls here,

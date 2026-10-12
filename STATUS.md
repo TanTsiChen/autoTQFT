@@ -186,13 +186,16 @@ closes #234 on the merged source: 293 focused tests, eleven native launcher
 controls, real numerical/failure composition and a three-role live-agent episode
 pass. Cold reopening preserves original work without new launches. The finite
 episode ends by explicit proposer decision; no autonomous-discovery, phase or
-full-release claim follows. The scoped PBS command correction #252 awaits review of
-its corrected head. Exclusive-host qualification #251 remains draft after the
+full-release claim follows. The scoped PBS command correction #252 fixes native
+signals and locale at `0e1cd7627` and awaits corrected-head independent review.
+Exclusive-host qualification #251 remains draft after the
 site rejected the requested exclusivity; no weaker placement was substituted.
 Hosted remote access #247 is still separate from the available PBS library.
-Theory block parallelism is separately published in #255 at `e6828a9b6`;
-independent receiving passes 73 native assertions and 39 public tests, with
-no actionable finding in that scope. It is not merged by this closeout.
+Theory block parallelism is separately published in #255 at `39d8cb8fe`.
+Latest independent reviews pass on that head, including a complete-path
+scalar performance comparison. The theory owner is still studying/reviewing
+verifier performance; this is not a finalized delivery or authorization to
+merge. Receive the eventual owner closeout separately, preserving frozen work.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed

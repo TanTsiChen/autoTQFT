@@ -120,6 +120,15 @@ Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
 1. **Conclude demonstrated operational corrections; receive reviewed main.**
+   Complete independent review and receiving of the bounded
+   [#249 parallel-verifier delivery](reports/theory-verifier-parallelism-2026-10-11.md).
+   Implementation and selected whole-path qualification cover scalar and genuine
+   multiplicity, positive/adverse/failure cases, original proof reads and remote
+   one/two/four-thread measurements. Publish this responsibility separately;
+   do not add another parameter sweep, scheduler or unknown-F/R solver to it.
+   After review, select the qualified verifier for future research calls at an
+   idle boundary without changing running or original sources. Shared host/PBS
+   allocation and unrelated owner deliveries keep their existing ownership.
    The [rank-24 recovery](reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
    exposed discarded native exit status. This finite correction is closed in
    [#215](https://github.com/TanTsiChen/autoTQFT/pull/215), merged as `33e00776f`;

@@ -45,6 +45,7 @@ _NATIVE_SOURCES = (
     "prototype/jl/src/Verify.jl",
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/Exact.jl",
+    "prototype/jl/src/EquationBlocks.jl",
     "prototype/jl/src/ClosedScalar.jl",
     "prototype/jl/src/CoefficientFields.jl",
 )

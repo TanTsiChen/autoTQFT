@@ -32,6 +32,7 @@ function check(args; based_ring_cache=nothing)
     stage(value) = value === nothing ? nothing : Dict("outcome" => string(first(value)), "detail" => last(value))
     Dict("fusion" => stage(result.fusion), "braiding" => stage(result.braiding),
         "runtime" => Dict("backend" => "julia", "julia" => string(VERSION),
+            "equation_thread_capacity" => Threads.nthreads(:default),
             "Nemo" => string(pkgversion(Nemo)), "Hecke" => string(pkgversion(Hecke)),
             "JSON" => string(pkgversion(JSON))))
 end

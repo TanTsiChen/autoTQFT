@@ -5,6 +5,7 @@ numerical tolerance. QQBar carries the remaining small and modular checks.
 Faithful ports of the Python verify_* checkers. A missing / unrecognised symbol -> INPUT_INCOMPLETE."""
 module Verify
 include(joinpath(@__DIR__, "SpecIO.jl"))
+include(joinpath(@__DIR__, "EquationBlocks.jl"))
 include(joinpath(@__DIR__, "ClosedScalar.jl"))
 import .ClosedScalar: verify_based_ring, fk_closure, _scalar_metadata_gate,
     _scalar_pentagon_equation_count, _scalar_hexagon_predicate_count,
@@ -1444,7 +1445,8 @@ end
 # A function barrier gives both exact representations the same fully typed
 # equation loops. The original loaded N and complete F coordinates are retained.
 function _verify_matrix_equations(
-        loaded, coefficient_field, conjugate_values; pentagon_count, progress=nothing)
+        loaded, coefficient_field, conjugate_values; pentagon_count, progress=nothing,
+        threads=Threads.nthreads(:default))
     labels,unit,Nd,FM,_=loaded.data
     Nv(a,b,c)=get(Nd,(a,b,c),0)
     Nc(a,b,c)=Nv(a,b,c)>0
@@ -1524,17 +1526,17 @@ function _verify_matrix_equations(
     #                    [F^{bcd}_k]_{(h,s1,t1),(l,n1,r1)}
     pentagon_progress = start_progress(
         progress, "MATRIX_PENTAGON", () -> pentagon_count)
-    strict_unit_identities = 0
+    strict_unit_identities = Threads.Atomic{Int}(0)
     # Index exact nonzero rows of the third RHS factor by its fixed column.
     # Canonical unit entries pass through the same checked accessor. This is
     # support evaluation, not equation pruning: every external predicate below
     # is still visited, including all-zero contractions. Input rows precede
     # l below; the first counterexample follows that traversal, not a canonical
     # ordering of all possible counterexamples.
-    rhs_columns = Dict{
+    column_cache() = Dict{
         Tuple{String,String,String,String,String,String,Int,Int},
         Vector{Tuple{Int,Int,typeof(Z)}}}()
-    function rhs_column(b, c, d, k, h, l, n1, r1)
+    function rhs_column(rhs_columns, b, c, d, k, h, l, n1, r1)
         get!(rhs_columns, (b, c, d, k, h, l, n1, r1)) do
             column = Tuple{Int,Int,typeof(Z)}[]
             for s1 in 1:Nv(b, c, h), t1 in 1:Nv(h, d, k)
@@ -1545,97 +1547,100 @@ function _verify_matrix_equations(
             column
         end
     end
-    for a in labels, b in labels, c in labels, d in labels, e in labels
+    # A fixed first fusion vertex groups cheap rows while keeping its m1 basis
+    # vectors in separate blocks for genuine-multiplicity work. Every row still
+    # owns its prefix/products across all output columns.
+    # This is a traversal order, not a canonical ordering of counterexamples.
+    vertices = ((a,b,f,m1) for a in labels for b in labels
+        for f in positive_outputs[(a,b)] for m1 in 1:Nv(a,b,f))
+    failure = EquationBlocks.check_blocks(vertices; initialize=column_cache,
+            progress=pentagon_progress, threads=threads,
+            parallel_safe=EquationBlocks.readonly_arithmetic(coefficient_field)) do rhs_columns, (a,b,f,m1), tracker
+        local c,d,e,g,k,m2,m3,l,n1,r1,r2,n2,h,s1,t1,coordinate,lhs,rhs,first,second,third,prefix
         # The already checked strict-unit Kronecker entries collapse either
         # pentagon path to the same F entry, for arbitrary nonunit F values:
         # a=1 -> F[b,c,d;e], b=1 -> F[a,c,d;e],
         # c=1 -> F[a,b,d;e], d=1 -> F[a,b,c;e].
         # Multiplicity indices are identified by those Kronecker deltas;
         # no other pentagon equation or invertibility premise is used.
-        strict_unit = a == unit || b == unit || c == unit || d == unit
-        for f in positive_outputs[(a, b)]
-            for g in positive_outputs[(f, c)]
-                Nc(g, d, e) || continue
-                for k in positive_right_inputs[(a, e)]
-                    for m1 in 1:Nv(a, b, f),
-                        m2 in 1:Nv(f, c, g),
-                        m3 in 1:Nv(g, d, e)
-                        # Neither prefix factor depends on (l,n1,r1). Sum s2
-                        # once per supported (h,s1,t1,r2), across every l for
-                        # this row, then discard the cache before the next row.
-                        rhs_prefix_cache = Dict{
-                            Tuple{String,Int,Int,Int},typeof(Z)}()
-                        product = _row_product_evaluator(Z, O)
-                        for l in positive_outputs[(c, d)]
-                            Nc(b, l, k) || continue
-                            for n1 in 1:Nv(c, d, l),
-                                r1 in 1:Nv(b, l, k),
-                                r2 in 1:Nv(a, k, e)
-                                coordinate = (
-                                    a, b, c, d, e, f, g, k, l,
-                                    m1, m2, m3, n1, r1, r2)
-                                if strict_unit
-                                    strict_unit_identities += 1
-                                    advance_progress!(pentagon_progress, coordinate;
-                                        orientation="strict-unit-identity",
-                                        strict_unit_identities=strict_unit_identities)
-                                    continue
-                                end
-                                lhs = Z
-                                rhs = Z
-                                for n2 in 1:Nv(f, l, e)
-                                    first = FMel_known_supported(
-                                        f, c, d, e, g, l, m2, m3, n1, n2)
-                                    iszero(first) && continue
-                                    second = FMel_known_supported(
-                                        a, b, l, e, f, k, m1, n2, r1, r2)
-                                    iszero(second) || (lhs += product(first, second))
-                                end
-                                for h in positive_outputs[(b, c)]
-                                    (Nc(a, h, g) && Nc(h, d, k)) || continue
-                                    for (s1, t1, third) in
-                                            rhs_column(b, c, d, k, h, l, n1, r1)
-                                        prefix = get!(rhs_prefix_cache, (h, s1, t1, r2)) do
-                                            value = Z
-                                            for s2 in 1:Nv(a, h, g)
-                                                first = FMel_known_supported(
-                                                    a, b, c, g, f, h,
-                                                    m1, m2, s1, s2)
-                                                iszero(first) && continue
-                                                second = FMel_known_supported(
-                                                    a, h, d, e, g, k,
-                                                    s2, m3, t1, r2)
-                                                iszero(second) && continue
-                                                value += product(first, second)
-                                            end
-                                            value
-                                        end
-                                        iszero(prefix) || (rhs += product(prefix, third))
+        unit_rows = 0
+        for c in labels, d in labels, e in labels,
+            g in positive_outputs[(f,c)]
+            Nc(g,d,e) || continue
+            strict_unit = a == unit || b == unit || c == unit || d == unit
+            for k in positive_right_inputs[(a,e)],
+                m2 in 1:Nv(f,c,g), m3 in 1:Nv(g,d,e)
+                # Neither prefix factor depends on (l,n1,r1). Sum s2
+                # once per supported (h,s1,t1,r2), across every l for
+                # this row, then discard the cache before the next row.
+                rhs_prefix_cache = Dict{
+                    Tuple{String,Int,Int,Int},typeof(Z)}()
+                product = _row_product_evaluator(Z, O)
+                for l in positive_outputs[(c, d)]
+                    Nc(b, l, k) || continue
+                    for n1 in 1:Nv(c, d, l),
+                        r1 in 1:Nv(b, l, k),
+                        r2 in 1:Nv(a, k, e)
+                        coordinate = (
+                            a, b, c, d, e, f, g, k, l,
+                            m1, m2, m3, n1, r1, r2)
+                        if strict_unit
+                            unit_rows += 1
+                            advance_progress!(tracker, coordinate;
+                                orientation="strict-unit-identity")
+                            continue
+                        end
+                        lhs = Z
+                        rhs = Z
+                        for n2 in 1:Nv(f, l, e)
+                            first = FMel_known_supported(
+                                f, c, d, e, g, l, m2, m3, n1, n2)
+                            iszero(first) && continue
+                            second = FMel_known_supported(
+                                a, b, l, e, f, k, m1, n2, r1, r2)
+                            iszero(second) || (lhs += product(first, second))
+                        end
+                        for h in positive_outputs[(b, c)]
+                            (Nc(a, h, g) && Nc(h, d, k)) || continue
+                            for (s1, t1, third) in
+                                    rhs_column(rhs_columns, b, c, d, k, h, l, n1, r1)
+                                prefix = get!(rhs_prefix_cache, (h, s1, t1, r2)) do
+                                    value = Z
+                                    for s2 in 1:Nv(a, h, g)
+                                        left_factor = FMel_known_supported(
+                                            a, b, c, g, f, h,
+                                            m1, m2, s1, s2)
+                                        iszero(left_factor) && continue
+                                        right_factor = FMel_known_supported(
+                                            a, h, d, e, g, k,
+                                            s2, m3, t1, r2)
+                                        iszero(right_factor) && continue
+                                        value += product(left_factor, right_factor)
                                     end
+                                    value
                                 end
-                                holds = iszero(lhs - rhs)
-                                if !holds
-                                    pentagon_progress === nothing ||
-                                        fail_progress!(
-                                            pentagon_progress, coordinate)
-                                    return (
-                                        :DISPROVED,
-                                        "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
-                                        "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
-                                end
-                                pentagon_progress === nothing ||
-                                    advance_progress!(
-                                        pentagon_progress, coordinate;
-                                        strict_unit_identities=strict_unit_identities)
+                                iszero(prefix) || (rhs += product(prefix, third))
                             end
                         end
+                        holds = iszero(lhs - rhs)
+                        if !holds
+                            tracker === nothing || fail_progress!(tracker, coordinate)
+                            return (
+                                :DISPROVED,
+                                "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l) " *
+                                "idx ($m1,$m2,$m3;$n1,$r1,$r2)")
+                        end
+                        tracker === nothing || advance_progress!(tracker, coordinate)
                     end
                 end
             end
         end
+        unit_rows == 0 || Threads.atomic_add!(strict_unit_identities, unit_rows)
+        nothing
     end
+    failure === nothing || return failure
     finish_progress!(pentagon_progress;
-        strict_unit_identities=strict_unit_identities)
+        strict_unit_identities=strict_unit_identities[])
     return (:PROVED, "all pentagon equations hold (multiplicity lane)")
 end
 
@@ -1823,7 +1828,8 @@ function _verify_braided_after_fusion_v2_loaded(
     _verify_matrix_hexagons(transported, image.field; progress=progress)
 end
 
-function _verify_matrix_hexagons(loaded, coefficient_field; progress=nothing)
+function _verify_matrix_hexagons(loaded, coefficient_field; progress=nothing,
+        threads=Threads.nthreads(:default))
     labels, unit, Nd, FM, RM = loaded.data
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     Z = coefficient_field(0)
@@ -1899,67 +1905,72 @@ function _verify_matrix_hexagons(loaded, coefficient_field; progress=nothing)
     end
     hexagon_progress = start_progress(progress, "MATRIX_HEXAGON",
         () -> _matrix_hexagon_predicate_count(labels, Nv))
-    checked = 0
-    for a in labels, b in labels, c in labels, d in labels
-        # Both equations are matrices from the ((c a) b) path basis to the
-        # (a (b c)) path basis.
-        initial = [(e, al, be) for e in labels
-            for al in 1:Nv(c, a, e) for be in 1:Nv(e, b, d)]
-        isempty(initial) && continue
-        final = [(g, ga, de) for g in labels
-            for ga in 1:Nv(b, c, g) for de in 1:Nv(a, g, d)]
+    checked = Threads.Atomic{Int}(0)
+    # Build path bases once per object block; dispatch rows, not individual
+    # matrix entries. Each prefix still serves all of that row's final columns.
+    rows = ((a,b,c,d,row,entry,final)
+        for (d,c,b,a) in Iterators.product(labels,labels,labels,labels)
+        for initial in ([(e,al,be) for e in labels
+            for al in 1:Nv(c,a,e) for be in 1:Nv(e,b,d)],) if !isempty(initial)
+        for final in ([(g,ga,de) for g in labels
+            for ga in 1:Nv(b,c,g) for de in 1:Nv(a,g,d)],)
+        for (row,entry) in enumerate(initial))
+    failure = EquationBlocks.check_blocks(rows; progress=hexagon_progress, threads=threads,
+            parallel_safe=EquationBlocks.readonly_arithmetic(coefficient_field)) do _, (a,b,c,d,row,(e,al,be),final), tracker
+        local coordinate,orientation,braid,prefix,f,s,v,value,middle,t,coefficient
+        local col,g,ga,de,lhs,left,right,i,j,rhs,entry_coordinate
         coordinate = (a, b, c, d)
         _observe_equation_progress_if_due!(
-            hexagon_progress, coordinate;
+            tracker, coordinate;
             orientation = "matrix-block-start")
         # The two orientations use the same tensor contraction. The inverse
         # braiding reverses its arguments before inversion, not afterwards.
         for (orientation, braid) in (
                 ("hexR", Rblock),
                 ("hexRinv", (x, y, z) -> Rinvblock(y, x, z)))
-            for (row, (e, al, be)) in enumerate(initial)
-                # F_cab * R_(c,f): the outer channel leaves s fixed. Reuse
-                # this one row across final columns, not a dense channel map.
-                prefix = Tuple{String,Int,Int,typeof(Z)}[]
-                for f in labels, s in 1:Nv(a, b, f), v in 1:Nv(f, c, d)
-                    value = Z
-                    middle = braid(c, f, d)
-                    for t in 1:Nv(c, f, d)
-                        coefficient = Fentry(c, a, b, d, e, f, al, be, s, t)
-                        iszero(coefficient) || (value += coefficient * middle[t, v])
-                    end
-                    iszero(value) || push!(prefix, (f, s, v, value))
+            # F_cab * R_(c,f): the outer channel leaves s fixed. Reuse
+            # this one row across final columns, not a dense channel map.
+            prefix = Tuple{String,Int,Int,typeof(Z)}[]
+            for f in labels, s in 1:Nv(a, b, f), v in 1:Nv(f, c, d)
+                value = Z
+                middle = braid(c, f, d)
+                for t in 1:Nv(c, f, d)
+                    coefficient = Fentry(c, a, b, d, e, f, al, be, s, t)
+                    iszero(coefficient) || (value += coefficient * middle[t, v])
                 end
-                for (col, (g, ga, de)) in enumerate(final)
-                    lhs = Z
-                    left, right = braid(c, a, e), braid(c, b, g)
-                    for i in 1:Nv(a, c, e), j in 1:Nv(c, b, g)
-                        iszero(left[al, i]) && continue
-                        iszero(right[j, ga]) && continue
-                        lhs += left[al, i] *
-                            Fentry(a, c, b, d, e, g, i, be, j, de) * right[j, ga]
-                    end
-                    rhs = Z
-                    for (f, s, v, value) in prefix
-                        coefficient = Fentry(a, b, c, d, f, g, s, v, ga, de)
-                        iszero(coefficient) || (rhs += value * coefficient)
-                    end
-                    entry_coordinate = (coordinate..., row, col)
-                    if !iszero(lhs - rhs)
-                        hexagon_progress === nothing || fail_progress!(
-                            hexagon_progress, entry_coordinate; orientation)
-                        return (:DISPROVED,
-                            "matrix $orientation ($a,$b,$c,$d) entry ($row,$col)")
-                    end
-                    hexagon_progress === nothing || advance_progress!(
-                        hexagon_progress, entry_coordinate; orientation)
+                iszero(value) || push!(prefix, (f, s, v, value))
+            end
+            for (col, (g, ga, de)) in enumerate(final)
+                lhs = Z
+                left, right = braid(c, a, e), braid(c, b, g)
+                for i in 1:Nv(a, c, e), j in 1:Nv(c, b, g)
+                    iszero(left[al, i]) && continue
+                    iszero(right[j, ga]) && continue
+                    lhs += left[al, i] *
+                        Fentry(a, c, b, d, e, g, i, be, j, de) * right[j, ga]
                 end
+                rhs = Z
+                for (f, s, v, value) in prefix
+                    coefficient = Fentry(a, b, c, d, f, g, s, v, ga, de)
+                    iszero(coefficient) || (rhs += value * coefficient)
+                end
+                entry_coordinate = (coordinate..., row, col)
+                if !iszero(lhs - rhs)
+                    tracker === nothing || fail_progress!(
+                        tracker, entry_coordinate; orientation)
+                    return (:DISPROVED,
+                        "matrix $orientation ($a,$b,$c,$d) entry ($row,$col)")
+                end
+                tracker === nothing || advance_progress!(
+                    tracker, entry_coordinate; orientation)
             end
         end
-        checked += 1
+        row == 1 && Threads.atomic_add!(checked, 1)
+        nothing
     end
+    failure === nothing || return failure
     finish_progress!(hexagon_progress)
-    (:PROVED, "both matrix hexagon equations hold on $checked path-space blocks")
+    (:PROVED, "both matrix hexagon equations hold on $(checked[]) path-space blocks")
 end
 
 function verify_braided_v2(path; progress = nothing,

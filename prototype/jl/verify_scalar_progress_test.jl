@@ -829,15 +829,16 @@ end
         observed = Verify.verify_closed_scalar_object(
             path; progress = event -> push!(events, event))
         @test observed == ordinary
-        @test [(event.phase, event.state) for event in events[1:9]] == [
+        # Operational configuration and worker pulses may interleave. Phase
+        # boundaries and complete totals, not array offsets, are the contract.
+        boundaries=[(event.phase,event.state) for event in events
+                    if event.state in ("STARTED","RETURNED")]
+        @test boundaries[1:6] == [
             ("EXACT_SPEC_VALUE_RECONSTRUCTION", "STARTED"),
-            ("EXACT_SPEC_VALUE_RECONSTRUCTION", "OBSERVED"),
             ("EXACT_SPEC_VALUE_RECONSTRUCTION", "RETURNED"),
             ("SCALAR_PENTAGON", "STARTED"),
-            ("SCALAR_PENTAGON", "OBSERVED"),
             ("SCALAR_PENTAGON", "RETURNED"),
             ("SCALAR_HEXAGON", "STARTED"),
-            ("SCALAR_HEXAGON", "OBSERVED"),
             ("SCALAR_HEXAGON", "RETURNED"),
         ]
         classification_phases = [
@@ -936,14 +937,15 @@ end
             @test document["elapsed_nanoseconds"] == 1
             @test occursin("completed=0/0", document["message"])
         end
-        pentagon = events[5]
-        hexagon = events[8]
+        pentagon = only(filter(e->e.phase=="SCALAR_PENTAGON" && e.state=="RETURNED",events))
+        hexagon = only(filter(e->e.phase=="SCALAR_HEXAGON" && e.state=="RETURNED",events))
         @test pentagon.completed == pentagon.total == 32
-        @test length(pentagon.coordinate) == 9
-        @test pentagon.orientation === nothing
         @test hexagon.completed == hexagon.total == 32
-        @test length(hexagon.coordinate) == 6
-        @test hexagon.orientation == "hexRinv"
+        for phase in ("SCALAR_PENTAGON","SCALAR_HEXAGON")
+            configuration=only(filter(e->e.phase==phase && e.orientation=="equation-blocks",events))
+            @test configuration.workers==Threads.nthreads(:default)
+            @test configuration.completed==0
+        end
         for event in events
             @test event.scientific_authority === false
             @test event.execution_authority === false
@@ -971,7 +973,7 @@ end
             @test document["phase"] == "SCALAR_PENTAGON"
             @test document["unit_ordinal"] == 32
             @test document["unit_count"] == 32
-            @test document["state"] == "OBSERVED"
+            @test document["state"] == "RETURNED"
             @test all(document[field] === false for field in (
                 "scientific_authority", "execution_authority",
                 "resume_authority", "standalone_authority"))
@@ -1248,8 +1250,7 @@ end
         matrix_entry = only([
             event for event in events
             if event.phase == "MATRIX_PENTAGON" &&
-               event.state == "OBSERVED"])
-        @test any(value isa Integer for value in matrix_entry.coordinate)
+               event.state == "RETURNED"])
         mktemp() do _stderr_path, stderr_io
             redirect_stderr(stderr_io) do
                 verifier_progress_callback(
@@ -1262,8 +1263,8 @@ end
             document = JSON.parse(chomp(raw)[length(
                 "AUTOTQFT_PROGRESS ") + 1:end])
             @test document["phase"] == "MATRIX_PENTAGON"
-            @test document["state"] == "OBSERVED"
-            @test occursin("|1|", document["message"])
+            @test document["state"] == "RETURNED"
+            @test occursin("completed=16/16", document["message"])
             @test occursin("strict_unit_identities=15", document["message"])
             for field in (
                     "formal_zero_predicates",

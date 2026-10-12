@@ -86,6 +86,7 @@ class LatticeProgramTest(unittest.TestCase):
     def test_condition_grammar_is_readable_and_executable_from_role_inputs(self):
         from autotqft.lattice.numerical_input import prepare_numerical_study
         from autotqft.lattice.physical_conditions import resolve_charges
+        from autotqft.lattice.physical_conditions_test import square
         import re
         described = self.call('describe', count=50)
         resource = 'inputs/physical-conditions.md'
@@ -95,9 +96,10 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertTrue(examples)
         for example in examples:
             conditions = json.loads(example)
-            packet = prepare_numerical_study(load(EXAMPLE), conditions)
+            local = 'domain' in conditions['charges'][0]
+            packet = prepare_numerical_study(square() if local else load(EXAMPLE), conditions)
             resolved = resolve_charges(interpret(packet['model']), packet['physical_conditions'])
-            self.assertEqual(resolved['target'], [2])
+            self.assertEqual(resolved['target'], [1]*8 if local else [2])
         self.assertIn('modulus', guide)
         self.assertIn('unspecified', guide)
 

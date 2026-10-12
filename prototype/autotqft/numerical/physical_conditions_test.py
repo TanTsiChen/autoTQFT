@@ -16,8 +16,10 @@ from autotqft.lattice import interpret, load
 from autotqft.lattice.expressions import DefinitionError
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.lattice.physical_conditions import describe_conditions, resolve_charges
+from autotqft.lattice.physical_conditions_test import square, pair_conditions
 from autotqft.numerical.hamiltonian import Hamiltonian, mpo
 from autotqft.numerical.hamiltonian_test import chain, native_matrix, reference
+from autotqft.numerical import vectors
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -39,6 +41,85 @@ def square_spin(shape):
     source['instance'] = {'shape': shape, 'periodic': [True, True]}
     source['local_spaces']['q']['operators']['nup'] = {'matrix': [[1, 0], [0, 0]]}
     return source
+
+
+class LocalPhysicalConditions(unittest.TestCase):
+    def test_two_dimensional_blocks_match_independent_spin_and_jw_matrices(self):
+        for height in (2, 3):
+            for fermion in (False, True):
+                with self.subTest(height=height, fermion=fermion):
+                    source = square((2, height), fermion=fermion)
+                    source['domains']['vertical'] = {
+                        'members': ['a', 'b'],
+                        'patterns': [deepcopy(source['domains']['bonds']['patterns'][1])],
+                        'anchors': [[0, y] for y in range(height)]}
+                    source['domains']['bonds']['patterns'] = source['domains']['bonds']['patterns'][:1]
+                    source['terms'].append({'id': 'vertical-density', 'domain': 'vertical',
+                        'coefficient': {'rational': [1, 3]},
+                        'operators': [['q', 'n', 'a'], ['q', 'n', 'b']]})
+                    packet = prepare_numerical_study(source, pair_conditions())
+                    model = interpret(packet['model'])
+                    hamiltonian = Hamiltonian(model)
+                    action, rows = hamiltonian.sector(**resolve_charges(model, packet['physical_conditions']))
+                    count = 2*height
+                    # Independent tensor/Jordan-Wigner reference, including
+                    # the two directed x bonds per periodic two-site row.
+                    lowering = []
+                    for site in range(count):
+                        op = np.ones((1, 1), dtype=np.float64)
+                        for i in range(count):
+                            factor = ([[0, 1], [0, 0]] if i == site else
+                                      np.diag([1, -1]) if fermion and i < site else np.eye(2))
+                            op = np.kron(op, factor)
+                        lowering.append(op)
+                    density = [a.T @ a for a in lowering]
+                    full = -4*sum(density)
+                    for y in range(height):
+                        a, b = lowering[2*y:2*y+2]
+                        full -= 2*(a.T @ b+b.T @ a)
+                        full += density[2*y] @ density[2*((y+1) % height)]/3
+                    expected_rows = [index for index in range(2**count)
+                        if all(((index >> (count-2*y-1)) & 1)+
+                               ((index >> (count-2*y-2)) & 1) == 1 for y in range(height))]
+                    np.testing.assert_array_equal(rows, expected_rows)
+                    block = full[np.ix_(expected_rows, expected_rows)]
+                    np.testing.assert_allclose(action @ np.eye(len(rows)), block, rtol=0, atol=2e-14)
+                    energies, states = np.linalg.eigh(action @ np.eye(len(rows)))
+                    np.testing.assert_allclose(energies, np.linalg.eigvalsh(block), rtol=0, atol=2e-14)
+                    embedding = np.zeros((2**count, 1)); embedding[expected_rows] = states[:, :1]
+                    self.assertLess(np.linalg.norm(full @ embedding-energies[0]*embedding), 3e-14)
+                    with tempfile.TemporaryDirectory() as directory:
+                        path = Path(directory)/'states.npz'
+                        vectors.save(path, states[:, :1], hamiltonian.basis, indices=rows)
+                        restored, basis, indices = vectors.load(path)
+                        self.assertEqual(basis, hamiltonian.basis)
+                        np.testing.assert_array_equal(indices, expected_rows)
+                        measured = vectors.entropy(restored, basis, indices=indices, region=[0])
+                    # A cut through a physical row has nonzero entanglement.
+                    # Treating the constrained space as new sites changes it.
+                    probabilities = np.linalg.svd(embedding.reshape(2, -1), compute_uv=False)**2
+                    expected_entropy = -sum(p*np.log(p) for p in probabilities if p > 0)
+                    self.assertGreater(expected_entropy, 0.5)
+                    self.assertAlmostEqual(measured['states'][0]['entropy_nats'], expected_entropy, places=13)
+
+    def test_nonconservation_and_empty_intersection_remain_numerical_questions(self):
+        source = square()
+        packet = prepare_numerical_study(source, pair_conditions())
+        model = interpret(packet['model'])
+        hamiltonian = Hamiltonian(model)
+        with self.assertRaisesRegex(ValueError, 'does not conserve'):
+            hamiltonian.sector(**resolve_charges(model, packet['physical_conditions']))
+        # Global half filling is conserved, but it is a different question.
+        global_packet = prepare_numerical_study(source, number(2))
+        global_model = interpret(global_packet['model'])
+        self.assertEqual(len(Hamiltonian(global_model).sector(**resolve_charges(
+            global_model, global_packet['physical_conditions']))[1]), 6)
+        source['terms'] = source['terms'][:1]
+        impossible = pair_conditions(); impossible['charges'] += number(0)['charges']
+        packet = prepare_numerical_study(source, impossible)
+        model = interpret(packet['model'])
+        with self.assertRaisesRegex(ValueError, 'empty'):
+            Hamiltonian(model).sector(**resolve_charges(model, packet['physical_conditions']))
 
 
 class PhysicalConditions(unittest.TestCase):

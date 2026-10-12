@@ -35,10 +35,11 @@ presence alone does not select PBS. Local execution remains independently usable
   process/network namespaces and the original workspace. Selected child runtimes
   remain confined. Missing confinement has no unrestricted fallback. The macOS
   Seatbelt path remains separate.
-- The host lists and reopens only this workspace's original C jobs. A repeated
-  submission with the same name and inputs observes that job; altered command
-  requirements require an explicit different submission. Concurrent callers do
-  not create a second computation.
+- The host lists and reopens only this workspace's original C jobs. For PBS,
+  a repeated submission with the same name and inputs observes that job;
+  altered requirements require an explicit different submission. Local C
+  allows resource corrections while a command is waiting. Concurrent callers
+  do not create a second computation.
 - A control failure retains the original job name, failing control operation
   and error type without returning private command arguments. When the original
   command has completed, its receipt can recover a lost submission identity.
@@ -166,3 +167,51 @@ neither adds another PBS-root requirement. This is bounded integration
 qualification, not a new live-model campaign or native compute-node test.
 The corrected draft still requires independent review and the separate site
 qualification above. No numerical issue is closed.
+
+## Linux local-thread correction
+
+Independent review of `08b92f3b3` reproduced a local-backend regression: changing
+a waiting command from four threads to two changed Linux `--setenv` arguments.
+C correctly rejected a different command under the original name. The host
+had mixed a mutable resource requirement into immutable command identity;
+this was not a PBS scheduling defect or an incorrect thread-variable value.
+
+The host now generates a stable confinement command. A short POSIX shell
+exec forwards only the named library-thread variables that C supplies at actual
+startup, after clearing the sandbox environment. Operator environment values
+and paths stay literal arguments; no research text is interpolated as shell
+code. Static thread overrides cannot replace the current C request. The host
+does not read C's private request files, reserve resources, or own another
+launcher lifecycle. C's identity checks and PBS's immutable submission rule
+remain unchanged. No execution-core or scientific-core code is changed.
+
+The new local regression fails before the correction and passes afterward.
+It covers waiting memory and thread corrections, actual child startup with all
+seven thread variables set to the revised value, exclusion of an ungranted
+controller variable, literal shell metacharacters, rejection of changed source
+or environment, one-execution reuse, and refusal to revise a finished job.
+The separate Linux-argument PBS control preserves effective thread settings
+and refuses a changed submitted requirement. These two portable controls use
+real local execution/scheduler-fixture processes and a bubblewrap argument
+fixture; they do not claim namespace qualification.
+
+On the corrected source, all 118 affected Python tests pass without skips.
+All five native DSH file-host controls pass, covering absolute/relative local
+grants, PBS-fixture delivery, and plain/pause re-entry. No new live-model
+campaign is needed for this launch-boundary correction.
+
+Two additional actual Linux bubblewrap launches use the corrected host and
+current PBS module in a disposable setup directory. The identical command
+receives one and then two threads at startup; all seven variables are checked.
+Selected reads, denied original writes, hidden unselected files and parent
+environment, network isolation, confined child Python and literal environment
+values all pass. The existing Linux setup runtime lacks `psutil`, so the real
+local-pool transition is tested in the portable control above, not asserted
+for that setup runtime. No runtime packages are installed or shared deployment
+files changed. This small setup control is not an actual PBS compute allocation
+or native remote scientific qualification.
+
+Review of the adjacent local/PBS command builders and host consumers found no
+other copy of this mutable-requirement/command-identity mistake. Independent
+rereview of the updated PR and the original native site/placement obligations
+remain open; no merge, release, or scientific issue closure is implied.

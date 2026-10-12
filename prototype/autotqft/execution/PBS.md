@@ -316,6 +316,14 @@ stay inside that confinement. There is no unconfined fallback. The existing
 macOS Seatbelt path retains its own qualification. Files and reports remain
 readable independently of a retired execution/runtime installation.
 
+C supplies library thread variables when it starts a command. The Linux host
+forwards those named values into the cleared sandbox environment at that time;
+it does not encode the requested thread count into the stored command identity.
+A waiting local-pool job can therefore correct its requirements through the
+existing local interface. Submitted PBS requests retain the immutable reuse
+rule above. Neither backend inherits arbitrary controller environment variables
+into the Linux sandbox.
+
 This host increment does not establish site isolation or autonomous remote
 scientific qualification. Before use, qualify shared paths and confinement on
 the actual allocation and apply the placement/observation requirements above.

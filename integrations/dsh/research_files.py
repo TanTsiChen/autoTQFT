@@ -95,7 +95,7 @@ class Files:
                 '(allow file-read* file-write* (literal "/dev/null") (literal "/dev/urandom"))\n'
                 '(allow file-write* (subpath '+quote(self.workspace)+'))\n')
 
-    def command(self, source, env, threads):
+    def command(self, source, env):
         """Confinement belongs to the host, not to either command backend.
 
         PBS deployments share these exact paths with the controller. Linux
@@ -109,16 +109,24 @@ class Files:
             if launcher is None:
                 raise RuntimeError('This host needs a qualified bubblewrap installation.')
             command = [launcher, '--unshare-all', '--new-session', '--die-with-parent',
-                       '--cap-drop', 'ALL', '--clearenv', '--proc', '/proc', '--dev', '/dev']
+                       '--cap-drop', 'ALL', '--proc', '/proc', '--dev', '/dev']
             roots = [*self.reads, *self.runtime, self.python, self.python.resolve()]
             # Only platform runtime files, not host /etc, /run, /home or /tmp.
             roots += [Path(p) for p in ('/usr/lib', '/usr/lib64', '/lib', '/lib64', '/etc/ld.so.cache') if Path(p).exists()]
             for root in dict.fromkeys(roots):
                 command += ['--ro-bind', str(root), str(root)]
             command += ['--bind', str(self.workspace), str(self.workspace), '--chdir', str(self.workspace)]
-            for key, value in {**env, **{k: str(threads) for k in THREAD_ENV}}.items():
-                command += ['--setenv', key, value]
-            return [*command, '--', str(self.python), '-B', str(source)]
+            for key, value in env.items():
+                if key not in THREAD_ENV:
+                    command += ['--setenv', key, value]
+            # C sets the current thread request at actual startup. Forward only
+            # those named values after clearing the sandbox environment, rather
+            # than freezing mutable requirements into the command's identity.
+            # Paths and operator values remain literal argv, never shell code.
+            forward = ' '.join(f'--setenv {key} "${{{key}}}"' for key in THREAD_ENV)
+            return ['/bin/sh', '-c',
+                    'confinement=$1; shift; exec "$confinement" --clearenv '+forward+' "$@"',
+                    'research-confinement', *command, '--', str(self.python), '-B', str(source)]
         return ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)]
 
     def run(self, name, script, memory_bytes, threads):
@@ -129,7 +137,7 @@ class Files:
         scratch.mkdir(exist_ok=True)
         env = {**self.environment, 'HOME': str(scratch), 'TMPDIR': str(scratch),
                'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
-        command = self.command(source, env, threads)
+        command = self.command(source, env)
         if self.pbs is not None:
             return self.pbs_job(name, command=command, memory_bytes=memory_bytes, threads=threads, env=env)
         from autotqft.execution import local

@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
 from research_files import Files
+from research_files_test import linux_arguments_fixture
 from autotqft.execution import pbs
 
 
@@ -285,6 +286,29 @@ print(os.environ['OMP_NUM_THREADS'])
             with self.assertRaisesRegex(RuntimeError, 'qualified bubblewrap'):
                 self.files.run('control', 'work.py', 64*1024**2, 1)
         self.assertFalse((self.root/'calls.jsonl').exists())
+
+    def test_linux_launch_receives_threads_but_pbs_requirements_stay_immutable(self):
+        launcher = linux_arguments_fixture(self.root)
+        self.config['environment']['OMP_NUM_THREADS'] = '99'
+        self.files = Files(self.config)
+        self.files.write('work.py', '''import json, os
+from pathlib import Path
+with Path('observed.json').open('x') as output:
+    json.dump(dict(os.environ), output)
+''')
+        with patch('research_files.sys.platform', 'linux'), \
+                patch('research_files.shutil.which', return_value=str(launcher)):
+            self.files.run('control', 'work.py', 64*1024**2, 2)
+            result = self.wait('control')
+            self.assertEqual(result['status'], 'completed', result)
+            again = Files(self.config).run('control', 'work.py', 64*1024**2, 2)
+            self.assertEqual(again['command_exit'], result['command_exit'])
+            with self.assertRaisesRegex(ValueError, 'changed PBS command'):
+                self.files.run('control', 'work.py', 64*1024**2, 1)
+        observed = json.loads((self.workspace/'observed.json').read_text())
+        for key in pbs.THREAD_ENV:
+            self.assertEqual(observed[key], '2', key)
+        self.assertEqual(len(self.submissions()), 1)
 
 
 if __name__ == '__main__':

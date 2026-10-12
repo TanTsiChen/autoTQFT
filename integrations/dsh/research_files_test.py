@@ -9,9 +9,42 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from research_files import Files
 from autotqft.execution import local
+
+
+def linux_arguments_fixture(root):
+    """Exercise the real launcher/child environment; do not emulate namespaces."""
+    launcher = Path(root) / "bwrap arguments 'quoted'"
+    launcher.write_text('#!' + sys.executable + '\n' + '''import json, os, sys
+from pathlib import Path
+arguments = iter(sys.argv[1:])
+environment = dict(os.environ)
+for option in arguments:
+    if option == '--clearenv':
+        environment.clear()
+    elif option == '--setenv':
+        key, value = next(arguments), next(arguments)
+        environment[key] = value
+    elif option in ('--ro-bind', '--bind'):
+        next(arguments); next(arguments)
+    elif option in ('--cap-drop', '--proc', '--dev', '--chdir'):
+        next(arguments)
+    elif option in ('--unshare-all', '--new-session', '--die-with-parent'):
+        pass
+    elif option == '--':
+        command = list(arguments)
+        break
+    else:
+        raise AssertionError(option)
+with Path('launch.json').open('x') as output:
+    json.dump({'arguments': sys.argv[1:], 'environment': environment}, output)
+os.execve(command[0], command, environment)
+''')
+    launcher.chmod(0o700)
+    return launcher
 
 
 class FileResearchTest(unittest.TestCase):
@@ -180,6 +213,51 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(first['submitted_at'], again['submitted_at'])
         shutil.rmtree(self.pool)
         self.assertEqual((self.workspace/'state.dat').read_bytes(), b'original')
+
+    def test_linux_waiting_threads_are_applied_at_actual_start(self):
+        launcher = linux_arguments_fixture(self.root)
+        local.configure(self.pool, memory_bytes=1, threads=2)
+        literal = 'literal " $HOME $(printf unexpected) `printf unexpected`'
+        self.config['environment'].update(CONTROL_LITERAL=literal, OMP_NUM_THREADS='99')
+        self.files = Files(self.config)
+        self.files.write('thread control.py', '''import json, os
+from pathlib import Path
+with Path('observed.json').open('x') as output:
+    json.dump(dict(os.environ), output)
+''')
+        self.files.write('different.py', 'raise SystemExit(17)\n')
+        job = self.pool/'jobs'/'threads'
+        self.addCleanup(lambda: local.stop(job, force=True) if job.exists() else None)
+        with patch('research_files.sys.platform', 'linux'), \
+                patch('research_files.shutil.which', return_value=str(launcher)), \
+                patch.dict(os.environ, {'UNGRANTED_CONTROL_SENTINEL': 'private', 'OMP_NUM_THREADS': '77'}):
+            first = self.files.run('threads', 'thread control.py', 64*1024**2, 4)
+            self.assertEqual(first['status'], 'waiting')
+            original = json.loads((job/'request.json').read_text())
+            self.assertEqual(self.files.run('threads', 'thread control.py', 96*1024**2, 4)['status'], 'waiting')
+            revised = self.files.run('threads', 'thread control.py', 96*1024**2, 2)
+            self.assertEqual(revised['status'], 'waiting')
+            self.assertEqual(revised['submitted_at'], first['submitted_at'])
+            request = json.loads((job/'request.json').read_text())
+            self.assertEqual(request['command'], original['command'])
+            self.assertEqual(request['threads'], 2)
+            with self.assertRaisesRegex(ValueError, 'different command'):
+                self.files.run('threads', 'different.py', 96*1024**2, 2)
+            changed = Files({**self.config, 'environment': {**self.config['environment'], 'CONTROL_LITERAL': 'changed'}})
+            with self.assertRaisesRegex(ValueError, 'different command'):
+                changed.run('threads', 'thread control.py', 96*1024**2, 2)
+            local.configure(self.pool, memory_bytes=128*1024**2, threads=2)
+            result = self.wait('threads')
+            again = Files(self.config).run('threads', 'thread control.py', 96*1024**2, 2)
+            self.assertEqual(again['submitted_at'], result['submitted_at'])
+            with self.assertRaisesRegex(ValueError, 'Only a waiting command'):
+                self.files.run('threads', 'thread control.py', 96*1024**2, 1)
+        observed = json.loads((self.workspace/'observed.json').read_text())
+        for key in local.THREAD_ENV:
+            self.assertEqual(observed[key], '2', key)
+        self.assertEqual(observed['CONTROL_LITERAL'], literal)
+        self.assertNotIn('UNGRANTED_CONTROL_SENTINEL', observed)
+        self.assertIn('--clearenv', json.loads((self.workspace/'launch.json').read_text())['arguments'])
 
     def test_shared_pool_does_not_grant_other_jobs(self):
         other = self.root/'other'

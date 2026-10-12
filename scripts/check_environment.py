@@ -2,6 +2,8 @@
 """Mechanical installation and run-mode checks for autoTQFT.
 
 This checker establishes environment availability, not scientific closure.
+Native numerical backend/linkage and thread configuration are qualified during
+numerical environment setup; a pass here does not establish those properties.
 In particular, it never converts missing software, missing external sources,
 timeouts, or the currently open coverage audit into a mathematical verdict.
 """

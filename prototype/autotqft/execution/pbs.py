@@ -1,0 +1,326 @@
+"""Ordinary single-node commands through OpenPBS/PBS Professional.
+
+PBS owns scheduling and resource release. This adapter has no scientific input,
+method selection, data copying, dependency graph or automatic resubmission.
+Profiles and the small operational directories are private runtime information.
+"""
+
+import json
+from pathlib import Path, PurePosixPath
+import re
+import shlex
+import subprocess
+
+
+THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
+              'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS',
+              'NUMBA_NUM_THREADS')
+
+# Use the local runner's exec-failure lookup semantics. Shell file tests
+# cannot determine whether exec will succeed (for example, a missing shebang
+# interpreter), and shell/env operands reinterpret some literal program names.
+# Bootstrap before applying the scientific command's environment; -I -S keeps
+# its Python settings and packages out of this standard-library-only process.
+_EXEC_COMMAND = """import errno, json, os, signal, sys
+command, overrides = json.loads(sys.argv[1])
+environment = dict(os.environ)
+# Python can coerce LC_CTYPE during startup, even with -I. The shell passes
+# the original presence/value separately; explicit command settings win last.
+if sys.argv[2]:
+    environment['LC_CTYPE'] = sys.argv[3]
+else:
+    environment.pop('LC_CTYPE', None)
+environment.update(overrides)
+# Match the local runner and subprocess's native-child signal defaults.
+for name in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):
+    if hasattr(signal, name):
+        signal.signal(getattr(signal, name), signal.SIG_DFL)
+paths = ([command[0]] if '/' in command[0] else
+         [os.path.join(part or '.', command[0]) for part in os.get_exec_path(environment)])
+failure = None
+for path in paths:
+    try:
+        # An explicit path also prevents shebang interpreters from treating a
+        # relative script name such as -c as one of their own options.
+        os.execve(path if os.path.isabs(path) else './'+path, command, environment)
+    except OSError as error:
+        if failure is None or failure.errno in (errno.ENOENT, errno.ENOTDIR):
+            failure = error
+print(str(failure), file=sys.stderr)
+sys.exit(127 if failure.errno in (errno.ENOENT, errno.ENOTDIR) else 126)
+"""
+
+
+def _positive(value, name):
+    if type(value) is not int or value < 1:
+        raise ValueError(f'{name} must be a positive integer.')
+    return value
+
+
+def _absolute(value):
+    if not isinstance(value, str) or not value.startswith('/') or '\0' in value:
+        raise ValueError('Use an absolute compute-side path.')
+    return value
+
+
+def _duration(seconds):
+    _positive(seconds, 'walltime_seconds')
+    return f'{seconds//3600:02d}:{seconds//60%60:02d}:{seconds%60:02d}'
+
+
+def _job_id(value):
+    if not re.fullmatch(r'[0-9]+(?:\.[A-Za-z0-9_.-]+)?', value):
+        raise ValueError('Expected one ordinary PBS job identifier.')
+    return value
+
+
+def _host(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', value):
+        raise ValueError('Use the configured PBS physical hostname, not an SSH alias or resource expression.')
+    return value.lower().split('.')[0]
+
+
+class Cluster:
+    """One private site profile; SSH aliases may own ports and key locations.
+
+    An empty hop list runs PBS commands on the current host. For multiple hops,
+    each SSH command runs from the preceding host, using its SSH configuration.
+    A single alias may instead use OpenSSH ProxyJump. No credentials are copied.
+    """
+
+    def __init__(self, *, work_root, compute_host, login_hosts, ssh_hops=(), pbs_bin='', queue=None,
+                 account=None, project=None, walltime_seconds=None, launcher_python='python3'):
+        self.work_root = _absolute(work_root)
+        if not isinstance(login_hosts, (list, tuple)) or not login_hosts:
+            raise ValueError('Declare the login hosts separately from the compute host.')
+        if _host(compute_host) in {_host(host) for host in login_hosts}:
+            raise ValueError('A login host cannot be a compute destination.')
+        self.compute_host = compute_host
+        self.login_hosts = tuple(login_hosts)
+        if (not isinstance(ssh_hops, (list, tuple)) or
+                any(not isinstance(h, str) or not h or h.startswith('-') or
+                    any(c.isspace() for c in h) or '\0' in h for h in ssh_hops)):
+            raise ValueError('ssh_hops must contain SSH destinations or aliases.')
+        self.ssh_hops = tuple(ssh_hops)
+        self.pbs_bin = pbs_bin
+        self.queue, self.account, self.project = queue, account, project
+        if walltime_seconds is not None:
+            _positive(walltime_seconds, 'walltime_seconds')
+        self.walltime_seconds = walltime_seconds
+        if (not isinstance(launcher_python, str) or not launcher_python or
+                '\0' in launcher_python or launcher_python.startswith('-')):
+            raise ValueError('Select a compute-side Python 3 launcher command or path.')
+        self.launcher_python = launcher_python
+
+    def run(self, arguments, *, input=None, check=True):
+        """Short control command, also usable for native site inspection/staging.
+
+        The 30-second whole-call timeout also covers response transfer; use
+        ordinary binary file-transfer tools for large scientific files.
+        This timeout is not the submitted computation's walltime. A lost
+        submission response is ambiguous: inspect its directory/queue, never
+        automatically submit the same calculation again.
+        """
+        command = list(arguments)
+        for host in reversed(self.ssh_hops):
+            command = ['ssh', '-T', '-o', 'BatchMode=yes', '-o',
+                       'StrictHostKeyChecking=yes', '-o', 'LogLevel=ERROR',
+                       '-o', 'ConnectTimeout=10', host, shlex.join(command)]
+        return subprocess.run(command, input=input, capture_output=True,
+                              text=True, check=check, timeout=30)
+
+    def pbs_command(self, name):
+        return str(PurePosixPath(self.pbs_bin)/name) if self.pbs_bin else name
+
+
+def load(path, name):
+    """Read and validate only the selected private site profile."""
+    document = json.loads(Path(path).read_text())
+    return Cluster(**document['clusters'][name])
+
+
+def _script(directory, command, cwd, env, compute_host, launcher_python='python3'):
+    q = shlex.quote
+    launch = shlex.join([launcher_python, '-I', '-S', '-c', _EXEC_COMMAND,
+                         json.dumps([list(command), env])])
+    # A completion receipt is needed on sites without PBS job history. It says
+    # only that the foreground command exited, never that the science converged.
+    # SIGKILL/node loss can leave no receipt; absence never means success.
+    return '\n'.join([
+        '#!/bin/sh', 'umask 077',
+        'finish() {', '  code=$?', '  trap - 0',
+        '  printf \'{"job_id":"%s","exit_code":%d,"finished_at":%s}\\n\' '
+        '"$PBS_JOBID" "$code" "$(date +%s)" > '+q(directory+'/exit.json.tmp'),
+        '  mv -- '+q(directory+'/exit.json.tmp')+' '+q(directory+'/exit.json'),
+        '  exit "$code"', '}', 'trap finish 0',
+        "trap 'exit 129' HUP", "trap 'exit 130' INT", "trap 'exit 143' TERM",
+        'exec > '+q(directory+'/output.log')+' 2>&1',
+        'test -n "${PBS_JOBID:-}" || { echo "PBS allocation required" >&2; exit 125; }',
+        'actual_host=$(hostname -s) || exit',
+        'test "$(printf %s "$actual_host" | tr \'[:upper:]\' \'[:lower:]\')" = '+q(_host(compute_host))+
+        ' || { echo "Unexpected execution host; command not started" >&2; exit 125; }',
+        'printf \'{"hostname":"%s"}\\n\' "$actual_host" > '+q(directory+'/execution.json'),
+        'cd -- '+q(cwd)+' || exit',
+        # The launcher replaces this child; it owns no queue, waiter or retry.
+        # The parent retains receipt writing in its original control environment.
+        '(exec '+launch+' "${LC_CTYPE+x}" "${LC_CTYPE-}")', '',
+    ])
+
+
+def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
+           walltime_seconds=None):
+    """Submit a fresh foreground command; return its compute-side job directory.
+
+    Inputs/runtime must already be available on eligible compute nodes. Reuse a
+    job directory through inspect(), not another submit(). An existing directory
+    is never overwritten or resubmitted, including after a lost SSH response.
+    Scientific outputs belong outside this small operational directory.
+    memory_bytes already includes the caller's complete requirement/allowance.
+    Only scheduler-unit rounding is added here. Native PBS memory enforcement
+    remains a site policy; this adapter does not infer numerical feasibility.
+    threads requests ncpus/ompthreads and sets supported library thread variables,
+    including MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and NUMBA_NUM_THREADS. Aggregate CPU
+    enforcement is site-dependent;
+    library settings alone do not enforce a process-wide quota.
+    """
+    if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,63}', name):
+        raise ValueError('Use an ordinary PBS name of at most 64 characters.')
+    _positive(memory_bytes, 'memory_bytes'); _positive(threads, 'threads')
+    cwd = _absolute(cwd)
+    if (not isinstance(command, (list, tuple)) or not command or
+            any(not isinstance(x, str) or '\0' in x for x in command)):
+        raise ValueError('Command must be an argument list.')
+    overrides = dict(env or {})
+    if any(not isinstance(k, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', k)
+           or not isinstance(v, str) or '\0' in v for k, v in overrides.items()):
+        raise ValueError('Environment overrides must be shell variable/string pairs.')
+    overrides.update({key: str(threads) for key in THREAD_ENV})
+    seconds = cluster.walltime_seconds if walltime_seconds is None else walltime_seconds
+    if seconds is None:
+        raise ValueError('Set walltime_seconds in the site profile or this request; '
+                         'do not silently inherit an unknown scheduler deadline.')
+    duration = _duration(seconds)
+    directory = str(PurePosixPath(cluster.work_root)/name)
+    request = dict(command=list(command), cwd=cwd, memory_bytes=memory_bytes,
+                   threads=threads, env=overrides, walltime_seconds=seconds,
+                   compute_host=cluster.compute_host)
+    args = [cluster.pbs_command('qsub'), '-f', '-N', name, '-S', '/bin/sh',
+            '-C', '', '-m', 'n', '-r', 'n', '-j', 'oe', '-k', 'oe',
+            '-l', f'select=1:ncpus={threads}:mpiprocs=1:ompthreads={threads}:'
+                  f'mem={(memory_bytes+1023)//1024}kb:host={cluster.compute_host}',
+            '-l', 'walltime='+duration]
+    for flag, value in (('-q', cluster.queue), ('-A', cluster.account),
+                        ('-P', cluster.project)):
+        if value is not None:
+            args.extend([flag, value])
+    args.append(directory+'/run.sh')
+    q = shlex.quote
+    prepare = '\n'.join([
+        'set -eu', 'umask 077', 'mkdir -p -- '+q(cluster.work_root),
+        'mkdir -- '+q(directory),
+        'printf %s '+q(json.dumps(request, sort_keys=True))+' > '+q(directory+'/request.json'),
+        'printf %s '+q(_script(directory, command, cwd, overrides, cluster.compute_host,
+                              cluster.launcher_python))+' > '+q(directory+'/run.sh'),
+        shlex.join(args)+' > '+q(directory+'/job_id.tmp'),
+        'mv -- '+q(directory+'/job_id.tmp')+' '+q(directory+'/job_id'),
+        'cat -- '+q(directory+'/job_id'),
+    ])
+    result = cluster.run(['sh', '-c', prepare])
+    _job_id(result.stdout.strip())
+    return directory
+
+
+def _read(cluster, directory, name):
+    path = _absolute(directory)+'/'+name
+    # An absent receipt is normal while pending/running or after an interruption.
+    script = 'if test -f '+shlex.quote(path)+'; then cat -- '+shlex.quote(path)+'; fi'
+    return cluster.run(['sh', '-c', script]).stdout.strip()
+
+
+def inspect(cluster, directory):
+    """Read native status/limits and retained command exit, without state arrays.
+
+    Scheduler and command completion are distinct. The command can finish while
+    PBS is still cleaning up; a missing scheduler job alone is never success.
+    Native diagnostics/resources include private site information: keep locally.
+    """
+    raw_request = _read(cluster, directory, 'request.json')
+    if not raw_request:
+        raise FileNotFoundError('No PBS command request in this directory.')
+    result = dict(directory=directory, request=json.loads(raw_request),
+                  log=directory+'/output.log')
+    identifier = _read(cluster, directory, 'job_id')
+    if not identifier:
+        return dict(result, status='submission_unknown', job_id=None,
+                    message='Check the PBS queue before replacing this submission.')
+    _job_id(identifier)
+    result['job_id'] = identifier
+    record = None
+    # Some PBS sites return an empty document for -x when history is disabled,
+    # including for live jobs. Query live status first, then optional history.
+    for history in ([], ['-x']):
+        native = cluster.run([cluster.pbs_command('qstat'), *history,
+                              '-f', '-F', 'json', identifier], check=False)
+        if (native.returncode and not any(message in native.stderr.lower() for message
+                in ('unknown job', 'job has finished', 'not configured to maintain job history'))):
+            native.check_returncode()
+        if native.stdout.strip():
+            record = json.loads(native.stdout).get('Jobs', {}).get(identifier)
+        if record is not None:
+            break
+    if record is not None:
+        state = record['job_state']
+        result.update(native_state=state, status={
+            'Q': 'waiting', 'H': 'held', 'W': 'waiting', 'T': 'transit',
+            'R': 'running', 'S': 'suspended', 'U': 'suspended', 'E': 'exiting',
+            'F': 'finished', 'X': 'finished',
+        }.get(state, 'unknown'), resources=record.get('Resource_List', {}),
+                      usage=record.get('resources_used', {}), comment=record.get('comment'),
+                      exit_code=record.get('Exit_status'), queue=record.get('queue'),
+                      execution_host=record.get('exec_host'))
+        if result['status'] == 'finished' and result['exit_code'] is not None:
+            result['status'] = 'completed' if result['exit_code'] == 0 else 'failed'
+    else:
+        result.update(status='unknown', native_state=None)
+    receipt = _read(cluster, directory, 'exit.json')
+    if receipt:
+        completion = json.loads(receipt)
+        if completion['job_id'] != identifier:
+            raise ValueError('Completion receipt belongs to a different PBS job.')
+        result['command_exit'] = completion
+        if record is None:
+            result.update(status='completed' if completion['exit_code'] == 0 else 'failed',
+                          exit_code=completion['exit_code'])
+    stopped = _read(cluster, directory, 'stop.json')
+    if stopped:
+        if json.loads(stopped)['job_id'] != identifier:
+            raise ValueError('Stop record belongs to a different PBS job.')
+        result['stop_requested'] = True
+        if record is None and not receipt:
+            result['status'] = 'stopped'
+    execution = _read(cluster, directory, 'execution.json')
+    if execution:
+        result['execution'] = json.loads(execution)
+    return result
+
+
+def tail(cluster, directory, *, lines=80):
+    """Read the compute-side command log while running or after completion."""
+    _positive(lines, 'lines')
+    return cluster.run(['tail', '-n', str(lines), _absolute(directory)+'/output.log']).stdout
+
+
+def stop(cluster, directory):
+    """Request native deletion; inspect again to check scheduler release."""
+    identifier = _job_id(_read(cluster, directory, 'job_id'))
+    script = (shlex.join([cluster.pbs_command('qdel'), identifier])+' && printf %s '+
+              shlex.quote(json.dumps({'job_id': identifier}))+' > '+
+              shlex.quote(_absolute(directory)+'/stop.json'))
+    cluster.run(['sh', '-c', script])
+
+
+def set_walltime(cluster, directory, seconds):
+    """Explicit native qalter, subject to site permission; no automatic extension."""
+    identifier = _job_id(_read(cluster, directory, 'job_id'))
+    cluster.run([cluster.pbs_command('qalter'), '-l', 'walltime='+_duration(seconds), identifier])
+    return inspect(cluster, directory)

@@ -123,11 +123,39 @@ scan_name() {
       "$scope" "$ordinal" >&2
     findings=$((findings + 1))
   fi
+  if [[ "$logical_name" =~ (^|/)clusters\.local\.(json|toml|ya?ml)$ ]]; then
+    printf 'privacy_finding scope=%s file_ordinal=%d line=0 rule=private_cluster_config\n' \
+      "$scope" "$ordinal" >&2
+    findings=$((findings + 1))
+  fi
 }
 
 cat >"$tmp/scan_engine.pl" <<'PERL'
 use strict;
 use warnings;
+
+my $environment_lookup = qr{(?:
+  process\.env\.[A-Za-z_][A-Za-z0-9_]*
+  | os\.getenv\(\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\)
+  | os\.environ\[\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\]
+)}x;
+
+sub without_inline_comment {
+  my ($raw) = @_;
+  my ($quote, $escaped) = (q{}, 0);
+  for my $i (0 .. length($raw) - 1) {
+    my $char = substr($raw, $i, 1);
+    if ($escaped) { $escaped = 0; next; }
+    if ($char eq "\\") { $escaped = 1; next; }
+    if ($quote ne q{}) { $quote = q{} if $char eq $quote; next; }
+    if ($char eq q{'} || $char eq q{"}) { $quote = $char; next; }
+    # Whitespace separates a comment from a value. An attached or escaped hash
+    # may be literal shell data, and hashes inside quotes always remain data.
+    return substr($raw, 0, $i)
+      if $char eq '#' && ($i == 0 || substr($raw, $i - 1, 1) =~ /\s/);
+  }
+  return $raw;
+}
 
 sub value {
   my ($raw) = @_;
@@ -138,14 +166,13 @@ sub value {
 }
 
 sub safe_value {
-  my ($raw) = @_;
+  my ($raw, $literal) = @_;
   my $v = value($raw);
   return 1 if $v eq q{} || $v =~ /^(?:REDACTED|PLACEHOLDER|DUMMY|TEST_ONLY|NOT_A_SECRET)$/i;
   return 1 if $v =~ /^\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})$/;
   return 1 if $v =~ /^\$\{\{\s*(?:secrets|env|vars)\.[A-Za-z_][A-Za-z0-9_]*\s*\}\}$/;
-  return 1 if $v =~ /^process\.env\.[A-Za-z_][A-Za-z0-9_]*$/;
-  return 1 if $v =~ /^os\.getenv\(\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\)$/;
-  return 1 if $v =~ /^os\.environ\[\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*\]$/;
+  return 0 if $literal;
+  return 1 if $v =~ /^$environment_lookup$/;
   return 0;
 }
 
@@ -166,12 +193,43 @@ sub safe_endpoint {
   return 0;
 }
 
+sub safe_ssh_destination {
+  my ($raw) = @_;
+  my $v = value($raw);
+  return 1 if safe_value($v, 1);
+  return 1 if $v =~ /^(?:null|None)$/;
+  return 1 if $v =~ /^(?:[A-Za-z0-9_.-]+\@)?(?:[A-Za-z0-9.-]+\.)?example\.(?:invalid|test|com|net|org)$/i;
+  return 1 if $v =~ /^(?:[A-Za-z0-9_.-]+\@)?(?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/;
+  return 0;
+}
+
+sub safe_cluster_setting {
+  my ($raw) = @_;
+  $raw = without_inline_comment($raw);
+  return 1 if safe_ssh_destination($raw);
+  # Runtime expressions are permitted only as unquoted scalar source values.
+  # Lists, URI authorities and quoted scalars remain literal destinations.
+  return 1 if $raw =~ /^$environment_lookup\s*(?:[,;}\])]|$)/;
+  # Only scalar source syntax may be a field reference. Bare dotted values
+  # are also DNS names; list members and URI authorities are always literals.
+  # An explicit call delimiter or following keyword argument disambiguates
+  # an attribute lookup. Plain .get(key) is allowed without a literal fallback.
+  return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_.]*\.get\(['"][A-Za-z_][A-Za-z0-9_]*['"]\)[)]*\s*(?:[,}]|$)/;
+  return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\s*(?:\)+\s*(?:[,}]|$)|,\s*[A-Za-z_][A-Za-z0-9_]*\s*=)/;
+  return 1 if $raw =~ /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\s*,\s*['"][A-Za-z_][A-Za-z0-9_]*['"]\s*:.*[}\]]\)+\s*$/;
+  # Read one scalar, preserving quotes and leaving later fields to the caller.
+  if ($raw =~ /^((['"])(?:\\.|(?!\2).)*?\2)\s*(?:[,}\])]|$)/) { $raw = $1; }
+  elsif ($raw =~ /^([^,}\r\n]+)/) { $raw = $1; }
+  return safe_ssh_destination($raw);
+}
+
 sub scan_handle {
   my ($blob, $scope, $ordinal) = @_;
   my %seen;
   my $found = 0;
   my $is_plaintext = 1;
   my @conversation_bleed_lines;
+  my $ssh_hops = 0;
   my $finding = sub {
     my ($line, $rule) = @_;
     return if $seen{"$line:$rule"}++;
@@ -183,8 +241,9 @@ sub scan_handle {
   while (my $line = <$blob>) {
     $line_number++;
 
-    if ($line =~ /^\s*(?:export\s+)?['"]?([A-Za-z_][A-Za-z0-9_.-]*)['"]?\s*[:=]\s*([^#\r\n]*)/) {
+    if ($line =~ /^\s*(?:export\s+)?['"]?([A-Za-z_][A-Za-z0-9_.-]*)['"]?\s*[:=]\s*([^\r\n]*)/) {
       my ($key, $raw) = ($1, $2);
+      $raw = without_inline_comment($raw);
       $key =~ s/([a-z0-9])([A-Z])/$1_$2/g;
       $key = lc($key);
       $key =~ s/[^a-z0-9]+/_/g;
@@ -210,6 +269,36 @@ sub scan_handle {
         || $line =~ m{[A-Za-z]:\\Users\\[A-Za-z0-9._ -]{2,}(?:\\|$)};
     $finding->($line_number, 'private_network_endpoint')
       if $line =~ m{https?://(?:localhost|127\.0\.0\.1|10\.[0-9.]+|192\.168\.[0-9.]+|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9.]+|[A-Za-z0-9.-]+\.(?:internal|local|lan|corp))(?::\d+)?(?:/|\b)}i;
+
+    # Cluster endpoints often occur without an HTTP scheme, in SSH commands,
+    # JSON, logs or prose. Check RFC1918 literals independent of a known site.
+    while ($line =~ /(?<![\w.])((?:10|192\.168|172\.(?:1[6-9]|2[0-9]|3[01]))(?:\.\d{1,3}){2,3})(?!\w|\.\d)/g) {
+      my @octets = split /\./, $1;
+      $finding->($line_number, 'private_network_address')
+        if @octets == 4 && !grep { $_ > 255 } @octets;
+    }
+    while ($line =~ /(?:^\s*(?:export\s+)?|[{,]\s*(?=["']))(["']?)(ssh_host|ssh_user|login_host|jump_host|cluster_host|compute_host|pbs_server|job_owner|exec_host|execution_host|exec_vnode|PBS_O_HOST)\1\s*[:=]\s*/ig) {
+      my $setting = substr($line, pos($line));
+      $finding->($line_number, 'private_cluster_setting') unless safe_cluster_setting($setting);
+    }
+    my $hop_text = $line;
+    while (1) {
+      if (!$ssh_hops) {
+        last unless $hop_text =~ /["']?(?:ssh_hops|login_hosts)["']?\s*[:=]\s*\[/g;
+        $ssh_hops = 1;
+      }
+      last unless $hop_text =~ /(["'])((?:\\.|(?!\1).)*?)\1|(\])/g;
+      if (defined $3) { $ssh_hops = 0; next; }
+      $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($2);
+    }
+    while ($line =~ m{\bssh://([^\s/"'<>]+)}g) {
+      $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($1);
+    }
+    if ($line =~ /\b(?:ssh|scp|rsync)\s/) {
+      while ($line =~ /\b([A-Za-z_][A-Za-z0-9_.-]*\@[A-Za-z0-9_.-]+)/g) {
+        $finding->($line_number, 'private_ssh_destination') unless safe_ssh_destination($1);
+      }
+    }
 
     # Conversation-bleed is a whole-blob plaintext convention, not a binary parser. A
     # UTF-8 sequence cannot cross an ASCII newline, so per-line decoding plus a NUL check

@@ -38,6 +38,9 @@ git -C "$repo" config user.email 'automation@example.invalid' || exit 2
   printf 'api%s=%s\n' 'Token' 'process.env.API_TOKEN'
   printf 'client%s=%s\n' 'Secret' 'os.getenv("CLIENT_SECRET")'
   printf 'contact=%s\n' 'automation@example.invalid'
+  printf '"ssh_%s": ["user@login.example.invalid", "user@192.0.2.10"]\n' 'hops'
+  printf '{"ssh_%s":["user@login.example.invalid"],"queue":"example"}\n' 'hops'
+  printf 'ssh user@login.example.invalid\n'
 } >"$repo/safe.txt"
 git -C "$repo" add safe.txt || exit 2
 git -C "$repo" commit -qm 'add safe fixture' || exit 2
@@ -79,6 +82,8 @@ pkey_value="-----BEGIN ""PRIVATE KEY-----"
 cred_value="AK""IA""FAKEFAKEFAKEFAKEFAKE"
 authz_value="Authoriz""ation: Bearer faketoken0987654321"
 netloc_value="http://""localhost:9999/x"
+cluster_address='10.''123.45.67'
+cluster_destination='researcher''@private-compute'
 {
   printf 'api%s=%s\n' 'Key' "$secret_value"
   printf 'api%s=%s\n' 'Token' "$fallback_value"
@@ -92,6 +97,9 @@ netloc_value="http://""localhost:9999/x"
   printf 'aws_%s=%s\n' 'key' "$cred_value"
   printf '%s\n' "$authz_value"
   printf 'endpoint=%s\n' "$netloc_value"
+  printf 'The compute endpoint is %s.\n' "$cluster_address"
+  printf '"ssh_%s": [\n  "%s"\n]\n' 'hops' "$cluster_destination"
+  printf 'ssh %s\n' "$cluster_destination"
 } >"$repo/leak.txt"
 git -C "$repo" add leak.txt || exit 2
 
@@ -107,13 +115,16 @@ if [ "$status" -ne 1 ] || [ "$credential_count" -lt 4 ] ||
   ! printf '%s' "$output" | grep -q 'rule=private_key_material' ||
   ! printf '%s' "$output" | grep -q 'rule=known_credential_format' ||
   ! printf '%s' "$output" | grep -q 'rule=authorization_material' ||
-  ! printf '%s' "$output" | grep -q 'rule=private_network_endpoint'; then
+  ! printf '%s' "$output" | grep -q 'rule=private_network_endpoint' ||
+  ! printf '%s' "$output" | grep -q 'rule=private_network_address' ||
+  ! printf '%s' "$output" | grep -q 'rule=private_ssh_destination'; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=rules' >&2
   exit 1
 fi
 for value in "$secret_value" "$fallback_value" "$process_value" "$json_value" \
   "$path_value" "$mail_value" "$endpoint_value" "$dump_value" "$pkey_value" \
-  "$cred_value" "$authz_value" "$netloc_value" "$repo"; do
+  "$cred_value" "$authz_value" "$netloc_value" "$cluster_address" \
+  "$cluster_destination" "$repo"; do
   if printf '%s' "$output" | grep -Fq -e "$value"; then
     printf '%s\n' 'privacy_scan_selftest=FAIL case=diagnostic_disclosure' >&2
     exit 1
@@ -131,6 +142,151 @@ if [ "$status" -ne 1 ] ||
   exit 1
 fi
 rm "$repo/.env.private-fixture" || exit 2
+
+# An ignored local profile forced into the index must still be rejected, even
+# when its contents happen to use harmless placeholders. A portable example is
+# a different filename and remains allowed. CI uses these same scanner modes.
+printf '%s\n' 'clusters.local.json' >"$repo/.gitignore"
+printf '%s\n' '{}' >"$repo/clusters.local.json"
+git -C "$repo" add -f clusters.local.json || exit 2
+output=$(cd "$repo" && "$scanner" staged 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_cluster_config'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=forced_cluster_config' >&2
+  exit 1
+fi
+git -C "$repo" rm --cached -q clusters.local.json || exit 2
+rm "$repo/clusters.local.json" "$repo/.gitignore" || exit 2
+
+# SSH and private-network rules are site-independent. The documentation ranges,
+# environment references and ordinary software versions remain usable.
+for address in '172.''20.30.40' '192.''168.40.50'; do
+  printf 'connect to %s.\n' "$address" >"$repo/cluster-probe.txt"
+  output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
+  if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_network_address' ||
+    printf '%s' "$output" | grep -Fq "$address"; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_address_ranges' >&2
+    exit 1
+  fi
+done
+for field in 'pbs_server' 'compute_host'; do
+  printf '"%s": "private-compute"\n' "$field" >"$repo/cluster-probe.txt"
+  output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
+  if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_cluster_setting'; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_setting' >&2
+    exit 1
+  fi
+done
+
+# Formatting and literal context must not change host-field qualification.
+# Every fixture is synthetic; diagnostics must never echo the candidate value.
+cluster_cases=0
+expect_cluster_finding() {
+  local rule=$1 text=$2
+  printf '%s\n' "$text" >"$repo/cluster-probe.txt"
+  output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
+  if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q "rule=$rule" ||
+    printf '%s' "$output" | grep -Fq 'synthetic-private-node'; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_literal_context' >&2
+    exit 1
+  fi
+  cluster_cases=$((cluster_cases + 1))
+}
+expect_cluster_safe() {
+  printf '%s\n' "$1" >"$repo/cluster-probe.txt"
+  if ! output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1); then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_safe_scalar' >&2
+    exit 1
+  fi
+  cluster_cases=$((cluster_cases + 1))
+}
+host_field=compute_'host'
+server_field=PBS_'SERVER'
+probe_host=synthetic-private-node.lab.invalid
+expect_cluster_finding private_cluster_setting "{\"$host_field\":\"$probe_host\"}"
+expect_cluster_finding private_cluster_setting "{\"label\":\"example\",\"$host_field\":\"$probe_host\"}"
+expect_cluster_finding private_cluster_setting "{\"$host_field\":\"compute.example.invalid\",\"$server_field\":\"$probe_host\"}"
+expect_cluster_finding private_cluster_setting "{\"request\":{\"$host_field\":\"$probe_host\"}}"
+expect_cluster_finding private_cluster_setting "$server_field=$probe_host"
+expect_cluster_finding private_cluster_setting "export $server_field=$probe_host"
+expect_cluster_finding private_cluster_setting "$host_field: $probe_host"
+expect_cluster_finding private_cluster_setting "\"$host_field\": \"$probe_host\""
+expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "{\"ssh_hops\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "ssh://$probe_host"
+probe_host=process.env.synthetic_private_node
+expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "ssh://$probe_host"
+probe_host=synthetic-private-node.lab.invalid
+expect_cluster_finding private_cluster_setting "$server_field=record.get(\"host\", \"$probe_host\")"
+expect_cluster_finding private_ssh_destination "{\"ssh_hops\":[],\"login_hosts\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"login.example.invalid\"],\"ssh_hops\":[\"$probe_host\"]}"
+expect_cluster_finding private_ssh_destination "{\"clusters\":{\"a\":{\"login_hosts\":[\"login.example.invalid\"]},\"b\":{\"login_hosts\":[\"$probe_host\"]}}}"
+expect_cluster_finding private_ssh_destination "$(printf '{\"ssh_hops\":[\n\"login.example.invalid\"\n],\"login_hosts\":[\"%s\"]}' "$probe_host")"
+expect_cluster_finding private_ssh_destination "$(printf '{\"ssh_hops\":[],\n\"login_hosts\":[\n\"%s\"\n]}' "$probe_host")"
+expect_cluster_finding private_ssh_destination "{\"login_hosts\":[\"login.example.invalid\"],\"ssh_hops\":[\"process.env.synthetic_private_node\"]}"
+expect_cluster_finding private_cluster_setting "$host_field=os.getenv(\"COMPUTE_HOST\", \"$probe_host\")"
+expect_cluster_finding private_cluster_setting "$host_field=process.env.COMPUTE_HOST || \"$probe_host\""
+expect_cluster_finding private_cluster_setting "$host_field='os.getenv(\"COMPUTE_HOST\")'"
+expect_cluster_finding private_cluster_setting "$host_field=\"process.env.COMPUTE_HOST\""
+for expression in 'os.getenv("CLUSTER_HOST")' 'os.environ["COMPUTE_HOST"]' 'process.env.COMPUTE_HOST'; do
+  for ending in '' ';' ', "label": "example"}'; do
+    printf '%s=%s%s\n' "$host_field" "$expression" "$ending" >"$repo/cluster-probe.txt"
+    if ! output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1); then
+      printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_environment_reference' >&2
+      exit 1
+    fi
+    cluster_cases=$((cluster_cases + 1))
+  done
+done
+# A trailing comment is not part of a scalar value. Quotes and escaped hashes
+# remain data; a hash attached to an unquoted shell word is not a comment.
+for expression in '${CLUSTER_LOGIN}' '$CLUSTER_LOGIN' '"${CLUSTER_LOGIN}"' \
+  'os.getenv("CLUSTER_HOST")' 'os.environ["COMPUTE_HOST"]' \
+  'record.get("exec_host")' 'login.example.invalid' \
+  '"login.example.invalid"' "'login.example.invalid'" 'null'; do
+  expect_cluster_safe "$host_field=$expression # operator supplied"
+  expect_cluster_safe "$(printf '%s=%s\t# comment with unmatched quotes: \"\047\n' "$host_field" "$expression")"
+done
+expect_cluster_safe "export $host_field=login.example.invalid; # example"
+expect_cluster_safe "{\"label\":\"quoted # data\",\"$host_field\":\"login.example.invalid\"} # example"
+expect_cluster_finding private_cluster_setting "$host_field=$probe_host # operator supplied"
+expect_cluster_finding private_cluster_setting "$host_field=\"$probe_host\" # operator supplied"
+expect_cluster_finding private_cluster_setting "$host_field='login.example.invalid # $probe_host' # outside"
+expect_cluster_finding private_cluster_setting "$host_field=\"login.example.invalid # $probe_host\" # outside"
+expect_cluster_finding private_cluster_setting "$host_field=\"login.example.invalid\\\" # $probe_host\" # outside"
+expect_cluster_finding private_cluster_setting "$host_field=login.example.invalid#$probe_host"
+expect_cluster_finding private_cluster_setting "$host_field=login.example.invalid\\#$probe_host # outside"
+expect_cluster_finding private_cluster_setting "$host_field='login.example.invalid # unterminated"
+expect_cluster_finding private_cluster_setting "$host_field=os.getenv(\"COMPUTE_HOST\", \"$probe_host\") # fallback"
+expect_cluster_finding private_cluster_setting "$host_field='os.getenv(\"COMPUTE_HOST\")' # literal"
+expect_cluster_finding private_cluster_setting "{\"$host_field\":\"login.example.invalid\",\"label\":\"# data\",\"$server_field\":\"$probe_host\"} # outside"
+
+# The older generic assignment reader must use the same comment boundary.
+token_field=API_'TOKEN'
+expect_cluster_safe "$token_field=\${API_TOKEN} # operator supplied"
+expect_cluster_safe "$token_field=os.getenv(\"API_TOKEN\") # operator supplied"
+expect_cluster_finding credential_literal "$token_field=\${API_TOKEN}#literal-suffix"
+expect_cluster_finding credential_literal "$token_field=\"\${API_TOKEN} # literal-suffix\" # outside"
+expect_cluster_finding credential_literal "$token_field=\${API_TOKEN}\\#literal-suffix # outside"
+printf '"login_%s": ["private-login"]\n' 'hosts' >"$repo/cluster-probe.txt"
+output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=private_ssh_destination'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=login_host_list' >&2
+  exit 1
+fi
+printf '%s\n' '192.0.2.20 198.51.100.4 203.0.113.9 version 10.2.3' \
+  'ssh_host=${CLUSTER_LOGIN}' 'execution_host=record.get("exec_host"))' \
+  'compute_host=cluster.compute_host)' \
+  'compute_host=self.hostname, login_hosts=["login.example.invalid"],' \
+  '"pbs_server": null' \
+  '{"compute_host":"compute.example.invalid","pbs_server":null}' \
+  '{"login_hosts":["login.example.invalid"]}' \
+  'ssh://login.example.invalid' >"$repo/cluster-probe.txt"
+if ! output=$(cd "$repo" && "$scanner" file cluster-probe.txt 2>&1); then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=cluster_safe_examples' >&2
+  exit 1
+fi
+rm "$repo/cluster-probe.txt" || exit 2
 
 git -C "$repo" commit -qm 'seed historical fixture' || exit 2
 git -C "$repo" rm -q leak.txt || exit 2
@@ -364,4 +520,4 @@ if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
   exit 1
 fi
 
-printf '%s\n' 'privacy_scan_selftest=PASS cases=22'
+printf 'privacy_scan_selftest=PASS cases=%d\n' "$((28 + cluster_cases))"

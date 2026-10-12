@@ -40,3 +40,58 @@ it.each(['absolute', 'relative'])('delivers an original report using %s grants w
     expect(readFileSync(input, 'utf8')).toBe('selected original')
   } finally { rmSync(root, { recursive: true, force: true }) }
 }, 150000)
+
+it.each(['plain', 'pause'])('re-enters actual native file research after a %s return', async (mode) => {
+  const python = process.env.AUTOTQFT_PYTHON
+  if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
+  const checkout = resolve(import.meta.dirname, '../../../../..')
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'autotqft-files-reentry-')))
+  const input = join(root, 'input.txt'); writeFileSync(input, 'selected original')
+  const env = { ...process.env, AUTOTQFT_PYTHON: python, AUTOTQFT_WORK: root,
+    AUTOTQFT_MOCK_FILES_INPUT: input, PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' }
+  const script = `
+import json, os, pathlib, subprocess, sys, time
+from autotqft.execution import local
+from autotqft.realization import research_host, research_invocation
+root, node, launcher, overlay, mode = sys.argv[1:]
+root = pathlib.Path(root)
+pool = local.configure(root/'execution', memory_bytes=536870912, threads=2)
+visits, outcomes = [], []
+def launch(program, grants, run, **options):
+    visits.append(time.time())
+    env = dict(os.environ)
+    if len(visits) == 1:
+        env['AUTOTQFT_MOCK_FILES_RETURN'] = mode
+    else:
+        env.pop('AUTOTQFT_MOCK_FILES_RETURN', None)
+    command = [node, launcher, '--program', program, '--file-config', str(grants),
+        '--run-root', str(run), '--route', 'autotqft-mock', '--model', 'mock',
+        '--effort', '', '--no-tmux-check', '--dsh-patch', overlay, options['prompt']]
+    with (root/(run.name+'.log')).open('w') as log:
+        return subprocess.run(command, env=env, stdout=log, stderr=log, check=False).returncode
+host = research_host.Host({'read_paths': [str(root/'input.txt')],
+    'runtime_paths': [sys.prefix, sys.base_prefix], 'python': sys.executable, 'pool': str(pool),
+    'environment': {'PYTHONPATH': '', 'PATH': '/usr/bin:/bin'}, 'review_interval_seconds': .02}, launch=launch)
+def step():
+    result = host._files_role(root, 'numerical', [], 'Exercise ordinary file continuation.')
+    outcomes.append(result)
+    return result
+with research_invocation.exclusive(root):
+    result = research_invocation.supervise(step, root/'continuation.json')
+assert result['status'] == 'delivered', result
+assert len(visits) == 2, visits
+assert outcomes[0]['status'] == 'research_pending', outcomes
+assert visits[1] >= outcomes[0]['review_at']
+assert len([p for p in (pool/'jobs').iterdir() if p.is_dir()]) == 1
+assert (root/'numerical/observation.txt').read_text() == 'read selected original; authentication absent'
+assert not (root/'hosts/numerical-0001/delivered.json').exists()
+print(json.dumps({'statuses': [r['status'] for r in outcomes], 'native_return':
+    json.loads((root/'hosts/numerical-0001/turn.json').read_text())['kind']}))
+`
+  try {
+    const { stdout } = await promisify(execFile)(python, ['-B', '-c', script, root, process.execPath,
+      join(checkout, 'integrations/dsh/packages/bundle/lib/launch.js'),
+      join(import.meta.dirname, 'fixtures/mock-files.patch.yml'), mode], { env, timeout: 120000 })
+    expect(JSON.parse(stdout).statuses).toEqual(['research_pending', 'delivered'])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+}, 150000)

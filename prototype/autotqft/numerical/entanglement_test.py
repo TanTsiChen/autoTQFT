@@ -14,6 +14,117 @@ from autotqft.numerical.states_test import basis_for, independent_schmidt, nativ
 
 
 class EntropySubtraction(unittest.TestCase):
+    def test_contractible_toric_window_through_ed_and_native_mps(self):
+        from autotqft.lattice.geometry import Geometry
+        from autotqft.numerical.basis import ProductBasis, reorder_factors
+        geometry = Geometry({'vectors': [[1, 0], [0, 1]], 'basis': [
+            {'id': 'h', 'position': [.5, 0]}, {'id': 'v', 'position': [0, .5]}]},
+            {'shape': [3, 3], 'periodic': [True, True]})
+        basis = ProductBasis(geometry.factors, [(0, 1)]*18, [(1, 1)]*18)
+        # Independent exact star-group orbit, with fixed noncontractible Z loops.
+        support = {0}
+        for x in range(3):
+            for y in range(3):
+                edges = [((x,y),'h'), (((x-1)%3,y),'h'),
+                         ((x,y),'v'), ((x,(y-1)%3),'v')]
+                star = sum(1 << (17-geometry.index[f]) for f in edges)
+                support |= {i ^ star for i in support}
+        ray = np.zeros(2**18, np.float64)
+        ray[list(support)] = 1/math.sqrt(len(support))
+        windows = [[[.25,1.25],[.25,1.25]], [[1.25,2.25],[.25,1.25]],
+                   [[.25,2.25],[1.25,2.25]]]
+        regions = [geometry.window(b)['factor_indices'] for b in windows]
+        observed = entropy_subtraction(lambda r:
+            vectors.entropy(ray[:,None], basis, region=r)['states'][0]['entropy_nats'], regions=regions)
+        expected_bits = [2, 2, 4, 4, 6, 5, 6]
+        np.testing.assert_allclose([t['entropy_nats'] for t in observed['terms']],
+                                   np.array(expected_bits)*math.log(2), atol=2e-12, rtol=0)
+        self.assertAlmostEqual(observed['gamma_finite_nats'], math.log(2), places=11)
+        state = native(ray, basis)
+        tensor = entropy_subtraction(lambda r:
+            mps.entropy(state, basis, region=r)['entropy_nats'], regions=regions)
+        np.testing.assert_allclose([t['entropy_nats'] for t in tensor['terms']],
+                                   np.array(expected_bits)*math.log(2), atol=2e-11, rtol=0)
+        # Same physical partition, different periodic image and tensor order.
+        order = list(reversed(range(18)))
+        moved = reorder_factors(ray[:,None], basis.dimensions, basis.parities, order)
+        changed = ProductBasis([basis.factors[i] for i in order],
+                               [basis.states[i] for i in order], [basis.parities[i] for i in order])
+        shifted = [geometry.window([[lo+3,hi+3] for lo,hi in b]) for b in windows]
+        physical = [[geometry.factors[i] for i in b['factor_indices']] for b in shifted]
+        self.assertEqual([list(basis.indices(f)) for f in physical], regions)
+        result = entropy_subtraction(lambda r:
+            vectors.entropy(moved, changed, region=r)['states'][0]['entropy_nats'],
+            regions=[list(changed.indices(f)) for f in physical])
+        self.assertAlmostEqual(result['gamma_finite_nats'], math.log(2), places=11)
+        # A wrapping construction can accidentally give the SAME scalar.
+        # Correct entropy cannot certify the disk premise from that agreement.
+        wrapped = [[[.25,1.75],[.25,1.25]], [[1.75,3.25],[.25,1.25]],
+                   [[.25,3.25],[1.25,2.25]]]
+        parent = geometry.window([[.25,3.25],[.25,2.25]])
+        self.assertEqual(parent['periodic_full_axes'], [0])
+        result = entropy_subtraction(lambda r:
+            vectors.entropy(ray[:,None], basis, region=r)['states'][0]['entropy_nats'],
+            regions=[geometry.window(b)['factor_indices'] for b in wrapped])
+        self.assertAlmostEqual(result['gamma_finite_nats'], math.log(2), places=11)
+
+    def test_lifted_lw_annulus_against_exact_toric_rank_entropies(self):
+        from itertools import product
+        from autotqft.lattice.geometry import Geometry
+        geometry = Geometry({'vectors': [[1,0],[0,1]], 'basis': [
+            {'id':'h','position':[.5,0]}, {'id':'v','position':[0,.5]}]},
+            {'shape':[4,4],'periodic':[True,True]})
+        # Independent uniform binary-linear-code formula:
+        # S(A)/log(2) = rank(G_A) + rank(G_notA) - rank(G).
+        # This larger geometry needs no exponential many-body vector.
+        def rank(rows):
+            pivots = {}
+            for row in rows:
+                while row:
+                    bit = row.bit_length()-1
+                    if bit in pivots:
+                        row ^= pivots[bit]
+                    else:
+                        pivots[bit] = row
+                        break
+            return len(pivots)
+        stars = []
+        for x,y in product(range(4),repeat=2):
+            edges = [((x,y),'h'), (((x-1)%4,y),'h'), ((x,y),'v'), ((x,(y-1)%4),'v')]
+            stars.append(sum(1 << geometry.index[f] for f in edges))
+        def entropy(region):
+            selected = sum(1 << i for i in region)
+            complement = ((1 << 32)-1)^selected
+            return float(rank([s & selected for s in stars])+
+                         rank([s & complement for s in stars])-rank(stars))*math.log(2)
+        window = lambda b: geometry.window(b)['factor_indices']
+        regions = [window([[.25,1.25],[.25,3.25]]),
+                   window([[1.25,2.25],[.25,1.25]])+window([[1.25,2.25],[2.25,3.25]]),
+                   window([[2.25,3.25],[.25,3.25]])]
+        self.assertEqual([len(r) for r in regions], [6,4,6])
+        self.assertEqual(geometry.window([[.25,3.25],[.25,3.25]])['periodic_full_axes'], [])
+        result = entropy_subtraction(entropy,regions=regions,construction='levin_wen')
+        self.assertAlmostEqual(result['gamma_finite_nats'],math.log(2),places=12)
+
+    def test_torus_entropy_contrast_does_not_certify_intrinsic_order(self):
+        # Locally distinguishable conventional ferromagnetic rays also give
+        # log(2) contrast on a noncontractible band. The scalar is not a TEE
+        # classifier even though both ED and native contractions are exact.
+        from autotqft.lattice.geometry import Geometry
+        geometry = Geometry({'vectors': [[1, 0], [0, 1]],
+                             'basis': [{'id': 's', 'position': [0, 0]}]},
+                            {'shape': [3, 3], 'periodic': [True, True]})
+        region = geometry.torus_band([1,0])['factor_indices']
+        basis = basis_for([2]*9)
+        down, up = np.eye(512)[:,0], np.eye(512)[:,-1]
+        cat = (up+down)/math.sqrt(2)
+        values = vectors.entropy(np.column_stack([down,up,cat]), basis, region=region)
+        np.testing.assert_allclose([v['renyi2_nats'] for v in values['states']],
+                                   [0.,0.,math.log(2)], atol=1e-12, rtol=0)
+        for ray, expected in [(down,0.),(cat,math.log(2))]:
+            measured = mps.entropy(native(ray,basis),basis,region=region,n=2)
+            self.assertAlmostEqual(measured['entropy_nats'],expected,places=11)
+
     def test_signed_analytical_controls_including_positive_short_range_value(self):
         basis = basis_for([2]*4)
         product = np.eye(16, dtype=np.float64)[:, 0]

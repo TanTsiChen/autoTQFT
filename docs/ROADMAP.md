@@ -120,6 +120,16 @@ Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
 1. **Conclude demonstrated operational corrections; receive reviewed main.**
+   The final [#249 parallel-verifier delivery](reports/theory-verifier-parallelism-2026-10-11.md)
+   is independently received and merged through #255. Selected whole-path qualification
+   covers scalar and genuine multiplicity, positive/adverse/failure cases,
+   original proof reads and separately retained owner performance measurements.
+   [Full-chain receiving](reports/fullchain-lifecycle-receiving-2026-10-12.md#parallel-receiving-and-subsequent-work)
+   includes a fresh complete-path matrix comparison and the actual local-command
+   consumer. Do not add another parameter sweep, scheduler or unknown-F/R solver
+   to this finite delivery. Select the qualified verifier for future calls at an
+   idle boundary without changing running or original sources. Shared host/PBS
+   allocation and unrelated owner deliveries keep their existing ownership.
    The [rank-24 recovery](reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
    exposed discarded native exit status. This finite correction is closed in
    [#215](https://github.com/TanTsiChen/autoTQFT/pull/215), merged as `33e00776f`;
@@ -265,8 +275,9 @@ P1-R or delay actual receiving until the final joint batch.
 | Priority/responsibility | Delivery | Completion evidence |
 | --- | --- | --- |
 | P0: affected correctness/baseline | Repair demonstrated defects and receive relevant shared changes without losing either owner's work. Correct instructions affecting the selected claim before using them. | Complete affected positive, negative, operational and original-read controls on the actual combined source; appropriate ordinary gate and task-writer reconciliation. An unrelated receiving wait is not a P0 blocker. |
-| Shared Worker lifetime (#171 / #213 / #216) | Independently review #216 against main before #211. Its [main publication qualification](reports/shared-host-lifetime-2026-10-09.md#independent-main-publication--2026-10-10) passes 18 Python, 71 DSH and 21 actual-launcher controls, preserving accepted #213 authorship and implementation. Issue #171 is closed remotely; main integration still needs the reviewed publication. No automatic merge. | Python owns atomic admission, request identity, interruption and process-identity observation; the adapter owns startup/release and operation observation; the caller owns supervision and quiescent finalization. No lattice-product dependency, second registry or scientific deadline. |
-| Full-chain: lattice and numerical receiving | Close #216 then #211 with their independent reviews and the bounded recovery-fixture correction. Follow the [receiving order](reports/fullchain-incremental-receiving-2026-10-10.md#receiving-order-and-owner-handoffs): publish missing local C, independent ED and ordinary-file host foundations without merging held #159/#160; receive #217/#219, then #220–#223. Optional PBS #218 follows local C independently. | Preserve one complete lattice product/consumer unit, blind numerical inputs and original evidence. Numerical owner selects the fixed scientific/command implementations; full chain owns host and shared joins. Validate the actual combined source, without relabelling earlier campaigns as a new release. Independent construction research can continue during receiving. |
+| Shared Worker lifetime (#171 / #213 / #216) | Closed through merged #216; retain the original receiving evidence. Review future changes at their actual owning boundary. | Python owns admission, request identity, interruption and process liveness; the adapter owns startup/release and observation. No lattice-product dependency, second registry or scientific deadline. |
+| Full-chain: lattice and numerical receiving | Main contains #211, #224–#232, #235, #239/#240, #242, #244/#245 and #253/#254. The bounded [joined lifecycle receiving](reports/fullchain-lifecycle-receiving-2026-10-12.md) closes #234; the final theory #255 handoff is independently received and merged. Continue consequential lattice construction and parameter feedback. | Preserve blind numerical inputs, explicit physical conditions and original products. A late invocation failure does not invalidate a validated product; interruption still prevents dispatch. Scientific release #136 remains separate, and original research sources are not hotpatched. |
+| Shared remote research access | PBS command correction #252 and local-command environment correction #258 are independently received and merged. Develop thin #247 access over existing execution operations, with separate theory/numerical environments. Keep #251 draft until supported whole-host placement can be qualified for #246; theory owns #250 and numerics owns #248. | Actual compute observations and allocation remain distinct from estimates. Qualified native jobs survive agent/connection loss. No second scheduler or repeated submission to work around a site refusal; local scientific work continues. |
 | P1-A/P1-R: verifier corrective unit | Closed in #164 with independent review and actual consumer receiving; retain the [finite verifier criteria](design/theory-development-execution-plan.md#complete-verifier-path-qualification) for an affected future change, not another automatic audit. | Analogous causes have dispositions, complete feasible paths preserve mathematics and evidence, and costs are measured without a whole-proof speedup claim. Joint release still needs the other owner packages and structural/scale decision. |
 | P1-A: research capability | Close missing or insufficiently qualified capabilities in the declared high-rank/genuine-multiplicity chain through the [allocation below](#p1-a-allocation-framework-capability-and-research-validation). Use representative research to discover limits and test repairs; reuse adequate existing evidence. Deliver qualified tools through the [existing packet](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start), separately from independent scientific results. | Actual proposal/task/worker consumption of complete NF/NFR, retained mathematical inputs, informative failures, authorized revision, fresh proof and scoped comparison/retention. Preserve zeros, multiplicities, exact fields, bases and unknown identity. A constructor/export alone is not integration; completing a new case is not an additional acceptance condition. |
 | Same unit: mathematics/performance | Address a demonstrated capability/cost gap or investigate an unknown framework limit. Prefer structure, support/grading, field/basis choice, block decomposition, exact elimination and sufficient certificates to a longer naive CAS sweep. Python owns control/evidence; qualify a native replacement on its whole consumer. | Preserve all predicates, zero strata, embeddings and failure meanings. Measure complete construction/conversion/proof/identity/read costs and meaningful internal progress under the execution host's authorized allocation and time-first policy. Discharge every premise of an adopted reduction. A neutral or failed alternative may close the experiment; it does not require another optimization. |
@@ -1031,20 +1042,25 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
-Receive the [main-based numerical units](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
-in their explicit order: ED solve/state foundation, ED observations, native MPS,
-MPS observations, selected-operation memory, then physical-input consumers and
-benchmarks. Local C has separate optional PBS and ordinary-file host successors.
+The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
+are merged: ED solve/state and observations, native MPS and observations,
+selected-operation memory, physical-input consumers, local C and the
+ordinary-file host. Optional PBS #227, attention #242, original study receiving
+#244/#245, independent thread/kernel changes #253/#254 and corrected command
+dispatch #252 and local-command environment correction #258 are also merged.
+Exclusive-host #251 remains a separate draft,
+not a prerequisite for local numerical scientific qualification.
 These units preserve merged lattice/theory/Worker work and require neither
 closed #159/#160 nor a legacy numerical protocol. Full-chain owns the actual
 research/comparison/feedback join; numerics owns operations and their scientific
 qualification. Method scope belongs in the calling question, not a new mode layer.
 
-Preserve the five independently received ED-to-DMRG studies and receive the
-completed Checkerboard study. The larger candidate needs its own state and
-measurement assessment before joining the catalog. Neither ongoing long study
-blocks focused tool development or delivery review. Final receiving uses the
-actual combined candidate; historical evidence keeps its producing source.
+Preserve the [six independently received ED-to-DMRG studies](reports/numerical-six-model-receiving-2026-10-11.md)
+at their requested-method and finite-system scope. The larger candidate needs
+its own state and measurement assessment; catalog inclusion is not scientific
+qualification. Long studies do not block focused tool development or delivery
+review. Final receiving uses the actual combined candidate; historical evidence
+keeps its producing source.
 
 The first numerical release is defined by the current 2026-09-27 scientific
 discussion, not by completing every historical item below. Deliver a useful

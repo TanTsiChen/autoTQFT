@@ -57,6 +57,16 @@ original scientific evidence and identify sanitized exports as derivatives.
 The existing scanner supports this review but does not recognize every possible
 local alias or configuration value.
 
+Cluster execution uses a common private `clusters` configuration mapping, not
+site-specific source defaults. A workspace copy belongs at
+`.autotqft/clusters.local.json`, or callers may share an external private file.
+Only the reserved-example profile and the format are versioned. CI rejects
+forced local cluster profiles, RFC1918 address literals, configured SSH
+destinations and identifying PBS fields; it does not need the real configuration
+or credentials. Raw scheduler output, submission scripts and operational job
+records also remain private. The [PBS interface](../prototype/autotqft/execution/PBS.md)
+describes the actual boundary.
+
 ## Repository profile
 
 The current profile implements a small deterministic lint for common accidental

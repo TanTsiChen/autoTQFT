@@ -65,6 +65,58 @@ class Geometry:
                                sum(cell[k]*self.vectors[k][j] for k in range(self.dimension)))
                      for j in range(self.dimension))
 
+    def window(self, bounds):
+        """Select a half-open rectangular window in lifted cell coordinates.
+
+        A physical position is origin + sum(u[a]*vectors[a]); bounds gives
+        [lower, upper) for each u[a], in cell units, including basis offsets.
+        Periodic images are selected exactly, without a fixed image-search
+        stencil. A window may cross a coordinate seam. It may span one entire
+        period, but not more: periodic_full_axes records those identifications.
+        A proper subperiod rectangle has no continuum winding; a full-period
+        strip does. Neither statement certifies discrete connectivity or a
+        useful physical length scale.
+
+        Returned image_cells are paired with factor_indices and give actual
+        lifted cells for position(image_cell, basis_name). Map physical factor
+        names to a saved state's ProductBasis before measuring. Empty samples
+        remain empty. open_cell_boundary_axes marks windows reaching beyond
+        the interior of the declared reference-cell box on open axes; it is
+        not a model-specific determination of a physical edge termination.
+        No interaction graph, TEE interpretation or state data is used.
+        """
+        require(isinstance(bounds, (list, tuple)) and len(bounds) == self.dimension
+                and all(isinstance(b, (list, tuple)) and len(b) == 2 for b in bounds),
+                "supply one lower/upper interval per spatial axis")
+        bounds = [tuple(constant(x) for x in b) for b in bounds]
+        require(all(lo.is_real is True and hi.is_real is True and lo < hi
+                    for lo, hi in bounds), "window bounds must be finite, real and increasing")
+        require(all(not p or hi-lo <= n
+                    for (lo, hi), n, p in zip(bounds, self.shape, self.periodic)),
+                "a periodic window cannot contain multiple copies of a factor")
+        inverse = sp.Matrix(self.vectors).T.inv()
+        offsets = {b: inverse * sp.Matrix(p) for b, p in self.positions.items()}
+        selected, images = [], []
+        for i, (cell, basis) in enumerate(self.factors):
+            image = list(cell)
+            inside = True
+            for a, ((lo, hi), size, periodic) in enumerate(zip(bounds, self.shape, self.periodic)):
+                u = sp.simplify(cell[a]+offsets[basis][a])
+                shift = -sp.floor((u-lo)/size) if periodic else 0
+                u += shift*size
+                contained = sp.And(lo <= u, u < hi)
+                require(contained in (sp.true, sp.false), "unresolved physical window boundary")
+                inside = inside and contained is sp.true
+                image[a] += int(shift)*size
+            if inside:
+                selected.append(i)
+                images.append(image)
+        return {"factor_indices": selected, "image_cells": images,
+                "periodic_full_axes": [a for a, ((lo, hi), n, p) in
+                    enumerate(zip(bounds, self.shape, self.periodic)) if p and hi-lo == n],
+                "open_cell_boundary_axes": [a for a, ((lo, hi), n, p) in
+                    enumerate(zip(bounds, self.shape, self.periodic)) if not p and (lo <= 0 or hi >= n)]}
+
     def torus_band(self, normal, *, width=0.5, offset=0.):
         """Sample a half-open continuum band at the actual physical factors.
 

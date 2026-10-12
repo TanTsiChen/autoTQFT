@@ -22,7 +22,8 @@ import time
 import psutil
 
 THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
-              'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS')
+              'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS',
+              'NUMBA_NUM_THREADS')
 TERMINAL = {'completed', 'failed', 'stopped'}
 
 
@@ -53,6 +54,12 @@ def _requirements(memory_bytes, threads):
     if any(type(x) is not int or x < 1 for x in (memory_bytes, threads)):
         raise ValueError('Memory bytes and threads must be positive integers.')
     return {'memory_bytes': memory_bytes, 'threads': threads}
+
+
+def _launcher(job, *mode):
+    # Preserve absent/empty LC_CTYPE across Python's control-process startup.
+    return [sys.executable, '-B', str(Path(__file__).resolve()),
+            json.dumps(os.environ.get('LC_CTYPE')), *mode, str(job)]
 
 
 def configure(directory, *, memory_bytes, threads):
@@ -194,8 +201,8 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
     reviewed process allowance. C accounts that value unchanged; it neither
     calls a numerical estimator nor adds another margin or RSS kill limit.
     threads declares CPU occupation and sets each supported library's thread
-    environment before startup, including MKL_NUM_THREADS and
-    VECLIB_MAXIMUM_THREADS. These are not a
+    environment before startup, including MKL_NUM_THREADS,
+    VECLIB_MAXIMUM_THREADS and NUMBA_NUM_THREADS. These are not a
     process-wide CPU limit; independent native thread pools can overlap.
     """
     requirements = _requirements(memory_bytes, threads)
@@ -232,7 +239,7 @@ def submit(directory, name, command, *, cwd, memory_bytes, threads, env=None):
         try:
             with (job/'driver.log').open('ab', buffering=0) as output, open(os.devnull, 'rb') as input:
                 pid = os.posix_spawn(sys.executable,
-                    [sys.executable, '-B', str(Path(__file__).resolve()), str(job)], os.environ,
+                    _launcher(job), os.environ,
                     setsid=True, file_actions=[(os.POSIX_SPAWN_DUP2, input.fileno(), 0),
                         (os.POSIX_SPAWN_DUP2, output.fileno(), 1),
                         (os.POSIX_SPAWN_DUP2, output.fileno(), 2)])
@@ -292,7 +299,11 @@ def _command(job):
     for name in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), signal.SIG_DFL)
-    os.execvpe(request['command'][0], request['command'], os.environ)
+    environment = os.environ.copy()
+    environment.update(request['env'])
+    environment.update({key: str(request['threads']) for key in THREAD_ENV})
+    environment['PYTHONUNBUFFERED'] = '1'
+    os.execvpe(request['command'][0], request['command'], environment)
 
 
 def _drive(job):
@@ -325,14 +336,9 @@ def _drive(job):
                           else 'occupied_resources')
                 _write(job/'state.json', dict(state, waiting_for=reason))
             time.sleep(1)
-        environment = os.environ.copy()
-        environment.update(request['env'])
-        environment.update({key: str(request['threads']) for key in THREAD_ENV})
-        environment['PYTHONUNBUFFERED'] = '1'
         with (job/'output.log').open('ab', buffering=0) as output:
             started = time.monotonic()
-            process = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()),
-                                        str(job), '--command'], cwd=request['cwd'], env=environment,
+            process = subprocess.Popen(_launcher(job, '--command'), cwd=request['cwd'],
                 stdout=output, stderr=subprocess.STDOUT)
             # Same pre-registered group throughout startup, exec and computation.
             # The child never acquires the pool lock or writes this state.
@@ -371,8 +377,13 @@ def _drive(job):
 
 
 if __name__ == '__main__':
-    job = Path(sys.argv[1]).resolve()
-    if sys.argv[2:] == ['--command']:
+    locale = json.loads(sys.argv[1])
+    if locale is None:
+        os.environ.pop('LC_CTYPE', None)
+    else:
+        os.environ['LC_CTYPE'] = locale
+    job = Path(sys.argv[-1]).resolve()
+    if sys.argv[2:-1] == ['--command']:
         _command(job)
     else:
         _drive(job)

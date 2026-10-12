@@ -62,6 +62,24 @@ NF/NFR and cold proof reads. Remote CI passes and #214 is closed. The frozen
 research source and original result remain unchanged.
 The researcher is reassessing source candidates and known-parent comparisons,
 not restarting that verification or C12. No new category is established.
+The [#249 parallel-verifier delivery](docs/reports/theory-verifier-parallelism-2026-10-11.md)
+preserves complete scalar/matrix predicates, typed failures and original proof
+readers, with per-job native equation-block concurrency. The qualified complete
+rank-17/max-15 N/F/R workload establishes a useful parallel case, not a universal
+speedup or a rank/multiplicity threshold. The
+[granularity follow-through](docs/reports/theory-verifier-parallelism-2026-10-11.md#matrix-granularity-follow-through--2026-10-12)
+also addresses cheap scalar and matrix-encoded inputs without per-predicate
+dispatch, preserving complete mathematics and row-local contraction reuse.
+The report separates source-specific timings, allocations and sampled memory.
+Thread count remains an explicit existing job setting; mutable relative-field
+operands retain serial execution. Final owner handoff `03625e3d7` is independently
+received through PR #255: 49,910 native assertions, nine public consumer tests
+and complete matrix C32 baseline/serial/four-thread comparisons pass. The joined
+local-command consumer also passes on `0525cc3d8`, preserving the original proof
+and using four actual equation workers. #255 is merged at `609b608ef` with an
+identical tree; original proofs and the command record reopen on that main
+without new computation. It neither improves unknown-F/R solving nor changes the
+running researcher's frozen verifier or other sessions' in-flight work.
 The [concurrent C7 multiplicity-two review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#concurrent-c7-multiplicity-two-scientific-review--2026-10-09)
 independently replays three restricted source exclusions, their complete affine
 reductions and conditional indicator arithmetic. It finds no defect in those
@@ -159,83 +177,46 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-The lattice research publication [#211](https://github.com/TanTsiChen/autoTQFT/pull/211)
-now depends on the independently main-based shared Worker [#216](https://github.com/TanTsiChen/autoTQFT/pull/216).
-Its scope is independent candidate/check/method reads, one research decision
-before and after feedback, original-material ownership and their actual
-consumers. The [split and repair report](docs/reports/lattice-core-publication-2026-10-09.md#split-publication-and-review-repairs--2026-10-10)
-records four confirmed review fixes: detached check feedback, invalid-subject
-repair, retained selected evidence and preserved research preference. Repeated
-reuse preserves original context without making old reports current checks or
-exposing target context to blind numerical research. The receiving runs cover
-354 distinct Python cases, with both optional MPS cases qualified separately,
-14 selected DSH controls and three native session-recovery cases. The build
-passes. A fresh three-invocation real-agent 2x2 spin source-conformance control
-returns `candidate_ready`; original checked evidence and the microscopic
-preference survive cold reuse. This bounded test stops before numerical study
-and makes no phase or novelty claim. Original commits, authors, review history and shared ledger prefix are
-preserved. Independent reviews report no findings on `5a2f6339d` and
-`a7b466845`. The [receiving audit](docs/reports/fullchain-incremental-receiving-2026-10-10.md)
-qualifies producer-independent reuse and identifies a scripted request-ID
-collision in older inference-recovery tests. Fixture correction `331f7ddb1`
-passes all three affected real-job controls and is received at `53031f91a`;
-production behavior is unchanged. Neither PR is merged by this audit.
-Numerical #217–#223 are separate scoped deliveries. Their current review
-bases inherit initial ED, local C and ordinary-file host code absent from
-#211; those foundations need explicit receiving publications before the
-increments can be composed. Draft #159/#160 remain on hold and must not be
-merged merely to supply that ancestry. The physical-condition contract and failed-
-submission repairs from merged #165 remain part of the candidate boundary.
-Joint release acceptance stays open.
-Shared-host wait/compute-lifetime issue #171 stays a separate responsibility.
-Its [local implementation and handoff](docs/reports/shared-host-lifetime-2026-10-09.md)
-now preserve one independent serial Worker, original operation retrieval and
-explicit stop, with deferred accounting and terminal delivery at the DSH adapter.
-Theory's independent receiving reproduced lost allocation for a completed
-prefix when a later input stopped. The local correction settles from the
-existing Worker records for success, failure and stop, without parsing replies
-or duplicating the attempt registry. The supplied reproductions, 13 Python
-controls, 46 DSH controls, 11 native-launcher cases and common gate pass.
-Theory has [independently received `75ea1281c`](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#corrected-source-rereceiving--2026-10-09):
-66 existing tests and both unchanged receiver probes pass, preserving complete
-NF/NFR outcomes and original proofs. That completed-prefix P2 is resolved,
-but independent PR #213 reviews subsequently found six other lifecycle defects.
-The [isolated corrective unit](docs/reports/shared-host-lifetime-2026-10-09.md#pr-213-corrective-unit)
-addresses these and the analogous stale-connection stop path in the existing
-transport, adapter and caller. Local qualification passes: 171 Python tests,
-68 distinct DSH controls, both unchanged scientific receiving probes, TypeScript
-build and the common gate. [Full-chain corrective receiving](docs/reports/shared-host-lifetime-2026-10-09.md#full-chain-corrective-receiving--2026-10-10)
-passes 17 focused Python tests, 52 DSH controls, 14 actual-launcher cases,
-two terminal-operation/inference-loss probes and both original receiving
-probes. That production correction was received unchanged. Subsequent review
-of `a66cad6c4` reproduced a PATH-command startup regression. The
-[startup correction](docs/reports/shared-host-lifetime-2026-10-09.md#startup-command-correction--2026-10-10)
-selects one interpreter for startup/control and retains early diagnostics;
-58 DSH tests, 17 focused Python controls and 15 actual-launcher cases pass,
-including a PATH-based public CLI run. Review of `739cb0109` then exposed an
-unbounded in-flight status observation. The
-[control-boundary correction](docs/reports/shared-host-lifetime-2026-10-09.md#control-boundary-correction--2026-10-10)
-also addresses typed post-admission reply loss and retryable stop delivery,
-while preserving single interruption during cleanup. Qualification passes
-19 focused Python tests, 62 DSH tests, 14 additional process probes and 15
-selected actual-launcher cases. Review of `d32adcd3f` subsequently reproduced
-late-start release loss. Theory's bounded ownership correction also unifies
-release retry and cancellable observation and distinguishes the terminal record
-from actual process exit. [Full-chain receiving](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#full-chain-receiving-of-the-ownership-correction--2026-10-10)
-accepts its two production files unchanged: 18 Python tests, 73 DSH controls,
-20 selected actual-launcher cases and both original scientific/accounting probes
-pass. The duplicate caller polling loop and fixed disposal sleep are removed;
-no extra registry, scientific deadline or numerical method is introduced.
-Three independent reviews found no actionable issue on `5f2dd10fd`. PR #213 is
-merged into its declared #211 branch at `d2bd7cf73`; that merge has the exact
-reviewed tree. The [merge closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#merge-closeout--2026-10-10)
-passes 18 transport tests and nine actual-launcher consumer cases on the merged
-head, with TypeScript and remote checks passing. This finite shared-host unit is
-closed. PR #216 publishes it independently for main review; #211's lattice
-changes follow separately. Issue #171 is closed remotely; main integration
-of the implementation still awaits #216.
-No complete lifecycle,
-reboot-survival or numerical-reconstruction qualification is implied.
+Shared Worker #216 and lattice research #211 are merged. Their independently
+reviewed ownership boundaries remain: category evidence, lattice products,
+accepted commands, host invocations and research decisions have separate
+owners. The [lattice publication record](docs/reports/lattice-core-publication-2026-10-09.md)
+and [shared-host receiving record](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md)
+retain the original repairs, scientific scope and validation. Issue #171 is
+closed; those publications are not pending integration prerequisites.
+
+Main includes the independent local execution and numerical foundations
+#224–#232, scientific-product reception #235, check/feedback corrections
+#239/#240, attention continuation #242 and the benchmark receiving #244/#245.
+The former #217–#223 publications were superseded; closed #159/#160 must not be
+revived to supply their ancestry. Candidate physical conditions and failed
+submission retention remain part of the accepted lattice boundary.
+
+The separately published thread environment #253 and numerical parallel row
+kernel #254 are merged on `07c9c6561`. Direct numerical consumers remain
+independent of execution adapters. Their actual real/complex managed-command
+checks pass; earlier larger performance evidence retains its original source.
+Workload-based core selection #248 and numerical release qualification #136
+remain distinct obligations.
+
+The [current lifecycle receiving](docs/reports/fullchain-lifecycle-receiving-2026-10-12.md)
+closes #234 on the merged source: 293 focused tests, eleven native launcher
+controls, real numerical/failure composition and a three-role live-agent episode
+pass. Cold reopening preserves original work without new launches. The finite
+episode ends by explicit proposer decision; no autonomous-discovery, phase or
+full-release claim follows. The scoped PBS command correction #252 is
+independently reviewed and merged at `88d7bc531`. All 92 local/PBS tests and
+54 independent generated-script controls pass on that merged source. The
+separate local-command environment correction #258 is independently received
+and merged at `bb8b2f7d6`; all 66 local-command/research-files controls pass on
+the unchanged receiving implementation, with the common gate and remote checks.
+Exclusive-host qualification #251 remains draft after the
+site rejected the requested exclusivity; no weaker placement was substituted.
+Hosted remote access #247 is still separate from the available PBS library.
+The final theory block-parallel handoff in #255 is independently received and merged at
+the scope above. Its earlier pending-owner hold is superseded. New research
+may select the qualified source at an idle boundary; receiving does not
+hotpatch any running or retained scientific source.
 
 The agreed theory reconstruction unit is **closed**: #157 is independently
 reviewed and merged at `21538dcdc`; the separately reviewed optional pointed
@@ -517,21 +498,27 @@ topological order described by TQFT**, at the
 The [main-based numerical delivery](docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 supplies independent matrix-free ED, native finite MPS, regional entropy/TEE,
 MES/modular operations, selected-operation memory estimates and six anonymous
-physical contract inputs. Local C, optional PBS and ordinary-file host
-continuation are separate review units. Closed #159/#160 are not prerequisites;
-current main's theory, lattice and shared Worker owners remain intact.
+physical contract inputs. Foundations #224–#226 and #228–#232 are merged;
+#235, #239 and #240 preserve scientific delivery and current consumer recovery.
+Optional PBS #227, attention #242 and independent thread/core increments
+#253/#254 and PBS command correction #252 are merged. Native exclusive-host
+qualification #251 remains a separate draft; local-command environment
+correction #258 retains its own review/acceptance scope.
+Closed #159/#160 are not prerequisites; current main's theory, lattice and
+shared Worker owners remain intact.
 
 The six-model unconstrained cluster study was independently received at its
-actual ED scope. The subsequent explicit small-ED/native-DMRG campaign has five
-independently received studies and 494 checks. Checkerboard has delivered and
-awaits independent receiving; the larger seventh candidate is still under
-scientific study and is not admitted to the benchmark catalog. Original
-scientific evidence is not relabelled as a fresh run on the publication head.
+actual ED scope. The subsequent explicit small-ED/native-DMRG campaign has
+[all six studies independently received](docs/reports/numerical-six-model-receiving-2026-10-11.md),
+with 3,782 comparisons, including 3,288 for Checkerboard. This qualifies the
+requested finite ED/DMRG method study, not unconstrained DMRG selection or a
+fresh campaign on main. The larger kagome candidate remains under separate
+scientific study; catalog inclusion does not imply scientific qualification.
 
-**The complete numerical release remains unqualified.** Receive the combined
-published operations and actual host/comparison/feedback join, finish the
-remaining scientific receiving, and assess the larger candidate at its real
-scope. Numerical functions add no Study/Worker dependency or method-mode
+**The complete numerical release remains unqualified.** Complete autonomous
+qualification of the reviewed combined research/comparison/feedback candidate,
+preserving received operations, focused join controls, completed finite
+scientific receiving and the larger candidate's separate scope. Numerical functions add no Study/Worker dependency or method-mode
 controller. The capability table and historical accounts below describe earlier
 consumer evidence, not interfaces to inherit into the independent path. The
 [earlier acceptance correction](docs/reports/numerical-p1-autonomous-qualification-2026-09-26.md#acceptance-correction)
@@ -1298,6 +1285,16 @@ mappings and external union closure remain open. Counts across separate
 scopes are not a deduplicated internal DB.
 
 ## Full-chain and numerical connection
+
+The optional [PBS command receiving](docs/reports/shared-cluster-receiving-2026-10-11.md)
+qualifies separate theory and numerical environments through ordinary remote
+commands on the current scientific source. Seven complete-category controls,
+two-dimensional real/complex ED and finite-MPS controls, and original-product
+reads pass. Theory and numerical setup instructions and evidence remain separate;
+only the generic execution/access principles are shared. PR #227 is merged;
+its evidence does not establish site exclusivity or unrestricted host access.
+Authorized sessions can use the received command interface;
+the confined `research-files` host still provides local execution only.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.

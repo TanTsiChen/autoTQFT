@@ -1,6 +1,6 @@
 """Optional compiled local-product action on a fixed-occupation binary support.
 
-Numba compiles ordinary row arithmetic, not an eigensolver. The small binomial
+Numba parallelizes independent output rows, not the eigensolver. The small binomial
 table ranks product coordinates; no Hamiltonian entries or transitions are
 stored. Other local spaces and charge supports use the general NumPy action.
 """
@@ -12,34 +12,44 @@ import numpy as np
 _compiled = None
 
 
-def _apply(values, representatives, sizes, columns, amplitudes,
-           flips, signs, masks, required, phases, ranks, populations):
-    out = np.zeros(values.shape, dtype=values.dtype)
-    for i in range(len(representatives)):
-        row = representatives[i]
-        scale = math.sqrt(sizes[i])
-        for t in range(len(flips)):
-            if row & masks[t] != required[t]:
-                continue
-            bits = row ^ flips[t]
-            position = used = 0
-            for chunk in range(ranks.shape[0]):
-                byte = int(bits & np.uint64(255))
-                position += ranks[chunk, used, byte]
-                used += populations[byte]
-                bits >>= np.uint64(8)
-            destination = columns[position]
-            if destination < 0:
-                continue
-            parity = row & signs[t]
-            sign = 1
-            while parity:
-                sign = -sign
-                parity &= parity-np.uint64(1)
-            weight = scale*sign*phases[t]*amplitudes[position]
+def _compile():
+    from numba import njit, prange
+
+    @njit(cache=True, parallel=True, fastmath=False)
+    def apply(values, representatives, sizes, columns, amplitudes,
+              flips, signs, masks, required, phases, ranks, populations):
+        out = np.empty(values.shape, dtype=values.dtype)
+        # A worker owns whole output rows. Inputs and coordinate maps are
+        # shared read-only; term accumulation order within each row is unchanged.
+        for i in prange(len(representatives)):
             for j in range(values.shape[1]):
-                out[i, j] += weight*values[destination, j]
-    return out
+                out[i, j] = 0
+            row = representatives[i]
+            scale = math.sqrt(sizes[i])
+            for t in range(len(flips)):
+                if row & masks[t] != required[t]:
+                    continue
+                bits = row ^ flips[t]
+                position = used = 0
+                for chunk in range(ranks.shape[0]):
+                    byte = int(bits & np.uint64(255))
+                    position += ranks[chunk, used, byte]
+                    used += populations[byte]
+                    bits >>= np.uint64(8)
+                destination = columns[position]
+                if destination < 0:
+                    continue
+                parity = row & signs[t]
+                sign = 1
+                while parity:
+                    sign = -sign
+                    parity &= parity-np.uint64(1)
+                weight = scale*sign*phases[t]*amplitudes[position]
+                for j in range(values.shape[1]):
+                    out[i, j] += weight*values[destination, j]
+        return out
+
+    return apply
 
 
 def compile_action(terms, indices, representatives, sizes, columns, amplitudes,
@@ -64,12 +74,11 @@ def compile_action(terms, indices, representatives, sizes, columns, amplitudes,
     global _compiled
     if _compiled is None:
         try:
-            from numba import njit
+            _compiled = _compile()
         except ModuleNotFoundError as error:
             if error.name != 'numba':
                 raise
             return None
-        _compiled = njit(cache=True)(_apply)
     chunks = (sites+7)//8
     populations = np.array([x.bit_count() for x in range(256)], np.int64)
     ranks = np.zeros((chunks, population+1, 256), np.int64)

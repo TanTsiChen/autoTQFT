@@ -94,6 +94,133 @@ Check the environment:
 The theory check runs the pinned exact Julia stack and may take materially
 longer than the core check.
 
+### Theory environment setup
+
+Theory owns its Python dependencies, exact Julia runtime/project/depot and
+mathematical verification controls. Use the pinned Python requirements and the
+Julia manifest described above in a theory-selected environment. A numerical
+ED/DMRG installation is not a prerequisite or a substitute for this setup.
+Install dependencies into the selected interpreter's environment: exact
+verification replaces `PYTHONPATH` in its child with frozen scientific source,
+so dependencies supplied only through a parent-process overlay are insufficient.
+
+For remote execution, stage the required source and original mathematical
+inputs and select this environment in the ordinary
+[PBS command](../prototype/autotqft/execution/PBS.md). Supply Julia settings and
+thread counts per job. Qualify the actual compute-side complete N/F and N/F/R
+paths, counterexamples, unavailable-runtime behavior and retained-proof reads
+for the intended mathematical scope. A scalar control alone does not qualify
+multiplicity data; missing runtime support is an operational nonresult.
+Theory instructions and receiving evidence remain separate from numerical
+runtime/BLAS qualification. Keep concrete deployment settings private.
+Reuse the qualified runtime for routine jobs. Repeat the affected environment
+controls when setup changes or execution evidence contradicts that qualification,
+not for every submission. Each new mathematical claim still requires its own
+scientific verification.
+
+### Numerical environment setup
+
+Numerical research owns its ED/DMRG interpreters, native solvers, math-library
+linkage, per-command threading and scientific controls. A remote
+[PBS command](../prototype/autotqft/execution/PBS.md) selects that qualified
+environment explicitly; it does not load theory's Julia or verifier settings.
+Models and physical conditions, retained states and their numerical readers keep
+their existing interfaces. No category target or new scientific result format
+is introduced by selecting a remote execution destination.
+
+#### Reuse and binary installation before compilation
+
+The default is to reuse a suitable installed environment. If a change is needed,
+prefer a maintained binary distribution that supplies a compatible Python,
+NumPy, SciPy and native math stack together, such as a suitable Conda/Anaconda
+environment. Source compilation is a fallback for an identified missing build
+or capability, not the first response to a missing command or an unexpected
+BLAS backend.
+
+1. Inspect the compute platform, site instructions, shared software, environment
+   modules and existing Conda prefixes. `conda env list` describes environments
+   known to that installation; it is not a complete inventory of site software.
+   Check package/build metadata before creating another environment.
+2. Distinguish an unloaded environment from an absent installation. A compiler
+   missing from `PATH` does not show that it is uninstalled. Inspect the site's
+   initialization script/module and compiler installation; for example, Intel
+   Fortran may be available as `ifx` even when `ifort` is absent. Load the selected
+   environment in the job rather than modifying global shell configuration.
+3. If the installed versions do not meet the scientific code's requirements,
+   use the existing package manager to inspect a binary installation plan in a
+   new prefix. Select the math backend as part of that plan. Do not overwrite
+   an active environment, silently replace Conda's math stack with pip wheels,
+   or change numerical algorithms to accommodate an unsuitable old package.
+   A separately qualified dependency update is preferable to rebuilding solely
+   to preserve incidental versions from an earlier experiment; record the new
+   resolved versions and do not claim the original environment is unchanged.
+4. Compile only the component for which the available binaries lack a required
+   feature or compatible build. Record that concrete gap, the source version,
+   build options and resulting libraries. Check the upstream build instructions
+   and the already installed compiler/runtime before installing another toolchain.
+
+For compatible compute nodes with a shared software filesystem, install once
+in a shared prefix and reuse it. Different jobs and agent sessions do not need
+separate package installations. Node-local working directories hold scratch,
+wavefunctions and MPS data; they are not a reason to replicate environments.
+Separate environments are justified by actual OS/architecture/ABI or dependency
+differences, not by the number of nodes. Keep package installation and scientific
+computation off login nodes where the site requires compute allocations.
+
+After qualification, retain the resolved package/build list, actual library
+observations and the command needed to select the environment. Reuse this record;
+do not rebuild or rerun the full qualification for every job. Concrete prefixes,
+hosts, accounts and activation paths belong in private deployment configuration.
+See Conda's [environment management](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)
+for prefix selection and exports. This is an installation workflow, not a new
+runtime controller or scientific admission gate.
+
+#### Native runtime qualification
+
+The person or agent creating or changing a numerical environment owns its
+runtime configuration and verification. A **qualified numerical environment**
+means that the selected package builds, actual native math libraries and
+numerical controls have been checked for the intended compute host. Successful
+imports, matching package versions or correct small numerical results alone do
+not establish that the intended backend and thread configuration are in use.
+The core installation checker does not perform this native-runtime qualification.
+
+Select the backend for the **actual compute host**, independently of the
+agent/submission host. CPU vendor and OS matter; `x86_64` alone does not identify
+Intel hardware.
+
+| Compute platform | Deployment choice | Per-job library settings |
+| --- | --- | --- |
+| Intel CPU on an OS supported by the selected MKL release | MKL-backed BLAS/LAPACK | `MKL_NUM_THREADS`, `OMP_NUM_THREADS` |
+| Apple Silicon/macOS | Qualified native Accelerate build | `VECLIB_MAXIMUM_THREADS` |
+| Other platforms | A supported, maintained native backend qualified with the numerical operations | Corresponding library settings; for example, `OPENBLAS_NUM_THREADS` for OpenBLAS |
+
+Use compatible package builds, following the upstream
+[NumPy](https://numpy.org/doc/stable/building/blas_lapack.html) and
+[SciPy](https://docs.scipy.org/doc/scipy/building/blas_lapack.html) instructions
+where a build is needed. Installing MKL, setting `MKL_NUM_THREADS`, or adding a
+library search path does not convert a package linked to another backend.
+Keep the BLAS integer ABI compatible with downstream extensions such as TeNPy;
+integer ABI is distinct from floating-point precision.
+
+Check `numpy.show_config()`, `scipy.show_config()` and the actual native
+libraries used by TeNPy and the selected eigensolver in the intended execution
+environment. Confirm applicable thread settings before numerical imports, and
+retain the observations with the selected ED/DMRG numerical controls. Resolve
+backend/configuration mismatches before describing the environment as qualified.
+`threadpoolctl` supplies observations for supported runtimes; an empty result
+does not establish absent BLAS or serial execution, in particular for Accelerate.
+Thread configuration is distinct from an enforced job-wide CPU limit; see the
+[execution semantics](../prototype/autotqft/execution/README.md#cpu-and-thread-semantics).
+
+Research agents normally reuse the supplied qualified environment. Revisit its
+configuration when changing dependencies or investigating contrary execution
+evidence; do not reinstall or repeat qualification for each experiment. C starts
+the selected command and sets its per-job thread environment; it neither selects
+nor qualifies the math library. Qualify replacements separately before using
+them for new commands, preserving environments used by active jobs. Keep concrete
+host settings and environment paths in ignored local configuration.
+
 ## Mathematical construction research
 
 Theory-category research can call the mathematical tools directly or use the
@@ -367,6 +494,29 @@ binding before R. `reopen` reads an original `CATEGORY.json`, including typed
 nonpositive outcomes, without importing a verifier or launching a process.
 Needed older formats use the public selected-format reader, not a second writer.
 The old `verification.closed_object` CLI is removed, without a forwarding shim.
+
+Native complete pentagon and both hexagon checks use the job's
+`JULIA_NUM_THREADS` default thread pool. Set it before launching the Python
+caller (for example `JULIA_NUM_THREADS=4`); `1` selects serial execution.
+Keep serial execution as the ordinary baseline; additional threads are an
+explicit job configuration supported by measured workload benefit. The verifier
+does not choose a thread count from rank or multiplicity, run an automatic
+calibration, or require a performance classifier before accepting an input.
+The same environment choice works inside an ordinary PBS job; requesting PBS
+CPUs alone does not configure Julia. Keep the pool within the actual allocated
+CPU capacity. This is within-category equation-block concurrency, not concurrent
+category requests, a distributed verifier or an F/R completion solver.
+The small Python scalar specialization remains serial and does not gain a Julia
+dependency. Existing qualified tensor/splitting/source proofs remain available.
+Only arithmetic with reviewed read-only operands is shared across native workers;
+relative number fields whose predicates mutate operands retain serial execution.
+Progress reports the actual and requested workers for each affected phase;
+runtime records report the default-pool capacity, not a promise of core use.
+Neither a worker failure nor unfinished coverage produces a positive proof.
+Choose concurrency from measured whole-path elapsed time and aggregate memory:
+workers share the complete immutable input but own their column indexes, row
+caches and progress counters. Small inputs may be slower with more threads.
+
 Optional
 `--splitting-basis`, `--coefficient-coordinates` and `--near-group-source`
 pass mathematical inputs to their qualified verifier routes, not cached
@@ -2471,8 +2621,11 @@ on the operator's `lattice_task` preparation. Omission adds no output preference
 State the scientific purpose in the research brief. The prepared task carries
 one `research_preference` text resource; `describe` exposes its value separately
 from `research_policy` permissions. The same tools, decisions and evidence
-standards apply to all three preferences. Feed a prepared task to `research_loop`
-through its existing `--proposal-task` option; no numerical mode is introduced.
+standards apply to all three preferences. For new hosted research, pass the
+prepared task to `research_host --proposal-task`; numerical work then uses
+ordinary physical files. The retained Study-format `research_loop` has its own
+older preparation/recovery interface and is not a fallback for unsupported
+physical inputs.
 
 Continuation preserves the active task preference. Importing earlier methods
 or history does not activate that earlier task's preference. To change the
@@ -2888,6 +3041,32 @@ return without `finish` is not scientific delivery. A pending return names the
 next attention time even when no numerical output has changed. Stopping the
 inference host does not stop an accepted calculation.
 
+The agent chooses the attention interval using actual execution stage, recent
+progress duration and the next possible decision or intervention. Review new
+initialization sooner; stable long iterations can justify a longer interval.
+Save the reason with the latest observation, original job/output references and
+next action in the existing pause record. The next invocation receives that
+same-role handoff and checks original jobs and changed output first; full notes
+and method help remain available on demand. There is no automatic stage
+classifier, walltime stop or numerical accuracy change in this mechanism.
+
+The persistent caller, not the prompt, owns re-entry. `research_invocation.supervise`
+honors the saved time across restart and without new output. A normal ordinary-file
+response with neither pause nor validated delivery is scheduled again using
+the configured fallback interval. Explicit interruption, nonretryable host
+failure and final delivery remain separate outcomes. The launcher command above
+runs one invocation only: use the following caller or an equivalent persistent
+caller for unattended research. Starting an invocation alone is not monitoring.
+Pause notes are advisory: structured JSON notes are rendered as text. An invalid
+attention record is retained with a visible diagnostic and uses the fallback
+review interval; it must not strand research or bypass scientific delivery checks.
+A pending record alone does not establish that its persistent caller is alive.
+On restart, the file host honors a latest committed pause even if the outer
+continuation checkpoint was not saved. A callback exception records
+`stage_incomplete` before propagating its diagnostic; it does not leave an old
+pending status or automatically retry scientific work. Process interruption
+is recognized before reading auxiliary terminal metadata.
+
 The optional lattice-to-numerics caller is
 `python -m autotqft.realization.research_host --help`. It consumes a prepared
 lattice task or committed research decision, prepares target-blind physical
@@ -2895,9 +3074,21 @@ inputs, follows numerical reviews, and returns completed evidence through the
 existing comparison/lattice decision loop. `--once` returns responsibility for
 pending re-entry to its caller. `--continue-episode` resumes the original
 workspace and jobs; it does not clone state arrays or resubmit calculations.
-The original `research_loop` CLI remains a distinct supported entrypoint.
+The original `research_loop` CLI remains available for explicitly selected
+Study-format episodes and their recovery. It is not the default for new hosted
+research. Its numerical preparation contains H only; it must not be used to
+bypass physical conditions unsupported by that older format. Existing scientific
+records retain their original readers and declared support. Numerical-owner
+review determines further retirement; this guidance does not delete those
+consumers or extend the successor with their protocol.
 
 ### Independent numerical session
+
+The following commands describe the retained **Study-format** interface.
+Use the ordinary-file research entry above for new numerical investigations.
+This section remains for interpreting and continuing explicitly selected older
+episodes; its selectors and operational policy are not requirements on the
+independent `autotqft.numerical` operations.
 
 Prepare inputs on the trusted handoff side. Select the operational cell,
 dimension and run budgets and the numerical quality tolerance for this study;

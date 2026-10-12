@@ -86,6 +86,9 @@ Review contractibility and boundary/region-size dependence. Microscopic regions
 can supply a labelled finite diagnostic even without an asymptotic plateau;
 do not silently call it a universal constant or automatically refuse to measure.
 Additional regions or sizes are useful when they can resolve that uncertainty.
+Consult the [entanglement notes](entanglement.md) when choosing disk/annulus
+subtractions, a cylinder width study or a conditional torus entropy contrast.
+They have different geometric premises and do not measure the same constant.
 
 For MES/S, state the candidate span, physical cuts/cycles and extraction
 assumptions. Separate optimizer convergence from finite nonorthogonality or
@@ -108,6 +111,13 @@ route: other extraction methods have their own assumptions and required data,
 and need not use MES. Absence of a qualified operation does not prove T is
 inaccessible by every method. Use an applicable qualified extraction relation;
 missing T can leave identity unresolved while intrinsic order remains supported.
+
+Three-cut overlaps contain phase information beyond S. When their physical
+premises hold, `modular.spins_from_three_cuts` uses the retained X21/X31 right
+phases to obtain conditional relative spins for explicit Abelian-attachment
+and vacuum hypotheses. Consult its help for conventions; assess the supported
+branches and cut/refinement dependence without choosing by target agreement.
+This does not require a microscopic twist, nor determine its framing phase.
 
 Compare extraction routes in the same frame and orientation. If an active
 operation maps `M1` to `M2 = A M1`, the cut overlap `M2† M1` is the adjoint of

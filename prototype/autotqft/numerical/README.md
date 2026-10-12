@@ -27,6 +27,12 @@ Use an available qualified operation when it fits; develop isolated scientific
 code when a concrete missing capability or measured cost justifies it, and check
 that code against suitable references. Inherit the job's numerical thread
 settings; change them only for an explicit allocation or measured reason.
+The optional compiled fixed-population binary ED action parallelizes independent
+output rows in shared memory, including momentum blocks. It uses
+`NUMBA_NUM_THREADS` from the caller's environment, set before importing Numba;
+the eigensolver remains SLEPc. Direct numerical calls require no execution backend.
+Other representations retain their existing NumPy actions. A thread allocation
+alone does not make every operation parallel or guarantee a speedup.
 Begin with practical small ED, or reuse qualified data that already supplies
 that baseline. Choose the next geometry, size, state count or permitted method
 from what it can resolve. Keep useful states for subsequent operations. Consult
@@ -34,6 +40,13 @@ the [ED research notes](ed-research.md) when planning spectra, geometry comparis
 or topological interpretation; operation help owns computational defaults.
 Inspect initialization and revisit numerical output, including quiet or waiting
 work. Elapsed time prompts review, not an automatic scientific rejection or stop.
+Choose the next review interval from the observed stage, iteration/sweep/sector
+duration, numerical trend and possible intervention; unfamiliar initialization
+needs earlier attention than established long iterations. When returning for
+later review, leave a concise account of the latest observation, original job
+and output locations, next decision and reason for that interval. On re-entry,
+inspect those jobs and changed output first; consult further notes and method
+help as needed. Useful independent analysis may continue while a job runs.
 
 Keep returned-pair accuracy, lowest-state coverage, a candidate low-energy
 manifold and a physical gap distinct. First investigate low-energy structure
@@ -82,6 +95,7 @@ why to stop; do not repeat work just to complete an irrelevant requested window.
 | Graded physical factor action, distinct from a passive chain reorder | `mps.permute` |
 | Explicit graded factor action and raw ED projection with direct subspace leakage | `vectors.permute`, `vectors.project` |
 | Phase-fixed two-cut representative, three-cut S and generators from an explicitly justified physical action | `modular.phase_fixed_overlap`, `modular.s_from_three_cuts`, `modular.from_action` |
+| Conditional relative-spin branches using retained three-cut phases and explicit attachment/vacuum hypotheses | `modular.spins_from_three_cuts` |
 
 DMRG constructs its input with `hamiltonian.mpo(model, charges=..., moduli=...)`.
 It shares physical interpretation, Hermiticity and declared-charge checks with
@@ -109,6 +123,10 @@ rearrangement, use `ordered_basis.indices(physical_factors)` instead of reusing
 the old integers. For a contract `geometry.torus_band(...)` result, retain
 `[geometry.factors[i] for i in band['factor_indices']]` as the physical selection.
 This lookup does not decide whether the region is suitable for TEE or MES.
+For lifted rectangular patches, `geometry.window(bounds)` includes basis
+offsets and reports full-period identifications and open-cell-box contact.
+The [entanglement notes](entanglement.md) explain region and method choices
+when needed; entropy arithmetic does not certify their physical applicability.
 
 The current ED/MPO construction paths require Hermiticity. Shared physical
 preparation checks the absolute adjoint-difference bound (default 1e-10 in input

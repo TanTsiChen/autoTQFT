@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from autotqft.execution import local
 from autotqft.realization import research_invocation as invocation
@@ -81,6 +82,68 @@ class InvocationTest(unittest.TestCase):
             return {'status': 'delivered'}
         self.assertEqual(invocation.supervise(step, state)['status'], 'delivered')
         self.assertGreaterEqual(visits[0], deadline)
+
+    def test_distinct_review_intervals_survive_a_real_caller_restart(self):
+        state = self.root/'continuation.json'
+        visits = self.root/'visits.jsonl'
+        script = """
+import json, pathlib, sys, time
+from autotqft.realization.research_invocation import supervise
+state, visits = map(pathlib.Path, sys.argv[1:])
+count = len(visits.read_text().splitlines()) if visits.exists() else 0
+def step():
+    global count
+    now = time.time()
+    delay = [.03, .17][count] if count < 2 else None
+    with visits.open('a') as stream:
+        stream.write(json.dumps({'at': now, 'delay': delay})+'\\n')
+    count += 1
+    return ({'status': 'research_pending', 'review_at': now+delay, 'reason': 'Review original output'}
+            if delay is not None else {'status': 'delivered'})
+supervise(step, state, follow=count > 0)
+"""
+        # First process leaves its pending record. A different caller resumes
+        # before that time and then follows the next, different requested time.
+        subprocess.run([sys.executable, '-c', script, str(state), str(visits)], check=True, timeout=5)
+        self.assertEqual(json.loads(state.read_text())['status'], 'research_pending')
+        subprocess.run([sys.executable, '-c', script, str(state), str(visits)], check=True, timeout=5)
+        rows = [json.loads(line) for line in visits.read_text().splitlines()]
+        self.assertEqual(len(rows), 3)
+        for previous, current in zip(rows, rows[1:]):
+            self.assertGreaterEqual(current['at'], previous['at']+previous['delay'])
+        self.assertEqual(json.loads(state.read_text())['status'], 'delivered')
+
+    def test_overdue_review_runs_without_waiting_for_new_output(self):
+        state = self.root/'overdue.json'
+        state.write_text(json.dumps({'status': 'research_pending', 'review_at': time.time()-60}))
+        with patch.object(invocation.time, 'sleep', side_effect=AssertionError('Already due')):
+            result = invocation.supervise(lambda: {'status': 'delivered'}, state)
+        self.assertEqual(result['status'], 'delivered')
+
+    def test_callback_failure_replaces_stale_pending_without_stopping_original_job(self):
+        job = self.submit('surviving-review', "import time;time.sleep(.15);print('original completed')")
+        path = self.root/'continuation.json'
+        path.write_text(json.dumps({'status': 'research_pending', 'review_at': time.time()-1}))
+        def step():
+            raise ValueError('Invalid retained delivery; do not accept it.')
+        with self.assertRaisesRegex(ValueError, 'Invalid retained delivery'):
+            invocation.supervise(step, path)
+        saved = json.loads(path.read_text())
+        self.assertEqual(saved['status'], 'stage_incomplete')
+        self.assertEqual(saved['error_type'], 'ValueError')
+        self.assertNotIn('review_at', saved)
+        deadline = time.monotonic()+5
+        while local.inspect(job)['status'] not in local.TERMINAL and time.monotonic() < deadline:
+            time.sleep(.02)
+        self.assertEqual(local.inspect(job)['status'], 'completed')
+        self.assertEqual(len(list((self.pool/'jobs').iterdir())), 1)
+
+    def test_explicit_process_interruption_does_not_depend_on_readable_terminal_metadata(self):
+        run = self.root/'broken-terminal'; run.mkdir()
+        (run/'turn.json').write_text('{')
+        for code in (130, 143, -signal.SIGTERM):
+            with self.subTest(code=code):
+                self.assertEqual(invocation.returned(run, code, delivered=True)['status'], 'host_interrupted')
 
     def test_terminal_cause_not_historical_words_decides_recovery(self):
         run = self.root / 'run'
@@ -167,6 +230,40 @@ class InvocationTest(unittest.TestCase):
         self.assertEqual(invocation.returned(run, -signal.SIGTERM)['status'], 'host_interrupted')
         (run/'turn.json').write_text('{"kind":"aborted"}')
         self.assertEqual(invocation.returned(run, 0)['status'], 'host_interrupted')
+
+    def test_structured_pause_notes_preserve_attention_and_original_bytes(self):
+        run = self.root/'structured-pause'; run.mkdir()
+        reason = {'latest_observation': {'iteration': 20, 'converged': 0},
+                  'next_decision': 'Inspect the original solve; iterates are not a spectrum.'}
+        path = run/'pending.json'
+        path.write_text(json.dumps({'reason': reason, 'review_at': time.time()+.04}))
+        before = path.read_bytes()
+        result = invocation.returned(run, 0)
+        self.assertEqual(result['status'], 'research_pending')
+        self.assertEqual(json.loads(result['reason']), reason)
+        self.assertEqual(result['review_at'], json.loads(before)['review_at'])
+        self.assertEqual(path.read_bytes(), before)
+        state = self.root/'attention.json'
+        invocation.supervise(lambda: result, state, follow=False)
+        self.assertEqual(invocation.supervise(lambda: {'status': 'delivered'}, state)['status'], 'delivered')
+
+    def test_bad_attention_record_remains_actionable_without_stranding_research(self):
+        run = self.root/'bad-pause'; run.mkdir()
+        path = run/'pending.json'
+        for raw in ['{', '[]', '{}', '{"reason":"Waiting", "review_at":"later"}',
+                    '{"reason":"Waiting", "review_at":true}',
+                    '{"reason":"Waiting", "review_at":NaN}']:
+            with self.subTest(record=raw):
+                path.write_text(raw)
+                before = time.time()
+                result = invocation.returned(run, 0, .01)
+                self.assertEqual(result['status'], 'research_pending')
+                self.assertGreaterEqual(result['review_at'], before+.01)
+                self.assertIn('attention_error', result)
+                self.assertIn('pending.json', result['reason'])
+                self.assertEqual(path.read_text(), raw)
+                self.assertEqual(invocation.returned(run, 130, .01)['status'], 'host_interrupted')
+                self.assertEqual(invocation.returned(run, 0, .01, delivered=True)['status'], 'delivered')
 
     def test_completed_worker_without_decision_does_not_schedule_unsupported_session_recovery(self):
         run = self.root/'completed'

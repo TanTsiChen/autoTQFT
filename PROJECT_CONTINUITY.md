@@ -879,8 +879,20 @@ to the linked library, such as `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and
 `OMP_NUM_THREADS`. Keep the settings in the child environment so concurrent
 jobs can have different allocations without changing the submitting process.
 The existing C execution boundary already supplies this environment.
+Compiled matrix-free ED also uses `NUMBA_NUM_THREADS`, independently of BLAS
+settings. C passes the same declared thread allocation before Numba is imported.
 
-A configured thread count is an available ceiling. Standard libraries may
+`threads=N` declares CPU occupation and sets supported library thread parameters;
+it does not itself enforce a process-wide CPU quota. Independent or nested
+thread pools can exceed N CPUs even when each library respects its setting.
+The person or agent preparing the environment follows
+[numerical environment setup](docs/INSTALL_AND_OPERATE.md#numerical-environment-setup)
+for compute-host backend selection and verification. Installed package names or
+thread variables alone do not establish actual linkage; C does not select it.
+The [execution guide](prototype/autotqft/execution/README.md#cpu-and-thread-semantics)
+separates declarations, library settings, enforcement and observations.
+
+Standard libraries may
 choose serial execution for small matrices or short kernels because thread
 dispatch costs more than the work. This is normal behavior, not a failed
 parallel configuration. Some standard sparse operations do not call BLAS at
@@ -890,6 +902,9 @@ Check the job environment and applicable library settings first. Use small
 full-diagonalization cases for correctness and sufficiently large actual
 requests for cost and parallel observations; do not require small tests to
 saturate their thread allocation or invent a single-core acceptance gate.
+Thread count includes sleeping workers; CPU time includes busy waiting.
+Neither alone measures useful parallel speedup. Compare the same complete
+numerical workload before changing runtime defaults.
 
 ### Choose languages per fixed workload
 

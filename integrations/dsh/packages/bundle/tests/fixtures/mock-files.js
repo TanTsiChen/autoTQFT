@@ -5,12 +5,24 @@ class FileMock extends LlmAdapter {
   step = 0
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream(options) {
+    if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'plain') {
+      const text = 'I will review the calculation later.'
+      yield { type: 'block-start', index: 0, blockType: 'text' }
+      yield { type: 'text-delta', index: 0, text }
+      yield { type: 'block-end', index: 0, block: { type: 'text', text } }
+      yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } }
+      yield { type: 'finish', reason: { kind: 'stop' } }
+      return
+    }
     const results = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const completed = results.some(r => r.status === 'completed')
     let operation, args
-    if (this.step === 0) {
+    if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'pause') {
+      if (this.step !== 0) throw new Error('Inference resumed after an accepted pause')
+      operation = 'pause'; args = { reason: 'Initialization reviewed; inspect original output at next review.', review_after_seconds: .08 }
+    } else if (this.step === 0) {
       operation = 'write'; args = { path: 'check.py', text: `import os\nfrom pathlib import Path\nassert not any(k in os.environ for k in ('CODEX_HOME','AUTOTQFT_CODEX_HOME','OPENAI_API_KEY','AUTOTQFT_COMPARISON_TASK'))\nassert Path(${JSON.stringify(process.env.AUTOTQFT_MOCK_FILES_INPUT)}).read_text() == 'selected original'\nPath('observation.txt').write_text('read selected original; authentication absent')\nprint('COMPLETED_CONTROL')\n` }
     } else if (this.step === 1) {
       operation = 'run'; args = { name: 'control', script: 'check.py', memory_bytes: 67108864, threads: 1 }

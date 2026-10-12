@@ -93,6 +93,8 @@ prototype/autotqft/evidence/scalar_batch_test.py,claim-scoped
 prototype/autotqft/execution/__init__.py,live-core
 prototype/autotqft/execution/local.py,live-core
 prototype/autotqft/execution/local_test.py,claim-scoped
+prototype/autotqft/execution/pbs.py,live-core
+prototype/autotqft/execution/pbs_test.py,claim-scoped
 prototype/autotqft/identity/__init__.py,live-core
 prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/complete_scalar_test.py,claim-scoped
@@ -428,6 +430,7 @@ prototype/jl/src/CyclicNearGroupCuntzCategory.jl,live-core
 prototype/jl/src/CyclicNearGroupInvariantArtifact.jl,live-core
 prototype/jl/src/CyclicNearGroupInvariantTarget.jl,live-core
 prototype/jl/src/CyclicNearGroupSeedExactification.jl,claim-scoped
+prototype/jl/src/EquationBlocks.jl,live-core
 prototype/jl/src/Exact.jl,live-core
 prototype/jl/src/ExactIdeals.jl,live-core
 prototype/jl/src/GaugeClasses.jl,live-core
@@ -455,6 +458,7 @@ prototype/jl/test_support/MatrixPresentationFixtures.jl,claim-scoped
 prototype/jl/unitary_modular_driver.jl,live-core
 prototype/jl/unitary_witness_test.jl,claim-scoped
 prototype/jl/verify_batch.jl,claim-scoped
+prototype/jl/verify_parallel_test.jl,claim-scoped
 prototype/jl/verify_scalar_progress_test.jl,claim-scoped
 prototype/kac_backend.py,claim-scoped
 prototype/kac_backend_test.py,claim-scoped

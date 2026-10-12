@@ -1,6 +1,7 @@
 """Real process controls for the thin ordinary-command execution boundary."""
 
 import json
+import importlib.util
 import os
 from pathlib import Path
 import signal
@@ -128,9 +129,19 @@ class LocalCommandTest(unittest.TestCase):
 
     def test_thread_environment_is_set_before_child_imports(self):
         code = 'import json,os; print(json.dumps({k:os.environ[k] for k in '+repr(local.THREAD_ENV)+'}))'
-        job = self.submit('threads', code, threads=2, env={'OMP_NUM_THREADS':'99'})
+        job = self.submit('threads', code, threads=2,
+                          env={'OMP_NUM_THREADS':'99', 'NUMBA_NUM_THREADS':'99'})
         result = self.complete(job)
         self.assertEqual(set(json.loads(Path(result['log']).read_text()).values()), {'2'})
+
+    @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
+    def test_child_numba_pool_uses_the_declared_allocation(self):
+        job = self.submit('numba-threads',
+            'import json; from numba import config,get_num_threads; '
+            'print(json.dumps([config.NUMBA_NUM_THREADS,get_num_threads()]))',
+            threads=2, env={'NUMBA_NUM_THREADS':'99'})
+        result = self.complete(job)
+        self.assertEqual(json.loads(Path(result['log']).read_text()), [2, 2])
 
     def test_thread_occupation_can_wait_even_when_memory_fits(self):
         code = "from pathlib import Path; import time;\nwhile not Path('release').exists(): time.sleep(.02)"
@@ -659,7 +670,8 @@ class LocalCommandTest(unittest.TestCase):
         site = self.root/'bootstrap'; site.mkdir()
         (site/'sitecustomize.py').write_text("import sys,time\nfrom pathlib import Path\nif '--command' in sys.argv:\n Path('launcher-ready').touch()\n while not Path('launcher-release').exists(): time.sleep(.02)\n")
         code = "from pathlib import Path; Path('unwanted').touch()"
-        job = self.submit('startup', code, env={'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')})
+        with patch.dict(os.environ,{'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')}):
+            job = self.submit('startup', code)
         self.wait_file('launcher-ready')
         state = self.lose_driver(job)
         self.assertNotIn('command_process', state)
@@ -698,9 +710,9 @@ class LocalCommandTest(unittest.TestCase):
                     if before_publication:
                         argv = [executable, '-B', str(wrapper), argv[-1]]
                     return spawn(executable, argv, env, **kwargs)
-                with patch.object(local.os, 'posix_spawn', launch):
-                    job = self.submit(name, f'from pathlib import Path; Path({str(unwanted)!r}).touch()',
-                        env={'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')})
+                with patch.object(local.os, 'posix_spawn', launch), \
+                        patch.dict(os.environ,{'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')}):
+                    job = self.submit(name, f'from pathlib import Path; Path({str(unwanted)!r}).touch()')
                 try:
                     self.wait_file(ready)
                     if before_publication:
@@ -730,8 +742,8 @@ class LocalCommandTest(unittest.TestCase):
         (site/'sitecustomize.py').write_text(
             "import sys,time\nfrom pathlib import Path\nif '--command' in sys.argv:\n"
             " Path('launcher-ready').touch()\n while not Path('launcher-release').exists(): time.sleep(.02)\n")
-        job = self.submit('lost-before-exec', "from pathlib import Path; Path('unwanted').touch()",
-                          env={'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')})
+        with patch.dict(os.environ,{'PYTHONPATH': str(site)+os.pathsep+os.environ.get('PYTHONPATH', '')}):
+            job = self.submit('lost-before-exec', "from pathlib import Path; Path('unwanted').touch()")
         self.wait_file('launcher-ready')
         self.assertTrue(self.lose_driver(job)['resources_held'])
         following = self.submit('next', 'print(1)')
@@ -814,6 +826,47 @@ class LocalCommandTest(unittest.TestCase):
         state = self.until(job, lambda x: x['status'] in local.TERMINAL)
         self.assertEqual(state['returncode'], reference.returncode)
         self.assertEqual((job/'output.log').read_bytes(), reference.stdout)
+
+    def test_native_locale_matches_inherited_and_explicit_environment(self):
+        command=['/bin/sh','-c',
+            'printf "%s\\n" "${LANG+x}:$LANG" "${LC_CTYPE+x}:$LC_CTYPE" "${LC_ALL+x}:$LC_ALL"']
+        cases=[(None,{}), ('',{}), ('C',{}), ('POSIX',{}),
+               (None,{'LC_CTYPE':'C'}), ('C',{'LC_CTYPE':''}),
+               (None,{'LANG':'C'}), ('C',{'LC_ALL':'C','LANG':'POSIX'})]
+        for index,(inherited,overrides) in enumerate(cases):
+            with self.subTest(case=index):
+                with patch.dict(os.environ,{'LANG':'C'}):
+                    os.environ.pop('LC_ALL',None)
+                    if inherited is None: os.environ.pop('LC_CTYPE',None)
+                    else: os.environ['LC_CTYPE']=inherited
+                    reference=subprocess.run(command,env=dict(os.environ,**overrides),capture_output=True)
+                    job=local.submit(self.pool,f'locale-{index}',command,cwd=self.root,
+                                     memory_bytes=60,threads=1,env=overrides)
+                    self.jobs.append(job)
+                state=self.until(job,lambda x:x['status'] in local.TERMINAL and not x['resources_held'])
+                self.assertEqual(state['returncode'],reference.returncode)
+                self.assertEqual((job/'output.log').read_bytes(),reference.stdout)
+
+    def test_scientific_python_settings_do_not_configure_the_command_bootstrap(self):
+        command=['/bin/sh','-c','printf "%s\\n" "$PYTHONHOME" "$PYTHONPATH" "$OMP_NUM_THREADS"; exit 17']
+        job=local.submit(self.pool,'non-python',command,cwd=self.root,memory_bytes=60,threads=1,
+                         env={'PYTHONHOME':'not-a-python-home','PYTHONPATH':'not-a-python-path',
+                              'OMP_NUM_THREADS':'99'})
+        self.jobs.append(job)
+        state=self.until(job,lambda x:x['status'] in local.TERMINAL and not x['resources_held'])
+        self.assertEqual(state['returncode'],17)
+        self.assertEqual((job/'output.log').read_text().splitlines(),
+                         ['not-a-python-home','not-a-python-path','1'])
+
+    def test_scientific_startup_hook_runs_only_in_the_selected_program(self):
+        site=self.root/'science-site'; site.mkdir()
+        marker=self.root/'scientific-starts'
+        (site/'sitecustomize.py').write_text(
+            'from pathlib import Path\nwith Path('+repr(str(marker))+').open("a") as stream: stream.write("started\\n")\n')
+        job=self.submit('startup-owner','print("science")',env={'PYTHONPATH':str(site)})
+        self.complete(job)
+        self.assertEqual(marker.read_text().splitlines(),['started'])
+        self.assertEqual((job/'output.log').read_text(),'science\n')
 
 
 if __name__ == '__main__':

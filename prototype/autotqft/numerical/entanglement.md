@@ -1,0 +1,90 @@
+# Entanglement evidence
+
+Read this when selecting or interpreting an entropy measurement. An accurate
+entropy is a property of a specified state and partition; its topological
+interpretation needs additional physical premises. None of these observations
+is a mandatory gate on another measurement or a standalone phase classifier.
+
+## Regions and state coordinates
+
+Use the lattice contract's physical geometry and the basis saved with each
+state. `Geometry.window(bounds)` samples a half-open box in **cell coordinates**
+including basis offsets. The intervals are in cell units, not fractions of
+the full torus. For skew primitive vectors the physical box is a parallelogram.
+The returned lifted cells permit inspection of the actual positions.
+A coordinate seam is harmless; an interval spanning a full periodic direction
+is different and appears in `periodic_full_axes`. On an open direction,
+`open_cell_boundary_axes` describes contact with the reference-cell box,
+not a proof about the model's microscopic edge termination.
+
+A selection is not a discrete-connectivity certificate. Inspect sparse or
+pinched samples and the relevant unions at the physical scale. Do not silently
+use arbitrary interaction bonds as a spatial mesh. A valid small continuum
+region may contain too few factors for the intended subtraction.
+
+Map each selection to the current state order:
+
+```python
+window = geometry.window(bounds)
+physical = [geometry.factors[i] for i in window["factor_indices"]]
+region = basis.indices(physical)
+```
+
+Keep the bounds, physical factors and relevant unions with the measurement.
+For example a rectangle split into lower-left A, lower-right B and upper C
+has the KP boundary arrangement before sampling. Translate or enlarge it
+within the sample when that tests a material finite-region uncertainty.
+A rectangular LW annulus instead has opposing A/C pieces and two separated
+connecting B pieces; its hole and all components must survive sampling.
+A torus band supplied by `geometry.torus_band` has two winding boundaries.
+Neither an ordinary interval along a tensor chain nor every torus band is
+a contractible physical disk.
+
+## What each method measures
+
+| Construction | Required information | Conditional interpretation |
+| --- | --- | --- |
+| KP disk partition | von Neumann entropies of A, B, C and their unions with the disk boundary arrangement | Signed finite subtraction; a controlled bulk-region regime can approach log(D). |
+| LW annulus | AB, BC, disconnected B and ABC, with separated connecting pieces and an actual hole | Half the signed entropy combination approaches log(D) in its applicable bulk regime. |
+| Cylinder intercept | Matched bulk state/sector, several circumferences and justified boundary contribution | For one entanglement boundary, S_a(L) = alpha L - log(D/d_a) plus finite corrections. Changing only cylinder length is not this width fit. |
+| Torus entropy contrast | Renyi-2 minimum **and maximum** in the same candidate span on the same noncontractible cut | For a complete Abelian topological MES space with the appropriate common boundary contribution, the contrast approaches log(q). It is not the single-disk log(D). |
+
+KP and LW can use a bulk patch on a torus or in a finite cylinder's interior.
+A physical open edge and its boundary condition are separate contributions.
+Record signed finite values, component entropies, state choice, region size
+and boundary count. Do not force a microscopic value to be positive or to
+equal a theoretical constant. These premises follow the constructions of
+[Kitaev–Preskill](https://arxiv.org/abs/hep-th/0510092) and
+[Levin–Wen](https://arxiv.org/abs/cond-mat/0510613).
+
+The torus Renyi-2 contrast used by
+[Zhu–Sheng–Haldane](https://arxiv.org/abs/1305.2255) compares coherent
+superpositions, not the classical entropy of an equal mixture. Finding MES
+minima alone does not find the maximum. Keep the measured extrema and their
+search/cut sensitivity; no universal formula converts arbitrary non-Abelian
+or incomplete-subspace contrasts to D. Even two locally distinguishable
+ferromagnetic product rays span a space with contrast log(2). Thus the contrast
+needs independent evidence about the low-energy manifold and its origin.
+D inferred from S is also useful, but is not independent entropy evidence.
+
+## ED and native MPS calculations
+
+For ED, `vectors.entropy` gives von Neumann and Renyi-2 entropies of explicit
+graded cuts. `vectors.schmidt_blocks` can supply coefficients for a scoped
+observable calculation with standard numerical routines; no new state solve
+is needed to form a coherent ray in the supplied span. Optimization returns
+candidates and diagnostics, not a proof of a global extremum or MES completeness.
+
+For MPS, `mps.entropy(..., n=1)` and `n=2` are distinct native measurements.
+Keep states canonically prepared and use the documented segment/segment2/bond
+or swap path. Inspect the actual swap truncation and refine it when needed.
+Converged DMRG energy does not by itself qualify a new reordered cut.
+Check constituent entropies as well as their subtraction: errors can cancel
+in the final number. Reuse an existing suitable state; changing a region
+alone does not require rerunning DMRG.
+
+Useful finite evidence need not reach a thermodynamic theorem. Decide whether
+another region, width, state refinement or method could distinguish the
+remaining physical explanations. An unresolved entropy constant does not
+erase other positive evidence of intrinsic order, and agreement with an
+entropy constant does not establish order by itself.

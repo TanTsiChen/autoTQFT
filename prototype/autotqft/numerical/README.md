@@ -123,6 +123,10 @@ rearrangement, use `ordered_basis.indices(physical_factors)` instead of reusing
 the old integers. For a contract `geometry.torus_band(...)` result, retain
 `[geometry.factors[i] for i in band['factor_indices']]` as the physical selection.
 This lookup does not decide whether the region is suitable for TEE or MES.
+For lifted rectangular patches, `geometry.window(bounds)` includes basis
+offsets and reports full-period identifications and open-cell-box contact.
+The [entanglement notes](entanglement.md) explain region and method choices
+when needed; entropy arithmetic does not certify their physical applicability.
 
 The current ED/MPO construction paths require Hermiticity. Shared physical
 preparation checks the absolute adjoint-difference bound (default 1e-10 in input

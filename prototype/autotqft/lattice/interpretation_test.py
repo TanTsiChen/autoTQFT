@@ -208,6 +208,58 @@ class SourceActions(unittest.TestCase):
 
 
 class GeometryDefinitions(unittest.TestCase):
+    def test_physical_windows_match_lifted_images_including_basis_offsets(self):
+        from fractions import Fraction
+        from itertools import product
+        lattice = {'vectors': [[2, 1], [0, 3]], 'origin': [7, -11], 'basis': [
+            {'id': 'a', 'position': [0, 0]},
+            {'id': 'b', 'position': [{'rational': [2, 3]}, {'rational': [4, 3]}]}]}
+        instance = {'shape': [4, 3], 'periodic': [True, True]}
+        bounds = [[3.5, 5.25], [-.5, 1.25]]
+        for order in (None, {'axes': [0, 1], 'basis': ['b', 'a']}):
+            geometry = Geometry(lattice, instance, order)
+            for dx, dy in [(0, 0), (400, -300)]:
+                selected = geometry.window([[a+dx, b+dx] if i == 0 else [a+dy, b+dy]
+                                            for i, (a, b) in enumerate(bounds)])
+                actual = {geometry.factors[i]: tuple(c) for i, c in
+                          zip(selected['factor_indices'], selected['image_cells'])}
+                expected = {}
+                for x, y, basis, sx, sy in product(range(4), range(3), ('a', 'b'), range(-2, 3), range(-2, 3)):
+                    delta = Fraction(1, 3) if basis == 'b' else 0
+                    ux, uy = x+4*sx+delta, y+3*sy+delta
+                    if 3.5 <= ux < 5.25 and -.5 <= uy < 1.25:
+                        expected[((x, y), basis)] = (x+4*sx+dx, y+3*sy+dy)
+                self.assertEqual(actual, expected)
+                self.assertEqual(selected['periodic_full_axes'], [])
+                self.assertEqual(selected['open_cell_boundary_axes'], [])
+                # Lifted cells give the same physical point up to whole periods.
+                for factor, cell in actual.items():
+                    point = geometry.position(cell, factor[1])
+                    original = geometry.position(*factor)
+                    self.assertEqual(point, tuple(original[j]+sum(
+                        (cell[a]-factor[0][a])*geometry.vectors[a][j] for a in range(2)) for j in range(2)))
+
+    def test_windows_distinguish_coordinate_seams_full_cycles_and_open_edges(self):
+        definition = {'vectors': [[1, 0], [0, 1]], 'basis': [{'id': 'a', 'position': [0, 0]}]}
+        geometry = Geometry(definition, {'shape': [4, 4], 'periodic': [True, True]})
+        patch = geometry.window([[3.5, 5.5], [.5, 2.5]])
+        self.assertEqual({tuple(c) for c in patch['image_cells']}, {(4, 1), (5, 1), (4, 2), (5, 2)})
+        self.assertEqual(patch['periodic_full_axes'], [])
+        strip = geometry.window([[3.5, 7.5], [.5, 2.5]])
+        self.assertEqual(strip['periodic_full_axes'], [0])
+        self.assertEqual(len(strip['factor_indices']), 8)
+        cylinder = Geometry(definition, {'shape': [4, 4], 'periodic': [True, False]})
+        interior = cylinder.window([[3.5, 5.5], [.5, 2.5]])
+        self.assertEqual(interior, patch)
+        edge = cylinder.window([[3.5, 5.5], [-.5, 1.5]])
+        self.assertEqual(edge['open_cell_boundary_axes'], [1])
+        self.assertEqual({c[1] for c in edge['image_cells']}, {0, 1})
+        self.assertEqual(geometry.window([[.1, .2], [.1, .2]])['factor_indices'], [])
+        for bounds in ([[0, 5], [0, 1]], [[0, 0], [0, 1]], [[1, 0], [0, 1]],
+                       [[0, 1]], [[0, float('nan')], [0, 1]]):
+            with self.subTest(bounds=bounds), self.assertRaises(DefinitionError):
+                geometry.window(bounds)
+
     def test_torus_band_uses_positions_and_survives_affine_and_chain_changes(self):
         from fractions import Fraction
         lattice = {'vectors': [[1, 0], [0, 1]], 'origin': [7, -3], 'basis': [

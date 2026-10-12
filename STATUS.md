@@ -62,6 +62,20 @@ NF/NFR and cold proof reads. Remote CI passes and #214 is closed. The frozen
 research source and original result remain unchanged.
 The researcher is reassessing source candidates and known-parent comparisons,
 not restarting that verification or C12. No new category is established.
+The [#249 parallel-verifier delivery](docs/reports/theory-verifier-parallelism-2026-10-11.md)
+preserves complete scalar/matrix predicates, typed failures and original proof
+readers, with per-job native equation-block concurrency. The qualified complete
+rank-17/max-15 N/F/R workload establishes a useful parallel case, not a universal
+speedup or a rank/multiplicity threshold. The
+[granularity follow-through](docs/reports/theory-verifier-parallelism-2026-10-11.md#matrix-granularity-follow-through--2026-10-12)
+also addresses cheap scalar and matrix-encoded inputs without per-predicate
+dispatch, preserving complete mathematics and row-local contraction reuse.
+The report separates source-specific timings, allocations and sampled memory.
+Thread count remains an explicit existing job setting; mutable relative-field
+operands retain serial execution. PR #255 isolates the delivery against reviewed
+main `07c9c6561`; the latest correction needs independent review before merge and
+consumer receiving. It neither improves unknown-F/R solving nor changes the
+running researcher's frozen verifier or other sessions' in-flight work.
 The [concurrent C7 multiplicity-two review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#concurrent-c7-multiplicity-two-scientific-review--2026-10-09)
 independently replays three restricted source exclusions, their complete affine
 reductions and conditional indicator arithmetic. It finds no defect in those

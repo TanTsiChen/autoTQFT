@@ -494,6 +494,29 @@ binding before R. `reopen` reads an original `CATEGORY.json`, including typed
 nonpositive outcomes, without importing a verifier or launching a process.
 Needed older formats use the public selected-format reader, not a second writer.
 The old `verification.closed_object` CLI is removed, without a forwarding shim.
+
+Native complete pentagon and both hexagon checks use the job's
+`JULIA_NUM_THREADS` default thread pool. Set it before launching the Python
+caller (for example `JULIA_NUM_THREADS=4`); `1` selects serial execution.
+Keep serial execution as the ordinary baseline; additional threads are an
+explicit job configuration supported by measured workload benefit. The verifier
+does not choose a thread count from rank or multiplicity, run an automatic
+calibration, or require a performance classifier before accepting an input.
+The same environment choice works inside an ordinary PBS job; requesting PBS
+CPUs alone does not configure Julia. Keep the pool within the actual allocated
+CPU capacity. This is within-category equation-block concurrency, not concurrent
+category requests, a distributed verifier or an F/R completion solver.
+The small Python scalar specialization remains serial and does not gain a Julia
+dependency. Existing qualified tensor/splitting/source proofs remain available.
+Only arithmetic with reviewed read-only operands is shared across native workers;
+relative number fields whose predicates mutate operands retain serial execution.
+Progress reports the actual and requested workers for each affected phase;
+runtime records report the default-pool capacity, not a promise of core use.
+Neither a worker failure nor unfinished coverage produces a positive proof.
+Choose concurrency from measured whole-path elapsed time and aggregate memory:
+workers share the complete immutable input but own their column indexes, row
+caches and progress counters. Small inputs may be slower with more threads.
+
 Optional
 `--splitting-basis`, `--coefficient-coordinates` and `--near-group-source`
 pass mathematical inputs to their qualified verifier routes, not cached

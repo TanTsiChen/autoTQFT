@@ -595,6 +595,14 @@ positive NF proof. Attempt provenance separately binds its producing occurrence;
 equal NF bytes from a different attempt do not replace that provenance.
 The solver request itself carries only the NF input, not its proof.
 Completed reads use original records and archives without executing verification.
+Within a native verification, `EquationBlocks.jl` traverses independent exact
+equation blocks using the ordinary Julia thread pool. `ClosedScalar.jl` and
+`Verify.jl` still own their predicates, completeness and counterexamples; the
+block executor owns only bounded iterator admission, private scratch and progress
+publication. It introduces no process, queue, saved partial proof or scientific
+policy. Mutable relative-field arithmetic stays serial. Input reconstruction,
+coefficient-field preparation and qualified structural proofs retain their
+existing owners; parallel generic equations do not replace those reductions.
 Unfinished whole-ring reuse compares only its actual producing sources/runtime,
 then re-verifies the imported complete return. It never applies that source
 comparison to completed databases.

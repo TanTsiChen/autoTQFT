@@ -201,6 +201,10 @@ if [ "$theory" -eq 1 ]; then
             "$method_suite.MethodDevelopmentConfinementTest.test_generated_code_cannot_reach_the_network_child_processes_the_checkout_or_the_ledger"
     fi
 
+    echo "suite: complete exact verifier block execution"
+    "$JULIA_BIN" --startup-file=no --history-file=no \
+        --project="$JULIA_VERIFY_PROJECT" jl/verify_parallel_test.jl
+
     echo "suite: development_push_scientific_kernel.jl"
     "$JULIA_BIN" --startup-file=no --history-file=no \
         --project="$JULIA_VERIFY_PROJECT" \

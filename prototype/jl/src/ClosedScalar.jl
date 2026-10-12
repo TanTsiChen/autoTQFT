@@ -8,6 +8,7 @@ admission, or product state.
 module ClosedScalar
 
 using ..SpecIO
+using ..EquationBlocks
 using ..SpecIO.Exact: QQb
 using Nemo
 
@@ -188,7 +189,7 @@ Both primary consumers establish metadata and based-ring validity before this
 extension. The batch consumer may reuse only its exactly matched N proof;
 no F verdict or equation is reused.
 """
-function verify_fusion_extension(loaded; progress = nothing)
+function verify_fusion_extension(loaded; progress = nothing, threads=Threads.nthreads(:default))
     labels, unit, Nd, Ftab, _ = loaded.data
     any(n > 1 for n in values(Nd)) &&
         return (:UNSUPPORTED, "scalar checker does not support fusion multiplicity N>1")
@@ -239,33 +240,36 @@ function verify_fusion_extension(loaded; progress = nothing)
     pentagon_progress = start_progress(
         progress, "SCALAR_PENTAGON",
         () -> _scalar_pentagon_equation_count(labels, Nc; support = support))
-    for a in labels, b in labels, c in labels, d in labels, e in labels,
-        f in support.outputs[(a,b)], g in support.left[(d,e)],
-        k in support.right[(a,e)], l in support.outputs[(c,d)]
-        # Both sides contain vertices (f,c,g) and (b,l,k). A missing vertex
-        # proves this original row is 0=0; still account for it in progress.
-        if Nc(f,c,g) && Nc(b,l,k)
-            lhs = FK(f,c,d,e,g,l) * FK(a,b,l,e,f,k)
-            rhs = Z
-            for h in support.outputs[(b,c)]
-                Nc(a,h,g) && Nc(h,d,k) || continue
-                rhs += FK(a,b,c,g,f,h) * FK(a,h,d,e,g,k) * FK(b,c,d,k,h,l)
+    blocks = ((a,b,c,d,e) for a in labels for b in labels for c in labels
+              for d in labels for e in labels)
+    failure = EquationBlocks.check_blocks(blocks; progress=pentagon_progress, threads=threads) do _, (a,b,c,d,e), tracker
+        local f,g,k,l,h,lhs,rhs
+        for f in support.outputs[(a,b)], g in support.left[(d,e)],
+            k in support.right[(a,e)], l in support.outputs[(c,d)]
+            # Missing vertices prove this original row is 0=0, not an omission.
+            if Nc(f,c,g) && Nc(b,l,k)
+                lhs = FK(f,c,d,e,g,l) * FK(a,b,l,e,f,k)
+                rhs = Z
+                for h in support.outputs[(b,c)]
+                    Nc(a,h,g) && Nc(h,d,k) || continue
+                    rhs += FK(a,b,c,g,f,h) * FK(a,h,d,e,g,k) * FK(b,c,d,k,h,l)
+                end
+                if !iszero(lhs - rhs)
+                    fail_progress!(tracker, (a,b,c,d,e,f,g,k,l))
+                    return (:DISPROVED, "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
+                end
             end
-            if !iszero(lhs - rhs)
-                pentagon_progress === nothing || fail_progress!(
-                    pentagon_progress, (a,b,c,d,e,f,g,k,l))
-                return (:DISPROVED, "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
-            end
+            advance_progress!(tracker, (a,b,c,d,e,f,g,k,l))
         end
-        pentagon_progress === nothing || advance_progress!(
-            pentagon_progress, (a,b,c,d,e,f,g,k,l))
+        nothing
     end
+    failure === nothing || return failure
     finish_progress!(pentagon_progress)
     return (:PROVED, "all pentagon equations hold")
 end
 
 function verify_braiding(
-        loaded; progress = nothing)
+        loaded; progress = nothing, threads=Threads.nthreads(:default))
     labels, unit, Nd, Ftab, Rtab = loaded.data
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
     FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
@@ -296,9 +300,12 @@ function verify_braiding(
     hexagon_progress = start_progress(
         progress, "SCALAR_HEXAGON",
         () -> _scalar_hexagon_predicate_count(labels, Nc))
-    for a in labels, b in labels, c in labels, d in labels, e in labels
-        Nc(e, b, d) || continue
-        for g in labels; Nc(a, g, d) || continue
+    blocks = ((a,b,c,d,e) for a in labels for b in labels for c in labels
+              for d in labels for e in labels if Nc(e,b,d))
+    failure = EquationBlocks.check_blocks(blocks; progress=hexagon_progress, threads=threads) do _, (a,b,c,d,e), tracker
+        local g,f,F0,lhs1,lhs2,rhs1,rhs2,fac
+        for g in labels
+            Nc(a, g, d) || continue
             F0 = FK(a, c, b, d, e, g)
             lhs1 = R(c, a, e) * F0 * R(c, b, g)
             lhs2 = Rinv(a, c, e) * F0 * Rinv(b, c, g)
@@ -310,29 +317,19 @@ function verify_braiding(
                 rhs2 += fac * Rinv(f, c, d)
             end
             if !iszero(lhs1 - rhs1)
-                hexagon_progress === nothing ||
-                    fail_progress!(
-                        hexagon_progress, (a, b, c, d, e, g);
-                        orientation = "hexR")
+                fail_progress!(tracker, (a, b, c, d, e, g); orientation="hexR")
                 return (:DISPROVED, "hexR ($a,$b,$c,$d,$e,$g)")
             end
-            hexagon_progress === nothing ||
-                advance_progress!(
-                    hexagon_progress, (a, b, c, d, e, g);
-                    orientation = "hexR")
+            advance_progress!(tracker, (a, b, c, d, e, g); orientation="hexR")
             if !iszero(lhs2 - rhs2)
-                hexagon_progress === nothing ||
-                    fail_progress!(
-                        hexagon_progress, (a, b, c, d, e, g);
-                        orientation = "hexRinv")
+                fail_progress!(tracker, (a, b, c, d, e, g); orientation="hexRinv")
                 return (:DISPROVED, "hexRinv ($a,$b,$c,$d,$e,$g)")
             end
-            hexagon_progress === nothing ||
-                advance_progress!(
-                    hexagon_progress, (a, b, c, d, e, g);
-                    orientation = "hexRinv")
+            advance_progress!(tracker, (a, b, c, d, e, g); orientation="hexRinv")
         end
+        nothing
     end
+    failure === nothing || return failure
     finish_progress!(hexagon_progress)
     return (:PROVED, "both hexagon equations hold")
 end

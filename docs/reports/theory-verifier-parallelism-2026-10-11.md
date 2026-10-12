@@ -1,0 +1,226 @@
+# Complete exact verifier block parallelism
+
+Issue: [#249](https://github.com/TanTsiChen/autoTQFT/issues/249).
+Implementation baseline: `e0a501f2a597fdc86796484660d73d928e52dbae`.
+Publication base: reviewed main `07c9c6561`.
+Status: implementation and selected qualification complete; standalone review
+candidate, with independent review, merge and receiver adoption still separate.
+This is a finite verifier-efficiency repair,
+not a new research framework or completion of the joint release.
+
+## Scope and resulting chain
+
+The unchanged public path is complete supplied N/F or N/F/R -> exact verification
+-> original evidence -> cold read. Existing splitting-basis, tensor and qualified
+source reductions remain available. Verification of supplied data neither solves
+missing F/R nor requires a constructor, family label or research route.
+
+The scalar and matrix pentagon/hexagon traversals use one in-process block
+iterator. `EquationBlocks.jl` owns only bounded worker admission, private scratch,
+joined errors and progress aggregation. The mathematical kernels own every
+predicate. There is no equation-level subprocess/PBS job, saved partial proof,
+global result cache or new scheduling protocol.
+
+Scalar blocks retain all original inner predicates, including support-certified
+zero equalities. Matrix blocks are complete input rows, not only object-label
+blocks: a dominant high-multiplicity object can use several workers without
+repeating each row's prefix contraction for every output entry. The existing
+strict-unit identities remain mathematically justified reductions, not omitted
+tests. R inverses, associator preparation and coefficient-field selection remain
+serial; requesting more CPUs is not a promise to parallelize those operations.
+
+The existing `JULIA_NUM_THREADS` job environment selects the default Julia pool;
+one means serial. Python's small scalar specialization stays native-free.
+No new public mathematical parameter or input format is required. Progress
+records phase counts, coordinates when observed, requested/actual worker counts
+and failures. A completed phase reports the complete count; intermediate counts
+need not follow serial equation order. Runtime metadata records thread capacity,
+not achieved CPU utilization.
+
+## Arithmetic and ownership review
+
+The inspected Nemo/Hecke implementation distinguishes readonly exact operands
+from mutable arithmetic. QQbar, rational and absolute simple-number-field
+operations used here allocate their results and can share the validated input.
+Hecke relative-field `iszero` and equality call `reduce!` on operands. These
+retain the original serial route; they are not rejected, silently converted or
+copied wholesale per worker. This qualification covers the selected operations
+and tested environment, not every operation supplied by those libraries.
+
+The full N/F/R tables are shared read-only. Each worker owns its RHS column
+index, row-local prefix/product caches and progress counter. Private indexes may
+overlap in their referenced columns, so memory is measured, not assumed constant.
+Only iterator admission and coarse progress publication take shared locks; exact
+equations do not take a global arithmetic lock. Every started worker joins before
+return. Exceptions, including one concurrent with a mathematical counterexample,
+remain operational failures. A concrete counterexample keeps its actual
+coordinate; an incomplete traversal cannot return a positive proof.
+
+Source packaging is part of the actual caller path. The complete verifier,
+scalar completion, scalar coverage and scalar quotient each include the new
+mathematical execution dependency in their existing selected-source snapshots.
+This does not make any of those optional research tools a verifier dependency.
+Original proofs and running research sources are unchanged.
+
+## Qualification and failures found during development
+
+- New native tests cover exact-once traversal, yielding private scratch, an empty
+  domain, counterexamples, initializer/iterator/worker exceptions, a concurrent
+  counterexample plus exception, observer failure, aggregate progress and serial
+  arithmetic fallback. Scientific controls include complete scalar NF/NFR and
+  genuine-multiplicity A4, both hexagon orientations, and invertible false F and R.
+  The current four-thread run passes 73 assertions.
+- A first implementation exposed Julia closure capture across worker scratch;
+  yielding ownership controls reproduced it. Explicit callback/task locals remove
+  that sharing. Those controls now pass, including one-thread execution.
+- The first expanded remote run failed seven assertions and three expressions
+  in the existing progress suite. Fixed event offsets selected the new thread
+  configuration event as if it were completed mathematical work. Tests now select
+  phase boundaries and actual event meaning. Review also corrected loss of
+  worker progress details and the already-paced hint during aggregation; forced
+  paced-publication tests preserve those fields without waiting fifteen minutes.
+  The rerun passes all 42,897 assertions, locally and remotely.
+- Existing matrix hexagon/storage/support tests pass remotely: 6,842 assertions,
+  including scalar embedding and an independently constructed braided Rep(A4).
+- Existing public category controls pass 45 tests; all six selected-witness
+  tests pass, including generic fallback, false F/R, conditional R over original
+  NF and complete D(A4). The new public serial/four-thread batch comparison passes
+  six scalar/matrix positive/adverse inputs in each configuration, with matching
+  mathematical checks and original-byte cold reads.
+- The bounded common development gate and lifecycle/diff checks pass. The entire
+  release qualification, live-agent research and arbitrary arithmetic backends
+  are not requalified by these tests.
+- Actual isolated scalar N -> F -> R completion, F/R coverage with its refusal
+  controls, and both scalar quotient progress routes pass. Their original
+  selected-source snapshots include the new dependency; a checkout-local import
+  alone would not have checked that boundary.
+
+The original failed-run logs are retained alongside the corrected qualification,
+not converted to passing evidence. A separate test-authoring assertion initially
+looked for human-readable worker fields in the public JSON events; it was corrected
+to inspect their structured fields and rerun successfully.
+
+## Complete-path measurements
+
+The remote qualification reuses the shared PBS adapter and previously qualified
+theory Python/Julia environment. Each batch uses one job with four CPU slots; the
+batches run sequentially. The within-batch comparisons run
+the original serial baseline and new one/two/four-thread configurations
+sequentially. Each case goes through the public process boundary, full verification,
+evidence retention and cold reopening. Inputs and original proofs are not changed.
+All 23 original files selected by the public verification path match the stated
+baseline in the reused source, not just its three most visible entry points.
+
+Controls are a small Python C2 object, native scalar C10, complete A4 and affine
+representation categories of ranks 5 and 7 (maximum multiplicities 3 and 5).
+Their native whole-path times are dominated by startup/preparation, so a further
+rank-17/max-15 complete affine representation category is selected as a bounded
+performance workload, not a new-category claim or a search campaign.
+
+Record whole-path wall time, child CPU, exact phase counts/times and process-tree
+RSS sampled every 0.2 seconds. Sampled RSS is not an exact instantaneous peak.
+The first summary collector selected display-envelope count fields even though
+the public driver emits direct structured counters; analysis reads the original
+retained event lines to recover the correct totals and worker configuration.
+Timing and memory samples are unchanged. No performance threshold changes a
+scientific outcome. Remote allocation is a per-job qualification request, not
+a repository-wide memory cap or a proof-domain limit.
+
+The first large run checks all 20,190,001 pentagon and 156,226 hexagon predicates:
+original serial 122.911 s; new one/two/four-thread 134.919/86.688/64.618 s.
+All return complete PROVED N/F/R and reopen their original records. This exposes
+a 9.8% new serial whole-path overhead as well as a useful multithread result.
+A bounded follow-up removes an unnecessarily captured inner contraction accumulator
+and gives its temporary factors their own local scope. The warmed rank-7 kernel
+then allocates 209,771,216 rather than 232,653,888 bytes per complete call (9.8%
+less); three calls each pass. This is cumulative allocation, not resident memory
+or a claim that all elapsed differences have that cause. Worker progress also
+initializes from the immutable phase start, avoiding a concurrent read of another
+worker's mutable last-publication time. The final native progress suite, new
+parallel/adverse suite and public serial/parallel comparison all pass again;
+no running source was edited.
+
+Final-source rank-17/max-15 results, including full proof retention and cold read:
+
+| Execution | Whole path (s) | Pentagon (s) | Child CPU (s) | Sampled tree RSS (GiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Original serial | 122.911 | 86.542 | 125.564 | 2.120 |
+| Final, 1 thread | 125.636 | 89.392 | 128.310 | 2.190 |
+| Final, 2 threads | 87.415 | 53.217 | 143.371 | 2.040 |
+| Final, 4 threads | 61.142 | 27.887 | 143.083 | 2.048 |
+
+All four complete N/F/R records have identical original input and mathematical
+checks. Both predicate totals agree exactly; all three final records retain the
+actual final selected source. Four threads give 2.01x observed whole-path speedup
+over the original, and 3.10x in the pentagon phase; total child CPU increases about
+14%. Final serial overhead is 2.2% in this pair. There is no replicated whole
+input per worker or observed proportional RSS increase here. These are single
+sequential measurements on a shared scheduled host, not a universal scaling law,
+an exact peak bound, or exclusive-host qualification. The three profiling jobs
+finish with scheduler exit zero; the earlier failed control job remains recorded.
+
+Small-control whole-path times in the first comparison are about 17–29 s for
+native cases; the original equation phases each take under 0.3 s. The new serial
+whole path is 1.2–2.5% slower in these single runs. The unchanged Python C2 path
+takes under 0.6 s; its variation is not a threaded-kernel gain. Cold startup,
+compilation, allocation/GC and serial preparation limit whole-path speedup and
+make these small cases insufficient performance evidence by themselves.
+
+## Receiving and remaining boundary
+
+The finite implementation/testing outcome is ready for independent review.
+The standalone publication selects only #249's kernels, affected selected-source
+callers, controls, inventory and operating/qualification documentation. It does
+not publish the development tree's unrelated research-recovery records or other
+owners' in-flight work. Review the actual proposed head and affected consumers;
+publication and receiving are separate from local completion.
+The shared owner keeps PBS/host allocation and scheduling; #246/#247/#250 are not
+silently closed by verifier threading. Do not hotpatch the independent research
+campaign, restart retired C12/rank-24 work or claim a new category from these
+known-family controls.
+
+Local evidence is in the external `theory-verifier-parallel-*` qualification
+units, with selected source, input bytes, original CATEGORY records, progress,
+test logs and scheduler observations. Private deployment/auth files remain local
+and are not part of this report or the deliverable. After independent receiving,
+retain the needed reports, inputs/proofs and tested source or recoverable diff;
+retire duplicate transfers and temporary checkouts under the existing lifecycle
+rules, not by creating a new permanent evidence service.
+
+## Standalone publication qualification
+
+The publication is assembled from reviewed main `07c9c6561`, preserving the
+upstream numerical/full-chain changes rather than publishing the older combined
+development branch. The changed mathematical and direct-consumer sources match
+the final measured implementation. Existing credentials, cluster configuration,
+qualified environments and raw scheduler records remain local. The source below
+is the publication checkout; commands reuse its configured environment:
+
+```sh
+source .autotqft/env.local
+export PYTHONPATH=prototype
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
+    --project="$JULIA_VERIFY_PROJECT" prototype/jl/verify_parallel_test.jl
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=4 \
+    --project="$JULIA_VERIFY_PROJECT" prototype/jl/verify_parallel_test.jl
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=4 \
+    --project="$JULIA_VERIFY_PROJECT" prototype/jl/verify_scalar_progress_test.jl
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=4 \
+    --project="$JULIA_VERIFY_PROJECT" prototype/jl/matrix_hexagon_test.jl
+"$AUTOTQFT_PYTHON" -B -m unittest -v \
+    autotqft.verification.category_test.CategoryCoreTest \
+    autotqft.verification.category_test.NativeCategoryCoreTest \
+    autotqft.verification.category_test.NativeMatrixWitnessTest
+```
+
+On the publication tree, all commands above pass: 51 one-thread block assertions,
+73 four-thread block assertions, 42,897 progress assertions, 6,842 matrix-hexagon
+assertions, and 52 public/selected-witness tests in 542.354 s with no skips. The
+complete D(A4) control passes both generic and splitting proof routes. These are
+fresh publication-tree regressions; the remote timings above remain the original
+fixed-input measurements, not a benchmark rerun under another source label.
+
+The ordinary pre-push hook runs the common development gate on the clean final
+commit. Independent review remains required before merge; neither these focused
+tests nor the performance samples establish full release or live-agent research
+qualification.

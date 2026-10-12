@@ -62,6 +62,17 @@ NF/NFR and cold proof reads. Remote CI passes and #214 is closed. The frozen
 research source and original result remain unchanged.
 The researcher is reassessing source candidates and known-parent comparisons,
 not restarting that verification or C12. No new category is established.
+The [#249 parallel-verifier delivery](docs/reports/theory-verifier-parallelism-2026-10-11.md)
+preserves complete scalar/matrix predicates, typed failures and original proof
+readers, with per-job native equation-block concurrency. The qualified complete
+rank-17/max-15 N/F/R path takes 122.911 s with the original serial implementation
+and 61.142 s with the final four-thread implementation; sampled process-tree RSS
+is about 2.05 GiB for the latter. These are scoped shared-host measurements,
+not universal scaling, new-category discovery or improved unknown-F/R solving.
+Mutable relative-field operands retain serial execution. The isolated delivery
+is prepared against reviewed main `07c9c6561`; independent review and subsequent
+consumer receiving remain separate. It does not change the running researcher's
+frozen verifier or include other sessions' in-flight work.
 The [concurrent C7 multiplicity-two review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#concurrent-c7-multiplicity-two-scientific-review--2026-10-09)
 independently replays three restricted source exclusions, their complete affine
 reductions and conditional indicator arithmetic. It finds no defect in those

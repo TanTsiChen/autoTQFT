@@ -1088,6 +1088,52 @@ runpy.run_module("autotqft.evidence.category", run_name="__main__")
 
 
 class NativeCategoryCoreTest(unittest.TestCase):
+    def test_public_serial_parallel_complete_and_adverse_equations(self):
+        # Rank ten deliberately exercises the native scalar path, not the
+        # small Python specialization. A4 exercises genuine multiplicity.
+        n = 10
+        scalar = dict(schema="spec@v3", indexing="scalar@v1",
+            labels=list(map(str, range(n))), unit="0",
+            N=[[str(a), str(b), str((a+b) % n), 1] for a in range(n) for b in range(n)],
+            F={"|".join(map(str, (a,b,c,(a+b+c) % n,(a+b) % n,(b+c) % n))): {"rat": [1,1]}
+               for a in range(1,n) for b in range(1,n) for c in range(1,n)},
+            R={"|".join(map(str, (a,b,(a+b) % n))): {"rat": [1,1]}
+               for a in range(1,n) for b in range(1,n)})
+        subjects = []
+        for spec in (scalar, self.spec):
+            subjects.append(input_bytes(spec))
+            for table in ("F", "R"):
+                bad = copy.deepcopy(spec)
+                key = next(key for key, value in bad[table].items()
+                    if bad["unit"] not in key.split("|")[:(3 if table == "F" else 2)]
+                    and value == {"rat": [1, 1]})
+                bad[table][key] = {"rat": [2, 1]}
+                subjects.append(input_bytes(bad))
+        previous = None
+        for threads in (1, 4):
+            events = []
+            with EXECUTION.CategoryVerificationSession(environment=dict(
+                    os.environ, JULIA_NUM_THREADS=str(threads))) as session:
+                records = session.verify_many(subjects, braided=True,
+                    deadline=time.monotonic()+180, progress=events.append)
+            self.assertEqual([record.outcome for record in records],
+                             ["PROVED", "DISPROVED", "DISPROVED"]*2)
+            if previous is not None:
+                self.assertEqual([r.body["checks"] for r in records], previous)
+            previous = [r.body["checks"] for r in records]
+            for raw, record in zip(subjects, records):
+                self.assertEqual(RECORD.CategoryRecord.load(record.raw).input_bytes, raw)
+            observed = b"".join(events)
+            configuration = [json.loads(line) for line in observed.splitlines()
+                             if b'"requested_workers"' in line]
+            self.assertTrue(configuration)
+            self.assertTrue(all(event["workers"]==event["requested_workers"]==threads
+                                for event in configuration))
+            self.assertIn(b"SCALAR_PENTAGON", observed)
+            self.assertIn(b"MATRIX_PENTAGON", observed)
+            self.assertIn(b"SCALAR_HEXAGON", observed)
+            self.assertIn(b"MATRIX_HEXAGON", observed)
+
     def test_batch_reuses_process_and_exact_n_but_checks_every_f_and_r(self):
         sources = EXECUTION._sources(EXECUTION._REPO,
             EXECUTION._PYTHON_SOURCES + EXECUTION._NATIVE_SOURCES)

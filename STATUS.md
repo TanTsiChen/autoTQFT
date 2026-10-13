@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-10 UTC; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-13 UTC; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -20,7 +20,7 @@ is baseline evidence, not acceptance of the expanded matrix release or M4.
 | --- | --- |
 | Complete matrix verification | Shared exact owners check complete N/F and N/F/R with genuine multiplicities: selected rank-11/max-9 affine, rank-14/max-2 D(A4), rank-18/max-17 and rank-26/max-25 near-group N/F, and rank-21/max-2 quotient N/F/R. Supplied complete data are verified, not solved again; arbitrary N completion remains open. |
 | Agent method research | Confined Python/Julia methods use full retained inputs, exact helpers, reports, typed failure feedback, explicit revision and fresh-output verification. Original-proof matrix comparison/self-maps use complete witnesses without creating another parent proof. See the [research chain](#executable-scientific-chain-and-language-boundary) and [qualified studies](docs/reports/method-development-loop-2026-09-17.md); experimental reports cannot certify themselves. |
-| Selected research-proof checking | PR #275's corrected runner at `f45255eba` received independent no-findings reviews, including 19 proof/category controls and native adverse probes. A subsequent [research-direction audit](docs/reports/theory-research-proof-check-2026-10-12.md#research-direction-audit--2026-10-13-utc) removes legacy guidance that implicitly made Lean the destination of every exact result; 20 focused controls pass, eight with Lean unavailable. This guidance-only follow-up awaits review; PR merge and consumer receiving remain open. Lean stays optional, separate from category verification; no live-agent method-selection behavior is qualified. |
+| Selected research-proof checking | PR #275 is independently reviewed, received and merged at `fc6d0a59d`. On that baseline, 20 focused controls pass, eight with Lean unavailable; the actual CLI also checks both retained structural propositions with the corrected inspector. [Closeout and issue scope](docs/reports/theory-research-proof-check-2026-10-12.md#merged-receiving-and-issue-scope-closeout--2026-10-13-utc). Lean remains optional and exact certificates need no duplicate formalization. No live-agent method-selection behavior, confined host exposure or unconditional categorical bridge is claimed. |
 | Mathematical reductions | Complete splitting/tree proofs and the finite-abelian near-group source theorem check their sufficient premises and exact F binding. Faithful coefficient coordinates preserve the represented algebraic values; no route authorizes missing data or unchecked equations. [Costs](#measured-scientific-consumer-costs) are workload-specific. |
 | Structured construction | Selected quotient gauging gives complete rank-21/max-2 N/F/R; affine local modules give rank-7/max-3 N/F/R; the two selected twisted A4 electric-algebra studies give complete rank-9 children with fusion group C9 and proved braided distinction. These are [bounded constructions](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-public-operation-qualification), not general gauging/condensation or novelty. Orbifold remains unsupported; extension has only its selected pointed stratum. |
 | Scoped identity | SP2 covers its scalar domain; complete matrix pairs and selected partitions have their own proof domains. [Original-proof cross-run comparison](docs/reports/method-development-loop-2026-09-17.md#original-proof-matrix-comparison-across-research-runs--2026-09-29) does not re-propose or re-verify parents. Exact trace obstructions can prove braided distinction without proving fusion distinction. Unknown identity does not invalidate a complete category or establish novelty. |
@@ -225,11 +225,12 @@ fermionic extension #158 is merged at `8ae22bbf`. The merged extension tree
 equals its reviewed `25d8ea974` source. The independently reviewed #161
 research-boundary correction is merged at `d79dc6cb`; local main was received
 there. Research-only #163 is merged at `6dc1c687d`; the later independently
-received verifier repair #164 is merged at `0499f0a96`, now received by the
-theory worktree through local merge `b8cc886f1`. That merge's committed tree
-equals the published main tree. Uncommitted research/planning material remains
-separate; no other owner's development branch was moved. Other-owner
-worktrees and frozen scientific sources were not merged or rewritten.
+received verifier repair #164 is merged at `0499f0a96`. The current theory
+worktree has fast-forwarded to reviewed main `fc6d0a59d`, including #275 and
+the separately owned numerical receiving guidance #276. The #275 merge tree
+equals tested receiving `04ac6d508`; its scientific source is unchanged from
+reviewed `1ad4f53de`. Separate research commits, other owners' branches and
+frozen running sources were not merged or rewritten.
 The [closeout record](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
 separates theory implementation/receiving/publication from joint P1-A/P1-R and
 M3 acceptance; the latter remain open.
@@ -258,14 +259,21 @@ now passes, together with the complete 150-test Worker/method regression on the
 same executable bytes. Earlier failed invocations retain their failure records.
 Independent actual-consumer receiving and publication are now recorded in
 #157 and #158, with the later finite verifier correction received in #164.
-Remaining release work includes publication of the separate research/documentation
-reconciliation, shared-host lifetime coordination, the other owners' qualified
-packages, and final combined-source structural/scale and release acceptance.
-At that theory reconciliation baseline, the test-inclusive checkout had 467
-executable sources /227,364 lines;
-the unchanged joint 300 /120,000 ceilings remain unmet, not waived. These
-remaining duties do not require repeating completed theory caller migrations
-or another core replacement.
+Remaining work separates publication and independent science from framework
+implementation. PR #265 contains the earlier documentation reconciliation and
+needs current-main reconciliation by its receiving owner. Five later local
+scientific-receiving commits (`2171dc68c` through `d88f5034c`) remain a separate
+unpublished packet; they are not part of #265 or #275. Heavy theory runtime and
+memory qualification #250 remains open, with shared-host/site prerequisites
+separately owned. Other owners' qualified packages and final combined-source
+structural/scale and release acceptance remain outstanding.
+On `fc6d0a59d`, the test-inclusive whole-checkout inventory is 536 executable
+sources /251,765 physical lines: live-core 228 /87,502; claim-scoped 307 /164,146;
+historical 1 /117. These are not theory-only counts. The unchanged joint
+300 /120,000 ceilings remain unmet, not waived; numerical differences of
+236 sources /131,765 lines are not a deletion list. Resolve the joint obligation
+through the agreed owner work and explicit scope/scale decision, not repeated
+theory caller migrations, another core reset or relabelling necessary science.
 The [pre-handoff adversarial research audit](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#pre-handoff-research-path-adversarial-audit--2026-10-07)
 adds actual external-agent direct use, high-multiplicity DSH tool/Worker use,
 report-only revision/reuse and scaled timeout controls. No new mathematical

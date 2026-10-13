@@ -116,74 +116,28 @@ that boundary. Do not repeat caller migrations, old-executor retirement,
 unchanged gates or mathematical-family qualifications without a new defect or
 affected claim.
 
-Execute the remaining theory work in this order, with the authorized research
-continuing independently:
+The selected proof tool and its direction correction are [received and closed](reports/theory-research-proof-check-2026-10-12.md#merged-receiving-and-issue-scope-closeout--2026-10-13-utc)
+through #275 on main `fc6d0a59d`. The verifier ownership, native-exit diagnostics,
+shared lifetime and parallel-verifier deliveries are also received through
+#164/#212, #215, #216 and #255. They are not a fresh implementation queue. Lean
+remains optional; neither a general MB proof nor another proof-tool campaign is
+needed to close those units.
 
-0. **Close the selected research-proof tool (#273/#275) at its reviewed scope.** The
-   [qualification and direction audit](reports/theory-research-proof-check-2026-10-12.md)
-   records independently reviewed corrections for unsafe declarations, axiom
-   identity and mixed diagnostic output. The subsequent guidance-only follow-up
-   removes a default Lean destination without relaxing any selected proof
-   profile; obtain review of that increment before merge. Receive the bounded
-   implementation with admitted proofs, extra axioms, missing bridges and finite
-   scope preserved; do not repeat whole campaigns. Category verification remains
-   independent. Any genuinely needed shared-host exposure is separately scoped
-   with its owner, not an automatic new runtime. This unit does not reopen
-   reconstruction or require the general MB conjecture to be proved. The work
-   order is development closeout, not a runtime instruction to prefer Lean:
-   research remains free to use informal reasoning and experiments, and selects
-   proof checks by their scientific consequence and total cost.
+Execute the remaining theory work in this order. Independent research and
+resource preparation may proceed alongside bounded receiving:
 
-1. **Conclude demonstrated operational corrections; receive reviewed main.**
-   The final [#249 parallel-verifier delivery](reports/theory-verifier-parallelism-2026-10-11.md)
-   is independently received and merged through #255. Selected whole-path qualification
-   covers scalar and genuine multiplicity, positive/adverse/failure cases,
-   original proof reads and separately retained owner performance measurements.
-   [Full-chain receiving](reports/fullchain-lifecycle-receiving-2026-10-12.md#parallel-receiving-and-subsequent-work)
-   includes a fresh complete-path matrix comparison and the actual local-command
-   consumer. Do not add another parameter sweep, scheduler or unknown-F/R solver
-   to this finite delivery. Select the qualified verifier for future calls at an
-   idle boundary without changing running or original sources. Shared host/PBS
-   allocation and unrelated owner deliveries keep their existing ownership.
-   The [rank-24 recovery](reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
-   exposed discarded native exit status. This finite correction is closed in
-   [#215](https://github.com/TanTsiChen/autoTQFT/pull/215), merged as `33e00776f`;
-   #214 is closed. Three independent reviews and the
-   [post-merge checks](reports/theory-research-architecture-assessment-2026-10-07.md#diagnostic-repair-merge-closeout--2026-10-10)
-   qualify observed exit facts and existing stderr across construction,
-   verification, comparison and scalar counterparts. Verdicts and lifetime
-   ownership are unchanged. Do not reopen this repair, verifier mathematics or
-   the interrupted large proof without a new demonstrated defect.
-   The [#167–#170 follow-up](reports/theory-engineering-ownership-2026-10-09.md#independent-review-and-merged-closeout)
-   is closed in #212: independent 145-test review, merge `8f468f285`, local
-   baseline receiving and evidence-linked issue closure are complete. Its
-   preparation lifetimes, N/R-only diagnostics, call-local presentation reuse
-   and record decoding are no longer implementation/publication TODOs. Do not
-   reopen the whole reconstruction, change mathematical predicates or restart C12.
-   The
-   [received-main reconciliation](reports/theory-p1r-owner-handoff-2026-09-30.md#received-main-release-reconciliation--2026-10-09)
-   has completed the existing eight-capability/five-structural-condition map;
-   the earlier #164 repair is received and no further mandatory theory algorithm
-   is identified. The separate research/documentation packet is merged as
-   #166; it contains no #167–#170 implementation. For shared-host #171,
-   full-chain is the confirmed implementation/integration owner. Theory supplies
-   [construction/verification boundaries and receiving controls](reports/theory-p1r-owner-handoff-2026-09-30.md#shared-host-lifetime-handoff-171--2026-10-09).
-   Separate bounded waiting from computation, retain a usable later-result path,
-   and test explicit stop at the actual execution owner; increasing the RPC
-   timeout is not the repair. The bounded correction and theory receiving are
-   now complete: accepted `5f2dd10fd` is independently reviewed and merged in
-   #213 as `d2bd7cf73` into #211's publication branch. The
-   [closeout](reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
-   preserves original scientific and actual-consumer evidence. Full-chain owns
-   independently main-based PR #216; #171 is already closed remotely;
-   #211's lattice products/feedback follow on #216 as a separate reviewed responsibility.
-   Receive the shared-host main increment when merged. Do not reopen this completed theory correction or add
-   a second registry or theory-specific runtime. Reuse unchanged qualification
-   and actual-consumer receiving, and rerun only affected or genuinely missing
-   checks. Do not turn completed reconciliation into another audit loop.
-   End temporary source
-   dependencies when their actual receivers no longer need them. This is not
-   another whole-framework rewrite or an obligation to optimize every predicate.
+1. **Receive and publish the existing scoped scientific packet.** PR #265 owns
+   the earlier documentation reconciliation (`f0c173e85`), not all later theory
+   work. Its receiving owner resolves the current-main conflict while preserving
+   the merged #275 boundary. Prepare the five later scientific-receiving commits
+   `2171dc68c`, `502373afb`, `cc388afa0`, `f1c44e392`, `d88f5034c` as a separate
+   coherent handoff: original-source C7 reasoning, general cup/weight equations,
+   special loci and the source-bound sextic reduction. Keep their assumptions,
+   exact evidence, attribution and unresolved novelty visible. Exclude the old
+   local proof-tool commit now superseded by #275 and all running experimental
+   code/data. End at independent receiving and publication of those results;
+   do not require solving their next mathematical question or adopt campaign
+   methods into the core merely to receive them.
 2. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**
    The authorized independent discovery goal has resumed after inference failure;
    the exited rank-24 proof remains unresolved, with no automatic heavy restart.
@@ -195,7 +149,19 @@ continuing independently:
    optimizations; otherwise do not invent a core implementation task. Receive
    complete outputs and assess novelty separately. Adopt methods for demonstrated
    reusable value, not simply because a campaign produced them. C12 stays stopped.
-3. **Resolve scoped scientific and coordination tails.** The
+3. **Qualify heavy theory execution at the real resource boundary (#250).**
+   Reuse the merged block-parallel verifier and existing command backend.
+   Theory owns the exact runtime, input/block/field-based requirement assessment,
+   whole-process-tree memory observations, scientific progress and original-proof
+   readback. Shared owners qualify physical isolation/capacity (#246/#251) and
+   remote research-host access (#247/#259). Prepare bounded inputs and checks
+   independently, but do not claim deployment readiness before actual site
+   evidence. Predicted demand, allocated capacity and observed peak stay distinct;
+   uncertain symbolic growth is not a mathematical rejection. No new scheduler,
+   fixed global memory cap, automatic heavy retry or universal memory predictor.
+   Select new tool sources only at an idle research boundary; C12 and the exited
+   rank-24 attempt do not restart automatically.
+4. **Resolve scoped scientific and author tails.** The
    [rank-17 receiving and scope review](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
    and bounded [Multiplicity Laws review](reports/multiplicity-laws-receiving-2026-09-30.md)
    retain their completed checks, including the later 35-module Lean continuation
@@ -206,11 +172,23 @@ continuing independently:
    categorical-premise review, final priority assessment and author adoption
    remain separate. Do not rerun unchanged finite proofs or make full formalization
    of the general conjecture a framework-release gate. Missing original research
-   products block only their dependent claims. Shared host wait/cancellation versus
-   computation lifetime is qualified and merged in #213's feature base; its
-   separate main publication remains with full-chain. Do not introduce a theory-owned supervisor or a
-   universal research deadline.
-4. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
+   products block only their dependent claims. Receive new independent findings
+   at their actual proposition, not merely their successful process status.
+   R4/bounded enumeration and targeted external records remain available controls
+   when an affected claim needs them; unrestricted enumeration and full external
+   DB reproduction are not prerequisites to this research release.
+5. **Finish only justified remaining reconstruction duties, then decide joint scale.**
+   The defined theory reconstruction is closed, not the whole repository's P1-R.
+   Review a demonstrated redundant ownership/coupling problem across its affected
+   chain; qualify any Python/native change on the complete consumer. Do not
+   replace this with a language-wide rewrite, file-count deletion programme or
+   another core reset. The [current whole-checkout census](../STATUS.md#current-code-state)
+   remains above the agreed joint ceilings. Other owners finish their agreed
+   responsibilities; then assess actual structure and scale together, preserving
+   necessary mathematics and tests. End obsolete source/storage dependencies when
+   their real consumers finish. Current instructions must match the accepted
+   source; do not rewrite historical findings into current authority.
+6. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
    qualification, public capabilities, original reads, current documentation,
    storage disposition and actual receiving. When other owners' agreed packages
    and E2E are ready, full-chain coordinates joint structural/scale and M3

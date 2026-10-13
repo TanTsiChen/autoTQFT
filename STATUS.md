@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-10 UTC; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-12 UTC; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -45,10 +45,20 @@ at the user's direction: pursuing this rediscovery route further has insufficien
 new-category value. Original N/F, construction and logs remain; incomplete
 verification is not a positive proof. There is no automatic restart or obligation
 to finish the optional full verification/identity comparison.
-The user-authorized independent research retains its new-category goal. Its
-native goal has been resumed after inference interruption; subsequent inference
-availability and the independently running calculations are separate. The earlier
-known-family result is a checkpoint, not completion of that goal.
+The user-authorized independent research retains its new-category goal. On
+2026-10-12 its live host was stalled by a reported model-capacity failure. One
+explicit native-goal continuation, with the same model/account and workspace,
+restored actual research tool calls and partial-source certificate assembly.
+This is observed manual recovery, not automatic-recovery qualification or a
+new category. The earlier [reviewed-tool receiving](docs/reports/theory-research-architecture-assessment-2026-10-07.md#research-tool-receiving-and-native-goal-follow-through--2026-10-11)
+closed #238; #233 remains separate. A live process, manual resume or known-family
+positive result does not complete the discovery goal.
+The current campaign has eight complete NF inputs: six retained positives,
+one unresolved attempt and one without complete public verification. The six
+positives are known constructions or controls, not six new categories. Its
+rank-16/multiplicity-two partial associators and local obstructions do not yet
+provide a complete category. Preserve these mathematical findings separately;
+their novelty and full categorical scope need their own evidence.
 The [rank-24 recovery review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
 finds an exited `UNRESOLVED` NF attempt, not a positive category proof. Its last
 pentagon observation is 260,158,692 of 5,488,570,368 coordinates and its largest
@@ -61,8 +71,10 @@ passes eight selected tests and four diagnostic-control groups on that exact
 main commit, including real Julia failures, genuine-multiplicity positive
 NF/NFR and cold proof reads. Remote CI passes and #214 is closed. The frozen
 research source and original result remain unchanged.
-The researcher is reassessing source candidates and known-parent comparisons,
-not restarting that verification or C12. No new category is established.
+The closed #238 receiving unit qualified a reviewed successor for future
+research calls, without recovering the old missing exit diagnostic or
+restarting the rank-24 attempt. C12 stays retired; rank-24 remains deferred.
+No new category is established.
 The [#249 parallel-verifier delivery](docs/reports/theory-verifier-parallelism-2026-10-11.md)
 preserves complete scalar/matrix predicates, typed failures and original proof
 readers, with per-job native equation-block concurrency. The qualified complete
@@ -141,21 +153,20 @@ No original data, mathematical acceptance rule
 or active research source changes. For #171, full-chain is the confirmed shared
 implementation/integration owner; theory has supplied the
 [lifetime handoff and acceptance controls](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#shared-host-lifetime-handoff-171--2026-10-09).
-The shared Worker correction is received at `5f2dd10fd` and independently
-reviewed, with 106 selected tests passing in the latest review. PR #213 merges
-that exact tree as `d2bd7cf73` into #211's publication branch, not main. The
+The shared Worker correction was received at `5f2dd10fd` and independently
+reviewed, with 106 selected tests passing in that review. PR #213 first merged
+that exact tree as `d2bd7cf73` into #211's publication branch. The
 [merged-delivery closeout](docs/reports/shared-host-lifetime-theory-receiving-2026-10-09.md#theory-closeout-of-the-merged-delivery--2026-10-10)
 records full-chain post-merge checks, original NF/NFR evidence and the completed
-theory implementation/receiving duty. Publication is now split: the shared
-Worker is published as PR #216 independently on main `33e00776f`; #211 retains the lattice
+theory implementation/receiving duty. The shared Worker was subsequently
+published as PR #216 against main `33e00776f`; #211 retained the lattice
 products and research feedback on that prerequisite. The [split qualification](docs/reports/shared-host-lifetime-2026-10-09.md#independent-main-publication--2026-10-10)
 passes 18 transport, 71 DSH and 21 selected real-launcher controls. Both
 publications have independent no-findings reviews at their split heads.
-Expanded receiving corrects a scripted recovery fixture without changing
-production code; the updated heads remain subject to review and main
-integration. Issue #171 is closed remotely. The published theory diagnostic
-correction is on main
-`33e00776f`; #211's lattice changes remain outside main. No mathematical
+Expanded receiving corrected a scripted recovery fixture without changing
+production code. Both reviewed publications are merged: #216 at `38ced1fb0`,
+then #211 at `e0a501f2a`. Issue #171 is closed. The same baseline includes
+#215's native-exit diagnostic correction. No mathematical
 predicate, theory-specific runtime or research deadline is added.
 The separately merged report PR #166 does not contain these fixes.
 The [modular-data and R-symbol study](docs/reports/modular-data-r-symbol-study-2026-10-04.md)
@@ -177,6 +188,12 @@ is a scoped consistency pass, not blanket approval of every mathematical
 assertion, command or consumer across all maintained documentation.
 
 ## Current code state
+
+Theory has received main `69f9364a49a8ba1e64c18eb009a76558690235c0`, including
+the independently reviewed verifier #255 and receiving report #256. The local
+pre-receiving work is preserved; superseded verifier changes are not reapplied
+over the reviewed implementation. The independent researcher's immutable tool
+selection is separate from this development-worktree receiving.
 
 Shared Worker #216 and lattice research #211 are merged. Their independently
 reviewed ownership boundaries remain: category evidence, lattice products,

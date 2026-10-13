@@ -1415,3 +1415,183 @@ live-model campaign, general discovery efficacy or full release was rerun.
 The repair does not recover the historical rank-24 exit code or establish its
 cause. The finite diagnostic correction is complete; #211 review/main
 integration and numerical-owner receiving remain separate obligations.
+
+### Research-tool receiving and native-goal follow-through — 2026-10-11
+
+**Received baseline and finite outcome.** Theory now uses reviewed main
+`e0a501f2a597fdc86796484660d73d928e52dbae`: diagnostic #215 is already included;
+shared Worker #216 merged at `38ced1fb0`, followed by lattice #211 at `e0a501f2a`.
+Other worktrees and their in-flight numerical/full-chain increments are unchanged.
+Their earlier pending-publication statements are historical, not current TODOs.
+No mathematical implementation, verifier predicate or public protocol changes
+in this receiving unit.
+
+Issue [#238](https://github.com/TanTsiChen/autoTQFT/issues/238) exposed a receiving
+gap, not a missing main fix: the isolated researcher still selected its original
+pre-repair snapshot. Controlled exits 23 and -15 on that original source produced
+the same stderr-only nonresult. At an idle boundary, with no scientific compute
+window or child running, the owner selected one unchanged archive of reviewed
+main for future calls. The existing environment and writable research products
+are reused. No suitable newer immutable source owned by this unit was available;
+other sessions' mutable checkouts were not appropriated. The original snapshot
+and producing patch remain untouched, rather than being hotpatched or replaced.
+
+**Actual selected-source qualification.** Fifteen tests pass without skips in
+161.182 seconds: actual Julia failures with retained executed sources; genuine
+multiplicity complete NF/NFR and units; missing runtime and prelaunch deadline;
+nonrigid F/degenerate R; independent matrix products and cold reads; all seven
+public category-command controls; and two affected downstream independent-read
+controls. Existing exit-diagnostic, scalar-exit and observed-capture groups pass.
+These bounded tests use the same selected source and installed environment as
+future research calls, with temporary products cleaned by their test owners.
+
+A separate small receiving probe checks the actual imported source, then sends
+real short children through `native_check`. Their outcomes remain `UNRESOLVED`,
+but the details now distinguish `returncode=23` and `returncode=-15` and preserve
+the diagnostic marker and executed sources. The probe cold-opens the original
+rank-8/max-14 NF while prohibiting subprocess launch; its complete input, proof
+bytes and 23 original source entries are unchanged. The probe's initial call
+omitted required keyword arguments; correcting that receiving-script mistake
+required no product repair. No large category verification, full release gate
+or new mathematical qualification was rerun.
+
+**Research handoff and old-attempt disposition.** The existing local entry now
+selects the reviewed successor consistently for Python imports and the Julia
+project. The updated task and concise owner note state the actual tool selection,
+public acceptance call, test scope and trusted-verifier escalation boundary.
+The original native host exited cleanly while idle and the same session was
+reopened in the same visible terminal, with unchanged model, effort, account,
+sandbox and scientific goal. The researcher read the new handoff and task.
+An old research script's hardcoded source path does not select the successor;
+historical programs/results are not mechanically rewritten.
+
+The old rank-24 proof stays `UNRESOLVED`. No retained native diagnostic recovers
+its exit cause, and neither wrapper exit 2 nor RSS establishes OOM. Defer that
+large generic replay: validity alone would not resolve novelty, and the campaign
+has separate partial-source questions to investigate. Any later fresh heavy
+attempt needs a scientific reason and an assessed execution plan. C12 remains
+retired. No partial-pentagon resume or self-approved replacement verifier is
+introduced. This disposition closes the receiving duty without accepting the
+old candidate or claiming a new category.
+
+**Native-goal boundary.** The earlier host ended after inference-stream retries,
+without an agent-authored scientific block or human question. This explicit
+continuation first encountered a provider high-demand message; built-in retries
+then delivered a new research turn. The native `/goal resume` action marked the
+original goal active at 05:03:58 UTC. At this checkpoint it was processing its
+long context after reading the handoff, not running a new heavy calculation.
+No goal database was edited and no new agent, retry daemon, account fallback or
+theory scheduler was installed. This manual receiving/continuation does not
+qualify automatic recovery. [#233](https://github.com/TanTsiChen/autoTQFT/issues/233)
+remains open for stop-provenance diagnosis, bounded recovery and real human
+escalation controls, separately from the completed Worker lifetime repair.
+The historical generic stream failure's upstream cause is still not established.
+
+**Retention and next boundary.** Evidence remains in the existing
+`WORK/theory-open-research-20261008-Z9K4Cxun` unit: the single successor
+`source-main-20261011`, `receiving-main-20261011.log`,
+`receiving-diagnostics-20261011.log`, `receiving-entry-20261011.py` and its log,
+plus the local owner note. No category DB, original input set or environment
+was copied. Source selection and host/account configuration stay local; shared
+records disclose no account or credential. The creator retains the successor
+while the researcher needs it; original source recovery remains tied to the
+producing revision and patch. Retire expanded copies when those dependencies
+end, not once per experiment. This is a finite receiving fix, not a reopening
+of the concluded reconstruction unit. Return to consequential scientific
+research, fix only demonstrated core blockers, and keep other owners' receiving
+and joint release acceptance separate.
+
+**Closeout check.** The resumed researcher independently confirmed its imported
+package and selected Julia project point to the successor. After context
+compaction it inspected the completed source compilations and quadratic rows
+and returned to exact linear-consequence analysis; no new category is claimed.
+The common development gate, ledger/checkpoint validation and whitespace checks
+pass. The current status, roadmap and operating guidance now distinguish merged
+main, selected research tools, an active inference goal and scientific progress.
+Issue #238 is closed with its receiving evidence; #233 retains the explicit
+continuation observation and stays open. This report/current-document increment
+is local, not another unmerged verifier implementation.
+
+### Reviewed-main and research-product reconciliation — 2026-10-12
+
+The theory development worktree fast-forwards from `e0a501f2a` to reviewed main
+`69f9364a4`, including final verifier #255 and receiving report #256. The complete
+pre-receiving local increment is recoverable in Git. Several execution/source
+packaging changes already equal main; scalar/matrix block implementations and
+tests were superseded by #255's granularity corrections. They are not reapplied.
+The unique October 11 receiving report above is preserved, and its task events
+are replayed through the existing ledger writer after main's unchanged prefix.
+No production code, canonical category input, completed proof or other worktree
+is modified by this reconciliation.
+
+On this exact main implementation, the existing `NativeCategoryCoreTest` and
+`CategoryCommandTest` plus two input/evidence ownership controls pass:
+**18 tests, no skips, 232.261 seconds**. These cover actual native serial/parallel
+scalar and genuine-multiplicity positives and counterexamples, failed native
+execution, complete NF/NFR and conditional-parent binding, public commands and
+cold readers. The ordinary development gate also passes. The full historical
+theory battery, large benchmarks and joint release E2E are not repeated. The
+existing independent #255 whole-path measurements retain their original scope.
+
+The current research-product review is retained beside the original campaign
+as `owner-product-review-20261012.md` in
+`WORK/theory-open-research-20261008-Z9K4Cxun/research`. It inventories eight
+complete NF inputs and six retained positives, all identified as known-family
+recoveries or controls; the other two remain unresolved/unverified. Rank-16,
+multiplicity-two source constraints, partial F and cup exclusions are not a
+complete category. The latest two source-unit certificates were retained but
+their final combined coverage packet had not been assembled when inference
+stopped. These findings do not license claims of new categories or generic
+fusion-ring nonexistence.
+
+The host was alive but stalled on a reported model-capacity error. One bounded
+continuation uses the existing native goal, model/account and research directory;
+it does not edit goal state directly, install retries or launch a replacement
+agent. Original restrictions on heavy work, C12 and rank-24 remain unchanged.
+An active native goal alone is not evidence of new scientific output or automatic
+recovery qualification. Follow-up observation confirms new method-source edits,
+execution and log inspection for the selected partial-cup coverage packet;
+that experimental result has not received a new independent proof/novelty audit.
+#233 remains open. The development baseline receiving
+does not itself switch the researcher's immutable verifier; later selection of
+#255 is a separate idle-boundary handoff, not a running-source patch.
+
+The [author-packet recheck](multiplicity-laws-receiving-2026-09-30.md#author-packet-recheck--2026-10-12)
+confirms what remains for the original multiplicity-budget contribution, without
+rebuilding unchanged Lean files or editing the authors' manuscript. Conclude
+this finite receiving/documentation unit, then prioritize precise structural
+results and consequential high-multiplicity research over another unchanged
+verifier benchmark or automatic continuation of narrow negative branches.
+Heavy-job qualification #250 and joint release retain their separate scopes.
+
+### Full-chain documentation receiving — 2026-10-12
+
+The receiving review of `f0c173e85` confirms the stated complete/partial and
+development-tool/frozen-research boundaries. This is a documentation-only
+publication on merged main `5a9278602`: five theory coordination events are
+replayed through the writer after the unchanged main ledger prefix. The
+reviewed scientific text is preserved, alongside main's later physical-input
+status; no executable source, recorded proof, numerical consumer or PBS policy
+is changed. Relative document links, privacy, ledger, lifecycle and diff checks
+pass. Unchanged mathematical calculations are not repeated for this receiving.
+
+Later local theory research commits remain outside this PR and need their own
+scoped evidence review. This publication does not qualify those new findings,
+novelty, automatic host recovery, a remote allocation or the joint release.
+
+### Current-main documentation composition — 2026-10-13
+
+The same documentation delivery is reconciled on merged main `f0e2cf1d9`.
+The complete main ledger prefix is preserved; the five original theory events
+and the earlier receiving note are replayed through the existing writer.
+The reviewed numerical #272/#274/#277/#278 tree and already merged #275
+proof-tool implementation remain unchanged. The roadmap records #275 as a
+completed bounded capability, with optional Lean and its unqualified autonomous
+research scope preserved.
+
+The diff against main remains seven documentation/coordination files. The later
+scientific packet #279 retains its own receiving and publication boundary;
+this composition neither imports its mathematics nor restores an older
+pending implementation claim. Original mathematical qualifications are reused;
+no verifier, discovery campaign or numerical solve is repeated for these prose
+changes. The updated head requires independent review before merge.

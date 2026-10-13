@@ -118,6 +118,21 @@ controls when setup changes or execution evidence contradicts that qualification
 not for every submission. Each new mathematical claim still requires its own
 scientific verification.
 
+When handing an existing theory campaign a remote execution option, provide the
+private profile/environment locator, the received command adapter, and the
+specific access and resource authority to that caller. Documentation elsewhere
+in the repository does not establish that the running agent received it. Keep
+the short-lived submission controller's source separate from the frozen
+scientific source; selecting a repaired PBS adapter must not silently change
+the verifier or inherit a numerical environment. Confirm the actual caller can
+read its permitted configuration and inspect the assigned destination, without
+launching science or repeating completed mathematical qualification merely to
+acknowledge access. Ordinary authorized SSH/PBS callers do not depend on the
+separate confined research-host adapter's remote exposure. Conversely, neither
+a readable profile nor a free scheduler listing proves heavy-job placement,
+physical occupancy or effective memory limits. Keep any unresolved resource
+decision specific to the affected command, not a blanket pause on research.
+
 ### Numerical environment setup
 
 Numerical research owns its ED/DMRG interpreters, native solvers, math-library

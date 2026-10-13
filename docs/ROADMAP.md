@@ -155,6 +155,12 @@ resource preparation may proceed alongside bounded receiving:
    fixed global memory cap, automatic heavy retry or universal memory predictor.
    Select new tool sources only at an idle research boundary; C12 and the exited
    rank-24 attempt do not restart automatically.
+   Give existing external research callers the qualified ordinary PBS option
+   and private deployment handoff explicitly; verify their actual read-only
+   access without submitting a qualification job again. This corrects a caller
+   handoff gap, not the separate confined-host remote adapter or unresolved
+   exclusive-site qualification. Do not let a historical local-only instruction
+   silently restrict the agent's scientific method or future execution choice.
 3. **Resolve scoped scientific and author tails.** The
    [rank-17 receiving and scope review](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
    and bounded [Multiplicity Laws review](reports/multiplicity-laws-receiving-2026-09-30.md)

@@ -303,6 +303,11 @@ not core adoption or a new-category claim. Heavy theory runtime and
 memory qualification #250 remains open, with shared-host/site prerequisites
 separately owned. Other owners' qualified packages and final combined-source
 structural/scale and release acceptance remain outstanding.
+The [existing research caller's remote handoff](docs/reports/theory-cluster-receiving-2026-10-11.md#existing-research-caller-handoff--2026-10-13)
+corrects stale local-only instructions without adding execution to the
+mathematical core. Owner read-only scheduler/path checks pass; the running
+agent's acknowledgement is pending. No heavy job is submitted, and neither
+this access nor the earlier small scientific controls closes #250.
 On `fc6d0a59d`, the test-inclusive whole-checkout inventory is 536 executable
 sources /251,765 physical lines: live-core 228 /87,502; claim-scoped 307 /164,146;
 historical 1 /117. These are not theory-only counts. The unchanged joint

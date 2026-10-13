@@ -239,6 +239,10 @@ selection; they add no per-push campaign, runtime acceptance controller or new
 handoff schema. Unavailable execution leaves receiving incomplete without
 rejecting the physical candidate or blocking unrelated development.
 
+The [initial receiving exercise](reports/fullchain-numerical-e2e-receiving-2026-10-12.md)
+records a fresh ED-to-feedback episode separately from retained-evidence review
+and the unexercised native-solver, MPS and remote-execution scopes.
+
 ### Shared host adapter changes
 
 Use the useful qualified DSH services through explicit domain bindings; current

@@ -319,6 +319,109 @@ class NativePhysicalAction(unittest.TestCase):
                 np.testing.assert_allclose(replay[:,0],raw[:,0],atol=3e-14,rtol=0)
 
 
+class NativeCutActionComparison(unittest.TestCase):
+    """Cross-cut comparisons are physical contractions, not a comparison registry."""
+
+    def test_same_action_in_nonorthogonal_cut_frames_and_after_reload(self):
+        rng = np.random.default_rng(811)
+        basis = basis_for([2]*6, [(1,-1)]*6)
+        source = np.zeros((64,3), np.complex128)
+        source[[7,28,49], np.arange(3)] = 1.
+        states = charged(source,6)
+        # Two full frames of the same physical space, with different finite
+        # rays, phases, norms and chain orders. They need not be orthogonal MES.
+        transforms = [np.array([[1.,.11j,0.],[.07,1.,.09],[0.,0.,1.]]),
+                      np.array([[1.,.15,0.],[0.,1.,-.13j],[.04,0.,1.]])]
+        transforms = [c*np.exp(1j*rng.normal(size=3)) for c in transforms]
+        regions = [[0,3], [0,1,3,4]]
+        order = [2,3,4,5,0,1]
+        frames = []
+        references = []
+        with tempfile.TemporaryDirectory() as directory:
+            for cut, (transform, region) in enumerate(zip(transforms,regions)):
+                original = [mps_mes.combine(states,c) for c in transform.T]
+                prepared = [mps.prepare_cut(s,basis,region=region,
+                                            trunc_params=NO_DISCARD) for s in original]
+                for j,(s,b,_) in enumerate(prepared):
+                    mps.save(Path(directory)/f'cut-{cut}-{j}.h5',s,b)
+                loaded = [mps.load(Path(directory)/f'cut-{cut}-{j}.h5') for j in range(3)]
+                frames.append(align([s for s,_ in loaded],loaded[0][1],basis,
+                                    trunc_params=NO_DISCARD))
+                references.append(source @ transform)
+            left,right = frames
+            a,b = references
+            images = [[mps.permute(s,basis,order,trunc_params=NO_DISCARD)[0]
+                       for s in frame] for frame in frames]
+            expected = [np.column_stack([explicit_permutation(v,basis,order) for v in ref.T])
+                        for ref in references]
+            gram = mps.overlap(left,basis,left,basis)
+            cross = mps.overlap(left,basis,right,basis)
+            raw = [mps.overlap(frame,basis,image,basis) for frame,image in zip(frames,images)]
+            np.testing.assert_allclose(gram,a.conj().T @ a,atol=3e-13,rtol=0)
+            np.testing.assert_allclose(cross,a.conj().T @ b,atol=3e-13,rtol=0)
+            for actual,ref,image in zip(raw,references,expected):
+                np.testing.assert_allclose(actual,ref.conj().T @ image,atol=3e-13,rtol=0)
+            transport = linalg.solve(gram,cross,assume_a='pos')
+            np.testing.assert_allclose(a @ transport,b,atol=4e-13,rtol=0)
+            np.testing.assert_allclose(transport.conj().T @ raw[0] @ transport,raw[1],
+                                       atol=5e-13,rtol=0)
+            self.assertGreater(np.linalg.norm(raw[0]-raw[1]),.1)
+            # A full basis change can remove matrix differences even though
+            # physical rays differ. It is not a proof of cut-stable MES rays.
+            normalized = abs(cross)/np.sqrt(np.diag(gram).real[:,None]
+                *np.diag(mps.overlap(right,basis,right,basis)).real[None,:])
+            self.assertLess(np.min(np.max(normalized,axis=0)),.995)
+            wrong = cross.conj().T @ raw[0] @ cross
+            self.assertGreater(np.linalg.norm(wrong-raw[1]),.05)
+            for image,frame,action in zip(images,frames,raw):
+                g = mps.overlap(frame,basis,frame,basis)
+                squared = mps.overlap(image,basis,image,basis)-action.conj().T @ linalg.solve(g,action)
+                np.testing.assert_allclose(squared,0.,atol=5e-13,rtol=0)
+
+    def test_ray_phases_orders_and_ambiguous_correspondence(self):
+        basis = basis_for([2]*6, [(1,-1)]*6)
+        source = np.zeros((64,3),np.complex128)
+        source[[7,28,49],np.arange(3)] = 1.
+        states = charged(source,6)
+        order = [2,3,4,5,0,1]
+        actions = [mps.permute(s,basis,order,trunc_params=NO_DISCARD)[0] for s in states]
+        raw = mps.overlap(states,basis,actions,basis)
+        transform = np.eye(3)[:,[2,0,1]]*np.exp(1j*np.array([.3,-.8,1.7]))
+        changed = [mps_mes.combine(states,c) for c in transform.T]
+        changed_action = [mps.permute(s,basis,order,trunc_params=NO_DISCARD)[0] for s in changed]
+        cross = mps.overlap(states,basis,changed,basis)
+        actual = mps.overlap(changed,basis,changed_action,basis)
+        np.testing.assert_allclose(cross,transform,atol=8e-14,rtol=0)
+        np.testing.assert_allclose(actual,transform.conj().T @ raw @ transform,atol=2e-13,rtol=0)
+        self.assertGreater(np.linalg.norm(actual-raw),1.)
+        fourier = np.exp(2j*np.pi*np.outer(np.arange(3),np.arange(3))/3)/np.sqrt(3)
+        alternative = [mps_mes.combine(states,c) for c in fourier.T]
+        ambiguous = mps.overlap(states,basis,alternative,basis)
+        np.testing.assert_allclose(abs(ambiguous),1/np.sqrt(3),atol=1e-13,rtol=0)
+        # Native contraction exposes the ambiguity. A shape or a solver label
+        # cannot turn this into a one-to-one identification of physical rays.
+        self.assertEqual(ambiguous.shape,cross.shape)
+
+    def test_changed_span_and_changed_action_remain_visible(self):
+        basis = basis_for([2]*6,[(1,-1)]*6)
+        a = np.zeros((64,3),np.complex128);a[[7,28,49],np.arange(3)]=1.
+        b = a.copy();b[:,1]*=np.sqrt(1-.04**2);b[11,1]=.04
+        left,right = charged(a,6),charged(b,6)
+        g = mps.overlap(left,basis,left,basis)
+        cross = mps.overlap(left,basis,right,basis)
+        native_squared = mps.overlap(right,basis,right,basis)-cross.conj().T @ linalg.solve(g,cross)
+        residual = b-a @ linalg.lstsq(a,b)[0]
+        np.testing.assert_allclose(native_squared,residual.conj().T @ residual,atol=1e-13,rtol=0)
+        self.assertAlmostEqual(np.trace(native_squared).real,.04**2,places=12)
+        # Same norms and matrix shapes do not establish the same action.
+        forward = [mps.permute(s,basis,[2,3,4,5,0,1],trunc_params=NO_DISCARD)[0] for s in left]
+        inverse = [mps.permute(s,basis,[4,5,0,1,2,3],trunc_params=NO_DISCARD)[0] for s in left]
+        f = mps.overlap(left,basis,forward,basis)
+        r = mps.overlap(left,basis,inverse,basis)
+        np.testing.assert_allclose(f.conj().T,r,atol=1e-13,rtol=0)
+        self.assertGreater(np.linalg.norm(f-r),1.)
+
+
 class NativeModularS(unittest.TestCase):
     def test_complex_nonorthogonal_frames_need_actual_cross_gram(self):
         rng = np.random.default_rng(15)

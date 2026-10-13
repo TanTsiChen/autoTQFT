@@ -517,7 +517,7 @@ four catalogs contain 20 distinct candidates and 18 prepared input pairs;
 all 11 set-2 entries are prepared. Input preparation is not phase qualification.
 
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
-is delivered separately in PR #274 and awaits independent review. It checks
+is independently reviewed and merged in PR #274. It checks
 retained evidence, six native swap refinements and a general-role retained-data
 assessment: all 47 existing MES tests pass, and independent receiving checks
 70 new ED entropy rays and the physical overlaps/actions. No new optimizer,
@@ -531,11 +531,22 @@ a target-free coverage/size/shape study. That proposed study is not executed
 by this qualification. Independent receiving, physical-action/native-MPS
 comparisons and integrated release remain separate.
 The [cross-cut action qualification](docs/reports/numerical-cross-cut-action-qualification-2026-10-13.md)
-is submitted in #278. Original interacting ED and native-MPS controls with an
+is independently reviewed and merged in #278. Original interacting ED and native-MPS controls with an
 actual general-role agent separate full-frame covariance, individual ray
 stability, source-space equality and action identity. Finite ray changes and
 ambiguous correspondence remain visible; this does not qualify new state
 preparation or difficult interacting-MPS recontraction.
+PRs #272, #274, #277 and #278 are merged at `f0e2cf1d9`; #260 is closed at
+its finite scope. The new [interacting-MPS receiving](docs/reports/numerical-mps-method-receiving-2026-10-13.md)
+checks an actual retained-state agent delivery, native cut refinement and width
+stability, 12,706 independent scalar comparisons and current-file receiving.
+The result supports a finite three-sector modular signal while preserving
+unqualified source convergence/coverage and absent independent T/TEE.
+Its small-tensor MES experiment is substantially cheaper on the retained
+well-conditioned inputs, but adverse controls reproduce conditioning failures.
+The production native working-frame method is unchanged. Actual comparison and
+proposer receiving of this interacting-MPS result remain separate; PR #280's
+request/help correction also awaits independent review.
 Existing #150/#152 tools
 and focused agent evidence are already merged; they are not to be rebuilt.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) separates

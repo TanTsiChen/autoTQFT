@@ -25,8 +25,9 @@ finite scientific conclusions and matched methods; they do not establish
 complete universal TEE/S/T for every positive case or a new integrated release.
 See the [receiving scope](../../../../docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md#physical-input-and-qualification).
 
-Set-2 cases 001, 007 and 012 reference these physical inputs directly, without
-copying them. The finite kagome exchange/chirality candidate previously called
+The three formerly duplicated literature models now belong only to this set;
+the [shared catalog](../README.md) maps their historical set-2 identifiers.
+The finite kagome exchange/chirality candidate previously called
 the seventh model is [set-4/case-004](../set-4/README.md#kagome-input-and-existing-study)
 and remains outside this six-model set.
 

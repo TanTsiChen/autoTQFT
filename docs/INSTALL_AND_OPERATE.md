@@ -4565,7 +4565,73 @@ census authority. It replaces the retired multiplicity-preflight CLI, not its
 immutable historical files. The existing single-universe validation command
 remains unchanged when the rank-window option is absent.
 
-For the optional Lean lane:
+### Checking research proofs
+
+Follow the [research-proof boundary](design/agentic-theory-control-and-proposal-experiments.md#mechanically-checkable-research-claims).
+This section supplies optional checks, not a prescribed research workflow.
+Do not formalize every intermediate proposition or delay exploration until a
+proof tool accepts it. Select consequential claims and an adequate method by
+scientific value and total cost, including formalization and mathematical
+bridges. Informal and partial findings remain usable with their uncertainty
+explicit; they cannot silently become sound exclusions or verifier shortcuts.
+Exact category validity
+uses the ordinary NF/NFR verifier and does not require Lean. Existing algebraic
+certificate replay remains at its mathematical owner; see
+[replayable witnesses](design/replayable-witnesses.md) for the original equations,
+coefficient field, nonzero premises and coverage obligations. Do not substitute
+an engine's exit status, a numerical fit or a finite sample for those checks.
+
+When Lean is the selected method, inspect propositions in a research project:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.backends.lean \
+  "$RESEARCH_PROOF_PROJECT" Research Research.selectedTheorem \
+  --lake "$RESEARCH_LAKE" --output "$AUTOTQFT_WORK/selected-proof-check"
+```
+
+The output directory must be fresh. Prepare the selected Lake executable and
+project's toolchain/dependencies in the authorized environment. The runner adds
+no installer or toolchain override; Lake follows the project's configuration,
+which can fetch missing dependencies and update its normal build cache. Review
+that configuration and use a writable authorized research project.
+Do not select a frozen original proof directory. This direct tool is not an
+execution sandbox or a new permission grant for confined DSH methods; host
+exposure remains a separate consumer responsibility.
+
+The command builds the selected module, runs the toolchain's bundled
+`leanchecker --fresh`, then reads the actual target types and transitive axioms
+with a repository-owned inspector. Selected statements and their full expression
+representations, declaration safety, actual axiom types/origins, step logs and
+runtime observation are retained in the output directory. Each step separates
+stdout from stderr; warnings remain readable without corrupting the inspector's
+JSON. `check.json` describes only those formal statements:
+
+- `checked`: kernel replay succeeded, all selected propositions are in its
+  safe/nonpartial domain, and they use only the standard logical axioms (or
+  none). The inspector compares actual axiom declarations and loaded origins
+  with the installed standard library; familiar names alone are insufficient.
+  Explicit hypotheses in the statement
+  remain hypotheses; no unconditional category or novelty claim follows.
+- `not_accepted`: at least one target is outside the safe/nonpartial proposition
+  domain, uses an actual Lean admission, or has extra axioms requiring review.
+  Those axioms retain their actual types even when their names resemble
+  standard logical axioms. Native-evaluation axioms retain their
+  compiler/execution trust obligation; names resembling `native_decide` are
+  not automatic approval. Inspect per-target outcomes and original evidence.
+- `unresolved`: the selected check could not finish, including unavailable
+  tools, missing declarations, malformed inspection, build or kernel-replay failure. This never
+  means that the mathematical proposition is false.
+
+Exit codes are respectively 0, 1 and 2. Keep original proof source, necessary
+dependencies and these selected check records beside the existing finding;
+do not copy the campaign or create a second claim database. No report boolean
+confers proof authority. Scientific review must still check the correspondence
+between the formal definitions/premises and the intended mathematical claim.
+The runner assumes an authorized environment and honest installed tooling;
+it does not defend a host against hostile Lake build code or crafted object
+files. It does not execute imported project initializers during inspection.
+
+For the narrower optional based-ring Lean prototype:
 
 ```sh
 "$AUTOTQFT_PYTHON" scripts/check_environment.py formal

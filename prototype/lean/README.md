@@ -1,4 +1,20 @@
-# Lean checks -- E4 / VERIFIED lane (prototype)
+# Lean research checks and the based-ring prototype
+
+The host-independent [selected-theorem entry](../autotqft/backends/lean.py)
+builds a research module, uses Lean's bundled kernel replayer and inspects named
+propositions with [ResearchAudit.lean](ResearchAudit.lean). It does not depend
+on the based-ring definitions or a category record. The
+[operator guide](../../docs/INSTALL_AND_OPERATE.md#checking-research-proofs)
+owns commands, outcomes, extra-axiom handling and the execution trust boundary.
+The core category verifier does not depend on this optional backend. It is not
+a default research route or a requirement to formalize every intermediate
+claim. Select it for a consequential proposition when its whole formalization
+cost is justified; reuse sufficient exact certificates without re-proving them.
+When selected, safety and actual axiom declarations/origins matter, not merely
+a successful build or familiar axiom names. Step diagnostics remain separate
+from machine-readable inspection output.
+
+## Based-ring formalization scope
 
 The formal counterpart of the [Python based-ring checker](../autotqft/verification/based_ring.py).
 One generic kernel checks per-candidate theorems generated from data; no
@@ -58,8 +74,9 @@ separately graded claims in the roadmap.
   qualification need not write into the frozen checkout. The old generic
   pre-ledger store is retired; digest and generated theorem bytes are unchanged.
   Small tables use the pure kernel (`decide`); larger tables fall back to
-  `native_decide` (compiled evaluation, which additionally trusts the compiler
-  via the `Lean.ofReduceBool` axiom).
+  `native_decide` (compiled evaluation, with additional native-computation
+  axioms and compiler/execution trust). The selected-theorem inspector reports
+  the actual transitive axioms; their names vary with the toolchain.
 
 ## Check
 

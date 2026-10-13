@@ -119,6 +119,21 @@ affected claim.
 Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
+0. **Close the selected research-proof tool (#273/#275) at its reviewed scope.** The
+   [qualification and direction audit](reports/theory-research-proof-check-2026-10-12.md)
+   records independently reviewed corrections for unsafe declarations, axiom
+   identity and mixed diagnostic output. The subsequent guidance-only follow-up
+   removes a default Lean destination without relaxing any selected proof
+   profile; obtain review of that increment before merge. Receive the bounded
+   implementation with admitted proofs, extra axioms, missing bridges and finite
+   scope preserved; do not repeat whole campaigns. Category verification remains
+   independent. Any genuinely needed shared-host exposure is separately scoped
+   with its owner, not an automatic new runtime. This unit does not reopen
+   reconstruction or require the general MB conjecture to be proved. The work
+   order is development closeout, not a runtime instruction to prefer Lean:
+   research remains free to use informal reasoning and experiments, and selects
+   proof checks by their scientific consequence and total cost.
+
 1. **Conclude demonstrated operational corrections; receive reviewed main.**
    The final [#249 parallel-verifier delivery](reports/theory-verifier-parallelism-2026-10-11.md)
    is independently received and merged through #255. Selected whole-path qualification

@@ -133,13 +133,15 @@ Verifier assurance is recorded by achieved evidence, not by an informal label:
    representation, language, or exact backend performs a differential check.
 4. **Formally checked kernel:** an admitted formal-kernel profile checks the
    complete in-scope theorem or refutation and its binding to the canonical
-   scientific input. The initial mandatory realization is Lean 4.
+   scientific input. The named Lean 4 profile below is one explicitly selected
+   formal route, not a requirement for every exact result.
 
 An authoritative exact proof or refutation MUST reach at least level 2. Risky
 canonicalization, exact-number, coherence, global-obstruction, and release
-paths SHOULD be advanced to level 3. The project's highest-assurance formal
-views require level 4 through Lean 4. A lower-level result remains valuable but
-MUST NOT be described as Lean-checked or formal-kernel-checked.
+paths SHOULD be advanced to level 3.
+A selected Lean-formal view requires its complete level-4 evidence. An adequate
+exact result has no default formalization debt and MUST NOT be described as
+Lean-checked or formal-kernel-checked without that evidence.
 
 Assurance qualification and production candidate execution are distinct under
 [ADR 0046](decisions/0046-qualified-canonical-verifier-and-claim-scoped-independent-evidence.md).
@@ -181,7 +183,7 @@ as the other. Existing stricter claim profiles retain their requirements.
 
 ### 5.1 Lean 4 formal-kernel profile
 
-`Lean4FormalKernelProfile@v1` is the initial level-4 authority profile. It uses
+`Lean4FormalKernelProfile@v1` is the proposed named level-4 profile. Selecting it uses
 a proof-carrying boundary: external programs may perform arbitrarily large
 search, symbolic reconstruction, simplification, Groebner-basis computation,
 enumeration, or proof planning, but they are certificate producers rather than
@@ -238,7 +240,7 @@ per-invocation native-decision axioms; an allowed foundational axiom must appear
 in the explicit profile allowlist. Release-bearing proofs are built in an
 isolated environment, checked by the ordinary Lean kernel, replayed with a
 fresh proof rechecker, and compared against a trusted statement generated from
-the canonical subject and proposition. Every claim entering the highest
+the canonical subject and proposition. Every claim entering this
 Lean-formal view additionally replays the exported proof with at least one
 admitted independent Lean proof checker. A proof that has only ordinary kernel
 acceptance remains explicitly recorded through a distinct lower-assurance
@@ -720,8 +722,9 @@ Before this policy can govern authoritative publication, tests MUST show that:
 
 This policy does not require one programming language, database, CI provider,
 packaging system, or deployment platform, nor does it prevent additional proof
-assistants from supplying independent evidence. It does require Lean 4 as the
-initial formal-authority apex. It does not claim that finite testing proves a
+assistants from supplying independent evidence. Lean 4 is required only for
+the specifically named Lean-formal profile, not as the destination of every
+research result. It does not claim that finite testing proves a
 verifier free of all defects. It establishes a small, explicit,
 evidence-bearing and revisable trust path so that stronger assurance can be
 added without changing the meaning or history of scientific claims.

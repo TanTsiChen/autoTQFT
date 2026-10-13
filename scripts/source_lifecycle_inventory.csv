@@ -56,6 +56,8 @@ prototype/autotqft/backends/exact_algebraic.py,live-core
 prototype/autotqft/backends/exact_runtime.py,live-core
 prototype/autotqft/backends/julia_process.py,live-core
 prototype/autotqft/backends/julia_process_test.py,claim-scoped
+prototype/autotqft/backends/lean.py,live-core
+prototype/autotqft/backends/lean_test.py,claim-scoped
 prototype/autotqft/backends/operator_algebra.py,live-core
 prototype/autotqft/backends/operator_algebra_test.py,claim-scoped
 prototype/autotqft/backends/proposal.py,claim-scoped
@@ -470,6 +472,7 @@ prototype/lattice_contracts_test.py,claim-scoped
 prototype/lean/BasedRing.lean,claim-scoped
 prototype/lean/IncrementalAssociativity.lean,claim-scoped
 prototype/lean/PartialCanonical.lean,claim-scoped
+prototype/lean/ResearchAudit.lean,live-core
 prototype/lean/check_certs.sh,claim-scoped
 prototype/metamorphic_test.py,claim-scoped
 prototype/mult_control_test.py,claim-scoped

@@ -2,14 +2,14 @@
 
 **Audience:** verifier, knowledge-base and view designers; scientific contributors
 **Status:** draft exploratory contract; not released
-**Purpose:** define one project-wide `VERIFIED` label whose meaning is fixed per module by a versioned assurance bar
+**Purpose:** describe claim-scoped evidence and possible assurance-labelled product views
 
-No project-wide E4/Lean assurance bar or uniform `VERIFIED` view described
-below is released. Current theory work reports its exact claim-specific profile
-and achieved assurance directly. E4 is required only when a released claim
-profile selects it; this exploratory document must not make universal
-formalization a prerequisite for search. See [Status](../STATUS.md) for the
-current implementation boundary.
+No uniform `VERIFIED` view described below is released. Current theory work
+reports its exact claim-specific profile and achieved assurance directly.
+Formal assurance is selected for a particular claim, not required by the fact
+that it is a theory result. This document neither schedules additional proofs
+nor defines a research reward. See [Status](../STATUS.md) for the current
+implementation boundary.
 
 Scope: how every result — exact-algebraic, exact-finite, numerical-lattice, or
 human/LLM judgment — is graded for credibility, and what the single word
@@ -25,33 +25,32 @@ and the numerical evidence axes of
 [SCIENTIFIC_CLAIMS_AND_EVIDENCE.md](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md) — into one
 credibility view. It defines no parallel claim schema.
 
-## 1. Core rule: one label, per-module bar
+## 1. Core rule: evidence for the selected claim
 
-The project uses a single status vocabulary across every part of the pipeline.
-`VERIFIED` is one derived predicate:
+In the proposed product view, `VERIFIED` would be a derived display predicate:
 
 > A result is `VERIFIED` exactly when its asserted outcome satisfies the
-> **released assurance bar of the module that owns it**.
+> **released assurance profile selected for that claim and view**.
 
-The difference between a verified theory result and a verified lattice result is
-**not** in the label. It is in each module's assurance bar:
+The result must retain its proposition, evidence and outcome scheme:
 
-- the **theory** (exact-algebraic) module's bar is a Lean formal-kernel proof
-  (`Lean4FormalKernelProfile@v1`);
+- an **exact mathematical claim** may use a qualified exact certificate or
+  independent checks at its declared scope; a separately selected Lean-formal
+  claim needs the full `Lean4FormalKernelProfile@v1` evidence;
 - the **lattice** (numerical-realization) module's bar is `LatticeNumericalBar@v1`,
   a scoped numerical evidence assessment met at its top outcome
   (`TARGET_SUPPORTED_WITHIN_SCOPE`).
 
-Each module sets its bar at the highest standard achievable for the kind of
-proposition it decides. "Verified" is therefore lane-relative by construction
-while the vocabulary stays uniform. [PROJECT_CONSTITUTION.md](PROJECT_CONSTITUTION.md)
-owns this as a principle; this document owns the mechanism.
+Adequacy is relative to the scientific claim, not the highest available tool.
+An exact result with sufficient evidence is not unfinished merely because it
+has no Lean proof. [Project principles](PROJECT_CONSTITUTION.md#verified-is-lane-relative)
+own that distinction. This draft describes displays, not a new acceptance path.
 
-The **assurance bar** is a released, versioned binding of a
-`MethodAssuranceProfile` (and, for numerical modules, an evidence profile) to a
-module. It is distinct from an `AcceptanceRecord`, which governs release and
-publication, and from the mathematical `VerificationProfile`, which states what
-must hold. The three are bound independently in the canonical claim.
+The owning module publishes the **assurance bar** for the selected claim and
+view: a released, versioned `MethodAssuranceProfile` (and, for numerical modules,
+an evidence profile). It is distinct from an `AcceptanceRecord`, which governs
+release and publication, and from the mathematical `VerificationProfile`, which
+states what must hold. The three are bound independently in the canonical claim.
 
 ## 2. Two guardrails that keep one label honest
 
@@ -113,7 +112,7 @@ produced the witness:
 | E1 | `SELF_REPLAYED` | the producing engine rechecks its own serialized result from persisted inputs |
 | E2 | `EXACT_CERTIFIED` | a checker independent of the synthesis re-verifies a re-checkable certificate (`SeparatedExactCertificateCheckerProfile@v1`, assurance level 2) |
 | E3 | `EXACT_CROSS_CHECKED` | A qualified independent representation/implementation confirms the declared result under `IndependentExactCrossCheckProfile@v1`. The evidence names the subject, complete checked proposition, distinct algorithms and shared components; language, engine name or process separation alone assigns no rung. |
-| **E4** | **`VERIFIED` (theory)** | `Lean4FormalKernelProfile@v1` (level 4): kernel proof plus fresh and independent replay, bound to the canonical input |
+| E4 | Lean-formal | `Lean4FormalKernelProfile@v1` (level 4): kernel proof plus fresh and independent replay, bound to the canonical input |
 
 These rungs describe the evidence achieved by a result; they do not require
 every ordinary production claim to target E3 or E4. Under
@@ -150,13 +149,14 @@ evidence; this guide does not relabel stored results. Actual completeness
 proof premises belong to the [enumeration/witness owners](design/ring-pipeline.md),
 not a blanket grade attached to a package name.
 
-The proposed theory formal-view bar is **E4**. E2–E3 are first-class, citable results
-labelled "exact, pending formal verification"; they are **not** `VERIFIED` and
-are **not** worthless — for the foreseeable future most hard results (e.g. a
-categorifiability obstruction resting on a Gröbner/Nullstellensatz certificate
-over a number field) will sit at E2/E3 until a Lean checker for that predicate
-exists. E0 is near the bottom: an engine's bare "no solution" is close to
-failure-to-find, not evidence.
+The proposed Lean-formal view requires E4. Exact certificates and independent
+checks retain their own achieved evidence; neither is labelled as awaiting
+Lean unless that additional assurance was explicitly selected. For example,
+a checked Nullstellensatz certificate can establish its stated obstruction
+without a separate formalization campaign. Its original-equation binding and
+all required premises still matter. An engine's bare "no solution" remains
+failure-to-find, not a checked obstruction. These distinctions select valid
+claims, not which research question is worth pursuing next.
 
 ### L2 — Exact finite
 
@@ -165,8 +165,10 @@ exact spectra, Hermiticity, symmetry commutators, compiler conformance over an
 enumerated size/geometry set. Rungs: self-check → independent-backend
 differential → optional Lean over the finite instance. L2 is distinct from L1 (a
 finite instance, not the infinite structure) and from L3 (not a
-thermodynamic-limit inference). Its top supplies L3's implementation-conformance
-facet and uses `IMPLEMENTATION_CONFORMANCE_OUTCOME`.
+thermodynamic-limit inference). Finite checks supply L3's
+implementation-conformance facet at their achieved scope and assurance, using
+`IMPLEMENTATION_CONFORMANCE_OUTCOME`; optional formalization is not a universal
+condition for that facet.
 
 ### L3 — Empirical numerical (lattice)
 
@@ -240,7 +242,7 @@ curation. Rungs by review independence. Properties:
 
 ```text
 VERIFIED(subject, proposition)
-  = the claim's asserted outcome meets the owning module's released assurance bar
+  = the claim's asserted outcome meets its selected released assurance profile
   rendered as:  VERIFIED @ <assurance_bar_id@version> [outcome_scheme, scope]
 ```
 
@@ -248,14 +250,18 @@ A subject with claims in several lanes accumulates several grades and is
 presented as a vector, for example:
 
 ```text
-Consistency (FusionCategoryProfile@v1):  VERIFIED @ Lean4FormalKernelProfile@v1
+Consistency (FusionCategoryProfile@v1):  VERIFIED @ SeparatedExactCertificateCheckerProfile@v1
                                           [EXACT, GROUND, CONCRETE_PRESENTATION]
 Lattice realization (target T@v1):        VERIFIED @ LatticeNumericalBar@v1
                                           [NUMERICAL, within hypothesis-set H@v1,
                                            analysis-family F@v1, sizes ≤ L]
 ```
 
-Because the assurance bar is the single point that turns a result into
+This is an illustrative future display, not a current output schema. A
+separate Lean-formal claim would name its formal profile and complete evidence;
+it is not the automatic next step for the exact claim above.
+
+Because the selected assurance bar is the single point that turns a result into
 `VERIFIED`, a bar is a released, versioned policy; changing it creates a new
 version and never retroactively relabels existing claims. Whoever can weaken a
 bar can manufacture `VERIFIED`, so bar changes follow the ordinary release and
@@ -273,12 +279,15 @@ and MUST NOT be stored as a second authoritative enum
   [KNOWLEDGE_BASE_AND_GOVERNANCE.md](KNOWLEDGE_BASE_AND_GOVERNANCE.md) §6.1 — the
   mathematical-profile axis;
 - `VERIFIED` composes that with the assurance axis:
-  `VERIFIED(P) = PROFILE_PROVED(P) ∧ achieved assurance meets the module's bar`;
+  `VERIFIED(P) = PROFILE_PROVED(P) ∧ achieved assurance meets the selected released bar`;
 - the exact rungs `E1…E4` are the assurance **levels 1–4** of
   [VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md) §5;
-- `EXACT_CERTIFIED`/`EXACT_CROSS_CHECKED` (E2/E3) is the **strict machine-exact
-  view** and `VERIFIED` (theory, E4) is the **Lean-formal view** of
+- `EXACT_CERTIFIED`/`EXACT_CROSS_CHECKED` (E2/E3) describe the **strict machine-exact
+  view**; E4 describes the separately selected **Lean-formal view** of
   [CORE_MODEL.md](CORE_MODEL.md) §2.1.
+
+`VERIFIED` alone must not imply E4: the displayed profile owns that assurance.
+These draft labels do not change any stored result or implemented predicate.
 
 The lane labels `L1`–`L4` are names, not ranks. The assurance levels 1–4 are a
 separate within-lane scale; rung `En` achieves assurance level `n`. A grade cites
@@ -287,8 +296,9 @@ its lane and its rung, never a lane number as if it were an assurance level.
 ## 6. Higher assurance and the remaining gap
 
 Report the assurance actually achieved and what remains missing for a selected
-stronger claim. A missing Lean checker, incomplete independent coverage and an
-unavailable artifact are different gaps, not mathematical counterexamples.
+stronger claim. A missing Lean checker is a gap only for a claim that requires
+that route. Incomplete required independent coverage and an unavailable relied-on
+artifact are different gaps, not mathematical counterexamples.
 In the proposed product view they may become structured linked records; this
 does not require another blocker registry in the current research loop.
 
@@ -308,19 +318,19 @@ separate.
 ## 7. The encoding common-mode: a permanent, lane-general audit gate
 
 This is the **irreducible trust floor no tool removes**, and it is a **standing
-per-profile gate independent of the rung achieved** — not merely a residual at the
-Lean apex. Every method — a single checker, N independent backends, or a Lean kernel
+per-profile gate independent of the method selected**. Every method — a single
+checker, N independent backends, or a Lean kernel
 — consumes the same *encoding* of the intended mathematics into checked predicates;
 feed them all a faithful-looking but wrong encoding and they agree on the wrong
 answer. So while N-version cross-check (the E3 rung) is retirable development-stage
 scaffolding, the encoding audit is **permanent** and applies across all lanes and
 rungs ([ADR 0008](decisions/0008-layered-search-tooling-assurance.md) §6).
 
-`VERIFIED` at E4 is a mechanical proof under recorded definitions; it does not by
-itself prove that those definitions faithfully encode the intended mathematics.
+A Lean-formal result is a mechanical proof under recorded definitions; it does
+not itself prove that those definitions faithfully encode the intended mathematics.
 That faithfulness rests on a **reviewed semantic crosswalk**
 ([VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md)
-§5.1), which is an L4 judgment artifact. So even the theory apex inherits one
+§5.1), which is an L4 judgment artifact. Formal evidence thus retains an
 irreducible L4 dependency. This residual is **amortized per profile**, reviewed
 once and reused for every candidate under that profile — never re-incurred per
 result. A subject's honest credibility is bounded by the weakest link in its

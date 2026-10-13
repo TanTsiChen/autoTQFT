@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-RESEARCH-PBS-HOST-247",
-  "base_commit": "5a927860289bf7c4a452ea58857f831926a664d3",
+  "task": "T-PBS-EXCLUSIVE-HOST-20261011",
+  "base_commit": "ca40cf87325e9db0beb6433c4dc7ba8d1058b7b8",
   "done": [
     "Completed the bounded numerical entropy150/152 unit: physical windows, on-demand method notes,90 affected tests, retained interacting ED and matched native-MPS controls, and a generic retained-state agent terminal. Independent direct partial traces check54 extrema and105 component entropies;84 subtraction combinations and42 unchanged frozen inputs pass. No new state preparation or universal TEE claim. See docs/reports/numerical-entropy-method-qualification-2026-10-12.md.",
     "The theory receiving and physical-condition publications are merged.",
@@ -50,11 +50,10 @@
   ],
   "latest_receiving": "Later rank8/max14 NF and C7 rank14/max2 obstruction receiving is complete at the written report's scope. Current public cold read preserves the original46559F proof and23executed sources; six complete affine/minor replays and869source identities support the known-family comparison, without regenerating all child F or providing a new tensor-equivalence certificate. An independent integer/Fraction checker rebuilds rotation dimensions, moments and arbitrary-conductor orbit reductions, checks662primal/dual certificates and67600inequalities with16adverse controls; reviewed canonical-center Galois symmetry completes the scoped pseudounitary obstruction. No novel category, priority finding, arbitrary nonpivotal exclusion, core blocker or production-method adoption. Evidence WORK/theory-research-receiving-20261009-hRUftgVA;24original files remain unchanged. Existing independent research continues without hotpatching or C12 restart.",
   "remaining": [
-    "Publish the backend-equivalence correction in draft PR259 for independent rereview; receive the placement-only PR251 on that boundary separately.",
-    "Actual PBS shared-path, confinement, effective-capacity and exclusive-placement qualification remains open; the documented site CPU-pool refusal has not changed. Keep theory/numerical runtime and physical-host receiving separate.",
-    "Review numerical research-policy PR268 and independent input PR269 with their own evidence; do not close numerical issues without owner review.",
-    "Receive theory documentation PR265 separately, then the later scoped research findings; do not conflate scientific partial results with complete category products.",
-    "Resume autonomous lattice construction and parameter-family feedback after the receiving unit; local science does not wait on site administration."
+    "Publish the independent request-equivalence correction in PR259 and the placement-only composition in PR251 for rereview.",
+    "Keep PR251 draft and issue246 open until a supported site allocation allows the two-command exclusivity and effective-capacity controls. Do not substitute shared execution or modify site configuration.",
+    "Theory and numerical owners separately qualify their granted runtime and physical destination before a hosted remote scientific claim. Local scientific work remains independent.",
+    "Keep later numerical scientific receiving and theory research evidence in their separately scoped PRs."
   ],
-  "scientific_focus_review": "2026-10-12: keep scientific operations independently callable, research choices with their domain owners, confinement and delivery in the shared host, and effective command requirements in C/PBS. Site assignments and actual isolation are separate operator qualification, never mathematical or numerical verdicts."
+  "scientific_focus_review": "2026-10-12: PBS owns effective command requirements and request equivalence; the shared research host owns grants, confinement and original-job delivery. No scientific core, method selection or site-isolation policy moves into this boundary. Separate theory and numerical runtime/physical-host qualification remains open."
 }

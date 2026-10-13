@@ -89,7 +89,8 @@ class Cluster:
     """
 
     def __init__(self, *, work_root, compute_host, login_hosts, ssh_hops=(), pbs_bin='', queue=None,
-                 account=None, project=None, walltime_seconds=None, launcher_python='python3'):
+                 account=None, project=None, walltime_seconds=None, launcher_python='python3',
+                 exclusive_host=False):
         self.work_root = _absolute(work_root)
         if not isinstance(login_hosts, (list, tuple)) or not login_hosts:
             raise ValueError('Declare the login hosts separately from the compute host.')
@@ -111,6 +112,9 @@ class Cluster:
                 '\0' in launcher_python or launcher_python.startswith('-')):
             raise ValueError('Select a compute-side Python 3 launcher command or path.')
         self.launcher_python = launcher_python
+        if type(exclusive_host) is not bool:
+            raise ValueError('exclusive_host must be a boolean.')
+        self.exclusive_host = exclusive_host
 
     def run(self, arguments, *, input=None, check=True):
         """Short control command, also usable for native site inspection/staging.
@@ -191,7 +195,7 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
     _duration(seconds)
     return dict(command=list(command), cwd=cwd, memory_bytes=memory_bytes,
                 threads=threads, env=overrides, walltime_seconds=seconds,
-                compute_host=cluster.compute_host)
+                compute_host=cluster.compute_host, exclusive_host=cluster.exclusive_host)
 
 
 def same_command(cluster, retained, command, **requirements):
@@ -200,7 +204,7 @@ def same_command(cluster, retained, command, **requirements):
     Request defaults and equivalence belong to this backend, not its host.
     This does not change a retained request or authorize resubmission.
     """
-    return retained == _command_request(cluster, command, **requirements)
+    return {'exclusive_host': False, **retained} == _command_request(cluster, command, **requirements)
 
 
 def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
@@ -218,6 +222,9 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     including MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and NUMBA_NUM_THREADS. Aggregate CPU
     enforcement is site-dependent;
     library settings alone do not enforce a process-wide quota.
+    A profile with exclusive_host=True requests native place=exclhost, without
+    inflating the command's resource request. Qualify the site's sharing policy;
+    this does not exclude processes started outside PBS.
     """
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,63}', name):
         raise ValueError('Use an ordinary PBS name of at most 64 characters.')
@@ -231,6 +238,8 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
             '-l', f'select=1:ncpus={threads}:mpiprocs=1:ompthreads={threads}:'
                   f'mem={(memory_bytes+1023)//1024}kb:host={cluster.compute_host}',
             '-l', 'walltime='+duration]
+    if cluster.exclusive_host:
+        args.extend(['-l', 'place=exclhost'])
     for flag, value in (('-q', cluster.queue), ('-A', cluster.account),
                         ('-P', cluster.project)):
         if value is not None:

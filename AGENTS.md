@@ -403,6 +403,11 @@ needed regressions and adverse controls; neither a common pass nor a slow-test
 label excuses affected-domain validation. Do not rerun every domain on each
 unrelated push or use research campaigns as a generic development gate.
 
+Accept numerical scientific-core deliveries only with relevant real-agent E2E
+evidence, actual computation and affected consumer use, as specified in the
+[numerical receiving rule](docs/FULLCHAIN_PARALLEL_WORK.md#real-e2e-acceptance-of-numerical-scientific-deliveries).
+Keep this receiving obligation separate from routine pre-push and CI checks.
+
 A gate pass proves only its declared proposition. It does not mint a milestone,
 release, external-union result, writer state, or product authority.
 

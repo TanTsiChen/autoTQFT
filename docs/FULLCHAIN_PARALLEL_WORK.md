@@ -203,6 +203,42 @@ episode checks composition but does not replace targeted checks for state
 selection, physical/diagnostic distinctions, decoding/allocation or retained
 evidence. Neither side's passing tests alone establish the other's acceptance.
 
+### Real E2E acceptance of numerical scientific deliveries
+
+Every delivery affecting the numerical scientific core requires real-agent E2E
+evidence for acceptance, including incremental changes to solvers, state or
+measurement semantics, convergence assessment and scientific interpretation.
+Exercise the delivered capability from the physical Hamiltonian and conditions
+through actual computation, retained measurements and research assessment. A
+measurement-only change may reuse qualified original states while actually
+executing the changed measurement; it does not requalify their solver. The
+full-chain receiver also checks consequential use through the affected comparison
+and lattice proposer feedback. Keep the numerical role blind to target answers;
+target-aware comparison remains a separate role. A scripted replay, mocked
+solver, retained-data-only review or successful process exit does not replace
+this acceptance.
+
+Select cases for the delivery's scientific scope and affected consumers. An ED
+run does not qualify a changed MPS path; a successful easy case does not qualify
+changed difficult-MES decisions. Check the actual state precision, measurement
+applicability, conclusions and downstream action, not only whether a run ends.
+Do not prescribe the desired phase or manufacture unavailable topological data
+to obtain a pass. Conditional or unresolved science can be a correct result;
+never reaching the delivered operation leaves that part unqualified. Focused
+failure controls remain necessary alongside E2E, and a restricted regression
+episode must be labelled separately from normal autonomous research.
+
+Record the tested source and receiving head, physical inputs, actual methods
+and sizes, delivered capabilities exercised, original evidence, conclusions and
+remaining gaps in the existing handoff/report. Numerical methods owns the
+scientific qualification; full-chain owns independent consumer acceptance.
+Retain completed evidence and reuse unaffected qualification after reviewing
+intervening changes. Do not rerun scientific campaigns for unrelated prose
+changes. These acceptance runs are separate from the ordinary pre-push and CI
+selection; they add no per-push campaign, runtime acceptance controller or new
+handoff schema. Unavailable execution leaves receiving incomplete without
+rejecting the physical candidate or blocking unrelated development.
+
 ### Shared host adapter changes
 
 Use the useful qualified DSH services through explicit domain bindings; current

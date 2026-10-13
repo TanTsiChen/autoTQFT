@@ -24,7 +24,9 @@ class TranslationSpace:
     """Shared physical support, translation orbits and compiled local rows.
 
     Obtain this through Hamiltonian.translations(), which checks conservation
-    and physical invariance. sector(k) selects a character, not a ground sector.
+    and Hamiltonian/label invariance. The existing generator maps below check
+    closure of the actual physical support, including permuted local equations.
+    sector(k) selects a character, not a ground sector.
     A legitimate empty momentum block has dimension zero and is not solved.
     """
 
@@ -42,6 +44,8 @@ class TranslationSpace:
         for order, period in zip(orders, periods):
             moved, _ = reordered_indices(basis.dimensions, basis.parities, indices, order, graded=False)
             positions = np.searchsorted(indices, moved)
+            if np.any(positions == len(indices)) or not np.array_equal(indices[positions], moved):
+                raise ValueError('Translation does not preserve the selected physical support.')
             for _ in range(period-1):
                 representative = np.minimum(representative, representative[positions])
         reps, self._inverse, self._sizes = np.unique(representative, return_inverse=True, return_counts=True)

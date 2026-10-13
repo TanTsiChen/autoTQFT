@@ -461,8 +461,10 @@ class Hamiltonian:
 
         Positive one-cell translation has eigenvalue exp(+2*pi*i*k/L).
         Axes must be periodic; charges have exactly the sector() convention.
-        Physical checks precede support enumeration; both and orbit construction
-        are shared across momenta. Other momentum/charge blocks are not solved.
+        Hamiltonian/label checks precede support enumeration. Orbit construction
+        checks invariance of the selected physical support: translation may
+        permute local equations without fixing each charge component. These
+        checks and orbits are shared across momenta. Other blocks are not solved.
         A real H can have both real and complex momentum actions. Solve those
         in separate Python processes: initialized PETSc cannot switch scalar
         builds. Their expanded physical arrays compose normally with vectors.
@@ -492,8 +494,6 @@ class Hamiltonian:
             if any(self.basis.states[i] != self.basis.states[j] or
                    self.basis.parities[i] != self.basis.parities[j] for i, j in enumerate(order)):
                 raise ValueError('Translation must preserve local physical labels and grading.')
-            if tables is not None and any(tables[i] != tables[j] for i, j in enumerate(order)):
-                raise ValueError('The selected local charges must commute with translations.')
             if any(i != j for i, j in enumerate(order)):
                 destination = np.argsort(order).tolist()
                 moved, _ = _remove_imaginary_residue(_lower(self.model, self.basis, destination))

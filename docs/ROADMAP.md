@@ -1051,6 +1051,11 @@ receive #262, then the isolated numerical increment #267; full-chain owns
 contract integration. Do not couple that handoff to a larger phase campaign or
 general constrained-MPS development. See the
 [numerical receiving boundary](reports/numerical-local-constraint-receiving-2026-10-12.md).
+The same trajectory exposed #270: translations can exchange local constraint
+equations while preserving their common physical space. Its separate numerical
+correction passes complete small momentum-spectrum/projector checks and a
+24-site composition probe. Review this increment after #267; do not delay
+bounded contract receiving for larger constrained enumeration or phase research.
 
 The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 are merged: ED solve/state and observations, native MPS and observations,

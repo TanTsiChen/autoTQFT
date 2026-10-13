@@ -518,8 +518,14 @@ modular follow-through, a justified stop of microscopic TEE refinement and a
 correct conventional-span explanation; independent checks cover 48 entropy
 rays and 32 label branches. See the
 [focused receiving report](docs/reports/numerical-modular-priority-qualification-2026-10-12.md).
-Difficult/incomplete MES and actual comparison/feedback qualification remain
-open; this does not complete autonomous release. The finite #257/#262 input
+The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
+also completes actual target-aware comparison and proposer feedback on these
+retained observations. Positive finite evidence, all relative-spin branches and
+independent TEE nonresults remain intact; the proposer retains the candidate and
+requests a target-free coverage/size/shape study. No new solve or unique TQFT
+identification is claimed. Difficult-MES receiving is separately submitted in
+#274; physical-action/MPS comparison and integrated autonomous release remain
+open. The finite #257/#262 input
 dependency is received, including the isolated #267 and #271 consumers.
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic

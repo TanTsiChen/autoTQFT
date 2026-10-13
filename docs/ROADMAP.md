@@ -1065,7 +1065,14 @@ entropy tools qualified without demanding their repeated use in each study.
 Focused method/decision tests continue independently of long E2E campaigns.
 The [retained-state general-agent control](reports/numerical-modular-priority-qualification-2026-10-12.md)
 qualifies useful finite modular follow-through and selected entropy stopping.
-It does not replace difficult-MES or actual comparison/feedback receiving.
+The [conditional modular consumer unit](reports/numerical-conditional-modular-feedback-2026-10-13.md)
+now qualifies actual comparison and proposer feedback on those retained ED
+observations, including unresolved entropy and both relative-spin alternatives.
+Its next study question preserves numerical target isolation and remains
+unexecuted. Difficult-MES receiving (#274), physical-action/native-MPS
+comparisons and integrated autonomous release retain their separate scopes.
+Do not add an old Study interface or a completeness gate to this ordinary-file
+receiving path.
 
 The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 are merged: ED solve/state and observations, native MPS and observations,

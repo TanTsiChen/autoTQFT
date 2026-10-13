@@ -3027,6 +3027,17 @@ environment entry rather than being replaced by its symlink target. For
 `runtime.json` as `--runtime`. Its resolved locations preserve the original
 workspace, inputs and execution pool.
 
+The selected Python environment can use `.pth` files, editable installs or
+native libraries outside its own prefix. Grant those actual dependency roots
+in `runtime_paths`; `sys.prefix` alone may not cover the installed runtime.
+When preparing or changing this host configuration, check the selected native
+operation through an actual confined command. Successful imports or a solve
+in the operator's unrestricted shell do not qualify the child environment.
+Reuse that check for unchanged jobs; do not benchmark every submission or
+grant the whole home directory. Repair a missing dependency grant at the
+operator boundary, preserving completed scientific outputs and failed-command
+records. It is not a physical failure or a reason to change solver algorithms.
+
 ```sh
 node integrations/dsh/packages/bundle/lib/launch.js \
   --program research-files --file-config "$RESEARCH_GRANTS" \

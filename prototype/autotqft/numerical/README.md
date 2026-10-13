@@ -51,9 +51,11 @@ help as needed. Useful independent analysis may continue while a job runs.
 Keep returned-pair accuracy, lowest-state coverage, a candidate low-energy
 manifold and a physical gap distinct. First investigate low-energy structure
 and its physical explanation across informative sizes, topologies and boundaries.
-Use relevant local evidence and competing explanations. Pursue applicable TEE,
-MES and modular measurements when they can resolve that question or characterize
-a supported candidate. These are research priorities, not mandatory gates.
+Use relevant local evidence and competing explanations. For a supported
+candidate, normally prioritize suitable MES bases and modular S. Choose
+independent TEE when it adds useful support or a cross-check, or is the more
+informative practical route. Qualify T separately. These are research priorities,
+not mandatory gates or a requirement to measure every quantity.
 Ordinary entropy is a useful primitive, not a required research stage.
 The default intrinsic-order study covers these quantities; Berry/Chern response
 and transport require an explicitly broader question.
@@ -68,9 +70,12 @@ thermodynamic proof and complete TQFT identification are separate claims.
 Missing measurements are not negative evidence, and uncertain classification
 does not erase supported intrinsic order. A conventional-phase conclusion needs
 positive evidence for that explanation. If characterization is requested,
-account for applicable TEE, MES, S and T rather than stopping at an existence
-label. State unresolved observations and why the next calculation is useful or
-why to stop; do not repeat work just to complete an irrelevant requested window.
+pursue useful applicable modular information rather than stopping at an
+existence label. S-derived dimensions and log(D) are not independent TEE;
+absent T or unresolved finite TEE need not prevent a supported conclusion.
+Investigate meaningful conflicting evidence. State unresolved observations
+and why the next calculation is useful or why to stop; do not repeat work
+just to complete an irrelevant requested window.
 
 ## Operations
 

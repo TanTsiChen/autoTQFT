@@ -503,15 +503,27 @@ projector, observables and MES receiving retain their producing source. The
 12/18-site correctness and 24-site construction/composition checks do not
 qualify larger constrained enumeration, constrained MPS or a kagome phase.
 
-Next receive the separate numerical-priority PR #268 and catalog PR #269,
-preserving merged case-014 data. The [difficult-MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
-now independently checks retained ED/native-MPS evidence, six native swap
-refinements and an actual general-role retained-data assessment. All 47 existing
-MES tests pass; receiving checks 70 new ED entropy rays and the physical
-overlaps/actions. No new optimizer, physical threshold or mandatory search
-stage was needed. #260 is ready for independent review, not a complete
-characterization or new state-preparation claim. Actual conditional-modular/
-entropy comparison and feedback under #151/#154/#261/#266 is next.
+Research-priority PR #268 and physical-input/catalog PR #269 are independently
+reviewed and merged, in order, at main `8d821c60b`. The general numerical role
+investigates low-energy structure and its physical origin first, normally
+prioritizes suitable MES/S for supported candidates, selects independent TEE
+as useful support or a cross-check, and qualifies T separately. Neither missing
+TEE/T nor incomplete category identification becomes negative phase evidence.
+The [priority qualification](docs/reports/numerical-modular-priority-qualification-2026-10-12.md)
+retains its focused general-role scope. The [input receiving](docs/reports/numerical-square-inputs-receiving-2026-10-12.md)
+preserves case-014 and supplies the three square magnetic boson inputs. The
+four catalogs contain 20 distinct candidates and 18 prepared input pairs;
+all 11 set-2 entries are prepared. Input preparation is not phase qualification.
+
+The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
+is delivered separately in PR #274 and awaits independent review. It checks
+retained evidence, six native swap refinements and a general-role retained-data
+assessment: all 47 existing MES tests pass, and independent receiving checks
+70 new ED entropy rays and the physical overlaps/actions. No new optimizer,
+physical threshold or mandatory search stage was needed. This bounded #260
+qualification is not complete large-MPS characterization or new state preparation.
+Actual conditional-modular/entropy comparison and feedback under
+#151/#154/#261/#266 is the next scientific unit.
 Existing #150/#152 tools
 and focused agent evidence are already merged; they are not to be rebuilt.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) separates
@@ -1438,8 +1450,8 @@ pass. This establishes the integration baseline, not scientific release.
 The subsequent [scientific receiving](docs/reports/numerical-science-receiving-2026-09-29.md)
 integrates the prior staged-research, per-quantity extraction, finite-data
 comparison and periodic-review increments while retaining this lifecycle.
-Scientific release remains open: independent TEE follow-through, physically
-calibrated modular delivery, useful actual-agent decisions and the fresh
+Scientific release remains open: physically calibrated modular delivery,
+useful independent entropy cross-checks, actual-agent decisions and the fresh
 common-head six-case acceptance retain their explicit obligations.
 The [finite modular interpretation increment](docs/reports/numerical-finite-interpretation-2026-09-29.md)
 now delivers physically selected S/relative twists through the existing

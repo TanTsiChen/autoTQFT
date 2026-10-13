@@ -523,8 +523,13 @@ assessment: all 47 existing MES tests pass, and independent receiving checks
 70 new ED entropy rays and the physical overlaps/actions. No new optimizer,
 physical threshold or mandatory search stage was needed. This bounded #260
 qualification is not complete large-MPS characterization or new state preparation.
-Actual conditional-modular/entropy comparison and feedback under
-#151/#154/#261/#266 is the next scientific unit.
+The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
+qualifies actual target-aware comparison and proposer feedback on retained ED
+observations. Positive finite evidence, all relative-spin branches and unresolved
+independent TEE remain intact; the proposer retains the candidate and requests
+a target-free coverage/size/shape study. That proposed study is not executed
+by this qualification. Independent receiving, physical-action/native-MPS
+comparisons and integrated release remain separate.
 Existing #150/#152 tools
 and focused agent evidence are already merged; they are not to be rebuilt.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) separates

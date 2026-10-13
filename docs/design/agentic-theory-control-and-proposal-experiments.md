@@ -89,6 +89,46 @@ family solely because its proposal method differs.
 
 ## Scientific interpretation of search feedback
 
+### Mechanically checkable research claims
+
+Research methods remain open; acceptance of a definite mathematical assertion
+requires evidence for that exact assertion. Natural-language arguments explain
+definitions, suggest conjectures and organize proofs, but alone do not authorize
+automated proved status, sound pruning or a verifier shortcut. An unverified
+finding is still a legitimate research product. Preserve its actual status
+rather than forcing it through complete-category verification.
+
+- Complete supplied N/F(/R) uses the existing qualified category verifier.
+- Algebraic assertions use an applicable exact checker or replayable certificate
+  with the original mathematical inputs, coefficient domain, assumptions and
+  coverage. An engine's successful exit or an empty search is not a certificate.
+- Formal assertions identify the actual theorem and definitions, its explicit
+  hypotheses and transitive axioms, and the executed proof check. A generated
+  Lean file or successful package build alone is insufficient. Admitted proofs
+  remain incomplete; custom axioms and native evaluation retain their additional
+  trust obligations. A dependency's name is not evidence that it is sound.
+
+The mathematical connection from checked statements to the intended category
+claim is a separate obligation. Missing bridges remain named assumptions;
+checking an implication does not prove its antecedent. Finite-domain or
+ansatz-local results retain that scope even if all their computations are exact.
+No generic reader can infer those connections from a report's prose or labels.
+
+Keep the statement, evidence, actual check command/result and unresolved
+premises beside the existing finding. Use existing mathematical owners and
+Lean's tools, not a universal theorem registry or a second research runtime.
+Do not make all research depend on Lean or require every exact check to be
+reimplemented there. New proof generators are ordinary experimental methods;
+new trusted checkers require scientific and implementation review before
+adoption. The research agent cannot authorize its own replacement verifier.
+
+The [operator guide](../INSTALL_AND_OPERATE.md#checking-research-proofs) owns
+available commands and their implemented scope. Shared-host exposure is a
+separate receiving decision; documentation does not broaden an existing
+confined method's execution grants.
+
+### Scope of search conclusions
+
 A category proposer's selected family or resource boundary is not a theorem
 about all reachable categories. A failed presentation or incomplete search
 cannot refute categorifiability. Known constructions remain useful controls

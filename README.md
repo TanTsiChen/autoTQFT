@@ -49,6 +49,10 @@ products with a [preservation and adoption boundary](docs/ARCHITECTURE.md#resear
 Keeping a method does not make it trusted acceptance code. The already scoped
 [conditional TQFT output](docs/design/category-proposal-input.md#first-release-interpretation-boundary)
 is separate from category validity and from full-chain observation comparison.
+Mathematical research conclusions need [matching mechanical evidence](docs/design/agentic-theory-control-and-proposal-experiments.md#mechanically-checkable-research-claims),
+not an agent's prose alone. Selected Lean propositions and exact algebraic
+certificates retain their own premises and trust scope; neither is a mandatory
+route for all research or a substitute for category verification.
 
 The current complete-category acceptance path within that research loop is:
 

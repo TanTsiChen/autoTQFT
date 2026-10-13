@@ -133,6 +133,14 @@ for complete-category claims, not a gate on all research products. The
 separates preservation, experimental reuse and trusted-tool adoption; none
 requires inheriting the original campaign's interfaces.
 
+An agent's prose is a research argument, not automated proof acceptance.
+Definitive research claims need a matching, replayable exact check or formal
+proof with their actual premises and coverage. Finite experiments and
+ansatz-local exclusions do not prove unrestricted theorems. Preserve unchecked
+arguments and partial formalizations as such; they may guide exploration but
+cannot authorize sound pruning or trusted-verifier shortcuts. Follow the
+[research-proof boundary](docs/design/agentic-theory-control-and-proposal-experiments.md#mechanically-checkable-research-claims).
+
 For the current braided pilots, only complete exact `N/F/R` enters a positive
 terminal. A ring, family label, ansatz, model response, numerical fit, partial
 table, or solver state remains proposal/diagnostic material.

@@ -1,18 +1,13 @@
 [
   {
-    "case": "case-001",
-    "model": "../set-1/case-002/model.json",
-    "physical_conditions": "../set-1/case-002/physical_conditions.json"
-  },
-  {
     "case": "case-002",
     "model": "case-002/model.json",
     "physical_conditions": "case-002/physical_conditions.json"
   },
   {
     "case": "case-003",
-    "model": null,
-    "physical_conditions": null
+    "model": "case-003/model.json",
+    "physical_conditions": "case-003/physical_conditions.json"
   },
   {
     "case": "case-005",
@@ -25,11 +20,6 @@
     "physical_conditions": "case-006/physical_conditions.json"
   },
   {
-    "case": "case-007",
-    "model": "../set-1/case-004/model.json",
-    "physical_conditions": "../set-1/case-004/physical_conditions.json"
-  },
-  {
     "case": "case-010",
     "model": "case-010/model.json",
     "physical_conditions": "case-010/physical_conditions.json"
@@ -40,19 +30,14 @@
     "physical_conditions": "case-011/physical_conditions.json"
   },
   {
-    "case": "case-012",
-    "model": "../set-1/case-003/model.json",
-    "physical_conditions": "../set-1/case-003/physical_conditions.json"
-  },
-  {
     "case": "case-014",
     "model": "case-014/model.json",
     "physical_conditions": "case-014/physical_conditions.json"
   },
   {
     "case": "case-015",
-    "model": null,
-    "physical_conditions": null
+    "model": "case-015/model.json",
+    "physical_conditions": "case-015/physical_conditions.json"
   },
   {
     "case": "case-016",
@@ -66,7 +51,7 @@
   },
   {
     "case": "case-018",
-    "model": null,
-    "physical_conditions": null
+    "model": "case-018/model.json",
+    "physical_conditions": "case-018/physical_conditions.json"
   }
 ]

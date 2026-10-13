@@ -1051,19 +1051,28 @@ source/scope. Larger constrained enumeration, a phase campaign and general
 constrained MPS are separate work, not outstanding duties of this input handoff.
 See the [merged receiving boundary](reports/numerical-local-constraint-receiving-2026-10-12.md#merged-main-closeout).
 
+**Completed receiving: #268 / #269.** Research-priority guidance and the
+square magnetic inputs/catalog are independently reviewed and merged at
+`8d821c60b`. Suitable MES/S normally leads characterization of a supported
+candidate; independent TEE is useful support or a cross-check, and T is
+qualified separately. The four catalogs have 20 distinct candidates and 18
+prepared input pairs, including all 11 set-2 entries and unchanged case-014.
+The [receiving records](reports/numerical-square-inputs-receiving-2026-10-12.md)
+retain the bounded checks; neither new input files nor focused retained-state
+decisions qualify a complete autonomous phase study.
+
 The next numerical units are ordered by the actual scientific gaps, not by
 the age or number of open issues:
 
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / delivery | Receive #268's common research priority and #269's physical inputs/catalog after review. Preserve the merged case-014 entry when integrating #269. | Current guidance, prepared-input counts and public transport agree. Do not call new catalog entries scientifically qualified. |
-| 2 / scientific priority | #260: qualify difficult MES diagnostics, separately for ED and native MPS, using retained square-lattice candidate evidence and exact/conventional controls. | Distinguish source-span/state error, cut geometry, MPS swap error and optimization. Independently check objective values and candidate curvature/overlaps; a general-role agent chooses justified refinement, another applicable route or a bounded conclusion. Do not force a requested number of minima or repeat starts indefinitely. |
-| 3 / scientific delivery | #151/#154/#261/#266, with the #150/#152 evidence: deliver full conditional complex matrices, spin alternatives, cut dependence and independent entropy through the current result/comparison/feedback join. Numerics qualifies calculations and premises; full-chain owns integration. | Actual retained-result receiving preserves positive finite evidence, unresolved T/TEE and reliable contradictions. S-derived dimensions are distinct from independent entropy. No target chooses a branch; no old Study selector/protocol is added to the successor. |
-| 4 / research decisions | #148/#147/#119: focused general-role tests of next size/geometry/window, ED versus DMRG, retained-state reuse and stopping; incorporate #268/#266's MES/S priority. | Useful open-ended decisions against retained E2E evidence, with no model name, target answer or prescribed next call. Each calculation addresses a consequential uncertainty; tool success and generic finite-size caveats are insufficient. |
-| 5 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
-| 6 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
+| 1 / scientific receiving | Receive independent review of #260's difficult ED/native-MPS MES qualification in PR #274. | Retained-data diagnosis and general-role decisions remain distinct from complete large-MPS characterization or new state preparation. No mandatory minimum count or indefinite search. |
+| 2 / scientific delivery | #151/#154/#261/#266, with the #150/#152 evidence: deliver full conditional complex matrices, spin alternatives, cut dependence and independent entropy through the current result/comparison/feedback join. Numerics qualifies calculations and premises; full-chain owns integration. | Actual retained-result receiving preserves positive finite evidence, unresolved T/TEE and reliable contradictions. S-derived dimensions are distinct from independent entropy. No target chooses a branch; no old Study selector/protocol is added to the successor. |
+| 3 / research decisions | #148/#147/#119: focused general-role tests of next size/geometry/window, ED versus DMRG, retained-state reuse and stopping; apply the merged MES/S priority. | Useful open-ended decisions against retained E2E evidence, with no model name, target answer or prescribed next call. Each calculation addresses a consequential uncertainty; tool success and generic finite-size caveats are insufficient. |
+| 4 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
+| 5 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
 
-Alongside step 3, settle the old fresh-producing entry and necessary historical
+Alongside step 2, settle the old fresh-producing entry and necessary historical
 read/recovery consumers with full-chain for #139/#140/#146/#156. Successor
 capabilities do not prove that old executable routes were fixed; resolve the
 remaining ownership/retirement boundary without inheriting their protocols.
@@ -1132,7 +1141,9 @@ Release requires three kinds of actual evidence:
    changed physical assumptions. Check ED and native-MPS routes where applicable against
    full small-system ED, qualified independent references or already validated
    modules. Check states/subspaces and complete complex matrices as well as
-   scalar energies. Derived quantities need not be measured twice.
+   scalar energies. Derived quantities need not be measured twice. In
+   particular, D and log(D) obtained from S are dependent modular evidence,
+   distinct from an independently measured entropy constant.
 2. **Observable accuracy and applicability.** State the justified precision
    goal for the actual quantity and demonstrate refinement or independent
    agreement at that precision. Separate contraction/solver error, state error,
@@ -1542,9 +1553,11 @@ received lifecycle. The remaining order is:
 
 1. Validate the integrated spectral, ED/MPS, measurement, cross-size and
    comparison consumers while preserving original evidence and execution.
-2. Close demonstrated independent TEE and physically interpreted S/relative-T
-   delivery gaps. Retain useful finite conclusions and real unresolved
-   conventions; do not make a bulk-limit or general sewing proof a prerequisite.
+2. Close demonstrated MES/S and applicable relative-T delivery gaps. Qualify
+   independent TEE as selected supporting evidence and a cross-check, without
+   making it compulsory in every numerical study. Retain useful finite
+   conclusions and real unresolved conventions; do not make a bulk-limit or
+   general sewing proof a prerequisite.
 3. Qualify general research choices with focused actual-agent tests. Leave
    the decision under test open, including noticing missing evidence, selecting
    refinement, screening conventional order and making a useful conclusion.
@@ -1553,9 +1566,11 @@ received lifecycle. The remaining order is:
    checkerboard HCB and honeycomb spinless fermion) plus ordered/disordered
    gapped Ising. Use the same general instruction, starting from physical H
    without retained research states, supplied model names or evaluator answers.
-   Toric must actually supply independent entropy/TEE, full complex S and
-   applicable relative T. Other promising cases address every applicable
-   useful comparison quantity; an untried or unimplemented key route cannot
+   Positive cases must demonstrate qualified complex S and applicable relative-T
+   extraction across the suite. Exact entropy controls separately qualify TEE;
+   an autonomous case need not repeat it when it adds no useful information.
+   Promising cases address applicable useful comparison quantities, with MES/S
+   normally prioritized; an untried or unimplemented key route cannot
    pass as inapplicable. Ising can end with justified conventional screening.
 5. Independently check correctness, physical applicability, planning and
    stopping, then downstream comparison/feedback and local release closeout.

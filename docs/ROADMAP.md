@@ -129,13 +129,15 @@ resource preparation may proceed alongside bounded receiving:
 1. **Receive and publish the existing scoped scientific packet.** PR #265 owns
    the earlier documentation reconciliation (`f0c173e85`), not all later theory
    work. Its receiving owner resolves the current-main conflict while preserving
-   the merged #275 boundary. Prepare the five later scientific-receiving commits
-   `2171dc68c`, `502373afb`, `cc388afa0`, `f1c44e392`, `d88f5034c` as a separate
-   coherent handoff: original-source C7 reasoning, general cup/weight equations,
-   special loci and the source-bound sextic reduction. Keep their assumptions,
-   exact evidence, attribution and unresolved novelty visible. Exclude the old
-   local proof-tool commit now superseded by #275 and all running experimental
-   code/data. End at independent receiving and publication of those results;
+   the merged #275 boundary. The five later scientific-receiving commits
+   `2171dc68c`, `502373afb`, `cc388afa0`, `f1c44e392`, `d88f5034c` now have a
+   [separate review packet](reports/theory-research-products-receiving-2026-10-12.md#publication-boundary--2026-10-13-utc):
+   original-source C7 reasoning, general cup/weight equations, special loci and
+   the source-bound sextic reduction. Independent receiving must distinguish
+   the categorical premises from exact algebra and novelty; a documentation
+   gate is not scientific acceptance. The old proof-tool commit superseded by
+   #275 and all running experimental code/data are excluded. End at independent
+   receiving and publication of those results;
    do not require solving their next mathematical question or adopt campaign
    methods into the core merely to receive them.
 2. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**

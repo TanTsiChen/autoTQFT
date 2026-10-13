@@ -49,6 +49,16 @@ The user-authorized independent research retains its new-category goal. Its
 native goal has been resumed after inference interruption; subsequent inference
 availability and the independently running calculations are separate. The earlier
 known-family result is a checkpoint, not completion of that goal.
+The [separate mathematical packet](docs/reports/theory-research-products-receiving-2026-10-12.md#publication-boundary--2026-10-13-utc)
+is prepared for independent review. It preserves the C7 whole-ring argument
+and its cited categorical bridge, separately from the rank-16/multiplicity-two
+source-chart calculations. In the selected trace-five integer-moment chart,
+original-equation bindings and exact branch reductions require a 227-term
+sextic to vanish. This is a necessary condition, not full-chart exclusion or
+complete F: 380 associator coordinates remain unsolved. Generic coefficient
+ranks 38/39 are not solution dimensions or ranks at every special point.
+Two final certificate replays pass without changing the running research or
+adding a core tool; novelty and independent scientific acceptance remain open.
 The [rank-24 recovery review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
 finds an exited `UNRESOLVED` NF attempt, not a positive category proof. Its last
 pentagon observation is 260,158,692 of 5,488,570,368 coordinates and its largest
@@ -92,9 +102,14 @@ cold-opens the original rank-8/max-14 NF proof and replays the exact parent-sour
 comparison, supporting its disposition as an implicit known-family recovery.
 Independent arithmetic checks all 662 certificates and 67,600 inequalities of
 the stronger C7 pseudounitary obstruction; the separately reviewed categorical
-premises support that scoped nonexistence argument. It is not unrestricted
-nonpivotal nonexistence, full Lean formalization or a priority finding. No new
-category or supported-core blocker is established by these received products.
+premises support that scoped nonexistence argument. The [later scope review](docs/reports/theory-research-products-receiving-2026-10-12.md#removing-the-pseudounitary-restriction)
+applies the published two-dimension Galois-conjugacy lemma to infer
+noncategorifiability over the complex numbers for this exact ring. The
+shorter proof uses 196 checked witnesses. This is a written categorical
+argument plus exact arithmetic, not full Lean formalization, specialist
+acceptance or established priority. Selected source-model exclusions do not
+inherit whole-ring scope. No new category or supported-core blocker is
+established by these received products.
 A bounded [public-verifier storage repair](docs/reports/theory-research-architecture-assessment-2026-10-07.md#public-verifier-storage-diagnosis-and-repair--2026-10-09)
 passes local regression: 74 Python cases and 49,740 native assertions. The
 actual C12 intake/field-transport pair preserves
@@ -262,8 +277,10 @@ Independent actual-consumer receiving and publication are now recorded in
 Remaining work separates publication and independent science from framework
 implementation. PR #265 contains the earlier documentation reconciliation and
 needs current-main reconciliation by its receiving owner. Five later local
-scientific-receiving commits (`2171dc68c` through `d88f5034c`) remain a separate
-unpublished packet; they are not part of #265 or #275. Heavy theory runtime and
+scientific-receiving commits (`2171dc68c` through `d88f5034c`) are now prepared
+as a [separate review packet](docs/reports/theory-research-products-receiving-2026-10-12.md#publication-boundary--2026-10-13-utc);
+independent review and authorized merge remain open. They are not part of #265
+or #275. Heavy theory runtime and
 memory qualification #250 remains open, with shared-host/site prerequisites
 separately owned. Other owners' qualified packages and final combined-source
 structural/scale and release acceptance remain outstanding.

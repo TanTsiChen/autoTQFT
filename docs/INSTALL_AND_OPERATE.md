@@ -4301,6 +4301,24 @@ Do not remove the checkout until all worker, verifier, replay, and terminal
 assembly consumers have finished. Check process commands, working directories,
 and `tmux` panes before cleanup.
 
+Receiving a reviewed tool repair does not require editing a running source.
+At an idle boundary, select a suitable immutable reviewed successor for future
+calls, reuse the qualified environment, and check affected positive, adverse,
+operational-failure and original-read behavior. Give the researcher the actual
+selected path and supported call. Keep producing sources and original records
+recoverable; an old script's hardcoded path does not select the new tool. A
+better diagnostic cannot recover an old discarded exit status or by itself
+justify restarting an expensive scientific nonresult.
+
+For an external research host's stalled native goal, inspect its terminal event
+and actual live/retained work before resuming. Distinguish inference failure
+from missing input, permission, resource decisions, trusted-tool repair and an
+explicit user stop. Use the existing host continuation with the same selected
+model/account and workspace; do not edit its goal database, duplicate admitted
+work or install a theory supervisor. An authorized bounded retry is not a
+general recovery qualification. Persistent or unknown failure needs an
+actionable report, not an unlimited loop; a live PID does not prove progress.
+
 ### Close completed work without retaining every working copy
 
 The creator owns the lifetime of source copies, input staging and temporary

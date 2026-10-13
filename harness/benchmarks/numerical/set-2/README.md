@@ -143,11 +143,10 @@ ordinary operation help and general research guidance. Evaluator names,
 references, target phases and these parameter explanations remain outside
 research workspaces.
 
-Case 003 awaits resolution of the supplied lattice label versus the
-reference. Cases 015/018 have identified models and await physical-input
-construction and validation. For case 014, available abstract-level
-information is insufficient to select the Hamiltonian parameters. These four
-remain null in the manifest.
+The three square inputs, cases 003/015/018, remain null in this manifest;
+their prepared inputs and validation are under review in PR #269. Case 014 is
+prepared from the paper's finite local-constraint Hamiltonian and is received
+through #262/#267/#271. Its finite validation does not establish a bulk phase.
 
 ## Use and qualification
 

@@ -1042,20 +1042,35 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
-**Immediate dependency: #257 / #262.** Receive the repeated local physical
-conditions before the dependent full-chain E2E. Numerical receiving has checked
-the actual small kagome ring input, constrained action, saved physical-coordinate
-measurements and representative construction cost. The fresh general-agent
-finite input-use probe is complete with independent receiving. Review and
-receive #262, then the isolated numerical increment #267; full-chain owns
-contract integration. Do not couple that handoff to a larger phase campaign or
-general constrained-MPS development. See the
-[numerical receiving boundary](reports/numerical-local-constraint-receiving-2026-10-12.md).
-The same trajectory exposed #270: translations can exchange local constraint
-equations while preserving their common physical space. Its separate numerical
-correction passes complete small momentum-spectrum/projector checks and a
-24-site composition probe. Review this increment after #267; do not delay
-bounded contract receiving for larger constrained enumeration or phase research.
+**Completed dependency: #257 / #262.** PRs #262 -> #267 -> #271 are reviewed
+and merged at `5a9278602`; 102 selected merged-source tests pass without skips.
+The public local conditions, actual constrained input, physical-coordinate
+measurements and invariant-space momentum adapter are available to full-chain.
+The original finite generic-agent qualification remains valid at its declared
+source/scope. Larger constrained enumeration, a phase campaign and general
+constrained MPS are separate work, not outstanding duties of this input handoff.
+See the [merged receiving boundary](reports/numerical-local-constraint-receiving-2026-10-12.md#merged-main-closeout).
+
+The next numerical units are ordered by the actual scientific gaps, not by
+the age or number of open issues:
+
+| Order | Work and ownership | Completion / handoff |
+| --- | --- | --- |
+| 1 / delivery | Receive #268's common research priority and #269's physical inputs/catalog after review. Preserve the merged case-014 entry when integrating #269. | Current guidance, prepared-input counts and public transport agree. Do not call new catalog entries scientifically qualified. |
+| 2 / scientific priority | #260: qualify difficult MES diagnostics, separately for ED and native MPS, using retained square-lattice candidate evidence and exact/conventional controls. | Distinguish source-span/state error, cut geometry, MPS swap error and optimization. Independently check objective values and candidate curvature/overlaps; a general-role agent chooses justified refinement, another applicable route or a bounded conclusion. Do not force a requested number of minima or repeat starts indefinitely. |
+| 3 / scientific delivery | #151/#154/#261/#266, with the #150/#152 evidence: deliver full conditional complex matrices, spin alternatives, cut dependence and independent entropy through the current result/comparison/feedback join. Numerics qualifies calculations and premises; full-chain owns integration. | Actual retained-result receiving preserves positive finite evidence, unresolved T/TEE and reliable contradictions. S-derived dimensions are distinct from independent entropy. No target chooses a branch; no old Study selector/protocol is added to the successor. |
+| 4 / research decisions | #148/#147/#119: focused general-role tests of next size/geometry/window, ED versus DMRG, retained-state reuse and stopping; incorporate #268/#266's MES/S priority. | Useful open-ended decisions against retained E2E evidence, with no model name, target answer or prescribed next call. Each calculation addresses a consequential uncertainty; tool success and generic finite-size caveats are insufficient. |
+| 5 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
+| 6 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
+
+Alongside step 3, settle the old fresh-producing entry and necessary historical
+read/recovery consumers with full-chain for #139/#140/#146/#156. Successor
+capabilities do not prove that old executable routes were fixed; resolve the
+remaining ownership/retirement boundary without inheriting their protocols.
+Treat #153 variance workspace, #155 larger-manifold preparation and larger
+many-constraint enumeration as separate measured improvements. Promote one
+only when an actual scientific question needs it. Flat-band projected set-3
+inputs and iDMRG work are not added to the first-release critical path.
 
 The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 are merged: ED solve/state and observations, native MPS and observations,

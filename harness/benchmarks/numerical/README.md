@@ -5,7 +5,7 @@ The benchmark catalog has four testsets, listed in [sets.json](sets.json):
 | Testset | Catalog | Manifest | Entries | Prepared | Pending | Scope |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | set-1 | [Original controls](set-1/README.md) | [cases.json](set-1/cases.json) | 6 | 6 | 0 | Four topological candidates and two gapped Ising controls; retained finite ED and matched ED/DMRG studies have been received. |
-| set-2 | [Unprojected literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 14 | 10 | 4 | Broader real-space models with finite-system reference evidence; fresh campaign qualification remains incomplete. |
+| set-2 | [Unprojected literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 14 | 11 | 3 | Broader real-space models with finite-system reference evidence; fresh campaign qualification remains incomplete. |
 | set-3 | [Flat-band-projected models](set-3/README.md) | [cases.json](set-3/cases.json) | 2 | 0 | 2 | Kagome and honeycomb fermions at filling 1/3, with the interaction projected into the lowest flattened band. |
 | set-4 | [iDMRG-dependent reference extraction](set-4/README.md) | [cases.json](set-4/cases.json) | 1 | 1 | 0 | Kagome exchange/chirality, previously set-2/case-004; the cited S/T extraction starts from iDMRG. |
 
@@ -24,8 +24,8 @@ numerical/
 ```
 
 The 23 catalog entries represent 20 distinct candidates. Three set-2 entries
-reference set-1 files: 001 -> 002, 007 -> 004, and 012 -> 003. Thus the 17
-prepared entries use 14 physical-input pairs, stored once each. Original case
+reference set-1 files: 001 -> 002, 007 -> 004, and 012 -> 003. Thus the 18
+prepared entries use 15 physical-input pairs, stored once each. Original case
 numbers remain stable: 008/009 moved to set 3 and 004 moved from set 2 to set 4;
 the unidentified honeycomb Z2
 entry 013 is excluded. Numbering gaps do not denote missing files.

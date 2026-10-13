@@ -158,3 +158,34 @@ finite agent workspace, original trajectory, states and external independent
 checker remain with the receiving work unit. The supplied paper is preserved;
 temporary PDF-reader dependencies can be removed after extracting the model
 definition. No large campaign or new numerical environment was created.
+
+## Merged-main closeout
+
+The independently reviewed series is merged in order:
+
+| PR | Merged commit | Received responsibility |
+| --- | --- | --- |
+| #262 | `2ad255235` | Repeated local physical conditions and neutral lattice transport. |
+| #267 | `77618299c` | Actual constrained kagome input and independent finite numerical receiving. |
+| #271 | `5a9278602` | Momentum reduction when translations preserve the common selected space. |
+
+On the final merged source, 102 selected tests pass without skips: 81 public
+input, physical-condition, Hamiltonian and compiled-action controls, 16
+translation controls, and five actual constrained-kagome controls. Native real
+and complex solves use separate processes. The delivered Hamiltonian/translation
+implementation, their controls and the actual benchmark input are identical to
+`d63d4a7c0`; the other merged numerical method increments retain their separate
+qualification. No further production repair was needed.
+
+This completes #257 and #270 at the stated finite boundary and removes that
+dependency from full-chain's next E2E. The original live-agent trajectory is not
+rerun or relabeled as an experiment on the merge. It remains scientific evidence
+from its producing source, alongside the new merged-source regressions.
+General constrained-MPS support and larger simultaneous-charge enumeration
+remain unqualified by this handoff. First numerical release #136 remains open.
+
+Current follow-through is owned by the roadmap: receive #268/#269, qualify
+difficult MES under #260, then complete actual conditional-result comparison
+and feedback. Raw merged-test logs remain in the same external receiving work
+unit; the runtime is reused, the tests leave no active numerical job, and no
+large scientific archive or new environment is created for this closeout.

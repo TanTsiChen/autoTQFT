@@ -28,6 +28,29 @@ REPO = Path(__file__).resolve().parents[3]
 
 
 class ResearchHostTest(unittest.TestCase):
+    def test_local_conditions_reach_the_ordinary_numerical_input(self):
+        from autotqft.lattice import interpret
+        from autotqft.lattice.physical_conditions import resolve_charges
+        from autotqft.lattice.physical_conditions_test import square, pair_conditions, selected_states
+
+        source = square(); source['terms'] = []
+        conditions = pair_conditions()
+        for name, value in [('local-model.json', source), ('local-conditions.json', conditions)]:
+            self.author.dispatch('lattice-proposal.write', {'name': name, 'text': json.dumps(value)})
+        result = self.author.dispatch('lattice-proposal.propose', {
+            'model': 'local-model.json', 'source': 'source.md', 'physical_conditions': 'local-conditions.json',
+            'assembly_notes': ['Only the mechanical condition transfer is under test.']})
+        self.assertEqual(result['status'], 'definition_valid_proposal')
+        self.author.checkpoint()
+        candidate = study_handoff.reopen_proposal(self.author.run_root, 'r0002', self.category)
+        self.assertEqual(candidate['proposal']['physical_conditions'], conditions)
+        episode = self.host.prepare(self.root/'local-episode', candidate, None, self.category)
+        transported = json.loads((episode/'input/physical_conditions.json').read_bytes())
+        model = interpret(json.loads((episode/'input/model.json').read_bytes()))
+        self.assertEqual(selected_states(model, resolve_charges(model, transported)),
+                         [(0, 1, 1, 0), (1, 0, 0, 1)])
+        self.assertNotIn('TARGET_CONTEXT', (episode/'input/physical_conditions.json').read_text())
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

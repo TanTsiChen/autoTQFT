@@ -119,12 +119,12 @@ affected claim.
 Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
-0. **Correct and independently review the selected research-proof tool (#273/#275).** The
-   [local qualification](reports/theory-research-proof-check-2026-10-12.md)
-   records the original tests; independent review exposed false acceptance of
-   unsafe declarations and name-only axiom trust, plus mixed diagnostic output.
-   Their corrections and analogous cases now pass 19 local proof/category
-   controls. Obtain independent re-review of the corrected head and receive that bounded
+0. **Close the selected research-proof tool (#273/#275) at its reviewed scope.** The
+   [qualification and direction audit](reports/theory-research-proof-check-2026-10-12.md)
+   records independently reviewed corrections for unsafe declarations, axiom
+   identity and mixed diagnostic output. The subsequent guidance-only follow-up
+   removes a default Lean destination without relaxing any selected proof
+   profile; obtain review of that increment before merge. Receive the bounded
    implementation with admitted proofs, extra axioms, missing bridges and finite
    scope preserved; do not repeat whole campaigns. Category verification remains
    independent. Any genuinely needed shared-host exposure is separately scoped

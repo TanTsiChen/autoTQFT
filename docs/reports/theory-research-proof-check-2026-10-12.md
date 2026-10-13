@@ -10,9 +10,10 @@ scientific-receiving commits retained on the research branch. That initial
 delivery was published as PR #275 at `4520ce5e9`. Independent review reproduced
 two false-acceptance paths and a diagnostics defect despite its passing tests;
 that head is not qualified for acceptance. The corrective qualification below
-supersedes that assessment, not its original evidence. Independent re-review
-and consumer receiving remain pending. No new category or general
-multiplicity-budget proof is claimed.
+supersedes that assessment, not its original evidence. Independent re-reviews
+of `f45255eba` report no actionable findings. The later guidance-only follow-up
+below awaits review; merge and consumer receiving remain open. No new category
+or general multiplicity-budget proof is claimed.
 
 The prior whole-chain review found that research reports correctly remain
 untrusted and complete categories already have independent exact verification.
@@ -142,6 +143,40 @@ Original and corrected evidence remains under the same work root:
 cleaned after each test. This is author-side corrective qualification, not
 independent acceptance, a live-agent behavior measurement or release E2E.
 
+## Research-direction audit — 2026-10-13 UTC
+
+Two independent re-reviews of `f45255eba` report no actionable defects:
+[module-system and initializer controls](https://github.com/TanTsiChen/autoTQFT/pull/275#issuecomment-6137303434)
+and [axiom-origin and imported-proof controls](https://github.com/TanTsiChen/autoTQFT/pull/275#issuecomment-6137326942).
+These qualify the runner's documented scope, not live-agent method selection.
+
+The direction audit follows the operator's concern about expensive formalization.
+No default Lean dispatch, category dependency, proof quota or automatic finding
+promotion was found. The DSH tool menu and its method-development skill were
+not changed by this PR. However, older current-facing project principles and
+draft assurance designs called exact results "pending formal verification" and
+reserved theory verification for Lean. Those statements could steer research
+despite the optional API. This is a guidance risk, not measured agent bias.
+
+The correction aligns the existing principle and assurance owners: adequate
+exact evidence completes its selected scientific claim; Lean-formal is a
+separate, explicitly selected assurance route, not a default research reward.
+Informal reasoning and partial findings remain useful without automatic proof
+promotion. Actual Lean-formal proof, input binding and replay obligations stay
+unchanged, as do independent exact-check requirements. Historical ADRs remain
+historical. No new framework, scheduler, schema or runtime tool is introduced.
+
+On the follow-up tree, **20 focused tests pass without skips**: eight ordinary
+category/method-research controls in 3.839 s with the Lean backend import and
+Lean executable launches prohibited, plus twelve mocked proof-runner controls
+in 0.013 s. The eight cover complete NF/NFR entry, operational nonresults,
+reports without category carriers, history reuse without authority, failure and
+revision, and index-only listing. The based-ring executable AST is unchanged;
+only its module description changes. Logs are `research-direction-controls.log`
+and `research-direction-runner.log` in the existing work root. Native Lean
+qualification above is reused, not rerun for prose; no live-agent A/B study or
+full release E2E is claimed.
+
 ## Evidence, storage and receiving
 
 `WORK/theory-proof-check-20261012-VTS5bWEC` retains `structural-check/`, the small
@@ -154,11 +189,12 @@ test projects clean up through their test fixtures. The downloaded toolchain
 archive is redundant after extraction and qualification and is removed; the
 official release remains available for recovery.
 
-Remaining receiving is bounded: independently inspect the runner/inspector and
-scope handling, rerun affected controls on the actual publication head, and
-confirm the intended research consumer can call it in its authorized execution
-environment. The direct-tool path is locally tested; a new live-agent episode
-and confined DSH Lean execution are not qualified here. A need for shared-host
+Remaining receiving is bounded: review the guidance follow-up without treating
+the already reviewed runner as a new implementation, run affected controls on
+the actual receiving head, and confirm the intended research consumer can call
+it in its authorized execution environment. The direct-tool path is locally
+tested; a new live-agent episode and confined DSH Lean execution are not
+qualified here. A need for shared-host
 exposure must be handed to that owner rather than silently enlarging grants.
 Exact or formal evidence remains beside the existing finding; preservation
 does not mint a trusted theorem or automatically authorize pruning.

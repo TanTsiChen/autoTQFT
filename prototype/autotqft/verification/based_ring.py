@@ -2,8 +2,9 @@
 
 Draft prototype, not released. Checks the based-ring axioms of
 docs/THEORY_AND_REALIZATION_CONTRACTS.md section 3.1 exactly, in integer
-arithmetic. A PROVED result is EXACT_CERTIFIED (an exact, replayable engine
-result), below VERIFIED (Lean) per docs/CREDIBILITY_GRADING.md.
+arithmetic. A PROVED result records the exact predicates checked here; it does
+not claim a Lean proof or schedule additional formalization. Required assurance
+is selected for the scientific claim, not inferred from the checker language.
 
 Outcomes:
   PROVED / DISPROVED  -- exact scientific outcome (run COMPLETED)

@@ -209,13 +209,15 @@ external exact route uses
 `SeparatedExactCertificateCheckerProfile@v1`; a claim of independent level-3
 assurance requires the distinct `IndependentExactCrossCheckProfile@v1` after
 that profile is qualified and released. The initial
-highest-assurance method profile is `Lean4FormalKernelProfile@v1`, and a
+named formal method profile is `Lean4FormalKernelProfile@v1`, and a
 **Lean-formal** view admits only claims with complete Lean
 `MethodAssuranceEvidence`, including every required fresh and independent
 replay under that profile.
 `RELEASED_EXACT_ENGINE` results, including exact Python/CAS or Rust
 computations, may enter the broader strict machine-exact view at their
 achieved assurance level but cannot be projected into the Lean-formal view.
+Sufficient exact evidence is not pending formalization; the Lean-formal view
+is selected only for a claim requiring that additional assurance.
 Additional formal backends receive distinct method profiles and evidence; they
 do not overwrite or impersonate a Lean result.
 (ADR 0012 selected the original Julia exact stack; accepted ADR 0052 now makes

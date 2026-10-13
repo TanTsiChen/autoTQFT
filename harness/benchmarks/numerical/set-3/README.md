@@ -13,7 +13,7 @@ hopping with density interactions defines a different calculation.
 | Case | Candidate | Scientific input | Reference | Input preparation |
 | --- | --- | --- | --- | --- |
 | case-008 | Kagome fermion, filling 1/3 | Interaction projected into the lowest flattened band. | [PRB 85, 075116 (2012)](https://doi.org/10.1103/PhysRevB.85.075116) | Pending projected Hamiltonian and physical conditions. |
-| case-009 | Honeycomb fermion, filling 1/3 | Interaction projected into the lowest flattened band; distinct from unprojected set-2/case-007. | [PRB 85, 075116 (2012)](https://doi.org/10.1103/PhysRevB.85.075116) | Pending projected Hamiltonian and physical conditions. |
+| case-009 | Honeycomb fermion, filling 1/3 | Interaction projected into the lowest flattened band; distinct from unprojected set-1/case-004. | [PRB 85, 075116 (2012)](https://doi.org/10.1103/PhysRevB.85.075116) | Pending projected Hamiltonian and physical conditions. |
 
 The reference is [Zoology of fractional Chern insulators](https://arxiv.org/abs/1111.1172).
 Filling is particle number divided by the number of retained one-particle

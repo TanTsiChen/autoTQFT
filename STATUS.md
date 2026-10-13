@@ -566,6 +566,14 @@ composed on merged theory #265/#279 main `3c609dad7`, without numerical changes
 relative to its reviewed implementation. Actual finite-solve and retained-MPS
 consumer evidence is complete in separately published #282; publication of
 that report, method qualification #281 and release #136 retain separate scopes.
+The [interacting-MPS report](docs/reports/numerical-mps-method-receiving-2026-10-13.md)
+records positive finite modular evidence conditional on the retained span.
+Subsequently supplied preparation metadata explains the historical constant
+energy shift and older orthogonality references; it does not upgrade source
+convergence or exterior coverage. Independent MES controls and matched costs
+support the experimental method on these inputs, while adverse conditioning
+controls keep the production method unchanged. Actual interpretation/proposer
+receiving is complete in #282; its proposed source-span study is unexecuted.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

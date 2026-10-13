@@ -504,9 +504,15 @@ projector, observables and MES receiving retain their producing source. The
 qualify larger constrained enumeration, constrained MPS or a kagome phase.
 
 Next receive the separate numerical-priority PR #268 and catalog PR #269,
-preserving merged case-014 data. Difficult ED/native-MPS MES diagnosis #260
-and actual conditional-modular/entropy comparison and feedback under
-#151/#154/#261/#266 are the next scientific units. Existing #150/#152 tools
+preserving merged case-014 data. The [difficult-MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
+now independently checks retained ED/native-MPS evidence, six native swap
+refinements and an actual general-role retained-data assessment. All 47 existing
+MES tests pass; receiving checks 70 new ED entropy rays and the physical
+overlaps/actions. No new optimizer, physical threshold or mandatory search
+stage was needed. #260 is ready for independent review, not a complete
+characterization or new state-preparation claim. Actual conditional-modular/
+entropy comparison and feedback under #151/#154/#261/#266 is next.
+Existing #150/#152 tools
 and focused agent evidence are already merged; they are not to be rebuilt.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) separates
 these finite duties from resource-choice improvements and release #136.

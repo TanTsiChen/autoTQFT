@@ -516,8 +516,11 @@ preserves case-014 and supplies the three square magnetic boson inputs. The
 four catalogs contain 20 distinct candidates and 18 prepared input pairs;
 all 11 set-2 entries are prepared. Input preparation is not phase qualification.
 
+PRs #272, #274, #277 and #278 are independently reviewed and merged, in order,
+at `f0e2cf1d9`; its tree equals the reviewed combined `eea98a14f` tree. See the
+[receiving and follow-through record](docs/reports/numerical-request-followthrough-2026-10-13.md).
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
-is delivered separately in PR #274 and awaits independent review. It checks
+in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data
 assessment: all 47 existing MES tests pass, and independent receiving checks
 70 new ED entropy rays and the physical overlaps/actions. No new optimizer,
@@ -528,10 +531,10 @@ qualifies actual target-aware comparison and proposer feedback on retained ED
 observations. Positive finite evidence, all relative-spin branches and unresolved
 independent TEE remain intact; the proposer retains the candidate and requests
 a target-free coverage/size/shape study. That proposed study is not executed
-by this qualification. Independent receiving, physical-action/native-MPS
-comparisons and integrated release remain separate.
+by this qualification. Broader physical-action/interacting-MPS comparisons
+and integrated release remain separate.
 The [cross-cut action qualification](docs/reports/numerical-cross-cut-action-qualification-2026-10-13.md)
-is submitted in #278. Original interacting ED and native-MPS controls with an
+is merged in #278. Original interacting ED and native-MPS controls with an
 actual general-role agent separate full-frame covariance, individual ray
 stability, source-space equality and action identity. Finite ray changes and
 ambiguous correspondence remain visible; this does not qualify new state

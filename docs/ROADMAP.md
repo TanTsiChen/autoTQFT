@@ -1076,18 +1076,22 @@ The [receiving records](reports/numerical-square-inputs-receiving-2026-10-12.md)
 retain the bounded checks; neither new input files nor focused retained-state
 decisions qualify a complete autonomous phase study.
 
+**Completed receiving: #272 -> #274 -> #277 -> #278.** The reviewed combined
+tree is merged at `f0e2cf1d9`; #260 is closed at its finite qualification scope.
 The [cross-cut action unit](reports/numerical-cross-cut-action-qualification-2026-10-13.md)
-is separately submitted in #278. It qualifies actual retained ED/native-MPS
+in #278 qualifies actual retained ED/native-MPS
 comparison use, without making contraction tests a substitute for remaining
 interacting-MPS, autonomous-decision or integrated-release evidence.
+The [follow-through record](reports/numerical-request-followthrough-2026-10-13.md)
+separates recovered existing research, request diagnostics and remaining science.
 
 The next numerical units are ordered by the actual scientific gaps, not by
 the age or number of open issues:
 
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / scientific receiving | Receive independent review of #260's [difficult ED/native-MPS MES qualification](reports/numerical-difficult-mes-qualification-2026-10-12.md) in PR #274. | Existing tools, adverse controls, retained ED recontractions, native swap refinements and a general-role agent distinguish source, cut, preparation and search limitations. No new physical threshold or production algorithm; large-MPS characterization and new state preparation remain separate. |
-| 2 / scientific delivery | The [conditional ED comparison/feedback unit](reports/numerical-conditional-modular-feedback-2026-10-13.md) is qualified and submitted in #277. Independently receive it, then complete remaining physical-action/native-MPS scope under #151/#154/#261/#266, with the #150/#152 evidence: deliver full conditional complex matrices, spin alternatives, cut dependence and independent entropy through the current result/comparison/feedback join. Numerics qualifies calculations and premises; full-chain owns integration. | Actual retained-result receiving preserves positive finite evidence, unresolved T/TEE and reliable contradictions. S-derived dimensions are distinct from independent entropy. No target chooses a branch; no old Study selector/protocol is added to the successor. |
+| 1 / current research and request boundary | Collect completed original computations and recover the existing interacting-MPS and larger-candidate studies. Diagnose failed commands and site configuration separately from scientific limitations. Qualify clear native solve/query settings and ready-command guidance. | No repeated state solve, implicit submission-order dependency, new C scheduler or estimate-based scientific refusal. Deliver the bounded repair separately from scientific qualification. |
+| 2 / scientific delivery | Complete remaining interacting-MPS cut preparation, MES, physical overlaps/actions and actual consumer receiving under #151/#154/#261/#266, building on merged #274/#277/#278 and #150/#152 evidence. Deliver full conditional complex matrices, spin alternatives, cut dependence and independent entropy through the current result/comparison/feedback join. Numerics qualifies calculations and premises; full-chain owns integration. | Actual native contractions and independent checks distinguish state, preparation, search and finite-size effects; small-frame or cache-only controls do not finish this duty. Preserve positive finite evidence, unresolved T/TEE and reliable contradictions. S-derived dimensions are distinct from independent entropy. No target chooses a branch; no old Study selector/protocol is added to the successor. |
 | 3 / research decisions | #148/#147/#119: focused general-role tests of next size/geometry/window, ED versus DMRG, retained-state reuse and stopping; apply the merged MES/S priority. | Useful open-ended decisions against retained E2E evidence, with no model name, target answer or prescribed next call. Each calculation addresses a consequential uncertainty; tool success and generic finite-size caveats are insufficient. |
 | 4 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
 | 5 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |

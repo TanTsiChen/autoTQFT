@@ -418,7 +418,13 @@ def solve_requirements(model, initial, *, options, orthogonal_to=(), runtime_byt
     and independent measurements are separate operations. There is no engine
     initialization here. Custom native algorithms need their own accounting;
     unsupported estimation does not restrict mps.solve.
+
+    Supply the same options as the proposed solve, including explicit positive
+    max_sweeps and trunc_params.chi_max. Check these before reading retained
+    tensor metadata; the estimate does not choose a future run's parameters.
     """
+    from autotqft.numerical.mps import solve_options
+    options = solve_options(options)
     initial = _source(initial)
     orthogonal_to = [_source(state) for state in orthogonal_to]
     mpo = model.H_MPO
@@ -426,8 +432,6 @@ def solve_requirements(model, initial, *, options, orthogonal_to=(), runtime_byt
     if dimensions != [s.dim for s in mpo.sites] or mpo.bc != 'finite':
         raise ValueError('Match finite MPO and MPS physical dimensions.')
     cap = options['trunc_params']['chi_max']
-    if type(cap) is not int or cap < 1:
-        raise ValueError('Select a positive native chi_max.')
     cap = max(cap, *initial['bonds'], *(v or cap for v in (options.get('chi_list') or {}).values()))
     method, mixer = options.get('diag_method', 'default'), options.get('mixer', False)
     if method not in ('default', 'lanczos', 'ED_block', 'ED_all'):

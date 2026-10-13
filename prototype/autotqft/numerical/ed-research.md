@@ -78,23 +78,37 @@ a useful positive or negative physical judgment without a thermodynamic theorem.
 ## Entanglement and modular observations
 
 Choose an observation for the information it adds and its actual incremental
-cost. TEE is not a prerequisite for MES/S. A cheap measurement on retained states
-can help an unresolved existence question before classification is established.
-
-For TEE, retain the regions, component entropies and signed KP/LW subtraction.
-Review contractibility and boundary/region-size dependence. Microscopic regions
-can supply a labelled finite diagnostic even without an asymptotic plateau;
-do not silently call it a universal constant or automatically refuse to measure.
-Additional regions or sizes are useful when they can resolve that uncertainty.
-Consult the [entanglement notes](entanglement.md) when choosing disk/annulus
-subtractions, a cylinder width study or a conditional torus entropy contrast.
-They have different geometric premises and do not measure the same constant.
+cost. Once low-energy evidence supports a candidate, normally prioritize
+reliable MES bases and modular S for characterization. This is not a claim
+that S is always cheaper or better conditioned. Independent entropy can be
+the more informative practical observation, including for an unresolved
+existence question. Neither is a prerequisite for the other.
 
 For MES/S, state the candidate span, physical cuts/cycles and extraction
 assumptions. Separate optimizer convergence from finite nonorthogonality or
 cut dependence. Preserve raw complex overlaps and alternative label/gauge
 branches. Finite unitarity or symmetry defects are observations, not automatic
 phase rejection or permission to fit an ideal answer.
+Two suitable noncontractible cuts and justified conventions can support an
+MES-overlap route without a microscopic rotation symmetry. Use another cut
+when it resolves a real ambiguity, not as a mandatory extra calculation.
+
+For an identified S in the usual bosonic UMTC convention, the vacuum row gives
+D=1/S[0,0] and d_a=S[0,a]/S[0,0]. Its log(D) predicts a disk entropy constant;
+it does not measure one independently. Retain conditional vacuum, orientation
+and fermionic/spin conventions where applicable. A finite approximate matrix
+still needs a physical interpretation; these formulas are not a classifier.
+
+Choose TEE as independent support or a cross-check when its information
+justifies the calculation. Retain the regions, component entropies and signed
+KP/LW subtraction. Review contractibility and boundary/region-size dependence.
+Microscopic regions can supply a labelled finite diagnostic without an
+asymptotic plateau; do not silently call it a universal constant. Further
+regions or sizes need a material question they can resolve. Consult the
+[entanglement notes](entanglement.md) for disk/annulus subtractions, cylinder
+width studies and conditional torus entropy contrasts. They have different
+premises and do not measure the same constant. Stop an uninformative refinement
+without treating it as negative evidence; investigate a reliable contradiction.
 
 Retain oriented integer cycles in one physical period basis. For the three-cut
 relation, check the oriented first pair and the stated third-cycle sum before

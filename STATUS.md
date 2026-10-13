@@ -501,12 +501,26 @@ matrix-free action and retained-state measurements; 12/18-site correctness and
 A fresh general-role agent also consumed the neutral 12-site input, resolved
 the complete allowed spectrum and retained physical-coordinate observations;
 independent spectrum, projector, local-operator and MES-entropy checks agree.
-PR #267 supplies this bounded receiving on #262; independent review and
-integration remain separate from larger-size phase research or constrained MPS.
+PR #267 supplies this bounded receiving on #262; both are independently
+reviewed and merged. Larger-size phase research and constrained MPS remain
+separate.
 The trajectory's separate #270 momentum restriction is corrected by checking
 the selected physical support in the existing orbit construction. All 89 affected
-tests and a 24-site matrix-free composition probe pass; publication and review
-remain separate from the contract handoff. No larger phase claim is added.
+tests and a 24-site matrix-free composition probe pass; PR #271 is independently
+reviewed and merged. No larger phase claim is added.
+
+The current research priority (#266) is low-energy evidence and its physical
+origin, then suitable MES/S characterization of supported candidates.
+Independent TEE is supporting evidence or a cross-check when useful; T is
+qualified separately. The general role and on-demand notes now express this
+priority. A fresh general-role retained-state test supplies positive finite
+modular follow-through, a justified stop of microscopic TEE refinement and a
+correct conventional-span explanation; independent checks cover 48 entropy
+rays and 32 label branches. See the
+[focused receiving report](docs/reports/numerical-modular-priority-qualification-2026-10-12.md).
+Difficult/incomplete MES and actual comparison/feedback qualification remain
+open; this does not complete autonomous release. The finite #257/#262 input
+dependency is received, including the isolated #267 and #271 consumers.
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the
@@ -1429,8 +1443,8 @@ pass. This establishes the integration baseline, not scientific release.
 The subsequent [scientific receiving](docs/reports/numerical-science-receiving-2026-09-29.md)
 integrates the prior staged-research, per-quantity extraction, finite-data
 comparison and periodic-review increments while retaining this lifecycle.
-Scientific release remains open: independent TEE follow-through, physically
-calibrated modular delivery, useful actual-agent decisions and the fresh
+Scientific release remains open: physically calibrated modular delivery,
+useful independent entropy cross-checks, actual-agent decisions and the fresh
 common-head six-case acceptance retain their explicit obligations.
 The [finite modular interpretation increment](docs/reports/numerical-finite-interpretation-2026-09-29.md)
 now delivers physically selected S/relative twists through the existing

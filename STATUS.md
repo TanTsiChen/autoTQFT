@@ -518,8 +518,15 @@ modular follow-through, a justified stop of microscopic TEE refinement and a
 correct conventional-span explanation; independent checks cover 48 entropy
 rays and 32 label branches. See the
 [focused receiving report](docs/reports/numerical-modular-priority-qualification-2026-10-12.md).
-Difficult/incomplete MES and actual comparison/feedback qualification remain
-open; this does not complete autonomous release. The finite #257/#262 input
+Difficult/incomplete MES and conditional comparison/feedback receiving are
+separately submitted in #274 and #277. The
+[cross-cut physical-action control](docs/reports/numerical-cross-cut-action-qualification-2026-10-13.md)
+replays the original interacting ED width comparison and qualifies native-MPS
+frame/operation distinctions with an actual general-role agent. It preserves
+finite ray changes, source metrics and ambiguous correspondences without an old
+Study comparison registry or a new physical acceptance gate. This is retained
+measurement and report receiving, not new state preparation or integrated
+autonomous release. The finite #257/#262 input
 dependency is received, including the isolated #267 and #271 consumers.
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic

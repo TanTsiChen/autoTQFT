@@ -1065,7 +1065,13 @@ entropy tools qualified without demanding their repeated use in each study.
 Focused method/decision tests continue independently of long E2E campaigns.
 The [retained-state general-agent control](reports/numerical-modular-priority-qualification-2026-10-12.md)
 qualifies useful finite modular follow-through and selected entropy stopping.
-It does not replace difficult-MES or actual comparison/feedback receiving.
+It does not replace difficult-MES or actual comparison/feedback receiving,
+separately submitted in #274 and #277. The
+[cross-cut action qualification](reports/numerical-cross-cut-action-qualification-2026-10-13.md)
+adds actual retained ED/native-MPS comparison use: full-frame covariance is
+separate from individual ray stability, source-space equality and operation
+identity. Receive these bounded units independently; the remaining integrated
+autonomous decision/release obligations are not replaced by contraction tests.
 
 The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 are merged: ED solve/state and observations, native MPS and observations,

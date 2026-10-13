@@ -1042,6 +1042,16 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
+**Immediate dependency: #257 / #262.** Receive the repeated local physical
+conditions before the dependent full-chain E2E. Numerical receiving has checked
+the actual small kagome ring input, constrained action, saved physical-coordinate
+measurements and representative construction cost. The fresh general-agent
+finite input-use probe is complete with independent receiving. Review and
+receive #262, then the isolated numerical increment #267; full-chain owns
+contract integration. Do not couple that handoff to a larger phase campaign or
+general constrained-MPS development. See the
+[numerical receiving boundary](reports/numerical-local-constraint-receiving-2026-10-12.md).
+
 The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 are merged: ED solve/state and observations, native MPS and observations,
 selected-operation memory, physical-input consumers, local C and the

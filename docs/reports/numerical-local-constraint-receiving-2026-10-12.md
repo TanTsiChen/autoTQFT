@@ -1,0 +1,120 @@
+# Numerical receiving of repeated local physical conditions
+
+This receives the contract at `6435b09c3` (PR #262) and prepares the finite
+kagome ring-exchange benchmark in issue #257. The benchmark input and tests
+add no production solver, projector, state protocol or constraint language.
+
+## Scientific input
+
+`harness/benchmarks/numerical/set-2/case-014` implements Eq. (3) of Zhu, Gong
+and Sheng, J. Stat. Mech. (2014) P08012: one four-spin ring exchange on each
+bow tie, with total Sz zero separately on every elementary hexagon. Energy is
+in units of the ring amplitude. There is no added RK term, finite penalty or
+substitution by the paper's distinct two-body Hamiltonian. The default finite
+instance has 2 by 2 kagome cells, three spin-1/2 factors per cell.
+
+The evaluator-only `kagome_ring_input.py` writes the ordinary model and
+physical-condition files. Research receives their neutral joint transport,
+without model identity or expected phase. The local conditions define the
+question; they are not optional symmetry hints. Periodic aliases and omitted
+open-boundary domain occurrences retain the contract's explicit semantics.
+
+## Numerical qualification
+
+The 43 existing lattice-condition, numerical-input and numerical-consumer
+tests pass without skips. Four additional controls use the actual benchmark:
+
+- An independent padded kagome graph recovers hexagons and bow ties by squared
+  distances. Integer bit actions form the reference on the original physical
+  product space. At 12 and 18 sites, independently selected supports and
+  matrix-free restricted actions agree. The reference checks that H has no
+  transitions out of the selected space.
+- The complete 12-site restricted spectrum agrees with independent full-space
+  projection. A standard native six-state solve agrees with that complete
+  reference. This tests lowest-k values, not a proposed ground multiplicity.
+- Saving and loading the retained vectors preserves physical indices. Local
+  matrix elements, physical-site entropies and returned MES candidate Renyi-2
+  entropies agree with independent full-vector contractions. The constrained
+  many-body space is never reinterpreted as a new site tensor product.
+- A globally conserved but locally violating exchange is refused. Replacing
+  the local conditions by global Sz=0 produces a different, larger support.
+
+Separate fresh-process construction observations, using the same operation:
+
+| Sites | Hexagon equations | Allowed dimension | Sector construction seconds | Process peak RSS, MB |
+| --- | --- | --- | --- | --- |
+| 12 | 4 | 88 | 0.0042 | 123.1 |
+| 18 | 6 | 464 | 0.0566 | 130.0 |
+| 24 | 8 | 3,040 | 1.6181 | 430.1 |
+
+RSS includes the Python/native runtime, Hamiltonian and basis-construction
+temporaries; it is not the storage of the returned states. These measurements
+qualify this finite input and a nontrivial overlapping-constraint count. They
+are not a scalability bound for the 36--60-site literature calculations.
+In particular, the current simultaneous-charge basis constructor retains
+reachable suffix charge sets; many local constraints can grow those sets well
+beyond the final selected dimension. Review that cost before a larger research
+request rather than inferring it from the final vector size.
+
+## General-agent finite input use
+
+A fresh agent consumed the neutral prepared input and ordinary operation help
+from clean source `9ac9cbbe9`. It received the supplied finite instance and a
+general low-energy research question, without the benchmark name, expected
+phase, ground-state count, reference spectrum or prescribed measurement recipe.
+The explicit test scope was this finite instance, not a size campaign.
+
+The agent resolved all four hexagon conditions and retained the 88-dimensional
+allowed basis, rather than the 924 states allowed by global magnetization alone.
+It ran a native 12-state solve, then used the small complete diagonalization to
+resolve coverage and multiplicity. Four native excited pairs had residuals
+slightly above the requested target; the agent preserved that diagnostic and
+used the complete reference, whose largest residual is 4.83e-15. It did not
+confuse accurate energies with individually qualified eigenvectors.
+
+The finite ground space has dimension three at energy -4, with exterior
+separation 1.1715728752538066. Local two-site correlations distinguish its rays.
+The agent therefore retained the finite manifold, microscopic entropy and
+conditional modular observations without claiming a universal phase from the
+degeneracy or the simple-looking overlap matrix. It neither replaced the
+constraints nor inferred a negative bulk conclusion from this tiny torus.
+
+Independent receiving rebuilt the graph/bit-action reference, checked all 88
+levels and the ground projector (Frobenius difference 7.34e-15), three local
+projected correlations and 12 returned MES-ray Renyi-2 entropies (maximum
+independent entropy difference 1.34e-15). All 43 supplied input/help/source files
+remain unchanged. The agent reached its terminal assessment with no active
+jobs in approximately 24 minutes. This qualifies actual input consumption and
+finite physical-coordinate analysis, not the universality of its conditional
+S/T interpretation or the benchmark's thermodynamic phase.
+
+## Receiving boundary
+
+The numerical owner accepts PR #262's contract and existing consumer boundary.
+The independent numerical operations need no adaptation to consume this
+finite diagonal case. Full-chain may receive the contract independently of a
+larger scientific campaign. This report does not establish intrinsic order,
+TEE, modular matrices, scalable constrained MPS or full release acceptance.
+Issue #257's bounded numerical receiving, including generic-agent input use,
+is implemented and qualified in PR #267, stacked on #262. Independent review
+and integration remain outstanding. Receive #262's contract before #267's
+actual input and controls; larger-size basis construction and constrained MPS
+remain separate capabilities. The benchmark catalog's prepared status is an
+input fact, not a phase result.
+
+One separate capability gap was exposed by the actual trajectory: the current
+momentum adapter requires each charge component to remain fixed, while a
+translation can permute the local hexagon equations and preserve their common
+allowed space. Independent physical permutations preserve all 88 indices and
+commute exactly with the small reference H, but `Hamiltonian.translations`
+rejects this input. Issue #270 tracks qualification of that existing adapter.
+The ordinary constrained solve used here is correct; momentum reduction and
+large-size enumeration must not be inferred from this finite acceptance.
+
+Raw qualification outputs remain outside the repository with the work unit.
+Small regression controls and the actual physical inputs are retained here;
+no large state archive or private execution configuration is published. The
+finite agent workspace, original trajectory, states and external independent
+checker remain with the receiving work unit. The supplied paper is preserved;
+temporary PDF-reader dependencies can be removed after extracting the model
+definition. No large campaign or new numerical environment was created.

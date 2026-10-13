@@ -112,7 +112,8 @@ turns missing TEE/T into a negative phase verdict. S-derived dimensions are
 not counted as independent entropy evidence. No PBS, cluster configuration,
 parallelism policy or host admission is added to the scientific layer.
 
-The receiver ran 57 modular-formula, target-comparison and ordinary-host tests.
+The receiver ran 57 modular-formula, target-comparison and ordinary-host tests
+on the delivery, then 58 on the composed main-based receiving tree; all pass.
 It also reran the external independent checker against the original retained
 arrays without copying them or changing the owner's results: 48 entropy rays
 agree within 5.78e-14, 32 overlap/formula branches within 2.54e-14, and all 48

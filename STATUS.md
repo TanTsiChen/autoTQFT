@@ -516,9 +516,15 @@ preserves case-014 and supplies the three square magnetic boson inputs. The
 four catalogs contain 20 distinct candidates and 18 prepared input pairs;
 all 11 set-2 entries are prepared. Input preparation is not phase qualification.
 
-The difficult ED/native-MPS MES qualification #260 is delivered separately in
-PR #274 and awaits independent review. Actual conditional-modular/entropy
-comparison and feedback under #151/#154/#261/#266 is the next scientific unit.
+The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
+is delivered separately in PR #274 and awaits independent review. It checks
+retained evidence, six native swap refinements and a general-role retained-data
+assessment: all 47 existing MES tests pass, and independent receiving checks
+70 new ED entropy rays and the physical overlaps/actions. No new optimizer,
+physical threshold or mandatory search stage was needed. This bounded #260
+qualification is not complete large-MPS characterization or new state preparation.
+Actual conditional-modular/entropy comparison and feedback under
+#151/#154/#261/#266 is the next scientific unit.
 Existing #150/#152 tools
 and focused agent evidence are already merged; they are not to be rebuilt.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) separates

@@ -311,6 +311,44 @@ with Path('observed.json').open('x') as output:
             self.assertEqual(observed[key], '2', key)
         self.assertEqual(len(self.submissions()), 1)
 
+    def test_changed_placement_cannot_reuse_an_original_shared_or_exclusive_job(self):
+        self.files.write('work.py', 'print("original command")\n')
+        for exclusive in (False, True):
+            name = 'exclusive' if exclusive else 'shared'
+            config = {**self.config, 'pbs': {**self.config['pbs'], 'exclusive_host': exclusive}}
+            files = Files(config)
+            files.run(name, 'work.py', 64*1024**2, 1)
+            result = self.wait(name)
+            request = self.root/'pbs-jobs'/name/'request.json'
+            original = request.read_bytes()
+            self.assertEqual(json.loads(original)['exclusive_host'], exclusive)
+            changed = Files({**config, 'pbs': {**config['pbs'], 'exclusive_host': not exclusive}})
+            with self.assertRaisesRegex(ValueError, 'changed PBS command or requirement'):
+                changed.run(name, 'work.py', 64*1024**2, 1)
+            self.assertEqual(changed.job(name)['command_exit'], result['command_exit'])
+            self.assertEqual(request.read_bytes(), original)
+        self.assertEqual(len(self.submissions()), 2)
+
+
+    def test_original_job_without_exclusive_field_remains_reusable(self):
+        self.files.write('work.py', 'print("original command")\n')
+        self.files.run('original', 'work.py', 64*1024**2, 1)
+        result = self.wait('original')
+        path = self.root/'pbs-jobs/original/request.json'
+        # The published pre-extension request has no placement field.
+        request = json.loads(path.read_bytes())
+        request.pop('exclusive_host')
+        path.write_text(json.dumps(request))
+        original = path.read_bytes()
+        reused = Files(self.config).run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(reused['command_exit'], result['command_exit'])
+        changed = Files({**self.config, 'pbs': {**self.config['pbs'], 'exclusive_host': True}})
+        with self.assertRaisesRegex(ValueError, 'changed PBS command or requirement'):
+            changed.run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(changed.job('original')['command_exit'], result['command_exit'])
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(len(self.submissions()), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

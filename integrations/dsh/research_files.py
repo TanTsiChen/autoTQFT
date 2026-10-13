@@ -234,8 +234,7 @@ class Files:
             if Path(request['cwd']).resolve() != self.workspace:
                 raise ValueError('Job belongs to another research workspace.')
             if command is not None:
-                expected = pbs.command_request(cluster, command, cwd=str(self.workspace), **requirements)
-                if request != expected:
+                if not pbs.same_command(cluster, request, command, cwd=str(self.workspace), **requirements):
                     raise ValueError('Use a new name for a changed PBS command or requirement.')
             if stop:
                 operation = 'stop'

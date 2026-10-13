@@ -292,10 +292,10 @@ Second, combining the previous host with the pending #251 implementation
 accepted the same original shared job after the profile requested whole-host
 exclusivity. Its retained request still said nonexclusive. The cause was a
 host-owned reconstruction of a subset of the backend's request. The correction
-moves effective request construction into the pure public
-`pbs.command_request(...)` operation, used by both submission and reuse. It
+moves effective request construction into one private PBS function, used by
+submission and the pure public `pbs.same_command(...)` comparison. The comparison
 performs no I/O and adds no plan, record type, registry or controller. The host
-compares the complete value, without a list of PBS-specific requirement fields.
+delegates request equivalence without maintaining PBS-specific fields or defaults.
 The separately received #251 placement field belongs in this same PBS owner;
 its native site qualification remains open.
 

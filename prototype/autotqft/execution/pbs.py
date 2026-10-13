@@ -167,7 +167,7 @@ def _script(directory, command, cwd, env, compute_host, launcher_python='python3
     ])
 
 
-def command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
+def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
                     walltime_seconds=None):
     """Resolve a command's effective requirements without filesystem or control I/O.
 
@@ -194,6 +194,15 @@ def command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
                 compute_host=cluster.compute_host)
 
 
+def same_command(cluster, retained, command, **requirements):
+    """Compare the original request with effective requirements, without I/O.
+
+    Request defaults and equivalence belong to this backend, not its host.
+    This does not change a retained request or authorize resubmission.
+    """
+    return retained == _command_request(cluster, command, **requirements)
+
+
 def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
            walltime_seconds=None):
     """Submit a fresh foreground command; return its compute-side job directory.
@@ -212,7 +221,7 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     """
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,63}', name):
         raise ValueError('Use an ordinary PBS name of at most 64 characters.')
-    request = command_request(cluster, command, cwd=cwd, memory_bytes=memory_bytes,
+    request = _command_request(cluster, command, cwd=cwd, memory_bytes=memory_bytes,
                               threads=threads, env=env, walltime_seconds=walltime_seconds)
     cwd, overrides = request['cwd'], request['env']
     duration = _duration(request['walltime_seconds'])

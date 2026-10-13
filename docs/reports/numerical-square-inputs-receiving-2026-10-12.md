@@ -66,3 +66,39 @@ Prepared inputs are not autonomous phase-identification results. No new live
 agent campaign, full MES/S/T extraction for these three models, large-size
 scaling, constrained-MPS qualification or release-wide pass is claimed.
 Numerical-owner issues and their closure remain separate.
+
+## Numerical merged-source closeout
+
+PR #268 merged as `46ed0302a`; #269 subsequently merged as `8d821c60b`.
+Numerical receiving checks the scientific implementation, physical inputs and
+host source against that final main: they are byte-identical in this closeout.
+Only coordination documents and task records change. The earlier #262/#267/#271
+receiving and case-014 inputs remain intact.
+
+All 90 selected tests pass without skips: modular operations, target handoff,
+ordinary research hosting, square magnetic inputs, local constraints and
+physical-condition consumers. The first invocation reached a native-launcher
+test without its local build/runtime configuration. Reusing the matching shared
+dependencies, building the launcher and supplying the existing runtime settings
+resolves that environment failure; all 36 host tests then pass. No production
+change or skip was used. TypeScript compilation passes.
+
+An additional catalog check sends all 18 prepared pairs through the public
+neutral Hamiltonian/condition transport, checks repeat transport and resolves
+the physical charges. All succeed. The six square input files regenerate byte
+for byte in a temporary directory. The four manifests contain respectively
+6, 11, 2 and 1 distinct entries, with 6, 11, 0 and 1 prepared pairs. Case-014's
+input and generator match the earlier merged constrained-input source exactly.
+
+The existing coordination branch keeps its append-only ledger prefix; incoming
+main events are replayed through the committed ledger writer. No original
+scientific output, frozen agent workspace or environment is rewritten. Focused
+test/catalog logs remain with the closeout work unit; generated scratch is
+removed after validation. No new agent inference, heavy solve or cluster job is
+needed to close this unchanged scientific implementation.
+
+Research priority and input receiving are complete at this scope. Difficult-MES
+qualification is independently delivered in #274, pending review; actual
+conditional-result comparison/feedback and release #136 remain open. The
+retained-agent evidence keeps its original producing sources. These checks do
+not relabel that evidence as a new Hamiltonian-to-feedback campaign.

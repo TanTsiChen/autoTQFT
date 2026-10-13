@@ -18,28 +18,32 @@ import sys
 import time
 
 
-STANDARD_AXIOMS = frozenset(("propext", "Classical.choice", "Quot.sound"))
 AUDITOR = Path(__file__).resolve().parents[2] / "lean" / "ResearchAudit.lean"
 
 
 def classify(target):
     """Classify checked *formal* statements, never an informal research claim.
 
-    In particular a name resembling native_decide is not proof of an axiom's
-    origin. All extra axioms retain their review obligation, including native
-    computation's deliberately larger trusted computing base.
+    The Lean inspector owns declaration safety and actual axiom/origin checks.
+    Neither a familiar axiom name nor replay's successful process exit alone
+    establishes that a selected declaration has a checked proof.
     """
-    if (type(target["is_proposition"]) is not bool or
+    if (any(type(target[key]) is not bool for key in ("is_proposition", "is_unsafe", "is_partial")) or
             not isinstance(target["axioms"], list) or
-            any(not isinstance(name, str) or not name for name in target["axioms"]) or
+            any(not isinstance(ax, dict) or
+                any(not isinstance(ax[key], str) or not ax[key]
+                    for key in ("name", "statement", "type_expression")) or
+                any(type(ax[key]) is not bool for key in ("standard", "admission")) or
+                (ax["standard"] and ax["admission"]) for ax in target["axioms"]) or
             not isinstance(target["statement"], str) or not target["statement"] or
             not isinstance(target["type_expression"], str) or not target["type_expression"]):
         raise ValueError("Malformed selected declaration inspection; no proof accepted.")
-    if not target["is_proposition"]:
-        return {**target, "status": "invalid_target"}
-    axioms = set(target["axioms"])
-    extra = sorted(axioms - STANDARD_AXIOMS)
-    status = "incomplete" if "sorryAx" in axioms else "needs_axiom_review" if extra else "checked"
+    if not target["is_proposition"] or target["is_unsafe"] or target["is_partial"]:
+        return {**target, "status": "invalid_target",
+                "reason": "The target must be a proposition in kernel replay's safe, nonpartial domain."}
+    axioms = target["axioms"]
+    extra = sorted(ax["name"] for ax in axioms if not ax["standard"])
+    status = "incomplete" if any(ax["admission"] for ax in axioms) else "needs_axiom_review" if extra else "checked"
     return {**target, "status": status, "extra_axioms": extra}
 
 
@@ -74,17 +78,18 @@ def check(project, module, theorems, output, *, lake="lake"):
     def run(stage, args):
         command = [os.fspath(lake), *args]
         print(f"Lean check: {stage}", file=sys.stderr, flush=True)
-        row = {"stage": stage, "command": command, "log": stage + ".log"}
+        row = {"stage": stage, "command": command, "log": stage + ".log",
+               "stderr": stage + ".stderr.log"}
         result["steps"].append(row)
         began = time.monotonic()
         try:
-            with (output / row["log"]).open("wb") as log:
+            with (output / row["log"]).open("wb") as log, (output / row["stderr"]).open("wb") as diagnostic:
                 completed = subprocess.run(command, cwd=project, env=environment,
                                            stdin=subprocess.DEVNULL, stdout=log,
-                                           stderr=subprocess.STDOUT, check=False)
+                                           stderr=diagnostic, check=False)
             row["returncode"] = completed.returncode
             if completed.returncode:
-                raise RuntimeError(f"{stage} failed; see {row['log']}. No mathematical refutation follows.")
+                raise RuntimeError(f"{stage} failed; see {row['log']} and {row['stderr']}. No mathematical refutation follows.")
         finally:
             row["seconds"] = time.monotonic() - began
         return output / row["log"]

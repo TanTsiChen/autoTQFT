@@ -6,10 +6,13 @@
 mechanical checking of mathematical research products, separately from complete
 category acceptance. The original local qualification used `d88f5034c`; the
 separate delivery is based on reviewed main `8d821c60b` and excludes the later
-scientific-receiving commits retained on the research branch. The tool sources
-are unchanged between those qualifications. Independent review and consumer
-receiving remain pending. No new category or general multiplicity-budget proof
-is claimed.
+scientific-receiving commits retained on the research branch. That initial
+delivery was published as PR #275 at `4520ce5e9`. Independent review reproduced
+two false-acceptance paths and a diagnostics defect despite its passing tests;
+that head is not qualified for acceptance. The corrective qualification below
+supersedes that assessment, not its original evidence. Independent re-review
+and consumer receiving remain pending. No new category or general
+multiplicity-budget proof is claimed.
 
 The prior whole-chain review found that research reports correctly remain
 untrusted and complete categories already have independent exact verification.
@@ -21,7 +24,8 @@ based-ring prototype. The repair adds that tool, not a second research system.
 `prototype/autotqft/backends/lean.py` runs the selected Lake project/module,
 Lean's bundled `leanchecker --fresh`, and the small declaration inspector
 `prototype/lean/ResearchAudit.lean`. The inspector records each requested
-proposition, full type expression and transitive axiom dependencies. Logs and
+proposition, full type expression, declaration safety and actual transitive
+axiom declarations/origins. Logs and
 the selected result remain in a fresh output directory; the CLI returns a
 compact summary. Build/kernel logs are not loaded wholesale into Python memory.
 
@@ -34,8 +38,10 @@ No shared DSH/Worker grant or numerical implementation changes.
 
 `checked` concerns only the recorded formal statement. Explicit hypotheses do
 not become proved facts; correspondence to the intended category mathematics
-still requires review. `sorryAx`, non-propositions and extra axioms cannot
-receive this status. Native evaluation retains its extra compiler/execution
+still requires review. Unsafe/partial declarations, non-propositions, actual
+Lean admissions and extra axioms cannot receive this status. Recognized
+axioms are compared with this toolchain's standard library, not trusted by
+name. Native evaluation retains its extra compiler/execution
 trust obligation rather than being accepted by an axiom-name prefix. Failed
 builds, unavailable tools or kernel-replay failures remain unresolved, not
 mathematical counterexamples.
@@ -48,7 +54,7 @@ The official [Lean validation guide](https://lean-lang.org/doc/reference/latest/
 explains the distinction between formal meaning, axiom inspection and kernel
 replay; these checks do not mechanize missing categorical bridges.
 
-## Qualification
+## Initial qualification and its limits
 
 The optional native tests use Lean 4.32.0, the toolchain already declared by the
 based-ring prototype. This is a tested environment, not a new global version
@@ -79,6 +85,62 @@ directories were read, not rewritten. The exact replay reuses
 `WORK/theory-mb-trajectory-audit-20261009-vuuIfAPY/check_certificates.py` and
 `cases.jsonl`; its mathematical scope remains with the
 [multiplicity-laws receiving report](multiplicity-laws-receiving-2026-09-30.md).
+
+## Independent-review correction — 2026-10-13 UTC
+
+The [independent PR review](https://github.com/TanTsiChen/autoTQFT/pull/275#issuecomment-6136870225)
+and its two inline P1 findings were read together. All three reported issues
+are real. Native regression probes reproduce unsafe recursive false acceptance,
+name-only axiom acceptance and warning-corrupted declaration parsing on the
+original implementation. The first warning fixture had no dependency and did
+not emit the relevant warning; the corrected fixture includes a local dependency
+and reproduces all four successful stages followed by failed JSON parsing.
+
+The same-cause audit follows build, fresh replay, declaration inspection,
+classification and CLI output. It extends coverage to partial declarations,
+indirect unsafe definitions, all three familiar standard axiom names, actual
+standard-library axioms, safe definition/opaque proof targets, legitimate
+nonstandard prelude proofs, missing/malformed safety evidence, and unsuccessful
+inspection with otherwise valid JSON. No category, construction or research
+host code is changed.
+
+Corrections keep those responsibilities in the existing two owners:
+
+- Lean reports whether a target is unsafe/partial, both outside fresh replay's
+  accepted domain. Their proposition types alone cannot establish proof.
+- The inspector loads a separate reference environment from the installed
+  standard library. Recognized axioms must match its actual declaration,
+  defining module and resolved module file; candidate environments are not
+  replaced with the reference environment. Custom same-name premises retain
+  their types and review obligations. No axiom formula copy, version lock or
+  source hash was introduced.
+- Python retains stdout and stderr separately for every step. It parses only
+  inspector stdout, retains all diagnostics, and never accepts a failed stage
+  merely because stdout contains a valid-looking result.
+
+The complete focused rerun passes **19 tests, no skips, 166.134 s**, including
+five native tests on Lean 4.32.0 and the two category-independence controls.
+All three standard axioms are positively exercised; `sorry`, custom/native
+axioms and a deliberately bypassed kernel build retain their adverse outcomes.
+Existing formal-generator/environment controls, source inventory and diff
+checks also pass. The unchanged exact-certificate campaign was not rerun.
+
+The operator's research-direction correction is part of this delivery:
+mechanical evidence constrains automatic proved-claim acceptance and sound
+exclusion, not exploration. Literature, informal derivations, numerical
+experiments and conjectures may guide research with their uncertainty explicit.
+Lean is selected by scientific consequence and total formalization cost; no
+proof quota, automatic dispatch, compulsory intermediate-proof stage or rewrite
+of an adequate exact certificate is added. The active instructions, README,
+design, architecture, operator guide and roadmap agree on that boundary. Source
+inspection finds no Lean call added to category or shared-host entrypoints;
+the ordinary category controls remain usable without selecting Lean.
+
+Original and corrected evidence remains under the same work root:
+`review-reproductions.log`, `review-warning-reproduction.log` and
+`review-corrective-native.log`. Disposable projects are fixture-owned and
+cleaned after each test. This is author-side corrective qualification, not
+independent acceptance, a live-agent behavior measurement or release E2E.
 
 ## Evidence, storage and receiving
 

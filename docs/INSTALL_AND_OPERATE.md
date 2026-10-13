@@ -4568,14 +4568,20 @@ remains unchanged when the rank-window option is absent.
 ### Checking research proofs
 
 Follow the [research-proof boundary](design/agentic-theory-control-and-proposal-experiments.md#mechanically-checkable-research-claims).
-Choose the check appropriate to the actual proposition. Exact category validity
+This section supplies optional checks, not a prescribed research workflow.
+Do not formalize every intermediate proposition or delay exploration until a
+proof tool accepts it. Select consequential claims and an adequate method by
+scientific value and total cost, including formalization and mathematical
+bridges. Informal and partial findings remain usable with their uncertainty
+explicit; they cannot silently become sound exclusions or verifier shortcuts.
+Exact category validity
 uses the ordinary NF/NFR verifier and does not require Lean. Existing algebraic
 certificate replay remains at its mathematical owner; see
 [replayable witnesses](design/replayable-witnesses.md) for the original equations,
 coefficient field, nonzero premises and coverage obligations. Do not substitute
 an engine's exit status, a numerical fit or a finite sample for those checks.
 
-To inspect selected formal propositions in a research Lean project:
+When Lean is the selected method, inspect propositions in a research project:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.lean \
@@ -4595,18 +4601,25 @@ exposure remains a separate consumer responsibility.
 The command builds the selected module, runs the toolchain's bundled
 `leanchecker --fresh`, then reads the actual target types and transitive axioms
 with a repository-owned inspector. Selected statements and their full expression
-representations, axioms, step logs and runtime observation are retained in the
-output directory. `check.json` describes only those formal statements:
+representations, declaration safety, actual axiom types/origins, step logs and
+runtime observation are retained in the output directory. Each step separates
+stdout from stderr; warnings remain readable without corrupting the inspector's
+JSON. `check.json` describes only those formal statements:
 
-- `checked`: kernel replay succeeded and all selected propositions use only
-  the standard logical axioms (or none). Explicit hypotheses in the statement
+- `checked`: kernel replay succeeded, all selected propositions are in its
+  safe/nonpartial domain, and they use only the standard logical axioms (or
+  none). The inspector compares actual axiom declarations and loaded origins
+  with the installed standard library; familiar names alone are insufficient.
+  Explicit hypotheses in the statement
   remain hypotheses; no unconditional category or novelty claim follows.
-- `not_accepted`: at least one target is not a proposition, uses `sorryAx`, or
-  has extra axioms requiring review. Native-evaluation axioms retain their
+- `not_accepted`: at least one target is outside the safe/nonpartial proposition
+  domain, uses an actual Lean admission, or has extra axioms requiring review.
+  Those axioms retain their actual types even when their names resemble
+  standard logical axioms. Native-evaluation axioms retain their
   compiler/execution trust obligation; names resembling `native_decide` are
   not automatic approval. Inspect per-target outcomes and original evidence.
 - `unresolved`: the selected check could not finish, including unavailable
-  tools, invalid/missing targets, build or kernel-replay failure. This never
+  tools, missing declarations, malformed inspection, build or kernel-replay failure. This never
   means that the mathematical proposition is false.
 
 Exit codes are respectively 0, 1 and 2. Keep original proof source, necessary

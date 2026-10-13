@@ -91,12 +91,19 @@ family solely because its proposal method differs.
 
 ### Mechanically checkable research claims
 
-Research methods remain open; acceptance of a definite mathematical assertion
-requires evidence for that exact assertion. Natural-language arguments explain
-definitions, suggest conjectures and organize proofs, but alone do not authorize
-automated proved status, sound pruning or a verifier shortcut. An unverified
-finding is still a legitimate research product. Preserve its actual status
-rather than forcing it through complete-category verification.
+Research methods remain open. Literature, informal derivations, numerical
+experiments, conjectures and partial proofs may guide subsequent work without
+mechanical checks at every step. An unverified finding is a legitimate research
+product, not a failed category submission. Label its evidence strength and
+uncertainty; do not make formalization a prerequisite to preserving it or
+continuing exploration.
+
+The evidence obligation attaches to how a conclusion is used: an agent's prose
+alone cannot confer automated proved status, justify a sound exclusion or
+authorize a trusted-verifier shortcut. Choosing which candidate to investigate
+first on heuristic grounds is different from proving that other candidates
+cannot exist. A selected accepted claim needs evidence for that exact claim,
+not certification of the entire preceding research trajectory.
 
 - Complete supplied N/F(/R) uses the existing qualified category verifier.
 - Algebraic assertions use an applicable exact checker or replayable certificate
@@ -117,8 +124,22 @@ No generic reader can infer those connections from a report's prose or labels.
 Keep the statement, evidence, actual check command/result and unresolved
 premises beside the existing finding. Use existing mathematical owners and
 Lean's tools, not a universal theorem registry or a second research runtime.
-Do not make all research depend on Lean or require every exact check to be
-reimplemented there. New proof generators are ordinary experimental methods;
+Choose a check for the scientific consequence and its total cost. Reuse a
+sufficient exact checker/certificate; it does not need a second proof in Lean.
+Select Lean when a consequential structural theorem or reusable reduction
+justifies its formalization, or useful formal foundations already make it
+practical. Include definitions, categorical bridges, dependencies, proof
+development and maintenance in that cost, not only the final kernel run. A
+valuable conjecture need not be formalized now, and ease of formalization is
+not a reason to displace a more important construction question. Literature
+results need applicability review and attribution, not wholesale reproof.
+
+Lean is discoverable on demand, not automatically dispatched or required for
+every theorem, intermediate argument or research output. Its absence or a
+failed check leaves the selected claim unvalidated; it does not block unrelated
+research or complete-category verification. No proof quota, universal checking
+stage or new research controller follows from this policy.
+New proof generators are ordinary experimental methods;
 new trusted checkers require scientific and implementation review before
 adoption. The research agent cannot authorize its own replacement verifier.
 

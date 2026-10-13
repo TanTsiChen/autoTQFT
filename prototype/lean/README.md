@@ -6,7 +6,13 @@ propositions with [ResearchAudit.lean](ResearchAudit.lean). It does not depend
 on the based-ring definitions or a category record. The
 [operator guide](../../docs/INSTALL_AND_OPERATE.md#checking-research-proofs)
 owns commands, outcomes, extra-axiom handling and the execution trust boundary.
-The core category verifier does not depend on this optional backend.
+The core category verifier does not depend on this optional backend. It is not
+a default research route or a requirement to formalize every intermediate
+claim. Select it for a consequential proposition when its whole formalization
+cost is justified; reuse sufficient exact certificates without re-proving them.
+When selected, safety and actual axiom declarations/origins matter, not merely
+a successful build or familiar axiom names. Step diagnostics remain separate
+from machine-readable inspection output.
 
 ## Based-ring formalization scope
 

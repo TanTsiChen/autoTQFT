@@ -119,15 +119,20 @@ affected claim.
 Execute the remaining theory work in this order, with the authorized research
 continuing independently:
 
-0. **Review and publish the selected research-proof capability (#273).** The
+0. **Correct and independently review the selected research-proof tool (#273/#275).** The
    [local qualification](reports/theory-research-proof-check-2026-10-12.md)
-   covers direct selected-theorem Lean checking, actual structural propositions,
-   existing exact certificates and adverse controls. Receive that bounded
+   records the original tests; independent review exposed false acceptance of
+   unsafe declarations and name-only axiom trust, plus mixed diagnostic output.
+   Their corrections and analogous cases now pass 19 local proof/category
+   controls. Obtain independent re-review of the corrected head and receive that bounded
    implementation with admitted proofs, extra axioms, missing bridges and finite
    scope preserved; do not repeat whole campaigns. Category verification remains
    independent. Any genuinely needed shared-host exposure is separately scoped
    with its owner, not an automatic new runtime. This unit does not reopen
-   reconstruction or require the general MB conjecture to be proved.
+   reconstruction or require the general MB conjecture to be proved. The work
+   order is development closeout, not a runtime instruction to prefer Lean:
+   research remains free to use informal reasoning and experiments, and selects
+   proof checks by their scientific consequence and total cost.
 
 1. **Conclude demonstrated operational corrections; receive reviewed main.**
    The final [#249 parallel-verifier delivery](reports/theory-verifier-parallelism-2026-10-11.md)

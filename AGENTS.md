@@ -133,12 +133,16 @@ for complete-category claims, not a gate on all research products. The
 separates preservation, experimental reuse and trusted-tool adoption; none
 requires inheriting the original campaign's interfaces.
 
-An agent's prose is a research argument, not automated proof acceptance.
-Definitive research claims need a matching, replayable exact check or formal
-proof with their actual premises and coverage. Finite experiments and
-ansatz-local exclusions do not prove unrestricted theorems. Preserve unchecked
-arguments and partial formalizations as such; they may guide exploration but
-cannot authorize sound pruning or trusted-verifier shortcuts. Follow the
+Research may use literature, informal derivations, numerical experiments and
+conjectures without mechanically checking every intermediate proposition.
+Preserve their evidence strength; heuristic prioritization is not sound pruning.
+Automatically treating an agent-generated claim as proved, using it for sound
+exclusion or adopting a trusted-verifier shortcut requires matching evidence
+with its actual premises and coverage. Lean is an optional, selectively used
+tool, not a default research route or a prerequisite to continuing exploration.
+Choose checks for their scientific value and total cost; do not formalize an
+already adequate exact certificate again merely because Lean is available.
+Finite or ansatz-local checks do not establish unrestricted theorems. Follow the
 [research-proof boundary](docs/design/agentic-theory-control-and-proposal-experiments.md#mechanically-checkable-research-claims).
 
 For the current braided pilots, only complete exact `N/F/R` enters a positive

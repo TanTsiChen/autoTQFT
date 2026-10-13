@@ -11,9 +11,10 @@ delivery was published as PR #275 at `4520ce5e9`. Independent review reproduced
 two false-acceptance paths and a diagnostics defect despite its passing tests;
 that head is not qualified for acceptance. The corrective qualification below
 supersedes that assessment, not its original evidence. Independent re-reviews
-of `f45255eba` report no actionable findings. The later guidance-only follow-up
-below awaits review; merge and consumer receiving remain open. No new category
-or general multiplicity-budget proof is claimed.
+of `f45255eba` report no actionable findings. The guidance follow-up at
+`1ad4f53de` is independently reviewed and received on current main; #275 is
+merged at `fc6d0a59d`. The closeout below concludes the bounded #273 capability,
+not a new category, general multiplicity-budget proof or joint release.
 
 The prior whole-chain review found that research reports correctly remain
 untrusted and complete categories already have independent exact verification.
@@ -189,12 +190,56 @@ test projects clean up through their test fixtures. The downloaded toolchain
 archive is redundant after extraction and qualification and is removed; the
 official release remains available for recovery.
 
-Remaining receiving is bounded: review the guidance follow-up without treating
-the already reviewed runner as a new implementation, run affected controls on
-the actual receiving head, and confirm the intended research consumer can call
-it in its authorized execution environment. The direct-tool path is locally
-tested; a new live-agent episode and confined DSH Lean execution are not
-qualified here. A need for shared-host
-exposure must be handed to that owner rather than silently enlarging grants.
+Receiving is complete at the direct-tool boundary recorded below. A new
+live-agent episode and confined DSH Lean execution are not qualified here.
+A demonstrated need for shared-host exposure belongs to that owner rather
+than silently enlarging grants or keeping this completed tool unit open.
 Exact or formal evidence remains beside the existing finding; preservation
 does not mint a trusted theorem or automatically authorize pruning.
+
+## Merged receiving and issue-scope closeout — 2026-10-13 UTC
+
+The [independent review of the guidance head](https://github.com/TanTsiChen/autoTQFT/pull/275#issuecomment-6137842232)
+passes 25 distinct focused controls without skips. Full-chain then receives
+`1ad4f53de` on main `426a0c592` as `04ac6d508`, preserving the scientific source
+and replaying the five task events through the official writer. Its
+[receiving](https://github.com/TanTsiChen/autoTQFT/pull/275#issuecomment-6138040225)
+passes 17 proof-runner tests, including five native tests, and eight controls
+with Lean unavailable. The [merge](https://github.com/TanTsiChen/autoTQFT/pull/275#issuecomment-6138127812)
+is `fc6d0a59d`; its tree equals the tested receiving head and all remote checks
+passed. Theory fast-forwards its own worktree to that baseline without moving
+other worktrees or running research sources.
+
+Theory's bounded merged-head receiving passes twelve proof-runner Python
+controls and eight category/method-research controls with Lean imports and
+launches prohibited, with no skips (0.015 s and 3.921 s respectively). The
+existing structural-project source is unchanged. Its original direct-call
+receipt predates the inspector corrections, so the **actual corrected CLI** is
+rerun on the merged source: both `computationOutsideChangedOrbitIsPreserved`
+and `skippedEquationRemainsTrue` return `checked`, safe/nonpartial, with no
+extra axioms. Runtime/build/fresh replay/inspection all exit zero, taking
+0.336/0.124/30.622/5.735 s. The recorded support/disjointness hypotheses remain
+necessary; this does not qualify an incremental Julia verifier or prove any
+categorical bridge. The original receipt is retained, not overwritten.
+
+The original five exact-certificate cases, 3,308,328 inequalities, 76 branches
+and 15 adverse controls remain valid evidence for the unchanged checker; that
+mathematics is not repeated merely for baseline receipt. New logs are
+`merged-fc6d0a59d-runner.log`, `merged-fc6d0a59d-research.log`,
+`merged-fc6d0a59d-direct.log` and `merged-fc6d0a59d-structural-check/`, all in the
+existing work root. No new checkout, toolchain or large data copy was made.
+
+All five bounded #273 implementation items now have evidence: current guidance;
+a host-independent named-theorem checker and adverse controls; existing exact
+certificate use; adjacent statement/premise/check evidence without promotion;
+and actual direct-tool qualification plus independent receiving. The issue's
+direct-agent/tool requirement is met by actual direct calls, not an assertion
+that an autonomous agent preferred or successfully discovered a Lean proof.
+Shared-host adaptation was explicitly conditional, not an unimplemented
+mandatory sixth item. This closes #273 at its stated scope without requiring a
+Lean campaign, accepting informal conclusions as proofs, or adding a runtime.
+
+The separate scientific packet through `d88f5034c`, ongoing discovery, heavy-job
+qualification #250 and joint P1-A/P1-R release remain separate. No new complete
+category, novelty judgment, universal completion method, release assurance
+profile or integrated E2E is established by this closeout.

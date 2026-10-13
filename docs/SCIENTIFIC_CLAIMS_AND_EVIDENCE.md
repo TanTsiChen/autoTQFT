@@ -502,13 +502,15 @@ NUMERICAL_ANALYSIS_PIPELINE
 ```
 
 The generic formal method family MUST name its concrete backend profile. The
-initial highest-assurance instance is `Lean4FormalKernelProfile@v1`. Its method
+proposed Lean-specific instance is `Lean4FormalKernelProfile@v1`. Its method
 assurance evidence means that the canonical subject binding and the scoped
 theorem or refutation were checked by the admitted Lean 4 kernel and completed
 every fresh, trusted-statement, and independent replay required by that profile;
 it does not merely mean that Lean appeared somewhere in a pipeline. An external
 symbolic package may be recorded as a certificate producer or independent exact
 checker, but its success status cannot supply this `MethodAssuranceEvidence`.
+An adequate exact certificate can instead establish the selected exact claim;
+it is not an incomplete Lean proof or an instruction to begin formalization.
 
 Review labels such as `HUMAN_ENDORSED`, `DISPUTED`, and `NEEDS_RECHECK` describe review, not truth.
 

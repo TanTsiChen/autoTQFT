@@ -133,6 +133,18 @@ for complete-category claims, not a gate on all research products. The
 separates preservation, experimental reuse and trusted-tool adoption; none
 requires inheriting the original campaign's interfaces.
 
+Research may use literature, informal derivations, numerical experiments and
+conjectures without mechanically checking every intermediate proposition.
+Preserve their evidence strength; heuristic prioritization is not sound pruning.
+Automatically treating an agent-generated claim as proved, using it for sound
+exclusion or adopting a trusted-verifier shortcut requires matching evidence
+with its actual premises and coverage. Lean is an optional, selectively used
+tool, not a default research route or a prerequisite to continuing exploration.
+Choose checks for their scientific value and total cost; do not formalize an
+already adequate exact certificate again merely because Lean is available.
+Finite or ansatz-local checks do not establish unrestricted theorems. Follow the
+[research-proof boundary](docs/design/agentic-theory-control-and-proposal-experiments.md#mechanically-checkable-research-claims).
+
 For the current braided pilots, only complete exact `N/F/R` enters a positive
 terminal. A ring, family label, ansatz, model response, numerical fit, partial
 table, or solver state remains proposal/diagnostic material.

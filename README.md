@@ -49,6 +49,11 @@ products with a [preservation and adoption boundary](docs/ARCHITECTURE.md#resear
 Keeping a method does not make it trusted acceptance code. The already scoped
 [conditional TQFT output](docs/design/category-proposal-input.md#first-release-interpretation-boundary)
 is separate from category validity and from full-chain observation comparison.
+Exploration does not require formalizing every intermediate claim. The
+[research-proof boundary](docs/design/agentic-theory-control-and-proposal-experiments.md#mechanically-checkable-research-claims)
+requires matching evidence before automatic proved-claim acceptance or sound
+exclusion, not before proposing, deriving or experimenting. Lean is an optional
+selected tool; complete-category verification remains the hard acceptance boundary.
 
 The current complete-category acceptance path within that research loop is:
 

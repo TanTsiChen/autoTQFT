@@ -293,6 +293,23 @@ Conversely, a demonstrated capability or cost gap can justify a new tool on its
 first use. Decide from its scientific responsibility and whole consumer, not
 from a requirement to absorb every contributed campaign or preserve every old API.
 
+The [research-proof boundary](design/agentic-theory-control-and-proposal-experiments.md#mechanically-checkable-research-claims)
+governs automatic proved-claim acceptance, not permission to explore. Informal
+derivations and conjectures may guide research; a saved report is not an
+automatically accepted proof. Lean remains a selectively invoked tool, not a
+default stage, mandatory theorem format or criterion for choosing research.
+Exact certificate checks and selected formal proofs retain their actual
+statements, premises and check results. They do not create a category carrier,
+universal proof protocol, research registry or dependence of category validity
+on Lean. Preservation and automatic proved-claim acceptance remain distinct.
+The optional `backends.lean` operation owns selected-module execution and
+retained check logs; `prototype/lean/ResearchAudit.lean` reads actual compiled
+propositions and axioms after Lean's own kernel replay, checks the selected
+declaration's safety and compares recognized axioms with their actual standard
+library declarations/origins. It neither interprets
+research prose nor promotes a `FINDING.json` to a category proof. Additional
+axioms require their own trust review; source generation is not acceptance.
+
 Keep necessary evidence once and actual source recoverable; uncommitted generated
 source must be retained explicitly. Git cannot recover data or programs never
 committed to it. Retire a campaign ledger only after selecting the methods,

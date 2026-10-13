@@ -143,24 +143,24 @@ positive category need not await a global quotient or census.
 
 ### "Verified" is lane-relative
 
-"Verified" is one project-wide derived label whose bar is set by the module that
-owns the result: an exact-algebraic (theory) result is verified only by a Lean
-formal-kernel proof; a lattice-realization result is verified by a scoped
-numerical evidence assessment. The label is uniform; the difference lives in each
-module's versioned assurance bar and in the outcome scheme it carries, never in a
-bare word. Each module places its bar at the highest standard achievable for the
-kind of proposition it decides. [Credibility grading](CREDIBILITY_GRADING.md)
-owns the mechanism.
+Verification names the proposition, scope and evidence actually checked, not
+a preferred tool. Complete category data use the qualified exact verifier;
+other mathematical claims need the checks appropriate to their premises and
+conclusions. A lattice-realization assessment retains its distinct numerical
+scope. None is adequately described by a bare "verified" label.
 
-This is a naming and assurance policy, not a universal Stage-I Lean gate.
+Lean-formal names a particular formal assurance route, not the only way to
+establish a mathematical result. An adequate exact certificate is not pending
+formalization unless a separate, explicitly selected claim requires that
+assurance. Such a claim retains all of its formal proof, input-binding and
+replay obligations; other evidence cannot impersonate it. Choosing extra
+assurance follows scientific consequence and total cost, not an automatic
+ascent to whichever tool offers the strongest available check.
+
 The [current research release](ROADMAP.md#first-matrix-research-release)
-permits exact E2/E3 results at their achieved,
-fully disclosed grade and to be upgraded as formal coverage grows. Until an
-E4 theory bar and its view are actually released, current exact results name
-their claim-specific profile and replay/assurance route rather than borrowing
-the bare `VERIFIED` label. Missing E4 blocks only a claim or release scope
-that actually requires E4; it does not mandate a formalization campaign for
-ordinary exact research or activate a product writer/view.
+uses claim-specific results and their actual evidence. The possible uniform
+product labels in [credibility grading](CREDIBILITY_GRADING.md) are unreleased
+display policy, not research objectives or a reason to activate a writer/view.
 
 ### Push judgment into versioned policy
 
@@ -323,7 +323,8 @@ but is not, by itself, search completeness.
 
 Algebraic identities require exact representations and replayable exact checks.
 Numerics or computer algebra may find a witness, but approximation does not
-prove equality. Lean 4 is the intended highest assurance layer.
+prove equality. Selected formal proofs can supply additional assurance; an
+adequate exact check does not require a second proof in Lean.
 
 ### Preserve proof, refutation and uncertainty
 

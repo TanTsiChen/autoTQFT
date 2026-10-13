@@ -38,15 +38,16 @@ decision input to the existing joint plan, not an approved architecture.
 
 ## Scientific contracts
 
-- [Core model](CORE_MODEL.md): mathematical object model and canonical data.
+- [Core model](CORE_MODEL.md): proposed future shared vocabulary; not the
+  current research API or a required registry.
 - [Theory and realization contracts](THEORY_AND_REALIZATION_CONTRACTS.md):
   exact construction and verification boundaries.
 - [Scientific claims and evidence](SCIENTIFIC_CLAIMS_AND_EVIDENCE.md): what a
   retained result may claim.
-- [Credibility grading](CREDIBILITY_GRADING.md): evidence levels and
-  independent checks.
+- [Credibility grading](CREDIBILITY_GRADING.md): draft assurance-labelled
+  product views; no universal Lean target or released `VERIFIED` view.
 - [Verifier trust, release, and incidents](VERIFIER_TRUST_RELEASE_AND_INCIDENTS.md):
-  verifier qualification and failure handling.
+  future trust/release design, applied only at selected claim boundaries.
 - [Write protocol and integrity](WRITE_PROTOCOL_AND_INTEGRITY.md): current
   retained-evidence boundaries and a separate future product-writer design.
 - [Scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md) and

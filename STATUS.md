@@ -529,6 +529,12 @@ independent TEE remain intact; the proposer retains the candidate and requests
 a target-free coverage/size/shape study. That proposed study is not executed
 by this qualification. Independent receiving, physical-action/native-MPS
 comparisons and integrated release remain separate.
+The [cross-cut action qualification](docs/reports/numerical-cross-cut-action-qualification-2026-10-13.md)
+is submitted in #278. Original interacting ED and native-MPS controls with an
+actual general-role agent separate full-frame covariance, individual ray
+stability, source-space equality and action identity. Finite ray changes and
+ambiguous correspondence remain visible; this does not qualify new state
+preparation or difficult interacting-MPS recontraction.
 Existing #150/#152 tools
 and focused agent evidence are already merged; they are not to be rebuilt.
 The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) separates

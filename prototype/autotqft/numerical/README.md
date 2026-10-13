@@ -316,6 +316,24 @@ retain that resolution limit rather than interpreting roundoff as a positive
 leakage or certified exact preservation. Nonorthogonal MES rays need their
 actual source metric, not an identity-metric substitution.
 
+For a cut-width comparison at one physical instance, first distinguish the
+same physical operation from a different action or oriented cycle. Use actual
+cross-overlaps after aligning physical coordinates; equal array shapes and
+coefficient labels do not identify rays. If `A` and `B` are two full frames of
+the same span, `G = A.conj().T @ A`, `K = A.conj().T @ B`, and the standard
+linear solve `P = scipy.linalg.solve(G, K)` expresses `B = A @ P`. Raw action
+matrices then transform as `M_B = P.conj().T @ M_A @ P`. Check the actual span
+residual and conditioning before using that equality; for native MPS the
+Gram-based squared residual has the cancellation limit described above.
+This is a coordinate-consistency check, **not** evidence that the individual
+MES rays are stable under changing the cut. For that question inspect normalized
+physical ray overlaps, phase/permutation correspondences, ambiguities, and the
+remaining complex action differences. Keep the original finite rays and Gram
+matrices. Neither a full basis change nor an arbitrary best label match establishes
+anyon identification or turns a supplied action into a modular operation.
+These are compositions of the existing overlaps and standard linear algebra;
+no separate comparison mode or state-solver record is needed.
+
 Reconstruct a selected ray with `mps_mes.combine(result['frame'],
 result['coordinates'][:, column])`; independent native entropy uses the returned
 `basis` and prefix `range(result['bond'])`. This is useful for a new contraction

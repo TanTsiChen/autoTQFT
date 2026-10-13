@@ -1061,6 +1061,11 @@ The [receiving records](reports/numerical-square-inputs-receiving-2026-10-12.md)
 retain the bounded checks; neither new input files nor focused retained-state
 decisions qualify a complete autonomous phase study.
 
+The [cross-cut action unit](reports/numerical-cross-cut-action-qualification-2026-10-13.md)
+is separately submitted in #278. It qualifies actual retained ED/native-MPS
+comparison use, without making contraction tests a substitute for remaining
+interacting-MPS, autonomous-decision or integrated-release evidence.
+
 The next numerical units are ordered by the actual scientific gaps, not by
 the age or number of open issues:
 

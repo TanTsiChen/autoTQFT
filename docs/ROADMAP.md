@@ -123,24 +123,16 @@ shared lifetime and parallel-verifier deliveries are also received through
 remains optional; neither a general MB proof nor another proof-tool campaign is
 needed to close those units.
 
+The existing documentation and scoped scientific packet are [independently
+reviewed and published](reports/theory-research-products-receiving-2026-10-12.md#independent-review-and-merged-closeout--2026-10-13)
+through #265 then #279 on main `3c609dad7`. That finite delivery is closed;
+its next mathematical question, specialist acceptance and novelty do not
+reopen publication or authorize campaign methods as maintained core tools.
+
 Execute the remaining theory work in this order. Independent research and
 resource preparation may proceed alongside bounded receiving:
 
-1. **Receive and publish the existing scoped scientific packet.** PR #265 owns
-   the earlier documentation reconciliation (`f0c173e85`), not all later theory
-   work. Its current-main composition at `f25bb4602` preserves the merged #275
-   boundary and awaits independent review; this scientific packet follows it. The five later scientific-receiving commits
-   `2171dc68c`, `502373afb`, `cc388afa0`, `f1c44e392`, `d88f5034c` now have a
-   [separate review packet](reports/theory-research-products-receiving-2026-10-12.md#publication-boundary--2026-10-13-utc):
-   original-source C7 reasoning, general cup/weight equations, special loci and
-   the source-bound sextic reduction. Independent receiving must distinguish
-   the categorical premises from exact algebra and novelty; a documentation
-   gate is not scientific acceptance. The old proof-tool commit superseded by
-   #275 and all running experimental code/data are excluded. End at independent
-   receiving and publication of those results;
-   do not require solving their next mathematical question or adopt campaign
-   methods into the core merely to receive them.
-2. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**
+1. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**
    The authorized independent discovery goal has resumed after inference failure;
    the exited rank-24 proof remains unresolved, with no automatic heavy restart.
    Agents may
@@ -151,7 +143,7 @@ resource preparation may proceed alongside bounded receiving:
    optimizations; otherwise do not invent a core implementation task. Receive
    complete outputs and assess novelty separately. Adopt methods for demonstrated
    reusable value, not simply because a campaign produced them. C12 stays stopped.
-3. **Qualify heavy theory execution at the real resource boundary (#250).**
+2. **Qualify heavy theory execution at the real resource boundary (#250).**
    Reuse the merged block-parallel verifier and existing command backend.
    Theory owns the exact runtime, input/block/field-based requirement assessment,
    whole-process-tree memory observations, scientific progress and original-proof
@@ -163,7 +155,7 @@ resource preparation may proceed alongside bounded receiving:
    fixed global memory cap, automatic heavy retry or universal memory predictor.
    Select new tool sources only at an idle research boundary; C12 and the exited
    rank-24 attempt do not restart automatically.
-4. **Resolve scoped scientific and author tails.** The
+3. **Resolve scoped scientific and author tails.** The
    [rank-17 receiving and scope review](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
    and bounded [Multiplicity Laws review](reports/multiplicity-laws-receiving-2026-09-30.md)
    retain their completed checks, including the later 35-module Lean continuation
@@ -179,7 +171,7 @@ resource preparation may proceed alongside bounded receiving:
    R4/bounded enumeration and targeted external records remain available controls
    when an affected claim needs them; unrestricted enumeration and full external
    DB reproduction are not prerequisites to this research release.
-5. **Finish only justified remaining reconstruction duties, then decide joint scale.**
+4. **Finish only justified remaining reconstruction duties, then decide joint scale.**
    The defined theory reconstruction is closed, not the whole repository's P1-R.
    Review a demonstrated redundant ownership/coupling problem across its affected
    chain; qualify any Python/native change on the complete consumer. Do not
@@ -190,7 +182,7 @@ resource preparation may proceed alongside bounded receiving:
    necessary mathematics and tests. End obsolete source/storage dependencies when
    their real consumers finish. Current instructions must match the accepted
    source; do not rewrite historical findings into current authority.
-6. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
+5. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
    qualification, public capabilities, original reads, current documentation,
    storage disposition and actual receiving. When other owners' agreed packages
    and E2E are ready, full-chain coordinates joint structural/scale and M3

@@ -60,15 +60,18 @@ rank-16/multiplicity-two partial associators and local obstructions do not yet
 provide a complete category. Preserve these mathematical findings separately;
 their novelty and full categorical scope need their own evidence.
 The [separate mathematical packet](docs/reports/theory-research-products-receiving-2026-10-12.md#publication-boundary--2026-10-13-utc)
-is prepared for independent review. It preserves the C7 whole-ring argument
+is independently reviewed and published in #279 at `3c609dad7`, after #265's
+documentation receiving at `11a375951`. It preserves the C7 whole-ring argument
 and its cited categorical bridge, separately from the rank-16/multiplicity-two
 source-chart calculations. In the selected trace-five integer-moment chart,
 original-equation bindings and exact branch reductions require a 227-term
 sextic to vanish. This is a necessary condition, not full-chart exclusion or
 complete F: 380 associator coordinates remain unsolved. Generic coefficient
 ranks 38/39 are not solution dimensions or ranks at every special point.
-Two final certificate replays pass without changing the running research or
-adding a core tool; novelty and independent scientific acceptance remain open.
+Independent scoped certificate replays pass without changing the running
+research or adding a core tool. The [merged closeout](docs/reports/theory-research-products-receiving-2026-10-12.md#independent-review-and-merged-closeout--2026-10-13)
+retains the distinction between checked arithmetic, categorical premises and
+unestablished novelty; specialist acceptance and priority remain open.
 The [rank-24 recovery review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
 finds an exited `UNRESOLVED` NF attempt, not a positive category proof. Its last
 pentagon observation is 260,158,692 of 5,488,570,368 coordinates and its largest
@@ -204,11 +207,12 @@ assertion, command or consumer across all maintained documentation.
 
 ## Current code state
 
-Theory has received main `69f9364a49a8ba1e64c18eb009a76558690235c0`, including
-the independently reviewed verifier #255 and receiving report #256. The local
-pre-receiving work is preserved; superseded verifier changes are not reapplied
-over the reviewed implementation. The independent researcher's immutable tool
-selection is separate from this development-worktree receiving.
+Theory has received main `3c609dad797483d7491ffb8bb1b50e22da7aada5`, including
+the independently reviewed #265/#279 documentation and scientific receiving.
+Its tree equals reviewed `8f9b9b4f0`; no executable change is introduced by the
+ordered merges. The earlier verifier #255 and receiving #256 remain intact;
+superseded verifier changes are not reapplied. The independent researcher's
+immutable tool selection is separate from this development-worktree receiving.
 
 Shared Worker #216 and lattice research #211 are merged. Their independently
 reviewed ownership boundaries remain: category evidence, lattice products,
@@ -257,12 +261,12 @@ fermionic extension #158 is merged at `8ae22bbf`. The merged extension tree
 equals its reviewed `25d8ea974` source. The independently reviewed #161
 research-boundary correction is merged at `d79dc6cb`; local main was received
 there. Research-only #163 is merged at `6dc1c687d`; the later independently
-received verifier repair #164 is merged at `0499f0a96`. The current theory
-worktree has fast-forwarded to reviewed main `fc6d0a59d`, including #275 and
-the separately owned numerical receiving guidance #276. The #275 merge tree
+received verifier repair #164 is merged at `0499f0a96`. The received main includes
+#275 and the separately owned numerical receiving guidance #276. The #275 merge tree
 equals tested receiving `04ac6d508`; its scientific source is unchanged from
-reviewed `1ad4f53de`. Separate research commits, other owners' branches and
-frozen running sources were not merged or rewritten.
+reviewed `1ad4f53de`. The later scientific-receiving packet is now published
+separately in #279; other owners' worktrees and frozen running sources were
+not rewritten.
 The [closeout record](docs/reports/theory-p1r-owner-handoff-2026-09-30.md#published-theory-reconstruction-unit-closeout--2026-10-08)
 separates theory implementation/receiving/publication from joint P1-A/P1-R and
 M3 acceptance; the latter remain open.
@@ -291,13 +295,11 @@ now passes, together with the complete 150-test Worker/method regression on the
 same executable bytes. Earlier failed invocations retain their failure records.
 Independent actual-consumer receiving and publication are now recorded in
 #157 and #158, with the later finite verifier correction received in #164.
-Remaining work separates publication and independent science from framework
-implementation. PR #265 contains the earlier documentation reconciliation, now updated
-on main `f0e2cf1d9` as `f25bb4602` and awaiting independent review. Five later local
-scientific-receiving commits (`2171dc68c` through `d88f5034c`) are now prepared
-as a [separate review packet](docs/reports/theory-research-products-receiving-2026-10-12.md#publication-boundary--2026-10-13-utc);
-independent review and authorized merge remain open. They are not part of #265
-or #275. Heavy theory runtime and
+The finite documentation/scientific publication unit is closed: #265's
+`f25bb4602` and #279's `8f9b9b4f0` received independent no-findings reviews,
+then merged in order at `11a375951` and `3c609dad7`. The five scientific-receiving
+commits (`2171dc68c` through `d88f5034c`) retain their [separate scope](docs/reports/theory-research-products-receiving-2026-10-12.md#independent-review-and-merged-closeout--2026-10-13),
+not core adoption or a new-category claim. Heavy theory runtime and
 memory qualification #250 remains open, with shared-host/site prerequisites
 separately owned. Other owners' qualified packages and final combined-source
 structural/scale and release acceptance remain outstanding.

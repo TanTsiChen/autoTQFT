@@ -585,3 +585,49 @@ ledger-prefix/history preservation, lifecycle and outbound-content checks
 qualify the composition. Updated-head independent review and authorized merge
 remain separate; no original scientific campaign needs another run for these
 documentation conflict resolutions.
+
+### Independent review and merged closeout — 2026-10-13
+
+The current-head independent reviews found no actionable defect:
+
+- #265 at `f25bb4602`: [composition review](https://github.com/TanTsiChen/autoTQFT/pull/265#issuecomment-6149812477)
+  and [issue-oriented review](https://github.com/TanTsiChen/autoTQFT/pull/265#issuecomment-6150428530).
+- #279 at `8f9b9b4f0`: [scientific/composition review](https://github.com/TanTsiChen/autoTQFT/pull/279#issuecomment-6149923559)
+  and [issue-oriented review](https://github.com/TanTsiChen/autoTQFT/pull/279#issuecomment-6150428880).
+
+These reviews check the original-source arithmetic, scope and preserved task
+history. The later #279 review also replays all 2,601 affine identities, forty
+source expansions /31,571 terms, 212 source columns, factor/branch controls
+and the shortened C7 chain's 196 certificates /19,552 inequalities. These are
+replays of retained audit programs, not a new independent checker, complete
+categorical formalization or new priority finding. The earlier updated-head
+review checks the published Galois-conjugacy lemma; the later issue-oriented
+review explicitly reports its publisher-access failure rather than claiming
+another primary-source check. All original limitations above remain in force.
+
+The operator merged #265 at `11a375951`, then #279 at `3c609dad7`. The theory
+development worktree fast-forwarded to the latter. Its complete Git tree equals
+reviewed `8f9b9b4f0`; both main CI checks pass. The previously passed ordinary
+common gate and exact scientific replays therefore retain their unchanged
+source scope. Post-merge closeout checks documentation, ledger preservation,
+original-result consumption and the publication boundary; no unchanged native,
+Lean or research campaign is repeated for the merge commits.
+
+The local closeout passes the ordinary common development gate, all 576
+relative links/anchors, ledger-prefix/history preservation and lifecycle checks.
+The existing cold-reader reopens all seven original remote records and exports
+all four positive category-to-lattice views with execution imports forbidden;
+inputs, producing sources and scientific outcomes agree with the retained
+baseline. This is original-result consumption, not another verification run.
+
+This closes the bounded receiving/publication unit, not the discovery goal,
+specialist/author adoption, heavy-site qualification #250, native-goal recovery
+#233 or whole-repository P1-A/P1-R/M3 acceptance. No complete new category is
+claimed and no maintained verifier rule, scientific API or mandatory research
+route is added. The authorized independent campaign continues separately;
+C12 stays retired and the old rank-24 attempt remains unresolved/deferred.
+
+Original proof inputs, audit programs and receipts stay at the retained locations
+listed above. This closeout creates no new frozen checkout, scientific-data copy
+or transfer archive, and does not retire paths still used by the researcher or
+independent receivers. Private execution/auth configuration remains local.

@@ -1042,30 +1042,44 @@ without bringing DMRG implementation ahead of ED.
 
 ### Numerical topological-extraction release
 
-**Received dependency: #257 / #262.** The repeated local physical conditions
-and their isolated numerical consumers are merged. Numerical receiving checked
-the actual small kagome ring input, constrained action, saved physical-coordinate
-measurements and representative construction cost. The fresh general-agent
-finite input-use probe is complete with independent receiving. PR #262 and the
-isolated numerical increment #267 passed review and integration. Do not couple
-that handoff to a larger phase campaign or
-general constrained-MPS development. See the
-[numerical receiving boundary](reports/numerical-local-constraint-receiving-2026-10-12.md).
-The same trajectory exposed #270: translations can exchange local constraint
-equations while preserving their common physical space. Its separate numerical
-correction passes complete small momentum-spectrum/projector checks and a
-24-site composition probe; PR #271 is reviewed and merged. Larger constrained
-enumeration and phase research remain separate.
+**Completed dependency: #257 / #262.** PRs #262 -> #267 -> #271 are reviewed
+and merged at `5a9278602`; 102 selected merged-source tests pass without skips.
+The public local conditions, actual constrained input, physical-coordinate
+measurements and invariant-space momentum adapter are available to full-chain.
+The original finite generic-agent qualification remains valid at its declared
+source/scope. Larger constrained enumeration, a phase campaign and general
+constrained MPS are separate work, not outstanding duties of this input handoff.
+See the [merged receiving boundary](reports/numerical-local-constraint-receiving-2026-10-12.md#merged-main-closeout).
 
-The next numerical receiving priority is the trajectory-driven guidance in
-#266 and its measurement consumers. For a supported candidate, suitable MES bases and S
-normally lead characterization. Independent TEE is selected support or a
-cross-check, not a compulsory stage; T has its own applicability. Keep the
-entropy tools qualified without demanding their repeated use in each study.
-Focused method/decision tests continue independently of long E2E campaigns.
-The [retained-state general-agent control](reports/numerical-modular-priority-qualification-2026-10-12.md)
-qualifies useful finite modular follow-through and selected entropy stopping.
-It does not replace difficult-MES or actual comparison/feedback receiving.
+**Completed receiving: #268 / #269.** Research-priority guidance and the
+square magnetic inputs/catalog are independently reviewed and merged at
+`8d821c60b`. Suitable MES/S normally leads characterization of a supported
+candidate; independent TEE is useful support or a cross-check, and T is
+qualified separately. The four catalogs have 20 distinct candidates and 18
+prepared input pairs, including all 11 set-2 entries and unchanged case-014.
+The [receiving records](reports/numerical-square-inputs-receiving-2026-10-12.md)
+retain the bounded checks; neither new input files nor focused retained-state
+decisions qualify a complete autonomous phase study.
+
+The next numerical units are ordered by the actual scientific gaps, not by
+the age or number of open issues:
+
+| Order | Work and ownership | Completion / handoff |
+| --- | --- | --- |
+| 1 / scientific receiving | Receive independent review of #260's difficult ED/native-MPS MES qualification in PR #274. | Retained-data diagnosis and general-role decisions remain distinct from complete large-MPS characterization or new state preparation. No mandatory minimum count or indefinite search. |
+| 2 / scientific delivery | #151/#154/#261/#266, with the #150/#152 evidence: deliver full conditional complex matrices, spin alternatives, cut dependence and independent entropy through the current result/comparison/feedback join. Numerics qualifies calculations and premises; full-chain owns integration. | Actual retained-result receiving preserves positive finite evidence, unresolved T/TEE and reliable contradictions. S-derived dimensions are distinct from independent entropy. No target chooses a branch; no old Study selector/protocol is added to the successor. |
+| 3 / research decisions | #148/#147/#119: focused general-role tests of next size/geometry/window, ED versus DMRG, retained-state reuse and stopping; apply the merged MES/S priority. | Useful open-ended decisions against retained E2E evidence, with no model name, target answer or prescribed next call. Each calculation addresses a consequential uncertainty; tool success and generic finite-size caveats are insufficient. |
+| 4 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
+| 5 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
+
+Alongside step 2, settle the old fresh-producing entry and necessary historical
+read/recovery consumers with full-chain for #139/#140/#146/#156. Successor
+capabilities do not prove that old executable routes were fixed; resolve the
+remaining ownership/retirement boundary without inheriting their protocols.
+Treat #153 variance workspace, #155 larger-manifold preparation and larger
+many-constraint enumeration as separate measured improvements. Promote one
+only when an actual scientific question needs it. Flat-band projected set-3
+inputs and iDMRG work are not added to the first-release critical path.
 
 The [main-based numerical foundations](reports/numerical-contract-benchmarks-publication-2026-10-10.md)
 are merged: ED solve/state and observations, native MPS and observations,

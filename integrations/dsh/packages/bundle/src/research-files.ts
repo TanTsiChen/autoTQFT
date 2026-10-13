@@ -51,10 +51,10 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
   { operation: 'write', description: 'Create a research code, data or report text file in the workspace. Use a new name for a revision; existing files are preserved. Code and scientific JSON remain exact text.', parameters: {
     path: string('New workspace-relative file.'), text: string('Complete file text.'),
   } },
-  { operation: 'run', description: 'Submit a Python script through the independent command runner. Work outlives inference and network interruptions. Name identifies one submission; repeating it observes the same job. Estimate the whole command peak (sequential phases do not add), with runtime allowance. Requirements are occupancy estimates, not a scientific rejection or memory kill threshold. Waiting jobs can be revisited.', parameters: {
+  { operation: 'run', description: 'Submit a ready Python script through the independent command runner. Submission order does not establish dependencies: inspect prerequisite jobs and their required outputs before submitting dependent work. Work outlives inference and network interruptions. Name identifies one submission; repeating it observes the same job. Estimate the whole command peak (sequential phases do not add), with runtime allowance. Requirements are occupancy estimates, not a scientific rejection or memory kill threshold. Waiting jobs can be revisited.', parameters: {
     name: string('Unique single job name.'), script: string('Existing Python script in the research workspace.'),
     memory_bytes: { type: 'integer', required: true, description: 'Estimated whole-command peak memory including runtime and outputs.' },
-    threads: { type: 'integer', required: true, description: 'Per-job thread ceiling, set before numerical imports.' },
+    threads: { type: 'integer', required: true, description: 'Requested CPU slots and per-library thread setting, applied before numerical imports; not an OS-enforced CPU limit.' },
   } },
   { operation: 'job', description: 'Inspect a submitted command and its output tail, including after reconnecting. Process success is not scientific acceptance. Stop only when research or execution evidence justifies it.', parameters: {
     name: { type: 'string', description: 'Original job name. Omit to list this workspace\'s jobs, including after interruption.' }, stop: { type: 'boolean', description: 'Request termination of this job; default false.' },

@@ -5,7 +5,7 @@ The benchmark catalog has four testsets, listed in [sets.json](sets.json):
 | Testset | Catalog | Manifest | Entries | Prepared | Pending | Scope |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | set-1 | [Original controls](set-1/README.md) | [cases.json](set-1/cases.json) | 6 | 6 | 0 | Four topological candidates and two gapped Ising controls; retained finite ED and matched ED/DMRG studies have been received. |
-| set-2 | [Unprojected literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 14 | 10 | 4 | Broader real-space models with finite-system reference evidence; fresh campaign qualification remains incomplete. |
+| set-2 | [Finite-system literature models](set-2/README.md) | [cases.json](set-2/cases.json) | 11 | 11 | 0 | Additional real-space models with finite-system reference evidence, including case-014's received local constraints. Fresh campaign qualification remains incomplete. |
 | set-3 | [Flat-band-projected models](set-3/README.md) | [cases.json](set-3/cases.json) | 2 | 0 | 2 | Kagome and honeycomb fermions at filling 1/3, with the interaction projected into the lowest flattened band. |
 | set-4 | [iDMRG-dependent reference extraction](set-4/README.md) | [cases.json](set-4/cases.json) | 1 | 1 | 0 | Kagome exchange/chirality, previously set-2/case-004; the cited S/T extraction starts from iDMRG. |
 
@@ -23,12 +23,22 @@ numerical/
   set-4/  README.md, cases.json, case-NNN/{model,physical_conditions}.json
 ```
 
-The 23 catalog entries represent 20 distinct candidates. Three set-2 entries
-reference set-1 files: 001 -> 002, 007 -> 004, and 012 -> 003. Thus the 17
-prepared entries use 14 physical-input pairs, stored once each. Original case
-numbers remain stable: 008/009 moved to set 3 and 004 moved from set 2 to set 4;
-the unidentified honeycomb Z2
-entry 013 is excluded. Numbering gaps do not denote missing files.
+The 20 catalog entries represent 20 distinct candidates, with 18 prepared
+physical-input pairs. Models already in set 1 are not also listed in set 2.
+The former duplicate entries have the following canonical locations:
+
+| Former entry | Canonical entry | Model |
+| --- | --- | --- |
+| set-2/case-001 | set-1/case-002 | Honeycomb hard-core boson, filling 1/2 |
+| set-2/case-007 | set-1/case-004 | Honeycomb spinless fermion, filling 1/3 |
+| set-2/case-012 | set-1/case-003 | Checkerboard hard-core boson, filling 1/4 |
+
+Existing studies retain their original case identifiers, inputs and results;
+the mapping above identifies their current catalog membership. Removing a
+duplicate catalog entry does not cancel a running study or discard its evidence.
+Other case numbers remain stable: 008/009 moved to set 3 and 004 moved from
+set 2 to set 4; the unidentified honeycomb Z2 entry 013 is excluded.
+Numbering gaps do not denote missing files.
 
 ## Published methods and topological evidence
 
@@ -65,7 +75,7 @@ record by both set and case. Paths are relative to their containing manifest.
 A pair of null input paths means that the Hamiltonian and physical conditions
 have not yet been prepared; that entry is not executable. Non-null paths refer
 to ordinary `lattice-model@v2` Hamiltonians and separate explicit
-`physical_conditions` documents. Shared entries reference the same files.
+`physical_conditions` documents.
 
 Catalog membership, a prepared input and a scientifically qualified result are
 different facts. A campaign explicitly records the cases it ran and the cases

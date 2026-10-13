@@ -492,35 +492,36 @@ receiving resumes on user notification, without polling unchanged owner heads.
 
 ### Numerical capability and qualification
 
-Numerical receiving of the local-condition contract in PR #262 passes 43
-existing consumers and four actual constrained-kagome controls. The prepared
-case-014 input preserves each hexagon equation, original physical coordinates,
-matrix-free action and retained-state measurements; 12/18-site correctness and
-24-site basis-construction cost are checked. See the
-[receiving report](docs/reports/numerical-local-constraint-receiving-2026-10-12.md).
-A fresh general-role agent also consumed the neutral 12-site input, resolved
-the complete allowed spectrum and retained physical-coordinate observations;
-independent spectrum, projector, local-operator and MES-entropy checks agree.
-PR #267 supplies this bounded receiving on #262; both are independently
-reviewed and merged. Larger-size phase research and constrained MPS remain
-separate.
-The trajectory's separate #270 momentum restriction is corrected by checking
-the selected physical support in the existing orbit construction. All 89 affected
-tests and a 24-site matrix-free composition probe pass; PR #271 is independently
-reviewed and merged. No larger phase claim is added.
+PRs #262, #267 and #271 are independently reviewed and merged, in order, at
+main `5a9278602`. All 102 selected physical-input, Hamiltonian, compiled-action,
+momentum and constrained-state controls pass on that merged source without
+skips. The delivered numerical implementation and actual case-014 input are
+unchanged. Issues #257/#270 are complete at their finite contract/ED scope.
+See the [receiving report](docs/reports/numerical-local-constraint-receiving-2026-10-12.md#merged-main-closeout).
+The original generic-agent 12-site input use, independent complete spectrum,
+projector, observables and MES receiving retain their producing source. The
+12/18-site correctness and 24-site construction/composition checks do not
+qualify larger constrained enumeration, constrained MPS or a kagome phase.
 
-The current research priority (#266) is low-energy evidence and its physical
-origin, then suitable MES/S characterization of supported candidates.
-Independent TEE is supporting evidence or a cross-check when useful; T is
-qualified separately. The general role and on-demand notes now express this
-priority. A fresh general-role retained-state test supplies positive finite
-modular follow-through, a justified stop of microscopic TEE refinement and a
-correct conventional-span explanation; independent checks cover 48 entropy
-rays and 32 label branches. See the
-[focused receiving report](docs/reports/numerical-modular-priority-qualification-2026-10-12.md).
-Difficult/incomplete MES and actual comparison/feedback qualification remain
-open; this does not complete autonomous release. The finite #257/#262 input
-dependency is received, including the isolated #267 and #271 consumers.
+Research-priority PR #268 and physical-input/catalog PR #269 are independently
+reviewed and merged, in order, at main `8d821c60b`. The general numerical role
+investigates low-energy structure and its physical origin first, normally
+prioritizes suitable MES/S for supported candidates, selects independent TEE
+as useful support or a cross-check, and qualifies T separately. Neither missing
+TEE/T nor incomplete category identification becomes negative phase evidence.
+The [priority qualification](docs/reports/numerical-modular-priority-qualification-2026-10-12.md)
+retains its focused general-role scope. The [input receiving](docs/reports/numerical-square-inputs-receiving-2026-10-12.md)
+preserves case-014 and supplies the three square magnetic boson inputs. The
+four catalogs contain 20 distinct candidates and 18 prepared input pairs;
+all 11 set-2 entries are prepared. Input preparation is not phase qualification.
+
+The difficult ED/native-MPS MES qualification #260 is delivered separately in
+PR #274 and awaits independent review. Actual conditional-modular/entropy
+comparison and feedback under #151/#154/#261/#266 is the next scientific unit.
+Existing #150/#152 tools
+and focused agent evidence are already merged; they are not to be rebuilt.
+The [roadmap](docs/ROADMAP.md#numerical-topological-extraction-release) separates
+these finite duties from resource-choice improvements and release #136.
 
 Numerical scope is reliable ED/DMRG evidence for **2+1D gapped intrinsic
 topological order described by TQFT**, at the

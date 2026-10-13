@@ -1,11 +1,28 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { runtimeEnvironment } from '../src/research-files.js'
 import { parse, prepareFileGrants } from '../src/launch.js'
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
 describe('ordinary file research host', () => {
+  it('freezes only the selected PBS destination without a local pool', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'research-pbs-grants-')))
+    try {
+      const science = join(root, 'science'); mkdirSync(science)
+      const config = join(root, 'local.json')
+      const selected = { work_root: '/shared/example/jobs',
+        compute_host: 'compute.example.invalid', login_hosts: ['login.example.invalid'],
+        ssh_hops: [], walltime_seconds: 3600 }
+      writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [],
+        python: '/runtime/python', pbs: selected }))
+      const accepted = prepareFileGrants(config, join(root, 'run'), join(root, 'home'))
+      writeFileSync(config, '{}')
+      const frozen = JSON.parse(readFileSync(accepted.configFile, 'utf8'))
+      expect(frozen.pbs).toEqual(selected)
+      expect(frozen.pool).toBeUndefined()
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
   it('keeps authentication and unrelated role configuration out of command execution', () => {
     expect(runtimeEnvironment({ PATH: '/runtime/bin', LANG: 'en_US.UTF-8', HOME: '/personal',
       CODEX_HOME: '/account', OPENAI_API_KEY: 'test-only-secret', AUTOTQFT_COMPARISON_TASK: '/target',
@@ -25,10 +42,14 @@ describe('ordinary file research host', () => {
     try {
       const science = join(root, 'science'), alias = join(root, 'alias')
       mkdirSync(science); symlinkSync(science, alias)
-      const config = join(science, 'local.json')
+      const config = join(root, 'local.json')
       const grants = { workspace: science, read_paths: ['/selected'], runtime_paths: [],
         python: '/runtime/python', pool: join(root, 'pool') }
       writeFileSync(config, JSON.stringify(grants))
+      const exposed = join(science, 'exposed.json')
+      writeFileSync(exposed, JSON.stringify(grants))
+      expect(() => prepareFileGrants(exposed, join(root, 'invocation'), join(root, 'home'))).toThrow('separate')
+      rmSync(exposed)
       expect(() => prepareFileGrants(config, join(alias, 'invocation'), join(root, 'home'))).toThrow('separate')
       expect(() => prepareFileGrants(config, join(root, 'invocation'), join(alias, 'home'))).toThrow('separate')
       const accepted = prepareFileGrants(config, join(root, 'invocation'), join(root, 'home'))
@@ -58,5 +79,32 @@ describe('ordinary file research host', () => {
         python, environment: { NOTE: 'unchanged' } })
       expect(readFileSync(actual.read_paths[0], 'utf8')).toBe('selected original')
     } finally { rmSync(root, { recursive: true, force: true }) }
+  })
+  it('binds confinement paths before DSH changes directory or PATH', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'research-confinement-grants-')))
+    try {
+      const science = join(root, 'science'), runtime = join(root, 'runtime')
+      mkdirSync(science); mkdirSync(runtime)
+      const launcher = join(runtime, 'selected'), alias = join(runtime, 'bwrap')
+      writeFileSync(launcher, '#!/bin/sh\nexit 0\n'); chmodSync(launcher, 0o700); symlinkSync(launcher, alias)
+      const config = join(root, 'grants.json')
+      for (const [index, selected] of [relative(process.cwd(), alias), 'bwrap', launcher].entries()) {
+        vi.stubEnv('PATH', relative(process.cwd(), runtime))
+        writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [],
+          python: '/runtime/python', pool: join(root, 'pool'), bubblewrap: selected }))
+        const accepted = prepareFileGrants(config, join(root, 'run-'+index), join(root, 'home-'+index))
+        vi.stubEnv('PATH', science)
+        expect(JSON.parse(readFileSync(accepted.configFile, 'utf8')).bubblewrap).toBe(launcher)
+      }
+      // A missing executable does not prevent read/report-only invocations,
+      // but its absence must not trigger discovery in a later writable cwd.
+      for (const [index, selected] of ['not-installed', null, join(root, 'retired-launcher')].entries()) {
+        writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [],
+          python: '/retired/python', pool: join(root, 'retired-pool'), bubblewrap: selected }))
+        const accepted = prepareFileGrants(config, join(root, 'absent-'+index), join(root, 'absent-home-'+index))
+        expect(JSON.parse(readFileSync(accepted.configFile, 'utf8')).bubblewrap)
+          .toBe(index === 2 ? selected : null)
+      }
+    } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
   })
 })

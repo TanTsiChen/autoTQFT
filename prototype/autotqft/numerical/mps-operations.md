@@ -1,0 +1,219 @@
+# Native finite-MPS operations
+
+Use these notes when preparing or measuring native finite MPS. The calling
+question and [common research role](README.md#research-role) own scientific
+choices. Numerical defaults and native argument meanings remain with each
+operation; memory planning is described in [resource requirements](resource-requirements.md).
+
+## Physical model and initial state
+
+DMRG constructs its input with `hamiltonian.mpo(model, charges=..., moduli=...)`.
+It shares physical interpretation, Hermiticity and declared-charge checks with
+ED, but does not instantiate an ED Hamiltonian or run its global realness proof.
+TeNPy builds the MPO first. If its tensor buffers are complex with exactly zero
+imaginary parts, native block conversion stores them as float64. Genuine complex
+entries are retained even when small; source-evaluation residue is handled once
+at the input boundary, not by a second tolerance on MPO tensors. A real physical
+operator can have a complex MPO representation, so taking each tensor's real
+part is not a general conversion. Read the returned `model.H_MPO.dtype` for its
+actual arithmetic and storage. No MPO-to-dense conversion occurs in production.
+
+The returned `model.lat` carries the already ordered native sites. Physical
+geometry and regions come from the input contract's `geometry` and
+`ProductBasis`, not this `TrivialLattice`. Periodic physical couplings remain
+in the finite MPO; open tensor-chain ends do not imply open physical boundaries.
+The carrier's artificial unit cell has no physical ring width. Independently
+constructed native lattice models can also be passed directly to `mps.solve`.
+
+For a cold DMRG start, native `MPS.from_product_state` can use the constructed
+MPO's ordered sites and dtype. The chosen local digits determine the physical
+charge sector; native `chargeL` only sets a virtual-boundary convention. For an
+explicit alternative seed, `MPS.perturb` accepts a finite `N_steps` and a
+`trunc_params.chi_max` ceiling without requiring that bond to be reached. It
+acts in place; use a copy when retaining the source. With `close_1=False`, native
+code selects real or complex random gates from the MPS dtype and canonicalizes
+afterwards. These are available operations, not mandatory research stages or a
+fixed initialization recipe. A useful retained MPS can pass directly to
+`mps.solve`, which works on its own copy and does not randomize it. Native sweep
+stability still needs comparison with the physical energy and relevant evidence.
+
+## Solve progress and retained states
+
+`mps.solve(..., observer=..., stop_requested=...)` exposes native local-update
+and sweep progress. An optional zero-argument stop callback is checked at native
+sweep boundaries and returns the current prepared state normally, after native
+cleanup. A command can use `stop_requested=lambda: Path('stop').exists()` so the
+researcher can request a scientific stop and retain that MPS. Save the returned
+state using `mps.save`; its `stopped_by_request` diagnostic does not establish
+convergence. This differs from C's process termination. Neither memory forecasts
+nor walltime automatically create such a request.
+
+Native calls can also mutate their option dictionaries. For example, `perturb`
+adds native configuration and truncation objects, so retain the plain requested
+settings separately when writing a JSON research record:
+
+```python
+from copy import deepcopy
+
+requested = {'N_steps': steps, 'trunc_params': {'chi_max': initial_bond}}
+initial.perturb(deepcopy(requested), close_1=False)
+# `requested` still contains the original plain settings for the record.
+```
+
+Save a completed MPS with `mps.save`. A later report/JSON error can be repaired
+using that state; it does not require another DMRG solve.
+
+`mps.solve` and `mps.load` finish with one native
+`canonical_form()`, using its defaults `renormalize=True` and `cutoff=0`. This prepares
+the same variational ray for a group of measurements; it does not add DMRG sweeps
+or certify convergence. Reuse the returned native MPS for entropy, local
+observables and other measurements. For independently constructed or modified
+native tensors, call the same native method once before measurement. Form tags
+alone are not evidence of accurate Schmidt data. Read-only measurement does not
+repeat preparation; operations such as rearrangement prepare their
+changed working state when needed. Saving only serializes the supplied state.
+Preparation normalizes the tensor representation and retains the same physical
+ray; native `state.norm` metadata is unchanged. It modifies the in-memory object,
+not its file; use a native copy when the caller also needs the original representation.
+
+## Regional entropy and rearrangement
+
+`mps.entropy(psi, basis, region=...)` returns one `entropy_nats` and the actual
+`method`; `n=1` selects von Neumann entropy, `n=2` selects Renyi-2. A nonzero
+overall `psi.norm` cancels from this normalized-ray quantity. No entropy spectrum
+or purity is computed implicitly. The default uses stored bond values where
+applicable, otherwise native `segment` or `segment2` by comparing region and
+boundary dimensions. These native contractions preserve charge blocks and add
+no truncation. Select `method` explicitly when needed; this simple route choice
+is not a memory estimate. Disconnected fermion modes retain their graded cut
+through native swaps; ordinary tensor partial trace can describe a different
+subsystem even at fixed particle number. Only the swap path accepts
+`trunc_params` and returns rearrangement diagnostics. Its adjustable native
+`chi_max` defaults to `max(psi.chi)`, the current chain's largest bond, including
+when the dict is empty or only supplies another parameter. This uses the
+supplied MPS, not a previous DMRG request or producer record. The chosen cap is
+visible in the `mps_reorder_start` event and returned `rearrangement.trunc_params`.
+To select another measurement cap, use
+`mps.entropy(psi, basis, region=region, method='swap', trunc_params={'chi_max': measurement_chi})`.
+An explicit `chi_max=None` removes that cap; other omitted settings keep their
+native defaults. For no requested truncation, explicitly set `chi_max`,
+`svd_min` and `trunc_cut` to `None` in that dict.
+
+Use `help(mps)` for the shared DMRG/swap/compression truncation controls and
+`help(mps.entropy)` for this operation's default and override. They retain
+[TeNPy's parameter meanings](https://tenpy.readthedocs.io/en/v1.1.1/reference/tenpy.linalg.truncation.truncate.html).
+The default cap is a starting setting, not an entropy accuracy claim: a new
+chain ordering can require greater bond even for the same physical state.
+Compare actual target measurements when refinement is useful, retaining their
+settings and approximation diagnostics alongside the scalar entropy or finite
+TEE combination. Discarded weight is not an entropy-error certificate. Physical
+region selection, sufficiency of precision and interpretation remain caller
+responsibilities; no automatic increase or physical acceptance threshold is added.
+
+For subsequent native calculations on the rearranged state, use
+`cut, ordered_basis, diagnostics = mps.prepare_cut(psi, basis, region=region, trunc_params=options)`.
+The requested region moves to the prefix in its original internal order; the
+complement also remains ordered. The returned native copy preserves site
+operators and has its cut at `diagnostics['bond']`. Save it with the returned
+physical basis. This explicit operation never substitutes the complement, so
+independently prepared candidates use the same coordinates. Entropy's swap
+route reuses this operation; direct regional entropy needs no such preparation.
+For a general coordinate order use
+`changed, ordered_basis, diagnostics = mps.reorder(psi, basis, order, trunc_params=options)`.
+Output site `j` is input site `order[j]`; physical labels move with the tensors.
+This is a passive coordinate change, not a physical symmetry action. Both
+operations use the same native graded swaps, truncation controls and progress.
+After actual exchanges they prepare the returned chain once with native
+`canonical_form(cutoff=0)`, including when discarded weight is zero: a zero
+Schmidt direction can otherwise make a later native gauge conversion divide by
+zero. Identity order needs no additional preparation.
+
+## Coherent states and MES
+
+Use native `MPS.add` and `MPS.overlap` for coherent sums and overlaps. Addition
+preserves complex coefficients and the stored norms; it can enlarge bonds and
+has its own native SVD cutoff. Before adding compatible candidate copies, native
+`candidate.gauge_total_charge(candidate.get_total_charge())` aligns internal
+tensor charge conventions without changing physical amplitudes or the sector.
+Equal physical total charge alone need not make those internal conventions
+equal after swaps/canonicalization. Ordinary entropy and overlap do not need
+this addition-specific preparation. Different physical sectors are not silently
+converted. `mps_mes.combine(states, coefficients)` performs this native
+preparation/addition on private copies, retaining the coefficients and norm.
+
+`mps_mes.minimize_entropy(states, basis, region=...)` searches complex rays in
+the supplied finite MPS span. It prepares each cut once with the same adjustable
+`trunc_params`, builds a native orthonormal working frame and caches the small
+Renyi-2 contraction tensor. SciPy searches coefficient space; there is no
+whole-chain reconstruction on each optimizer iteration or return. The result
+contains ordinary native `frame` states, their reordered `basis`, candidate
+`coordinates`, actual overlaps, entropies and optimizer/rearrangement diagnostics.
+Save frame states with `mps.save` and coordinates with NumPy when needed;
+no special MES archive or producer session is required. Coordinates refer to
+the returned frame, not the original input MPS. Optional starting `initial`
+coefficients, however, refer to the original inputs including their stored norms.
+
+For cross-cut S observations, retain the selected MES coordinates **and their
+actual native frames**. A coefficient-only dot product between independent
+searches is not their physical overlap. The frames can differ in both chain
+order and gauge. Align them explicitly with `mps.reorder`, then use native
+contractions and ordinary small-matrix multiplication. For example, with MES
+results `a`, `b` and selected column indices `ia`, `ib`:
+
+```python
+order = [b['basis'].factors.index(f) for f in a['basis'].factors]
+aligned = [mps.reorder(s, b['basis'], order, trunc_params=measurement_options)
+           for s in b['frame']]
+cross = mps.overlap(a['frame'], a['basis'],
+                    [s for s, _, _ in aligned], aligned[0][1])
+raw = a['coordinates'][:, ia].conj().T @ cross @ b['coordinates'][:, ib]
+representative = modular.phase_fixed_overlap(raw)
+```
+
+Read the returned rearrangement diagnostics and the selected rays' actual
+Gram matrices. If alignment truncates, the finite overlaps and normalization
+can change; refine from the original frames when needed. Small self-Gram or
+canonical defects alone do not establish correct cross overlaps. Preserve raw
+complex entries and finite nonorthogonality: do not orthogonalize the selected
+MES rays or replace the observed matrix by a nearest unitary/target matrix.
+These operations need no full ket or additional state solve.
+
+## Physical actions and candidate checks
+
+For an explicitly justified factor action, `mps.permute` keeps the output
+physical basis fixed; `mps.reorder` instead moves coordinate labels with the
+tensors. Both use the same native swaps and exposed truncation controls.
+Additional gates use TeNPy's `apply_local_op`/`apply_local_term`; prepare the
+changed chain with native canonical form before the next group of measurements.
+Contract the original and transformed rays with `mps.overlap`, retain their
+actual Gram matrices, and supply the raw action matrix and justified cycle word
+to `modular.from_action`. Its `word` and `vacuum` arguments record hypotheses;
+accepting those inputs does not certify their physical meaning. There is no
+automatic rotation-to-T rule. Leakage
+estimated from a difference of Gram matrices loses relative accuracy near zero;
+retain that resolution limit rather than interpreting roundoff as a positive
+leakage or certified exact preservation. Nonorthogonal MES rays need their
+actual source metric, not an identity-metric substitution.
+
+Reconstruct a selected ray with `mps_mes.combine(result['frame'],
+result['coordinates'][:, column])`; independent native entropy uses the returned
+`basis` and prefix `range(result['bond'])`. This is useful for a new contraction
+route or a questioned numerical result; search does not repeat all those full
+MPS sums automatically. Addition's native `cutoff=1e-15`, swap truncation and
+optimizer `gradient_tolerance=1e-8` serve different operations. Native sums can
+enlarge bonds. If rearrangement changes the evidence, refine from the original
+states, not previously truncated cuts. A small canonical defect does not bound
+that truncation's entropy bias.
+
+Optimizer success alone does not establish a minimum, independent MES rays,
+completeness or topological order. All attempts, including stationary maxima
+and flat families, remain observations; use restarts, entropies, overlaps and
+relevant refinement to select useful candidates. This tool neither forces the
+MES rays orthogonal nor selects the physical low-energy subspace. Cross-cut S
+and applicable physical-action extraction use the separate compositions above;
+complete autonomous research qualification remains separate.
+
+For physical region/cycle selection, cut comparisons and conditional modular
+interpretation, consult the [entanglement notes](entanglement.md). The ED/MPS
+implementations differ; a coefficient-only cross-cut dot product is not a native
+MPS overlap.

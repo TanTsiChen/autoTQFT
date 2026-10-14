@@ -189,6 +189,18 @@ class GeometricTransport(unittest.TestCase):
             for steps in (16,32,64):
                 frames,endpoint,spectrum,circuit,permutation,h0=toric_path(steps,perturbation)
                 result=from_frames(frames,endpoint)
+                if perturbation == 0 and steps == 16:
+                    q=frames[0]; physical=permutation @ circuit
+                    zx=pauli_action(np.eye(256),8,z_sites=[0,2])
+                    zy=pauli_action(np.eye(256),8,z_sites=[1,5])
+                    # Verify the actual cycle action, not just a spectrum
+                    # that happens to have the desired multiplicities.
+                    np.testing.assert_allclose(physical @ q,
+                        q @ (q.conj().T @ physical @ q),atol=5e-13)
+                    np.testing.assert_allclose(q.conj().T @ physical.conj().T @ zx @ physical @ q,
+                        q.conj().T @ zx @ q,atol=5e-13)
+                    np.testing.assert_allclose(q.conj().T @ physical.conj().T @ zy @ physical @ q,
+                        q.conj().T @ zx @ zy @ q,atol=5e-13)
                 # The common phase is removed ONLY for this known-control
                 # spectral comparison, without relabelling or modifying data.
                 values=linalg.eigvals(result['matrix'])
@@ -206,4 +218,3 @@ class GeometricTransport(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
-

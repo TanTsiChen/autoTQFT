@@ -166,6 +166,7 @@ prototype/autotqft/numerical/solving_test.py,claim-scoped
 prototype/autotqft/numerical/states_test.py,claim-scoped
 prototype/autotqft/numerical/translations.py,live-core
 prototype/autotqft/numerical/translations_test.py,claim-scoped
+prototype/autotqft/numerical/transport_test.py,claim-scoped
 prototype/autotqft/numerical/vectors.py,live-core
 prototype/autotqft/realization/__init__.py,live-core
 prototype/autotqft/realization/adaptive_low_energy_test.py,claim-scoped

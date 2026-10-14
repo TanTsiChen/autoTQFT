@@ -1089,6 +1089,14 @@ Merged #290 and numerical receiving complete the fresh Study entry disposition.
 Preserve named original readers and admitted-job recovery. The
 [entry closeout](reports/numerical-entry-closeout-2026-10-14.md)
 records the finite issue decisions without inheriting old producer protocols.
+Next method work addresses the retained interacting-state/cut questions and
+physical Dehn-twist extraction in #293. The
+[native-cut and transport qualification](reports/numerical-native-cut-transport-qualification-2026-10-14.md)
+adds original-state measurement evidence and a small transport operation;
+toric-code controls, including engineered perturbations, are development
+oracles rather than general research acceptance. Qualify useful interacting
+paths and actual general-role use before closing that capability. Keep this
+work independent of long preparation or integrated E2E campaigns.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

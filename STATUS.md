@@ -634,6 +634,13 @@ assessment: all 47 existing MES tests pass, and independent receiving checks
 70 new ED entropy rays and the physical overlaps/actions. No new optimizer,
 physical threshold or mandatory search stage was needed. This bounded #260
 qualification is not complete large-MPS characterization or new state preparation.
+The [original native-MPS cut and transport qualification](docs/reports/numerical-native-cut-transport-qualification-2026-10-14.md)
+now recontracts those original large MPS without requested cut truncation. A
+general-role measurement episode confirms finite cut sensitivity with actual
+native calculations. A new small-array geometric-transport operation passes
+independent ED/native-MPS controls and replays a nonqualifying interacting
+shear. Engineered toric paths qualify computation; general interacting Dehn
+extraction and autonomous use remain open under #293.
 The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
 qualifies actual target-aware comparison and proposer feedback on retained ED
 observations. Positive finite evidence, all relative-spin branches and unresolved

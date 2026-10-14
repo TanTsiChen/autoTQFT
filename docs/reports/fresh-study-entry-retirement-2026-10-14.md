@@ -121,3 +121,13 @@ identifies this committed cutover as the next numerical review input, supports
 the bounded #154 consumer duty after #282 is accepted, and keeps #148/#136
 separate. Do not republish its already published #286/#287/#288 source or import
 an owner's uncommitted edit as a delivery.
+
+## Publication closeout
+
+Implementation `14efc3f99` is published as
+[PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290). The actual mandatory
+pre-push gate passes on that clean commit. The subsequent receiving-record
+update changes only documentation and coordination records; executable source
+and the qualified native/live-model behavior remain unchanged. Independent
+review and numerical-owner receiving are pending. Nothing is merged and no
+numerical-owned issue is closed by this publication.

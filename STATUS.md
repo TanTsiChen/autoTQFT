@@ -589,6 +589,19 @@ Both delivered studies pass independent physical-coordinate receiving;
 recoverable native-call errors and substantial agent context cost remain
 explicit. This qualifies the stated retained-state decisions, not fresh MPS
 preparation, large-instance method selection, or release #136.
+The subsequent [fresh-input qualification](docs/reports/numerical-fresh-preparation-2026-10-14.md)
+completes two distinct questions on the same immutable implementation:
+caller-requested native-MPS preparation on 3 by 3, and unprescribed method
+selection for a supplied 6 by 3 instance. The former reaches independently
+checked state/observable accuracy without unnecessary bond growth; the latter
+chooses practical ED, repairs the relevant partial window and retains both
+positive candidate evidence and adverse finite-size/cut-dependent modular
+results. All 41 delivered text bindings and the actual scientific arrays pass
+scoped independent receiving. Two recovered API errors, one manually resumed
+inference interruption and substantial context cost remain explicit. A small
+operation-help correction is qualified locally; no numerical algorithm,
+tolerance or role instruction changes. Large resource-limited method switching
+and the integrated fresh six-case release remain unqualified.
 The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
 qualifies scoped successor duties for #139/#140/#146/#156 with 133 selected tests, 84 additional
 native comparisons, 24 adverse cut checks and two original historical readers.
@@ -597,6 +610,10 @@ through the operator's numerical transitions. Numerical receiving supports a
 bounded full-chain entry cutover with named read/completion duties; those issues
 remain open until that disposition is implemented and received. No numerical
 algorithm, tolerance or current role changed in this audit.
+Full-chain independently receives #280/#281/#283/#284 locally at
+`419d1265d` and agrees on the bounded fresh-entry cutover. Its implementation,
+remote publication review and #282's changed composition remain separate;
+local receiving does not close the old-entry issues or merge these PRs.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

@@ -571,9 +571,10 @@ at `f0e2cf1d9`; its tree equals the reviewed combined `eea98a14f` tree. See the
 [receiving and follow-through record](docs/reports/numerical-request-followthrough-2026-10-13.md).
 Request/help correction #280 has no-findings independent reviews and is
 composed on merged theory #265/#279 main `3c609dad7`, without numerical changes
-relative to its reviewed implementation. Actual finite-solve and retained-MPS
-consumer evidence is complete in separately published #282; publication of
-that report, method qualification #281 and release #136 retain separate scopes.
+relative to its reviewed implementation. Reviewed numerical #280/#281/#283/#284 are merged at `fdf23bdc1`.
+Actual finite-solve and retained-MPS consumer evidence is complete in separately
+published #282, whose updated composition requires independent review.
+Release #136 remains separate.
 The [interacting-MPS report](docs/reports/numerical-mps-method-receiving-2026-10-13.md)
 records positive finite modular evidence conditional on the retained span.
 Subsequently supplied preparation metadata explains the historical constant
@@ -597,6 +598,25 @@ Both delivered studies pass independent physical-coordinate receiving;
 recoverable native-call errors and substantial agent context cost remain
 explicit. This qualifies the stated retained-state decisions, not fresh MPS
 preparation, large-instance method selection, or release #136.
+The [subsequent decision receiving](docs/reports/fullchain-decision-receiving-2026-10-14.md)
+checks the real-agent #283 ED follow-up and paired #284 retained-MPS studies,
+with fresh original-data replays and public cold reads. These cases distinguish
+state accuracy, source-space suitability, spectral coverage and useful stopping.
+Their independently reviewed numerical stack is merged at `fdf23bdc1`;
+general large-size method selection, new downstream use of these assessments
+and release #136 remain separate. The same report reviews theory #285 independently, preserving its
+partial-mathematics scope. Its later ordinary-allocation and native-proof
+qualification is received separately in that theory PR, without a core adoption.
+The [local Study entry audit](docs/reports/legacy-study-entry-audit-2026-10-14.md)
+completes ordered independent receiving of #280 → #281 → #283 → #284, with no
+new actionable defect. #282 remains the separate full-chain receiving report;
+its updated composition still needs independent publication review. Eleven
+fresh request/host/history controls and two small physical probes distinguished
+the independent current operations from the then-callable old Study producer.
+The resulting withdrawal is now merged as #290 at `9035dbb03`; original reads
+and admitted-job recovery are preserved. Numerical receiving subsequently
+closed #139/#140/#146/#156 at that finite successor/retired-entry scope.
+This does not close broader research decisions or release #136.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

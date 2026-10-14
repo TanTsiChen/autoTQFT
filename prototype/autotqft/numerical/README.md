@@ -90,8 +90,11 @@ just to complete an irrelevant requested window.
 | One explicit standard Hermitian solve, with optional retained initial columns | `ed.solve` |
 | Selected-method ED workspace, without constructing H or loading the native solver | `ed.solver_workspace_bytes` |
 | Physical chain coordinates and fermionic reordering | `basis.ProductBasis`, `basis.reorder_factors` |
-| Save/load physical vectors, select/concatenate support, contract overlaps, regional entropy | `vectors` |
-| Requirements for one selected native solve, entropy, reorder or MES operation | `mps_memory` |
+| Save/load physical vectors, select/concatenate support, contract overlaps | `vectors` |
+| ED regional entropy: each item in `result['states']` contains both `entropy_nats` and `renyi2_nats`; no order argument | `vectors.entropy` |
+| Native-MPS regional entropy: select `n=1` or `n=2`; read `result['entropy_nats']` | `mps.entropy` |
+| Requirements for one selected native solve | `mps_memory.solve_requirements` |
+| Requirements for one selected native entropy, reorder or MES operation | `mps_memory.entropy_requirements`, `mps_memory.reorder_requirements`, `mps_memory.mes_requirements` |
 | Total-parity weights when needed, independently of regional entropy | `vectors.parity` |
 | Finite KP/LW entropy subtraction on explicitly selected regions and states | `entanglement.entropy_subtraction` |
 | ED Renyi-2 minimization in an explicit span and cut, with raw candidate overlaps and native convergence diagnostics | `mes.minimize_entropy` |

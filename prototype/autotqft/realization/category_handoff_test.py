@@ -1,5 +1,7 @@
 """Real category-program to lattice-input controls, with explicit fault injection."""
 
+from autotqft.realization import legacy_study_test_support
+
 import contextlib
 import io
 import json
@@ -132,7 +134,7 @@ class CategoryHandoffTest(unittest.TestCase):
             finally:
                 worker.close()
             return 0
-        result = research_loop.run_loop(self.output('loop'), sources={'category_run':producer,'validation':1},
+        result = legacy_study_test_support.run_loop(self.output('loop'), sources={'category_run':producer,'validation':1},
             initial=True, proposal_brief=fixture_file(self.brief).read_text(), max_rounds=0, max_check_rounds=1,
             policy={}, launch=launch)
         self.assertEqual(result['status'], 'research_paused', result)
@@ -176,7 +178,7 @@ class CategoryHandoffTest(unittest.TestCase):
                 {'category_run': self.category_run, 'validation': 1})):
             with self.subTest(sources=tuple(sources)), patch.object(tqft_interpretation,
                     'interpret_category_input', wraps=tqft_interpretation.interpret_category_input) as produce:
-                result = research_loop.run_loop(self.output('matrix-loop-'+str(ordinal)), sources=sources,
+                result = legacy_study_test_support.run_loop(self.output('matrix-loop-'+str(ordinal)), sources=sources,
                     initial=True, max_rounds=0, max_check_rounds=1, policy={}, launch=launch,
                     proposal_brief='Explore this complete parent; absent physical structure is not rejection.',
                     interpretation_profile=TQFT.MATRIX_PROFILE,
@@ -395,7 +397,7 @@ print(json.dumps(view))
             self.assertEqual(selected, root.resolve())
             self.assertEqual(category["source_scope"], "explicit_retained_category")
             self.assertNotIn("validations", category)
-            result = research_loop.run_loop(self.output("prepared-loop"), sources={"category_root": root},
+            result = legacy_study_test_support.run_loop(self.output("prepared-loop"), sources={"category_root": root},
                 policy={}, max_rounds=0, max_check_rounds=1, initial=True, proposal_task=task, launch=launch)
         self.assertEqual(result["status"], "candidate_not_submitted", result)
         self.assertEqual(launches, ["lattice-proposal"])
@@ -412,7 +414,7 @@ print(json.dumps(view))
         changed = self.output("changed")
         lattice_task.freeze_task(changed, role="lattice_proposer", files={
             e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]})
-        result = research_loop.run_loop(self.output("refused"), sources={"category_root": root},
+        result = legacy_study_test_support.run_loop(self.output("refused"), sources={"category_root": root},
             policy={}, max_rounds=0, max_check_rounds=1, initial=True, proposal_task=changed,
             launch=lambda *a: self.fail("A changed target reached a role launch."))
         self.assertEqual((result["status"], result["stage"], result["error_type"]),
@@ -444,7 +446,7 @@ print(json.dumps(view))
         with patch.object(category_input, "braiding_transparency",
                           side_effect=category_input.ExactProductRequiresNative("local arithmetic unavailable")), \
                 patch.object(subprocess, "Popen", side_effect=AssertionError("native read")):
-            result = research_loop.run_loop(output, sources={"category_root": root}, policy={},
+            result = legacy_study_test_support.run_loop(output, sources={"category_root": root}, policy={},
                 max_rounds=0, max_check_rounds=1, initial=True, proposal_task=task, launch=launch)
         self.assertEqual(result["status"], "candidate_not_submitted", result)
         self.assertEqual(lattice_task.read_task(task), expected)
@@ -479,7 +481,7 @@ print(json.dumps(view))
 
         output = self.output("automatic")
         with patch.object(subprocess, "Popen", side_effect=AssertionError("No category recomputation or numerical solve.")):
-            result = research_loop.run_loop(output, sources={"category_run": self.category_run, "validation": 1},
+            result = legacy_study_test_support.run_loop(output, sources={"category_run": self.category_run, "validation": 1},
                 policy={}, initial=True, proposal_brief=brief, max_rounds=0, max_check_rounds=1, launch=launch)
         self.assertEqual(result["status"], "candidate_not_submitted", result)
         self.assertEqual(calls, ["lattice-proposal"])

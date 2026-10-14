@@ -58,10 +58,12 @@ def _git(*args):
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
                  numerical_execution=None, check_task=None, numerical_context=None,
-                 operator_roots=None, operator_briefs=None, operator_policies=None, lattice_context=None, research_products=None,
+                 operator_roots=None, operator_briefs=None, lattice_context=None, research_products=None,
                  check_context=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
+        if program == "numerical-study" and not numerical_context:
+            raise WorkerRefused("invalid_request", "Fresh Study research is retired. Use ordinary numerical research; numerical-study requires an original --numerical-context for recovery.")
         # Realization roles and the operator are never included in the category exploration union.
         if program in {"lattice-proposal", "numerical-study", "target-comparison", "proposal-check", "operator"}:
             entry = PROGRAMS.Program(_REPO / "integrations/dsh/programs" / program)
@@ -102,8 +104,7 @@ class Worker:
         if program == "operator":
             from autotqft.realization.operator_program import Session
             roots = [entry for entry in (operator_roots or "").split(":") if entry]
-            self.operator_session = Session(self.run_root, roots, briefs=operator_briefs or None,
-                                            policies=operator_policies or None)
+            self.operator_session = Session(self.run_root, roots, briefs=operator_briefs or None)
             self.ledger["operator"] = self.operator_session.ledger
 
     def _served(self):
@@ -283,7 +284,6 @@ def configured_worker():
                     os.environ.get("AUTOTQFT_NUMERICAL_CONTEXT"),
                     os.environ.get("AUTOTQFT_OPERATOR_ROOTS"),
                     os.environ.get("AUTOTQFT_OPERATOR_BRIEFS"),
-                    os.environ.get("AUTOTQFT_OPERATOR_POLICIES"),
                     os.environ.get("AUTOTQFT_LATTICE_CONTEXT"),
                     os.environ.get("AUTOTQFT_RESEARCH_PRODUCTS") or None,
                     os.environ.get("AUTOTQFT_CHECK_CONTEXT"))

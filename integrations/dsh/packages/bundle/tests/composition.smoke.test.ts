@@ -241,9 +241,10 @@ describe('autotqft-run composition smoke (real dsh, real bundle, real worker, sc
       const prepared = python(`
 from pathlib import Path
 import hashlib, json, sys
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization.observables_test import two_spins
-from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task
 from autotqft.realization.study_handoff import reopen_numerical, study_history
 r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
 policy=dict(max_dimension=16,max_cells=2,max_runs=2,quality_tolerance=1e-9)
@@ -256,6 +257,7 @@ b.dispatch('numerical-study.analyze',dict(observations='Original finite spectrum
 physical=b.numerical_session.document
 prepare_task(r/'model.json',r/'task',policy,
     history=study_history(reopen_numerical(b.run_root,physical),physical),history_run=b.run_root)
+c=Worker(r/'history-context','numerical-study',numerical_task=r/'task'); c.checkpoint(); c.close()
 (r/'original-sha.json').write_text(json.dumps({str(p.relative_to(r)):hashlib.sha256(p.read_bytes()).hexdigest()
     for owner in (r/'original',r/'continued') for p in owner.rglob('*') if p.is_file()}))
 `)
@@ -268,7 +270,7 @@ prepare_task(r/'model.json',r/'task',policy,
         ]
       })
       const task = join(root, mode === 'history' ? 'task' : 'original-input')
-      const context = mode === 'continuation' ? ['--numerical-context', join(root, 'continued')] : []
+      const context = ['--numerical-context', join(root, mode === 'continuation' ? 'continued' : 'history-context')]
       for (const { run, home } of destinations) {
         const launched = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
           '--numerical-task', task, ...context, '--run-root', run, '--dsh-home', home,
@@ -303,9 +305,10 @@ assert json.loads((r/'original-sha.json').read_text())=={str(p.relative_to(r)):h
 from pathlib import Path
 import json, sys
 from unittest.mock import patch
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization.observables_test import two_spins
-from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task
 from autotqft.realization.numerical_execution import LocalExecution
 from autotqft.realization import numerical_jobs
 from autotqft.realization.study_handoff import export_numerical
@@ -361,9 +364,10 @@ r=Path(sys.argv[1]); LocalExecution(r/'pool').prepared(json.loads((r/'job.json')
 from pathlib import Path
 import json, sys, time
 from unittest.mock import patch
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization.observables_test import two_spins
-from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task
 from autotqft.realization.numerical_execution import LocalExecution
 from autotqft.realization import numerical_jobs
 from autotqft.realization.study_handoff import export_numerical
@@ -449,7 +453,7 @@ if (r/'pool/pool.json').is_file():
     }
   }, SMOKE_TIMEOUT_MS)
 
-  it.each(['inline', 'job'])('measures frozen historical states in a fresh blind role with no new ED allocation (%s)', (mode) => {
+  it.each(['inline', 'job'])('recovers historical measurements without a new ED allocation (%s)', (mode) => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-historical-frames-'))
     const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
       { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
@@ -457,9 +461,10 @@ if (r/'pool/pool.json').is_file():
       const prepared = python(`
 from pathlib import Path
 import hashlib, json, sys
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization.observables_test import two_spins
-from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task
 from autotqft.realization.study_handoff import reopen_numerical, blind_history
 r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
 policy=dict(max_dimension=16,max_cells=2,max_runs=2,quality_tolerance=1e-9)
@@ -476,12 +481,22 @@ ${mode === 'job' ? `from autotqft.realization.numerical_execution import LocalEx
 from autotqft.realization.numerical_jobs import prepare
 LocalExecution.create(r/'pool',threads=2,memory_bytes=512*1024**2)
 prepare(r/'task',r/'pool',r/'connection.json',threads=2,memory_bytes=256*1024**2,wall_seconds=20)` : ''}
+from unittest.mock import patch
+u=Worker(r/'checkpoint','numerical-study',numerical_task=r/'task',
+         numerical_execution=r/'connection.json' if ${mode === 'job' ? 'True' : 'False'} else None)
+request=dict(experiment_id='history/s0001/p0001',kind='local_regions',qs=[1,2],regions=[[0]],
+             reason='Original saved-state measurement for recovery qualification.')
+${mode === 'job' ? `with patch.object(LocalExecution,'submit',return_value=None):
+    u.dispatch('numerical-study.submit',dict(measurement=request))` : `u.dispatch('numerical-study.measure',request)
+u.dispatch('numerical-study.compare_sizes',dict(experiment_ids=['history/s0001/p0001','history/s0001/p0002'],
+    qs=[1,2],reason='Original finite sizes; no new solver or fit.'))`}
+u.checkpoint(); u.close(); w.close()
 (r/'original-sha.json').write_text(json.dumps({str(p.relative_to(r/'original')):hashlib.sha256(p.read_bytes()).hexdigest() for p in (r/'original').rglob('*') if p.is_file()}))
 `)
       expect(prepared.status, prepared.stderr).toBe(0)
       const runRoot = join(root, 'run')
       const run = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', join(root, 'task'),
-        '--run-root', runRoot, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+        '--numerical-context', join(root, 'checkpoint'), '--run-root', runRoot, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
         '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
       { env: { ...process.env, AUTOTQFT_MOCK_REMEASURE: mode === 'inline' ? '1' : undefined,
         AUTOTQFT_MOCK_RETAINED_JOB: mode === 'job' ? '1' : undefined,
@@ -540,15 +555,27 @@ for job in c['jobs'].values():
 from pathlib import Path
 import sys
 from autotqft.realization.conserved_sectors_test import model_for
-from autotqft.realization.numerical_program import encoded, prepare_task
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task, Worker
 r=Path(sys.argv[1]); model,_=model_for('spinless_fermion',complex_hopping=True)
 (r/'source.json').write_bytes(encoded(model))
 prepare_task(r/'source.json',r/'task',dict(max_dimension=8,max_cells=1,max_runs=4,quality_tolerance=1e-9,memory_bytes=512*1024**2))
+w=Worker(r/'checkpoint','numerical-study',numerical_task=r/'task')
+for label in range(4):
+    ref=w.dispatch('numerical-study.create_experiment',dict(memory_bytes=256*1024**2,quality_tolerance=1e-10,
+        sector={'charges':[{'kind':'sum','local_values':[[0,1]]*3}],'label':[label]},reason='Original complete sector.'))
+    w.dispatch('numerical-study.run',dict(experiment_id=ref['experiment_id']))
+for names,expected in ((['p0002','p0003','p0004'],False),(['p0001','p0002','p0003','p0004'],True)):
+    result=w.dispatch('numerical-study.compare_sectors',dict(experiment_ids=names,qs=[1,2,8],memory_bytes=512*1024**2,
+        reason='Original finite union; preserve complete and incomplete coverage.'))
+    assert result['lowest_indices_checked'] is expected
+w.checkpoint(); w.close()
+
 `)
       expect(prepared.status, prepared.stderr).toBe(0)
       const run = join(root, 'run')
       const launched = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
-        '--numerical-task', join(root, 'task'), '--run-root', run, '--route', 'autotqft-mock',
+        '--numerical-task', join(root, 'task'), '--numerical-context', join(root, 'checkpoint'), '--run-root', run, '--route', 'autotqft-mock',
         '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'),
         '--keep-home', '--no-tmux-check'], { env: { ...process.env, AUTOTQFT_MOCK_SECTOR_UNION: '1',
           AUTOTQFT_NUMERICAL_EXECUTION: undefined }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
@@ -624,7 +651,7 @@ assert not (root/'validations/0001/RESULT.json').exists()
       const prepared = python(`
 from pathlib import Path
 import json,sys
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.completion.representations import alternating_four
 r=Path(sys.argv[1]); spec=alternating_four()
 if sys.argv[2]=='false': spec['R']={}
@@ -700,10 +727,11 @@ assert contract_errors(document,RUN_SCHEMA), 'unresolved identity promoted to di
 from pathlib import Path
 import sys
 from unittest.mock import patch
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization.observables_test import two_spins
 from autotqft.realization.numerical_jobs_test import POLICY
-from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task
 from autotqft.realization.numerical_execution import LocalExecution
 from autotqft.realization.numerical_jobs import prepare
 r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
@@ -743,7 +771,7 @@ from autotqft.dshworker import Worker
 from autotqft.realization.study_handoff import reopen_numerical
 r=Path(sys.argv[1]); w=Worker(r/'resumed','numerical-study',numerical_task=r/'task',
     numerical_execution=r/'receipt.json',numerical_context=r/'paused')
-w.dispatch('numerical-study.submit',{'experiment_id':'p0001'})
+w.dispatch('numerical-study.submit',{'job':w.numerical_session.ledger['jobs']['p0001']['job']})
 for _ in range(600):
     job=w.dispatch('numerical-study.inspect',{'experiment_id':'p0001'})
     if job['last_observation']['state']=='SUCCEEDED': break
@@ -1079,12 +1107,18 @@ assert study['attempts']==[{'plan':'p0001','status':'computed'}]
 from pathlib import Path
 import json, sys
 from autotqft.realization.observables_test import two_spins
-from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task, Worker
 r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(two_spins()))
 research={'question':'Read the complete supplied numerical record; no phase-identification claim.', 'target_answers':'not_supplied',
  'resources':{'precision.json':{'kind':'reference','text':json.dumps({
  'before':'a"'*600,'error_bound':.25,'after':'b"'*600})}}}
 prepare_task(r/'source.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs=1,quality_tolerance=1e-9),research=research)
+for name in ('adverse-pruner','ordinary-profile'):
+    w=Worker(r/(name+'-original'),'numerical-study',numerical_task=r/'task')
+    w.dispatch('numerical-study.create_experiment',dict(reason='Original small evidence for output qualification.'))
+    w.dispatch('numerical-study.run',dict(experiment_id='p0001')); w.checkpoint(); w.close()
+
 `, root], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
     try {
       expect(prepare.status, prepare.stderr).toBe(0)
@@ -1097,7 +1131,7 @@ prepare_task(r/'source.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs
         writeFileSync(patchPath, overlay)
         const runRoot = join(root, name)
         const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
-          '--numerical-task', join(root, 'task'), '--run-root', runRoot, '--route', 'autotqft-mock',
+          '--numerical-task', join(root, 'task'), '--numerical-context', join(root, name + '-original'), '--run-root', runRoot, '--route', 'autotqft-mock',
           '--model', 'mock', '--effort', '', '--dsh-patch', patchPath, '--keep-home', '--no-tmux-check'],
         { env: { ...process.env, AUTOTQFT_MOCK_LONG_RESULT: '1' }, encoding: 'utf8', timeout: 120_000 })
         const manifest = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
@@ -1112,92 +1146,23 @@ prepare_task(r/'source.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs
           expect(session).not.toContain('tool result middle pruned')
           expect(manifest.numerical_study.analysis.resource).toBe('analysis.json')
           expect(manifest.numerical_study.runs).toHaveLength(1)
-          const analysis = JSON.parse(readFileSync(join(runRoot, 'numerical/analysis.json'), 'utf8'))
+          const analysis = JSON.parse(readFileSync(join(root, name + '-original/numerical/analysis.json'), 'utf8'))
           expect(analysis.observations).toContain('error_bound=0.25')
         }
       }
     } finally { cleanup(root) }
   }, SMOKE_TIMEOUT_MS)
 
-  it('selects a persistent experiment after startup and reopens recovered research without recomputing', async () => {
-    const parent = process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT ?? tmpdir()
-    const root = mkdtempSync(join(parent, 'autotqft-selected-experiment-'))
-    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
-      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
-    const prepare = python(`
-from pathlib import Path
-import sys
-from autotqft.realization.observables_test import two_spins
-from autotqft.realization.numerical_program import prepare_task, encoded
-from autotqft.realization.numerical_execution import LocalExecution
-from autotqft.realization.numerical_jobs import prepare
-r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(two_spins()))
-prepare_task(r/'source.json',r/'task',dict(max_dimension=64,max_cells=3,max_runs=3,quality_tolerance=1e-9,memory_bytes=512*1024**2))
-LocalExecution.create(r/'pool',threads=4,memory_bytes=512*1024**2)
-prepare(r/'task',r/'pool',r/'connection.json',threads=2,memory_bytes=512*1024**2)
-`)
-    expect(prepare.status, prepare.stderr).toBe(0)
-    const invoke = (name: string) => spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
-      '--numerical-task', join(root, 'task'), ...name === 'collect' ? ['--numerical-context', join(root, 'submit')] : [], '--run-root', join(root, name), '--route', 'autotqft-mock',
-      '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
-    { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'connection.json'),
-      JULIA_BIN: join(root, 'absent-julia') },
-      encoding: 'utf8', timeout: 120_000 })
+  it('refuses a fresh Study launch before creating its workspace or home', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-retired-study-'))
     try {
-      expect(readdirSync(join(root, 'pool/jobs'))).toEqual([])
-      const first = invoke('submit')
-      expect(first.status, first.stderr).toBe(0)
-      expect(existsSync(join(root, 'submit/session/session.jsonl')), first.stderr).toBe(true)
-      expect(readFileSync(join(root, 'submit/session/session.jsonl'), 'utf8')).toContain('Numerical job review is due')
-      const connection = JSON.parse(readFileSync(join(root, 'connection.json'), 'utf8'))
-      expect(Object.keys(connection.jobs)).toEqual(['p0001'])
-      const job = connection.jobs.p0001.job
-      const jobRoot = join(root, 'pool/jobs', job)
-      const request = readFileSync(join(jobRoot, 'request.json'))
-      const deadline = Date.now() + 30_000
-      while (!existsSync(join(jobRoot, 'result.json'))) {
-        if (Date.now() > deadline) throw new Error('The selected tiny experiment did not finish')
-        await new Promise(resolve => setTimeout(resolve, 50))
-      }
-      const producer = readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))
-      const body = JSON.parse(readFileSync(join(root, 'submit/autotqft-dsh-run.json'), 'utf8')).body
-      expect(body.numerical_study.runs.map((r: {status: string}) => r.status)).toEqual(['computed', 'computed'])
-      expect(body.numerical_study.measurements).toHaveLength(1)
-      expect(body.numerical_study.size_analyses).toHaveLength(1)
-      expect(body.numerical_study.analysis.resource).toBe('analysis.json')
-      expect(readdirSync(join(root, 'pool/jobs'))).toEqual([job])
-      expect(readFileSync(join(jobRoot, 'request.json'))).toEqual(request)
-      expect(readFileSync(join(jobRoot, 'work/study/worker/ledger.json'))).toEqual(producer)
-      const reopened = python(`
-from pathlib import Path
-import json, sys
-from autotqft.realization.study_handoff import reopen_numerical
-from autotqft.realization.numerical_jobs_test import blind_history
-from autotqft.realization.numerical_program import validate_history
-r=Path(sys.argv[1]); physical=json.loads((r/'task/model.json').read_bytes())
-study=reopen_numerical(r/'submit',physical)
-assert len(study['jobs']) == 1 and len(study['measurements']) == len(study['size_analyses']) == 1
-assert 'inputs/first-round.json' not in study['files']
-validate_history(blind_history(study,physical),physical)
-`)
-      expect(reopened.status, reopened.stderr).toBe(0)
-      expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${join(root, 'submit')}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
-    } finally {
-      python(`
-from pathlib import Path
-import json, sys, time, uuid
-from autotqft.realization.numerical_execution import LocalExecution
-r=Path(sys.argv[1]); c=json.loads((r/'connection.json').read_bytes()); p=LocalExecution(c['pool'])
-for job in c['jobs'].values():
-    v=p.reconcile(job['job'])
-    if v['reservation_held']:
-        p.control(job['job'],control_id=uuid.uuid4().hex,action='cancel',expected_request=job['request'],observed_at=v['last_observation']['observed_at'])
-        for _ in range(100):
-            if not p.reconcile(job['job'])['reservation_held']: break
-            time.sleep(.1)
-`)
-      if (!process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT) cleanup(root)
-    }
+      const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+        '--numerical-task', join(root, 'task'), '--run-root', join(root, 'run'),
+        '--dsh-home', join(root, 'home'), '--no-tmux-check'], { encoding: 'utf8' })
+      expect(result.status).toBe(2)
+      expect(result.stderr).toContain('Fresh Study research is retired')
+      expect(readdirSync(root)).toEqual([])
+    } finally { cleanup(root) }
   }, SMOKE_TIMEOUT_MS)
 
   it.each([{ partial: false, waiting: false }, { partial: true, waiting: false }, { partial: false, waiting: true }])(
@@ -1210,7 +1175,9 @@ for job in c['jobs'].values():
 from pathlib import Path
 import sys
 ${partial ? 'from autotqft.realization.partial_study_test import noncommuting_model as make_model, POLICY' : 'from autotqft.realization.observables_test import two_spins as make_model\nfrom autotqft.realization.numerical_jobs_test import POLICY'}
-from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task, Worker
+from unittest.mock import patch
 from autotqft.realization.numerical_execution import LocalExecution
 from autotqft.realization.numerical_jobs import prepare
 r=Path(sys.argv[1]); (r/'source.json').write_bytes(encoded(make_model()))
@@ -1222,13 +1189,21 @@ occupant=pool.prepare(source_root=r,source_paths=['hold.py'],inputs={},threads=2
 (r/'occupant.json').write_bytes(encoded({'job':occupant['job']}))
 pool.submit(occupant['job'])` : ''}
 print(prepare(r/'task',r/'pool',r/'receipt.json',threads=2,memory_bytes=${partial ? 512 : 256}*1024**2,wall_seconds=120))
+w=Worker(r/'original','numerical-study',numerical_task=r/'task',numerical_execution=r/'receipt.json')
+w.dispatch('numerical-study.create_experiment',dict(shape=${partial ? '[4,1]' : '[1,2]'},
+    method=${partial ? "'matrix_free'" : "'dense'"},reason='Original accepted numerical request.'))
+with patch.object(LocalExecution,'submit',return_value=None):
+    w.dispatch('numerical-study.submit',dict(experiment_id='p0001',threads=2,
+        memory_bytes=${partial ? 512 : 256}*1024**2,review_after_seconds=.05))
+w.checkpoint(); w.close()
+
 `)
     expect(prepare.status, prepare.stderr).toBe(0)
     const receipt = JSON.parse(readFileSync(join(root, 'receipt.json'), 'utf8'))
     let jobRoot = ''
     let job = ''
     const invoke = (name: string) => spawn(process.execPath, [LAUNCH, '--program', 'numerical-study',
-      '--numerical-task', join(root, 'task'), ...name === 'collect' ? ['--numerical-context', join(root, 'submit')] : [], '--run-root', join(root, name), '--route', 'autotqft-mock',
+      '--numerical-task', join(root, 'task'), '--numerical-context', join(root, 'original'), '--run-root', join(root, name), '--route', 'autotqft-mock',
       '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
     { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'receipt.json') }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
     const waitFor = async (condition: () => boolean) => {
@@ -1309,7 +1284,7 @@ else: raise AssertionError('The controlled occupant did not release resources')
       expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${join(root, 'submit')}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
       expect(complete.numerical_study.jobs.p0001.job).toBe(job)
       expect(complete.numerical_study.jobs.p0001.collection.sha256).toMatch(/^[0-9a-f]{64}$/)
-      expect(complete.numerical_study.runs.map((r: {status: string}) => r.status)).toEqual(['computed', 'computed'])
+      expect(complete.numerical_study.runs.map((r: {status: string}) => r.status)).toEqual(['computed'])
       expect(complete.numerical_study.analysis.resource).toBe('analysis.json')
       const finalReviews = readdirSync(join(jobRoot, 'controls')).filter(p => p.endsWith('.result.json'))
         .map(p => JSON.parse(readFileSync(join(jobRoot, 'controls', p), 'utf8')))
@@ -1322,7 +1297,7 @@ from pathlib import Path
 import json, sys
 from autotqft.realization.study_handoff import reopen_numerical
 r=Path(sys.argv[1]); study=reopen_numerical(r/'submit',json.loads((r/'task/model.json').read_bytes()))
-assert len(study['attempts']) == 2 and len(study['jobs']) == 1
+assert len(study['attempts']) == 1 and len(study['jobs']) == 1
 ${partial ? `from autotqft.realization.numerical_jobs_test import blind_history
 from autotqft.realization.numerical_program import validate_history
 physical=json.loads((r/'task/model.json').read_bytes())
@@ -1393,7 +1368,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
 from pathlib import Path
 from unittest.mock import patch
 import sys
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization.proposal_check_feedback_test import density_check, CATEGORY
 from autotqft.realization.study_handoff import prepare_check_feedback_task
 from autotqft.realization.lattice_task import json_text
@@ -1416,7 +1391,7 @@ w.checkpoint()
     } finally { rmSync(root, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
 
-  it('compares frozen evidence and executes a default restricted continuation with its original history', () => {
+  it('compares frozen evidence and returns its original context to lattice feedback', () => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-comparison-smoke-'))
     const prepare = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
 from pathlib import Path
@@ -1478,108 +1453,10 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(decision.sources.map((r: { resource: string }) => r.resource)).toEqual(['inputs/blind-analysis.json', 'inputs/comparison.json'])
       expect(readFileSync(join(root, 'numerical/numerical/analysis.json'))).toEqual(blind)
       expect(body.dsh.worker.exit_state).toBe('disposed')
-      const continuation = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
-from pathlib import Path
-from unittest.mock import patch
-import json, sys
-from autotqft.realization.study_handoff_test import CATEGORY
-from autotqft.realization.study_handoff import prepare_followup_task
-from autotqft.realization.lattice_task import json_text
-r=Path(sys.argv[1])
-category=({'source_scope':'selected_category_validation','fixture':'category transport only'}, r/'category/validations/0001')
-with patch('autotqft.realization.study_handoff.export_category_input', return_value=CATEGORY), patch('autotqft.realization.category_handoff.select_category', return_value=category):
-    route=prepare_followup_task(r/'next-input',category_run=r/'category',validation=1,
-        proposal_run=r/'proposal',revision='r0001',numerical_run=r/'numerical',
-        comparison_run=r/'comparison',feedback_run=r/'feedback',checks=[r/'check.json'],
-        policy={'max_dimension':16,'max_cells':4,'max_runs':1,'quality_tolerance':1e-9})
-(r/'route.json').write_text(json_text(route))
-`, root], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
-      expect(continuation.status, continuation.stderr).toBe(0)
-      const next = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
-        '--numerical-task', join(root, 'next-input'), '--run-root', join(root, 'next'),
-        '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'),
-        '--keep-home', '--no-tmux-check'], { env: { ...process.env }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
-      expect(next.status, next.stderr.slice(-3000)).toBe(0)
-      const nextBody = JSON.parse(readFileSync(join(root, 'next/autotqft-dsh-run.json'), 'utf8')).body
-      expect(nextBody.terminal.state).toBe('completed')
-      expect(nextBody.numerical_study.runs[0].status).toBe('computed')
-      expect(JSON.parse(readFileSync(join(root, 'next/numerical/runs/p0001/record.json'), 'utf8')).dimension).toBe(16)
-      expect(nextBody.numerical_study.input_bindings['history.json']).toBeDefined()
-      expect(nextBody.numerical_study.input_bindings['research.json']).toBeUndefined()
-      const nextLog = readFileSync(join(root, 'next/session/session.jsonl'), 'utf8')
-      expect(nextLog).toContain('history/s0001/analysis.json')
-      expect(nextLog).toContain('unavailable')
-      expect(nextLog).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
-      expect(nextLog).not.toContain('Fixture density Hamiltonian')
-      expect(nextLog).toContain('Unknown or non-text resource')
-      const completed = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-m', 'autotqft.realization.study_handoff',
-        'followup-complete', '--preparation', join(root, 'route.json'), '--numerical-run', join(root, 'next')],
-      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
-      expect(completed.status, completed.stderr).toBe(0)
-      expect(JSON.parse(completed.stdout).status).toBe('followup_study_frozen')
-      expect(readFileSync(join(root, 'numerical/numerical/analysis.json'))).toEqual(blind)
-      const loop = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
-from pathlib import Path
-from unittest.mock import patch
-import subprocess, sys
-from autotqft.realization.study_handoff_test import CATEGORY
-from autotqft.realization.research_loop import run_loop
-from autotqft.realization.lattice_task import json_text
-r, launcher, fixtures = map(Path, sys.argv[1:])
-def launch(program, task, run):
-    flag={'numerical-study':'--numerical-task','target-comparison':'--comparison-task','lattice-proposal':'--lattice-task','proposal-check':'--check-task'}[program]
-    overlay='mock-numerical.patch.yml' if program=='numerical-study' else 'mock-check-producer.patch.yml' if program=='proposal-check' else 'mock-comparison.patch.yml'
-    command=['node',str(launcher),'--program',program,flag,str(task),'--run-root',str(run),
-        '--route','autotqft-mock','--model','mock','--effort','','--dsh-patch',str(fixtures/overlay),
-        '--keep-home','--no-tmux-check']
-    if program=='lattice-proposal': command.append('Read and respond to previous.')
-    with (run.parent/(program+'.log')).open('wb') as log:
-        return subprocess.run(command,stdout=log,stderr=subprocess.STDOUT).returncode
-category=({'source_scope':'selected_category_validation','fixture':'category transport only'}, r/'category/validations/0001')
-with patch('autotqft.realization.study_handoff.export_category_input',return_value=CATEGORY), patch('autotqft.realization.category_handoff.select_category',return_value=category):
-    result=run_loop(r/'loop', sources=dict(category_run=r/'category',validation=1,
-        proposal_run=r/'proposal',revision='r0001',numerical_run=r/'numerical',
-        comparison_run=r/'comparison',feedback_run=r/'feedback',checks=[r/'check.json']),
-        policy={'max_dimension':16,'max_cells':4,'max_runs':1,'quality_tolerance':1e-9},
-        max_rounds=1,launch=launch)
-    result['initial_control']=run_loop(r/'initial-loop',sources=dict(category_run=r/'category',validation=1,
-        proposal_run=r/'proposal',revision='r0001',checks=[]),
-        policy={'max_dimension':16,'max_cells':4,'max_runs':1,'quality_tolerance':1e-9},
-        max_rounds=0,initial=True,max_check_rounds=1,launch=launch)
-print(json_text(result))
-`, root, LAUNCH, FIXTURES], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
-      expect(loop.status, loop.stderr).toBe(0)
-      const loopResult = JSON.parse(loop.stdout)
-      expect(loopResult.status, loop.stdout).toBe('round_limit_reached')
-      expect(loopResult.additional_rounds_completed).toBe(1)
-      expect(loopResult.candidate_summary.summary.assessment.data_adequacy).toBe('INSUFFICIENT_DATA')
-      expect(loopResult.initial_control.status).toBe('round_limit_reached')
-      expect(loopResult.initial_control.initial_study_completed).toBe(true)
-      expect(loopResult.initial_control.additional_rounds_completed).toBe(0)
-      const generatedCheck = JSON.parse(readFileSync(join(root, 'initial-loop/lattice-0000/check-0001/check-run/checks/report.json'), 'utf8'))
-      expect(generatedCheck.qualification).toBe('required_separately')
-      expect(generatedCheck.checks[0].status).toBe('not_checked')
-      const checkedDirectory = join(root, 'initial-loop/lattice-0000/check-0001')
-      const evidence = JSON.parse(readFileSync(join(checkedDirectory, 'feedback-input/check-evidence.json'), 'utf8'))
-      for (const [original, ref] of Object.entries(evidence.resources) as Array<[string, { resource: string }]>) {
-        expect(readFileSync(join(checkedDirectory, 'feedback-run/lattice', ref.resource)))
-          .toEqual(readFileSync(join(checkedDirectory, 'check-run/checks', original)))
-      }
-      const firstStudy = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/numerical-run/autotqft-dsh-run.json'), 'utf8')).body
-      expect(firstStudy.terminal.state).toBe('completed')
-      expect(firstStudy.numerical_study.input_bindings['history.json']).toBeUndefined()
-      expect(firstStudy.numerical_study.input_bindings['research.json']).toBeUndefined()
-      const firstLog = readFileSync(join(root, 'initial-loop/step-0000/numerical-run/session/session.jsonl'), 'utf8')
-      expect(firstLog).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
-      expect(firstLog).not.toContain('INSUFFICIENT_DATA')
-      const loopNumerical = readFileSync(join(root, 'loop/step-0001/numerical-run/session/session.jsonl'), 'utf8')
-      expect(loopNumerical).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
-      expect(loopNumerical).not.toContain('INSUFFICIENT_DATA')
-      expect(readFileSync(join(root, 'numerical/numerical/analysis.json'))).toEqual(blind)
     } finally { rmSync(root, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
 
-  it.each(['none', 'before_submission', 'after_computation'])('isolates numerical inputs, executes and freezes independently selected results (%s)', (boundary) => {
+  it.each(['none', 'before_submission', 'after_computation'])('isolates original numerical inputs and freezes recovered evidence (%s)', (boundary) => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-numerical-composition-'))
     const task = join(root, 'input')
     const runRoot = join(root, 'run')
@@ -1597,11 +1474,18 @@ print(json_text(result))
     source.source_map = { private_note: canary }
     writeFileSync(join(root, 'source.json'), JSON.stringify(source))
     try {
-      const prepared = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-m', 'autotqft.realization.numerical_program', '--model', join(root, 'source.json'), '--output', task, '--max-dimension', '16', '--max-cells', '4', '--max-runs', '2', '--quality-tolerance', '1e-9'], {
-        env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8',
-      })
+      const prepared = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+from pathlib import Path
+import sys
+from autotqft.realization.legacy_study_test_support import Worker, prepare_task
+r=Path(sys.argv[1]); prepare_task(r/'source.json',r/'input',dict(max_dimension=16,max_cells=4,max_runs=2,quality_tolerance=1e-9))
+for name in ('original','unsafe-original'):
+    w=Worker(r/name,'numerical-study',numerical_task=r/'input')
+    w.dispatch('numerical-study.create_experiment',dict(shape=[1,1],reason='Original finite isolation control.'))
+    w.dispatch('numerical-study.run',dict(experiment_id='p0001')); w.checkpoint(); w.close()
+`, root], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
       expect(prepared.status, prepared.stderr).toBe(0)
-      const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--run-root', runRoot, '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'], {
+      const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--numerical-context', join(root, 'original'), '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--run-root', runRoot, '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'], {
         env: { ...process.env, AUTOTQFT_MOCK_RECOVERY_BOUNDARY: boundary, DSH_AGENTS_HOME: join(root, 'external-agents'), DSH_BUNDLED_SKILL_DIR: join(root, 'external-agents/skills'), AUTOTQFT_RETAINED_ROOTS: join(root, 'private-target.json'), AUTOTQFT_LATTICE_TASK: root }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
       })
       expect(result.status, result.stderr.slice(-2500)).toBe(0)
@@ -1628,7 +1512,7 @@ print(json_text(result))
       expect(log).toContain('invalid skill name')
       expect(log).toContain('passed_finite_matrix_checks')
       if (boundary !== 'none') expect(log).toContain('previous inference turn failed')
-      expect(existsSync(join(runRoot, 'numerical/runs/p0001/arrays.npz'))).toBe(true)
+      expect(existsSync(join(root, 'original/numerical/runs/p0001/arrays.npz'))).toBe(true)
       expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${runRoot}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
       // Qualify the detector: deliberately restoring native ambient loaders
       // must expose this synthetic marker. This is an unsafe test overlay,
@@ -1636,7 +1520,7 @@ print(json_text(result))
       const unsafePatch = join(root, 'ambient-control.patch.yml')
       writeFileSync(unsafePatch, `- insert:\n    - id: autotqft-mock-numerical\n      name: ${JSON.stringify(join(FIXTURES, 'mock-numerical.js'))}\n- id: agent-default-model\n  config: {provider: autotqft-mock, model: mock}\n- id: agent-instructions\n  disabled: false\n- id: skill-filesystem\n  config: {includeDefaultRoots: true, watch: false}\n`)
       const unsafeRoot = join(root, 'ambient-control')
-      const control = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--run-root', unsafeRoot, '--dsh-patch', unsafePatch, '--keep-home', '--no-tmux-check'], {
+      const control = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--numerical-context', join(root, 'unsafe-original'), '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--run-root', unsafeRoot, '--dsh-patch', unsafePatch, '--keep-home', '--no-tmux-check'], {
         env: { ...process.env, DSH_AGENTS_HOME: join(root, 'external-agents'), DSH_BUNDLED_SKILL_DIR: join(root, 'external-agents/skills') }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
       })
       expect(control.status, control.stderr.slice(-1500)).toBe(0)
@@ -1806,9 +1690,11 @@ os.execv(sys.executable, [sys.executable, *sys.argv[1:]])
 from pathlib import Path
 import sys
 from autotqft.realization.observables_test import two_spins
-from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.numerical_program import encoded
+from autotqft.realization.legacy_study_test_support import prepare_task, Worker
 r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
 prepare_task(r/'model.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs=1,quality_tolerance=1e-9))
+w=Worker(r/'original','numerical-study',numerical_task=r/'task'); w.checkpoint(); w.close()
 `, root], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
     const patch = join(root, 'pending.yml')
     writeFileSync(patch, readFileSync(join(FIXTURES, 'mock-numerical.patch.yml'), 'utf8')
@@ -1818,7 +1704,7 @@ prepare_task(r/'model.json',r/'task',dict(max_dimension=16,max_cells=2,max_runs=
     try {
       expect(prepare.status, prepare.stderr).toBe(0)
       const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
-        '--numerical-task', join(root, 'task'), '--run-root', runRoot, '--route', 'autotqft-mock',
+        '--numerical-task', join(root, 'task'), '--numerical-context', join(root, 'original'), '--run-root', runRoot, '--route', 'autotqft-mock',
         '--model', 'mock', '--effort', '', '--dsh-patch', patch, '--keep-home', '--no-tmux-check'],
       { env: { ...process.env, AUTOTQFT_PYTHON: interpreter, AUTOTQFT_MOCK_PENDING_PAUSE: boundary }, encoding: 'utf8', timeout: 90_000 })
       expect(result.status, result.stderr).toBe(0)
@@ -2105,7 +1991,7 @@ assert view['decision']['revision']=='r0002'
 import json,sys
 from pathlib import Path
 from unittest.mock import patch
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization.dense_reference import solve
 from autotqft.realization import study_handoff as handoff
 from autotqft.realization.lattice_task import freeze_task,json_text

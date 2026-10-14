@@ -23,7 +23,7 @@ import jsonschema
 
 from autotqft.evidence import category as CATEGORY
 from autotqft.realization.lattice_task import (
-    REFERENCES, RESEARCH_PREFERENCES, artifact_name, binding, json_text, prepare_lattice_task, read_task)
+    REFERENCES, RESEARCH_PREFERENCES, binding, json_text, prepare_lattice_task, read_task)
 from autotqft.search.programs import AUTHORITY
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -36,7 +36,7 @@ NAME = {"type": "string", "minLength": 1, "maxLength": 120, "pattern": r"^[A-Za-
 REVISION = {"type": "string", "pattern": r"^r[0-9]{4}$"}
 
 ROLE_FLAGS = {"lattice-proposal": "--lattice-task", "proposal-check": "--check-task",
-              "numerical-study": "--numerical-task", "target-comparison": "--comparison-task"}
+              "target-comparison": "--comparison-task"}
 TASK_ROLES = {"lattice-proposal": "lattice_proposer", "proposal-check": "proposal_check",
               "target-comparison": "target_comparison"}
 # Fixed task sentences. Neither the model nor the human types text for a blind role.
@@ -60,19 +60,13 @@ TRANSITIONS = {
     "check_feedback": {"program": "lattice-proposal", "requires": ["proposal_run", "revision", "category_root", "checks"],
                        "optional": [], "from": ["lattice run", "check run(s)"],
                        "meaning": "Return independent check reports to a fresh lattice proposer."},
-    "numerical_initial": {"program": "numerical-study", "requires": ["proposal_run", "revision", "category_root", "checks", "policy"],
-                          "optional": [], "from": ["lattice run", "check run(s)"],
-                          "meaning": "Prepare a blind numerical study of one checked candidate under a catalogued numerical policy."},
     "comparison": {"program": "target-comparison", "requires": ["proposal_run", "revision", "category_root", "numerical_run"],
                    "optional": ["checks"], "from": ["numerical run"],
                    "meaning": "Join the frozen numerical study to its proposal for a separate target-aware assessment."},
     "feedback": {"program": "lattice-proposal", "requires": ["comparison_run"], "optional": [],
                  "from": ["comparison run"],
                  "meaning": "Return the frozen numerical analysis and comparison to a fresh lattice proposer."},
-    "followup": {"program": "numerical-study",
-                 "requires": ["proposal_run", "revision", "category_root", "checks", "numerical_run", "comparison_run", "feedback_run", "policy"],
-                 "optional": [], "from": ["feedback run"],
-                 "meaning": "Route a recorded study decision to the next blind numerical study."},
+
 }
 
 
@@ -279,16 +273,11 @@ def transitions_for(row):
             given = {"proposal_run": row["path"]}
             options.append({"transition": "proposal_check", "missing": ["revision"], "given": given})
             options.append({"transition": "check_feedback", "missing": ["revision", "category_root", "checks"], "given": given})
-            options.append({"transition": "numerical_initial", "missing": ["revision", "category_root", "checks", "policy"], "given": given})
             options.append({"transition": "comparison", "missing": ["revision", "category_root", "numerical_run"], "given": given})
         if stage.get("analysis"):
             options.append({"transition": "comparison", "missing": ["proposal_run", "revision", "category_root"], "given": {"numerical_run": row["path"]}})
         if stage.get("assessment"):
             options.append({"transition": "feedback", "missing": [], "given": {"comparison_run": row["path"]}})
-        if stage.get("feedback_run") and stage.get("responses"):
-            options.append({"transition": "followup",
-                            "missing": ["proposal_run", "revision", "category_root", "checks", "numerical_run", "comparison_run", "policy"],
-                            "given": {"feedback_run": row["path"]}})
         if stage.get("validations"):
             retained = [v["retained_root"] for v in stage["validations"] if v.get("retained_root")]
             for relative in retained:
@@ -300,7 +289,7 @@ def transitions_for(row):
 class Session:
     """One operator session: private records under <run root>/operator, roots read-only."""
 
-    def __init__(self, run_root, roots, *, briefs=None, policies=None, spawn=None, settings=None, environ=None):
+    def __init__(self, run_root, roots, *, briefs=None, spawn=None, settings=None, environ=None):
         if not run_root:
             raise ValueError("A fresh operator run root is required.")
         env = os.environ if environ is None else environ
@@ -310,15 +299,11 @@ class Session:
             (self.root / name).mkdir()
         self.scan_roots = [Path(r).absolute() for r in roots if r]
         self.briefs = _catalogue(briefs, ".md", DEFAULT_BRIEFS)
-        self.policies = _catalogue(policies, ".json")
         self.settings = settings if settings is not None else {
             "route": env.get("AUTOTQFT_DSH_ROUTE", ""), "model": env.get("AUTOTQFT_DSH_MODEL", ""),
             "effort": env.get("AUTOTQFT_DSH_EFFORT", ""), "dsh_bin": env.get("AUTOTQFT_DSH_BIN", ""),
             "dsh_patch": env.get("AUTOTQFT_DSH_PATCH", ""),
-            "identity_budget": env.get("AUTOTQFT_IDENTITY_WALL_SECONDS", ""),
-            "pool": env.get("AUTOTQFT_NUMERICAL_POOL", ""),
-            "threads": env.get("AUTOTQFT_JOB_THREADS", ""), "memory_bytes": env.get("AUTOTQFT_JOB_MEMORY_BYTES", ""),
-            "review_after_seconds": env.get("AUTOTQFT_JOB_REVIEW_SECONDS", "")}
+            "identity_budget": env.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "")}
         self.spawn = spawn or tmux_spawn
         self.ledger = {"roots": [os.fspath(r) for r in self.scan_roots], "prepared": [], "dispatches": []}
 
@@ -362,6 +347,8 @@ class Session:
     # --- preparing ---------------------------------------------------------------------
     def prepare(self, params):
         name = params["transition"]
+        if name not in TRANSITIONS:
+            raise ValueError("Unknown or retired transition; fresh numerical research uses ordinary physical files.")
         spec = TRANSITIONS[name]
         missing = [key for key in spec["requires"] if key not in params]
         if missing:
@@ -375,7 +362,7 @@ class Session:
         ordinal = len(self.ledger["prepared"]) + 1
         record = {"ordinal": ordinal, "transition": name, "program": spec["program"], "inputs": {}, "task": None,
                   "ignored_inputs": ignored,
-                  "execution_receipt": None, "prepared_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+                  "prepared_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         if name == "category_search":
             from autotqft.search.programs import registry
             programs = {k: v for k, v in registry().items() if v.manifest["constructor_state"] == "exists"}
@@ -408,14 +395,6 @@ class Session:
                 raise ValueError("A check run has no frozen report: " + os.fspath(run))
             reports.append(report)
         return reports
-
-    def _policy(self, name):
-        if name not in self.policies:
-            raise ValueError("Select a catalogued numerical policy: " + ", ".join(sorted(self.policies)) + ".")
-        from autotqft.realization.numerical_program import validate_policy
-        policy = _load(self.policies[name])
-        validate_policy(policy)
-        return policy
 
     def _prepare_role_task(self, name, params, task, record):
         from autotqft.realization import proposal_check_program, study_handoff
@@ -468,31 +447,6 @@ class Session:
             inputs.update(comparison_run=os.fspath(comparison_run))
             study_handoff.prepare_feedback_task(task, comparison_run=comparison_run)
             return
-        if name in {"numerical_initial", "followup"}:
-            proposal_run, revision = self._proposal(params)
-            category_root = self.confine(params["category_root"], label="category_root")
-            checks = self._checks(params["checks"])
-            policy = self._policy(params["policy"])
-            inputs.update(proposal_run=os.fspath(proposal_run), revision=revision, category_root=os.fspath(category_root),
-                          checks=[os.fspath(c) for c in checks], policy=params["policy"])
-            if name == "numerical_initial":
-                route = study_handoff.prepare_initial_task(task, policy=policy, proposal_run=proposal_run, revision=revision,
-                                                           checks=checks, category_root=category_root)
-            else:
-                sources = {key: self.confine(params[key], label=key) for key in ("numerical_run", "comparison_run", "feedback_run")}
-                inputs.update({key: os.fspath(value) for key, value in sources.items()})
-                route = study_handoff.prepare_followup_task(task, policy=policy, proposal_run=proposal_run, revision=revision,
-                                                            checks=checks, category_root=category_root, **sources)
-            record["route_status"] = route["status"]
-            if not route["task_created"]:
-                raise ValueError("No numerical task was created: " + route["status"] + ".")
-            if self.settings["pool"]:
-                from autotqft.realization.numerical_jobs import prepare
-                receipt = self.root / "tasks" / ("%04d-%s-execution.json" % (record["ordinal"], name))
-                allocation = {key: int(self.settings[key]) for key in ("threads", "memory_bytes", "review_after_seconds") if self.settings[key]}
-                prepare(task, self.settings["pool"], receipt, **allocation)
-                record["execution_receipt"] = os.fspath(receipt)
-            return
         raise ValueError("Unknown transition.")
 
     # --- dispatching -------------------------------------------------------------------
@@ -503,6 +457,8 @@ class Session:
             raise ValueError("Dispatch needs the operator's own route and model settings.")
         ordinal = len(self.ledger["dispatches"]) + 1
         program = record["program"]
+        if program == 'numerical-study':
+            raise ValueError('Fresh Study dispatch is retired; use ordinary numerical research or explicit original-job recovery.')
         run = self.root / "runs" / ("%04d-%s" % (ordinal, program))
         argv = ["node", os.fspath(LAUNCHER), "--mode", "run", "--program", program]
         environment = {}
@@ -514,8 +470,6 @@ class Session:
         else:
             argv += [ROLE_FLAGS[program], record["task"]]
             task_text = LATTICE_TASK if program == "lattice-proposal" else None
-            if record.get("execution_receipt"):
-                environment["AUTOTQFT_NUMERICAL_EXECUTION"] = record["execution_receipt"]
         # The effort is passed even when empty: the launcher would otherwise apply its
         # own default, and a dispatched role must use exactly this launch's selection.
         argv += ["--run-root", os.fspath(run), "--route", settings["route"], "--model", settings["model"],
@@ -638,12 +592,12 @@ def verb(properties=None, required=()):
 def describe(params, session):
     """Roots, catalogues, the fixed transition table and dispatch settings of this operator session."""
     return {"role": "operator", "roots": [os.fspath(r) for r in session.roots()],
-            "briefs": sorted(session.briefs), "policies": sorted(session.policies),
+            "briefs": sorted(session.briefs),
             "transitions": TRANSITIONS,
-            "dispatch_settings": {key: bool(session.settings.get(key)) for key in ("route", "model", "effort", "dsh_bin", "dsh_patch", "pool")},
+            "dispatch_settings": {key: bool(session.settings.get(key)) for key in ("route", "model", "effort", "dsh_bin", "dsh_patch")},
             "prepared": len(session.ledger["prepared"]), "dispatches": len(session.ledger["dispatches"]),
             "limits": "Operations helper only. Inventory reads current-format run roots; older or foreign directories are unreadable. "
-                      "Preparation uses the existing prepared-task writers with catalogued briefs and policies; no free text reaches a role. "
+                      "Preparation uses the existing prepared-task writers with catalogued briefs; no free text reaches a role. "
                       "Dispatch starts one role session in tmux after the host's approval; it selects no science and grades nothing."}
 
 

@@ -1111,13 +1111,18 @@ owner. Research chooses and combines them; physical interpretation remains
 separate from numerical validity. The retained hosted predecessor below is not
 a dependency or compatibility interface for these independent operations.
 
-`numerical_program` separately owns numeric-policy input, frozen instance plans,
-execution through `dense_reference` or the qualified `low_energy` consumer,
-and immutable initial analysis. It exposes
-only physical inputs and its own results. The fresh DSH `numerical-study` role
-has no other-role, arbitrary-file or supplied-code tool. The declared tool
-boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
-numerical results, lattice revisions and category verification distinct.
+The old Study producer is retired. Its `numerical-study` DSH profile requires
+an explicit original checkpoint and only reads evidence, inspects/retries/collects
+already submitted jobs, records controls, and finishes with analysis or pause.
+It exposes no new experiment, solve, measurement or Study preparation. The old
+operator cannot prepare or dispatch fresh numerical tasks. New research uses
+ordinary physical files through `research_host` and `autotqft.numerical`.
+
+The remaining predecessor implementation below supports original evidence and
+already admitted calculation stages, not a second live research route. Its
+fixture-only writers and old loop are retained in `legacy_study_test_support`
+to qualify original-format readers and jobs. Readers preserve recorded bytes,
+exposure, physical scope and nonresults; no conversion into a new Study is needed.
 The optional `mps` owner uses the shared local-product compiler and exact
 diagonal-charge proof with TeNPy's native finite MPO/MPS and two-site DMRG.
 It preserves physical chain/JW order, explicit additive/parity sectors,
@@ -1137,8 +1142,9 @@ and conditional modular interpretation. It constructs no full ket and owns
 no DMRG candidate-discovery or phase-classification policy.
 The MPS trial comparison reports energy, state and measurement differences without
 ground-space certification. The method is independently callable. Complete
-resource planning, public create_experiment/run/measure, retained-state history/refinement
-and C's prepared computation closure are connected and qualified. Actual
+resource planning, retained-state history and C's previously prepared computation
+closure remain readable and recoverable. New public operations belong to the
+independent numerical package. Actual
 C lifecycle and selected cost-aware ED/DMRG research choices have separate
 receiving evidence; method-side tests do not establish broader autonomous
 reliability. The [candidate-space receiving](reports/numerical-mps-candidate-research-2026-09-16.md)
@@ -1156,8 +1162,9 @@ selection's original binding, per-value limit and continuation. Unused space
 from short selections is available to longer selections within that allowance.
 Detached C includes this small utility in its declared numerical source
 closure, without importing lattice research inputs.
-`numerical_program.create_experiment` owns individual instance/method choices and freezes
-solver allocations. `run` executes that choice; `measure` reuses retained states
+`numerical_program.create_experiment` is retained for original-format test
+fixtures; the recovery profile does not expose it. Original requests freeze
+individual instance/method choices and solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an
 explicit comparison and optional declared scaling assumptions. Failed attempts
 and unresolved windows remain available for further independent research.
@@ -1420,11 +1427,12 @@ preliminary ED or later disclosure stage is required. Self-generated hypotheses
 do not establish coverage, a ground space or a gap. Comparison retains separate
 original-target and alternative assessments using the same axes. The execution
 backend and solver methods keep their separate numerical owners.
-`research_loop` is a bounded driver over these public handoffs and the shared
-DSH launcher. It can start from an explicitly selected checked candidate via
-`prepare_initial_task`, or continue a completed episode. Initial requests are
-retained before preparation; only a complete frozen first study/comparison/
-feedback join creates round zero. Optional candidate generation uses
+`research_loop.run_lattice_research` is the current candidate research driver.
+The predecessor `run_loop`, `run_cohort`, initial/follow-up Study writers and
+fresh numerical CLI transitions are retired; their original-format test producers
+are qualification code. The CLI retains preflight, episode inspection and
+`continue-step` over an already completed numerical study. It cannot submit
+fresh numerical research. Candidate generation continues to use
 `category_handoff.prepare_category_run_task` and the existing lattice proposer.
 Alternatively, an existing prepared lattice task enters with its original
 interpretation and research resources. `category_handoff.select_category`
@@ -1436,8 +1444,9 @@ Candidate selection uses the exact record in `decide(action=study)`.
 `run_lattice_research` consumes all research/check/study/stop decisions in one
 loop, before a first study and after check or numerical feedback. Checks return
 scoped evidence to lattice research; only that role chooses the next action.
-The outer `run_loop` delivers the resulting candidate to numerical research,
-then comparison and lattice feedback; it does not reinterpret the action.
+The current ordinary-file research handoff carries the resulting candidate
+to numerical research and returns its evidence to lattice feedback. It does
+not require a predecessor Study or reinterpret the lattice proposer's action.
 A research context can retain a candidate without supplied checks, while study
 preparation still requires its own conformance evidence. The selected-check
 reader follows original request and bound evidence, not every calculation in

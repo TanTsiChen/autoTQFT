@@ -4,6 +4,8 @@ The category fixture is transport-only; actual retained-category reopening is
 qualified separately. No simulated analysis establishes a physical phase.
 """
 
+from autotqft.realization import legacy_study_test_support
+
 from autotqft.lattice.materials_test import fixture_tree, fixture_file, inline_fixture
 from autotqft.realization.lattice_program_test import candidate_ref
 from copy import deepcopy
@@ -19,10 +21,11 @@ from unittest.mock import patch
 
 import numpy as np
 
-from autotqft.dshworker import Worker, WorkerRefused
+from autotqft.dshworker import WorkerRefused
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization import study_handoff as handoff
 from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_task
-from autotqft.realization.numerical_program import prepare_task
+from autotqft.realization.legacy_study_test_support import prepare_task
 from autotqft.realization import numerical_program, research_loop
 from autotqft.realization.dense_reference import ReferenceUnavailable
 
@@ -1928,10 +1931,10 @@ class EpisodeHandoffTest(unittest.TestCase):
         for parent in (initial.run_root, continued.numerical_session.root):
             bad = parent/'runs/nested-task'
             for operation in (
-                lambda: handoff.prepare_initial_task(bad, **options),
+                lambda: legacy_study_test_support.prepare_initial_task(bad, **options),
                 lambda: self.prepare(name=bad),
-                lambda: research_loop.run_loop(bad, launch=launch, **request),
-                lambda: research_loop.run_cohort(bad, requests=[request], launch=launch),
+                lambda: legacy_study_test_support.run_loop(bad, launch=launch, **request),
+                lambda: legacy_study_test_support.run_cohort(bad, requests=[request], launch=launch),
             ):
                 with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
                     operation()
@@ -1942,7 +1945,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         sources = {k: v for k, v in self.sources.items()
                    if k not in {'numerical_run', 'comparison_run', 'feedback_run'}}
         allocation = self.root/'shared-input-loop'
-        result = research_loop.run_loop(allocation, sources=sources, policy=continued.numerical_session.policy,
+        result = legacy_study_test_support.run_loop(allocation, sources=sources, policy=continued.numerical_session.policy,
             initial=True, max_rounds=0, completed_numerical_run=continued.run_root,
             launch=self.loop_launcher(['stop'], [], initial=True))
         self.assertNotEqual(result['status'], 'stage_incomplete', result)
@@ -1957,7 +1960,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 write_loop_report(allocation, report)
             self.assertFalse(report.exists())
         write_loop_report(allocation, self.root/'safe-shared-input-report.md')
-        self.assertEqual(handoff.prepare_initial_task(self.root/'safe-initial-task', **options)['status'],
+        self.assertEqual(legacy_study_test_support.prepare_initial_task(self.root/'safe-initial-task', **options)['status'],
                          'numerical_input_ready')
         self.assertEqual(self.prepare()['status'], 'numerical_input_ready')
         next_worker = self.execute()
@@ -2040,7 +2043,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         return result
 
     def prepare(self, name="next-input", **kwargs):
-        return handoff.prepare_followup_task(self.root / name,
+        return legacy_study_test_support.prepare_followup_task(self.root / name,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
             **self.sources, **kwargs)
 
@@ -2149,7 +2152,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             self.respond(self.author, "continue", numerical_research={**packet, "target_answers": "supplied"})
         calls = []
-        result = research_loop.run_loop(self.root / "question-loop", sources=self.sources,
+        result = legacy_study_test_support.run_loop(self.root / "question-loop", sources=self.sources,
             policy=worker.numerical_session.policy, max_rounds=1,
             launch=self.loop_launcher(["stop"], calls,
                 research={**packet, "selection_context": "target_aware_lattice_proposer"}))
@@ -2196,7 +2199,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             with patch(__name__+'.CATEGORY', target), patch.object(handoff, 'export_category_input', return_value=target):
                 setup_fixture(root)
                 check = self.check_report(root/'proposal', 'r0001', 'target-check-%s.json' % ordinal)
-                route = handoff.prepare_initial_task(root/'prepared',
+                route = legacy_study_test_support.prepare_initial_task(root/'prepared',
                     policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 2, 'quality_tolerance': 1e-9},
                     category_run=self.sources['category_run'], validation=1,
                     proposal_run=root/'proposal', revision='r0001', checks=[check],
@@ -2217,7 +2220,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     'kind': 'reference', 'text': '{"scope": "Convergence does not establish lowest-index coverage."}'}}}
         calls = []
         root = self.root/'selected-loop'
-        result = research_loop.run_loop(root, sources=self.sources,
+        result = legacy_study_test_support.run_loop(root, sources=self.sources,
             policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
             max_rounds=2, numerical_research=packet,
             launch=self.loop_launcher(['continue', 'stop'], calls, research=packet))
@@ -2252,7 +2255,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         shutil.rmtree(run/'worker')
         (fixture_file(run/'lattice/inputs/inputs.json')).unlink()
         calls = []
-        result = research_loop.run_loop(self.root/'independent-candidate',
+        result = legacy_study_test_support.run_loop(self.root/'independent-candidate',
             sources={'category_root':self.root/'category', 'proposal_run':run, 'revision':'r0001',
                      'candidate_reference':selected['reference'], 'checks':[self.check]},
             policy={'max_dimension':256, 'max_cells':8, 'max_runs':1, 'quality_tolerance':1e-9},
@@ -2303,7 +2306,7 @@ class EpisodeHandoffTest(unittest.TestCase):
 
     def run_loop(self, name, decisions=(), *, rounds=2, failure=None, **kwargs):
         calls = []
-        result = research_loop.run_loop(self.root / name, sources=self.sources,
+        result = legacy_study_test_support.run_loop(self.root / name, sources=self.sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
             max_rounds=rounds, launch=self.loop_launcher(decisions, calls, failure=failure), **kwargs)
         return result, calls
@@ -2503,8 +2506,8 @@ class EpisodeHandoffTest(unittest.TestCase):
             with self.subTest(change=change):
                 calls = []
                 root = self.root / ("generated-change" if change else "generated-same")
-                with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
-                    result = research_loop.run_loop(root, sources={"category_run": self.sources["category_run"], "validation": 1},
+                with patch.object(legacy_study_test_support, "prepare_lattice_task", side_effect=self.prepare_generation):
+                    result = legacy_study_test_support.run_loop(root, sources={"category_run": self.sources["category_run"], "validation": 1},
                         policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
                         initial=True, proposal_brief="Explicit category-to-candidate interface control.",
                         max_check_rounds=2, max_rounds=1,
@@ -2579,8 +2582,8 @@ class EpisodeHandoffTest(unittest.TestCase):
                     return True
 
                 root = self.root / ("selected-question-%s-%s-%s" % (change, update, after_numerics))
-                with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
-                    result = research_loop.run_loop(root,
+                with patch.object(legacy_study_test_support, "prepare_lattice_task", side_effect=self.prepare_generation):
+                    result = legacy_study_test_support.run_loop(root,
                         sources={"category_run": self.sources["category_run"], "validation": 1},
                         policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
                         initial=True, proposal_brief="Candidate-bound question transfer, not a phase test.",
@@ -2603,8 +2606,8 @@ class EpisodeHandoffTest(unittest.TestCase):
         task = self.root / "proposal-input"
         original = read_task(task)
         with patch.object(research_loop.category_handoff, "select_category", return_value=(selection, category_root)), \
-                patch.object(research_loop, "export_category_input", return_value=CATEGORY):
-            result = research_loop.run_loop(root, sources={"category_root": category_root},
+                patch.object(legacy_study_test_support, "export_category_input", return_value=CATEGORY):
+            result = legacy_study_test_support.run_loop(root, sources={"category_root": category_root},
                 policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
                 initial=True, proposal_task=task, max_check_rounds=2, max_rounds=1,
                 launch=self.automatic_launcher(calls, numerical_decisions=("revise", "stop")))
@@ -2617,7 +2620,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertIsNone(episode["selected_validation"])
             self.assertEqual(episode["category"], selection)
             self.assertEqual(episode["candidate_summary"], result["candidate_summary"])
-            self.assertEqual(handoff.prepare_followup_task(self.root / "retained-stop", policy={},
+            self.assertEqual(legacy_study_test_support.prepare_followup_task(self.root / "retained-stop", policy={},
                 **last["sources"])["status"], "stopped_by_proposer")
         self.assertEqual(read_task(task), original)
         self.assertEqual([c[0] for c in calls].count("numerical-study"), 2)
@@ -2625,8 +2628,8 @@ class EpisodeHandoffTest(unittest.TestCase):
 
     def test_automatic_generation_requires_explicit_selection_and_retains_all_submissions(self):
         calls = []
-        with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
-            result = research_loop.run_loop(self.root / "unselected-generation",
+        with patch.object(legacy_study_test_support, "prepare_lattice_task", side_effect=self.prepare_generation):
+            result = legacy_study_test_support.run_loop(self.root / "unselected-generation",
                 sources={"category_run": self.sources["category_run"], "validation": 1}, policy={},
                 initial=True, proposal_brief="Transport control.", max_check_rounds=1, max_rounds=0,
                 launch=self.automatic_launcher(calls, choose=False))
@@ -2674,8 +2677,8 @@ class EpisodeHandoffTest(unittest.TestCase):
             return False  # The existing fixture now submits and selects a candidate.
 
         root = self.root / "construction-to-study"
-        with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
-            result = research_loop.run_loop(root,
+        with patch.object(legacy_study_test_support, "prepare_lattice_task", side_effect=self.prepare_generation):
+            result = legacy_study_test_support.run_loop(root,
                 sources={"category_run": self.sources["category_run"], "validation": 1},
                 policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
                 initial=True, proposal_brief="Research feedback and subsequent physical-only execution control.",
@@ -2740,8 +2743,8 @@ class EpisodeHandoffTest(unittest.TestCase):
                     return False
 
                 root = self.root / ("feedback-research-%s-%s" % (allowance, final_action))
-                with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
-                    result = research_loop.run_loop(root,
+                with patch.object(legacy_study_test_support, "prepare_lattice_task", side_effect=self.prepare_generation):
+                    result = legacy_study_test_support.run_loop(root,
                         sources={"category_run": self.sources["category_run"], "validation": 1},
                         policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
                         initial=True, proposal_brief="Transport control of candidate-bound research.",
@@ -2791,8 +2794,8 @@ class EpisodeHandoffTest(unittest.TestCase):
                     worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
                         "evidence": ["inputs/model.json"]})
                     return True
-                with patch.object(research_loop, "prepare_lattice_task", side_effect=self.prepare_generation):
-                    result = research_loop.run_loop(self.root / ("role-route-" + role),
+                with patch.object(legacy_study_test_support, "prepare_lattice_task", side_effect=self.prepare_generation):
+                    result = legacy_study_test_support.run_loop(self.root / ("role-route-" + role),
                         sources={"category_run": self.sources["category_run"], "validation": 1},
                         policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
                         initial=True, proposal_brief="Explicit subject routing control.",
@@ -2825,7 +2828,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.respond(self.author, "research")
         calls = []
         root = self.root / "research-only-stop"
-        result = research_loop.run_loop(root, sources=self.sources,
+        result = legacy_study_test_support.run_loop(root, sources=self.sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
             max_rounds=0, max_research_rounds=1, launch=self.loop_launcher(["stop"], calls))
         self.assertEqual(result["status"], "stopped_by_proposer", result)
@@ -2858,7 +2861,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         requests = [{'sources': self.sources, 'policy': {'max_dimension': 256, 'max_cells': 8,
                      'max_runs': count, 'quality_tolerance': 1e-9}, 'max_rounds': 1} for count in (1, 2)]
         calls = []
-        result = research_loop.run_cohort(self.root/'cohort', requests=requests,
+        result = legacy_study_test_support.run_cohort(self.root/'cohort', requests=requests,
             launch=self.loop_launcher(['stop', 'stop'], calls))
         self.assertEqual(result['status'], 'allocation_completed')
         self.assertEqual(result['unstarted'], [])
@@ -2874,7 +2877,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         request = {'sources': self.sources, 'policy': {'max_dimension': 256, 'max_cells': 8,
                    'max_runs': 1, 'quality_tolerance': 1e-9}, 'max_rounds': 1}
         calls = []
-        result = research_loop.run_cohort(self.root/'failed-cohort', requests=[request, request],
+        result = legacy_study_test_support.run_cohort(self.root/'failed-cohort', requests=[request, request],
             launch=self.loop_launcher([], calls, failure='numerical-study'))
         self.assertEqual(result['status'], 'stage_incomplete')
         self.assertEqual(result['unstarted'], ['entry-0002'])
@@ -2884,12 +2887,12 @@ class EpisodeHandoffTest(unittest.TestCase):
         for name, changed in [('unknown', {**request, 'auth': 'not a scientific request'}),
                               ('missing', {'policy': request['policy']})]:
             with self.assertRaises(TypeError):
-                research_loop.run_cohort(self.root/name, requests=[request, changed], launch=lambda *_: 0)
+                legacy_study_test_support.run_cohort(self.root/name, requests=[request, changed], launch=lambda *_: 0)
             self.assertFalse((self.root/name).exists())
         for owner in ('category_run', 'proposal_run', 'numerical_run', 'comparison_run', 'feedback_run'):
             output = Path(self.sources[owner])/'forbidden-cohort'
             with self.assertRaisesRegex(ValueError, 'outside'):
-                research_loop.run_cohort(output, requests=[request], launch=lambda *_: 0)
+                legacy_study_test_support.run_cohort(output, requests=[request], launch=lambda *_: 0)
             self.assertFalse(output.exists())
 
     def test_cohort_propagates_interruption_without_starting_the_next_candidate(self):
@@ -2900,7 +2903,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         def launch(program, task, run):
             ordinary(program, task, run)
             return 130
-        result = research_loop.run_cohort(self.root/'interrupted-cohort',
+        result = legacy_study_test_support.run_cohort(self.root/'interrupted-cohort',
             requests=[request, request], launch=launch)
         self.assertEqual(result['status'], 'host_interrupted')
         self.assertEqual(result['unstarted'], ['entry-0002'])
@@ -2949,7 +2952,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         # A completed study may exhaust its own run limit while the driver
         # still has an independently allocated continuation round.
         policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9}
-        result = research_loop.run_loop(self.root / "initial-loop", sources=sources, policy=policy,
+        result = legacy_study_test_support.run_loop(self.root / "initial-loop", sources=sources, policy=policy,
             max_rounds=1, initial=True, launch=self.loop_launcher(["continue", "stop"], calls, initial=True))
         self.assertEqual(calls, ["numerical-study", "target-comparison", "lattice-proposal"] * 2)
         self.assertEqual(result["status"], "stopped_by_proposer")
@@ -2987,7 +2990,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     selected.update(proposal_run=author.run_root,
                         checks=[self.check_report(author.run_root, 'r0001', 'changed-check.json')])
                 root, calls = self.root/('fresh-changed' if change else 'fresh-same'), []
-                result = research_loop.run_loop(root, sources=selected, policy=policy,
+                result = legacy_study_test_support.run_loop(root, sources=selected, policy=policy,
                     max_rounds=0, initial=True, previous_numerical_run=old,
                     launch=self.loop_launcher(['stop'], calls, initial=True))
                 self.assertEqual(result['status'], 'stopped_by_proposer', result)
@@ -3009,10 +3012,10 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual({p: fixture_file(p).read_bytes() for p in original}, original)
         request = dict(sources=sources, policy=policy, max_rounds=0,
                        initial=True, previous_numerical_run=old)
-        for entry in (research_loop.run_loop, research_loop.run_cohort):
+        for entry in (legacy_study_test_support.run_loop, legacy_study_test_support.run_cohort):
             output = Path(old)/'forbidden-fresh-research'
             with self.assertRaisesRegex(ValueError, 'outside'):
-                options = request if entry is research_loop.run_loop else {'requests': [request]}
+                options = request if entry is legacy_study_test_support.run_loop else {'requests': [request]}
                 entry(output, launch=lambda *_: self.fail('No launch inside original evidence.'), **options)
             self.assertFalse(output.exists())
         with self.assertRaisesRegex(ValueError, 'initial=True'):
@@ -3036,7 +3039,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         sources = {key: value for key, value in self.sources.items()
                    if key not in {'numerical_run', 'comparison_run', 'feedback_run'}}
         root, calls = self.root/'fresh-restricted', []
-        result = research_loop.run_loop(root, sources=sources,
+        result = legacy_study_test_support.run_loop(root, sources=sources,
             policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
             initial=True, previous_numerical_run=previous, max_rounds=0,
             launch=self.loop_launcher(['stop'], calls, initial=True))
@@ -3049,7 +3052,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         sources = {key: value for key, value in self.sources.items()
                    if key not in {"numerical_run", "comparison_run", "feedback_run"}}
         calls = []
-        result = research_loop.run_loop(self.root / "initial-receive", sources=sources,
+        result = legacy_study_test_support.run_loop(self.root / "initial-receive", sources=sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
             max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
             launch=self.loop_launcher(["continue"], calls, initial=True))
@@ -3062,7 +3065,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         sources = {key: value for key, value in self.sources.items()
                    if key not in {"numerical_run", "comparison_run", "feedback_run"}}
         calls = []
-        result = research_loop.run_loop(self.root / "interrupted", sources=sources,
+        result = legacy_study_test_support.run_loop(self.root / "interrupted", sources=sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
             max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
             launch=self.loop_launcher([], calls, initial=True, failure="target-comparison"))
@@ -3162,7 +3165,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             return 0
         policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9}
         root = self.root / "pause-loop"
-        result = research_loop.run_loop(root, sources=self.sources, policy=policy,
+        result = legacy_study_test_support.run_loop(root, sources=self.sources, policy=policy,
             max_rounds=1, launch=pause)
         self.assertEqual(result["status"], "numerical_research_paused", result)
         self.assertEqual(calls, ["numerical-study"])
@@ -3190,7 +3193,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             worker.dispatch('numerical-study.pause', {'reason': 'Retain an unfinished numerical question.'})
             worker.checkpoint(); worker.close()
             return 17
-        paused = research_loop.run_loop(self.root / 'paused-loop', sources=self.sources, max_rounds=1, launch=pause,
+        paused = legacy_study_test_support.run_loop(self.root / 'paused-loop', sources=self.sources, max_rounds=1, launch=pause,
             policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 2, 'quality_tolerance': 1e-9})
         self.assertEqual(paused['status'], 'numerical_research_paused', paused)
         worker = Worker(self.root / 'numerical-resumed', 'numerical-study', numerical_task=paused['numerical_task'],
@@ -3249,7 +3252,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     def launch(program, task, run):
                         result = ordinary(program, task, run)
                         return code if program == role else result
-                    result = research_loop.run_loop(self.root / (role + str(code)),
+                    result = legacy_study_test_support.run_loop(self.root / (role + str(code)),
                         sources=self.sources, max_rounds=1, launch=launch,
                         policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 2, 'quality_tolerance': 1e-9})
                     self.assertEqual(result['status'], 'stopped_by_proposer' if code == 17
@@ -3273,7 +3276,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                         path = worker.numerical_session.root / 'inputs/model.json'
                         fixture_file(path).write_bytes(fixture_file(path).read_bytes() + b' ')
                     return 17
-                result = research_loop.run_loop(self.root / ('pause-failure-' + str(corrupt)),
+                result = legacy_study_test_support.run_loop(self.root / ('pause-failure-' + str(corrupt)),
                     sources=self.sources, max_rounds=1, launch=pause,
                     policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 2, 'quality_tolerance': 1e-9})
                 self.assertEqual(calls, ['numerical-study'])
@@ -3300,7 +3303,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 ("no-check", dict(sources, checks=[]), None, "candidate_checks_required", []),
                 ("interrupted", sources, "numerical-study", "stage_incomplete", ["numerical-study"])):
             calls = []
-            result = research_loop.run_loop(self.root / name, sources=selected, policy=policy,
+            result = legacy_study_test_support.run_loop(self.root / name, sources=selected, policy=policy,
                 max_rounds=0, initial=True, launch=self.loop_launcher([], calls, failure=failure, initial=True))
             self.assertEqual((result["status"], calls), (status, expected_calls))
             self.assertFalse(result["initial_study_completed"])
@@ -3312,7 +3315,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertEqual(request["policy"], policy)
             self.assertEqual(request["sources"]["proposal_run"], str(sources["proposal_run"].resolve()))
         with self.assertRaisesRegex(ValueError, "without mixing"):
-            research_loop.run_loop(self.root / "mixed-initial", sources=self.sources,
+            legacy_study_test_support.run_loop(self.root / "mixed-initial", sources=self.sources,
                 policy=policy, max_rounds=0, initial=True, launch=lambda *args: 0)
 
     def test_driver_limit_is_operational_and_never_accepts_the_candidate(self):
@@ -3343,7 +3346,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertFalse((self.root / stage / "step-0002").exists())
 
     def test_driver_requires_frozen_outputs_even_after_successful_process_exit(self):
-        result = research_loop.run_loop(self.root / "empty", sources=self.sources,
+        result = legacy_study_test_support.run_loop(self.root / "empty", sources=self.sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
             max_rounds=1, launch=lambda *_: 0)
         self.assertEqual(result["status"], "stage_incomplete")
@@ -3366,62 +3369,21 @@ class EpisodeHandoffTest(unittest.TestCase):
         result, calls = self.run_loop("missing-completed", completed_numerical_run=self.root / "missing")
         self.assertEqual((result["status"], calls), ("stage_incomplete", []))
 
-    def test_cli_prepares_distinct_execution_connections_for_each_round(self):
-        self.cli_execution_connections(initial=False)
-
-    def test_initial_cli_prepares_distinct_connections_without_inherited_context(self):
-        self.cli_execution_connections(initial=True)
-
-    def test_initial_cli_receives_explicit_numerical_history(self):
-        self.cli_execution_connections(initial=True, previous_numerical=True)
-
-    def cli_execution_connections(self, *, initial, previous_numerical=False):
-        from autotqft.realization.numerical_execution import LocalExecution
-        pool = self.root / "pool"
-        LocalExecution.create(pool, threads=1, memory_bytes=512*1024**2)
-        policy = self.root / "loop-policy.json"
-        fixture_file(policy).write_text(json_text({"max_dimension": 256, "max_cells": 8, "max_runs": 2,
-                                    "quality_tolerance": 1e-9, "memory_bytes": 512*1024**2}))
-        args = ["research_loop", "--pool", str(pool), "--policy", str(policy), "--threads", "1",
-                "--review-after-seconds", "30", "--max-rounds", "2", "--output", str(self.root / "cli")]
-        if initial:
-            args.append("--initial")
-        if previous_numerical:
-            args.extend(['--previous-numerical-run', str(self.sources['numerical_run'])])
-        for key, value in self.sources.items():
-            if initial and key in {"numerical_run", "comparison_run", "feedback_run"}:
-                continue
-            if key == "checks":
-                for path in value: args.extend(["--check", str(path)])
-            else: args.extend(["--" + key.replace("_", "-"), str(value)])
-        connections, receipts, calls = {}, [], []
-        actor = self.loop_launcher(["continue", "stop"], calls, execution=connections, initial=initial)
-
-        def invoke(command, *, env, **kwargs):
-            program = command[command.index("--program") + 1]
-            flag = {"numerical-study": "--numerical-task", "target-comparison": "--comparison-task",
-                    "lattice-proposal": "--lattice-task"}[program]
-            task = Path(command[command.index(flag) + 1]); run = Path(command[command.index("--run-root") + 1])
-            self.assertNotIn("AUTOTQFT_NUMERICAL_CONTEXT", env)
-            if program == "numerical-study":
-                connections[str(run)] = env["AUTOTQFT_NUMERICAL_EXECUTION"]
-                receipts.append(json.loads(fixture_file(Path(connections[str(run)])).read_bytes()))
-            else:
-                self.assertNotIn("AUTOTQFT_NUMERICAL_EXECUTION", env)
-            return SimpleNamespace(returncode=actor(program, task, run))
-
-        with patch.dict(os.environ, {"AUTOTQFT_NUMERICAL_EXECUTION": "wrong-old-task.json",
-                                     "AUTOTQFT_NUMERICAL_CONTEXT": "wrong-old-context"}), \
-                patch("sys.argv", args), patch.object(research_loop, "subprocess",
-                    SimpleNamespace(run=invoke, STDOUT=-2)), patch("builtins.print"), \
-                patch.object(research_loop, "preflight", return_value={"status": "ready"}):
-            self.assertEqual(research_loop.main(), 0)
-            self.assertEqual(os.environ["AUTOTQFT_NUMERICAL_EXECUTION"], "wrong-old-task.json")
-        self.assertEqual(len(receipts), 2)
-        self.assertNotEqual(receipts[0]["session_id"], receipts[1]["session_id"])
-        self.assertNotEqual(receipts[0]["input_bindings"].get("history.json"), receipts[1]["input_bindings"]["history.json"])
-        self.assertEqual("history.json" not in receipts[0]["input_bindings"], initial and not previous_numerical)
-        self.assertTrue(all(row["allocation"]["threads"] == 1 and row["jobs"] == {} for row in receipts))
+    def test_retired_cli_refuses_initial_and_followup_before_launch(self):
+        from contextlib import redirect_stderr
+        import io
+        for initial in (False, True):
+            args = ['research_loop', '--category-root', str(self.root/'category'),
+                    '--output', str(self.root/'retired-cli')]
+            if initial:
+                args.append('--initial')
+            with self.subTest(initial=initial), patch('sys.argv', args), \
+                    redirect_stderr(io.StringIO()), patch.object(research_loop, 'make_launcher') as launch:
+                with self.assertRaises(SystemExit) as refused:
+                    research_loop.main()
+                self.assertEqual(refused.exception.code, 2)
+                launch.assert_not_called()
+                self.assertFalse((self.root/'retired-cli').exists())
 
     def test_second_continuation_preserves_both_studies_without_nested_history(self):
         self.prepare(); self.execute()

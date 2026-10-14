@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 from copy import deepcopy
-import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -17,10 +16,9 @@ import tempfile
 
 import jsonschema
 
-from autotqft.lattice.expressions import load, loads
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
-    binding, candidate_context, inherited_context, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, reference_name, REFERENCES)
+    binding, candidate_context, inherited_context, freeze_task, json_text, read_proposal_check, read_task, reference_name, REFERENCES)
 from autotqft.lattice.numerical_input import prepare_numerical_input, prepare_numerical_study
 from autotqft.realization.resource_read import read_file
 from autotqft.realization import numerical_storage as storage
@@ -1540,46 +1538,6 @@ def numerical_research(research, *, response=None):
     return deepcopy(research)
 
 
-def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
-                         category_run=None, validation=None, category_root=None, previous_numerical_run=None,
-                         research=None, candidate_reference=None):
-    """Prepare a checked candidate without supplied target answers.
-
-    The caller supplies the numerical allocation and independent check records.
-    This join does not choose a candidate or qualify a generated checker.
-    An explicit previous numerical run is reopened unchanged. Only an identical
-    physical model receives its original history; a changed model starts fresh.
-    General research enters only through research; target-aware materials
-    remain with independent comparison.
-    """
-    from autotqft.realization import numerical_program
-
-    research = numerical_research(research)
-    owners = {Path(run) for run in (category_run, category_root, proposal_run) if run is not None}
-    if previous_numerical_run is not None:
-        owners.update(storage.study_owners(previous_numerical_run))
-    storage.require_external_output(output, owners)
-    category, proposal, reviews, _ = _candidate(category_run=category_run, validation=validation, category_root=category_root,
-        proposal_run=proposal_run, revision=revision, checks=checks, candidate_reference=candidate_reference)
-    route = {"episode": None, "category": category, "checks": reviews,
-             "selected_proposal": proposal["origin"], "task_created": False, "input_bindings": None}
-    if any(definition_or_source_defects(review["report"]) for review in reviews):
-        return {**route, "status": "definition_or_source_repair_required"}
-    _legacy_numerical_model(proposal)
-    model = Path(proposal_run) / "lattice/revisions" / revision / "model.json"
-    history = None
-    if previous_numerical_run is not None:
-        old_physical = json.loads(read_file(storage.study_root(previous_numerical_run), 'inputs/model.json'))
-        numerical = reopen_numerical(previous_numerical_run, old_physical)
-        history = blind_history(numerical, _legacy_numerical_model(proposal))
-        route["previous_numerical_binding"] = numerical["ledger_binding"]
-    model, _ = materials.location(model.parent, model.name)
-    inputs = numerical_program.prepare_task(model, output, policy, history=history,
-        history_run=previous_numerical_run if history else None,
-        research=research)
-    return {**route, "status": "numerical_input_ready", "task_created": True,
-            "input_bindings": inputs, "history_studies": len(history["studies"]) if history else 0,
-            "research_context": numerical_program.research_context(inputs, history, research=research)}
 
 
 def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_run, checks,
@@ -1655,67 +1613,6 @@ def inspect_episode(**sources):
     return _episode(**sources)[0]
 
 
-def prepare_followup_task(output, *, policy, successor_revision=None, successor_checks=(), research=None, **sources):
-    """Route a recorded decision to fresh numerical input, preserving role boundaries.
-
-    The numerical side supplies policy. The lattice proposer chooses neither
-    it nor solver settings. Target or comparison feedback must not enter.
-    Informed historical evidence stays readable by independent consumers,
-    but cannot become new numerical research input.
-    """
-    from autotqft.realization import numerical_program
-
-    research = numerical_research(research)
-    owners = {Path(sources[key]) for key in
-              ('category_run', 'category_root', 'proposal_run', 'comparison_run', 'feedback_run')
-              if sources.get(key) is not None}
-    owners.update(storage.study_owners(sources['numerical_run']))
-    storage.require_external_output(output, owners)
-    episode, proposal, numerical, category_root = _episode(**sources)
-    research = numerical_research(research, response=episode["feedback"]["decision"])
-    route = {"episode": episode, "task_created": False, "input_bindings": None,
-             "selected_proposal": proposal["origin"], "prior_model_binding": episode["numerical"]["input_bindings"]["model.json"]}
-    decision = episode["decision"]
-    if decision == "stop":
-        return {**route, "status": "stopped_by_proposer"}
-    if decision in {"research", "check"}:
-        if successor_revision is not None or successor_checks:
-            raise ValueError("A research continuation cannot substitute a selected model revision.")
-        return {**route, "status": "research_continuation_required"}
-    selected = episode['feedback']['decision'].get('revision')
-    changed = decision == 'study' and selected != 'previous'
-    if not changed and (successor_revision is not None or successor_checks):
-        raise ValueError("An unchanged continuation cannot substitute a revised proposal.")
-    model = Path(sources["proposal_run"]) / "lattice/revisions" / sources["revision"] / "model.json"
-    selected_checks = episode["checks"]
-    if changed:
-        if successor_revision is not None and successor_revision != selected:
-            raise ValueError('The supplied successor differs from the lattice decision.')
-        successor_revision = selected
-        if successor_revision is None:
-            return {**route, "status": "revision_required"}
-        successor = reopen_proposal(sources["feedback_run"], successor_revision, category_root)
-        if (successor["record"]["predecessor"] != "previous" or
-                successor["record"].get("predecessor_origin") != proposal["origin"]):
-            raise ValueError("The selected revision does not descend from the response's subject.")
-        selected_checks = proposal_checks(successor_checks, successor["record"])
-        model = Path(sources["feedback_run"]) / "lattice/revisions" / successor_revision / "model.json"
-        route["selected_proposal"] = successor["origin"]
-        route["successor_checks"] = selected_checks
-        proposal = successor
-    defects = [row for review in selected_checks for row in definition_or_source_defects(review["report"])]
-    if defects:
-        return {**route, "status": "definition_or_source_repair_required"}
-    history = blind_history(numerical, _legacy_numerical_model(proposal))
-    model, _ = materials.location(model.parent, model.name)
-    inputs = numerical_program.prepare_task(model, output, policy, history=history,
-        history_run=sources['numerical_run'] if history else None,
-        research=research)
-    return {**route, "status": "numerical_input_ready", "task_created": True,
-            "input_bindings": inputs,
-            "history_studies": len(history["studies"]) if history else 0,
-            "research_context": numerical_program.research_context(inputs, history, research=research),
-            "history_scope": "same_physical_model_only; original research inputs and analyses are preserved"}
 
 
 def reopen_followup(preparation, numerical_run):
@@ -1761,7 +1658,7 @@ def main():
     for flag in ("proposal-run", "revision", "category-root", "output"):
         checks.add_argument("--" + flag, required=True)
     checks.add_argument("--check", action="append", required=True)
-    for command in ("inspect-episode", "followup"):
+    for command in ("inspect-episode",):
         selected = sub.add_parser(command)
         for flag in ("proposal-run", "revision", "numerical-run", "comparison-run", "feedback-run"):
             selected.add_argument("--" + flag, required=True)
@@ -1770,12 +1667,6 @@ def main():
         category.add_argument("--category-root")
         selected.add_argument("--validation", type=int)
         selected.add_argument("--check", action="append", required=True)
-        if command == "followup":
-            selected.add_argument("--output", required=True)
-            selected.add_argument("--policy", required=True, help="Policy supplied by the numerical side, not the proposer.")
-            selected.add_argument("--successor-revision")
-            selected.add_argument("--successor-check", action="append", default=[])
-            selected.add_argument("--numerical-research", help="Selected question/resources JSON with a target_answers declaration.")
     complete = sub.add_parser("followup-complete")
     complete.add_argument("--preparation", required=True)
     complete.add_argument("--numerical-run", required=True)
@@ -1798,13 +1689,7 @@ def main():
             "category_run", "validation", "category_root", "proposal_run", "revision", "numerical_run", "comparison_run", "feedback_run")
             if getattr(a, key) is not None}
         sources["checks"] = a.check
-        if a.command == "inspect-episode":
-            result = inspect_episode(**sources)
-        else:
-            path = Path(a.policy)
-            result = prepare_followup_task(a.output, policy=json.loads(read_file(path.parent, path.name)),
-                        successor_revision=a.successor_revision, successor_checks=a.successor_check,
-                        research=json.loads(Path(a.numerical_research).read_bytes()) if a.numerical_research else None, **sources)
+        result = inspect_episode(**sources)
     print(json_text(result), end="")
 
 

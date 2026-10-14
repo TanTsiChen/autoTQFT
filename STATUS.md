@@ -16,6 +16,13 @@ not arbitrary-ring completion, classification, model advantage or novelty.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13)
 is baseline evidence, not acceptance of the expanded matrix release or M4.
 
+Full-chain fresh Study entry retirement is locally implemented and under
+receiving. New numerical research retains the ordinary-file route; the old
+profile is restricted to original evidence and already submitted job recovery.
+The [bounded recovery report](docs/reports/fresh-study-entry-retirement-2026-10-14.md)
+records actual model and scripted native controls, scope and publication limits.
+It does not qualify release #136 or close numerical-owned obligations.
+
 | Capability | Current evidence and limit |
 | --- | --- |
 | Complete matrix verification | Shared exact owners check complete N/F and N/F/R with genuine multiplicities: selected rank-11/max-9 affine, rank-14/max-2 D(A4), rank-18/max-17 and rank-26/max-25 near-group N/F, and rank-21/max-2 quotient N/F/R. Supplied complete data are verified, not solved again; arbitrary N completion remains open. |

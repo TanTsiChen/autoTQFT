@@ -1,5 +1,7 @@
 """Physical execution, failure retention and access controls for the numerical role."""
 
+from autotqft.realization import legacy_study_test_support
+
 from copy import deepcopy
 import io
 import json
@@ -10,7 +12,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from autotqft.dshworker import Worker, WorkerRefused
+from autotqft.dshworker import WorkerRefused
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.lattice.expressions import load
 from autotqft.realization import dense_reference as dense, numerical_program as numerical
 
@@ -48,7 +51,7 @@ class NumericalProgramTest(unittest.TestCase):
         document, charges = periodic_model('spinless_fermion', (8,), complex_hopping=True)
         self.source = self.root/'mixed-method-model.json'
         self.source.write_bytes(numerical.encoded(document))
-        numerical.prepare_task(self.source, self.root/'mixed-method-input',
+        legacy_study_test_support.prepare_task(self.source, self.root/'mixed-method-input',
             {**POLICY, 'memory_bytes': 2**30})
         self.worker = Worker(self.root/'mixed-method-run', 'numerical-study',
                              numerical_task=self.root/'mixed-method-input')
@@ -90,7 +93,7 @@ class NumericalProgramTest(unittest.TestCase):
         document['instance'].update(shape=[1, 1], parameters={'x': 0, 'y': 0})
         source = self.root/'chern.json'
         source.write_bytes(numerical.encoded(document))
-        numerical.prepare_task(source, self.root/'chern-input', {**POLICY, 'max_runs': 100})
+        legacy_study_test_support.prepare_task(source, self.root/'chern-input', {**POLICY, 'max_runs': 100})
         self.worker = Worker(self.root/'chern-run', 'numerical-study', numerical_task=self.root/'chern-input')
         self.chern_parameters = list(self.worker.numerical_session.document['instance']['parameters'])
 
@@ -142,7 +145,7 @@ class NumericalProgramTest(unittest.TestCase):
                 json.loads(session.resources[r['resource']]), ledger['input_bindings'])
         from autotqft.realization.study_handoff import blind_history
         original = self.worker
-        numerical.prepare_task(self.root/'chern.json', self.root/'chern-history-input',
+        legacy_study_test_support.prepare_task(self.root/'chern.json', self.root/'chern-history-input',
             {**POLICY, 'max_runs': 0}, history=blind_history(reopened, session.document), history_run=original.run_root)
         self.worker = Worker(self.root/'chern-history-run', 'numerical-study', numerical_task=self.root/'chern-history-input')
         with patch.object(dense, 'solve', side_effect=AssertionError('No new ED in historical response')):
@@ -192,7 +195,7 @@ class NumericalProgramTest(unittest.TestCase):
         document['instance'].update(shape=[1, 1], parameters={'x': 0, 'y': 0, 'z': -1})
         source = self.root/'berry.json'
         source.write_bytes(numerical.encoded(document))
-        numerical.prepare_task(source, self.root/'berry-input', {**POLICY, 'max_runs': max_runs})
+        legacy_study_test_support.prepare_task(source, self.root/'berry-input', {**POLICY, 'max_runs': max_runs})
         self.worker = Worker(self.root/'berry-run', 'numerical-study', numerical_task=self.root/'berry-input')
         self.berry_parameters = [t['coefficient']['parameter'] for t in self.worker.numerical_session.document['terms'][:3]]
 
@@ -262,7 +265,7 @@ class NumericalProgramTest(unittest.TestCase):
         document['instance'].update(shape=[1, 1], parameters={'xa': .7, 'ya': 0, 'xb': .2, 'yb': 0})
         source = self.root/'interacting.json'
         source.write_bytes(numerical.encoded(document))
-        numerical.prepare_task(source, self.root/'interacting-input', {**POLICY, 'max_runs': 64})
+        legacy_study_test_support.prepare_task(source, self.root/'interacting-input', {**POLICY, 'max_runs': 64})
         self.worker = Worker(self.root/'interacting-run', 'numerical-study', numerical_task=self.root/'interacting-input')
         session = self.worker.numerical_session
         fields = [t['coefficient']['parameter'] for t in session.document['terms']
@@ -376,7 +379,7 @@ class NumericalProgramTest(unittest.TestCase):
         document['instance'].update(shape=[1, 1], parameters={})
         source = self.root/'three-cycle.json'
         source.write_bytes(numerical.encoded(document))
-        numerical.prepare_task(source, self.root/'cycle-input', POLICY)
+        legacy_study_test_support.prepare_task(source, self.root/'cycle-input', POLICY)
         self.worker = Worker(self.root/'cycle-run', 'numerical-study', numerical_task=self.root/'cycle-input')
         experiment_id = self.call('create_experiment', reason='Full eight-dimensional coordinate-action control.')['experiment_id']
         self.assertEqual(self.call('run', experiment_id=experiment_id)['status'], 'computed')
@@ -725,7 +728,7 @@ class NumericalProgramTest(unittest.TestCase):
         doc['instance']['parameters'] = {'J': 1}
         self.source.write_bytes(numerical.encoded(doc))
         policy = {**POLICY, 'max_runs': 5}
-        numerical.prepare_task(self.source, self.root/'size-input', policy)
+        legacy_study_test_support.prepare_task(self.source, self.root/'size-input', policy)
         self.worker = Worker(self.root/'size-run', 'numerical-study', numerical_task=self.root/'size-input')
         session = self.worker.numerical_session
         coupling_name = next(iter(session.document['instance']['parameters']))
@@ -830,7 +833,7 @@ class NumericalProgramTest(unittest.TestCase):
         with patch.object(topo, 'compare_relative_twists', side_effect=AssertionError('Reopening must not recompute')), \
              patch.object(topo, 'compare_generator_s', side_effect=AssertionError('Reopening must not recompute S')):
             original = reopen_numerical(self.worker.run_root, session.document)
-        numerical.prepare_task(self.source, self.root/'size-history', policy,
+        legacy_study_test_support.prepare_task(self.source, self.root/'size-history', policy,
             history=blind_history(original, session.document))
         self.worker = Worker(self.root/'size-history-run', 'numerical-study', numerical_task=self.root/'size-history')
         historical = deepcopy(options)
@@ -898,7 +901,7 @@ class NumericalProgramTest(unittest.TestCase):
         report = numerical_report(self.worker.run_root, base=self.root)
         self.assertIn('complex two-cut overlap (S unresolved)', report)
         self.assertIn('conditional complex three-cut S', report)
-        numerical.prepare_task(self.source, self.root/'cut-history-input', POLICY,
+        legacy_study_test_support.prepare_task(self.source, self.root/'cut-history-input', POLICY,
                                history=blind_history(original, session.document))
         self.worker = Worker(self.root/'cut-history', 'numerical-study', numerical_task=self.root/'cut-history-input')
         for request, expected in zip(requests, outputs):
@@ -1007,7 +1010,7 @@ class NumericalProgramTest(unittest.TestCase):
         report = numerical_report(self.worker.run_root, base=self.root)
         self.assertIn('complex two-cut overlap (S unresolved)', report)
         self.assertIn('conditional complex three-cut S', report)
-        numerical.prepare_task(self.source, self.root/'refinement-history-input', POLICY,
+        legacy_study_test_support.prepare_task(self.source, self.root/'refinement-history-input', POLICY,
             history=blind_history(original, session.document))
         self.worker = Worker(self.root/'refinement-history', 'numerical-study', numerical_task=self.root/'refinement-history-input')
         for request, expected in zip(requests, results):
@@ -1085,7 +1088,7 @@ class NumericalProgramTest(unittest.TestCase):
         self.document["id"] = "RESTRICTED_TARGET_CANARY"
         self.document["source_map"] = {"private_path": "RESTRICTED_SOURCE_CANARY"}
         self.source.write_bytes(numerical.encoded(self.document))
-        numerical.prepare_task(self.source, self.root / "input", POLICY)
+        legacy_study_test_support.prepare_task(self.source, self.root / "input", POLICY)
         self.worker = Worker(self.root / "run", "numerical-study", numerical_task=self.root / "input")
 
     def call(self, verb, **params):
@@ -1181,7 +1184,7 @@ class NumericalProgramTest(unittest.TestCase):
         self.worker.checkpoint()
         retained = reopen_numerical(self.worker.run_root, s.document)
         history = blind_history(retained, s.document)
-        numerical.prepare_task(self.source, self.root/'correlation-input', {**POLICY, 'max_runs': 0}, history=history)
+        legacy_study_test_support.prepare_task(self.source, self.root/'correlation-input', {**POLICY, 'max_runs': 0}, history=history)
         worker = Worker(self.root/'correlation-run', 'numerical-study', numerical_task=self.root/'correlation-input')
         with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Text history cannot load a ket')):
             new = worker.dispatch('numerical-study.analyze_correlations',
@@ -1289,7 +1292,7 @@ class NumericalProgramTest(unittest.TestCase):
         self.worker.checkpoint()
         original = dict(session.resources)
         reopened = reopen_numerical(self.worker.run_root, session.document)
-        numerical.prepare_task(self.source, self.root/'source-estimate-history',
+        legacy_study_test_support.prepare_task(self.source, self.root/'source-estimate-history',
             {**POLICY, 'max_runs': 0}, history=blind_history(reopened, session.document))
         later = Worker(self.root/'source-estimate-later', 'numerical-study',
                        numerical_task=self.root/'source-estimate-history')
@@ -1368,7 +1371,7 @@ class NumericalProgramTest(unittest.TestCase):
         with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No ket load for historical moments')), \
              patch.object(dense, 'solve', side_effect=AssertionError('No historical solve')):
             reopened = reopen_numerical(self.worker.run_root, session.document)
-            numerical.prepare_task(self.source, self.root/'correlation-method-history-input',
+            legacy_study_test_support.prepare_task(self.source, self.root/'correlation-method-history-input',
                 {**POLICY, 'max_runs': 0, 'memory_bytes': 2**30}, history=blind_history(reopened, session.document))
             self.worker = Worker(self.root/'correlation-method-history-run', 'numerical-study',
                                  numerical_task=self.root/'correlation-method-history-input')
@@ -1387,7 +1390,7 @@ class NumericalProgramTest(unittest.TestCase):
     def test_correlations_bind_union_columns_and_each_source_quality(self):
         from autotqft.lattice.model import interpret
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
-        numerical.prepare_task(self.source, self.root/'correlation-union-input', {**POLICY, 'memory_bytes': 2**30})
+        legacy_study_test_support.prepare_task(self.source, self.root/'correlation-union-input', {**POLICY, 'memory_bytes': 2**30})
         self.worker = Worker(self.root/'correlation-union-run', 'numerical-study', numerical_task=self.root/'correlation-union-input')
         s, experiment_ids = self.worker.numerical_session, []
         for momentum, tolerance in ((0, 1e-9), (1, 1e-11)):
@@ -1432,7 +1435,7 @@ class NumericalProgramTest(unittest.TestCase):
                 limitations='Finite sum rule only.', next_questions='None for this control.')
             self.worker.checkpoint()
             reopened = reopen_numerical(self.worker.run_root, s.document)
-        numerical.prepare_task(self.source, self.root/'correlation-union-history', {**POLICY, 'max_runs': 0},
+        legacy_study_test_support.prepare_task(self.source, self.root/'correlation-union-history', {**POLICY, 'max_runs': 0},
                                history=blind_history(reopened, s.document))
         later = Worker(self.root/'correlation-union-later', 'numerical-study', numerical_task=self.root/'correlation-union-history')
         with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No historical arrays supplied')):
@@ -1486,7 +1489,7 @@ class NumericalProgramTest(unittest.TestCase):
         # measurement/state association without copying or loading a ket.
         for generation in range(2):
             history = blind_history(reopened, session.document)
-            numerical.prepare_task(self.source, self.root/f'entropy-input-{generation}', {**POLICY, 'max_runs': 0}, history=history)
+            legacy_study_test_support.prepare_task(self.source, self.root/f'entropy-input-{generation}', {**POLICY, 'max_runs': 0}, history=history)
             self.worker = Worker(self.root/f'entropy-run-{generation}', 'numerical-study',
                                  numerical_task=self.root/f'entropy-input-{generation}')
             samples = [{**s, 'measurement': 'history/s0001/'+s['measurement']} if generation == 0 else s for s in samples]
@@ -1516,7 +1519,7 @@ class NumericalProgramTest(unittest.TestCase):
                                    ledger['input_bindings'])
 
     def test_entropy_refinement_uses_the_full_sector_union_not_its_anchor(self):
-        numerical.prepare_task(self.source, self.root/'entropy-union-input', {**POLICY, 'memory_bytes': 2**30})
+        legacy_study_test_support.prepare_task(self.source, self.root/'entropy-union-input', {**POLICY, 'memory_bytes': 2**30})
         self.worker = Worker(self.root/'entropy-union-run', 'numerical-study', numerical_task=self.root/'entropy-union-input')
         charges = [{'kind': 'sum', 'local_values': [[0, 1]]*4}]
         experiment_ids = []
@@ -1629,7 +1632,7 @@ class NumericalProgramTest(unittest.TestCase):
         with patch.object(numerical, 'retained_frame', side_effect=AssertionError('No state loading on text analysis')), \
              patch.object(dense, 'solve', side_effect=AssertionError('No new solve on history')):
             reopened = reopen_numerical(self.worker.run_root, session.document)
-            numerical.prepare_task(self.source, self.root/'mixed-history-input',
+            legacy_study_test_support.prepare_task(self.source, self.root/'mixed-history-input',
                 {**POLICY, 'max_runs': 0, 'memory_bytes': 2**30}, history=blind_history(reopened, session.document))
             self.worker = Worker(self.root/'mixed-history-run', 'numerical-study',
                                  numerical_task=self.root/'mixed-history-input')
@@ -1648,7 +1651,7 @@ class NumericalProgramTest(unittest.TestCase):
     def test_union_identity_and_precision_follow_contributing_saved_columns(self):
         from autotqft.realization import mps, observables as obs
         from autotqft.realization.study_handoff import reopen_numerical
-        numerical.prepare_task(self.source, self.root/'source-input', {**POLICY, 'memory_bytes': 2**30})
+        legacy_study_test_support.prepare_task(self.source, self.root/'source-input', {**POLICY, 'memory_bytes': 2**30})
         self.worker = Worker(self.root/'source-run', 'numerical-study', numerical_task=self.root/'source-input')
         session, experiment_ids = self.worker.numerical_session, []
         charges = [{'kind': 'sum', 'local_values': [[0, 1]]*4}]
@@ -1721,7 +1724,7 @@ class NumericalProgramTest(unittest.TestCase):
     def test_entropy_region_uses_selected_column_across_union_prefixes_and_text_history(self):
         from autotqft.realization import mps
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
-        numerical.prepare_task(self.source, self.root/'entropy-column-input', {**POLICY, 'memory_bytes': 2**30})
+        legacy_study_test_support.prepare_task(self.source, self.root/'entropy-column-input', {**POLICY, 'memory_bytes': 2**30})
         self.worker = Worker(self.root/'entropy-column-run', 'numerical-study',
                              numerical_task=self.root/'entropy-column-input')
         charges = [{'kind': 'sum', 'local_values': [[0, 1]]*4}]
@@ -1772,7 +1775,7 @@ class NumericalProgramTest(unittest.TestCase):
                 self.worker.checkpoint()
                 reopened = reopen_numerical(self.worker.run_root, current.document)
             if generation == 0:
-                numerical.prepare_task(self.source, self.root/'entropy-column-history', {**POLICY, 'max_runs': 0},
+                legacy_study_test_support.prepare_task(self.source, self.root/'entropy-column-history', {**POLICY, 'max_runs': 0},
                     history=blind_history(reopened, current.document))
                 self.worker = Worker(self.root/'entropy-column-followup', 'numerical-study',
                                      numerical_task=self.root/'entropy-column-history')
@@ -1823,7 +1826,7 @@ class NumericalProgramTest(unittest.TestCase):
                     self.call('compare_measurements', samples=[samples[0], different], **options)
 
     def test_entropy_geometry_comparison_separates_width_length_and_boundary(self):
-        numerical.prepare_task(self.source, self.root/'geometry-input', {**POLICY, 'max_runs': 6})
+        legacy_study_test_support.prepare_task(self.source, self.root/'geometry-input', {**POLICY, 'max_runs': 6})
         self.worker = Worker(self.root/'geometry-run', 'numerical-study', numerical_task=self.root/'geometry-input')
         samples = []
         for shape, periodic in (([1, 2], [True, True]), ([2, 2], [True, True]),
@@ -1864,7 +1867,7 @@ class NumericalProgramTest(unittest.TestCase):
         expected = {'entropy_nats': -probability*np.log(probability)-(1-probability)*np.log(1-probability),
                     'renyi2_nats': -np.log(.75)}
         self.source.write_bytes(numerical.encoded(doc))
-        numerical.prepare_task(self.source, self.root/'area-input', {**POLICY, 'max_runs': 5})
+        legacy_study_test_support.prepare_task(self.source, self.root/'area-input', {**POLICY, 'max_runs': 5})
         self.worker = Worker(self.root/'area-run', 'numerical-study', numerical_task=self.root/'area-input')
         session = self.worker.numerical_session
         samples = []
@@ -1902,7 +1905,7 @@ class NumericalProgramTest(unittest.TestCase):
             limitations='This disconnected partition is not TEE.', next_questions='Other physical claims need their own evidence.')
         self.worker.checkpoint()
         reopened = reopen_numerical(self.worker.run_root, session.document)
-        numerical.prepare_task(self.source, self.root/'history-input', POLICY, history=blind_history(reopened, session.document))
+        legacy_study_test_support.prepare_task(self.source, self.root/'history-input', POLICY, history=blind_history(reopened, session.document))
         self.worker = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
         with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Text history has no arrays')):
             for quantity, result in results.items():
@@ -1921,7 +1924,7 @@ class NumericalProgramTest(unittest.TestCase):
                         "text": json.dumps({"method": "Compare the finite spectrum and original error evidence."})}}}
         if not legacy:
             research['target_answers'] = 'not_supplied'
-        numerical.prepare_task(self.source, self.root / "informed-input", POLICY, research=research)
+        legacy_study_test_support.prepare_task(self.source, self.root / "informed-input", POLICY, research=research)
         self.worker = Worker(self.root / "informed-run", "numerical-study",
                              numerical_task=self.root / "informed-input")
         return research
@@ -1949,7 +1952,7 @@ class NumericalProgramTest(unittest.TestCase):
         malformed = deepcopy(research)
         malformed['resources']['../escape.json'] = malformed['resources'].pop('hypothesis.json')
         with self.assertRaises(ValueError):
-            numerical.prepare_task(self.source, self.root / 'bad-research', POLICY, research=malformed)
+            legacy_study_test_support.prepare_task(self.source, self.root / 'bad-research', POLICY, research=malformed)
 
     def test_direct_preparation_and_worker_refuse_target_context(self):
         for ordinal, (exposure, kind) in enumerate([
@@ -1963,10 +1966,10 @@ class NumericalProgramTest(unittest.TestCase):
             with self.subTest(exposure=exposure, kind=kind):
                 rejected = self.root / ('rejected-%s' % ordinal)
                 with self.assertRaises(ValueError):
-                    numerical.prepare_task(self.source, rejected, POLICY, research=research)
+                    legacy_study_test_support.prepare_task(self.source, rejected, POLICY, research=research)
                 self.assertFalse(rejected.exists())
                 staged = self.root / ('staged-%s' % ordinal)
-                numerical.prepare_task(self.source, staged, POLICY)
+                legacy_study_test_support.prepare_task(self.source, staged, POLICY)
                 (staged/'research.json').write_bytes(numerical.encoded(research))
                 with self.assertRaises(ValueError):
                     Worker(self.root / ('worker-%s' % ordinal), 'numerical-study', numerical_task=staged)
@@ -1991,7 +1994,7 @@ class NumericalProgramTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
             handoff.blind_history(study, physical)
         with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
-            numerical.prepare_task(self.source, self.root / 'informed-history', {**POLICY, 'max_runs': 0},
+            legacy_study_test_support.prepare_task(self.source, self.root / 'informed-history', {**POLICY, 'max_runs': 0},
                                    history=history, history_run=self.worker.run_root)
         self.assertFalse((self.root/'informed-history').exists())
         # A manually staged task cannot bypass the public preparation check.
@@ -2262,7 +2265,7 @@ class NumericalProgramTest(unittest.TestCase):
     def test_context_refuses_changed_policy_and_recovers_uncheckpointed_writes(self):
         experiment_id = self.call("create_experiment", shape=[1, 1], reason="Retained initial choice.")
         self.worker.checkpoint()
-        numerical.prepare_task(self.source, self.root / "changed-input", {**POLICY, "max_runs": 4})
+        legacy_study_test_support.prepare_task(self.source, self.root / "changed-input", {**POLICY, "max_runs": 4})
         self.call("run", experiment_id=experiment_id["experiment_id"])
         with self.assertRaisesRegex(ValueError, "active writer"):
             Worker(self.root / "incomplete", "numerical-study", numerical_task=self.root / "input",
@@ -2313,20 +2316,23 @@ class NumericalProgramTest(unittest.TestCase):
                 serve(io.StringIO("\n".join(frames) + "\n"), io.StringIO())
             return directory
 
-        original = turn("errors-original", [("read", {"resource": "unprovided"}),
-            ("create_experiment", {"shape": [1, 1], "reason": "Retain one finite experiment."})])
+        self.worker.dispatch('numerical-study.create_experiment',
+            {'shape': [1, 1], 'reason': 'Original finite evidence for recovery.'})
+        self.worker.dispatch('numerical-study.run', {'experiment_id': 'p0001'})
+        self.worker.checkpoint(); self.worker.close()
+        original = turn("errors-original", [("read", {"resource": "unprovided"})], self.worker.run_root)
         before = {p.relative_to(original): hashlib.sha256(p.read_bytes()).hexdigest()
                   for p in original.rglob("*") if p.is_file() and p.name != 'storage.json'}
         physical = self.worker.numerical_session.document
         initial = reopen_numerical(original, physical, stage="research")["request_errors"]
         self.assertEqual(len(initial), 1)
-        continued = turn("errors-continued", [("run", {"experiment_id": "unknown"})], original)
+        continued = turn("errors-continued", [("read", {"resource": "unknown"})], original)
         inherited = reopen_numerical(continued, physical, stage="research")["request_errors"]
         self.assertEqual(len(inherited), 2)
         self.assertEqual(inherited[:1], initial)
         current_errors = json.loads((continued / "worker/ledger.json").read_bytes())["errors"]
         self.assertEqual(len(current_errors), 1)
-        final = turn("errors-final", [("run", {"experiment_id": "p0001"}),
+        final = turn("errors-final", [("read", {"resource": "runs/p0001/record.json"}),
             ("analyze", {"observations": "Original finite experiment completed.",
                          "limitations": "No bulk conclusion.", "next_questions": "Other sizes."})], continued)
         self.assertEqual(reopen_numerical(final, physical)["request_errors"], inherited)
@@ -2382,7 +2388,7 @@ class NumericalProgramTest(unittest.TestCase):
         from autotqft.realization.study_handoff import reopen_numerical
         memory = 256 * 2**20
         task = self.root / 'one-solve-task'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1, 'memory_bytes': memory})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_runs': 1, 'memory_bytes': memory})
         self.worker = Worker(self.root / 'preflight-run', 'numerical-study', numerical_task=task)
         with patch.object(dense, 'solve') as solve:
             for _ in range(3):
@@ -2417,7 +2423,7 @@ class NumericalProgramTest(unittest.TestCase):
 
     def test_zero_solve_budget_still_retains_preflight_nonresults(self):
         task = self.root / 'no-solve-task'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 0})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_runs': 0})
         self.worker = Worker(self.root / 'no-solve-run', 'numerical-study', numerical_task=task)
         p = self.call('create_experiment', shape=[100, 100], reason='Record an out-of-scope geometry without running.')
         with patch.object(dense, 'solve') as solve:
@@ -2617,7 +2623,7 @@ class DirectExperimentTest(unittest.TestCase):
         self.source.write_bytes(numerical.encoded(translated_chain("fermion_massive", 3)))
         self.policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 5,
                        "quality_tolerance": 1e-9, "memory_bytes": 2**30}
-        numerical.prepare_task(self.source, self.root / "task", self.policy)
+        legacy_study_test_support.prepare_task(self.source, self.root / "task", self.policy)
         self.worker = Worker(self.root / "run", "numerical-study", numerical_task=self.root / "task")
 
     def call(self, verb, **params):
@@ -2805,7 +2811,7 @@ class DirectExperimentTest(unittest.TestCase):
             term["coefficient"] = 0
         source = self.root / "zero-model.json"
         source.write_bytes(numerical.encoded(document))
-        numerical.prepare_task(source, self.root / "zero-task", self.policy)
+        legacy_study_test_support.prepare_task(source, self.root / "zero-task", self.policy)
         self.worker = Worker(self.root / "zero-run", "numerical-study", numerical_task=self.root / "zero-task")
         # A legitimate full orthonormal eigenbasis of H=0. Supply it at the
         # native solver boundary, before validation and immutable archiving.
@@ -2947,7 +2953,7 @@ class IndependentResearchTest(unittest.TestCase):
             self.assertIsNone(incomplete['bulk_gap'])
             reopened = self.freeze(worker)
         session = worker.numerical_session
-        numerical.prepare_task(self.source, self.root/'mixed-size-input', session.policy,
+        legacy_study_test_support.prepare_task(self.source, self.root/'mixed-size-input', session.policy,
             history=blind_history(reopened, session.document), history_run=worker.run_root)
         continued = Worker(self.root/'mixed-size-run', 'numerical-study', numerical_task=self.root/'mixed-size-input')
         prefix = 'history/s0001/'
@@ -3006,7 +3012,7 @@ class IndependentResearchTest(unittest.TestCase):
             self.assertIsNone(value['topological_GSD'])
             reopened = self.freeze(worker)
         session = worker.numerical_session
-        numerical.prepare_task(self.source, self.root/'union-size-input', session.policy,
+        legacy_study_test_support.prepare_task(self.source, self.root/'union-size-input', session.policy,
             history=blind_history(reopened, session.document), history_run=worker.run_root)
         continued = Worker(self.root/'union-size-run', 'numerical-study', numerical_task=self.root/'union-size-input')
         with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('Historical union analysis needs no H')):
@@ -3068,7 +3074,7 @@ class IndependentResearchTest(unittest.TestCase):
         from autotqft.realization.study_handoff import blind_history
         history = blind_history(reopened, worker.numerical_session.document)
         next_task = self.root/'joint-history-task'
-        numerical.prepare_task(self.source, next_task, {'max_dimension': 10, 'max_cells': 6, 'max_runs': 0,
+        legacy_study_test_support.prepare_task(self.source, next_task, {'max_dimension': 10, 'max_cells': 6, 'max_runs': 0,
             'quality_tolerance': 1e-9, 'memory_bytes': 2**30}, history=history, history_run=worker.run_root)
         continued = Worker(self.root/'joint-history-run', 'numerical-study', numerical_task=next_task)
         with patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('Historical union reuses states')):
@@ -3184,7 +3190,7 @@ class IndependentResearchTest(unittest.TestCase):
             reopened = self.freeze(worker)
             numerical.validate_history(blind_history(reopened, session.document), session.document)
         self.assertEqual(len(reopened['sector_analyses']), 2)
-        numerical.prepare_task(self.source, self.root/'sector-followup-input', session.policy,
+        legacy_study_test_support.prepare_task(self.source, self.root/'sector-followup-input', session.policy,
             history=blind_history(reopened, session.document), history_run=worker.run_root)
         followup = Worker(self.root/'sector-followup', 'numerical-study', numerical_task=self.root/'sector-followup-input')
         with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('Historical sector comparison must not compile H')), \
@@ -3286,7 +3292,7 @@ class IndependentResearchTest(unittest.TestCase):
 
     def worker(self, **limits):
         policy = {"max_dimension": 16, "max_cells": 1, "max_runs": 2, "quality_tolerance": 1e-9, **limits}
-        numerical.prepare_task(self.source, self.root / "task", policy)
+        legacy_study_test_support.prepare_task(self.source, self.root / "task", policy)
         return Worker(self.root / "run", "numerical-study", numerical_task=self.root / "task")
 
     def call(self, worker, verb, **args):
@@ -3303,7 +3309,7 @@ class IndependentResearchTest(unittest.TestCase):
     def test_retired_policy_cannot_silently_change_meaning_in_a_new_task(self):
         policy = {**POLICY, "first_round": {"version": 1, "multiplet_ratio_max": .1, "max_probe_elements": 1000000}}
         with self.assertRaisesRegex(ValueError, "retired"):
-            numerical.prepare_task(self.source, self.root / "task", policy)
+            legacy_study_test_support.prepare_task(self.source, self.root / "task", policy)
         self.assertFalse((self.root / "task").exists())
         import subprocess, sys
         command = [sys.executable, "-B", "-m", "autotqft.realization.numerical_program", "--model", str(self.source),
@@ -3311,7 +3317,7 @@ class IndependentResearchTest(unittest.TestCase):
                    "--quality-tolerance", "1e-9", "--first-round"]
         result = subprocess.run(command, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("unrecognized arguments", result.stderr)
+        self.assertIn("Only retained execute/execute-measurement stages", result.stderr)
         self.assertFalse((self.root / "task").exists())
 
     def test_unavailable_declared_size_preserves_fss_and_does_not_block_freezing(self):
@@ -3454,7 +3460,7 @@ class HistoricalFrameTest(unittest.TestCase):
         document['id'] = 'TARGET_INFORMATION_NOT_FOR_NUMERICAL_HISTORY'
         self.source.write_bytes(numerical.encoded(document))
         self.policy = {**POLICY, 'max_dimension': 16, 'max_cells': 2, 'memory_bytes': 512*2**20}
-        numerical.prepare_task(self.source, self.root/'original-input', self.policy)
+        legacy_study_test_support.prepare_task(self.source, self.root/'original-input', self.policy)
         self.original = Worker(self.root/'original', 'numerical-study', numerical_task=self.root/'original-input')
         for shape in ([1, 1], [1, 2]):
             experiment_id = self.call(self.original, 'create_experiment', shape=shape, reason='Two small original physical instances.')
@@ -3477,7 +3483,7 @@ class HistoricalFrameTest(unittest.TestCase):
         previous = previous or self.original
         physical = previous.numerical_session.document
         history = blind_history(reopen_numerical(previous.run_root, physical), physical)
-        numerical.prepare_task(self.source, self.root/(name+'-input'), self.policy, history=history,
+        legacy_study_test_support.prepare_task(self.source, self.root/(name+'-input'), self.policy, history=history,
                                history_run=previous.run_root if frames else None)
         return Worker(self.root/name, 'numerical-study', numerical_task=self.root/(name+'-input'))
 
@@ -3621,7 +3627,7 @@ class HistoricalFrameTest(unittest.TestCase):
 
     def test_compact_complete_history_keeps_original_margins_without_inventing_selection(self):
         from autotqft.realization import low_energy
-        numerical.prepare_task(self.source, self.root/'compact-input', self.policy)
+        legacy_study_test_support.prepare_task(self.source, self.root/'compact-input', self.policy)
         compact = Worker(self.root/'compact', 'numerical-study', numerical_task=self.root/'compact-input')
         # The original complete-spectrum writer predates heuristic selection and
         # modern subspace assessments. Exercise its actual compact output.
@@ -3682,7 +3688,7 @@ class HistoricalFrameTest(unittest.TestCase):
         self.source.write_bytes(numerical.encoded(source))
         self.policy['low_energy'] = {'dense_pilot_max_dimension': 4, 'initial_count': 2,
             'max_count': 8, 'memory_bytes': self.policy['memory_bytes']}
-        numerical.prepare_task(self.source, self.root/'partial-input', self.policy)
+        legacy_study_test_support.prepare_task(self.source, self.root/'partial-input', self.policy)
         partial = Worker(self.root/'partial', 'numerical-study', numerical_task=self.root/'partial-input')
         self.call(partial, 'create_experiment', method='matrix_free', reason='A real partial-frame history control.')
         result = self.call(partial, 'run', experiment_id='p0001')
@@ -3725,7 +3731,7 @@ class HistoricalFrameTest(unittest.TestCase):
         altered = deepcopy(history)
         altered['studies'][0]['ledger_binding']['sha256'] = '0'*64
         with self.assertRaisesRegex(ValueError, 'complete original'):
-            numerical.prepare_task(self.source, self.root/'wrong-input', self.policy, history=altered,
+            legacy_study_test_support.prepare_task(self.source, self.root/'wrong-input', self.policy, history=altered,
                                    history_run=self.original.run_root)
         next_worker = self.followup('inventory')
         with self.assertRaises(WorkerRefused):

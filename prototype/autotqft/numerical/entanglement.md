@@ -91,3 +91,54 @@ another region, width, state refinement or method could distinguish the
 remaining physical explanations. An unresolved entropy constant does not
 erase other positive evidence of intrinsic order, and agreement with an
 entropy constant does not establish order by itself.
+
+## Physical coordinates in numerical calls
+
+Select a physical region using the contract's positions and boundaries; then
+use `region = basis.indices(physical_factors)`, where each factor is
+`(cell_coordinates, basis_site_name)`. ED and MPS use this same lookup. The
+basis saved with a state defines its current chain order. After a measurement
+rearrangement, use `ordered_basis.indices(physical_factors)` instead of reusing
+the old integers. For a contract `geometry.torus_band(...)` result, retain
+`[geometry.factors[i] for i in band['factor_indices']]` as the physical selection.
+This lookup does not decide whether the region is suitable for TEE or MES.
+For lifted rectangular patches, `geometry.window(bounds)` includes basis
+offsets and reports full-period identifications and open-cell-box contact.
+The [entanglement notes](entanglement.md) explain region and method choices
+when needed; entropy arithmetic does not certify their physical applicability.
+
+## Conditional modular routes
+
+The two-cut phase-fixed representative is conditional on physical oriented
+cuts and their label/Abelian-anchor choices; it is not automatically a uniquely
+labelled S. With three suitable cycles and their explicit assumptions,
+`modular.s_from_three_cuts` consumes the three measured cross-overlap matrices.
+See `help(modular)` and the extraction functions for conventions and limitations.
+These built-in formulas are not an exhaustive list of extraction methods. MES
+is required by these cut-based formulas, not by every possible S/T route. Choose
+a method for its physical assumptions and feasible measurements. An unavailable
+rotation or an unqualified cut excludes that route, not the observable in
+principle; report which route was examined and what remains unmeasured.
+No T follows from two-cut overlaps alone. For the physical-action route, the
+operation and its applicability are a separate measurement, not a guessed site
+permutation.
+
+## Comparing cuts and physical rays
+
+For a cut-width comparison at one physical instance, first distinguish the
+same physical operation from a different action or oriented cycle. Use actual
+cross-overlaps after aligning physical coordinates; equal array shapes and
+coefficient labels do not identify rays. If `A` and `B` are two full frames of
+the same span, `G = A.conj().T @ A`, `K = A.conj().T @ B`, and the standard
+linear solve `P = scipy.linalg.solve(G, K)` expresses `B = A @ P`. Raw action
+matrices then transform as `M_B = P.conj().T @ M_A @ P`. Check the actual span
+residual and conditioning before using that equality; for native MPS the
+Gram-based squared residual has the cancellation limit described above.
+This is a coordinate-consistency check, **not** evidence that the individual
+MES rays are stable under changing the cut. For that question inspect normalized
+physical ray overlaps, phase/permutation correspondences, ambiguities, and the
+remaining complex action differences. Keep the original finite rays and Gram
+matrices. Neither a full basis change nor an arbitrary best label match establishes
+anyon identification or turns a supplied action into a modular operation.
+These are compositions of the existing overlaps and standard linear algebra;
+no separate comparison mode or state-solver record is needed.

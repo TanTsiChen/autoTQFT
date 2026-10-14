@@ -24,6 +24,16 @@ The [bounded recovery report](docs/reports/fresh-study-entry-retirement-2026-10-
 records actual model and scripted native controls, scope and publication limits.
 It does not qualify release #136 or close numerical-owned obligations.
 
+The [capped-boson lattice-family research](docs/reports/lattice-family-size-receiving-2026-10-14.md)
+has completed two numerical/comparison/lattice-feedback episodes. Original
+L=2/L=4 spectra and full local compressions support mixed finite endpoint
+evidence. New L=6 variational states have measured accuracy limits and supply
+no complete low-energy window, gap or TQFT identification. The actual lattice
+proposer retains the candidate and a further `study` question; that decision is
+received without automatically launching another calculation. Experimental
+transport, local-algebra and grouped-variance methods remain research products,
+and publication is separate from receiving and release #136.
+
 | Capability | Current evidence and limit |
 | --- | --- |
 | Complete matrix verification | Shared exact owners check complete N/F and N/F/R with genuine multiplicities: selected rank-11/max-9 affine, rank-14/max-2 D(A4), rank-18/max-17 and rank-26/max-25 near-group N/F, and rank-21/max-2 quotient N/F/R. Supplied complete data are verified, not solved again; arbitrary N completion remains open. |

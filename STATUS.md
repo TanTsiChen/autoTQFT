@@ -16,8 +16,9 @@ not arbitrary-ring completion, classification, model advantage or novelty.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13)
 is baseline evidence, not acceptance of the expanded matrix release or M4.
 
-Full-chain fresh Study entry retirement is published in
-[PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290) for independent review. New numerical research retains the ordinary-file route; the old
+Full-chain fresh Study entry retirement is independently reviewed, numerically
+received and merged in [PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290)
+at `9035dbb03`. New numerical research retains the ordinary-file route; the old
 profile is restricted to original evidence and already submitted job recovery.
 The [bounded recovery report](docs/reports/fresh-study-entry-retirement-2026-10-14.md)
 records actual model and scripted native controls, scope and publication limits.
@@ -596,6 +597,14 @@ Both delivered studies pass independent physical-coordinate receiving;
 recoverable native-call errors and substantial agent context cost remain
 explicit. This qualifies the stated retained-state decisions, not fresh MPS
 preparation, large-instance method selection, or release #136.
+The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
+qualifies scoped successor duties for #139/#140/#146/#156 with 133 selected tests, 84 additional
+native comparisons, 24 adverse cut checks and two original historical readers.
+The audit's fresh-producer findings are addressed by the separately reviewed
+and numerically received #290 cutover. Original readers and admitted-job
+recovery remain; the numerical owner now determines the finite issue
+dispositions. This report does not itself change an algorithm, tolerance or
+current numerical research role, or qualify release #136.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

@@ -1086,10 +1086,15 @@ the age or number of open issues:
 | 4 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
 | 5 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
 
-Alongside step 2, settle the old fresh-producing entry and necessary historical
-read/recovery consumers with full-chain for #139/#140/#146/#156. Successor
-capabilities do not prove that old executable routes were fixed; resolve the
-remaining ownership/retirement boundary without inheriting their protocols.
+The old fresh-producing entry and necessary historical read/recovery consumers
+for #139/#140/#146/#156 are received through merged #290. The
+[numerical receiving audit](reports/numerical-study-entry-receiving-2026-10-14.md)
+qualifies the bounded successor operations and identifies the affected callers,
+including operator transitions, predecessor CLI and old preparation/worker
+entrypoints. The numerical owner now determines the scoped issue closures
+against that received implementation. Preserve named original reads and accepted
+job completion; do not restore fresh predecessor routing or require universal
+historical compatibility. This finite cutover does not complete #136.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

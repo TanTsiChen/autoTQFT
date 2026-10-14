@@ -127,14 +127,14 @@ inaccessible by every method. Use an applicable qualified extraction relation;
 missing T can leave identity unresolved while intrinsic order remains supported.
 
 For a physically justified deforming-Hamiltonian route,
-`modular.parallel_transport` composes chronological overlaps of orthonormal
-frames with an explicit endpoint identification. Its help specifies the bra/ket
+`modular.subspace_parallel_transport` composes chronological overlaps of
+orthonormal frames with an explicit endpoint identification. Its help specifies the bra/ket
 order. Refine path steps separately from state accuracy and selected-space
 coverage; inspect the along-path spectrum and endpoint preservation. The polar
-link is part of discrete projector transport, not permission to repair a raw
-MES overlap or the endpoint matrix. A converged geometric matrix alone is not
-modular T: local gap closures, finite splitting, common nonuniversal phases and
-the physical mapping of cycles remain relevant. This modular extraction is
+link is part of discrete projector parallel transport, not permission to repair
+a raw MES overlap or the endpoint matrix. Matrix convergence alone does not
+establish modular T: local gap closures, finite splitting, common nonuniversal
+phases and the physical mapping of cycles remain relevant. This modular extraction is
 within the intrinsic-order question, unlike a separate response study.
 
 Three-cut overlaps contain phase information beyond S. When their physical

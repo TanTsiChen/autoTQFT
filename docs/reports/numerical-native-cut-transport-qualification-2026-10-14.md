@@ -1,10 +1,24 @@
-# Native-MPS cut refinement and discrete geometric transport
+# Native-MPS cut refinement and discrete subspace parallel transport
 
 This numerical-owner qualification separates measurement computation from
-physical interpretation. It adds one ordinary-array transport operation and
-checks the difficult native-MPS cut against its original states. It does not
-qualify generic modular T extraction or complete autonomous numerical release.
+physical interpretation. It adds one ordinary-array operation for subspace
+parallel transport and checks the difficult native-MPS cut against its original
+states. It does not qualify generic modular T extraction or complete autonomous
+numerical release.
 The scientific tool source is `fda0b1a2f`, based on main `f61f591c8`.
+
+The current API name is `modular.subspace_parallel_transport`, making the
+selected mathematical object explicit and avoiding confusion with charge or
+heat transport. The frozen scientific sources and results retain their original
+spelling and bytes. The naming change preserves the numerical algorithm,
+arguments and returned fields; it adds no compatibility alias. Real-agent use
+of this operation and downstream scientific receiving remain to be qualified
+under #293, separately from the naming checks and retained-cut episode below.
+Naming validation on top of `dd47febca` passes all 69 transport, modular,
+native-MPS S and MES tests. A normalized syntax-tree comparison confirms that
+the numerical statements and test assertions are unchanged after accounting
+for names, docstrings and two diagnostic labels. This check is not a new
+real-agent E2E run.
 
 ## Original-state refinement of a difficult MPS cut
 
@@ -58,9 +72,9 @@ MES/contraction command takes 121.3 seconds, with 23.143 GB declared and
 the latter conservative estimate is not a measured kernel allocation or a
 scientific stopping criterion.
 
-## A small transport operation with an explicit physical boundary
+## Subspace parallel transport with an explicit physical boundary
 
-[`modular.parallel_transport`](../../prototype/autotqft/numerical/modular.py)
+[`modular.subspace_parallel_transport`](../../prototype/autotqft/numerical/modular.py)
 consumes chronological overlaps `X[j] = Q[j+1].adjoint @ Q[j]` between
 orthonormal physical frames and an explicit raw endpoint overlap
 `C = Q[0].adjoint @ R @ Q[-1]`. Native SciPy SVD supplies each link's polar
@@ -76,9 +90,9 @@ MES rays are not orthonormal projector frames. The routine accumulates no
 dynamical energy phase and does not name the result S or T, fit a theory,
 choose a path or impose a physical acceptance threshold.
 
-The role guidance now distinguishes physically justified modular Berry/Dehn
-transport from unrelated response/Chern research. The former is a legitimate
-optional route for the intrinsic-order question. No new study protocol,
+The role guidance now distinguishes physically justified Berry holonomy
+calculations for modular data from unrelated response/Chern research. The former
+is a legitimate optional route for the intrinsic-order question. No new study protocol,
 transport controller, optimizer or model dispatch is introduced.
 
 The physical references are [You--Cheng, arXiv:1502.03192](https://arxiv.org/abs/1502.03192)
@@ -91,9 +105,9 @@ remain physical matters, not choices inferred by the small-matrix routine.
 
 Seven new controls in
 [`transport_test.py`](../../prototype/autotqft/numerical/transport_test.py)
-exercise non-Abelian transport against an independent Kato ODE, arbitrary
-frame gauges, reversal, endpoint leakage, native MPS versus complete ED
-overlaps, a rank-one geometric phase, singular/invalid inputs and native SVD
+exercise non-Abelian subspace parallel transport against an independent Kato
+ODE, arbitrary frame gauges, reversal, endpoint leakage, native MPS versus
+complete ED overlaps, a rank-one geometric phase, singular/invalid inputs and native SVD
 fallback. The 44 affected transport/modular/native-MPS S tests pass.
 
 The positive developer fixture is a local CNOT cellulation shear on the
@@ -135,8 +149,8 @@ steps its matrices agree with the original research calculation within
 1.69e-13, 2.63e-13 and 4.45e-13 in Frobenius norm. At shear 3/8 the selected
 three-state width is 0.0163921, while an observed competing-sector level lies
 only 0.000237069 above it: a ratio of 69.14. The next level in the selected
-sector alone is farther away, at 0.00289886. Correct arithmetic and a unitary
-geometric matrix therefore do not justify calling this path modular T.
+sector alone is farther away, at 0.00289886. Correct arithmetic and matrix
+unitarity therefore do not justify calling this path modular T.
 
 ## General-role receiving and remaining work
 

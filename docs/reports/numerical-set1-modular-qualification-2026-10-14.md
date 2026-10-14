@@ -5,7 +5,7 @@ This follow-up covers all three interacting models in
 qualifying general measurement behavior from toric code or one difficult MPS.
 It adds independent numerical controls and focused research episodes. It does
 not change a production solver, optimizer, tolerance, model dispatch or agent
-instruction. The ordinary-array transport operation and its physical limits
+instruction. The ordinary-array subspace parallel transport operation and its physical limits
 remain those of the [preceding qualification](numerical-native-cut-transport-qualification-2026-10-14.md).
 
 ## Independent finite controls
@@ -34,7 +34,7 @@ this distinction. Optimizer attempts, including stationary non-minima, remain
 inspectable rather than being promoted merely because a solver returned.
 
 Actual onsite-potential loops on the same three interacting Hamiltonians
-compare discrete geometric transport with an independent Kato ODE:
+compare discrete subspace parallel transport with an independent Kato ODE:
 
 | Model | 16 steps | 32 steps | 64 steps |
 | --- | ---: | ---: | ---: |

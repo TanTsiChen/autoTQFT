@@ -1091,8 +1091,8 @@ Preserve named original readers and admitted-job recovery. The
 records the finite issue decisions without inheriting old producer protocols.
 Next method work addresses the retained interacting-state/cut questions and
 physical Dehn-twist extraction in #293. The
-[native-cut and transport qualification](reports/numerical-native-cut-transport-qualification-2026-10-14.md)
-adds original-state measurement evidence and a small transport operation;
+[qualification of native-MPS cuts and subspace parallel transport](reports/numerical-native-cut-transport-qualification-2026-10-14.md)
+adds original-state measurement evidence and `modular.subspace_parallel_transport`;
 toric-code controls, including engineered perturbations, are development
 oracles rather than general research acceptance. Qualify useful interacting
 paths and actual general-role use before closing that capability. The primary
@@ -1173,7 +1173,8 @@ geometry analysis and necessary local diagnostics establish the physical
 premises. MES and physical actions are extraction methods. Derived fusion and
 c_minus modulo 8 remain dependent consistency checks. Do not expand this target
 into a separate general physical-response programme. Physically justified
-Berry/Dehn-twist transport for the declared modular data is within this scope.
+Berry holonomy calculations, including Dehn-twist paths, for the declared
+modular data are within this scope.
 
 Release requires three kinds of actual evidence:
 

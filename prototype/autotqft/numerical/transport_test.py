@@ -1,4 +1,4 @@
-"""Independent finite-ED and covariance controls for geometric transport.
+"""Independent finite-ED and covariance controls for subspace parallel transport.
 
 These fixtures supply physical paths and expectations only to developer tests.
 The production operation sees small overlap matrices and makes no phase verdict.
@@ -17,7 +17,7 @@ from autotqft.numerical.low_energy_test import independent_edge, pauli_action
 
 
 def from_frames(frames, endpoint_image):
-    return modular.parallel_transport(
+    return modular.subspace_parallel_transport(
         (b.conj().T @ a for a, b in zip(frames, frames[1:])),
         endpoint_overlap=frames[0].conj().T @ endpoint_image)
 
@@ -100,7 +100,7 @@ def toric_path(steps, perturbation=0.):
     return frames, permutation @ frames[-1], np.asarray(spectrum), circuit, permutation, h0
 
 
-class GeometricTransport(unittest.TestCase):
+class SubspaceParallelTransport(unittest.TestCase):
     def test_three_interacting_contract_loops_against_kato_transport(self):
         # These physical onsite-potential loops test transport on actual
         # interacting models. They are NOT shears or modular-T controls.
@@ -190,7 +190,7 @@ class GeometricTransport(unittest.TestCase):
         actual=from_frames(changed,endpoint @ changed[-1])
         np.testing.assert_allclose(actual['matrix'],gauges[0].conj().T @ reference['matrix'] @ gauges[0],atol=1e-13)
         links=[b.conj().T @ a for a,b in zip(frames,frames[1:])]
-        reverse=modular.parallel_transport([x.conj().T for x in links[::-1]],endpoint_overlap=np.eye(3))
+        reverse=modular.subspace_parallel_transport([x.conj().T for x in links[::-1]],endpoint_overlap=np.eye(3))
         np.testing.assert_allclose(reverse['open_transport'],reference['open_transport'].conj().T,atol=1e-13)
 
     def test_endpoint_loss_is_not_polar_repaired(self):
@@ -218,7 +218,7 @@ class GeometricTransport(unittest.TestCase):
             previous=current
         endpoint_states=[native(v,basis) for v in endpoint.T]
         closure=mps.overlap(initial,basis,endpoint_states,basis)
-        actual=modular.parallel_transport(links,endpoint_overlap=closure)
+        actual=modular.subspace_parallel_transport(links,endpoint_overlap=closure)
         reference=from_frames(frames,endpoint)
         np.testing.assert_allclose(actual['matrix'],reference['matrix'],atol=4e-13)
         np.testing.assert_allclose(actual['link_singular_values'],reference['link_singular_values'],atol=2e-13)
@@ -236,7 +236,7 @@ class GeometricTransport(unittest.TestCase):
         for bad in ([],[np.zeros((2,2))],[np.ones((2,2))],[np.eye(3)],
                     [np.array([[np.nan,0],[0,1]])],[np.eye(2,dtype=np.float32)]):
             with self.subTest(bad=bad), self.assertRaises((ValueError,linalg.LinAlgError)):
-                modular.parallel_transport(bad,endpoint_overlap=np.eye(2))
+                modular.subspace_parallel_transport(bad,endpoint_overlap=np.eye(2))
         native=linalg.svd; drivers=[]
         def unreliable(a,**kwargs):
             drivers.append(kwargs['lapack_driver'])
@@ -244,7 +244,7 @@ class GeometricTransport(unittest.TestCase):
                 raise linalg.LinAlgError('Simulated native nonconvergence')
             return native(a,**kwargs)
         with patch.object(modular.linalg,'svd',side_effect=unreliable):
-            result=modular.parallel_transport([np.diag([.9,.8])],endpoint_overlap=np.eye(2))
+            result=modular.subspace_parallel_transport([np.diag([.9,.8])],endpoint_overlap=np.eye(2))
         self.assertEqual(drivers,['gesdd','gesvd'])
         np.testing.assert_allclose(result['matrix'],np.eye(2),atol=1e-15)
 

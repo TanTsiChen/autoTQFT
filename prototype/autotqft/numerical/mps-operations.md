@@ -196,8 +196,8 @@ leakage or certified exact preservation. Nonorthogonal MES rays need their
 actual source metric, not an identity-metric substitution.
 
 For a justified Hamiltonian path, native inter-frame overlaps can also feed
-`modular.parallel_transport`. Those frames must be orthonormal in their actual
-native metric and expressed in matching physical coordinates. Keep MPS solve
+`modular.subspace_parallel_transport`. Those frames must be orthonormal in
+their actual native metric and expressed in matching physical coordinates. Keep MPS solve
 accuracy and any alignment truncation distinct from path-step refinement.
 Supply the actual endpoint identification; the small-matrix operation neither
 constructs that physical path nor certifies it as a modular transformation.

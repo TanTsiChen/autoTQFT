@@ -574,6 +574,15 @@ Their numerical publication stack remains open; general large-size method
 selection, new downstream use of these assessments and release #136 remain
 separate. The same report reviews theory #285 independently, preserving its
 partial-mathematics and read-only operational limits without a core adoption.
+The [local Study entry audit](docs/reports/legacy-study-entry-audit-2026-10-14.md)
+completes ordered independent receiving of #280 → #281 → #283 → #284, with no
+new actionable defect. #282 remains the separate full-chain receiving report;
+its updated composition still needs independent publication review. Eleven
+fresh request/host/history controls and two small physical probes distinguish
+the independent current operations from the still-callable old Study producer.
+The old #139/#140/#146/#156 behavior is reproduced, not fixed or retired.
+Full-chain owns the proposed fresh-entry withdrawal; numerical-owned historical
+reads and admitted-job recovery must remain intact. No issue is closed here.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

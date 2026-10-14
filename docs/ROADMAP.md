@@ -1070,16 +1070,20 @@ the age or number of open issues:
 
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / request publication | Compose independently reviewed #280 on current main, preserving the shared ledger and unchanged numerical implementation. Receive the actual finite-solve evidence separately reported in #282. | No repeated state solve, implicit submission-order dependency, new C scheduler or estimate-based scientific refusal. Updated-head validation and publication remain distinct from release #136. |
-| 2 / scientific delivery | Receive #281's completed interacting-MPS measurement/method qualification and #282's actual interpretation/proposer consumers under #151/#154/#261/#266. Preserve the proposed, unexecuted source-span question. Numerics qualifies calculations and premises; full-chain owns its integration publication. | Actual native contractions and independent checks distinguish state, preparation, search and finite-size effects. Positive finite evidence, unresolved T/TEE and source-quality limits remain visible; S-derived dimensions are not independent entropy. No target selects a branch or prescribes a three-state result; no old Study protocol is added. |
-| 3 / research decisions | #148/#147/#119: focused general-role tests of next size/geometry/window, ED versus DMRG, retained-state reuse and stopping; apply the merged MES/S priority. | Useful open-ended decisions against retained E2E evidence, with no model name, target answer or prescribed next call. Each calculation addresses a consequential uncertainty; tool success and generic finite-size caveats are insufficient. |
+| 1 / request publication | #280 is composed on current main and independently received. Preserve numerical publication order #280 → #281 → #283 → #284 and all owner completion records; merges remain separate authorized steps. | No repeated state solve, implicit submission-order dependency, new C scheduler or estimate-based scientific refusal. This bounded receiving is distinct from release #136. |
+| 2 / scientific delivery | #281's interacting-MPS/method qualification and #283/#284's actual decisions are locally received with original real-agent evidence and fresh replays. #282 retains its separate interpretation/proposer receiving scope under #151/#154/#261/#266 and needs updated-head publication review. | Positive finite evidence, unresolved T/TEE and source-quality limits remain visible; S-derived dimensions are not independent entropy. A new comparison/revision using the #283/#284 assessments is not yet qualified. No numerical or theory increments are folded into #282. |
+| 3 / research decisions | #148/#147/#119: use the received ED-follow-up and paired retained-MPS evidence to select the next consequential gap, including larger-size method choice; apply the merged MES/S priority. | Small complete ED and useful stopping are observed in #283/#284; they do not establish general ED/DMRG selection or fresh large-MPS preparation. Each further calculation must address a consequential uncertainty without a target answer or prescribed next call. |
 | 4 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
 | 5 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
 
-Alongside step 2, settle the old fresh-producing entry and necessary historical
-read/recovery consumers with full-chain for #139/#140/#146/#156. Successor
-capabilities do not prove that old executable routes were fixed; resolve the
-remaining ownership/retirement boundary without inheriting their protocols.
+The [local entry audit](reports/legacy-study-entry-audit-2026-10-14.md) completes
+the old fresh-producing/read/recovery inventory for #139/#140/#146/#156 and
+reproduces their old behavior. The proposed next change withdraws fresh old
+Study creation while preserving actual historical readers and already admitted
+work; it is not implemented by the audit. Full-chain owns entry disposition,
+numerics owns remaining supported old scientific consumers, and joint receiving
+must check both. Successor capabilities alone do not close those issues; do not
+inherit the old protocols into ordinary physical operations.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

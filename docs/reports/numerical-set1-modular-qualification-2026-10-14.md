@@ -123,8 +123,117 @@ additional numerical digits, limit the next physical claim.
 Cold receiving opens the report and 14 selected records through the current
 public reader; all 19 report links resolve. Independent Schmidt, Gram and
 three-cut recomputation checks 160 entries, with maximum difference 2.22e-15.
-Checkerboard and original-fermion-MPS episodes are still being received;
-their completion is not inferred from the small controls above.
+
+The checkerboard episode also completes. It verifies the physical C4 action
+against all 448 lowered terms, distinguishes same-cycle cut comparison from
+modular S, and reproduces the retained four rays with new entropy searches.
+Its wider/narrower S unitarity defects are 0.0852/0.1355; physical ray matching
+reduces an unaligned action difference of 2.591 to 0.0900, without removing
+that remaining cut dependence. Local reduced channels and the approximately
+Z4 character pattern support its positive finite-order assessment; it does
+not replace measured data with an exact fusion or modular table.
+
+For a new narrow diagonal cut, 16 random starts initially find only three
+minimum clusters. The agent tries four starts from the already measured
+wider-cut rays and recovers the fourth with positive tangent curvature.
+It correctly separates an incomplete MES search from a missing physical
+ground sector. Conditional three-cut spin branches are retained, with
+substantial cut/anchor dependence and no uniquely identified T. Nine commands
+complete in 5.25 seconds of aggregate numerical elapsed time; inference and
+analysis time are separate. Cold receiving opens 17 bound records. Across
+both completed ED episodes, 492 independently recomputed entries agree within
+1.78e-14.
+
+The fermion episode reads the original 48-site, eight-particle native MPS
+with maximum bonds 1536, 1024 and 1024. It measures all projected site
+densities, complete intracell two-mode channels, and density correlations
+using native TeNPy environments. The original three rays have Gram
+eigenvalues approximately 0.87560, 1 and 1.12440; generalized Hermitian
+problems, rather than an assumed identity metric, quantify local variation.
+The complete intracell channels bound the trace distance between the two-mode
+reduced states of any two rays in this retained span by 0.03789. This is a useful finite local test,
+not an assertion about every region or exact ground states.
+
+Its algebraic audit distinguishes physical span agreement from finite MES
+nonorthogonality. Principal cosines between two differently cut frames exceed
+0.999970, while their normalized overlap has unitarity defect 0.1040.
+Same-cycle width changes preserve matched ray fidelities above 0.999716;
+the matched raw overlap changes by at most 0.00597, and the separately
+normalized, phase-fixed representative changes by 0.01585. These are different
+comparisons and are recorded separately. The third supplied cut has the same
+winding as the second: it cannot supply the independent sum cycle required
+for the three-cut spin formula.
+
+The agent's preliminary dense control also identifies a TeNPy 1.1.1 boundary
+issue: `MPSEnvironment.correlation_function` repeats the norm factor on
+same-site entries when the bra/ket norms are not one. An independent two-site
+product-state reproduction gives 36 instead of 6, whereas native
+`expectation_value` gives 6. The research script therefore evaluates
+`n_i^2=n_i` with the latter native call; its revised 324-entry dense control
+agrees within 5.56e-16. All three original large MPS have unit norm, so this
+probe does not invalidate their earlier normalized correlations. No library
+patch or production correlation wrapper is added by this work unit.
+
+On continuation, the agent measures all projected fermionic hoppings and the
+physical Hamiltonian in the retained span. Its first call uses the native
+operator name `JW`; the independent physical-energy check fails by 11.37
+energy units. Inspection identifies the cause: these historical MPS retain
+generic native sites whose named `JW` is identity. The tensors and supplied
+Hamiltonian are unchanged; the physical parity is separately declared by
+`ProductBasis`. The agent repeats its small control with that actual generic
+site type, supplies explicit physical parity to native contractions, and
+preserves the failed arrays as excluded diagnostics. Corrected energy
+expectations reproduce the source records within 6.33e-12. Independent
+metadata reads confirm the placeholder on all three original files. Current
+MPO construction and graded rearrangement already supply physical parity;
+this is not evidence of a new solver or swap regression.
+
+The resulting generalized Ritz values are approximately
+`[-19.1122432590, -19.1111041170, -19.1072356380]`, with width 0.00500762.
+They describe this nonorthogonal retained span, not certified eigenvalues or
+an exterior gap. Complete two-mode channels on all nearest-neighbor bond
+directions give a maximum two-mode marginal trace-distance bound of 0.03978.
+The original variational convergence flags remain false; neither a canonical
+form nor accurate subsequent contraction changes their meaning.
+
+The fermion episode completes with a positive finite-system intrinsic-order
+assessment and a three-sector Abelian, Z3-like mutual-statistics interpretation.
+Its normalized, phase-only overlap representative is
+
+```text
+[[ 0.592712,  0.545198,              0.584621            ],
+ [ 0.551307, -0.266549 - 0.535411i, -0.307742 + 0.502304i],
+ [ 0.585726, -0.320971 + 0.488895i, -0.227251 - 0.514043i]].
+```
+
+Its maximum entrywise deviation from the corresponding three-sector Fourier
+pattern is 0.06301. That is a descriptive comparison, not a substituted
+theoretical matrix or an exact TQFT identification. The agent stops at this
+scoped positive assessment, preserves the lack of a certified complete/gapped
+ground space, and identifies balanced source-subspace convergence as the next
+useful broader task. It does not demand more optimizer digits or interpret
+unavailable T/independent TEE as evidence against intrinsic order. The earlier
+MES searches are audited from supplied observations; no fresh native-MPS MES
+optimization is claimed for this episode.
+
+One inference-service interruption requires explicit re-entry through the
+existing host; the same scientific workspace and completed commands survive.
+Scientific diagnosis and measurement choices remain the agent's. A later
+timed pause resumes normally to receive its original running command. Thirteen
+numerical commands finish, nine successfully and four failed attempts retained
+for diagnosis, taking 289.3 seconds in aggregate with a 2.481 GB process peak.
+This includes the failed wrong-string measurement; inference and analysis
+time are separate. No second state preparation is launched during recovery.
+
+Cold receiving checks the fermion report and 21 selected records, with all
+29 linked paths resolving. Across the three episodes, 54 bound records reopen
+and 2,674 independently recomputed numerical entries agree within 6.35e-12.
+Cholesky and generalized-eigenvalue calculations independently check the local
+bounds and energy/overlap metrics; the independently reproduced raw-library
+norm and grading controls are retained separately. The existing current-head
+generic-initial-site -> native DMRG -> save/load -> physical-correlation test
+also passes. These checks establish the recorded measurement and interpretation
+scope, not new large-system state preparation or complete release acceptance.
 
 ## Limits and retained evidence
 

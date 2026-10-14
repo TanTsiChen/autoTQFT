@@ -641,6 +641,13 @@ native calculations. The small-array `modular.subspace_parallel_transport`
 operation passes independent ED/native-MPS controls and replays a nonqualifying interacting
 shear. Engineered toric paths qualify computation; general interacting Dehn
 extraction and autonomous use remain open under #293.
+The [testset-1 follow-up](docs/reports/numerical-set1-modular-qualification-2026-10-14.md)
+now covers all three interacting models with independent finite controls and
+completed target-blind retained-state episodes. A physical C6 honeycomb control
+gives conditional finite S/T; the fermion episode diagnoses and corrects a
+native operator-convention error before giving a scoped positive assessment.
+All 54 delivered records reopen and 2,674 recomputed entries pass. This is
+measurement receiving, not a general Dehn path or new Hamiltonian-to-result E2E.
 The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
 qualifies actual target-aware comparison and proposer feedback on retained ED
 observations. Positive finite evidence, all relative-spin branches and unresolved

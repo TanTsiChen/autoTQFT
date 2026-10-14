@@ -634,8 +634,9 @@ Numerical #286/#287/#288 are independently reviewed and merged at main
 task histories. Their actual common push gates and post-merge receiving pass. Full-chain
 #282/#289 retain their own publication scope; #154 awaits #282 acceptance/merge.
 The [larger finite-instance qualification](docs/reports/numerical-large-method-decision-2026-10-14.md)
-completes on clean `8e52bb455`. An anonymous general-role control autonomously
-uses small ED and native finite DMRG on the supplied 8 by 4 cylinder. Independent
+completes on clean `8e52bb455`. The anonymous general-role control follows an
+instructed small-ED start, selects comparison sizes and requests, and then
+chooses native finite DMRG on the supplied 8 by 4 cylinder. Independent
 receiving checks 28 ED levels, five low-pair spans, 68 local projections, six
 MPS energies, entropies and all 32 delivered text bindings. It reaches a supported
 conventional-order conclusion without interpreting cat entropy or cross-cut

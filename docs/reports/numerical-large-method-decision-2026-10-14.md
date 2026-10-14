@@ -11,18 +11,22 @@ The caller supplies an anonymous physical Hamiltonian and conditions through
 the current lattice-to-numerical preparation entry, with an 8 by 4 cylinder as
 the stated instance. This is the existing set-1 conventional control
 (case-005): Pauli ZZ couplings of -1 and transverse X field -1/2, with no
-charge restriction. The general question is unchanged from the current host.
-No model name, expected phase, multiplicity, state, method or next parameter
-is supplied. Recognizing the physical model from its operators is allowed;
-the agent nevertheless performs the calculations.
+charge restriction. The general question is unchanged from the current host
+and explicitly says, "Begin with informative small ED". The initial ED stage
+is therefore instructed. No model name, expected phase, multiplicity, state,
+specific ED request or method for the supplied large instance is given.
+Recognizing the physical model from its operators is allowed; the agent
+nevertheless performs the calculations.
 
-The agent independently chooses small ED, geometry comparisons and finite
-DMRG on the supplied instance. It identifies a conventional ordered doublet
-through actual local evidence, declines a topological interpretation, retains
-unresolved spectral claims, and delivers without corrective operator input.
-This qualifies the stated method use and physical judgment, not a universal
-phase classifier, autonomous selection of the supplied target size, optimal
-method selection, or release #136.
+Within that instructed start, the agent selects the ED sizes and requests,
+geometry comparisons and measurements. It subsequently chooses finite DMRG
+on the supplied instance without a prescribed method switch. It identifies a
+conventional ordered doublet through actual local evidence, declines a
+topological interpretation, retains unresolved spectral claims, and delivers
+without corrective operator input.
+This qualifies the stated method use and physical judgment, not autonomous
+selection of the initial ED stage or supplied target size, optimal method
+selection, a universal phase classifier, or release #136.
 
 ## Actual research and numerical results
 
@@ -136,7 +140,8 @@ are excluded from command totals.
 Applicable guides are each read once, with selected function/source inspection.
 No invalid tool call occurs. This supports discoverability on this question,
 not a matched measurement of token savings against different earlier studies.
-The general question prescribes neither DMRG nor an entanglement bundle.
+The general question prescribes the small-ED start, but neither DMRG nor an
+entanglement bundle.
 
 The finite MPS choice is reasonable: one full 32-site real ED vector already
 occupies 34.36 GB before additional states and workspaces. This is an evaluator

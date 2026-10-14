@@ -581,6 +581,14 @@ Independent receiving checks 36 states, 89 measurement groups and all 37
 delivered files. A disclosed runtime-grant repair limits unaided-launch
 qualification. No new solver, physical threshold or production instruction
 is introduced; remaining ED/MPS decision controls and release #136 stay open.
+The paired [native-state method-decision qualification](docs/reports/numerical-method-decisions-2026-10-13.md)
+is complete on the same unmodified source. Anonymous inaccurate and accurate
+MPS inputs independently lead to complete small ED, a compact comparison and
+bounded finite conclusions, without automatic bond growth or operator hints.
+Both delivered studies pass independent physical-coordinate receiving;
+recoverable native-call errors and substantial agent context cost remain
+explicit. This qualifies the stated retained-state decisions, not fresh MPS
+preparation, large-instance method selection, or release #136.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

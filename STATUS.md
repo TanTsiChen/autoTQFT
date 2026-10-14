@@ -566,6 +566,14 @@ composed on merged theory #265/#279 main `3c609dad7`, without numerical changes
 relative to its reviewed implementation. Actual finite-solve and retained-MPS
 consumer evidence is complete in separately published #282; publication of
 that report, method qualification #281 and release #136 retain separate scopes.
+The [subsequent decision receiving](docs/reports/fullchain-decision-receiving-2026-10-14.md)
+checks the real-agent #283 ED follow-up and paired #284 retained-MPS studies,
+with fresh original-data replays and public cold reads. These cases distinguish
+state accuracy, source-space suitability, spectral coverage and useful stopping.
+Their numerical publication stack remains open; general large-size method
+selection, new downstream use of these assessments and release #136 remain
+separate. The same report reviews theory #285 independently, preserving its
+partial-mathematics and read-only operational limits without a core adoption.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

@@ -657,6 +657,12 @@ and conditional S/T; 26 delivered records and 5,896 floating-point entries pass
 independent receiving. The next Dehn question is physical path/geometry, not
 tighter optimizer digits. No production computation or physical threshold changed;
 #293 and integrated release #136 remain open.
+The same report's distributed-shear/opposite-seam follow-up checks all three
+interacting models and independently receives two difficult fermion points
+by complete momentum-block ED on an allocated compute host. Lowest energies
+agree within 3.38e-14 and selected-projector differences are below 8.02e-8;
+the candidate transport still has substantial mesh/local-state dependence.
+This closes that bounded diagnostic experiment, not the useful Dehn-T gap.
 The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
 qualifies actual target-aware comparison and proposer feedback on retained ED
 observations. Positive finite evidence, all relative-spin branches and unresolved

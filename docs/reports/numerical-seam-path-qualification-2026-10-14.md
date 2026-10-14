@@ -192,3 +192,116 @@ are separately recorded and are not counted as completed physical paths.
 The actual clean scientific source is `5c5baea36`; the unchanged ordinary-file
 runtime is `8e52bb455`. Runtime-local account and machine configuration are
 excluded from this report and from public scientific policy.
+
+## Distributed shear and the other seam direction
+
+A subsequent bounded developer experiment tests two alternatives on all three
+interacting Hamiltonians. It changes the physical candidate path, not the
+eigensolver, numerical tolerances or agent instructions. The outcome is further
+path diagnosis, not a newly qualified Dehn-twist method.
+
+The first alternative uses the lifted cell map
+`(x,y) -> (x,y + floor(Ly*x/Lx))`. Its finite graded site permutation is `P`;
+the candidate is `H(t) = (1-t) H + t P H P†`, with endpoint identification
+`P†`. The lifted first cycle acquires the second. Direct action checks verify
+conjugation and interpolation. An independent binary-coordinate construction,
+including fermionic inversion signs, checks the permutation and closure. These
+facts establish what is computed, not that this interpolation realizes a
+physical modular operation in the finite low-energy space.
+
+Small complete ED uses the 4 by 2 honeycomb HCB, 2 by 4 checkerboard HCB and
+3 by 2 fermion controls. Seventy-two additional independently interpreted
+Hamiltonian columns across the two constructions agree within 6.78e-21.
+Native lowest energies agree with complete ED within 3.20e-14. The distributed
+small paths nevertheless contain almost singular links, even on the finer
+mesh. The following moderate-size midpoint screens reuse the original states
+and solve only the new midpoint before deciding whether to continue.
+
+| Distributed path | Selected width at midpoint | Exterior separation | Largest onsite-density spread, initial to midpoint | Disposition |
+| --- | ---: | ---: | --- | --- |
+| Honeycomb HCB, 4 by 3, two states | 0.00104734 | 0.0912349 | 0.0150997 to 0.156873 | The coarse loop is nearly scalar; locality of the endpoint permutation does not qualify its transport. |
+| Checkerboard HCB, 4 by 4, four states | 0.131954 | 0.00106800 | 0.00155549 to 0.332781 | Almost singular coarse links and substantial changes within the selected space; no further mesh launched. |
+| Honeycomb fermion, 3 by 4, three states | 0.100872 | 0.0427893 | 0.0360782 to 0.201935 | Almost singular coarse links and substantial local distinguishability; no further mesh launched. |
+
+These density spreads are actual extremal differences in the projected local
+operator. They are observations, not new numerical thresholds or thermodynamic
+refutations. Raw `Q† P Q` matrices are also retained without unitary repair;
+none is promoted to modular T merely by taking its polar factor.
+
+The second alternative reconnects the other seam: an operand with second-axis
+winding `w_y` is shifted by `j*w_y` cells along the first direction. Marked
+periods are `(Lx,0),(-j,Ly)`; after `Lx` steps the labelled Hamiltonian closes.
+This direction preserves first-axis translation. At the first midpoint:
+
+| Model | Initial transverse momenta | Midpoint transverse momenta | Selected width / exterior separation |
+| --- | --- | --- | --- |
+| Honeycomb HCB, 4 by 3 | `(0,2)` | `(0,0)` | 0.430026 / 0.0169064 |
+| Checkerboard HCB, 4 by 4 | `(0,0,0,0)` | `(0,0,2,2)` | 0.0350329 / 0.00411482 |
+| Honeycomb fermion, 3 by 4 | `(0,1,2)` | `(0,1,2)` | 0.0384949 / 0.0232832 |
+
+The first two paths are stopped after this conserved-sector change. The
+checkerboard spectrum agrees with the rotated first-direction control; it is
+not counted as an independent physical success. Only the fermion candidate
+proceeds to a complete loop and refinement. All 25 points on its finest mesh
+retain one selected state in each transverse momentum. Sampled agreement does
+not prove a nonzero gap between samples.
+
+| Points per integer step | Links | Minimum link singular value | Relative eigenphase separation, radians |
+| ---: | ---: | ---: | ---: |
+| 2 | 6 | 0.0282225 | 1.156574 |
+| 4 | 12 | 0.0422834 | 0.664769 |
+| 8 | 24 | 0.0596636 | 0.567849 |
+
+The separation compares the nearly repeated eigenphase with the remaining
+one, removing only a common phase. It is not a fitted topological spin.
+The strongest onsite-density spread rises from 0.0360782 initially to
+0.224508 at shift `17/8`. Neither the phase refinement nor this path's physical
+behavior qualifies useful modular T. In particular, the coarse value must not
+be compared with a preferred fractional angle and declared successful.
+Fermionic boundary, spin-structure, orientation and endpoint-gauge conventions
+would still need to be established for a physical T interpretation.
+
+### Independent receiving and cost
+
+The abrupt overlap change is checked independently at shifts `2` and `17/8`.
+All three first-axis momentum blocks have dimension 3,542. Complete standard
+LAPACK diagonalization of each block accounts for the entire 10,626-dimensional
+fixed-number support, with independently checked expansion into physical
+coordinates. The lowest four energies agree with the retained native solve
+within 3.38e-14 and 2.14e-14 respectively. The selected three-state projector
+differences are 8.02e-8 and 6.88e-8. Thus incorrect lowest-state selection at
+these two difficult points does not explain the observed transport behavior.
+This complete-matrix calculation is a qualification reference; production
+large-space solves remain matrix-free.
+
+The complete-block receiving runs through PBS on an allocated compute host,
+using the previously qualified MKL environment and eight configured threads.
+It takes 24.81 seconds for the full command, with a 0.946 GB process peak and
+a 4 GiB declared occupation. Scientific arrays and scratch use verified
+node-local storage. Initial bounded path experiments ran on the development
+host; they are not relabelled as remote execution or an autonomous E2E.
+
+For the small 3 by 2 fermion control, a separate continuous Kato transport
+reference uses complete ED projectors, their spectral derivative and standard
+SciPy DOP853 integration. Results at integration tolerances 1e-9 and 1e-11
+differ by 3.26e-10. The discrete transport errors against that reference fall
+from 0.16330 to 0.09026 to 0.03875 on the 2/4/8 meshes. This distinguishes path
+discretization from the arithmetic of the overlap-product implementation.
+Six retained small/moderate transport products pass independent Hermitian-polar
+reconstruction, frame-gauge and reversal checks within 2.84e-14.
+
+All computations are terminal. Original contracts, changed-point states,
+complete reference spectra, actual links, local observations and execution
+receipts remain under `WORK/numerical-distributed-shear-20261014-*/`.
+Scientific source is clean `819204da6`; no production source, default,
+instruction or physical acceptance rule changes in this unit. A local
+archive-reader version mismatch during result transfer is corrected without
+rerunning the remote calculation. Temporary transfer copies and the completed
+node workspace are retired after receiving; the original scientific results
+and source bindings remain.
+
+The bounded decision is to stop these candidates without automatic size or
+mesh escalation. **Issue #293 remains open** for a physically useful
+interacting Dehn path and its actual agent/consumer qualification. The earlier
+positive physical-rotation S/T evidence is unchanged; failure to qualify these
+particular paths does not refute their original Hamiltonians' intrinsic order.

@@ -16,8 +16,9 @@ not arbitrary-ring completion, classification, model advantage or novelty.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13)
 is baseline evidence, not acceptance of the expanded matrix release or M4.
 
-Full-chain fresh Study entry retirement is published in
-[PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290) for independent review. New numerical research retains the ordinary-file route; the old
+Full-chain fresh Study entry retirement is independently reviewed, numerically
+received and merged in [PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290)
+at `9035dbb03`. New numerical research retains the ordinary-file route; the old
 profile is restricted to original evidence and already submitted job recovery.
 The [bounded recovery report](docs/reports/fresh-study-entry-retirement-2026-10-14.md)
 records actual model and scripted native controls, scope and publication limits.

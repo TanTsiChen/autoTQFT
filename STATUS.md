@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-13 UTC; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-14 UTC; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -72,6 +72,15 @@ Independent scoped certificate replays pass without changing the running
 research or adding a core tool. The [merged closeout](docs/reports/theory-research-products-receiving-2026-10-12.md#independent-review-and-merged-closeout--2026-10-13)
 retains the distinction between checked arithmetic, categorical premises and
 unestablished novelty; specialist acceptance and priority remain open.
+The later [omega12 linear/gauge receiving](docs/reports/theory-research-products-receiving-2026-10-12.md#independent-omega12-linear-and-gauge-receiving--2026-10-14-utc)
+independently checks the rank-16/multiplicity-two presentation's supplied
+mixed-action support, necessary square-linear spaces and complete affine
+gauge mapping. Each sign branch has 945 linear coefficients, reduced to 928
+free coefficients after the retained cup conditions and gauge normalization.
+Seven actual mutated-input controls pass; six original inputs remain unchanged.
+The original pentagon derivation and pseudounitary cup premises are not
+independently discharged by this check. Nonlinear completion, full category
+acceptance and novelty remain open; no maintained tool is added.
 The [rank-24 recovery review](docs/reports/theory-research-architecture-assessment-2026-10-07.md#research-recovery-and-exact-process-diagnostics--2026-10-10)
 finds an exited `UNRESOLVED` NF attempt, not a positive category proof. Its last
 pentagon observation is 260,158,692 of 5,488,570,368 coordinates and its largest
@@ -305,9 +314,19 @@ separately owned. Other owners' qualified packages and final combined-source
 structural/scale and release acceptance remain outstanding.
 The [existing research caller's remote handoff](docs/reports/theory-cluster-receiving-2026-10-11.md#existing-research-caller-handoff--2026-10-13)
 corrects stale local-only instructions without adding execution to the
-mathematical core. Owner read-only scheduler/path checks pass; the running
-agent's acknowledgement is pending. No heavy job is submitted, and neither
-this access nor the earlier small scientific controls closes #250.
+mathematical core. Owner read-only scheduler/path checks pass, and the agent has
+read and acknowledged the handoff. After a context-compaction connection failure,
+one explicit native-goal continuation completed compaction and restored actual
+tool calls. The agent then completed its own selected-node and queue queries,
+both successfully, with a retained private receipt. This closes the ordinary
+caller-access handoff, not automatic recovery, resource isolation or #250.
+No scientific job was submitted by that check.
+The [bounded updated-head PBS review](docs/reports/theory-cluster-receiving-2026-10-11.md#theory-review-of-the-updated-pbs-heads--2026-10-13)
+finds no actionable defect in #259 `ca40cf873` and its #251 placement extension
+`dac018eda`. Fresh suites pass 156 and 54 tests respectively, with two and one
+optional Numba skips, plus four actual-command/control groups. No scientific
+implementation changes or native-site qualification follow; both drafts and
+their shared-owner deployment obligations remain separate from local research.
 On `fc6d0a59d`, the test-inclusive whole-checkout inventory is 536 executable
 sources /251,765 physical lines: live-core 228 /87,502; claim-scoped 307 /164,146;
 historical 1 /117. These are not theory-only counts. The unchanged joint

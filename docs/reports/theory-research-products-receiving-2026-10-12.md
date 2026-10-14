@@ -631,3 +631,109 @@ Original proof inputs, audit programs and receipts stay at the retained location
 listed above. This closeout creates no new frozen checkout, scientific-data copy
 or transfer archive, and does not retire paths still used by the researcher or
 independent receivers. Private execution/auth configuration remains local.
+
+## Independent omega12 linear and gauge receiving — 2026-10-14 UTC
+
+**The retained algebraic reduction passes at its stated conditional scope.**
+This is new bounded receiving of the ongoing independent research, not an
+extension of #279's already closed publication, a complete category or adoption
+of a maintained tool. The subject is the rank-16, multiplicity-two partial chart
+with pointed cocycle label `omega12`, `Xi=1` and selected `kappa=4`. Those labels
+select one research presentation, not a category identity or a search whitelist.
+
+The question is whether the retained linear and vertex-gauge reductions lose
+possible completions of that presentation. The check reconstructs coordinates
+from the original fusion products and uses its own matrix and weighted-graph
+arithmetic. It imports no campaign proof helper or production verifier. The
+researcher's newer calculations continue separately; this unit does not chase
+each subsequent equation or claim to finish that investigation.
+
+### Checked proposition and denominator
+
+- Reconstruct all admissible triple-fusion paths for the declared partial
+  domain: at most two noninvertible inputs, plus pointed outputs of three
+  noninvertible inputs. All 19,968 supplied F blocks cover that domain; all
+  36,352 nonzero coordinates have the required unchanged vertex-gauge weight.
+  Both paths and multiplicity indices come from original N, not the research
+  helper's path enumerator.
+- Solve the 64 supplied diagonal mixed actions directly. Their complete
+  allowed matrix-coordinate counts are
+  `353,192,192,192,320,192,192,192`, totaling 1,825. The retained invertible
+  permutation witnesses have support in those spaces. Gauge weights also
+  agree on all 4,096 transported blocks and 263,168 monomial coordinates.
+- Reconstruct K and H from the sixteen retained five-edge products for the
+  two sign branches. Independently solve every coordinate of the necessary
+  linear equation `(H K) X = X (K H)`, intersected with the mixed support,
+  by weighted graph propagation. All 16,514 matrix coordinates are included,
+  including components forced to zero. The disjoint-support bases agree
+  exactly up to their constant fourth-root phase. Each branch has dimensions
+  `209,96,96,96,160,96,96,96`, totaling 945.
+- Check all 64 retained cup-coordinate polynomials against the stated product
+  relations. With the supplied pseudounitary cup premise,
+  `z=epsilon*(d-16)`, `d^2=16d+1`, the exact identity `z*d=epsilon` proves
+  nonzero z. Each pair has `u_h*v_h=i^p_h*z`, so the proposed inverse-u vertex
+  gauge is defined. Original tree weights give opposite exponents for u and v;
+  K/H and each linear basis vector preserve the required weight structure.
+- Independently reconstruct every entry of all sixteen normalized affine
+  matrices: 3,650 represented coordinates, their constants, zero omissions
+  and free-coordinate mapping. Each sign branch fixes seventeen distinct
+  coefficients and retains exactly 928 free coefficients. These count the
+  affine **necessary linear parameterization**, not the dimension of the
+  nonlinear solution variety, a proof of existence or two inequivalent categories.
+
+The complete receiving command passes in 0.590 s with 178,061,312 bytes peak
+RSS on the recorded local runtime. Seven actual mutated-input controls pass in
+4.427 s: changed known-tree weights, a dropped linear basis vector, altered K,
+a changed cup-product phase, an altered affine constant, a dropped free
+coordinate and an omitted sign branch are all rejected at their mathematical
+boundary. Two additional algebraic controls reject an altered cycle phase and
+a forbidden matrix unit. All six original JSON inputs remain byte-identical.
+These measurements describe the audit, not category verification or a claimed
+research-method speedup.
+
+### Limits and framework disposition
+
+The supplied mixed actions and square/cup edge expansions are inputs to this
+check. It does **not** independently rederive them from every original pentagon,
+repeat the researcher's 131,072 mixed-equation calculation, or discharge the
+categorical pseudounitary cup premises. It establishes the checked algebraic
+consequences of those supplied inputs. Nonlinear squares, remaining four-
+noninvertible pentagons, full rigidity, complete N/F acceptance and novelty are
+still unproved by this unit. No complete candidate was submitted to the public
+verifier here, so it is not another whole-verifier qualification.
+
+No supported-core defect is reproduced in this scope. The researcher can
+change the chart, write exact experimental methods and retain partial findings
+without registering a constructor or changing trusted acceptance. This is
+observed external-agent method use, not qualification of the confined DSH
+adapter, universal research effectiveness or all possible framework boundaries.
+The remaining equations are a mathematical research problem, not evidence that
+the verifier refused a complete supported input. Keep the experimental methods
+with their research product; no new core package, theorem registry, Lean gate
+or mandatory search stage is justified by this result.
+
+### Reproduction and storage
+
+The existing external campaign holds the six original `data/` JSON inputs:
+`c2cube-m2-ring-center-v1.json` and the `c2cube-m2-omega12-xi0-` records ending in
+`selected-partial-v1`, `three-transport-v1`, `pointed-normalization-v1`,
+`square-cups-v1` and `cup-gauge-v1`. Its original methods and partial-scope
+evidence remain there. No completed DB, frozen source or active agent file was
+edited by the receiver.
+
+The external audit root `WORK/theory-omega12-receiving-20261013-Vl8GZ8lQ/`
+retains `audit_reductions.py`, `test_audit.py` and
+`linear-gauge-complete-controls.json`. Using the existing theory interpreter,
+run `audit_reductions.py <original-research-root> <fresh-output.json>` and
+`test_audit.py <original-research-root>`. The controls create temporary mutated
+fixtures, symlink unchanged originals read-only and clean their fixture roots
+on exit. Only the small audit sources and final receipt are retained; no new
+checkout, environment or scientific-input copy is kept. This is a research
+receiving program, not a new supported public interface.
+
+The ordinary common development gate, six-file privacy check, local-link and
+task-ledger checks pass for the documentation handoff. This does not rerun the
+native theory battery or full release gate. The partial scientific result has
+no new category-to-lattice consumer requirement and must not hold the separate
+execution handoff open; later adoption as a trusted tool would be another,
+justified scientific qualification decision.

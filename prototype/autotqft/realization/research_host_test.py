@@ -808,6 +808,35 @@ os._exit(19)
         self.assertFalse(any('/comparison' in p or '/feedback' in p for p in reads))
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 3)
 
+    def test_cli_requires_explicit_reentry_after_inference_retry_exhaustion(self):
+        root = self.prepare()
+        failures = []
+        def unavailable(program, task, run, **options):
+            run.mkdir()
+            (run/'turn.json').write_text(json.dumps(
+                {'kind': 'error', 'code': 'SERVER', 'retryable': True}))
+            failures.append(run)
+            return 1
+        self.host.launch = unavailable
+        self.host.review_seconds = .001
+        stopped = self.host.episode(root)
+        self.assertEqual(stopped['status'], 'host_unavailable')
+        self.assertEqual(len(failures), 6)
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        for reset in [False, True]:
+            output = self.root/('continued-'+str(reset))
+            args = ['research-host', '--continue-episode', str(root),
+                    '--category-root', str(self.category), '--runtime', str(config),
+                    '--output', str(output), '--max-studies', '0']
+            if reset:
+                args.append('--retry-inference')
+            with patch('sys.argv', args), patch('builtins.print'), \
+                 patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
+                self.assertEqual(research_host.main(), 0 if reset else 1)
+            self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] if reset else [])
+        self.assertEqual(len(failures), 6)
+
     def test_feedback_question_returns_to_numerics_in_the_same_loop(self):
         history = []
         def launch(program, task, run, **options):

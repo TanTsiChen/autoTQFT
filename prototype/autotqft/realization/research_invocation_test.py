@@ -183,6 +183,75 @@ supervise(step, state, follow=count > 0)
         self.assertEqual(invocation.supervise(step, self.root/'resume.json')['status'], 'delivered')
         self.assertEqual(len(calls), 3)
 
+    def test_repeated_failures_wait_longer_across_restarts_and_one_step_calls(self):
+        state = self.root/'backoff.json'
+        clock = [1000.0]
+        calls = []
+        def step():
+            run = self.root/('failure-%d' % len(calls)); run.mkdir()
+            calls.append(clock[0])
+            (run/'turn.json').write_text(json.dumps(
+                {'kind': 'error', 'code': 'SERVER', 'status': 503, 'retryable': True}))
+            return invocation.returned(run, 1, 2)
+        with patch.object(invocation.time, 'time', side_effect=lambda: clock[0]):
+            for count, delay in enumerate([2, 4, 4], 1):
+                result = invocation.supervise(step, state, follow=False, max_retry_seconds=4)
+                self.assertEqual(result['inference_retry']['failures'], count)
+                self.assertEqual(result['review_at'], clock[0]+delay)
+                before = state.read_bytes()
+                self.assertEqual(invocation.supervise(step, state, follow=False), result)
+                self.assertEqual(invocation.supervise(step, state, follow=False,
+                                                       retry_inference=True), result)
+                self.assertEqual(len(calls), count)
+                self.assertEqual(state.read_bytes(), before)
+                clock[0] = result['review_at']
+        self.assertEqual(calls, [1000, 1002, 1006])
+
+    def test_exhausted_retry_allowance_requires_explicit_reentry(self):
+        state = self.root/'exhausted.json'
+        calls = []
+        def step():
+            run = self.root/('failed-%d' % len(calls)); run.mkdir()
+            calls.append(run)
+            # Alternating retryable codes cannot evade the shared allowance.
+            code = ['TRANSPORT', 'SERVER'][len(calls) % 2]
+            (run/'turn.json').write_text(json.dumps(
+                {'kind': 'error', 'code': code, 'retryable': True}))
+            return invocation.returned(run, 1, .01)
+        result = invocation.supervise(step, state, max_inference_retries=1)
+        self.assertEqual(result['status'], 'host_unavailable')
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(result['inference_retry']['failures'], 2)
+        self.assertNotIn('review_at', result)
+        # A process manager restart or a one-step poll must not renew the limit.
+        for follow in [True, False]:
+            self.assertEqual(invocation.supervise(step, state, follow=follow), result)
+            self.assertEqual(len(calls), 2)
+        resumed = invocation.supervise(lambda: {'status': 'delivered'}, state, retry_inference=True)
+        self.assertEqual(resumed['status'], 'delivered')
+        self.assertNotIn('inference_retry', json.loads(state.read_text()))
+
+    def test_retry_after_and_normal_research_attention_keep_their_meaning(self):
+        state = self.root/'attention.json'
+        run = self.root/'provider-failure'; run.mkdir()
+        (run/'turn.json').write_text(json.dumps(
+            {'kind': 'error', 'code': 'RATE_LIMIT', 'retryable': True, 'retry_after_ms': 50000}))
+        with patch.object(invocation.time, 'time', return_value=1000.0):
+            result = invocation.supervise(lambda: invocation.returned(run, 1, 2),
+                                          state, follow=False, max_retry_seconds=4)
+            self.assertEqual(result['review_at'], 1050)
+        # A completed research turn can request a short next review. Its pause
+        # must not be inflated by the previous inference failure.
+        with patch.object(invocation.time, 'time', return_value=1050.0):
+            result = invocation.supervise(
+                lambda: {'status': 'research_pending', 'review_at': 1051.0},
+                state, follow=False)
+            self.assertEqual(result['review_at'], 1051.0)
+            self.assertNotIn('inference_retry', result)
+        with patch.object(invocation.time, 'time', return_value=1051.0):
+            result = invocation.supervise(lambda: invocation.returned(run, 1, 2), state, follow=False)
+            self.assertEqual(result['inference_retry']['failures'], 1)
+
     def test_delivery_and_interruption_remain_separate_even_after_keyboard_interrupt(self):
         run = self.root/'delivery'
         run.mkdir()

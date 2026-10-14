@@ -574,6 +574,13 @@ convergence or exterior coverage. Independent MES controls and matched costs
 support the experimental method on these inputs, while adverse conditioning
 controls keep the production method unchanged. Actual interpretation/proposer
 receiving is complete in #282; its proposed source-span study is unexecuted.
+The separate [general-role ED follow-up](docs/reports/numerical-followup-decision-2026-10-13.md)
+is complete on unchanged `01eaa647c`: actual new momentum-sector solves and
+cut refinements lead to a positive finite assessment and a justified stop.
+Independent receiving checks 36 states, 89 measurement groups and all 37
+delivered files. A disclosed runtime-grant repair limits unaided-launch
+qualification. No new solver, physical threshold or production instruction
+is introduced; remaining ED/MPS decision controls and release #136 stay open.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

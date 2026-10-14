@@ -663,6 +663,16 @@ by complete momentum-block ED on an allocated compute host. Lowest energies
 agree within 3.38e-14 and selected-projector differences are below 8.02e-8;
 the candidate transport still has substantial mesh/local-state dependence.
 This closes that bounded diagnostic experiment, not the useful Dehn-T gap.
+The [direct-overlap and finite-rotation follow-up](docs/reports/numerical-direct-t-paths-2026-10-14.md)
+receives twelve microscopic shear overlaps and two fermion C6 geometries.
+Complete ED over all 10,626 states confirms that the larger rotation trial's
+three-state selection cuts a degenerate level; 336 independently contracted
+entropies pass. On the previously successful HCB rotation geometry, a seam
+path changes the selected pair's symmetry content. Half/quarter meshes and
+cold receiving show that fixing momentum alone still permits a C2-sector
+exchange; resulting polar phases are not qualified T. These bounded results
+refine the physical-path question without changing production tools,
+S extraction or the open #293/#136 qualification boundaries.
 The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
 qualifies actual target-aware comparison and proposer feedback on retained ED
 observations. Positive finite evidence, all relative-spin branches and unresolved

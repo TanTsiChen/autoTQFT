@@ -1130,6 +1130,13 @@ that physical path/geometry question; another optimizer refinement, larger
 state count or nearly unitary overlap matrix is not by itself progress toward
 modular-T applicability. The positive retained-state action episode does not
 qualify a Dehn path or a fresh Hamiltonian study.
+The [direct-overlap/rotation receiving](reports/numerical-direct-t-paths-2026-10-14.md)
+also checks raw common-factor behavior and a successful-rotation geometry's
+seam path. Fixed-momentum continuation still exchanges C2 symmetry sectors,
+as confirmed by two meshes and cold receiving. The next experiment must address physical deformation or
+boundary-action applicability; those controls do not justify another automatic
+size, state-count or mesh escalation. Finite phase structure remains available
+for interpretation, without promoting a convenient branch to measured T.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

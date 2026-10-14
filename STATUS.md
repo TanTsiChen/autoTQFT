@@ -648,6 +648,15 @@ gives conditional finite S/T; the fermion episode diagnoses and corrects a
 native operator-convention error before giving a scoped positive assessment.
 All 54 delivered records reopen and 2,674 recomputed entries pass. This is
 measurement receiving, not a general Dehn path or new Hamiltonian-to-result E2E.
+The [seam-path and autonomous-action follow-up](docs/reports/numerical-seam-path-qualification-2026-10-14.md)
+tests actual seam reconnection on all three interacting models. Conserved-sector
+exchanges, local distinguishability and a near-scalar loop after mesh refinement keep
+these finite paths from qualifying useful modular T. Separately, an unprompted
+physical-rotation discovery gives a scoped positive intrinsic-order assessment
+and conditional S/T; 26 delivered records and 5,896 floating-point entries pass
+independent receiving. The next Dehn question is physical path/geometry, not
+tighter optimizer digits. No production computation or physical threshold changed;
+#293 and integrated release #136 remain open.
 The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
 qualifies actual target-aware comparison and proposer feedback on retained ED
 observations. Positive finite evidence, all relative-spin branches and unresolved

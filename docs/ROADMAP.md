@@ -1122,6 +1122,14 @@ E2E campaigns.
 The [three-model focused qualification](reports/numerical-set1-modular-qualification-2026-10-14.md)
 records the independent numerical controls, physical-rotation experiment and
 general-role receiving separately; none silently closes the Dehn-path gap.
+The [seam-path follow-up](reports/numerical-seam-path-qualification-2026-10-14.md)
+adds actual interacting deformations and autonomous discovery/use of the
+available C6 action. The tested seam paths expose physical limitations after
+numerical accuracy and mesh checks. Select the next #293 experiment to address
+that physical path/geometry question; another optimizer refinement, larger
+state count or nearly unitary overlap matrix is not by itself progress toward
+modular-T applicability. The positive retained-state action episode does not
+qualify a Dehn path or a fresh Hamiltonian study.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

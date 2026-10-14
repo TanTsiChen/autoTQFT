@@ -147,8 +147,11 @@ and useful interpretation, not the entire method-cost obligation in #148.
 It does not qualify independent large-instance state accuracy merely from
 native convergence.
 
-Keep #119/#147/#148 open at their remaining scopes. The next decision control
-should address an actual ambiguity between selected low-energy ED and MPS,
+Keep #119/#147 open for receiving and merge of the finite current-operation
+and help deliveries in #287/#288; their bodies now distinguish this closeout
+from ongoing scientific decision work. Neither universal API perfection nor a
+causal token-saving experiment is an added acceptance gate. #148 remains open.
+The next decision control should address an actual ambiguity between selected low-energy ED and MPS,
 or useful refinement of an uncertain low-energy span, rather than repeat this
 easy conventional explanation. Existing fresh fermion preparation, practical
 ED and retained-state decisions remain reusable evidence. New code or role
@@ -170,5 +173,5 @@ Original report SHA-256:
 
 No computations remain in this unit. Retain scientific evidence and recoverable
 actual source through receiver acceptance, then release redundant working
-copies. This focused qualification is separate from the already reviewed
+copies. This focused qualification is published separately in #291 from the reviewed
 [#286/#287/#288 delivery stack](numerical-entry-closeout-2026-10-14.md).

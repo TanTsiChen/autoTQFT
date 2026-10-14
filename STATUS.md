@@ -641,9 +641,11 @@ MPS energies, entropies and all 32 delivered text bindings. It reaches a support
 conventional-order conclusion without interpreting cat entropy or cross-cut
 overlap as topological data. All 11 commands complete without agent API errors;
 the episode takes 1157.676 seconds, including 145.330 summed command seconds.
-No inference correction, new policy or solver change is made. A quantitative
-selected-sector ED/MPS cost comparison, harder low-energy uncertainty and
-general context efficiency remain open under #119/#147/#148; this is not #136.
+No inference correction, new policy or solver change is made. The result is
+published separately as #291. #119/#147 await finite current-operation/help
+receiving and merge of #287/#288; they do not require universal API perfection
+or a causal token-saving experiment. Quantitative selected-sector ED/MPS cost
+comparison and harder low-energy uncertainty remain #148 work, separate from #136.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

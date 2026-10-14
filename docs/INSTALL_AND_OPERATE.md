@@ -118,6 +118,49 @@ controls when setup changes or execution evidence contradicts that qualification
 not for every submission. Each new mathematical claim still requires its own
 scientific verification.
 
+For the operator's one-theory-task-per-physical-host requirement, qualify that
+outcome rather than requiring one PBS placement flag. An ordinary reservation
+of the host's complete schedulable resources, including a shared consumable
+resource that covers all of its CPU pools, can prevent another admitted task
+from starting. Native exclusive placement is an alternative when supported,
+not a mathematical prerequisite. Check the site's actual resource accounting
+and test that a harmless competing command waits and starts after release.
+All our theory and numerical submissions must respect the same accounting;
+this does not control processes launched outside PBS. Use schedulable capacity
+with system headroom, not physical nameplate memory. Record the reservation
+allowance separately from predicted demand, observed use and actual thread
+selection; reserving capacity does not require consuming it. Keep site values
+and pool selections in private deployment instructions, not the verifier.
+The [theory-site control](reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
+qualifies this ordinary reservation across both existing CPU pools. It does
+not establish an OS memory cap: record observed cgroup/address-space limits
+and any untested scheduler over-limit behavior separately from admission.
+Do not replace an unnecessary placement-flag dependency with a blanket wait
+for new site administration before bounded scientific controls can proceed.
+The [bounded complete native control](reports/theory-cluster-receiving-2026-10-11.md#bounded-native-progress-and-memory-qualification--2026-10-14)
+also qualifies actual current-source verification, internal progress,
+process-tree RSS observations and cold proof reading under that allocation.
+Reuse these deployment controls unless the relevant setup changes. A new
+command still needs its own workload/occupancy assessment; a small successful
+proof is not a general memory estimate or a requirement to rerun a pilot for
+every larger input. Runtime thread capacity is not phase concurrency: the
+qualified arithmetic may require a serial phase, as its progress records show.
+
+When handing an existing theory campaign a remote execution option, provide the
+private profile/environment locator, the received command adapter, and the
+specific access and resource authority to that caller. Documentation elsewhere
+in the repository does not establish that the running agent received it. Keep
+the short-lived submission controller's source separate from the frozen
+scientific source; selecting a repaired PBS adapter must not silently change
+the verifier or inherit a numerical environment. Confirm the actual caller can
+read its permitted configuration and inspect the assigned destination, without
+launching science or repeating completed mathematical qualification merely to
+acknowledge access. Ordinary authorized SSH/PBS callers do not depend on the
+separate confined research-host adapter's remote exposure. Conversely, neither
+a readable profile nor a free scheduler listing proves heavy-job placement,
+physical occupancy or effective memory limits. Keep any unresolved resource
+decision specific to the affected command, not a blanket pause on research.
+
 ### Numerical environment setup
 
 Numerical research owns its ED/DMRG interpreters, native solvers, math-library

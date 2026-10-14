@@ -16,12 +16,13 @@ not arbitrary-ring completion, classification, model advantage or novelty.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13)
 is baseline evidence, not acceptance of the expanded matrix release or M4.
 
-Full-chain fresh Study entry retirement is published in
-[PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290) for independent review. New numerical research retains the ordinary-file route; the old
+Full-chain fresh Study entry retirement is independently reviewed and merged in
+[PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290) at `9035dbb03`. New numerical research retains the ordinary-file route; the old
 profile is restricted to original evidence and already submitted job recovery.
 The [bounded recovery report](docs/reports/fresh-study-entry-retirement-2026-10-14.md)
 records actual model and scripted native controls, scope and publication limits.
-It does not qualify release #136 or close numerical-owned obligations.
+Numerical receiving closes the finite predecessor-entry obligations below;
+this does not qualify release #136.
 
 | Capability | Current evidence and limit |
 | --- | --- |
@@ -635,11 +636,22 @@ readers and admitted-job recovery remain. The
 records the finite issue disposition, 238 selected Python tests, 19 policy
 controls, 14 actual-host compositions and independent verification of the
 original recovery spectrum. It is not release #136 or general decision closure.
-Numerical #286/#287/#288 are independently reviewed; their scientific source,
-guides and evidence remain received, while publication metadata needs composing
-with the merged entry change. Full-chain #282/#289 retain their own publication
-scope. The next focused unit tests autonomous methods, low-energy interpretation
-and complete-path efficiency on a larger anonymous conventional control.
+Numerical #286/#287/#288 are independently reviewed and now composed with merged
+main, preserving their scientific source, guides, evidence and both parent task
+histories. Updated heads are `1aa54cc2d`, `d1edd71d8` and `f4dbdc30b`; their actual
+common push gates pass. Merge order remains #286 -> #287 -> #288. Full-chain
+#282/#289 retain their own publication scope; #154 awaits #282 acceptance/merge.
+The [larger finite-instance qualification](docs/reports/numerical-large-method-decision-2026-10-14.md)
+completes on clean `8e52bb455`. An anonymous general-role control autonomously
+uses small ED and native finite DMRG on the supplied 8 by 4 cylinder. Independent
+receiving checks 28 ED levels, five low-pair spans, 68 local projections, six
+MPS energies, entropies and all 32 delivered text bindings. It reaches a supported
+conventional-order conclusion without interpreting cat entropy or cross-cut
+overlap as topological data. All 11 commands complete without agent API errors;
+the episode takes 1157.676 seconds, including 145.330 summed command seconds.
+No inference correction, new policy or solver change is made. A quantitative
+selected-sector ED/MPS cost comparison, harder low-energy uncertainty and
+general context efficiency remain open under #119/#147/#148; this is not #136.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

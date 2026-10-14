@@ -1080,15 +1080,16 @@ the age or number of open issues:
 
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / delivery closeout | #280/#281/#283/#284 and entry cutover #290 are merged. Compose independently reviewed #286 -> #287 -> #288 with main; preserve the distinct #282/#289 full-chain publications and settle #154 after #282 acceptance/merge. | Numerical #139/#140/#146/#156 are closed at the successor/retired-entry scope. No repeated large solve, new compatibility framework or general release claim. |
-| 2 / autonomous decisions | #148/#147/#119: qualify useful method, low-energy-space, refinement and stopping choices using the general numerical role and physical contract. Reuse the independently checked [fresh preparation and method study](reports/numerical-fresh-preparation-2026-10-14.md) and the [on-demand help qualification](reports/numerical-operation-help-2026-10-14.md); select a consequential larger-instance question. | Independently receive calculations, interpretation and complete-path costs, including API recovery and reading behavior. No expected phase, forced DMRG switch or causal efficiency claim from an unpaired run. |
-| 3 / practical execution | #248 core selection and #236 explicit study allowances remain distinct from memory requirements; coordinate optional remote #247/#246/#251 with their owners. | Useful measured performance and original-job continuation; no benchmark per task, estimate-based scientific refusal or second scheduler. |
-| 4 / release | #136: qualify the integrated clean candidate with the original six autonomous Hamiltonian studies after focused gaps and consumer receiving. | Full trajectories, independent finite results, conventional controls and comparison/feedback; long work does not block independent focused development. |
+| 1 / delivery and finite issues | Merged #290 is received and #139/#140/#146/#156 are closed at their successor/retired-entry scope. The reviewed #286 -> #287 -> #288 stack is merged at `f61f591c8`; numerical owners review finite #119/#147 closure. #291 separately publishes the new decision qualification. #282/#289 remain full-chain publications; settle #154 after #282 acceptance/merge. | Original reads and admitted jobs survive; no new compatibility layer, perpetual interface obligation or repeated large calculation. See the [entry closeout](reports/numerical-entry-closeout-2026-10-14.md). |
+| 2 / autonomous decisions | #148: reuse the completed fresh-preparation, retained-state and [larger conventional-control qualification](reports/numerical-large-method-decision-2026-10-14.md). Next test a consequential selected low-energy ED/MPS alternative or uncertain-span refinement with a general question. Methods, state counts and stopping remain research decisions. | Check recorded alternative costs and scientific value, not a prescribed method switch. The 8 by 4 control qualifies actual MPS use and physical interpretation, not quantitative sector-cost reasoning or causal context savings. Keep complete-path cost and difficult uncertainty visible; no new policy manager. |
+| 3 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remain shared-owner work. | Useful measured performance and state-preserving continuation through the existing thin execution boundary; no benchmark per job or estimate-based scientific refusal. |
+| 4 / release | #136: after focused gaps and actual consumer receiving, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Review full trajectories, independently checked finite results, conventional controls and comparison/feedback. Long jobs do not serialize disjoint focused work; historical results retain their original scope. |
 
-Merged #290 and numerical receiving complete the fresh Study entry disposition.
-Preserve named original readers and admitted-job recovery. The
-[entry closeout](reports/numerical-entry-closeout-2026-10-14.md)
-records the finite issue decisions without inheriting old producer protocols.
+The old fresh-entry disposition is completed by merged #290 and numerical
+receiving. Necessary original readers and completion of accepted commands do
+not require continued fresh Study production. Current numerical operations
+remain independent of the predecessor protocol. Broader research decisions and
+release qualification are not inferred from this entry change.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

@@ -6,25 +6,15 @@
  "firewall_class": "prepared_context",
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
- "lifecycle": "live-core",
- "description": "Numerical research over physical inputs, observations and general research questions: choose and freeze dense or sparse/matrix-free Hermitian ED, or explicit finite variational DMRG experiments, retain their states and method-specific uncertainty, measure selected supports, and explicitly compare sizes. Existing C jobs provide persistent execution and reconnection. The agent develops its own hypotheses; preset target answers remain outside research inputs. No arbitrary file access, supplied code or phase/admission authority.",
+ "lifecycle": "claim-scoped",
+ "description": "Recover an explicitly selected original Study checkpoint, inspect and collect already submitted jobs, and retain a scoped analysis. No fresh Study, solve, measurement, or research plan is created. New numerical research uses ordinary physical files and the numerical package.",
  "verbs": [
-  {
-   "name": "guide",
-   "role": "plan",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "guide",
-   "output_schema": {
-    "type": "object"
-   }
-  },
   {
    "name": "describe",
    "role": "describe",
    "firewall_class": "prepared_context",
    "module": "autotqft.realization.numerical_program",
-   "function": "describe",
+   "function": "describe_recovery",
    "output_schema": {
     "type": "object"
    }
@@ -35,26 +25,6 @@
    "firewall_class": "prepared_context",
    "module": "autotqft.realization.numerical_program",
    "function": "read",
-   "output_schema": {
-    "type": "object"
-   }
-  },
-  {
-   "name": "create_experiment",
-   "role": "plan",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "create_experiment",
-   "output_schema": {
-    "type": "object"
-   }
-  },
-  {
-   "name": "run",
-   "role": "execute",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "run",
    "output_schema": {
     "type": "object"
    }
@@ -84,7 +54,7 @@
    "role": "execute",
    "firewall_class": "prepared_context",
    "module": "autotqft.realization.numerical_program",
-   "function": "submit",
+   "function": "retry",
    "output_schema": {
     "type": "object"
    }
@@ -128,66 +98,6 @@
    "output_schema": {
     "type": "object"
    }
-  },
-  {
-   "name": "estimate_measurement",
-   "role": "plan",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "estimate_measurement",
-   "output_schema": {
-    "type": "object"
-   }
-  },
-  {
-   "name": "measure",
-   "role": "execute",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "measure",
-   "output_schema": {
-    "type": "object"
-   }
-  },
-  {
-   "name": "compare_sectors",
-   "role": "analyze",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "compare_sectors",
-   "output_schema": {
-    "type": "object"
-   }
-  },
-  {
-   "name": "analyze_correlations",
-   "role": "analyze",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "analyze_correlations",
-   "output_schema": {
-    "type": "object"
-   }
-  },
-  {
-   "name": "compare_measurements",
-   "role": "analyze",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "compare_measurements",
-   "output_schema": {
-    "type": "object"
-   }
-  },
-  {
-   "name": "compare_sizes",
-   "role": "analyze",
-   "firewall_class": "prepared_context",
-   "module": "autotqft.realization.numerical_program",
-   "function": "compare_sizes",
-   "output_schema": {
-    "type": "object"
-   }
   }
  ],
  "allowed_dsh_tools": [
@@ -196,10 +106,7 @@
  ],
  "skill": ".agents/skills/program-numerical-study/SKILL.md",
  "backends": [
-  "numpy_dense_reference",
-  "local_tmux_execution",
-  "slepc_hermitian_low_energy",
-  "tenpy_finite_dmrg"
+  "local_tmux_execution"
  ],
  "denominator": {
   "kind": "budget"

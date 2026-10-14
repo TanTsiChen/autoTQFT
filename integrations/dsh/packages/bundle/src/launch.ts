@@ -17,7 +17,7 @@
  *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--dsh-patch f.yml]
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
  *        [--resume-run interrupted-run] (restore lattice/check context in a fresh run root)
- *        [--numerical-task prepared-root] (for --program numerical-study only)
+ *        [--numerical-task original-input --numerical-context retained-run] (numerical recovery only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
  *        [--check-task prepared-root] (for --program proposal-check only)
  *        [--file-config local-grants.json] (for --program research-files only)
@@ -29,8 +29,9 @@
  * or a deliberate drift probe). Category runs require an explicit question.
  * Lattice authoring uses its own profile and prepared resources, without
  * category slots/validation budgets or a numerical planning capability.
- * Numerical study uses physical-only inputs and a fixed task in a separate
- * profile; category and proposer context is outside its resource catalogue.
+ * Numerical Study recovery uses original physical inputs and admitted jobs;
+ * new numerical research uses the ordinary-file host. Category and proposer
+ * context stays outside the numerical resource catalogue.
  * Environment (names only, from .autotqft/env.local): AUTOTQFT_PYTHON,
  * AUTOTQFT_WORK, AUTOTQFT_DSH_BIN / AUTOTQFT_DSH_TRANSPORT (optional), relay route variables named below,
  * AUTOTQFT_CODEX_HOME / CODEX_HOME (optional for the native Codex route).
@@ -73,7 +74,6 @@ interface Args {
   checkTask: string
   operatorRoots: string
   operatorBriefs: string
-  operatorPolicies: string
   fileConfig: string
 }
 
@@ -89,7 +89,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     transport: env.AUTOTQFT_DSH_TRANSPORT ?? '',
     retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', methodRoots: env.AUTOTQFT_METHOD_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
     slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', dshPatch: '', latticeTask: '', researchProducts: env.AUTOTQFT_RESEARCH_PRODUCTS ?? '', resumeRun: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
-    operatorRoots: env.AUTOTQFT_OPERATOR_ROOTS ?? '', operatorBriefs: env.AUTOTQFT_OPERATOR_BRIEFS ?? '', operatorPolicies: env.AUTOTQFT_OPERATOR_POLICIES ?? '',
+    operatorRoots: env.AUTOTQFT_OPERATOR_ROOTS ?? '', operatorBriefs: env.AUTOTQFT_OPERATOR_BRIEFS ?? '',
     fileConfig: '',
   }
   const rest: string[] = []
@@ -125,7 +125,6 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else if (a === '--check-task') out.checkTask = next()
     else if (a === '--operator-roots') out.operatorRoots = next()
     else if (a === '--operator-briefs') out.operatorBriefs = next()
-    else if (a === '--operator-policies') out.operatorPolicies = next()
     else rest.push(a)
   }
   out.task = rest.join(' ')
@@ -257,8 +256,8 @@ function main(): number {
     console.error('lattice-proposal needs --mode run and --lattice-task; category slots and allocation do not apply'); return 2
   }
   if (!lattice && args.latticeTask !== '') { console.error('--lattice-task is only for lattice-proposal'); return 2 }
-  if (numerical && (args.mode !== 'run' || args.numericalTask === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
-    console.error('numerical-study needs --mode run and --numerical-task; free-form task text and category controls are not accepted'); return 2
+  if (numerical && (args.mode !== 'run' || args.numericalTask === '' || args.numericalContext === '' || args.task.trim() !== '' || args.slots !== '' || args.allocation !== '')) {
+    console.error('Fresh Study research is retired. numerical-study requires --mode run, the original --numerical-task and --numerical-context for recovery; new research uses ordinary physical files.'); return 2
   }
   if (!numerical && args.numericalTask !== '') { console.error('--numerical-task is only for numerical-study'); return 2 }
   if (!numerical && args.numericalContext !== '') { console.error('--numerical-context is only for numerical-study'); return 2 }
@@ -266,7 +265,7 @@ function main(): number {
     console.error('target-comparison needs --mode run and --comparison-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!comparison && args.comparisonTask !== '') { console.error('--comparison-task is only for target-comparison'); return 2 }
-  if (numerical) args.task = 'Follow the program-numerical-study skill and conduct its numerical investigation using the registered inputs. Read any optional research question and retain the evidence and conclusions of your study.'
+  if (numerical) args.task = 'Follow the program-numerical-study recovery skill. Inspect and collect the original admitted jobs, preserve their scientific evidence and operational nonresults, and retain an analysis or pause. Do not create a new Study or prescribe new computations through this recovery entry.'
   if (comparison) args.task = 'Read the program-target-comparison skill and prepared resources. Compare the frozen numerical evidence with the target under explicit assumptions, preserve alternatives and limitations, and freeze a separate assessment.'
   if (args.mode === 'run' && args.task.trim() === '') { console.error('autotqft-run: an explicit task is required'); return 2 }
   if (args.slots !== '' && !/^[1-9][0-9]*$/.test(args.slots)) { console.error('autotqft-run: --slots must be a positive integer'); return 2 }
@@ -354,7 +353,6 @@ function main(): number {
     // mounted, its --patch overlay (a keyless scripted route needs it too).
     if (dshPatch !== '') env.AUTOTQFT_DSH_PATCH = dshPatch; else delete env.AUTOTQFT_DSH_PATCH
     if (args.operatorBriefs !== '') env.AUTOTQFT_OPERATOR_BRIEFS = resolve(args.operatorBriefs); else delete env.AUTOTQFT_OPERATOR_BRIEFS
-    if (args.operatorPolicies !== '') env.AUTOTQFT_OPERATOR_POLICIES = resolve(args.operatorPolicies); else delete env.AUTOTQFT_OPERATOR_POLICIES
   } else {
     delete env.AUTOTQFT_OPERATOR_ROOTS; delete env.AUTOTQFT_OPERATOR_BRIEFS; delete env.AUTOTQFT_OPERATOR_POLICIES
   }
@@ -412,7 +410,6 @@ function main(): number {
     resume_run: args.resumeRun === '' ? null : resolve(args.resumeRun),
     operator_roots: operating ? env.AUTOTQFT_OPERATOR_ROOTS!.split(':') : null,
     operator_briefs: operating && args.operatorBriefs !== '' ? resolve(args.operatorBriefs) : null,
-    operator_policies: operating && args.operatorPolicies !== '' ? resolve(args.operatorPolicies) : null,
   }, null, 1) + '\n')
   const overlay = [
     ...args.route === 'openai-codex' ? ['--patch', resolve(integration, 'profiles', 'codex-home-auth.cordis.patch.yml')] : [],

@@ -14,7 +14,6 @@ import json
 import math
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -663,60 +662,6 @@ def validate_history(history, document, *, for_research=False):
             raise ValueError("Numerical history contains unbound additional resources.")
 
 
-def prepare_task(model_path, output, policy, *, history=None, history_run=None, research=None):
-    """Prepare the physical model and explicitly selected research inputs."""
-    from autotqft.realization.resource_read import checked_reader
-    read_file = checked_reader()
-    root = Path(output)
-    owners = storage.input_owners(model_path)
-    if history_run is not None:
-        owners.update(storage.study_owners(history_run))
-    if root.resolve() == Path(model_path).resolve().parent:
-        raise ValueError("Prepare a fresh directory, separate from the source.")
-    storage.require_external_output(root, owners)
-    validate_policy(policy)
-    if research is not None:
-        validate_research(research, for_research=True)
-    document = prepare_numerical_input(load(model_path))
-    if history is not None:
-        validate_history(history, document, for_research=True)
-    previous = None
-    if history_run is not None:
-        from autotqft.realization.study_handoff import study_history, reopen_numerical
-        previous = reopen_numerical(history_run, document, reader=read_file)
-        if history != study_history(previous, document):
-            raise ValueError("Retained frames require the complete original study history.")
-    with storage.directory(root) as root:
-        root.mkdir(parents=True, exist_ok=False)
-        files = {"model.json": encoded(document), "policy.json": encoded(policy)}
-        if history is not None:
-            files["history.json"] = encoded(history)
-        if research is not None:
-            files['research.json'] = encoded(research)
-        for name, raw in files.items():
-            (root / name).write_bytes(raw)
-        if previous is not None:
-            source = storage.study_root(history_run)
-            inherited = storage.frame_sources(source, history)
-            frames = {}
-            for ordinal, study in enumerate(history['studies'], 1):
-                for ref in study['raw_arrays']:
-                    experiment_id = ref['resource'].split('/')[1]
-                    key = 'history/s%04d/' % ordinal + experiment_id
-                    if ordinal == len(history['studies']):
-                        owner = (source / 'computation/numerical' if previous.get('source_computation') else
-                                 storage.collection(source, experiment_id)[0] / 'numerical' if previous.get('jobs', {}).get(experiment_id, {}).get('collection') else source)
-                    elif key not in inherited:
-                        # Omitted states remain text-only. A supplied state that
-                        # later goes missing must fail its bound read below.
-                        continue
-                    else:
-                        owner = inherited[key]
-                    if not storage.check_array(owner, ref, reader=read_file):
-                        continue
-                    frames[key] = str(owner.absolute())
-            storage.write_json(root/'frames.json', frames)
-    return {name: binding(raw) for name, raw in files.items()}
 
 
 # The retained study format predates the experiment terminology. Keep its
@@ -860,7 +805,7 @@ def check_invocation_root(run_root, task_root, execution=None, context=None, *, 
 
 
 class Session:
-    """Fresh, finite resource catalogue; outputs are append-only until freezing."""
+    """Original Study storage and bound calculations, not a fresh research API."""
 
     def __init__(self, run_root, task_root, execution=None, context=None):
         from autotqft.realization.resource_read import checked_reader
@@ -1126,6 +1071,23 @@ def execution_job(session, experiment_id=None, job=None):
     if experiment_id in session.jobs:
         return session.jobs[experiment_id]
     raise ValueError("Select one submitted experiment for this operation.")
+
+
+@verb()
+def describe_recovery(params, session):
+    """List original evidence and already submitted jobs for checkpoint recovery."""
+    return {"role": "numerical_recovery", "input_bindings": session.ledger['input_bindings'],
+            "resources": [{"resource": key, **binding(raw)} for key, raw in session.resources.items()],
+            "jobs": deepcopy(session.ledger.get('jobs', {})),
+            "analysis": session.ledger.get('analysis'),
+            "scope": "Recover and collect the original jobs, then retain an analysis. New solves, measurements and research use ordinary physical files and autotqft.numerical."}
+
+
+@verb({"job": TEXT, "memory_bytes": MEMORY_ESTIMATE}, ("job",))
+def retry(params, session):
+    """Retry admission of an already submitted job, preserving its identity."""
+    session.mutable()
+    return execution_job(session, job=params['job']).submit(memory_bytes=params.get('memory_bytes'))
 
 
 @verb({"plan": TEXT, "job": TEXT, "threads": POSITIVE_INT, "memory_bytes": MEMORY_ESTIMATE,
@@ -4311,21 +4273,31 @@ def execute():
     storage.require_external_output(root, storage.input_owners(args.task, args.experiment_id, calculation=True))
     if root.exists() or root.is_relative_to(Path(__file__).resolve().parents[3]):
         raise ValueError("Use a fresh output outside the source checkout.")
-    from autotqft.dshworker import Worker
+    from types import SimpleNamespace
+    from autotqft.dshworker import AUTHORITY
     from autotqft.realization.numerical_execution import observe_worker_memory
-    worker = Worker(root, "numerical-study", numerical_task=args.task)
-    experiment = json.loads(Path(args.experiment_id).read_bytes())
-    install_experiment(worker.numerical_session, **experiment)
-    for name in mps_input_references(experiment['request']):
-        worker.numerical_session.mps_inputs[experiment['request']['plan'], name] = Path(args.experiment_id).parent/name
-    worker.checkpoint()
-    with observe_worker_memory():
-        worker.dispatch("numerical-study.run", {"experiment_id": experiment["request"]["plan"]})
-    session = worker.numerical_session
-    record = {"role": "numerical_computation", "input_bindings": session.ledger["input_bindings"],
-              "runs": [{k: r[k] for k in ("resource", "sha256", "byte_count")} for r in session.runs.values()]}
-    session.ledger["computation"] = session.store("computation.json", encoded(record))
-    worker.checkpoint()
+    session = Session(root, args.task)
+    # Preserve the original calculation format without starting an agent or
+    # allowing its retired fresh-Study entry to authorize another experiment.
+    ledger = {"program": "numerical-study", "candidates": [], "validations": [],
+              "errors": [], "numerical_study": session.ledger}
+    def checkpoint():
+        storage.checkpoint(session.root, root,
+            (json.dumps({"authority": AUTHORITY, **ledger}, sort_keys=True, indent=1)+'\n').encode())
+    try:
+        experiment = json.loads(Path(args.experiment_id).read_bytes())
+        install_experiment(session, **experiment)
+        for name in mps_input_references(experiment['request']):
+            session.mps_inputs[experiment['request']['plan'], name] = Path(args.experiment_id).parent/name
+        checkpoint()
+        with observe_worker_memory():
+            run({"experiment_id": experiment["request"]["plan"]}, SimpleNamespace(numerical_session=session), None)
+        record = {"role": "numerical_computation", "input_bindings": session.ledger["input_bindings"],
+                  "runs": [{k: r[k] for k in ("resource", "sha256", "byte_count")} for r in session.runs.values()]}
+        session.ledger["computation"] = session.store("computation.json", encoded(record))
+        checkpoint()
+    finally:
+        session.close()
 
 
 def execute_measurement():
@@ -4376,23 +4348,8 @@ def main():
         return execute()
     if len(sys.argv) > 1 and sys.argv[1] == 'execute-measurement':
         return execute_measurement()
-    parser = argparse.ArgumentParser(description="Prepare a physical model, explicit study limits and optional research inputs for a numerical session.")
-    parser.add_argument("--model", required=True)
-    parser.add_argument("--output", required=True)
-    for name in ("max-dimension", "max-cells", "max-runs"):
-        parser.add_argument("--" + name, type=int, required=True)
-    parser.add_argument("--quality-tolerance", type=float, required=True)
-    parser.add_argument("--memory-bytes", type=int, help="Optional prior memory requirement estimate, including dense preflight; not a limit.")
-    parser.add_argument("--low-energy-options", help="Default low-energy allocations; individual experiments may select their method and options.")
-    parser.add_argument("--research", help="Explicit JSON question and typed text resources; hypotheses remain separate from the physical model.")
-    args = parser.parse_args()
-    policy = {name: getattr(args, name) for name in POLICY["required"]}
-    if args.memory_bytes is not None:
-        policy["memory_bytes"] = args.memory_bytes
-    if args.low_energy_options:
-        policy["low_energy"] = json.loads(Path(args.low_energy_options).read_bytes())
-    research = json.loads(Path(args.research).read_bytes()) if args.research else None
-    print(json.dumps(prepare_task(args.model, args.output, policy, research=research), indent=2))
+    parser = argparse.ArgumentParser(description="Execute an already bound legacy C stage; fresh Study preparation is retired.")
+    parser.error("Use ordinary physical files and autotqft.numerical for new research. Only retained execute/execute-measurement stages are supported here.")
 
 
 if __name__ == "__main__":

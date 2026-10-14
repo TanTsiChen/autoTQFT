@@ -1,5 +1,7 @@
 """Complete pilots, partial frames, blind history and persistent role controls."""
 
+from autotqft.realization import legacy_study_test_support
+
 from copy import deepcopy
 import contextlib
 import io
@@ -11,7 +13,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from autotqft.dshworker import Worker, WorkerRefused
+from autotqft.dshworker import WorkerRefused
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.realization import numerical_program
@@ -422,7 +425,7 @@ class PartialStudyTest(unittest.TestCase):
 
     def worker(self, name, policy=None, history=None, *, sizes=None):
         task = self.root / (name + "-task")
-        numerical.prepare_task(self.source, task, policy or POLICY, history=history)
+        legacy_study_test_support.prepare_task(self.source, task, policy or POLICY, history=history)
         worker = Worker(self.root / name, "numerical-study", numerical_task=task)
         worker.control_sizes = deepcopy(SIZES if sizes is None else sizes)
         return worker
@@ -755,7 +758,7 @@ class PartialExecutionTest(unittest.TestCase):
 
     def test_solver_memory_hint_is_distinct_from_execution_capacity(self):
         task = self.root / "solver-estimate-task"
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         original = numerical.task_inputs(task)
         receipt = self.root / "receipt.json"
         jobs.prepare(task, self.pool.root, receipt, threads=1,
@@ -811,7 +814,7 @@ class PartialExecutionTest(unittest.TestCase):
             policy.update(memory_bytes=memory_hint, max_dimension=1024, max_cells=5)
             policy['low_energy'].update(dense_pilot_max_dimension=4, initial_count=8, max_count=8,
                 memory_bytes=memory_hint, solver=solver)
-            task=self.root/(solver+'-task');numerical.prepare_task(self.source,task,policy)
+            task=self.root/(solver+'-task');legacy_study_test_support.prepare_task(self.source,task,policy)
             original=numerical.task_inputs(task)
             with patch.object(low.slepc_solver,'solve',side_effect=AssertionError('Preflight cannot solve')):
                 report=jobs.preview(task,self.pool.root,threads=2,memory_bytes=512*2**20)
@@ -831,7 +834,7 @@ class PartialExecutionTest(unittest.TestCase):
         for solver in ('default','robust'):
             policy=deepcopy(POLICY);policy.update(memory_bytes=512*2**20,max_cells=3)
             policy['low_energy'].update(dense_pilot_max_dimension=4,initial_count=16,max_count=16,solver=solver)
-            task=self.root/(solver+'-task');numerical.prepare_task(self.source,task,policy)
+            task=self.root/(solver+'-task');legacy_study_test_support.prepare_task(self.source,task,policy)
             with patch.object(low.slepc_solver,'solve',side_effect=AssertionError('Preflight cannot solve')):
                 report=jobs.preview(task,self.pool.root,threads=2,memory_bytes=512*2**20)
                 self.assertNotIn('availability',report['supplied_instance_preflight'])

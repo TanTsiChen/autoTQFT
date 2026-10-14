@@ -1089,22 +1089,16 @@ the age or number of open issues:
 
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / scientific consumers | Numerical receiving of #282 at `5a3d9c288` passes with unchanged original scientific report/source and 40 consumer plus 14 original measurement bindings. Complete independent publication review and merge, then settle #154's finite consumer scope. The proposed source-span question remains unexecuted; full-chain owns the integration publication. | Positive finite evidence, unresolved T/TEE and source-quality limits remain visible; S-derived dimensions are not independent entropy. No repeated state solve or new scheduler is required for receiving these completed results. |
-| 2 / published follow-ups | Complete independent review and merge of #286 -> #287 -> #288. They separately publish entry receiving, [fresh native preparation/method choices](reports/numerical-fresh-preparation-2026-10-14.md) and [on-demand operation help](reports/numerical-operation-help-2026-10-14.md). The published numerical source/guides match the qualified owner delivery. For #148/#147/#119, select the next consequential decision gap, rather than repeat successful retained-state controls; resource-limited larger method switching remains distinct from caller-requested MPS preparation. | Preserve adverse size/cut results, justified stops, native convergence flags, recovery and context costs. The help inquiry does not establish lower total token cost. Publication does not close general decision duties or release #136. |
-| 3 / entry cutover | Receive the full-chain implementation for #139/#140/#146/#156 when delivered, using #286 and the independent audit in #289. The owner is implementing it; uncommitted work is not an accepted delivery. | Retire fresh Study producers with their callers; preserve necessary original readers and completion of accepted jobs. No successor compatibility layer or universal historical support. |
-| 4 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
-| 5 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
+| 1 / delivery and finite issues | Receive merged #290 and close #139/#140/#146/#156 at the qualified successor/retired-entry scope. Compose independently reviewed #286 -> #287 -> #288 with main. #282/#289 remain full-chain publications; settle #154 after #282 acceptance/merge. | Original reads and admitted jobs survive; no new compatibility layer or repeated large calculation. See the [entry closeout](reports/numerical-entry-closeout-2026-10-14.md). |
+| 2 / autonomous decisions | #148/#147/#119: qualify a consequential larger finite-instance question using the general role and physical contract. Reuse completed preparation/help controls. Leave method, small references, windows, refinement and stopping open; inspect actual low-energy coverage and physical interpretation. | Independently receive actual calculations and reasoning, including failures, selected-method costs and complete-path context. No prescribed DMRG switch, target answer, new policy manager or causal token-saving claim from an unpaired run. |
+| 3 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remain shared-owner work. | Useful measured performance and state-preserving continuation through the existing thin execution boundary; no benchmark per job or estimate-based scientific refusal. |
+| 4 / release | #136: after focused gaps and actual consumer receiving, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Review full trajectories, independently checked finite results, conventional controls and comparison/feedback. Long jobs do not serialize disjoint focused work; historical results retain their original scope. |
 
-Alongside consumer receiving, settle the old fresh-producing entry and necessary historical
-read/recovery consumers with full-chain for #139/#140/#146/#156. The
-[numerical receiving audit](reports/numerical-study-entry-receiving-2026-10-14.md)
-qualifies the bounded successor operations and names remaining callers,
-including operator transitions, predecessor CLI and old preparation/worker
-entrypoints. Full-chain owns their coordinated fresh-entry cutover; numerics
-reviews changed physical meaning and the selected original-data consumers.
-Successor tests do not repair old executable routes. Preserve named read and
-completion duties without inheriting their producer protocols or requiring
-universal historical compatibility.
+The old fresh-entry disposition is completed by merged #290 and numerical
+receiving. Necessary original readers and completion of accepted commands do
+not require continued fresh Study production. Current numerical operations
+remain independent of the predecessor protocol. Broader research decisions and
+release qualification are not inferred from this entry change.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

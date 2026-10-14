@@ -92,7 +92,7 @@ class InventoryTest(unittest.TestCase):
         self.assertEqual([r["status"] for r in rows["numerical"]["stage"]["runs"]], ["computed", "unavailable"])
         self.assertEqual(rows["numerical"]["bindings"]["model_sha256"], rows["numerical-input"]["bindings"]["model_sha256"])
         transitions = {o["transition"] for o in OP.transitions_for(rows["proposal"])}
-        self.assertEqual(transitions, {"category_search", "proposal_check", "check_feedback", "numerical_initial", "comparison"})
+        self.assertEqual(transitions, {"category_search", "proposal_check", "check_feedback", "comparison"})
         self.assertIn("comparison", {o["transition"] for o in OP.transitions_for(rows["numerical"])})
 
 
@@ -118,12 +118,9 @@ class SessionTest(unittest.TestCase):
         def spawn(plan):
             self.spawned.append(plan)
             return {"backend": "fake", "session": plan["session"]}
-        policies = self.root / "policies"
-        write(policies / "tiny.json", {"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9})
-        write(policies / "bad.json", {"max_dimension": "large"})
-        self.session = OP.Session(self.root / "run", [self.fixture], policies=policies, spawn=spawn,
+        self.session = OP.Session(self.root / "run", [self.fixture], spawn=spawn,
                                   settings={"route": "relay-openai", "model": "gpt-6-astra", "effort": "max", "dsh_bin": "",
-                                            "identity_budget": "", "pool": "", "threads": "", "memory_bytes": "", "review_after_seconds": ""})
+                                            "identity_budget": ""})
 
     def check_run(self, name):
         """A check run root in the current format around a routing-control report."""
@@ -155,11 +152,9 @@ class SessionTest(unittest.TestCase):
             self.session.prepare({"transition": "proposal_check", "proposal_run": os.fspath(self.fixture / "proposal")})
         with self.assertRaisesRegex(ValueError, "catalogued brief"):
             self.session.prepare({"transition": "lattice_task", "category_root": os.fspath(self.fixture / "proposal"), "brief": "nope.md"})
-        with self.assertRaisesRegex(ValueError, "catalogued numerical policy"):
+        with self.assertRaisesRegex(ValueError, "retired transition"):
             self.session.prepare({"transition": "numerical_initial", "proposal_run": os.fspath(self.fixture / "proposal"), "revision": "r0001",
                                   "category_root": os.fspath(self.fixture / "proposal-input"), "checks": [os.fspath(self.check_run("check"))], "policy": "other.json"})
-        with self.assertRaises(Exception):
-            self.session._policy("bad.json")
         self.assertEqual(len(self.session.ledger["prepared"]), 1)
         self.assertEqual(sorted(self.session.briefs), ["first-open-lattice-proposal-task.md"])
 
@@ -228,45 +223,18 @@ class SessionTest(unittest.TestCase):
         self.assertEqual(argv[-1], OP.CATEGORY_TASK)
         with self.assertRaisesRegex(ValueError, "constructor-backed"):
             self.session.prepare({"transition": "category_search", "program": "rings"})
-        check = self.check_run("check")
-        with patch("autotqft.realization.category_handoff.inspect_category_run", return_value={"validations": []}):
-            numerical = self.session.prepare({"transition": "numerical_initial", "proposal_run": os.fspath(self.fixture / "proposal"),
-                                              "revision": "r0001", "category_root": os.fspath(self.fixture / "proposal-input"),
-                                              "checks": [os.fspath(check)], "policy": "tiny.json"})
-        self.assertEqual(numerical["route_status"], "numerical_input_ready")
-        task = Path(numerical["task"])
-        self.assertEqual(sorted(p.name for p in task.iterdir()), ["model.json", "policy.json"])
-        self.assertEqual(json.loads((fixture_file(task / "policy.json")).read_bytes())["max_dimension"], 256)
-        self.assertIsNone(numerical["execution_receipt"])
-        dispatched = self.session.dispatch({"prepared": numerical["ordinal"]})
-        self.assertEqual(dispatched["argv"][4:8], ["--program", "numerical-study", "--numerical-task", os.fspath(task)])
-        self.assertNotIn(OP.LATTICE_TASK, dispatched["argv"])
-        self.assertNotIn(OP.CATEGORY_TASK, dispatched["argv"])
-        rows = {r["name"]: r for r in self.session.rows()}
-        self.assertEqual(rows[task.name]["kind"], "numerical_task")
+        with self.assertRaisesRegex(ValueError, 'retired transition'):
+            self.session.prepare({'transition': 'numerical_initial'})
 
-    def test_numerical_pool_connection_keeps_caller_ceilings_optional(self):
-        from autotqft.realization.numerical_execution import LocalExecution
-        pool = LocalExecution.create(self.root / 'pool', threads=2, memory_bytes=512*2**20)
-        check = self.check_run('pool-check')
-        policy_path = self.root / 'policies' / 'tiny.json'
-        original = fixture_file(policy_path).read_bytes()
-        for ordinal, (memory, threads) in enumerate((('', ''), ('', '1'), (str(256*2**20), ''), (str(256*2**20), '1'))):
-            with self.subTest(memory=memory, threads=threads):
-                session = OP.Session(self.root / ('capacity-%d' % ordinal), [self.fixture],
-                    policies=self.root / 'policies', settings={
-                        **self.session.settings, 'pool': str(pool.root), 'memory_bytes': memory, 'threads': threads})
-                prepared = session.prepare({
-                    'transition': 'numerical_initial', 'proposal_run': str(self.fixture / 'proposal'),
-                    'revision': 'r0001', 'category_root': str(self.fixture / 'proposal-input'),
-                    'checks': [str(check)], 'policy': 'tiny.json'})
-                receipt = json.loads(fixture_file(Path(prepared['execution_receipt'])).read_bytes())
-                self.assertEqual(receipt['allocation']['memory_bytes'], int(memory) if memory else None)
-                self.assertEqual(receipt['allocation']['threads'], int(threads) if threads else None)
-                self.assertEqual(receipt['jobs'], {})
-                self.assertEqual(json.loads((fixture_file(Path(prepared['task']) / 'policy.json')).read_bytes()), json.loads(original))
-        self.assertEqual(fixture_file(policy_path).read_bytes(), original)
-        self.assertEqual(list((pool.root / 'jobs').iterdir()), [])
+    def test_retired_numerical_transitions_cannot_prepare_or_dispatch(self):
+        before = json.loads(json.dumps(self.session.ledger))
+        for name in ('numerical_initial', 'followup'):
+            with self.subTest(transition=name), self.assertRaisesRegex(ValueError, 'retired transition'):
+                self.session.prepare({'transition': name})
+        self.assertEqual(self.session.ledger, before)
+        with self.assertRaisesRegex(ValueError, 'Fresh Study dispatch is retired'):
+            self.session.command({'program': 'numerical-study', 'ordinal': 1})
+        self.assertEqual(self.spawned, [])
 
     def test_tmux_spawn_assembles_a_quoted_shell_command_without_model_text(self):
         plan = {"program": "proposal-check", "run_root": os.fspath(self.root / "runs/0001-proposal-check"),

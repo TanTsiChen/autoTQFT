@@ -16,6 +16,13 @@ not arbitrary-ring completion, classification, model advantage or novelty.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13)
 is baseline evidence, not acceptance of the expanded matrix release or M4.
 
+Full-chain fresh Study entry retirement is published in
+[PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290) for independent review. New numerical research retains the ordinary-file route; the old
+profile is restricted to original evidence and already submitted job recovery.
+The [bounded recovery report](docs/reports/fresh-study-entry-retirement-2026-10-14.md)
+records actual model and scripted native controls, scope and publication limits.
+It does not qualify release #136 or close numerical-owned obligations.
+
 | Capability | Current evidence and limit |
 | --- | --- |
 | Complete matrix verification | Shared exact owners check complete N/F and N/F/R with genuine multiplicities: selected rank-11/max-9 affine, rank-14/max-2 D(A4), rank-18/max-17 and rank-26/max-25 near-group N/F, and rank-21/max-2 quotient N/F/R. Supplied complete data are verified, not solved again; arbitrary N completion remains open. |
@@ -620,22 +627,19 @@ The local test now uses production's existing first-entry/continuation boundary.
 This qualifies useful operation discovery, not reduced total token cost or live
 pause behavior; #119/#147 and integrated release #136 remain open.
 The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
-qualifies scoped successor duties for #139/#140/#146/#156 with 133 selected tests, 84 additional
-native comparisons, 24 adverse cut checks and two original historical readers.
-The old Study producers still execute their reported restrictions, including
-through the operator's numerical transitions. Numerical receiving supports a
-bounded full-chain entry cutover with named read/completion duties; those issues
-remain open until that disposition is implemented and received. No numerical
-algorithm, tolerance or current role changed in this audit.
-Full-chain's independent receiving at `419d1265d` precedes the now-completed
-#280/#281/#283/#284 merges. Its entry audit `a23a6c9ea`, separately published
-in #289, agrees on the bounded fresh-entry cutover. The full-chain owner is
-implementing that change; its uncommitted work is not yet a delivered cutover.
-The four later numerical commits are now published as #286 (`5630be572`),
-#287 (`0e625ec36`) and #288 (`7106ef03c`). Numerical receives their unchanged
-source/guides and added full-chain evidence, preserving both local and published
-histories. They await independent review and ordered merge; no duplicate PR is
-needed. See the [published-head receiving record](docs/reports/numerical-request-followthrough-2026-10-13.md#published-follow-up-receiving--2026-10-14).
+qualified the successor duties for #139/#140/#146/#156. The fresh Study cutover
+is now independently reviewed and merged as #290 at `9035dbb03`, with numerical
+receiving complete. New work uses ordinary physical files; named original
+readers and admitted-job recovery remain. The
+[entry closeout](docs/reports/numerical-entry-closeout-2026-10-14.md)
+records the finite issue disposition, 238 selected Python tests, 19 policy
+controls, 14 actual-host compositions and independent verification of the
+original recovery spectrum. It is not release #136 or general decision closure.
+Numerical #286/#287/#288 are independently reviewed; their scientific source,
+guides and evidence remain received, while publication metadata needs composing
+with the merged entry change. Full-chain #282/#289 retain their own publication
+scope. The next focused unit tests autonomous methods, low-energy interpretation
+and complete-path efficiency on a larger anonymous conventional control.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

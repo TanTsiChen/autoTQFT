@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from autotqft.realization import legacy_study_test_support
+
 from autotqft.lattice.materials_test import fixture_tree, fixture_file, inline_fixture
 from autotqft.lattice.materials import data
 from autotqft.search import execution as EXECUTION
@@ -104,7 +106,7 @@ else:
         self.assertEqual(original, {p.name: p.read_bytes() for p in self.archive.iterdir()})
 
     def test_inventory_selection_and_stacking_use_new_product(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import operator_program
         from autotqft.search.programs import retained
 
@@ -230,7 +232,7 @@ class IndependentProofContextTest(unittest.TestCase):
         self.assertEqual(original, {p.name: p.read_bytes() for p in self.archive.iterdir()})
 
     def test_original_context_reaches_task_worker_and_candidate(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization.study_handoff import reopen_proposal
 
         original = {p.name: fixture_file(p).read_bytes() for p in self.archive.iterdir()}
@@ -282,7 +284,7 @@ class IndependentProofContextTest(unittest.TestCase):
         self.assertEqual(original, {name: (fixture_file(self.archive / name)).read_bytes() for name in original})
 
     def test_reader_rendering_is_not_retained_target_identity(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import study_handoff
         task, run = self.root/'task', self.root/'lattice'
         brief = self.root/'brief.md'; fixture_file(brief).write_text('Original category association control.')
@@ -313,7 +315,7 @@ class IndependentProofContextTest(unittest.TestCase):
             category_input.check_category_input(json.loads(original),wrong)
 
     def test_reopening_ignores_unbound_construction_diagnostics(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import study_handoff
 
         context = self.archive / construction.FILE
@@ -406,7 +408,7 @@ class IndependentProofContextTest(unittest.TestCase):
             category_input.export_category_input(self.archive)
 
     def test_unbound_result_does_not_change_proof_selection_or_consumers(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import operator_program
         from autotqft.search.programs import retained
 
@@ -587,7 +589,7 @@ class FusionGroupMapTest(unittest.TestCase):
                 self.check(dict(self.spec, N=self.spec["N"] + extra))
 
     def test_zero_rows_survive_proof_retention_and_actual_lattice_read(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
 
         sparse = pointed_bicharacter.construct(pointed_bicharacter.all_parameters()[0])["body"]["spec"]
         lookup = {tuple(row[:3]): row[3] for row in sparse["N"]}
@@ -746,7 +748,7 @@ class FusionGroupMapTest(unittest.TestCase):
 class RepresentationInputTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         cls.temporary = tempfile.TemporaryDirectory(prefix="autotqft-representation-input-")
         cls.addClassCleanup(cls.temporary.cleanup)
         cls.parent, cls.cases = Path(cls.temporary.name), {}
@@ -780,7 +782,7 @@ class RepresentationInputTest(unittest.TestCase):
                     for root, _files in cls.cases.values()}) == 1
 
     def test_recorded_data_reaches_actual_lattice_reader_without_reconstruction(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         root, original = self.cases["current"]
         brief = self.parent / "brief.md"
         fixture_file(brief).write_text("Inspect original group/module data without assuming a physical symmetry.\n")
@@ -865,7 +867,7 @@ class RepresentationInputTest(unittest.TestCase):
         self.assertEqual({p.name: fixture_file(p).read_bytes() for p in root.iterdir()}, original)
 
     def test_subcategory_proposal_keeps_category_when_optional_metadata_is_invalid(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         root, original = self.cases["malformed"]
         spec = category_input.export_category_input(root)["complete_presentation"]
         with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": str(root.parent)}):
@@ -1073,7 +1075,7 @@ class CategoryInputTest(unittest.TestCase):
                          exported["complete_presentation"])
 
     def test_opt_in_ribbon_profile_reaches_worker_without_inventing_measurements(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization.comparison_program import finite_quantity_comparison
 
         case = self.cases['quadratic_modular']
@@ -1108,7 +1110,7 @@ class CategoryInputTest(unittest.TestCase):
         self.assertEqual({p.name: fixture_file(p).read_bytes() for p in case['root'].iterdir()}, case['files'])
 
     def test_general_pointed_profile_reaches_actual_worker_from_complete_proofs(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization.comparison_program import finite_quantity_comparison
 
         case = self.cases['z2_z4']
@@ -1141,7 +1143,7 @@ class CategoryInputTest(unittest.TestCase):
         self.assertEqual({p.name: fixture_file(p).read_bytes() for p in case['root'].iterdir()}, case['files'])
 
     def test_normal_research_entry_keeps_valid_uninterpreted_nonpointed_category(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         calls = []
         def launch(program, task, run):
             calls.append(program)
@@ -1155,7 +1157,7 @@ class CategoryInputTest(unittest.TestCase):
             worker.dispatch('lattice-proposal.decide', {'action': 'stop', 'reason': 'No qualified physical target is inferred from category validity.', 'sources': ['inputs/category.json'], 'stop_kind': 'pause'})
             worker.checkpoint()
             return 0
-        result = research_loop.run_loop(self.parent / 'normal-uninterpreted-chain',
+        result = legacy_study_test_support.run_loop(self.parent / 'normal-uninterpreted-chain',
             sources={'category_root': self.cases['ty']['root']}, initial=True,
             proposal_brief='Investigate microscopic realizations using the complete category.',
             max_check_rounds=1, max_research_rounds=0, max_rounds=0, policy={}, launch=launch)
@@ -1164,7 +1166,7 @@ class CategoryInputTest(unittest.TestCase):
         self.assertIsNone(result['candidate_summary'])
 
     def test_supplied_interpretation_binds_the_exact_category_at_normal_entry(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         case = self.cases['quadratic_modular']
         target = tqft_interpretation.interpret_retained_category(case['root'], profile=TQFT.FOURTH_ROOT_PROFILE)
         raw = lattice_task.json_text(target).encode()
@@ -1177,7 +1179,7 @@ class CategoryInputTest(unittest.TestCase):
             worker.checkpoint()
             return 0
         for selected, expected in ((case, 'research_paused'), (self.cases['strict'], 'stage_incomplete')):
-            result = research_loop.run_loop(self.parent / ('supplied-chain-' + selected['root'].name),
+            result = legacy_study_test_support.run_loop(self.parent / ('supplied-chain-' + selected['root'].name),
                 sources={'category_root': selected['root']}, initial=True, interpretation=raw,
                 proposal_brief='Input association control.', max_check_rounds=1,
                 max_research_rounds=0, max_rounds=0, policy={}, launch=launch)
@@ -1322,7 +1324,7 @@ class CategoryInputTest(unittest.TestCase):
                              {RECORD.FILE: record.raw})
 
     def test_worker_validates_once_and_keeps_whole_proof_if_identity_fails(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.backends import category_execution
         from autotqft.identity import complete_scalar as identity
         for fail_identity in (False, True):
@@ -1365,7 +1367,7 @@ class CategoryInputTest(unittest.TestCase):
                 self.assertEqual(received["positive_validation_ordinals"], [] if fail_identity else [1])
 
     def test_worker_never_adopts_or_overwrites_a_preexisting_whole_proof(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         root = self.parent / "worker-existing-proof"
         worker = Worker(os.fspath(root), "finite-symmetry")
         record, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
@@ -1382,7 +1384,7 @@ class CategoryInputTest(unittest.TestCase):
         self.assertEqual(RECORD.reopen(proof / RECORD.FILE).raw, original)
 
     def test_explicit_resource_handoff_preserves_original_bytes_and_role_boundary(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import lattice_task
         case = self.cases["z2_z4"]
         exported = category_input.export_category_input(case["root"])
@@ -1439,7 +1441,7 @@ class CategoryInputTest(unittest.TestCase):
         self.assertEqual({path.name: fixture_file(path).read_bytes() for path in case["root"].iterdir()}, case["files"])
 
     def test_historical_proposal_reopens_without_reminting_its_category_view(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import study_handoff
         case = self.cases["quadratic_modular"]
         current = category_input.export_category_input(case["root"])
@@ -1733,7 +1735,7 @@ class OriginalCompactArchiveTest(unittest.TestCase):
 
 class ExplicitUnitProofTest(unittest.TestCase):
     def test_original_primary_proofs_reach_inventory_and_lattice_task(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.completion import deligne
         from autotqft.completion import subcategory
 

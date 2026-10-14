@@ -2,12 +2,13 @@
 
 ## Decision and scope
 
-The finite scientific evidence in PR #291 at
+The finite scientific evidence originally delivered in PR #291 at
 `54f1a992b594d61ba8a7b05771dcce35cc8a19bc` is received. Its
-[original qualification report](https://github.com/TanTsiChen/autoTQFT/blob/54f1a992b594d61ba8a7b05771dcce35cc8a19bc/docs/reports/numerical-large-method-decision-2026-10-14.md)
-remains unchanged at its owner. No actionable defect is found in the stated claims,
-actual numerical decisions or original-evidence consumers. Publication review
-and merge remain separate.
+[corrected qualification report](https://github.com/TanTsiChen/autoTQFT/blob/79ec4f5b323fce444c601712159e08b7b231b1ed/docs/reports/numerical-large-method-decision-2026-10-14.md)
+and this receiving statement distinguish the instructed initial ED stage from
+subsequent agent choices. Independent review identified the earlier overstatement
+of method autonomy; the original inputs, calculations and scientific results
+are unchanged. Publication review and merge remain separate.
 
 This is an actual general-role numerical study on source
 `8e52bb455feac00ae5424b0e2fb7cdda0bd4f882`: anonymous physical input, real ED and
@@ -19,13 +20,15 @@ coordination records, with no new scientific algorithm, interface or runtime
 policy. Current receiving source differs from the executed numerical source
 only in numerical help and a vector-entropy docstring, not executable behavior.
 
-The selected 8 by 4 cylinder was supplied by the caller. The agent's ED/MPS
-choice, smaller comparisons, measurements and conclusions were not prescribed.
-The result qualifies those actual choices for this problem, not autonomous
-selection of the supplied size, optimal method-cost reasoning or a universal
-phase classifier. It adds no new full-chain comparison or lattice-feedback
-episode; those unchanged consumers retain their separate qualifications.
-Release #136 remains open.
+The caller supplied the 8 by 4 cylinder, and the recorded question explicitly
+instructs, "Begin with informative small ED". The agent selects the ED sizes
+and requests, geometry comparisons, measurements and subsequent DMRG without a
+prescribed method switch. The result qualifies those choices and the finite
+physical interpretation, not autonomous selection of the initial ED stage or
+supplied size, optimal method-cost reasoning or a universal phase classifier.
+It adds no new full-chain comparison or lattice-feedback episode; those
+unchanged consumers retain their separate qualifications. Release #136
+remains open.
 
 The distinct larger-square inquiry selected below has subsequently completed;
 its [final receiving](lattice-family-size-receiving-2026-10-14.md) keeps that
@@ -37,7 +40,7 @@ The Hamiltonian is an unrestricted spin-half Pauli model,
 `H = -sum_<ij> Z_i Z_j - (1/2) sum_i X_i`, on the supplied cylinder and
 selected smaller geometries. Spin inversion is not fermion parity, and no
 magnetization sector is imposed. The actual question contains no expected
-phase, target degeneracy or selected numerical method.
+phase or target degeneracy and does not prescribe DMRG.
 
 The single scientific-role invocation makes 64 tool calls and submits eleven
 completed commands. Original receipts and all 35 report links reopen. The

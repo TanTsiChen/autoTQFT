@@ -1087,9 +1087,15 @@ the age or number of open issues:
 | 5 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
 
 Alongside step 2, settle the old fresh-producing entry and necessary historical
-read/recovery consumers with full-chain for #139/#140/#146/#156. Successor
-capabilities do not prove that old executable routes were fixed; resolve the
-remaining ownership/retirement boundary without inheriting their protocols.
+read/recovery consumers with full-chain for #139/#140/#146/#156. The
+[numerical receiving audit](reports/numerical-study-entry-receiving-2026-10-14.md)
+qualifies the bounded successor operations and names remaining callers,
+including operator transitions, predecessor CLI and old preparation/worker
+entrypoints. Full-chain owns their coordinated fresh-entry cutover; numerics
+reviews changed physical meaning and the selected original-data consumers.
+Successor tests do not repair old executable routes. Preserve named read and
+completion duties without inheriting their producer protocols or requiring
+universal historical compatibility.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

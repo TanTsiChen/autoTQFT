@@ -1,4 +1,6 @@
 """Complete matched-size ED campaigns and conditional extrapolation controls."""
+
+from autotqft.realization import legacy_study_test_support
 import argparse
 from collections import Counter
 from fractions import Fraction
@@ -200,7 +202,7 @@ def geometry_studies(output, *, studies, policy, observation_counts=(1, 2, 3, 4,
     planning, solving, measurements or the public size comparison.
     """
     from types import SimpleNamespace
-    from autotqft.dshworker import Worker
+    from autotqft.realization.legacy_study_test_support import Worker
     from autotqft.realization import numerical_program
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
@@ -214,7 +216,7 @@ def geometry_studies(output, *, studies, policy, observation_counts=(1, 2, 3, 4,
         model = ed_size_controls.rectangular_model(family, **instances[0], seed=seed)
         source = root/'model.json'
         source.write_bytes(numerical_program.encoded(model))
-        numerical_program.prepare_task(source, root/'task', policy)
+        legacy_study_test_support.prepare_task(source, root/'task', policy)
         worker = Worker(root/'run', 'numerical-study', numerical_task=root/'task')
         def call(name, **args):
             value = worker.dispatch('numerical-study.'+name, args)

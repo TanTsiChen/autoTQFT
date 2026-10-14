@@ -183,7 +183,6 @@ tmux new-session -d -s autotqft-dsh-operator -n compute \
   "source .autotqft/env.local && cd integrations/dsh && \
    node packages/bundle/lib/launch.js --mode web --port 3081 --program operator \
    --operator-roots \"$AUTOTQFT_WORK/dsh-runs\" \
-   --operator-policies \"$AUTOTQFT_WORK/operator-policies\" \
    --run-root \"$AUTOTQFT_WORK/dsh-runs/operator-$(date +%Y%m%d-%H%M%S)\" \
    2>&1 | tee \"$AUTOTQFT_WORK/dsh-runs/logs/operator.log\"; sleep 86400"
 ```
@@ -198,9 +197,10 @@ their reason. Rows sharing one category input share a `thread`.
 Ask it to prepare a step. `autotqft_operator_prepare` takes a transition name
 and paths under the scanned roots, a revision id, or a catalogue name, with
 the transition's advertised profile and numeric options. Briefs come from the
-repository example plus `--operator-briefs`; numerical policies come from
-`--operator-policies`, where the numerical side places policy files. There is
-no free-text argument. The prepared input lands under `<run root>/operator/tasks/`
+repository example plus `--operator-briefs`. Fresh numerical preparation and
+dispatch are retired from this surface; historical numerical tasks and execution
+receipts remain readable. New numerical research uses the ordinary-file host.
+There is no free-text argument. The prepared input lands under `<run root>/operator/tasks/`
 and appears in the inventory. For `lattice_task`, select either an existing
 `interpretation` file or an `interpretation_profile`; the matrix profile also
 takes `interpretation_witness` and `interpretation_seconds`. File paths are
@@ -446,7 +446,7 @@ Exit code 0 means every program passed.
 | `AUTOTQFT_METHOD_ROOTS` | operator (`--method-roots`) | colon-separated earlier run roots for untrusted method inspection/reuse and explicitly selected original report inputs; no additional method/version quota |
 | `AUTOTQFT_METHOD_EXECUTION` | category research launch owner; local environment | Optional JSON with `backends`, `seconds`, `memory_bytes`, `output_bytes`, optionally `max_literal_degree` and `max_literal_bits`; explicit Python/Julia allocation and exact-input bounds. See the [method launch contract](../../../docs/INSTALL_AND_OPERATE.md#generated-category-method-research) for defaults and scope. No shared diagnostic default, source-writing, network or child-process expansion. Destination reuse needs its own grant. |
 | `AUTOTQFT_IDENTITY_WALL_SECONDS` | operator (`--identity-budget`) | declared identity wall budget |
-| `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS`, `AUTOTQFT_OPERATOR_POLICIES` | operator (`--operator-roots`, `--operator-briefs`, `--operator-policies`) | colon-separated directories the operator surface scans; optional brief and numerical-policy catalogues |
+| `AUTOTQFT_OPERATOR_ROOTS`, `AUTOTQFT_OPERATOR_BRIEFS` | operator (`--operator-roots`, `--operator-briefs`) | colon-separated directories the operator surface scans; optional brief catalogue |
 | `AUTOTQFT_NUMERICAL_POOL`, `AUTOTQFT_JOB_THREADS`, `AUTOTQFT_JOB_MEMORY_BYTES`, `AUTOTQFT_JOB_REVIEW_SECONDS` | env.local / shell | shared local numerical pool, optional per-job ceilings and review interval passed to `numerical_jobs.prepare` |
 | `AUTOTQFT_CHECKOUT`, `AUTOTQFT_RUN_ROOT`, `AUTOTQFT_PROGRAM`, `AUTOTQFT_DSH_PROFILE`, `AUTOTQFT_WORKSPACE`, `AUTOTQFT_POLICY_MODE`, `AUTOTQFT_TMUX_SESSION` | launcher | consumed by the bundle patches and the worker |
 | `DSH_HOME`, `DSH_TELEMETRY_DISABLED=1` | launcher | per-run harness home under the run root; telemetry off |

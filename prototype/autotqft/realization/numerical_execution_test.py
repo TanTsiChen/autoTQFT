@@ -1,5 +1,7 @@
 """Actual local-backend lifetime, allocation, control and numerical handoff checks."""
 
+from autotqft.realization import legacy_study_test_support
+
 import json
 import os
 from pathlib import Path
@@ -1217,7 +1219,7 @@ Path('read-capabilities.json').write_text(json.dumps(sorted(numerical_program.re
         self.assertIn('json_paths', capabilities)
 
     def test_selected_experiment_uses_unchanged_numerical_writers_and_readers(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import numerical_program as numerical, numerical_jobs
         from autotqft.realization.observables_test import two_spins
         from autotqft.realization.study_handoff import reopen_numerical
@@ -1225,7 +1227,7 @@ Path('read-capabilities.json').write_text(json.dumps(sorted(numerical_program.re
         source = self.root / "physical.json"
         source.write_bytes(numerical.encoded(document))
         task = self.root / "task"
-        numerical.prepare_task(source, task, {"max_dimension": 16, "max_cells": 2,
+        legacy_study_test_support.prepare_task(source, task, {"max_dimension": 16, "max_cells": 2,
             "max_runs": 2, "quality_tolerance": 1e-9})
         worker = Worker(self.root / "selection", "numerical-study", numerical_task=task)
         worker.dispatch("numerical-study.create_experiment", {"reason": "Explicit finite execution control."})
@@ -1276,7 +1278,7 @@ Path('measurement.json').write_text(json.dumps([preserved, leaking]))
         self.assertEqual([v['status'] for v in values], ['computed_conditional', 'failed_subspace_checks'])
 
     def test_numerical_preflight_refusal_does_not_create_analysis(self):
-        from autotqft.dshworker import Worker
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import numerical_program as numerical, numerical_jobs
         from autotqft.realization.observables_test import two_spins
         from autotqft.realization.study_handoff import reopen_numerical
@@ -1284,7 +1286,7 @@ Path('measurement.json').write_text(json.dumps([preserved, leaking]))
         source = self.root / "physical.json"
         source.write_bytes(numerical.encoded(document))
         task = self.root / "task"
-        numerical.prepare_task(source, task, {"max_dimension": 1, "max_cells": 2,
+        legacy_study_test_support.prepare_task(source, task, {"max_dimension": 1, "max_cells": 2,
             "max_runs": 2, "quality_tolerance": 1e-9})
         worker = Worker(self.root / "selection", "numerical-study", numerical_task=task)
         worker.dispatch("numerical-study.create_experiment", {"reason": "Explicit finite execution control."})

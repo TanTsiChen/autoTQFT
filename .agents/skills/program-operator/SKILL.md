@@ -11,7 +11,7 @@ the inventory shows and from fixed catalogues. Nothing you say or prepare is
 evidence of validity, correspondence or a phase.
 
 **Read first.** `autotqft_operator_describe` lists the scanned roots, the
-brief and policy catalogues, the transition table and which dispatch settings
+brief catalogue, the transition table and which dispatch settings
 are configured. `autotqft_operator_inventory` pages the rows: dsh run roots
 (with their program, mode, terminal state and recorded stage), prepared tasks,
 numerical tasks, execution receipts, retained categories, and `unreadable`
@@ -31,7 +31,7 @@ analysis is not a phase, and a `completed` terminal is not a scientific result.
 
 **Prepare, then dispatch.** `autotqft_operator_prepare(transition, ...)` writes
 the next role's input through the repository's existing writers. Select existing
-paths under the scanned roots, recorded revisions, catalogued briefs/policies
+paths under the scanned roots, recorded revisions, catalogued briefs
 and supported programs/profiles; use the advertised numeric limits. There is
 no field for an authored role prompt. A refused preparation tells you what was
 missing or invalid; correct it or report it.
@@ -63,10 +63,13 @@ read-only observation. You cannot stop, resume, retry or repair a run.
 | `lattice_task` | a retained category root and a catalogued brief | a lattice proposer input |
 | `proposal_check` | a lattice run and one revision | an independent check task |
 | `check_feedback` | a lattice run, a revision, the category root, check run(s) | a lattice proposer feedback input |
-| `numerical_initial` | the same plus a catalogued policy | a blind numerical task |
 | `comparison` | a lattice run, revision, category root and a numerical run | a target-aware comparison task |
 | `feedback` | a comparison run | a lattice proposer feedback input |
-| `followup` | a whole episode plus a policy | the next blind numerical task |
+
+The operator does not prepare or dispatch numerical Study research. Use the
+ordinary-file numerical research host for new studies; explicitly selected old
+checkpoints have a separate recovery entry. Original numerical evidence remains
+inspectable and may feed comparison and lattice feedback.
 
 **What you must not claim.** That a dispatched role succeeded before its run
 root shows a manifest. That a nonresult, refusal or unavailable capability is

@@ -199,6 +199,7 @@ prototype/autotqft/realization/lattice_program_test.py,claim-scoped
 prototype/autotqft/realization/lattice_research.py,live-core
 prototype/autotqft/realization/lattice_research_test.py,claim-scoped
 prototype/autotqft/realization/lattice_task.py,live-core
+prototype/autotqft/realization/legacy_study_test_support.py,claim-scoped
 prototype/autotqft/realization/low_energy.py,live-core
 prototype/autotqft/realization/low_energy_run.py,live-core
 prototype/autotqft/realization/low_energy_run_test.py,claim-scoped
@@ -259,6 +260,7 @@ prototype/autotqft/realization/spectral_window.py,live-core
 prototype/autotqft/realization/spectral_window_test.py,claim-scoped
 prototype/autotqft/realization/study_handoff.py,live-core
 prototype/autotqft/realization/study_handoff_test.py,claim-scoped
+prototype/autotqft/realization/study_recovery_test.py,claim-scoped
 prototype/autotqft/realization/subdivision_shielding_check.py,claim-scoped
 prototype/autotqft/realization/symbolic_evidence.py,live-core
 prototype/autotqft/realization/symbolic_evidence_test.py,claim-scoped

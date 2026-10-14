@@ -1,5 +1,7 @@
 """Small full-ED and adversarial controls of finite MPS topological routes."""
 
+from autotqft.realization import legacy_study_test_support
+
 import importlib.util
 import itertools
 import json
@@ -1220,7 +1222,8 @@ class MPSObservableControls(unittest.TestCase):
 @unittest.skipUnless(importlib.util.find_spec('tenpy'), 'optional requirements-mps.txt')
 class MPSMeasurementPublicControls(unittest.TestCase):
     def test_public_mes_preserves_state_checks_under_optimizer_refinement(self):
-        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.dshworker import WorkerRefused
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import numerical_program as numerical
         from autotqft.realization.mps_test import OPTIONS
         with tempfile.TemporaryDirectory() as tmp:
@@ -1229,7 +1232,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
             policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 1,
                       'memory_bytes': MEMORY, 'quality_tolerance': 1e-9}
-            numerical.prepare_task(source, root/'input', policy)
+            legacy_study_test_support.prepare_task(source, root/'input', policy)
             worker = Worker(root/'run', 'numerical-study', numerical_task=root/'input')
             call = lambda verb, **params: worker.dispatch('numerical-study.'+verb, params)
             experiment = call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=0)
@@ -1248,7 +1251,8 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             self.assertAlmostEqual(*entropies, delta=1e-12)
 
     def test_public_mps_entropy_keeps_mixed_parity_diagnostic_through_history(self):
-        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.dshworker import WorkerRefused
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import numerical_program as numerical
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
         from autotqft.realization.mps_test import OPTIONS
@@ -1258,7 +1262,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             source.write_bytes(numerical.encoded(document('spinless_fermion')))
             policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 1,
                       'memory_bytes': MEMORY, 'quality_tolerance': 1e-8}
-            numerical.prepare_task(source, root/'input', policy)
+            legacy_study_test_support.prepare_task(source, root/'input', policy)
             worker = Worker(root/'run', 'numerical-study', numerical_task=root/'input')
             call = lambda verb, **params: worker.dispatch('numerical-study.'+verb, params)
             experiment_id = call('create_experiment', method='dmrg', mps_options=OPTIONS, seed=0)['experiment_id']
@@ -1323,7 +1327,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             reopened = reopen_numerical(worker.run_root, session.document)
             self.assertEqual(reopened['files'][ref['resource']], session.resources[ref['resource']])
             history = blind_history(reopened, session.document)
-            numerical.prepare_task(source, root/'later-input', {**policy, 'max_runs': 0}, history=history)
+            legacy_study_test_support.prepare_task(source, root/'later-input', {**policy, 'max_runs': 0}, history=history)
             later = Worker(root/'later', 'numerical-study', numerical_task=root/'later-input')
             selected = json.loads(later.numerical_session.resources['history/s0001/'+ref['resource']])
             self.assertEqual(selected['result'], strict_data['result'])
@@ -1342,7 +1346,8 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             self.assertEqual(reopened['files'][old_ref['resource']], numerical.encoded(old))
 
     def test_public_regions_tee_mes_action_and_retained_history(self):
-        from autotqft.dshworker import Worker, WorkerRefused
+        from autotqft.dshworker import WorkerRefused
+        from autotqft.realization.legacy_study_test_support import Worker
         from autotqft.realization import numerical_program as numerical
         from autotqft.realization.study_handoff import reopen_numerical, blind_history
         from autotqft.realization.mps_test import OPTIONS, add
@@ -1357,7 +1362,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             source = root/'model.json'
             source.write_bytes(numerical.encoded(doc))
             policy = {'max_dimension': 32, 'max_cells': 8, 'max_runs': 2, 'memory_bytes': MEMORY, 'quality_tolerance': 1e-9}
-            numerical.prepare_task(source, root/'input', policy)
+            legacy_study_test_support.prepare_task(source, root/'input', policy)
             worker = Worker(root/'run', 'numerical-study', numerical_task=root/'input')
             call = lambda verb, **params: worker.dispatch('numerical-study.'+verb, params)
             space = next(iter(interpret(worker.numerical_session.document).spaces.values()))
@@ -1437,7 +1442,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
             worker.checkpoint()
             reopened = reopen_numerical(worker.run_root, worker.numerical_session.document)
             history = blind_history(reopened, worker.numerical_session.document)
-            numerical.prepare_task(source, root/'text-input', {**policy, 'max_runs': 0}, history=history)
+            legacy_study_test_support.prepare_task(source, root/'text-input', {**policy, 'max_runs': 0}, history=history)
             text_only = Worker(root/'text-run', 'numerical-study', numerical_task=root/'text-input')
             with patch.object(mps, 'load_result', side_effect=AssertionError('No tensors in text-only history')), \
                  patch('tenpy.networks.mps.MPS.overlap', side_effect=AssertionError('No new Gram contractions')):
@@ -1450,7 +1455,7 @@ class MPSMeasurementPublicControls(unittest.TestCase):
                     'limitations': 'No state tensors supplied.', 'next_questions': 'None for this control.'})
                 text_only.checkpoint()
                 reopen_numerical(text_only.run_root, text_only.numerical_session.document)
-            numerical.prepare_task(source, root/'next-input', {**policy, 'max_runs': 0}, history=history, history_run=worker.run_root)
+            legacy_study_test_support.prepare_task(source, root/'next-input', {**policy, 'max_runs': 0}, history=history, history_run=worker.run_root)
             restored = Worker(root/'next', 'numerical-study', numerical_task=root/'next-input')
             args = dict(base, kind='mapping_class',
                 mes_bases=[{'measurement': 'history/s0001/'+mes['resource'], 'basis_index': 0, 'column_order': [0, 1]}],

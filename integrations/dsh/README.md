@@ -117,22 +117,14 @@ Importing research grants no program-installation or scientific-admission author
   [actual-model pilot](../../docs/reports/local-codex-auth-lattice-pilot-2026-09-08.md)
   exercised one submission and feedback correction. Formula conformance and
   numerical results retain separate scientific checks.
-- **`autotqft-numerical`** (retained Study-format numerical interface): selected by `--program
-  numerical-study --numerical-task <prepared-root>` for explicitly selected
-  older episodes and their recovery. New hosted research uses the ordinary-file
-  `research-files` surface and `realization.research_host` caller described in
-  the [operating guide](../../docs/INSTALL_AND_OPERATE.md#ordinary-file-numerical-research).
-  This older interface is not a fallback for unsupported physical conditions.
-  An invocation receives
-  the physical model, numeric policy, optional explicit research hypotheses and
-  bound original history. The `prepared_context` boundary grants access only to
-  supplied resources; known-target planning does not certify spectral coverage. Its
-  tools support deterministic planning, complete dense pilots, optional
-  matrix-free partial frames, persistent execution and frozen initial analysis.
-  Partial frames retain unresolved spectral coverage. The run manifest has separate numerical outcomes;
-  category budgets and free-form task text are refused. See the
-  [numerical role](../../docs/design/numerical-input.md#separate-numerical-session)
-  for qualified access boundaries and consumer limits.
+- **`autotqft-numerical`** (accounted recovery): `--mode run --program
+  numerical-study --numerical-task <original-root> --numerical-context
+  <original-checkpoint>` reads and collects already admitted Study work. It
+  can retry the same job identity, inspect/review, analyze or pause. Fresh Study
+  research, experiments and measurements are retired. New numerical research
+  uses ordinary physical files and the independent numerical package. Original
+  scientific archives and the compute entry for already bound C stages remain
+  readable/executable without recreating their producing agent.
 - **`autotqft-comparison`** (accounted target-aware interpretation): selected by
   `--program target-comparison --comparison-task <prepared-root>`. It reads
   bound target/proposal and frozen numerical text, then freezes one separate
@@ -147,8 +139,7 @@ Importing research grants no program-installation or scientific-admission author
   their current formats and list everything else as `unreadable`; `prepare`
   writes the next role's input under `<run root>/operator/tasks/` through the
   existing `lattice_task`, `proposal_check_program` and `study_handoff` writers
-  from catalogued briefs (`--operator-briefs`) and numerical policies
-  (`--operator-policies`); `dispatch` always stops at the approval panel and,
+  from catalogued briefs (`--operator-briefs`); `dispatch` always stops at the approval panel and,
   once a human clicks **Allow once**, starts `launch.js` for that role in a fresh
   tmux session (`compute` and `progress` windows) whose run root lies under
   `<run root>/operator/runs/`. Records live in `<run root>/operator/` and the
@@ -231,7 +222,7 @@ The operator surface over an existing directory of run roots:
 
 ```sh
 node packages/bundle/lib/launch.js --mode web --port 3081 --program operator \
-  --operator-roots "$AUTOTQFT_WORK/dsh-runs" --operator-policies "$AUTOTQFT_WORK/operator-policies" \
+  --operator-roots "$AUTOTQFT_WORK/dsh-runs" \
   --run-root "$AUTOTQFT_WORK/dsh-runs/operator-$(date +%Y%m%d-%H%M%S)"
 ```
 

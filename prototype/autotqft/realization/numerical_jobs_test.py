@@ -1,5 +1,7 @@
 """Actual small persistent studies, immutable producer joins and blind reconnection."""
 
+from autotqft.realization import legacy_study_test_support
+
 from copy import deepcopy
 import json
 import os
@@ -11,7 +13,8 @@ import time
 import unittest
 from unittest.mock import patch
 
-from autotqft.dshworker import Worker, WorkerRefused
+from autotqft.dshworker import WorkerRefused
+from autotqft.realization.legacy_study_test_support import Worker
 from autotqft.realization import numerical_program as numerical, numerical_jobs as jobs
 from autotqft.realization import numerical_execution as execution
 from autotqft.realization.observables_test import two_spins
@@ -74,7 +77,7 @@ class JobsTest(unittest.TestCase):
                 source = self.root/(method+'-read-model.json')
                 source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
                 task = self.root/(method+'-read-task')
-                numerical.prepare_task(source, task, {**POLICY, 'max_cells': 4})
+                legacy_study_test_support.prepare_task(source, task, {**POLICY, 'max_cells': 4})
                 worker = self.worker(method+'-read-run', task)
                 self.addCleanup(worker.close)
                 options = {'method': method, 'reason': 'A finite state for read and reuse qualification.'}
@@ -110,14 +113,14 @@ class JobsTest(unittest.TestCase):
                 self.assertEqual(dict(reads), {array: 1})
                 linked_task = self.root/(method+'-linked-history-task')
                 history = blind_history(expected, physical)
-                _, reads = self.bound_state_reads(lambda: numerical.prepare_task(
+                _, reads = self.bound_state_reads(lambda: legacy_study_test_support.prepare_task(
                     source, linked_task, {**POLICY, 'max_cells': 4}, history=history, history_run=worker.run_root))
                 self.assertEqual(dict(reads), {array: 1})
                 linked, reads = self.bound_state_reads(lambda: self.worker(method+'-linked-history-run', linked_task))
                 self.addCleanup(linked.close)
                 self.assertEqual(dict(reads), {array: 1})
                 text_task = self.root/(method+'-text-history-task')
-                numerical.prepare_task(source, text_task, {**POLICY, 'max_cells': 4},
+                legacy_study_test_support.prepare_task(source, text_task, {**POLICY, 'max_cells': 4},
                                        history=history)
                 text_worker = self.worker(method+'-text-history-run', text_task)
                 self.addCleanup(text_worker.close)
@@ -126,7 +129,7 @@ class JobsTest(unittest.TestCase):
                         self.checkpoint_call(text_worker, verb,
                             **{**request, 'experiment_id': 'history/s0001/'+key})
                 portable_task = self.root/(method+'-portable-history-task')
-                numerical.prepare_task(source, portable_task, {**POLICY, 'max_cells': 4}, history=history)
+                legacy_study_test_support.prepare_task(source, portable_task, {**POLICY, 'max_cells': 4}, history=history)
                 staged = portable_task/'frames/s0001'/selected.record['arrays']['resource']
                 staged.parent.mkdir(parents=True)
                 shutil.copyfile(array, staged)
@@ -169,7 +172,7 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(reads.pop(array), 1)
         self.assertEqual(list(reads.values()), [1])
         history_task = self.root/'history-read-task'
-        numerical.prepare_task(self.source, history_task, POLICY,
+        legacy_study_test_support.prepare_task(self.source, history_task, POLICY,
                                history=study_history(expected, physical), history_run=worker.run_root)
         historical = self.worker('history-read-worker', history_task)
         self.addCleanup(historical.close)
@@ -271,7 +274,7 @@ class JobsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unavailable'):
             export_numerical(output, self.root/'cannot-recover', physical, retain_states=['p0001'])
         next_task = self.root/'results-followup-task'
-        numerical.prepare_task(self.source, next_task, POLICY,
+        legacy_study_test_support.prepare_task(self.source, next_task, POLICY,
                                history=study_history(expected, physical), history_run=output)
         next_worker = self.worker('results-followup', next_task)
         self.addCleanup(next_worker.close)
@@ -307,7 +310,7 @@ class JobsTest(unittest.TestCase):
                 source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
                 task = self.root/(method+'-selection-task')
                 policy = {**POLICY, 'max_cells': 4, 'max_runs': 3}
-                numerical.prepare_task(source, task, policy)
+                legacy_study_test_support.prepare_task(source, task, policy)
                 worker = self.worker(method+'-selection', task)
                 self.addCleanup(worker.close)
                 measured = None
@@ -336,7 +339,7 @@ class JobsTest(unittest.TestCase):
                 worker.close()
                 shutil.rmtree(worker.run_root)
                 followup = self.root/(method+'-selected-followup-task')
-                numerical.prepare_task(source, followup, policy, history=study_history(expected, physical), history_run=output)
+                legacy_study_test_support.prepare_task(source, followup, policy, history=study_history(expected, physical), history_run=output)
                 receiver = self.worker(method+'-selected-followup', followup)
                 self.addCleanup(receiver.close)
                 rows = self.checkpoint_call(receiver, 'describe')['history'][0]['frames']
@@ -487,7 +490,7 @@ class JobsTest(unittest.TestCase):
     def test_preparation_and_invocations_preserve_the_shared_study_owner(self):
         from autotqft.realization.study_handoff import study_history
         task = self.root/'direct-input'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         original = self.worker('direct-original', task)
         self.addCleanup(original.close)
         key = self.checkpoint_call(original, 'create_experiment', method='dense',
@@ -514,7 +517,7 @@ class JobsTest(unittest.TestCase):
             with self.subTest(parent=parent.name):
                 bad = parent/'runs/nested-input'
                 with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-                    numerical.prepare_task(self.source, bad, POLICY, history=history,
+                    legacy_study_test_support.prepare_task(self.source, bad, POLICY, history=history,
                                            history_run=continued.run_root)
                 self.assertFalse(bad.exists())
                 self.assertEqual(reopen_numerical(continued.run_root, continued.numerical_session.document), expected)
@@ -523,11 +526,11 @@ class JobsTest(unittest.TestCase):
         for parent in (original.run_root, owner/'runs'):
             bad = parent/'model-only-task'
             with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-                numerical.prepare_task(owner/'inputs/model.json', bad, POLICY)
+                legacy_study_test_support.prepare_task(owner/'inputs/model.json', bad, POLICY)
             self.assertFalse(bad.exists())
         # A separate task consumes the same original eigenbasis without copying it.
         next_task = self.root/'next-direct-input'
-        numerical.prepare_task(self.source, next_task, POLICY, history=history, history_run=continued.run_root)
+        legacy_study_test_support.prepare_task(self.source, next_task, POLICY, history=history, history_run=continued.run_root)
         next_worker = self.worker('next-direct-run', next_task)
         self.addCleanup(next_worker.close)
         result = self.checkpoint_call(next_worker, 'measure', experiment_id='history/s0001/'+key,
@@ -545,7 +548,7 @@ class JobsTest(unittest.TestCase):
                 source = self.root/(method+'-shared-model.json')
                 source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
                 task = self.root/(method+'-shared-input')
-                numerical.prepare_task(source, task, policy)
+                legacy_study_test_support.prepare_task(source, task, policy)
                 original = self.worker(method+'-original', task)
                 self.addCleanup(original.close)
                 options = {'method': method, 'reason': 'Original state for independent continuation exports.'}
@@ -583,7 +586,7 @@ class JobsTest(unittest.TestCase):
                         self.assertEqual(reopen_numerical(copied, physical), expected)
                     # The retained eigenbasis/MPS is usable without the producer.
                     next_task = self.root/(method+'-independent-remeasurement')
-                    numerical.prepare_task(source, next_task, policy,
+                    legacy_study_test_support.prepare_task(source, next_task, policy,
                         history=study_history(expected, physical), history_run=archives[0])
                     receiver = self.worker(method+'-independent-receiver', next_task)
                     self.addCleanup(receiver.close)
@@ -609,10 +612,10 @@ class JobsTest(unittest.TestCase):
             with self.subTest(parent=parent.name):
                 bad = parent/'runs/nested-input'
                 with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-                    numerical.prepare_task(self.source, bad, POLICY, history=history, history_run=worker.run_root)
+                    legacy_study_test_support.prepare_task(self.source, bad, POLICY, history=history, history_run=worker.run_root)
                 self.assertFalse(bad.exists())
         next_task = self.root/'next-c-input'
-        numerical.prepare_task(self.source, next_task, POLICY, history=history, history_run=worker.run_root)
+        legacy_study_test_support.prepare_task(self.source, next_task, POLICY, history=history, history_run=worker.run_root)
         for parent in (owner, next_task):
             with self.subTest(parent=parent.name):
                 bad = parent/'runs/nested-invocation'
@@ -645,7 +648,7 @@ class JobsTest(unittest.TestCase):
                 source = self.root/(method+'-enclosure-model.json')
                 source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
                 task, receipt = self.root/(method+'-input'), self.root/(method+'-connection.json')
-                numerical.prepare_task(source, task, policy)
+                legacy_study_test_support.prepare_task(source, task, policy)
                 jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
                 original = self.worker(method+'-producer', task, receipt)
                 self.addCleanup(original.close)
@@ -674,7 +677,7 @@ class JobsTest(unittest.TestCase):
                         tag = method+'-'+packaging
                         history = study_history(reopen_numerical(producer, physical), physical)
                         task = self.root/(tag+'-history-input')
-                        numerical.prepare_task(source, task, policy, history=history, history_run=producer)
+                        legacy_study_test_support.prepare_task(source, task, policy, history=history, history_run=producer)
                         worker = self.worker(tag+'-history-only', task)
                         self.addCleanup(worker.close)
                         accepted = self.finish(worker)
@@ -686,7 +689,7 @@ class JobsTest(unittest.TestCase):
                                                 ('nested-export', 'nested-task', 'nested-run', 'nested-receipt.json')]
                                 operations = (
                                     lambda: export_numerical(worker.run_root, destinations[0], physical),
-                                    lambda: numerical.prepare_task(source, destinations[1], policy,
+                                    lambda: legacy_study_test_support.prepare_task(source, destinations[1], policy,
                                         history=study_history(accepted, physical), history_run=worker.run_root),
                                     lambda: Worker(destinations[2], 'numerical-study', numerical_task=task),
                                     lambda: jobs.prepare(task, other_pool.root, destinations[3],
@@ -704,7 +707,7 @@ class JobsTest(unittest.TestCase):
                         archive = self.root/(tag+'-history-archive')
                         export_numerical(worker.run_root, archive, physical)
                         replay_task = self.root/(tag+'-remeasure-input')
-                        numerical.prepare_task(source, replay_task, policy,
+                        legacy_study_test_support.prepare_task(source, replay_task, policy,
                             history=study_history(reopen_numerical(archive, physical), physical), history_run=archive)
                         replay = self.worker(tag+'-remeasure', replay_task)
                         self.addCleanup(replay.close)
@@ -737,7 +740,7 @@ class JobsTest(unittest.TestCase):
             with self.subTest(alias=alias):
                 output = alias/'runs/nested-input'
                 with self.assertRaisesRegex(ValueError, 'outside all original numerical owners'):
-                    numerical.prepare_task(self.source, output, POLICY,
+                    legacy_study_test_support.prepare_task(self.source, output, POLICY,
                         history=study_history(expected, physical), history_run=worker.run_root)
                 self.assertFalse(output.exists())
         self.assertEqual(reopen_numerical(worker.run_root, physical), expected)
@@ -823,7 +826,7 @@ class JobsTest(unittest.TestCase):
 
     def test_c_work_remains_writable_inside_a_host_invocation(self):
         task = self.root/'hosted-input'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         host = self.worker('host-owner', task)
         self.addCleanup(host.close)
         host.checkpoint()
@@ -856,7 +859,7 @@ class JobsTest(unittest.TestCase):
                 source = self.root/(method+'-transition-model.json')
                 source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
                 task, receipt = self.root/(method+'-task'), self.root/(method+'-connection.json')
-                numerical.prepare_task(source, task, {**POLICY, 'max_cells': 4})
+                legacy_study_test_support.prepare_task(source, task, {**POLICY, 'max_cells': 4})
                 jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
                 original = self.worker(method+'-original', task, receipt)
                 self.addCleanup(original.close)
@@ -923,7 +926,7 @@ class JobsTest(unittest.TestCase):
                         export_numerical(archive, copied, physical)
                         self.assertEqual(reopen_numerical(copied, physical), expected)
                     next_task = self.root/(method+'-history-task')
-                    numerical.prepare_task(source, next_task, {**POLICY, 'max_cells': 4},
+                    legacy_study_test_support.prepare_task(source, next_task, {**POLICY, 'max_cells': 4},
                         history=study_history(expected, physical), history_run=retained)
                     receiver = self.worker(method+'-receiver', next_task)
                     self.addCleanup(receiver.close)
@@ -1003,7 +1006,7 @@ class JobsTest(unittest.TestCase):
                 source = self.root/(name+'-model.json')
                 source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
                 task, receipt = self.root/(name+'-task'), self.root/(name+'-connection.json')
-                numerical.prepare_task(source, task, {**POLICY, 'max_cells': 4, 'max_runs': 3})
+                legacy_study_test_support.prepare_task(source, task, {**POLICY, 'max_cells': 4, 'max_runs': 3})
                 jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
                 worker = self.worker(name+'-original', task, receipt)
                 self.addCleanup(worker.close)
@@ -1207,7 +1210,7 @@ class JobsTest(unittest.TestCase):
         source = self.root/(name+'-model.json')
         source.write_bytes(numerical.encoded(document('spin_half', shape=[2, 2])))
         task = self.root/(name+'-original-task')
-        numerical.prepare_task(source, task, policy)
+        legacy_study_test_support.prepare_task(source, task, policy)
         original = self.worker(name+'-original', task)
         self.addCleanup(original.close)
         options = {'method': method, 'reason': 'Small retained-state storage control; no phase inference.'}
@@ -1222,7 +1225,7 @@ class JobsTest(unittest.TestCase):
         physical = original.numerical_session.document
         history = study_history(study, physical)
         task = self.root/(name+'-history-task')
-        numerical.prepare_task(source, task, policy, history=history,
+        legacy_study_test_support.prepare_task(source, task, policy, history=history,
                                history_run=None if portable or text_only else original.run_root)
         if portable:
             for ref in history['studies'][0]['raw_arrays']:
@@ -1291,7 +1294,7 @@ class JobsTest(unittest.TestCase):
                                 self.assertFalse(destination.exists())
                                 self.assertFalse(list(self.root.glob('.numerical-export-*')))
                                 with self.assertRaises(ValueError):
-                                    numerical.prepare_task(source, next_task, {**POLICY, 'max_cells': 4},
+                                    legacy_study_test_support.prepare_task(source, next_task, {**POLICY, 'max_cells': 4},
                                         history=study_history(study, physical), history_run=worker.run_root)
                                 self.assertFalse(next_task.exists())
                             finally:
@@ -1316,7 +1319,7 @@ class JobsTest(unittest.TestCase):
                         if path.exists():
                             path.unlink()
                     task = self.root/(method+str(text_only)+'-exported-task')
-                    numerical.prepare_task(source, task, {**POLICY, 'max_cells': 4},
+                    legacy_study_test_support.prepare_task(source, task, {**POLICY, 'max_cells': 4},
                         history=study_history(study, physical), history_run=moved)
                     consumer = self.worker(method+str(text_only)+'-consumer', task)
                     self.addCleanup(consumer.close)
@@ -1352,7 +1355,7 @@ class JobsTest(unittest.TestCase):
         _, _, original, _, _ = self.mes_checkpoint(native=True)
         history = study_history(self.finish(original), original.numerical_session.document)
         task = self.root/'selected-native-task'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4}, history=history)
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_cells': 4}, history=history)
         reference = history['studies'][0]['raw_arrays'][0]
         path = task/'frames/s0001'/reference['resource']
         path.parent.mkdir(parents=True)
@@ -1407,10 +1410,10 @@ class JobsTest(unittest.TestCase):
                 raise OSError('injected disk write failure')
             return write(path, raw)
         with patch.object(Path, 'write_bytes', interrupted), self.assertRaises(OSError):
-            numerical.prepare_task(self.source, task, POLICY)
+            legacy_study_test_support.prepare_task(self.source, task, POLICY)
         self.assertFalse(task.exists())
         self.assertFalse(list(self.root.glob('.numerical-prepare-*')))
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         self.assertEqual(json.loads(numerical.task_inputs(task)['policy.json']), POLICY)
 
     def test_selected_payload_does_not_grow_with_unrelated_research(self):
@@ -1450,7 +1453,7 @@ class JobsTest(unittest.TestCase):
         self.assertIn('Original frozen numerical analysis', numerical_report(worker.run_root, base=self.root))
         physical = worker.numerical_session.document
         next_task = self.root/'history-task'
-        numerical.prepare_task(self.source, next_task, POLICY, history=blind_history(study, physical), history_run=worker.run_root)
+        legacy_study_test_support.prepare_task(self.source, next_task, POLICY, history=blind_history(study, physical), history_run=worker.run_root)
         self.assertFalse(list(next_task.rglob('*.npz')))
         next_worker = self.worker('history-reuse', next_task)
         shutil.rmtree(next_task)  # Accepted state references outlive input staging.
@@ -1504,7 +1507,7 @@ class JobsTest(unittest.TestCase):
         child_run, ready = self.root/'child', self.root/'ready'
         script = """import sys,time
 from pathlib import Path
-from autotqft.dshworker import Worker
+from autotqft.realization.legacy_study_test_support import Worker
 w=Worker(sys.argv[1], 'numerical-study', numerical_task=sys.argv[2], numerical_execution=sys.argv[3], numerical_context=sys.argv[4])
 Path(sys.argv[5]).touch()
 time.sleep(60)
@@ -1537,7 +1540,7 @@ time.sleep(60)
         doc = document('hardcore_boson', complex_action=True, n=6)
         self.source.write_bytes(numerical.encoded(doc))
         task, receipt = self.root/'native-stop-task', self.root/'native-stop-execution.json'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_dimension': 64, 'max_cells': 6,
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_dimension': 64, 'max_cells': 6,
                                                    'memory_bytes': 512*MIB})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB, wall_seconds=20)
         worker = self.worker('native-stop', task, receipt)
@@ -1603,7 +1606,7 @@ time.sleep(60)
         doc['instance']['shape'] = [24]
         self.source.write_bytes(numerical.encoded(doc))
         task, receipt = self.root/'wide-task', self.root/'wide-execution.json'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_dimension': 72, 'max_cells': 24,
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_dimension': 72, 'max_cells': 24,
                                                   'memory_bytes': 512*MIB})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB, wall_seconds=20)
         worker = self.worker('wide-selection', task, receipt)
@@ -1631,7 +1634,7 @@ time.sleep(60)
         frozen = self.finish(restarted)
         history = retained_history(frozen, restarted.numerical_session.document)
         next_task = self.root/'wide-history-task'
-        numerical.prepare_task(self.source, next_task, {**POLICY, 'max_dimension': 72, 'max_cells': 24},
+        legacy_study_test_support.prepare_task(self.source, next_task, {**POLICY, 'max_dimension': 72, 'max_cells': 24},
                                history=history, history_run=restarted.run_root)
         continued = self.worker('wide-history', next_task)
         with patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No repeated solve')):
@@ -1665,7 +1668,7 @@ time.sleep(60)
 
     def prepare(self, name="one", *, policy=None, history=None, memory=256 * MIB, shape=None, research=None):
         task, receipt = self.root / (name + "-task"), self.root / (name + "-execution.json")
-        numerical.prepare_task(self.source, task, policy or POLICY, history=history, research=research)
+        legacy_study_test_support.prepare_task(self.source, task, policy or POLICY, history=history, research=research)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=memory, wall_seconds=20)
         worker = self.worker(name + "-selection", task, receipt)
         worker.dispatch("numerical-study.create_experiment", {"shape": shape or [1, 1], "reason": "Selected execution control."})
@@ -1744,7 +1747,7 @@ time.sleep(60)
                 add(doc, -1, [('z', i), ('z', (i+1) % 4)])
             self.source.write_bytes(numerical.encoded(doc))
             task, receipt = self.root/'mps-task', self.root/'mps-execution.json'
-            numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4})
+            legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_cells': 4})
             jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
             base = self.worker('base', task, receipt)
             ids = []
@@ -1906,7 +1909,7 @@ time.sleep(60)
             policy = {**POLICY, 'max_dimension': 256, 'max_cells': 4, 'low_energy': {
                 'dense_pilot_max_dimension': 1, 'initial_count': 2, 'max_count': 4, 'memory_bytes': 512*MIB,
                 'count_max_sectors': 0, 'preconditioner': 'none', 'allow_empirical_observables': True}}
-            numerical.prepare_task(self.source, task, policy)
+            legacy_study_test_support.prepare_task(self.source, task, policy)
             jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
             base = self.worker('partial-base', task, receipt)
             self.checkpoint_call(base, 'create_experiment', shape=[2, 1], method='matrix_free',
@@ -1921,7 +1924,7 @@ time.sleep(60)
         if historical:
             original = self.finish(base)
             task, receipt = self.root/'history-task', self.root/'history-execution.json'
-            numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 0},
+            legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 0},
                 history=blind_history(original, base.numerical_session.document), history_run=base.run_root)
             jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
             base = self.worker('history-base', task, receipt)
@@ -2042,7 +2045,7 @@ time.sleep(60)
                                'basis_index': 0, 'column_order': [0]})
         original = self.finish(base)
         task = self.root/'history-task'
-        numerical.prepare_task(self.source, task, POLICY, history=blind_history(original, base.numerical_session.document))
+        legacy_study_test_support.prepare_task(self.source, task, POLICY, history=blind_history(original, base.numerical_session.document))
         worker = self.worker('text-only', task)
         self.assertFalse((worker.numerical_session.root/'history').exists())
         request = {'kind': 'modular_s', 'mes_bases': references,
@@ -2064,7 +2067,7 @@ time.sleep(60)
 
     def test_sector_files_are_reopened_before_measurement_and_collection(self):
         task, receipt = self.root/'sector-task', self.root/'sector-execution.json'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         base = self.worker('sector-base', task, receipt)
         ids = []
@@ -2106,7 +2109,7 @@ time.sleep(60)
         document, charges = model_for('spinless_fermion')
         self.source.write_bytes(numerical.encoded(document))
         task = self.root/'sector-task'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 3, 'max_dimension': 8})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_cells': 3, 'max_dimension': 8})
         worker = self.worker('sector-progress', task)
         ids = [self.checkpoint_call(worker, 'create_experiment', sector={'charges': charges, 'label': [i]})['experiment_id']
                for i in (1, 2)]
@@ -2133,7 +2136,7 @@ time.sleep(60)
 
     def test_changed_sector_snapshot_cannot_reuse_stronger_coverage(self):
         task, receipt = self.root/'union-task', self.root/'union-execution.json'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         base = self.worker('union-base', task, receipt)
         ids = []
@@ -2238,7 +2241,7 @@ time.sleep(60)
 
     def test_preparation_failure_does_not_occupy_request_identity(self):
         task, receipt = self.root/'task', self.root/'execution.json'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('prepare-failure', task, receipt)
         self.checkpoint_call(worker, 'create_experiment', shape=[1, 1])
@@ -2394,7 +2397,7 @@ time.sleep(60)
         history = blind_history(reopened, continued.numerical_session.document)
         numerical.validate_history(history, continued.numerical_session.document)
         later_task, later_receipt = self.root/'later-task', self.root/'later-execution.json'
-        numerical.prepare_task(self.source, later_task, {**POLICY, 'max_runs': 0},
+        legacy_study_test_support.prepare_task(self.source, later_task, {**POLICY, 'max_runs': 0},
             history=history, history_run=continued.run_root)
         jobs.prepare(later_task, self.pool.root, later_receipt, threads=2, memory_bytes=512*MIB)
         later = self.worker('history-measurement', later_task, later_receipt)
@@ -2463,7 +2466,7 @@ time.sleep(60)
         from autotqft.realization.mps_test import document, OPTIONS
         self.source.write_bytes(numerical.encoded(document('spin_half')))
         task, receipt = self.root/'mps-task', self.root/'mps-execution.json'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 1})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 1})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('mps-selection', task, receipt)
         selected = worker.dispatch('numerical-study.create_experiment', {'method': 'dmrg', 'mps_options': OPTIONS})
@@ -2510,7 +2513,7 @@ time.sleep(60)
         from autotqft.realization.mps_test import document, OPTIONS
         self.source.write_bytes(numerical.encoded(document('spin_half', complex_action=True)))
         task, receipt = self.root/'variance-task', self.root/'variance-execution.json'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 1})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_cells': 4, 'max_runs': 1})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('variance-source', task, receipt)
         options = {**OPTIONS, 'trunc_params': {'chi_max': 1, 'svd_min': 1e-14}}
@@ -2548,7 +2551,7 @@ time.sleep(60)
         history_task, history_receipt = self.root/'variance-history-task', self.root/'variance-history-execution.json'
         from autotqft.realization.study_handoff import study_history
         old = reopen_numerical(continued.run_root, continued.numerical_session.document)
-        numerical.prepare_task(self.source, history_task, {**POLICY, 'max_cells': 4, 'max_runs': 0},
+        legacy_study_test_support.prepare_task(self.source, history_task, {**POLICY, 'max_cells': 4, 'max_runs': 0},
             history=study_history(old, continued.numerical_session.document), history_run=continued.run_root)
         jobs.prepare(history_task, self.pool.root, history_receipt, threads=2, memory_bytes=512*MIB)
         historical = self.worker('variance-history-reader', history_task, history_receipt)
@@ -2582,7 +2585,7 @@ time.sleep(60)
                 terms.append((a, b, [(i, axis) for i, axis in enumerate(axes) if axis != 'I']))
         self.source.write_bytes(numerical.encoded(_document(2, terms)))
         task, receipt = self.root/'shallow-task', self.root/'shallow-execution.json'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('shallow-selection', task, receipt)
         chosen = self.checkpoint_call(worker, 'create_experiment')
@@ -2625,7 +2628,7 @@ time.sleep(60)
             add(doc, -1, [('z', i), ('z', (i+1) % 4)])
         self.source.write_bytes(numerical.encoded(doc))
         task, receipt = self.root/'candidate-task', self.root/'candidate-execution.json'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_cells': 4})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_cells': 4})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('candidate-selection', task, receipt)
         candidates = []
@@ -2672,7 +2675,7 @@ time.sleep(60)
         from autotqft.realization.mps_test import document, OPTIONS
         self.source.write_bytes(numerical.encoded(document('spin_half', complex_action=True, n=6, shape=[3, 2])))
         task, receipt = self.root/'compressed-task', self.root/'compressed-execution.json'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_dimension': 64, 'max_cells': 6, 'max_runs': 1})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_dimension': 64, 'max_cells': 6, 'max_runs': 1})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('compressed', task, receipt)
         key = worker.dispatch('numerical-study.create_experiment', {'method': 'dmrg', 'mps_options': OPTIONS})['experiment_id']
@@ -2694,7 +2697,7 @@ time.sleep(60)
 
     def test_sector_union_measurement_preserves_columns_and_cancelled_nonresult(self):
         task, receipt = self.root/'union-task', self.root/'union-execution.json'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=512*MIB)
         worker = self.worker('union-selection', task, receipt)
         experiment_ids = []
@@ -2765,7 +2768,7 @@ time.sleep(60)
         self.assertEqual((source_run / "worker/ledger.json").read_bytes(), raw_ledger)
         self.assertEqual(self.pool.collect(job)["result"], original["result"])
         self.assertNotIn("RESTRICTED_TARGET_CANARY", b"".join(view["files"].values()).decode())
-        numerical.prepare_task(self.source, self.root/'remeasure-input', POLICY,
+        legacy_study_test_support.prepare_task(self.source, self.root/'remeasure-input', POLICY,
             history=blind_history(view, worker.numerical_session.document), history_run=worker.run_root)
         followup = Worker(self.root/'remeasure', 'numerical-study', numerical_task=self.root/'remeasure-input')
         with patch.object(execution.LocalExecution, 'submit', side_effect=AssertionError('No job during remeasurement')), \
@@ -2810,7 +2813,7 @@ time.sleep(60)
 
     def test_default_preview_uses_available_parallel_budget_without_reserving(self):
         task = self.root / 'automatic-task'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         original = numerical.task_inputs(task)
         with patch.object(execution, 'host_headroom', return_value={
                 'threads': 8, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.0}):
@@ -2822,7 +2825,7 @@ time.sleep(60)
 
     def test_resource_preview_prepares_a_fresh_policy_and_preserves_requests(self):
         task = self.root / "requested-task"
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         original = numerical.task_inputs(task)
         host = {"threads": 1, "usable_logical_threads": 4, "available_memory_bytes": 1024 * MIB, "observed_at": 1.0}
         with patch.object(execution, "host_headroom", return_value=host):
@@ -2832,7 +2835,7 @@ time.sleep(60)
         self.assertEqual(numerical.task_inputs(task), original)
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
         planned = self.root / "planned-task"
-        numerical.prepare_task(self.source, planned, report["policy"])
+        legacy_study_test_support.prepare_task(self.source, planned, report["policy"])
         receipt = self.root / "planned-receipt.json"
         with patch.object(numerical, 'method_request', side_effect=AssertionError('Connection must not select an experiment')):
             request = jobs.prepare(planned, self.pool.root, receipt, **report["allocation"])
@@ -2853,7 +2856,7 @@ time.sleep(60)
 
     def test_full_host_memory_preserves_planning_but_does_not_admit(self):
         task = self.root / "requested-task"
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 0, "observed_at": 1.0}):
             report = jobs.preview(task, self.pool.root, threads=1, memory_bytes=512 * MIB, wall_seconds=20)
@@ -2904,7 +2907,7 @@ time.sleep(60)
                 with self.subTest(measurement=measurement, threads=threads):
                     name = f'initial-{measurement}-{threads}'
                     task, receipt = self.root/(name+'-task'), self.root/(name+'-connection.json')
-                    numerical.prepare_task(self.source, task, POLICY)
+                    legacy_study_test_support.prepare_task(self.source, task, POLICY)
                     original_inputs = numerical.task_inputs(task)
                     preview = jobs.preview(task, self.pool.root, threads=threads)
                     jobs.prepare(task, self.pool.root, receipt, **preview['allocation'])
@@ -2990,7 +2993,7 @@ time.sleep(60)
                 execution._write(self.pool.root/'pool.json', settings, replace=True)
                 task, receipt = self.root/(name+'-task'), self.root/(name+'-receipt.json')
                 policy = {**POLICY, 'memory_bytes': 256*MIB}
-                numerical.prepare_task(self.source, task, policy)
+                legacy_study_test_support.prepare_task(self.source, task, policy)
                 preview = jobs.preview(task, self.pool.root, memory_bytes=ceiling)
                 self.assertEqual(preview['policy'], policy)
                 jobs.prepare(task, self.pool.root, receipt, **preview['allocation'])
@@ -3026,7 +3029,7 @@ time.sleep(60)
         import io
         import sys
         task = self.root / 'cli-task'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         original = numerical.task_inputs(task)
         base = ['numerical-jobs', '--task', str(task), '--pool', str(self.pool.root)]
         host = {'threads': 2, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.0}
@@ -3054,7 +3057,7 @@ time.sleep(60)
 
     def test_preview_cannot_silently_reduce_an_explicit_allocation(self):
         task = self.root / 'requested-task'
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         original = numerical.task_inputs(task)
         for host in ({'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': 1.},
                      {'threads': 4, 'available_memory_bytes': 256*MIB, 'observed_at': 1.}):
@@ -3074,7 +3077,7 @@ time.sleep(60)
         for ordinal, ceiling in enumerate((None, 512*MIB)):
             with self.subTest(ceiling=ceiling):
                 task, receipt = self.root/('preview-task-%d' % ordinal), self.root/('preview-receipt-%d.json' % ordinal)
-                numerical.prepare_task(self.source, task, POLICY)
+                legacy_study_test_support.prepare_task(self.source, task, POLICY)
                 original = numerical.task_inputs(task)
                 with patch.object(execution, 'host_headroom', return_value=host):
                     preview = jobs.preview(task, self.pool.root, threads=1, memory_bytes=ceiling)
@@ -3241,7 +3244,7 @@ time.sleep(60)
 
     def test_deferred_job_reconnects_without_automatic_submission_or_changed_input(self):
         task = self.root / "requested-task"
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
         original = numerical.task_inputs(task)
         with patch.object(execution, "host_headroom", return_value={
                 "threads": 2, "available_memory_bytes": 1024 * MIB, "observed_at": 1.0}):
@@ -3315,7 +3318,7 @@ time.sleep(60)
     def test_wrong_task_receipt_or_stage_is_refused_before_execution(self):
         task, receipt, job = self.prepare()
         other = self.root / "other-task"
-        numerical.prepare_task(self.source, other, {**POLICY, "max_runs": 1})
+        legacy_study_test_support.prepare_task(self.source, other, {**POLICY, "max_runs": 1})
         with self.assertRaises(ValueError):
             self.worker("wrong-task", other, receipt)
         data = json.loads(receipt.read_bytes())
@@ -3331,7 +3334,7 @@ time.sleep(60)
 
     def test_connected_dense_plan_reserves_the_complete_calculation_estimate(self):
         task = self.root / "budget-task"
-        numerical.prepare_task(self.source, task, POLICY)
+        legacy_study_test_support.prepare_task(self.source, task, POLICY)
         receipt = self.root / "budget-connection.json"
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=256*MIB)
         worker = self.worker("budget-run", task, receipt)
@@ -3352,7 +3355,7 @@ time.sleep(60)
 
     def test_default_connection_keeps_capacity_separate_from_prior_and_resolves_threads(self):
         task, receipt = self.root/'default-task', self.root/'default-connection.json'
-        numerical.prepare_task(self.source, task, {**POLICY, 'memory_bytes': 1})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'memory_bytes': 1})
         jobs.prepare(task, self.pool.root, receipt)
         self.assertIsNone(json.loads(receipt.read_bytes())['allocation']['memory_bytes'])
         worker = self.worker('default-run', task, receipt)
@@ -3375,7 +3378,7 @@ time.sleep(60)
                 settings['memory_bytes'] = 128*MIB
                 execution._write(self.pool.root/'pool.json', settings, replace=True)
                 task, receipt = self.root/(name+'-task'), self.root/(name+'-connection.json')
-                numerical.prepare_task(self.source, task, POLICY)
+                legacy_study_test_support.prepare_task(self.source, task, POLICY)
                 jobs.prepare(task, self.pool.root, receipt, threads=1, memory_bytes=ceiling)
                 worker = self.worker(name+'-run', task, receipt)
                 selected = self.checkpoint_call(worker, 'create_experiment', reason='Keep a finite calculation across temporary pool pressure.')
@@ -3434,7 +3437,7 @@ time.sleep(60)
         # A completed episode can hand its original states to a later ordinary
         # study; an operational nonresult must not be reused as a measurement.
         later_task, later_receipt = self.root/'deferred-task', self.root/'deferred-connection.json'
-        numerical.prepare_task(self.source, later_task, {**POLICY, 'max_runs': 0},
+        legacy_study_test_support.prepare_task(self.source, later_task, {**POLICY, 'max_runs': 0},
             history=blind_history(finished, worker.numerical_session.document), history_run=worker.run_root)
         jobs.prepare(later_task, self.pool.root, later_receipt, threads=2, memory_bytes=512*MIB)
         later = self.worker('deferred-continued', later_task, later_receipt)
@@ -3449,26 +3452,17 @@ time.sleep(60)
         self.assertEqual(numerical.file_binding(arrays), original_arrays)
         self.assertEqual(len(self.finish(later)['runs']), 0)
 
-    def test_research_cli_does_not_turn_a_memory_prior_into_execution_capacity(self):
-        from contextlib import redirect_stdout
+    def test_retired_research_cli_cannot_submit_or_change_capacity(self):
+        from contextlib import redirect_stderr
         import io
         from autotqft.realization import research_loop
-        policy = self.root/'policy.json'
-        policy.write_bytes(numerical.encoded({**POLICY, 'memory_bytes': 1}))
-        original = policy.read_bytes()
-        base = ['research-loop', '--initial', '--category-root', 'retained-category',
-                '--proposal-run', 'retained-proposal', '--revision', 'r0001', '--check', 'retained-check',
-                '--policy', str(policy), '--max-rounds', '0', '--output', str(self.root/'loop'),
-                '--pool', str(self.pool.root), '--review-after-seconds', '30']
-        for flags, capacity in (([], None), (['--memory-capacity-bytes', str(256*MIB)], 256*MIB)):
-            with patch('sys.argv', base+flags), redirect_stdout(io.StringIO()), \
-                    patch.object(research_loop, 'preflight', return_value={'status': 'ready'}), \
-                    patch.object(research_loop, 'make_launcher', wraps=research_loop.make_launcher) as launcher, \
-                    patch.object(research_loop, 'run_loop', return_value={'status': 'allocation_paused'}) as loop:
-                self.assertEqual(research_loop.main(), 0)
-                self.assertEqual(launcher.call_args.kwargs['memory_bytes'], capacity)
-                self.assertEqual(loop.call_args.kwargs['policy']['memory_bytes'], 1)
-        self.assertEqual(policy.read_bytes(), original)
+        with patch('sys.argv', ['research-loop', '--initial', '--pool', str(self.pool.root)]), \
+                redirect_stderr(io.StringIO()), patch.object(jobs, 'prepare') as prepare:
+            with self.assertRaises(SystemExit) as refused:
+                research_loop.main()
+            self.assertEqual(refused.exception.code, 2)
+            prepare.assert_not_called()
+        self.assertEqual(list((self.pool.root/'jobs').iterdir()), [])
 
     def test_job_cost_retains_method_scope_and_accounts_for_supplied_history(self):
         request = {'resource_estimate': {'estimated_peak_bytes': 350*MIB}}
@@ -3492,7 +3486,7 @@ time.sleep(60)
 
     def test_collected_preflight_refusal_preserves_the_only_solve_slot(self):
         task, receipt = self.root / 'one-solve-task', self.root / 'one-solve-connection.json'
-        numerical.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
+        legacy_study_test_support.prepare_task(self.source, task, {**POLICY, 'max_runs': 1})
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=256*MIB)
         worker = self.worker('refused-run', task, receipt)
         p = worker.dispatch('numerical-study.create_experiment', {'shape': [100, 100], 'reason': 'Retain an out-of-scope geometry without expansion.'})
@@ -3665,7 +3659,7 @@ class DirectJobsTest(unittest.TestCase):
         source = self.root/'joint-source.json'
         source.write_bytes(numerical.encoded(document))
         self.task, self.receipt = self.root/'joint-task', self.root/'joint-connection.json'
-        numerical.prepare_task(source, self.task, {'max_dimension': 10, 'max_cells': 6, 'max_runs': 1,
+        legacy_study_test_support.prepare_task(source, self.task, {'max_dimension': 10, 'max_cells': 6, 'max_runs': 1,
             'quality_tolerance': 1e-9, 'memory_bytes': 512*MIB})
         jobs.prepare(self.task, self.pool.root, self.receipt, threads=2, memory_bytes=512*MIB)
         self.worker = self.new_worker('joint-first')
@@ -3692,7 +3686,7 @@ class DirectJobsTest(unittest.TestCase):
         self.task, self.receipt = self.root / "task", self.root / "connection.json"
         policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 4, "quality_tolerance": 1e-9,
                   "memory_bytes": 512*MIB}
-        numerical.prepare_task(source, self.task, policy)
+        legacy_study_test_support.prepare_task(source, self.task, policy)
         connected = jobs.prepare(self.task, self.pool.root, self.receipt, threads=2, memory_bytes=512*MIB)
         self.assertEqual(connected["status"], "research_execution_connected")
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])

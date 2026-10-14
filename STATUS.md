@@ -311,14 +311,17 @@ The finite documentation/scientific publication unit is closed: #265's
 `f25bb4602` and #279's `8f9b9b4f0` received independent no-findings reviews,
 then merged in order at `11a375951` and `3c609dad7`. The five scientific-receiving
 commits (`2171dc68c` through `d88f5034c`) retain their [separate scope](docs/reports/theory-research-products-receiving-2026-10-12.md#independent-review-and-merged-closeout--2026-10-13),
-not core adoption or a new-category claim. Heavy theory qualification #250
-remains open for bounded scientific progress/process-tree memory observations
-under the received allocation and explicit limit semantics. Ordinary
-whole-shared-memory reservation now passes the real two-job cross-pool
-serialization/release control; it no longer waits for #251's native `exclhost`.
-The observed cgroup/address-space settings provide no finite job-specific
-hard limit; the test does not qualify over-limit termination. Other owners'
-destinations and final combined-source
+not core adoption or a new-category claim. Theory's finite #250
+[native progress/memory qualification](docs/reports/theory-cluster-receiving-2026-10-11.md#bounded-native-progress-and-memory-qualification--2026-10-14)
+now passes after ordinary cross-pool allocation/release: complete multiplicity-two
+N/F/R on `c1c7c4e0b`, 27.680 s, 1.477 GiB sampled process-tree RSS, complete
+1,846/356 pentagon/hexagon counts and fresh original-proof reopening with
+execution forbidden. No larger rerun or production repair is needed at this
+scope. #250 remains open for independent receiving/publication review, not
+waiting for resources or #251's optional `exclhost`. This is neither a universal
+memory bound nor hard-limit enforcement; the observed cgroup/address-space
+settings have no finite per-job cap and over-limit termination was not tested.
+Other owners' destinations and final combined-source
 structural/scale and release acceptance remain outstanding.
 The [existing research caller's remote handoff](docs/reports/theory-cluster-receiving-2026-10-11.md#existing-research-caller-handoff--2026-10-13)
 corrects stale local-only instructions without adding execution to the

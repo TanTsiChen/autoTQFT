@@ -143,7 +143,7 @@ resource preparation may proceed alongside bounded receiving:
    optimizations; otherwise do not invent a core implementation task. Receive
    complete outputs and assess novelty separately. Adopt methods for demonstrated
    reusable value, not simply because a campaign produced them. C12 stays stopped.
-2. **Qualify heavy theory execution at the real resource boundary (#250).**
+2. **Receive #250's completed finite qualification, then reuse it.**
    Reuse the merged block-parallel verifier and existing command backend.
    Theory owns the exact runtime, input/block/field-based requirement assessment,
    whole-process-tree memory observations, scientific progress and original-proof
@@ -165,15 +165,17 @@ resource preparation may proceed alongside bounded receiving:
    The existing external research caller's [ordinary-PBS handoff and actual
    read-only access](reports/theory-cluster-receiving-2026-10-11.md#existing-research-caller-handoff--2026-10-13)
    are complete; do not repeat that access check or the unchanged environment
-   qualification. The next theory step is the smallest complete-input native
-   control needed for scientific progress/process-tree memory observations under
-   this allocation, not another placement wait or a large campaign. State the
-   observed limit semantics explicitly: this test found no finite per-job
-   cgroup/address-space limit and did not exercise over-limit termination. That
-   distinction does not prevent the bounded control. Confined-host integration
-   and other destinations retain their separate owners. Preserve the qualified
-   execution option in caller instructions without imposing a scientific method
-   or local-only route.
+   qualification. The subsequent [bounded current native control](reports/theory-cluster-receiving-2026-10-11.md#bounded-native-progress-and-memory-qualification--2026-10-14)
+   passes complete multiplicity-two N/F/R, internal progress, process-tree RSS,
+   fresh original-proof reading and release under this allocation. Finish
+   independent receiving/publication review of that evidence; do not reopen a
+   placement wait, repeat the control or automatically launch a larger campaign.
+   The observed cgroup/address-space settings have no finite per-job cap;
+   over-limit termination is untested. Future heavy commands assess actual
+   requirements/occupancy without claiming a universal memory bound. Confined-host
+   integration and other destinations retain their separate owners. The private
+   caller note is corrected without changing its per-command authority or imposing
+   a scientific method, construction family or local-only route.
 3. **Resolve scoped scientific and author tails.** The
    [rank-17 receiving and scope review](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
    and bounded [Multiplicity Laws review](reports/multiplicity-laws-receiving-2026-09-30.md)

@@ -289,3 +289,84 @@ The six-file follow-up passes scoped outgoing privacy, all 671 relative
 Markdown references, checkpoint parsing, task-ledger validation, unchanged
 published ledger-prefix and diff checks. It changes only documentation/task
 state; no native scientific battery or live-agent E2E was rerun for this unit.
+
+## Bounded native progress and memory qualification — 2026-10-14
+
+**Theory's finite #250 owner qualification now passes.** This completes the
+small scientific control following the ordinary allocation test, not a general
+memory predictor, arbitrary high-rank completion or joint release. The receiving
+record awaits independent publication review; computation is not waiting for
+`exclhost` or new site administration.
+
+The existing complete A4 fixture supplies rank four, genuine multiplicity two,
+19 nonzero fusion entries, 123 F blocks and 15 R blocks in **8,424 bytes**.
+This is a known symmetric category, not a new category or a UMTC claim.
+The earlier retained parallel snapshot differs from the current selected
+verifier in three files, so it was not silently reused as current science.
+Only the verifier's 24 necessary source files (**556,283 bytes**) were staged
+from `c1c7c4e0b`, without a complete checkout or environment copy. The qualified
+theory Python/Julia installation and existing process-tree measurement program
+were reused. No scientific implementation, shared adapter or site setting changed.
+
+One ordinary PBS command used the received full shared-memory reservation and
+an explicit four-thread Julia setting. It ran public complete verification,
+proof retention and reopening, then returned its allocation. Actual results:
+
+- Complete **N/F/R: PROVED**, including intake, fusion and braiding; whole path
+  **27.680 s**, with 27.654 s in the public verification call.
+- **1,846/1,846 pentagon** predicates and **356/356 hexagon** predicates completed.
+  The 101 structured events expose reconstruction, invertibility, coefficient
+  work and equation phases. Pentagon traversal used four workers; the selected
+  mutable relative-field hexagon arithmetic correctly retained its qualified
+  one-worker fallback despite the four-thread runtime capacity.
+- Process-tree RSS sampled 134 times, with no observation errors, reached
+  **1,585,942,528 bytes (1.477 GiB)**. This is a sampled sum of process RSS,
+  including children, not an exact instantaneous peak or unique physical-page
+  count. It is not the whole-node reservation or an estimate for another input.
+- The scheduler command exited zero. Native readback found both CPU pools free,
+  no assigned jobs/CPUs and no assigned memory on their shared resource owner.
+- A fresh local consumer, with verification/backend/execution imports forbidden,
+  reopened the **754,693-byte** original proof, matched its full supplied input,
+  checked all selected source bytes and retained native runtime, and read the
+  original counters. All four received result files remained unchanged.
+
+The native stream also contains 14 nonblank CAS diagnostic lines. An initial
+local receiving parser incorrectly attempted to decode every stderr line as
+JSON; the corrected reader separates structured events from that retained text.
+No scientific process was repeated and no original record was rewritten. The
+receipt records Julia 1.12.6, Nemo 0.56.1 and Hecke 0.39.21; these are observed
+runtime facts, not new version locks.
+
+Earlier unchanged wrong-F/wrong-R, unavailable-runtime, original-record and
+parallel-workload qualifications remain at their original scopes. The larger
+rank-17 measurement is not rerun: this control supplies the missing current
+native progress/memory observation under the received allocation. There is no
+new supported-core defect or justification for a larger benchmark sweep here.
+
+The prior limit observation still applies: the request establishes admission
+serialization, not a proved OS hard cap, and PBS over-limit termination was not
+tested. Future commands need their own useful workload assessment and current
+occupancy; no universal symbolic-memory forecast or safety claim follows.
+Other destinations, confined-host integration and automatic goal recovery retain
+their actual owners. No retired C12/rank-24 calculation was restarted.
+
+The active campaign's private remote note now replaces its stale placement-flag
+hold with these qualified facts. Its existing per-command authority is
+unchanged, and caller acknowledgement is not claimed or made a qualification
+gate. Current generic verifier source is available separately from its frozen
+research/construction tools; no running source or method choice was altered.
+
+Private command/source locators, preflight, original completion/release records,
+measurement program reference, received proof/progress and cold-reader receipt
+remain at
+`WORK/shared-cluster-receiving-20261011-kw9tp11_/native-memory-20261014-fjRstgIN/`.
+The small remote selected-source snapshot is retained for subsequent qualified
+verification; no second environment, whole checkout or transfer archive remains.
+The source is also recoverable from the declared Git commit and retained proof.
+Concrete configuration and raw infrastructure observations stay local.
+
+The six-file documentation/task update passes scoped privacy, 674 relative
+Markdown references, checkpoint parsing, official ledger validation, unchanged
+published ledger prefix and diff checks. Native proof receiving above is the
+affected scientific check; this does not claim a full release gate or live-agent
+research validation.

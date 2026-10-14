@@ -589,6 +589,14 @@ Both delivered studies pass independent physical-coordinate receiving;
 recoverable native-call errors and substantial agent context cost remain
 explicit. This qualifies the stated retained-state decisions, not fresh MPS
 preparation, large-instance method selection, or release #136.
+The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
+qualifies scoped successor duties for #139/#140/#146/#156 with 133 selected tests, 84 additional
+native comparisons, 24 adverse cut checks and two original historical readers.
+The old Study producers still execute their reported restrictions, including
+through the operator's numerical transitions. Numerical receiving supports a
+bounded full-chain entry cutover with named read/completion duties; those issues
+remain open until that disposition is implemented and received. No numerical
+algorithm, tolerance or current role changed in this audit.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

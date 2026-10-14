@@ -26,11 +26,12 @@ def amplitudes(state):
     return state.norm*state.get_theta(0, state.L).to_ndarray().reshape(-1)
 
 
-def charged(columns, length):
+def charged(columns, length, *, fermion=True):
     from tenpy.linalg import np_conserved as npc
-    from tenpy.networks.site import FermionSite
+    from tenpy.networks.site import FermionSite, BosonSite
     from tenpy.networks.mps import MPS
-    sites = [FermionSite(conserve='N') for _ in range(length)]
+    sites = [(FermionSite(conserve='N') if fermion else BosonSite(Nmax=1, conserve='N'))
+             for _ in range(length)]
     return [MPS.from_full(sites, npc.Array.from_ndarray(
         v.reshape([2]*length), [s.leg for s in sites],
         labels=[f'p{i}' for i in range(length)], cutoff=0.), cutoff=0., unit_cell_width=length)
@@ -38,6 +39,43 @@ def charged(columns, length):
 
 
 class NativeMPSMES(unittest.TestCase):
+    def test_three_interacting_contract_spans_match_independent_ed_entropies(self):
+        from autotqft.numerical import vectors
+        from autotqft.numerical.transport_test import interacting_case
+        for case, shape, q in [(2, [3, 2], 2), (3, [2, 4], 4), (4, [3, 2], 3)]:
+            with self.subTest(case=case):
+                h, op, indices = interacting_case(case, shape)
+                _, selected = linalg.eigh(op @ np.eye(len(indices), dtype=op.dtype))
+                columns = np.zeros((h.basis.dimension, q), np.complex128)
+                columns[indices] = selected[:, :q]
+                states = charged(columns, len(h.basis.factors),
+                    fermion=any(-1 in parity for parity in h.basis.parities))
+                # The native tensors exactly represent ED columns. This
+                # qualifies measurements, not variational state preparation.
+                rng = np.random.default_rng(200+case)
+                initial = rng.normal(size=(q, 6))+1j*rng.normal(size=(q, 6))
+                for axis in (0, 1):
+                    region = [i for i, (cell, _) in enumerate(h.basis.factors)
+                              if cell[axis] < shape[axis]//2]
+                    result = mps_mes.minimize_entropy(states, h.basis, region=region,
+                        initial=initial, trunc_params=NO_DISCARD)
+                    self.check_direct(result)
+                    frame = np.column_stack([amplitudes(s) for s in result['frame']])
+                    for c, attempt in zip(result['coordinates'].T, result['attempts']):
+                        column = frame @ c
+                        expected = density_entropy(column, result['basis'], list(range(len(region))))
+                        self.assertAlmostEqual(attempt['renyi2_nats'], expected, places=10)
+                    prepared = [mps.prepare_cut(state, h.basis, region=region,
+                        trunc_params=NO_DISCARD)[0] for state in states]
+                    for c in (initial/np.linalg.norm(initial, axis=0)).T:
+                        ray = mps_mes.combine(prepared, c, cutoff=0.)
+                        expected = density_entropy(columns @ c, h.basis, region)
+                        actual = vectors.entropy((selected[:, :q] @ c)[:, None],
+                            h.basis, indices=indices, region=region)['states'][0]['renyi2_nats']
+                        self.assertAlmostEqual(actual, expected, places=10)
+                        self.assertAlmostEqual(ray.entanglement_entropy(n=2,
+                            bonds=[len(region)])[0], expected, places=10)
+
     def check_direct(self, result, places=10):
         for column, attempt in zip(result['coordinates'].T, result['attempts']):
             state = mps_mes.combine(result['frame'], column, cutoff=result['addition_cutoff'])

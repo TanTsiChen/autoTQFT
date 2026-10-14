@@ -1095,8 +1095,33 @@ physical Dehn-twist extraction in #293. The
 adds original-state measurement evidence and a small transport operation;
 toric-code controls, including engineered perturbations, are development
 oracles rather than general research acceptance. Qualify useful interacting
-paths and actual general-role use before closing that capability. Keep this
-work independent of long preparation or integrated E2E campaigns.
+paths and actual general-role use before closing that capability. The primary
+multi-model qualification uses [testset 1](../harness/benchmarks/numerical/set-1/README.md),
+including all three non-exact interacting models; one successful model, or the
+separate difficult Read--Rezayi cut study, does not establish that coverage:
+
+| Evaluator case | Scientific question for the next focused qualification |
+| --- | --- |
+| Honeycomb hard-core boson | Stable MES/S across useful cuts and geometries; compare a justified physical-action or deformation route with the available conditional spin information, retaining any unresolved branches. |
+| Checkerboard hard-core boson | Larger candidate-frame MES/S and cut dependence; investigate T only with a justified physical operation or deformation, not by identifying a spatial rotation with a Dehn twist. |
+| Honeycomb spinless fermion | Native fermionic signs, retained-state accuracy and coverage, cut preparation and MES/S; any T route must separately establish its boundary/spin-structure conventions. |
+| Toric code and both gapped Ising cases | Exact arithmetic/convention controls and conventional-order counterexamples; do not substitute these for interacting-model evidence or require expensive modular measurements after a justified conventional conclusion. |
+
+Review existing trajectories and reuse valid scientific states before choosing
+new calculations. Run affected focused numerical controls, then target-blind
+general-role method/interpretation episodes across the three interacting
+models; integrated six-model Hamiltonian-to-result qualification remains the
+separate #136 step. State preparation and measurement qualification remain
+distinct for ED and finite DMRG. Model labels, reference matrices and successful
+parameter recipes stay with the evaluator, not in the production harness.
+Record actual positive extraction and remaining limitations for each model;
+neither a generic overlap-transport pass nor three qualified non-results
+establishes a useful physical T capability. T need not be available for every
+model or geometry. Keep this work independent of long preparation or integrated
+E2E campaigns.
+The [three-model focused qualification](reports/numerical-set1-modular-qualification-2026-10-14.md)
+records the independent numerical controls, physical-rotation experiment and
+general-role receiving separately; none silently closes the Dehn-path gap.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

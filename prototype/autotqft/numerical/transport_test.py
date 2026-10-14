@@ -4,6 +4,8 @@ These fixtures supply physical paths and expectations only to developer tests.
 The production operation sees small overlap matrices and makes no phase verdict.
 """
 import itertools
+import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -18,6 +20,23 @@ def from_frames(frames, endpoint_image):
     return modular.parallel_transport(
         (b.conj().T @ a for a, b in zip(frames, frames[1:])),
         endpoint_overlap=frames[0].conj().T @ endpoint_image)
+
+
+def interacting_case(case, shape):
+    """Evaluator-only physical input through the public lattice boundary."""
+    from autotqft.lattice import interpret
+    from autotqft.lattice.numerical_input import prepare_numerical_study
+    from autotqft.lattice.physical_conditions import resolve_charges
+    from autotqft.numerical.hamiltonian import Hamiltonian
+    root = Path(__file__).resolve().parents[3]/'harness/benchmarks/numerical/set-1'/f'case-{case:03}'
+    document = json.loads((root/'model.json').read_text())
+    document['instance']['shape'] = shape
+    physical = prepare_numerical_study(document,
+        json.loads((root/'physical_conditions.json').read_text()))
+    model = interpret(physical['model'])
+    h = Hamiltonian(model)
+    op, indices = h.sector(**resolve_charges(model, physical['physical_conditions']))
+    return h, op, indices
 
 
 def toric_path(steps, perturbation=0.):
@@ -82,6 +101,52 @@ def toric_path(steps, perturbation=0.):
 
 
 class GeometricTransport(unittest.TestCase):
+    def test_three_interacting_contract_loops_against_kato_transport(self):
+        # These physical onsite-potential loops test transport on actual
+        # interacting models. They are NOT shears or modular-T controls.
+        for case, shape, q in [(2, [3, 2], 2), (3, [2, 4], 4), (4, [3, 2], 3)]:
+            with self.subTest(case=case):
+                h, op, indices = interacting_case(case, shape)
+                dense = op @ np.eye(len(indices), dtype=h.dtype)
+                energy, v = linalg.eigh(dense)
+                n = len(h.basis.factors)
+                digits = np.asarray([[(int(i) >> (n-1-j)) & 1 for j in range(n)] for i in indices])
+                w1 = np.diag((digits[:, 0]-digits[:, 1]).astype(np.float64))
+                w2 = np.diag((digits[:, 2]-digits[:, 3]).astype(np.float64))
+                amplitude = min(.01, float(energy[q]-energy[q-1])/12)
+                self.assertGreater(amplitude, 0.)
+
+                def system(t):
+                    angle = 2*np.pi*t
+                    e, u = linalg.eigh(dense+amplitude*(np.sin(angle)*w1+(1-np.cos(angle))*w2))
+                    return e, u, amplitude*2*np.pi*(np.cos(angle)*w1+np.sin(angle)*w2)
+
+                def derivative(t, y):
+                    e, u, dh = system(t)
+                    a, b = u[:, :q], u[:, q:]
+                    cross = (b.conj().T @ dh @ a)/(e[:q][None, :]-e[q:][:, None])
+                    z = y.reshape(len(indices), q)
+                    return (b @ cross @ (a.conj().T @ z)-a @ cross.conj().T @ (b.conj().T @ z)).ravel()
+
+                reference = integrate.solve_ivp(derivative, [0, 1], v[:, :q].ravel(),
+                    method='DOP853', rtol=1e-11, atol=1e-12)
+                self.assertTrue(reference.success)
+                target = v[:, :q].conj().T @ reference.y[:, -1].reshape(len(indices), q)
+                errors = []
+                for steps in (16, 32, 64):
+                    frames = [system(t)[1][:, :q] for t in np.linspace(0, 1, steps+1)]
+                    result = from_frames(frames, frames[-1])
+                    errors.append(linalg.norm(result['matrix']-target))
+                self.assertLess(errors[-1], 1e-5)
+                self.assertLess(errors[-1], errors[0]/10)
+
+    def test_small_honeycomb_sample_does_not_supply_an_isolated_pair(self):
+        _, op, indices = interacting_case(2, [2, 2])
+        energy = linalg.eigh(op @ np.eye(len(indices), dtype=op.dtype), eigvals_only=True)
+        # A reference multiplicity is not a substitute for the actual spectrum.
+        self.assertLess(abs(energy[2]-energy[1]), 1e-12)
+        self.assertGreater(energy[1]-energy[0], 1e-3)
+
     def test_nonabelian_transport_against_independent_kato_ode(self):
         rng = np.random.default_rng(93)
         a = rng.normal(size=(6,6))+1j*rng.normal(size=(6,6))

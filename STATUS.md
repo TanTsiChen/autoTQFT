@@ -610,6 +610,15 @@ inference interruption and substantial context cost remain explicit. A small
 operation-help correction is qualified locally; no numerical algorithm,
 tolerance or role instruction changes. Large resource-limited method switching
 and the integrated fresh six-case release remain unqualified.
+The [on-demand operation-help qualification](docs/reports/numerical-operation-help-2026-10-14.md)
+is complete on clean `2ec998ead`. Shared research instructions and computational
+defaults are unchanged; ED, MPS, physical-region and resource details are linked
+from a shorter entry. A real retained-state inquiry delivers without a new solve;
+477 independent comparisons, all 12 text bindings and three unchanged original
+arrays pass receiving. One native operator-name mistake is self-recovered.
+The local test now uses production's existing first-entry/continuation boundary.
+This qualifies useful operation discovery, not reduced total token cost or live
+pause behavior; #119/#147 and integrated release #136 remain open.
 The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
 is independently reviewed and receives the merged #290 cutover at `9035dbb03`.
 The [numerical closeout](docs/reports/numerical-entry-closeout-2026-10-14.md)

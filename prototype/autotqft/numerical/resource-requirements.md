@@ -1,0 +1,107 @@
+# Numerical command resource requirements
+
+Use these notes to estimate the operations actually selected for one command.
+The [common research role](README.md#research-role) chooses the computation;
+these functions neither select a method nor decide its scientific usefulness.
+
+## ED and common command accounting
+
+An ED workspace estimate uses the actual selected sector dimension, arithmetic,
+method and requested count. It excludes the command's resident inputs, operator
+and preconditioner callbacks, and runtime; include these when estimating the
+whole command. It neither widens the window nor reserves another method.
+Measurements estimate their own retained data and workspace, not a completed
+solver. The experimental [ordinary-command runner](https://github.com/TanTsiChen/autoTQFT/blob/6783e1b0788e18cb386ad93d5b871a3fdbbd88ee/prototype/autotqft/execution/README.md)
+consumes resource requirements without interpreting these calculations.
+
+For a complete command, use the maximum simultaneously resident arrays and
+workspace of its selected operations, plus a runtime/allocator allowance.
+Charge and momentum solves use their actual block dimension; also account for
+physical support/orbit coordinates and their construction temporaries. Full
+product action can temporarily contract several columns together, and compact
+complex local factors can need complex work even for a real final operator.
+Coordinate expansion for saving or measurement is a separate phase from native
+iteration. Do not add another solver merely because a later recovery or window
+expansion is possible.
+
+## Native MPS storage and operations
+
+For native MPS, `storage_bytes(state)` counts stored charge blocks, Schmidt data
+and site operators, counting shared objects once. `stored_tensor_bytes(path)`
+reads native HDF5 dataset shapes under `state`, without loading or hashing the
+arrays; small floating metadata is included. Neither is a process-peak forecast,
+file-integrity check or automatic measurement step. Solving also needs native
+environments and local solver/decomposition workspaces; rearrangement and MES
+can enlarge working bonds. TeNPy's `estimate_RAM()` is an approximate diagnostic:
+its default symmetry factor is empirical and its local estimate does not cover
+the full requested Lanczos cache. Do not use either a stored file's size or that
+unadjusted diagnostic as the complete command's requirement.
+
+`mps_memory` estimates those selected native operations from MPS charge/shape
+metadata and actual native allocation lifetimes. Supply the native state, or
+its native HDF5 path when estimating a command that will load it. A path query
+reads small charge/shape metadata, not tensor amplitudes, and includes the load
+preparation. No solver, contraction or job is started to obtain the estimate.
+The returned plain dictionary separates common retained inputs, stage-specific
+cached data, workspace, runtime and allocator allowances. It makes no admission decision.
+The fixed `runtime_bytes` allowance is added once, without applying the
+size-dependent allocator factor to it. Ordinary calls use the
+defaults; a reviewed execution-runtime adjustment changes only this allowance,
+not scientific parameters or native array counts. Current defaults are 512 MiB
+for a solve and 320 MiB for retained-state measurements. These are empirical
+process allowances, not LAPACK workspace requirements or universal OS bounds.
+Pass the resulting complete requirement to C unchanged. C neither recomputes
+it nor adds another margin. The estimate covers the named operation; other
+large inputs or operations inside a custom command remain its caller's scope.
+SVD/QR/local Hermitian-EVD workspace queries the actual native drivers and
+counts wrapper arrays separately, respecting serial charge blocks and retained
+outputs. No trial decomposition runs in the estimator. Density-matrix
+mixing retains its larger bounds. A prepared-state `method='bond'` entropy
+estimate already covers all prefixes/suffixes: query it once for a batch of
+native bond entropies. Repeating the forecast for every bond is unnecessary.
+
+Solve workspaces distinguish local eigensolving/decomposition, environment
+update, post-update truncation energy and final preparation. Consecutive contraction buffers and stages are
+maximized at their actual lifetimes, not summed. Uncombined matvec estimates
+omit intermediate copies when native C-order block shapes prove their axis
+permutations preserve contiguity; other layouts and the Python worker retain
+packing allowances. This reads metadata, without trial contractions. The
+cache count includes short-term owners as well as long-term entries: deleting
+an entry does not necessarily release its tensor. Local solves retain one cut
+chain, while updates can retain both old and new central-cut tensors. The
+previous local theta/U/VH can also survive into the next update. Workspace and
+cache peaks are matched at the same sweep position.
+`stage_resident_bytes` records these static cache bounds; it does not control
+or monitor a running command. The
+[native allocation derivation](../../../docs/reports/numerical-mps-memory-publication-2026-10-10.md)
+records the formulas, larger-state controls and remaining future-charge bounds.
+
+```python
+from autotqft.numerical import mps_memory
+
+requirement = mps_memory.solve_requirements(model, initial, options=options,
+                                          orthogonal_to=references)
+# Only the selected solve and final preparation, with its supplied references.
+measurement = mps_memory.entropy_requirements(state_path, basis, region=region,
+                                             method='swap', trunc_params=swap_options)
+# Use the same method/options for the actual entropy command.
+```
+
+Charge-aware forecasts cover ordinary finite two-site DMRG with native
+default/Lanczos/dense local solvers. Density-matrix mixing uses conservative
+future bounds because mixing can exceed pure-state Schmidt populations.
+Truncating rearrangements can also leave unknown future charge populations;
+their estimates can remain substantially above actual usage. The
+[qualified larger controls](../../../docs/reports/numerical-mps-memory-publication-2026-10-10.md)
+record both gaps and planning time. Unsupported estimation is not a refusal of
+the underlying native computation. These helpers do not reserve later sweeps,
+window expansions, measurements or sizes, and do not install a machine ceiling.
+
+For measurements, count the selected retained columns and the actual Schmidt
+coefficient blocks or projection buffers. Charge-supported columns do not
+require an ambient product-space ket. Sequential regions reuse workspace; their
+peaks are not added as if all were live together. Large outputs still occupy
+memory. Estimate from dimensions and representation, without running the solve
+or enumerating its support solely to obtain a cost forecast. Comparable measured
+costs help choose reasonable spare capacity; they do not replace accounting for
+a changed dimension, method, representation or requested count.

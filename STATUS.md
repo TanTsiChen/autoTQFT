@@ -568,7 +568,10 @@ decision evidence retain their original scientific scopes. The
 [merge closeout](docs/reports/numerical-request-followthrough-2026-10-13.md#merged-main-closeout--2026-10-14)
 preserves the four subsequent local follow-up commits. Actual finite-solve and
 retained-MPS consumer evidence is complete in separately published, still-open
-#282; that report's receiving and release #136 remain separate.
+#282. Its updated `5a3d9c288` composition passes numerical receiving: the
+original report and executable source are unchanged, all 40 consumer files and
+14 original measurement bindings reopen, and parent task histories survive.
+No actionable composition defect is found; merge and release #136 remain separate.
 The [interacting-MPS report](docs/reports/numerical-mps-method-receiving-2026-10-13.md)
 records positive finite modular evidence conditional on the retained span.
 Subsequently supplied preparation metadata explains the historical constant
@@ -592,7 +595,8 @@ Both delivered studies pass independent physical-coordinate receiving;
 recoverable native-call errors and substantial agent context cost remain
 explicit. This qualifies the stated retained-state decisions, not fresh MPS
 preparation, large-instance method selection, or release #136.
-The subsequent, locally qualified [fresh-input work](docs/reports/numerical-fresh-preparation-2026-10-14.md)
+The subsequent [fresh-input work](docs/reports/numerical-fresh-preparation-2026-10-14.md),
+published for review as #287,
 completes two distinct questions on the same immutable implementation:
 caller-requested native-MPS preparation on 3 by 3, and unprescribed method
 selection for a supplied 6 by 3 instance. The former reaches independently
@@ -606,7 +610,8 @@ operation-help correction is qualified locally; no numerical algorithm,
 tolerance or role instruction changes. Large resource-limited method switching
 and the integrated fresh six-case release remain unqualified.
 The [on-demand operation-help qualification](docs/reports/numerical-operation-help-2026-10-14.md)
-is locally complete on clean `2ec998ead`. Shared research instructions and computational
+is complete on clean `2ec998ead` and published for review as #288. Shared research
+instructions and computational
 defaults are unchanged; ED, MPS, physical-region and resource details are linked
 from a shorter entry. A real retained-state inquiry delivers without a new solve;
 477 independent comparisons, all 12 text bindings and three unchanged original
@@ -623,12 +628,14 @@ bounded full-chain entry cutover with named read/completion duties; those issues
 remain open until that disposition is implemented and received. No numerical
 algorithm, tolerance or current role changed in this audit.
 Full-chain's independent receiving at `419d1265d` precedes the now-completed
-#280/#281/#283/#284 merges. Its entry audit `a23a6c9ea` agrees on the bounded
-fresh-entry cutover but does not implement it. The four later local numerical
-commits (`3b27d6d2d`, `69741d2cc`, `2ec998ead`, `2d3b782a5`) preserve entry
-receiving, fresh-input evidence and on-demand help; they are not included in
-these merges. Their publication, #282 receiving and the actual old-entry
-cutover remain separate duties.
+#280/#281/#283/#284 merges. Its entry audit `a23a6c9ea`, separately published
+in #289, agrees on the bounded fresh-entry cutover. The full-chain owner is
+implementing that change; its uncommitted work is not yet a delivered cutover.
+The four later numerical commits are now published as #286 (`5630be572`),
+#287 (`0e625ec36`) and #288 (`7106ef03c`). Numerical receives their unchanged
+source/guides and added full-chain evidence, preserving both local and published
+histories. They await independent review and ordered merge; no duplicate PR is
+needed. See the [published-head receiving record](docs/reports/numerical-request-followthrough-2026-10-13.md#published-follow-up-receiving--2026-10-14).
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

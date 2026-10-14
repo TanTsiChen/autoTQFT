@@ -148,3 +148,46 @@ Bounded receiving logs and the replay script are retained in
 `WORK/numerical-merged-receiving-20261014-jy_g5qb0`. Original studies, numerical
 arrays and their qualified source/environment remain at their recorded owners;
 this unit creates no copied checkout, environment or state archive.
+
+## Published follow-up receiving — 2026-10-14
+
+Subsequent remote publication makes the four local follow-up commits above
+available as three separate review units. No duplicate publication is needed.
+
+| PR | Received head | Numerical disposition |
+| --- | --- | --- |
+| #282 | `5a3d9c288` | The original scientific report is unchanged; its new composition adds receiving metadata only. No actionable numerical composition defect found. |
+| #286 | `5630be572` | The numerical entry audit and full-chain corroboration retain their bounded operations/read scope. This is not the fresh-entry removal. |
+| #287 | `0e625ec36` | Fresh-input qualification and the entropy-help correction match the original owner delivery; the added 295-group full-chain receiving is explicitly a replay on original states. |
+| #288 | `7106ef03c` | Numerical source and operation guides are byte-identical to the qualified local delivery. Added 477-group full-chain receiving preserves the original scientific and context-cost limits. |
+
+Fresh public-file receiving of #282 checks its three actual numerical,
+interpretation and proposer deliveries: all 40 file bindings and the 14
+original interacting-MPS evidence bindings pass. The report hashes match the
+published record. Its implementation matches `01eaa647c`, and the entire
+previously reviewed scientific report is an unchanged prefix of this head.
+Existing actual-agent/native receiving therefore retains its original scope;
+this check does not claim new inference, native recontraction or a new solve.
+
+All four publication heads preserve their declared parent ledger prefixes,
+original owner events and completed checkpoint histories. The numerical
+worktree receives #286/#287/#288 without rewriting the earlier local commits.
+Only the current checkpoint selection needed reconciliation; all completed
+entries and both ledger prefixes remain intact. The previous closeout's 45
+passing tests apply to identical scientific source and are not counted again.
+The common development gate and scoped privacy/history checks pass on the
+receiving worktree. Current receiving data and script are retained in
+`WORK/numerical-publication-receiving-20261014-hy86irw7`.
+
+The actual comparison/proposer behavior supports the finite #154 consumer
+duty: it retains positive conditional modular evidence, unqualified source
+coverage, missing T and independent TEE, and a consequential source-span
+question. Numerical receiving supports closing that finite issue after #282
+is accepted and merged. It does not close #148 decision capability or #136.
+
+The full-chain owner has begun the fresh Study cutover in its own development
+worktree. No uncommitted owner edit is imported or treated as accepted here.
+The next handoff is that committed cutover, including original readers and
+accepted-job recovery, for targeted numerical receiving. Other focused
+scientific development need not wait for publication or repeat these successful
+retained-state cases. No PR is merged or remote issue closed by this unit.

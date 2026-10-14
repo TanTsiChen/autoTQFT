@@ -136,3 +136,24 @@ fresh Study retirement; receive that actual cutover when delivered, without
 adding successor compatibility layers. Preserve the existing #280/#281 and
 #283/#284 evidence and publication boundaries. Fresh integrated six-model
 release #136 remains a separate obligation; no issue is closed here.
+
+## Full-chain publication receiving — 2026-10-14
+
+The full-chain receiver audits `2ec998ead` and `2d3b782a5` as one separate
+on-demand-help unit above the fresh-preparation delivery. All Python,
+TypeScript and research-role bytes are unchanged from that parent. The three
+prior Python examples remain in the relevant linked notes; needed operations
+have not been replaced by a new routing or help protocol.
+
+Fresh receiving reopens twelve delivered text files and three unchanged original
+arrays, checks all four terminal commands, and restores the completed role with
+inference forbidden. The 477-group physical-coordinate check is rerun on the
+actual saved outputs, with maximum difference `4.22e-14`. Existing state tests
+were freshly passed on the identical preceding scientific source and are not
+counted a second time. Common publication, link, lifecycle and preserved-history
+checks cover the final documentation composition.
+
+This qualifies the bounded reported use of these notes. A shorter entry and a
+successful unpaired inquiry do not prove lower overall research cost. New-head
+independent review remains before merge; #119/#147 and release #136 are not
+closed by this publication. Original data stay with their producer.

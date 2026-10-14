@@ -263,3 +263,26 @@ The next boundaries remain distinct:
 No remote issue is closed or PR merged by this unit. No automatic next
 calculation is scheduled merely because this candidate has further physics
 to study.
+
+## Full-chain publication receiving — 2026-10-14
+
+The complete local delivery `69741d2cc` is published separately above the
+Study-entry audit, with original authorship and both checkpoint histories
+preserved. The only executable-file edit remains the entropy docstring;
+comparison of parsed code with docstrings removed confirms an unchanged
+executable AST. Subsequent on-demand help reorganization is not included.
+
+Fresh receiving on the publication composition reopens all 41 delivered text
+files and 25 links, verifies the six unchanged inputs and all 23 terminal
+scientific/report commands, and directly recontracts all eleven original MPS
+against the qualified 816-dimensional physical reference. The original
+295-group native/vector/graded-entropy check is rerun against these actual
+outputs, with maximum difference `1.51e-14`. This supplements the original
+large ED/MES receiving above without repeating its solves, large contractions
+or agent inference. Original files remain with their producer.
+
+The existing 42 state/vector tests, common publication gate, scoped links,
+lifecycle and ledger-history checks pass. The two source-quality flags, manual
+transport recovery, caller-selected MPS method/shape and absence of a
+resource-limited method switch remain explicit. Updated-head independent
+review precedes merge; the independent integrated release remains open.

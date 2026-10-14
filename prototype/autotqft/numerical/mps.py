@@ -59,6 +59,24 @@ def _check_native(state, *, full=True):
             raise ValueError('MPS Schmidt data must contain finite values.')
 
 
+def solve_options(options):
+    """Copy native run settings, checking explicit sweep/bond limits.
+
+    A solve and its requirement query use these same settings. Other native
+    algorithm options are left to TeNPy; this does not choose research precision.
+    """
+    options = deepcopy(options)
+    for value in (options.get('max_sweeps'), options.get('trunc_params', {}).get('chi_max')):
+        if type(value) is not int or value < 1:
+            raise ValueError('Set explicit positive max_sweeps and trunc_params.chi_max.')
+    if 'max_hours' in options and options['max_hours'] != math.inf:
+        raise ValueError('Walltime is a review reminder, not a DMRG stop threshold.')
+    options['max_hours'] = math.inf
+    options.setdefault('N_sweeps_check', 1)
+    options.setdefault('max_trunc_err', None)
+    return options
+
+
 def solve(model, initial, *, options, orthogonal_to=None, observer=None, stop_requested=None):
     """One native two-site DMRG run; return (energy, MPS, diagnostics).
 
@@ -103,6 +121,7 @@ def solve(model, initial, *, options, orthogonal_to=None, observer=None, stop_re
     walltime rule. Observation failures are counted; control-callback errors
     propagate. A stopped state is not automatically a converged state.
     """
+    options = solve_options(options)
     from tenpy.algorithms.dmrg import TwoSiteDMRGEngine
     import tenpy
     _check_native(initial)
@@ -119,15 +138,6 @@ def solve(model, initial, *, options, orthogonal_to=None, observer=None, stop_re
         require_double_dtype(tensor.dtype, 'Hamiltonian MPO tensor')
         if any(not np.all(np.isfinite(block)) for block in tensor._data):
             raise ValueError('Hamiltonian MPO tensors must be finite.')
-    options = deepcopy(options)
-    for value in (options.get('max_sweeps'), options.get('trunc_params', {}).get('chi_max')):
-        if type(value) is not int or value < 1:
-            raise ValueError('Set explicit positive max_sweeps and trunc_params.chi_max.')
-    if 'max_hours' in options and options['max_hours'] != math.inf:
-        raise ValueError('Walltime is a review reminder, not a DMRG stop threshold.')
-    options['max_hours'] = math.inf
-    options.setdefault('N_sweeps_check', 1)
-    options.setdefault('max_trunc_err', None)
     failures = 0
     started = time.monotonic()
 

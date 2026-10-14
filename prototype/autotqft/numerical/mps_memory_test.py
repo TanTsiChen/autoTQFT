@@ -24,6 +24,19 @@ def payload(value):
 
 
 class Requirements(unittest.TestCase):
+    def test_incomplete_solve_query_names_settings_before_loading_states(self):
+        # A real retained-state study omitted max_sweeps during planning.
+        # The query must explain the same required settings as the solve,
+        # without first opening an archive or constructing native workspaces.
+        for options in ({'trunc_params': {'chi_max': 8}},
+                        {'max_sweeps': 3},
+                        {'max_sweeps': 0, 'trunc_params': {'chi_max': 8}},
+                        {'max_sweeps': 3, 'trunc_params': {'chi_max': True}}):
+            for operation in (mps.solve, r.solve_requirements):
+                with self.subTest(options=options, operation=operation.__name__):
+                    with self.assertRaisesRegex(ValueError, 'max_sweeps.*chi_max'):
+                        operation(None, 'absent-native-state.h5', options=options)
+
     def test_native_lanczos_cache_and_reconstruction_owners(self):
         import sys
         from tenpy.linalg.krylov_based import LanczosGroundState

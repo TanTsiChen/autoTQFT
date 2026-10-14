@@ -147,20 +147,33 @@ resource preparation may proceed alongside bounded receiving:
    Reuse the merged block-parallel verifier and existing command backend.
    Theory owns the exact runtime, input/block/field-based requirement assessment,
    whole-process-tree memory observations, scientific progress and original-proof
-   readback. Shared owners qualify physical isolation/capacity (#246/#251) and
+   readback. Shared owners qualify physical separation/capacity (#246) and
    remote research-host access (#247/#259). Prepare bounded inputs and checks
    independently, but do not claim deployment readiness before actual site
    evidence. Predicted demand, allocated capacity and observed peak stay distinct;
    uncertain symbolic growth is not a mathematical rejection. No new scheduler,
    fixed global memory cap, automatic heavy retry or universal memory predictor.
+   The operator requires one scientific task per physical host, not a particular
+   placement flag. The [ordinary whole-resource control](reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
+   now passes actual shared-pool accounting, competing-command waiting,
+   sequential completion and resource release on the theory destination. Native
+   `exclhost` in #251 is an optional means, not a prerequisite when ordinary
+   allocation already establishes the required behavior. Reservation allowance
+   is not an estimate of the command's actual memory or CPU use.
    Select new tool sources only at an idle research boundary; C12 and the exited
    rank-24 attempt do not restart automatically.
    The existing external research caller's [ordinary-PBS handoff and actual
    read-only access](reports/theory-cluster-receiving-2026-10-11.md#existing-research-caller-handoff--2026-10-13)
    are complete; do not repeat that access check or the unchanged environment
-   qualification. This does not close the separate confined-host adapter or
-   exclusive-site qualification. Preserve the qualified execution option in
-   caller instructions without imposing a scientific method or local-only route.
+   qualification. The next theory step is the smallest complete-input native
+   control needed for scientific progress/process-tree memory observations under
+   this allocation, not another placement wait or a large campaign. State the
+   observed limit semantics explicitly: this test found no finite per-job
+   cgroup/address-space limit and did not exercise over-limit termination. That
+   distinction does not prevent the bounded control. Confined-host integration
+   and other destinations retain their separate owners. Preserve the qualified
+   execution option in caller instructions without imposing a scientific method
+   or local-only route.
 3. **Resolve scoped scientific and author tails.** The
    [rank-17 receiving and scope review](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
    and bounded [Multiplicity Laws review](reports/multiplicity-laws-receiving-2026-09-30.md)
@@ -270,7 +283,7 @@ P1-R or delay actual receiving until the final joint batch.
 | P0: affected correctness/baseline | Repair demonstrated defects and receive relevant shared changes without losing either owner's work. Correct instructions affecting the selected claim before using them. | Complete affected positive, negative, operational and original-read controls on the actual combined source; appropriate ordinary gate and task-writer reconciliation. An unrelated receiving wait is not a P0 blocker. |
 | Shared Worker lifetime (#171 / #213 / #216) | Closed through merged #216; retain the original receiving evidence. Review future changes at their actual owning boundary. | Python owns admission, request identity, interruption and process liveness; the adapter owns startup/release and observation. No lattice-product dependency, second registry or scientific deadline. |
 | Full-chain: lattice and numerical receiving | Main contains #211, #224–#232, #235, #239/#240, #242, #244/#245 and #253/#254. The bounded [joined lifecycle receiving](reports/fullchain-lifecycle-receiving-2026-10-12.md) closes #234; the final theory #255 handoff is independently received and merged. Continue consequential lattice construction and parameter feedback. | Preserve blind numerical inputs, explicit physical conditions and original products. A late invocation failure does not invalidate a validated product; interruption still prevents dispatch. Scientific release #136 remains separate, and original research sources are not hotpatched. |
-| Shared remote research access | PBS command correction #252 and local-command environment correction #258 are independently received and merged. Develop thin #247 access over existing execution operations, with separate theory/numerical environments. Keep #251 draft until supported whole-host placement can be qualified for #246; theory owns #250 and numerics owns #248. | Actual compute observations and allocation remain distinct from estimates. Qualified native jobs survive agent/connection loss. No second scheduler or repeated submission to work around a site refusal; local scientific work continues. |
+| Shared remote research access | PBS command correction #252 and local-command environment correction #258 are independently received and merged. Develop thin #247 access over existing execution operations, with separate theory/numerical environments. Receive the ordinary whole-resource theory-host control under #246; #251's optional native-exclusive extension is no longer a theory prerequisite. Its disposition and other-host qualification remain with shared owners. Theory owns #250 and numerics owns #248. | Actual compute observations, admission serialization, effective limits and predicted demand remain distinct. Qualified native jobs survive agent/connection loss. No second scheduler or repeated submission to work around a site refusal; local scientific work continues. |
 | P1-A/P1-R: verifier corrective unit | Closed in #164 with independent review and actual consumer receiving; retain the [finite verifier criteria](design/theory-development-execution-plan.md#complete-verifier-path-qualification) for an affected future change, not another automatic audit. | Analogous causes have dispositions, complete feasible paths preserve mathematics and evidence, and costs are measured without a whole-proof speedup claim. Joint release still needs the other owner packages and structural/scale decision. |
 | P1-A: research capability | Close missing or insufficiently qualified capabilities in the declared high-rank/genuine-multiplicity chain through the [allocation below](#p1-a-allocation-framework-capability-and-research-validation). Use representative research to discover limits and test repairs; reuse adequate existing evidence. Deliver qualified tools through the [existing packet](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start), separately from independent scientific results. | Actual proposal/task/worker consumption of complete NF/NFR, retained mathematical inputs, informative failures, authorized revision, fresh proof and scoped comparison/retention. Preserve zeros, multiplicities, exact fields, bases and unknown identity. A constructor/export alone is not integration; completing a new case is not an additional acceptance condition. |
 | Same unit: mathematics/performance | Address a demonstrated capability/cost gap or investigate an unknown framework limit. Prefer structure, support/grading, field/basis choice, block decomposition, exact elimination and sufficient certificates to a longer naive CAS sweep. Python owns control/evidence; qualify a native replacement on its whole consumer. | Preserve all predicates, zero strata, embeddings and failure meanings. Measure complete construction/conversion/proof/identity/read costs and meaningful internal progress under the execution host's authorized allocation and time-first policy. Discharge every premise of an adopted reduction. A neutral or failed alternative may close the experiment; it does not require another optimization. |

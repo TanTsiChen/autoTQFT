@@ -257,7 +257,10 @@ separate local-command environment correction #258 is independently received
 and merged at `bb8b2f7d6`; all 66 local-command/research-files controls pass on
 the unchanged receiving implementation, with the common gate and remote checks.
 Exclusive-host qualification #251 remains draft after the
-site rejected the requested exclusivity; no weaker placement was substituted.
+site rejected that placement flag. The later operator-approved
+[ordinary whole-resource control](docs/reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
+qualifies one task at a time across the theory host's two CPU pools without
+`exclhost`; this is not a silent shared-placement fallback.
 Hosted remote access #247 is still separate from the available PBS library.
 The final theory block-parallel handoff in #255 is independently received and merged at
 the scope above. Its earlier pending-owner hold is superseded. New research
@@ -308,9 +311,14 @@ The finite documentation/scientific publication unit is closed: #265's
 `f25bb4602` and #279's `8f9b9b4f0` received independent no-findings reviews,
 then merged in order at `11a375951` and `3c609dad7`. The five scientific-receiving
 commits (`2171dc68c` through `d88f5034c`) retain their [separate scope](docs/reports/theory-research-products-receiving-2026-10-12.md#independent-review-and-merged-closeout--2026-10-13),
-not core adoption or a new-category claim. Heavy theory runtime and
-memory qualification #250 remains open, with shared-host/site prerequisites
-separately owned. Other owners' qualified packages and final combined-source
+not core adoption or a new-category claim. Heavy theory qualification #250
+remains open for bounded scientific progress/process-tree memory observations
+under the received allocation and explicit limit semantics. Ordinary
+whole-shared-memory reservation now passes the real two-job cross-pool
+serialization/release control; it no longer waits for #251's native `exclhost`.
+The observed cgroup/address-space settings provide no finite job-specific
+hard limit; the test does not qualify over-limit termination. Other owners'
+destinations and final combined-source
 structural/scale and release acceptance remain outstanding.
 The [existing research caller's remote handoff](docs/reports/theory-cluster-receiving-2026-10-11.md#existing-research-caller-handoff--2026-10-13)
 corrects stale local-only instructions without adding execution to the
@@ -325,8 +333,9 @@ The [bounded updated-head PBS review](docs/reports/theory-cluster-receiving-2026
 finds no actionable defect in #259 `ca40cf873` and its #251 placement extension
 `dac018eda`. Fresh suites pass 156 and 54 tests respectively, with two and one
 optional Numba skips, plus four actual-command/control groups. No scientific
-implementation changes or native-site qualification follow; both drafts and
-their shared-owner deployment obligations remain separate from local research.
+implementation changes follow from that code review. The subsequent ordinary
+allocation test above supplies scoped native-site evidence, not qualification
+of either draft's entire remote-host or native-exclusive extension.
 On `fc6d0a59d`, the test-inclusive whole-checkout inventory is 536 executable
 sources /251,765 physical lines: live-core 228 /87,502; claim-scoped 307 /164,146;
 historical 1 /117. These are not theory-only counts. The unchanged joint

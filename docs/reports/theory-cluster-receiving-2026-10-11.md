@@ -204,3 +204,88 @@ does not form a deployment prerequisite. The shared receiver needs only this
 operational disposition; it need not adopt the partial mathematics or its audit
 programs. Independent remote review/publication of the local records remains
 separate from their completed owner checks.
+
+## Ordinary whole-resource reservation — 2026-10-14
+
+**The theory destination now passes one-scientific-task-per-physical-host
+admission using ordinary PBS resource requests, without `exclhost`.** The earlier
+refusal was specific to that placement flag, not evidence that capacity-based
+serialization was impossible. Treating the flag as a hard dependency was an
+unnecessary deployment restriction. The operator explicitly authorized testing
+the required outcome through ordinary resource allocation instead.
+
+Read-only preflight identified two existing CPU pools sharing one schedulable
+memory resource on the assigned theory host. Requesting all CPUs of only one
+pool would not cover the other. Reserving the complete shared allocatable
+memory, with the primary pool's allowed CPU request, covers both pools because
+the project's PBS submission boundary requires positive memory for every job.
+The reservation uses scheduler capacity with system headroom, not total physical
+nameplate memory or a claim about expected scientific demand.
+
+The native control reused the existing clean controller at `dac018eda` and the
+qualified theory interpreter. Both requests explicitly left native exclusivity
+disabled. It neither required the extension nor executed mathematical source.
+No checkout/environment was copied and no site settings or stored profile were
+changed. The competitor used the site's already enabled second CPU queue on
+the same assigned host, for this harmless control only.
+
+1. A small holder reserved the shared allocatable memory and reported its
+   actual compute hostname, allowed CPUs, memory and limit observations. Its
+   program only waited for a release file, with a bounded fallback exit.
+2. A second tiny command requested positive memory in the other CPU pool.
+   While the first command was running, the scheduler left the second waiting
+   with `Not Running: Insufficient amount of resource: mem`; it had no execution
+   record despite that pool's available CPUs. The native vnode snapshot and
+   both original requests are retained.
+3. Releasing only our holder allowed both jobs to finish with exit zero.
+   Actual compute timestamps put the second start after the holder's finish,
+   on the same physical host. The holder's measured peak RSS was **13.75 MiB**;
+   reserving the memory did not consume it.
+4. A subsequent independent readback checked the original receipts and fresh
+   node accounting: both CPU pools were free, neither job remained, and assigned
+   CPUs and shared memory had returned to zero.
+
+This is a real two-job admission/release check, not a timing benchmark or an
+OOM stress test. It covers project jobs using the same positive-memory scheduler
+accounting; it cannot fence processes bypassing PBS or unrelated submissions
+that evade that accounting. The numerical destination was not used or qualified.
+
+### Effective limits and finite remaining work
+
+Inside the holder, the observed service cgroup had no finite memory limit or
+CPU quota, the allowed CPU set was broader than the requested pool allocation,
+and the address-space limit was unlimited. Therefore **scheduler reservation
+is established, but job-specific OS hard-limit enforcement is not**. No test of
+PBS over-limit polling/termination was performed; these observations cannot
+prove that such a separate mechanism is absent. Do not infer hard limits from
+the request or use the whole-node allowance as a measured requirement.
+
+#250 no longer depends on obtaining `exclhost` or changing site administration.
+Its next step is a bounded complete-input scientific command on this received
+allocation, with selected source/thread settings, internal progress,
+process-tree memory observations and original-proof reopening. Reuse the
+unchanged runtime/counterexample qualifications above. Run a larger retained
+control only if it answers a missing resource question. No automatic C12 or
+rank-24 restart, scheduler implementation or unlimited heavy submission follows.
+The absence of a demonstrated OS cap is an explicit operational boundary, not
+another blanket reason to postpone the bounded control.
+
+The shared owner receives the ordinary allocation evidence under #246 and
+decides the separate disposition of optional #251 and other destinations.
+Confined research-host integration #247/#259 is unaffected. The actual
+controller needs no production patch for this result, and scientific tools,
+original proofs and running research sources remain unchanged.
+
+Private reproduction scripts, original requests/receipts, native observations
+and final readback remain at
+`WORK/shared-cluster-receiving-20261011-kw9tp11_/whole-resource-20261014-svKQD9i3/`
+(`preflight.py`, `qualify.py`, `postcheck.py` and their local JSON records).
+They reuse the adjacent controller source and private theory deployment.
+Do not blindly rerun the submission script: the completed pair is the evidence;
+its receipt guard prevents submitting that same attempt again. Concrete hosts,
+accounts, queue names and site capacities stay outside publication.
+
+The six-file follow-up passes scoped outgoing privacy, all 671 relative
+Markdown references, checkpoint parsing, task-ledger validation, unchanged
+published ledger-prefix and diff checks. It changes only documentation/task
+state; no native scientific battery or live-agent E2E was rerun for this unit.

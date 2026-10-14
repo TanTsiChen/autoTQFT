@@ -156,5 +156,27 @@ This is a finite receiving obligation, not a prerequisite to all independent
 numerical development. The full-chain owner worktree was inspected read-only;
 no shared entry, remote issue state or other owner's checkpoint was changed by
 this audit. PR #280/#281 updated heads have no-findings independent reviews;
-#283/#284 still need independent review, and the separately owned #282 updated
-composition needs its receiving disposition. No PR is merged by this unit.
+#283/#284 still need independent publication review, and the separately owned
+#282 updated composition needs its receiving disposition. No PR is merged by
+this unit.
+
+## Independent full-chain return
+
+The full-chain owner's subsequent local audit at `419d1265d`, recorded in
+`legacy-study-entry-audit-2026-10-14.md`, independently receives
+#280/#281/#283/#284 at their declared scopes. Eleven selected existing controls,
+an actual fresh old-Study Worker computation and a separate current-operation
+probe with old orchestration imports prohibited pass. The old computation
+reproduces the four outstanding entry limitations; it does not expose a new
+defect in the current physical operations. Original scientific files and the
+current physical-condition boundary remain intact.
+
+The owners agree on the bounded next change: retire fresh old-format production
+while preserving named original-result reads and recovery of already admitted
+commands. The operator transitions listed above belong to that same cutover,
+alongside program registration, predecessor CLI and task preparation. Local
+independent receiving is now available for #283/#284; their remote publication
+review and #282's changed composition remain separate. No entry is retired,
+issue closed or PR merged by either audit. Current numerical scientific
+qualification can continue without that optional historical cleanup becoming
+a prerequisite to new physical calculations.

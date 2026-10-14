@@ -220,8 +220,9 @@ def entropy(states, basis, *, region, indices=None, normalization_tolerance=1e-8
     """Schmidt quantities of the explicit graded cut, for each supplied ray.
 
     Return a dict with ``region``, ``states`` and ``scope``. ``states`` contains
-    one observation dict per input column; von Neumann entropies in nats are
-    ``[item['entropy_nats'] for item in result['states']]``.
+    one observation dict per input column, with both ``entropy_nats`` (von
+    Neumann) and ``renyi2_nats`` from the same Schmidt calculation. Select the
+    desired field from each item; this operation has no entropy-order argument.
 
     Rays need not be orthogonal or eigenstates. A parity-mixed fermionic ray is
     still pure, but its conditional Schmidt entropy is not automatically a

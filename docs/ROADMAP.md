@@ -1139,7 +1139,8 @@ dimensions, S and topological spins/relative T. Gap, splitting, cross-size and
 geometry analysis and necessary local diagnostics establish the physical
 premises. MES and physical actions are extraction methods. Derived fusion and
 c_minus modulo 8 remain dependent consistency checks. Do not expand this target
-into general physical response or adiabatic-transport development.
+into a separate general physical-response programme. Physically justified
+Berry/Dehn-twist transport for the declared modular data is within this scope.
 
 Release requires three kinds of actual evidence:
 
@@ -1994,7 +1995,8 @@ native dependency build or larger lattice is required merely to accompany
 the receiving commit.
 
 Further method or cost work must resolve a measured obstacle to the listed
-topological extraction or its necessary diagnostics. General transport,
+topological extraction or its necessary diagnostics. Modular Berry/Dehn-twist
+extraction is in scope; unrelated general transport,
 additional response observables and disk-backed sweeping are not independent
 development targets. Current HDF5 persistence is not disk-backed sweeping.
 No new eigensolver, management layer, mandatory paper-size reproduction or

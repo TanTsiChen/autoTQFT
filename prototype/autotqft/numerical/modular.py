@@ -20,6 +20,54 @@ from scipy import linalg
 from autotqft.numerical.precision import double_array
 
 
+def parallel_transport(overlaps, *, endpoint_overlap):
+    """Discrete forward geometric transport in explicitly orthonormal frames.
+
+    Supply chronological links X[j] = Q[j+1].adjoint @ Q[j] and the raw
+    closure C = Q[0].adjoint @ R @ Q[-1]. R identifies the final physical
+    coordinates with the initial ones; it is not inferred from lattice shape.
+    ED columns and native MPS overlaps can supply these same small arrays.
+    The caller checks frame orthonormality and physical coordinate conventions.
+
+    SciPy SVD gives each link's polar factor, the standard discrete projector
+    transport. Its singular values are returned for path-step refinement.
+    Numerically singular links have no unique polar transport and raise
+    LinAlgError; there is no physical gap or fidelity threshold. The closure
+    is NOT replaced by its polar factor: endpoint loss remains in the result.
+    No dynamical energy phase is accumulated and no final matrix is repaired.
+
+    Return C U[-1] ... U[0], with the original closure and link diagnostics.
+    Under Q[j] -> Q[j] G[j], the matrix changes by G[0].adjoint @ M @ G[0].
+    This computes a geometric matrix, not automatically modular T. The
+    Hamiltonian path, selected low-energy space, intervening gap, endpoint
+    action, finite-size effects and common nonuniversal phase require their
+    own physical justification. Refine the path to assess discretization.
+    See You--Cheng, arXiv:1502.03192, for physical lattice-shear extraction.
+    """
+    closure = _matrix(endpoint_overlap)
+    q = len(closure)
+    transport = np.eye(q, dtype=np.complex128)
+    singular_values = []
+    for number, overlap in enumerate(overlaps):
+        overlap = _matrix(overlap)
+        if overlap.shape != closure.shape:
+            raise ValueError('All links and the endpoint overlap must have the same rank.')
+        try:
+            u, singular, vh = linalg.svd(overlap, full_matrices=False, lapack_driver='gesdd')
+        except linalg.LinAlgError:
+            u, singular, vh = linalg.svd(overlap, full_matrices=False, lapack_driver='gesvd')
+        if singular[-1] <= np.finfo(np.float64).eps*q*max(1., singular[0]):
+            raise linalg.LinAlgError(
+                f'Transport link {number} is numerically singular; inspect tracking or refine the path.')
+        singular_values.append(singular)
+        transport = (u @ vh) @ transport
+    if not singular_values:
+        raise ValueError('Supply at least one chronological overlap link.')
+    return {'matrix': closure @ transport, 'open_transport': transport,
+            'endpoint_overlap': closure, 'link_singular_values': np.asarray(singular_values),
+            'scope': 'Discrete geometric transport; no modular identification or physical acceptance.'}
+
+
 def _matrix(value):
     value = double_array(value, 'Measured overlap')
     if value.ndim != 2 or not len(value) or value.shape[0] != value.shape[1] or not np.all(np.isfinite(value)):

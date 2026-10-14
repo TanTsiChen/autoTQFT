@@ -11,7 +11,9 @@ import argparse
 import json
 import os
 from pathlib import Path, PurePosixPath
+import shutil
 import subprocess
+import sys
 import time
 
 from autotqft.lattice import materials
@@ -84,9 +86,15 @@ class Host:
         # changes cwd. Episodes retain these locations for later continuation.
         for key in ('read_paths', 'runtime_paths'):
             self.runtime[key] = [str(Path(p).resolve()) for p in runtime[key]]
-        self.runtime['pool'] = str(Path(runtime['pool']).resolve())
+        if 'pool' in runtime:
+            self.runtime['pool'] = str(Path(runtime['pool']).resolve())
         # Dereferencing a venv's executable can silently select system Python.
         self.runtime['python'] = os.path.abspath(runtime['python'])
+        if sys.platform == 'linux' or 'bubblewrap' in runtime:
+            launcher = runtime.get('bubblewrap', 'bwrap')
+            if launcher is not None and not os.path.dirname(launcher):
+                launcher = shutil.which(launcher)
+            self.runtime['bubblewrap'] = None if launcher is None else str(Path(launcher).resolve())
         self.launch = launch or self.launch_native
         self.review_seconds = research_invocation.interval(self.runtime.get('review_interval_seconds', 300))
         self._lock_fd = None

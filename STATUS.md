@@ -620,13 +620,30 @@ The local test now uses production's existing first-entry/continuation boundary.
 This qualifies useful operation discovery, not reduced total token cost or live
 pause behavior; #119/#147 and integrated release #136 remain open.
 The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
-is independently reviewed and receives the merged #290 cutover at `9035dbb03`.
-The [numerical closeout](docs/reports/numerical-entry-closeout-2026-10-14.md)
-records current operations, original-job recovery and independent spectrum
-checks. Issues #139/#140/#146/#156 are closed at the qualified successor and
-retired-fresh-entry scope. This does not close general research #119/#147/#148
-or release #136. Separately reviewed #287/#288 retain fresh-input and help
-qualification; #282/#289 remain full-chain publications.
+qualified the successor duties for #139/#140/#146/#156. The fresh Study cutover
+is now independently reviewed and merged as #290 at `9035dbb03`, with numerical
+receiving complete. New work uses ordinary physical files; named original
+readers and admitted-job recovery remain. The
+[entry closeout](docs/reports/numerical-entry-closeout-2026-10-14.md)
+records the finite issue disposition, 238 selected Python tests, 19 policy
+controls, 14 actual-host compositions and independent verification of the
+original recovery spectrum. It is not release #136 or general decision closure.
+Numerical #286/#287/#288 are independently reviewed and now composed with merged
+main, preserving their scientific source, guides, evidence and both parent task
+histories. Updated heads are `1aa54cc2d`, `d1edd71d8` and `f4dbdc30b`; their actual
+common push gates pass. Merge order remains #286 -> #287 -> #288. Full-chain
+#282/#289 retain their own publication scope; #154 awaits #282 acceptance/merge.
+The [larger finite-instance qualification](docs/reports/numerical-large-method-decision-2026-10-14.md)
+completes on clean `8e52bb455`. An anonymous general-role control autonomously
+uses small ED and native finite DMRG on the supplied 8 by 4 cylinder. Independent
+receiving checks 28 ED levels, five low-pair spans, 68 local projections, six
+MPS energies, entropies and all 32 delivered text bindings. It reaches a supported
+conventional-order conclusion without interpreting cat entropy or cross-cut
+overlap as topological data. All 11 commands complete without agent API errors;
+the episode takes 1157.676 seconds, including 145.330 summed command seconds.
+No inference correction, new policy or solver change is made. A quantitative
+selected-sector ED/MPS cost comparison, harder low-energy uncertainty and
+general context efficiency remain open under #119/#147/#148; this is not #136.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

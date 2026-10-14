@@ -124,7 +124,13 @@ class Files:
             roots = [*self.reads, *self.runtime, self.python, self.python.resolve()]
             # Only platform runtime files, not host /etc, /run, /home or /tmp.
             roots += [Path(p) for p in ('/usr/lib', '/usr/lib64', '/lib', '/lib64', '/etc/ld.so.cache') if Path(p).exists()]
+            directories = [p for p in roots if p.is_dir()]
             for root in dict.fromkeys(roots):
+                # A granted directory already supplies its descendants. Binding
+                # a venv's interpreter again can fail at its symlink destination;
+                # keep the original launcher path and the granted directory tree.
+                if any(parent in root.parents for parent in directories):
+                    continue
                 command += ['--ro-bind', str(root), str(root)]
             command += ['--bind', str(self.workspace), str(self.workspace), '--chdir', str(self.workspace)]
             for key, value in env.items():

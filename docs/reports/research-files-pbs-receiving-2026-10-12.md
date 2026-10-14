@@ -379,3 +379,62 @@ under #247/#246. Original completed real-agent and scientific evidence above
 retains its stated scope. Local test logs and connection diagnostics are retained
 with this work unit; no original state archive was copied, and no background
 scientific calculation was started.
+
+## Native numerical retry and virtual-environment mounts
+
+SSH and scheduler access recovered. A read-only observation confirmed the
+assigned numerical host was idle and distinct from the theory assignment.
+The original runtime and shared files were reused; all computation below ran
+inside actual PBS allocations, never on a login host.
+
+The first launch reproduced a host defect before numerical imports: the Linux
+command mounted the granted virtual-environment directory and then separately
+mounted its Python symlink. Bubblewrap rejected that redundant destination.
+An actual compute-node comparison failed with the original mounts and started
+the selected virtual environment after removing the redundant interpreter
+mounts. The correction omits descendants already supplied by a granted
+read-only directory. It preserves the original Python path, virtual-environment
+identity, file grants and isolation; no interpreter substitution or unrestricted
+fallback is introduced. The new portable regression fails before the correction
+and passes afterward. All 25 file-host/PBS-host tests and five DSH launcher and
+re-entry controls pass without skips. DSH inference and scheduler fixtures in
+those local controls remain distinct from the actual allocations below.
+
+A subsequent native import exposed an incomplete operator grant: MKL library
+symlinks pointed outside their granted directory. Selecting that existing
+library root fixed the configuration; no package was installed or changed.
+Failed command records remain intact and neither startup failure became a
+scientific conclusion. Native execution uses the scientific source at
+`b9ba3ed7d`, with a separately frozen copy of the corrected host file. The
+retained work unit records its exact bytes and the complete private grants.
+
+The bounded physical-contract control is a periodic 2 by 3 transverse-field
+spin Hamiltonian, dimension 64. The actual double-real SLEPc block LOBPCG solve
+returns four requested eigenpairs. A fresh controller observes that same
+running job after the submitting controller exits, then allows it to proceed.
+Independent full diagonalization of a separate bit-action Hamiltonian agrees
+with all four energies to `5.4e-15`; the largest independently evaluated
+residual is `9.6e-9`, within the requested `1e-8`. The fourth level is degenerate
+at the request boundary, so this control does not assert complete coverage of
+that final multiplet or compare a uniquely defined four-state projector.
+
+A separate PBS command loads the original saved vectors and measures one
+physical-site entropy: `0.6903203408520536` nats. Direct reduced-density-matrix
+diagonalization agrees to `1.2e-16`, and the saved state bytes are unchanged.
+This is ordinary entropy, not TEE or phase evidence. Both commands request two
+threads; the solve and measurement reserve 1 GiB and 512 MiB respectively.
+These are occupation declarations, not measured peaks or production defaults.
+Re-entering the successful solve with its original name and requirements
+returns the same completion receipt without adding or changing a request.
+Both scientific commands have finished; this receiving unit leaves no pending
+computation. A 3,456-byte state copy supports independent local checking;
+original remote arrays and failed-command diagnostics remain at their owners.
+
+Qualification remains deliberately limited. The selected historical environment
+loads MKL for PETSc/SLEPc but OpenBLAS for NumPy/SciPy; all observed thread pools
+have two threads. The required Intel/MKL environment alignment must therefore
+be completed before claiming full production-runtime qualification. No live
+remote model-inference campaign was run. Native agent/controller re-entry,
+independent review of this correction and the separately owned theory/site
+obligations remain open. Optional exclusive-host qualification in #251 and the
+six-model release obligation #136 are unchanged.

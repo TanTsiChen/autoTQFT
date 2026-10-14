@@ -295,6 +295,34 @@ with Path('observed.json').open('x') as output:
                 self.assertEqual((science/'observed').read_text(), 'selected')
                 self.assertEqual(self.files.bubblewrap, str(launcher.resolve()))
 
+    def test_linux_venv_launcher_uses_its_granted_directory_without_remounting_links(self):
+        import venv
+        environment = self.root/'environment'
+        venv.EnvBuilder(with_pip=False, symlinks=True).create(environment)
+        python = environment/'bin/python'
+        launcher = linux_arguments_fixture(self.root)
+        libraries = Path(sys.base_prefix).resolve()
+        config = {**self.config, 'python': str(python), 'bubblewrap': str(launcher),
+                  'runtime_paths': [str(environment/'bin'), str(environment), str(libraries)]}
+        with patch('research_files.sys.platform', 'linux'):
+            self.files = Files(config)
+            self.files.write('work.py', 'import json, sys\nfrom pathlib import Path\n'
+                'Path("python.json").write_text(json.dumps({"prefix":sys.prefix,"executable":sys.executable}))\n')
+            self.files.run('venv', 'work.py', 64*1024**2, 1)
+            self.wait('venv')
+        # This fixture qualifies command construction and actual interpreter
+        # selection. Actual namespace/mount behavior needs Linux receiving.
+        arguments = json.loads((self.workspace/'launch.json').read_text())['arguments']
+        mounts = [Path(arguments[i+1]) for i, item in enumerate(arguments) if item == '--ro-bind']
+        self.assertIn(environment, mounts)
+        self.assertIn(libraries, mounts)
+        self.assertNotIn(environment/'bin', mounts)
+        self.assertNotIn(python, mounts)
+        self.assertNotIn(python.resolve(), mounts)
+        actual = json.loads((self.workspace/'python.json').read_text())
+        self.assertEqual(Path(actual['prefix']), environment)
+        self.assertEqual(Path(actual['executable']), python)
+
     def test_unavailable_launcher_does_not_rebind_or_block_report_reuse(self):
         self.files.write('assessment.md', 'Retained finite evidence.\n')
         launcher = linux_arguments_fixture(self.root)

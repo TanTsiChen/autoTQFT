@@ -3034,8 +3034,9 @@ confinement still permits existing-file, report and job inspection. For
 workspace, inputs and execution pool.
 
 The selected Python environment can use `.pth` files, editable installs or
-native libraries outside its own prefix. Grant those actual dependency roots
-in `runtime_paths`; `sys.prefix` alone may not cover the installed runtime.
+native libraries outside its own prefix, including symlink targets. Grant those
+actual dependency roots in `runtime_paths`; `sys.prefix` alone may not cover the
+installed runtime.
 When preparing or changing this host configuration, check the selected native
 operation through an actual confined command. Successful imports or a solve
 in the operator's unrestricted shell do not qualify the child environment.

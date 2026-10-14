@@ -561,11 +561,14 @@ all 11 set-2 entries are prepared. Input preparation is not phase qualification.
 PRs #272, #274, #277 and #278 are independently reviewed and merged, in order,
 at `f0e2cf1d9`; its tree equals the reviewed combined `eea98a14f` tree. See the
 [receiving and follow-through record](docs/reports/numerical-request-followthrough-2026-10-13.md).
-Request/help correction #280 has no-findings independent reviews and is
-composed on merged theory #265/#279 main `3c609dad7`, without numerical changes
-relative to its reviewed implementation. Actual finite-solve and retained-MPS
-consumer evidence is complete in separately published #282; publication of
-that report, method qualification #281 and release #136 retain separate scopes.
+PRs #280, #281, #283 and #284 are independently reviewed and merged in order
+at main `fdf23bdc1`. Its complete tree equals reviewed #284 head `9716ae228`;
+the request correction, interacting-MPS qualification and general ED/MPS
+decision evidence retain their original scientific scopes. The
+[merge closeout](docs/reports/numerical-request-followthrough-2026-10-13.md#merged-main-closeout--2026-10-14)
+preserves the four subsequent local follow-up commits. Actual finite-solve and
+retained-MPS consumer evidence is complete in separately published, still-open
+#282; that report's receiving and release #136 remain separate.
 The [interacting-MPS report](docs/reports/numerical-mps-method-receiving-2026-10-13.md)
 records positive finite modular evidence conditional on the retained span.
 Subsequently supplied preparation metadata explains the historical constant
@@ -589,7 +592,7 @@ Both delivered studies pass independent physical-coordinate receiving;
 recoverable native-call errors and substantial agent context cost remain
 explicit. This qualifies the stated retained-state decisions, not fresh MPS
 preparation, large-instance method selection, or release #136.
-The subsequent [fresh-input qualification](docs/reports/numerical-fresh-preparation-2026-10-14.md)
+The subsequent, locally qualified [fresh-input work](docs/reports/numerical-fresh-preparation-2026-10-14.md)
 completes two distinct questions on the same immutable implementation:
 caller-requested native-MPS preparation on 3 by 3, and unprescribed method
 selection for a supplied 6 by 3 instance. The former reaches independently
@@ -603,7 +606,7 @@ operation-help correction is qualified locally; no numerical algorithm,
 tolerance or role instruction changes. Large resource-limited method switching
 and the integrated fresh six-case release remain unqualified.
 The [on-demand operation-help qualification](docs/reports/numerical-operation-help-2026-10-14.md)
-is complete on clean `2ec998ead`. Shared research instructions and computational
+is locally complete on clean `2ec998ead`. Shared research instructions and computational
 defaults are unchanged; ED, MPS, physical-region and resource details are linked
 from a shorter entry. A real retained-state inquiry delivers without a new solve;
 477 independent comparisons, all 12 text bindings and three unchanged original
@@ -619,10 +622,13 @@ through the operator's numerical transitions. Numerical receiving supports a
 bounded full-chain entry cutover with named read/completion duties; those issues
 remain open until that disposition is implemented and received. No numerical
 algorithm, tolerance or current role changed in this audit.
-Full-chain independently receives #280/#281/#283/#284 locally at
-`419d1265d` and agrees on the bounded fresh-entry cutover. Its implementation,
-remote publication review and #282's changed composition remain separate;
-local receiving does not close the old-entry issues or merge these PRs.
+Full-chain's independent receiving at `419d1265d` precedes the now-completed
+#280/#281/#283/#284 merges. Its entry audit `a23a6c9ea` agrees on the bounded
+fresh-entry cutover but does not implement it. The four later local numerical
+commits (`3b27d6d2d`, `69741d2cc`, `2ec998ead`, `2d3b782a5`) preserve entry
+receiving, fresh-input evidence and on-demand help; they are not included in
+these merges. Their publication, #282 receiving and the actual old-entry
+cutover remain separate duties.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

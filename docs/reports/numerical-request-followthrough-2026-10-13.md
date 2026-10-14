@@ -106,3 +106,45 @@ Local reproduction material, logs, source and retained dependencies are indexed
 in `WORK/numerical-followthrough-20261013-mlc0qw7d`. Reuse the qualified numerical
 and DSH environments; no copied environment or scientific state archive was
 created for this repair. Existing scientific states remain with their studies.
+
+## Merged-main closeout — 2026-10-14
+
+The four independently reviewed numerical PRs are merged in their dependency
+order. The final main tree is identical to reviewed #284 head `9716ae228`.
+
+| PR | Reviewed head | Merge commit |
+| --- | --- | --- |
+| #280: request validation and immediate calling help | `01eaa647c` | `bfcab5935` |
+| #281: interacting-MPS evidence and method qualification | `0fe66247a` | `5e66d6b4c` |
+| #283: generic ED follow-up and stopping evidence | `35aa9764c` | `875a241bd` |
+| #284: paired retained-MPS method decisions | `9716ae228` | `fdf23bdc1` |
+
+The numerical worktree receives main without rewriting its four later local
+commits: entry receiving `3b27d6d2d`, fresh-input qualification `69741d2cc`,
+on-demand help `2ec998ead` and its qualification `2d3b782a5`. These increments
+remain unpublished. Relative to merged main, the only Python/TypeScript source
+change is the documented `vectors.entropy` docstring clarification; its
+executable AST is unchanged. No solver, contraction, tolerance or host behavior
+is modified by this receiving unit.
+
+On the receiving worktree, all 45 selected state/vector and request-estimation
+tests pass without skips in 20.217 seconds. Current ordinary-file readers
+reopen all six completed follow-up/method/fresh-input/help deliveries: 123
+file bindings and 93 report links pass. Three original arrays are unchanged;
+the completed help delivery also reopens through the host without inference.
+These are receiving checks of original evidence, not new scientific runs or
+independent recalculation of their results. Both parent ledger prefixes and
+all completed checkpoint entries are preserved. The common development gate
+also passes, including lifecycle, privacy and shared scientific controls.
+
+PR #282 remains open on the new main and retains its separately owned actual
+comparison/proposer receiving scope. The local entry/fresh-input/help increments
+still need independent receiving and publication. The full-chain fresh Study
+cutover has been audited, not implemented in this delivery. Release #136 stays
+open; these merges do not substitute for its fresh integrated six-model
+qualification. No new scientific task or inference is started for closeout.
+
+Bounded receiving logs and the replay script are retained in
+`WORK/numerical-merged-receiving-20261014-jy_g5qb0`. Original studies, numerical
+arrays and their qualified source/environment remain at their recorded owners;
+this unit creates no copied checkout, environment or state archive.

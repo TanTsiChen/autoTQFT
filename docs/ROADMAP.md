@@ -1065,6 +1065,15 @@ interacting-MPS, autonomous-decision or integrated-release evidence.
 The [follow-through record](reports/numerical-request-followthrough-2026-10-13.md)
 separates recovered existing research, request diagnostics and remaining science.
 
+**Completed receiving: #280 -> #281 -> #283 -> #284.** The four PRs are
+independently reviewed and merged at `fdf23bdc1`, whose tree equals reviewed
+`9716ae228`. Request validation/help and the completed interacting-MPS,
+general ED and retained-MPS decision qualifications are now in main. Their
+[merge closeout](reports/numerical-request-followthrough-2026-10-13.md#merged-main-closeout--2026-10-14)
+preserves four later local numerical commits and the original scientific
+records. #282's consumer report, the local entry/fresh-input/help increments
+and integrated release #136 are separate from these completed merges.
+
 **Finite issue closeout:** #151, #261 and #266 are closed after the accepted
 comparison, conditional-spin and priority/consumer qualifications above.
 This does not close general research decisions or release #136. The
@@ -1080,13 +1089,13 @@ the age or number of open issues:
 
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / request publication | #280/#281 are composed on main `3c609dad7` with passing remote checks; complete independent updated-head receiving and publication. Actual finite-solve evidence is complete and separately reported in #282. | No repeated state solve, implicit submission-order dependency, new C scheduler or estimate-based scientific refusal. Updated-head validation and publication remain distinct from release #136. |
-| 2 / scientific delivery | Receive [#281's completed interacting-MPS measurement/method qualification](reports/numerical-mps-method-receiving-2026-10-13.md) and #282's actual interpretation/lattice-proposer consumers, then settle #154's finite consumer scope. The energy convention is explained; the proposed source-span question is unexecuted. Full-chain owns its integration publication. | Actual native contractions and independent checks distinguish state, preparation, search and finite-size effects. Positive finite evidence, unresolved T/TEE and source-quality limits remain visible; S-derived dimensions are not independent entropy. No target selects a branch or prescribes a three-state result; the production MES method is unchanged. |
-| 3 / research decisions | #148/#147/#119: receive the [fresh native-preparation and method-choice results](reports/numerical-fresh-preparation-2026-10-14.md), including their small help correction, explicit recovery and context costs. The [on-demand-help unit](reports/numerical-operation-help-2026-10-14.md) is locally qualified by actual retained measurements and 477 independent comparisons; it preserves research-role text and defaults without claiming reduced total context cost. Select the next consequential decision gap, rather than repeat successful retained-state controls. Resource-limited larger method switching remains distinct from caller-requested MPS preparation. | Useful decisions and independent actual calculations, without model names or target answers. Preserve adverse size/cut results, justified stops and native convergence qualifications. Reduce repeated reading at the existing owner if supported by the trajectories; no new manager or mandatory DMRG stage. |
+| 1 / scientific consumers | Receive #282's updated composition and actual interpretation/lattice-proposer consumers, then settle #154's finite consumer scope. #281's interacting-MPS method qualification is already merged. The energy convention is explained; the proposed source-span question is unexecuted. Full-chain owns its integration publication. | Positive finite evidence, unresolved T/TEE and source-quality limits remain visible; S-derived dimensions are not independent entropy. No repeated state solve or new scheduler is required for receiving these completed results. |
+| 2 / local follow-up delivery | #148/#147/#119: receive and publish the [fresh native-preparation and method-choice results](reports/numerical-fresh-preparation-2026-10-14.md), including their small help correction, explicit recovery and context costs. The [on-demand-help unit](reports/numerical-operation-help-2026-10-14.md) is locally qualified by actual retained measurements and 477 independent comparisons; it preserves research-role text and defaults without claiming reduced total context cost. Select the next consequential decision gap, rather than repeat successful retained-state controls. Resource-limited larger method switching remains distinct from caller-requested MPS preparation. | Useful decisions and independent actual calculations, without model names or target answers. Preserve adverse size/cut results, justified stops and native convergence qualifications. Reduce repeated reading at the existing owner if supported by the trajectories; no new manager or mandatory DMRG stage. |
+| 3 / entry cutover | Receive the full-chain implementation for #139/#140/#146/#156 when delivered, using the completed numerical entry audit and named historical consumers below. The current full-chain entry audit is not the implementation. | Retire fresh Study producers with their callers; preserve necessary original readers and completion of accepted jobs. No successor compatibility layer or universal historical support. |
 | 4 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remote receiving remains shared-owner work. | Reviewable actual performance and state-preserving continuation through the existing thin execution boundary. No benchmark per job, automatic estimate-based scientific refusal or second scheduler. |
 | 5 / release | #136: after focused gaps and the actual consumer join are received, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Evaluate full trajectories, independent finite results, conventional controls and actual comparison/feedback. Preserve original campaign evidence without relabeling it as the new run; independent development continues during long jobs. |
 
-Alongside step 2, settle the old fresh-producing entry and necessary historical
+Alongside consumer receiving, settle the old fresh-producing entry and necessary historical
 read/recovery consumers with full-chain for #139/#140/#146/#156. The
 [numerical receiving audit](reports/numerical-study-entry-receiving-2026-10-14.md)
 qualifies the bounded successor operations and names remaining callers,

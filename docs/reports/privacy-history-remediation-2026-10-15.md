@@ -2,8 +2,9 @@
 
 Scope: issue [#304](https://github.com/TanTsiChen/autoTQFT/issues/304), following
 merged CI repair #306. The scanner correction and historical replacements are
-separate deliverables. This change does not resolve the genuine historical
-findings or authorize a remote history rewrite.
+separate deliverables. The scanner correction is submitted in PR #307. The
+separately authorized historical replacement was published on 2026-10-15;
+main was not rewritten and original scientific evidence remains retained.
 
 ## Scanner correction
 
@@ -30,12 +31,12 @@ Validation:
   remain findings. This is the previously recorded snapshot, not a claim to
   reconstruct the unavailable original weekly ref snapshot.
 
-## Local replacement preparation
+## Historical replacement
 
 All 20 path-bearing objects originate in the independent root commit
 `c3289e9be458a7bcd3a836fe3160255cfc825485` and its one descendant,
 `1c09ca95023bf9ad6776cba8b36c165e2d3fe541`, on `xiao_update`.
-The local draft changes only those objects and the resulting two commit IDs;
+The replacement changes only those objects and the resulting two commit IDs;
 other refs and original objects are retained.
 
 - Four stderr objects redact home-directory prefixes.
@@ -57,11 +58,21 @@ structure were checked. All remaining JSON leaves are unchanged. Original
 files remain available privately. No state solve or physical measurement was
 repeated, and no new scientific result is claimed.
 
-The unpublished replacement tip is
+The replacement tip is
 `68ad2ded0089f794c6340e3c3b208ef754ad0b4d`. Its commit/blob mappings,
 sanitized payloads, reproduction scripts and verification results are retained
-with the work unit. This ID is a review candidate, not an available remote
-replacement.
+with the work unit.
+
+| Original commit | Published replacement |
+| --- | --- |
+| `c3289e9be458a7bcd3a836fe3160255cfc825485` | `22125fed78e091b7c9cb61889d47c28c2e191d8b` |
+| `1c09ca95023bf9ad6776cba8b36c165e2d3fe541` | `68ad2ded0089f794c6340e3c3b208ef754ad0b4d` |
+
+Author/committer records, dates and commit messages remain unchanged. The
+authorized publication used an exact original-tip lease for
+`refs/heads/xiao_update`. The remote tip was verified immediately afterward;
+the before/after remote snapshot changed only that branch. Main remained
+`8309c55bb4e2d29aba72cc2ae6a513b0c55d61d7`.
 
 The full audit of that local replacement passes over all 182 frozen refs.
 Both histories contain 61,608 reachable objects; only 20 blobs, 18 ancestor
@@ -70,16 +81,30 @@ trees and two commits differ. The audit reports 81,409 items rather than
 every original index object remains covered in its reachable history. This
 is a local replacement qualification, not a clean remote-history claim.
 
-## Remaining publication boundary
+## Publication verification and remaining boundary
 
 Existing reports and ledger events cite the original contribution. Preserve
-those historical facts and record the old-to-new mapping. After an authorized
-replacement, update functional source hyperlinks to the sanitized equivalent;
-the linked scientific source/result objects are unchanged.
+those historical facts and record the old-to-new mapping. The three functional
+source hyperlinks in the honeycomb MPS T report now use the replacement;
+their linked scientific source/result objects are unchanged.
 
-Remote replacement requires explicit authorization for the one branch, an
-unchanged-tip lease and post-publication verification. It does not authorize
-rewriting main, deleting original scientific evidence or automatically
-modifying other clones. Provider-retained copies require separate assessment.
-Keep #304 open until the actual published refs have their recorded disposition
-and the corresponding all-ref audit succeeds.
+The historical privacy replacement is separate from the normal scanner PR:
+the latter passed the native clean-HEAD development gate; the historical
+branch was qualified by its full replacement-history scan, exact payload and
+HDF5 comparisons, and all fourteen submission-script syntax checks. No new
+scientific computation or modern-runtime qualification of the historical
+branch is claimed.
+
+The post-publication audit uses a fresh snapshot of all 184 actual remote
+branch/tag refs and the corrected scanner at `ab75357594cae994b3be1c9362444cbf5053b9a9`.
+It passes: `privacy_scan=PASS items=81427`, in 277 seconds. The snapshot digest
+is `b41313c65bc33b174fd688eadbf5ac16163342e3b405ed03d1f047d38a7223e8`.
+This audit reads reachable Git objects, including historical blobs and commit
+messages; its empty worktree has no additional index entries. GitHub also
+resolves all three updated source links to the verified unchanged blob IDs.
+
+Keep #304 open until scanner review/merge is complete. The scanner's first PR
+head passed both remote CI jobs; main still needs that lexical correction.
+Provider-retained copies and stale clones remain outside the
+reachable-ref claim; no original scientific evidence was deleted and no other
+clone was modified.

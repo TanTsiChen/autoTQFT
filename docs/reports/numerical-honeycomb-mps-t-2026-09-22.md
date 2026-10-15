@@ -31,9 +31,11 @@ Sources are the immutable Hu
 [`Q` geometry](https://github.com/liangdonghu/autoTQFT/blob/8b42e38563427beb07d4c484e061ae4c5a901449/lattice_numerics/library/common/geometries/honeycomb_torus/square_4x4_rotation_q.md)
 and [twist reference](https://github.com/liangdonghu/autoTQFT/blob/8b42e38563427beb07d4c484e061ae4c5a901449/lattice_numerics/models/honeycomb_hardcore_boson/benchmarks/oracles/modular_t_candidates_v1.toml),
 and Xiao's
-[T implementation](https://github.com/TanTsiChen/autoTQFT/blob/1c09ca95023bf9ad6776cba8b36c165e2d3fe541/lattice_numerics/dmrg/honeycomb_hardcore_boson_dmrg/dmrg_calculateT.jl),
-[actual partial log](https://github.com/TanTsiChen/autoTQFT/blob/1c09ca95023bf9ad6776cba8b36c165e2d3fe541/lattice_numerics/dmrg/honeycomb_hardcore_boson_dmrg/log/slurm-t-finalize-133757.out)
-and [compact result](https://github.com/TanTsiChen/autoTQFT/blob/1c09ca95023bf9ad6776cba8b36c165e2d3fe541/lattice_numerics/dmrg/honeycomb_hardcore_boson_dmrg/data/result.json).
+[T implementation](https://github.com/TanTsiChen/autoTQFT/blob/68ad2ded0089f794c6340e3c3b208ef754ad0b4d/lattice_numerics/dmrg/honeycomb_hardcore_boson_dmrg/dmrg_calculateT.jl),
+[actual partial log](https://github.com/TanTsiChen/autoTQFT/blob/68ad2ded0089f794c6340e3c3b208ef754ad0b4d/lattice_numerics/dmrg/honeycomb_hardcore_boson_dmrg/log/slurm-t-finalize-133757.out)
+and [compact result](https://github.com/TanTsiChen/autoTQFT/blob/68ad2ded0089f794c6340e3c3b208ef754ad0b4d/lattice_numerics/dmrg/honeycomb_hardcore_boson_dmrg/data/result.json).
+These three links use the [privacy-remediated historical replacement](privacy-history-remediation-2026-10-15.md);
+their linked blobs are identical to the originally reviewed `1c09ca95` source.
 The [earlier ED receiving](numerical-hu-benchmark-receiving-2026-09-16.md)
 distinguishes the raw finite MES results from the separately Lowdin-processed
 reference. No processed matrix becomes the raw-state oracle here.

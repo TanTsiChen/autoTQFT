@@ -1,0 +1,119 @@
+"""Real JSON subprocess controls, without numerical work or an SSH fixture."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from research_files import remote_call
+
+
+class RemoteFileControlTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.remote = self.root/'remote'
+        self.receive = self.root/'receive'
+        self.remote.mkdir(); self.receive.mkdir()
+        grants = self.root/'remote-config.json'
+        grants.write_text(json.dumps({'workspace': str(self.remote), 'read_paths': [],
+            'runtime_paths': [], 'python': sys.executable, 'pool': str(self.root/'unused-pool')}))
+        self.config = {'workspace': str(self.receive), 'remote': {
+            'workspace': str(self.remote), 'read_paths': [],
+            'command': [sys.executable, '-B', str(Path(__file__).with_name('research_files.py')), str(grants)]}}
+
+    def call(self, operation, **arguments):
+        return remote_call(self.config, operation, arguments)
+
+    def test_read_and_write_stay_at_the_remote_owner(self):
+        self.call('write', path='code.py', text='print("ordinary file")\n')
+        self.assertEqual(self.call('read', path='code.py')['text'], 'print("ordinary file")\n')
+        self.assertEqual(list(self.receive.iterdir()), [])
+
+    def test_remote_workspace_alias_preserves_final_original_identity(self):
+        alias = self.root/'workspace-alias'
+        alias.symlink_to(self.remote, target_is_directory=True)
+        grants = Path(self.config['remote']['command'][-1])
+        value = json.loads(grants.read_text())
+        value['workspace'] = str(alias)
+        grants.write_text(json.dumps(value))
+        self.config['remote']['workspace'] = str(alias)
+        self.call('write', path='report.md', text='original scientific scope')
+        self.assertEqual(self.call('read', path='report.md')['text'], 'original scientific scope')
+        result = self.call('finish', report='report.md')
+        self.assertEqual(Path(result['file']).read_text(), 'original scientific scope')
+        self.assertEqual(result['remote_originals']['workspace'], str(self.remote))
+        self.assertEqual(result['remote_originals']['file'], str(self.remote/'report.md'))
+        self.assertEqual(self.call('finish', report='report.md'), result)
+
+    def test_final_text_preserves_multibyte_pages_and_origin(self):
+        text = 'Measurement αβγ\n'*10000
+        (self.remote/'report.md').write_text(text)
+        (self.remote/'observation.json').write_text('{"value": 2}\n')
+        (self.remote/'state.npz').write_bytes(b'large arrays are not transferred')
+        result = self.call('finish', report='report.md', files=['observation.json'])
+        self.assertEqual(Path(result['file']).read_text(), text)
+        self.assertEqual(result['sha256'], hashlib.sha256(text.encode()).hexdigest())
+        self.assertEqual(result['remote_originals']['file'], str(self.remote/'report.md'))
+        self.assertFalse((self.receive/'state.npz').exists())
+        self.assertEqual(self.call('finish', report='report.md', files=['observation.json']), result)
+
+    def test_remote_scientific_grants_still_apply(self):
+        outside = self.root/'target.json'; outside.write_text('UNEXPOSED')
+        with self.assertRaisesRegex(RuntimeError, 'outside'):
+            self.call('read', path=str(outside))
+        self.assertFalse(any(self.receive.iterdir()))
+
+    def test_pause_does_not_copy_or_deliver_science(self):
+        result = self.call('pause', reason='Review the original job later.', review_after_seconds=30)
+        self.assertIn('review_at', result)
+        self.assertFalse(any(self.receive.iterdir()))
+
+    def test_corruption_during_receiving_does_not_publish(self):
+        source = self.remote/'report.md'; source.write_text('original')
+        run = subprocess.run
+        def changed(*args, **kwargs):
+            result = run(*args, **kwargs)
+            if json.loads(kwargs['input'])['operation'] == 'finish':
+                source.write_text('changed')
+            return result
+        with patch('research_files.subprocess.run', side_effect=changed):
+            with self.assertRaisesRegex(ValueError, 'changed during receiving'):
+                self.call('finish', report='report.md')
+        self.assertFalse(any(self.receive.iterdir()))
+
+    def test_existing_different_text_is_not_overwritten(self):
+        (self.remote/'report.md').write_text('new')
+        (self.receive/'report.md').write_text('old')
+        with self.assertRaisesRegex(ValueError, 'earlier received'):
+            self.call('finish', report='report.md')
+        self.assertEqual((self.receive/'report.md').read_text(), 'old')
+
+    def test_local_symlink_cannot_redirect_receiving(self):
+        (self.remote/'report.md').write_text('science')
+        outside = self.root/'protected'; outside.write_text('unchanged')
+        (self.receive/'report.md').symlink_to(outside)
+        with self.assertRaisesRegex(ValueError, 'receiving directory'):
+            self.call('finish', report='report.md')
+        self.assertEqual(outside.read_text(), 'unchanged')
+
+    def test_control_interruption_is_not_a_scientific_delivery(self):
+        with patch('research_files.subprocess.run', side_effect=subprocess.TimeoutExpired('control', 30)):
+            with self.assertRaisesRegex(RuntimeError, 'control timed out'):
+                self.call('job', name='existing-job')
+        self.assertFalse(any(self.receive.iterdir()))
+
+    def test_failed_control_does_not_expose_operator_command(self):
+        result = subprocess.CompletedProcess(['control'], 255, '', 'private endpoint diagnostic')
+        with patch('research_files.subprocess.run', return_value=result):
+            with self.assertRaisesRegex(RuntimeError, 'control unavailable') as caught:
+                self.call('job', name='existing-job')
+        self.assertNotIn('private endpoint', str(caught.exception))
+
+
+if __name__ == '__main__':
+    unittest.main()

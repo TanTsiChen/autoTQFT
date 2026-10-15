@@ -39,6 +39,7 @@ integrations/dsh/packages/bundle/tests/policy.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/research-files.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/research-files.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/worker-lifetime.test.ts,claim-scoped
+integrations/dsh/remote_file_control_test.py,claim-scoped
 integrations/dsh/research_continuation_test.py,claim-scoped
 integrations/dsh/research_files.py,live-core
 integrations/dsh/research_files_test.py,claim-scoped

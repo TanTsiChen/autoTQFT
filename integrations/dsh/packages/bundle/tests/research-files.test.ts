@@ -23,6 +23,20 @@ describe('ordinary file research host', () => {
       expect(() => fileResume(root)).toThrow('unfinished research-files')
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
+  it('keeps remote scientific paths separate from local receiving paths', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'research-remote-grants-')))
+    try {
+      const receive = join(root, 'received'); mkdirSync(receive)
+      const config = join(root, 'local.json')
+      const remote = { workspace: '/unmounted/research', read_paths: ['/unmounted/inputs'],
+        command: ['/usr/bin/ssh', 'operator.example.invalid', 'selected-file-control'] }
+      writeFileSync(config, JSON.stringify({ workspace: receive, read_paths: [], runtime_paths: [],
+        python: '/control/python', remote }))
+      const accepted = prepareFileGrants(config, join(root, 'run'), join(root, 'home'))
+      expect(accepted.workspace).toBe(receive)
+      expect(JSON.parse(readFileSync(accepted.configFile, 'utf8')).remote).toEqual(remote)
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
   it('freezes only the selected PBS destination without a local pool', () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'research-pbs-grants-')))
     try {

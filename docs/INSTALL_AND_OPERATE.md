@@ -3104,6 +3104,25 @@ and site isolation remain open under #247 and #246. Optional whole-host
 exclusivity in #251 is qualified separately; do not make that mechanism a
 universal prerequisite for an otherwise qualified numerical allocation.
 
+For local inference with a remote scientific workspace, select an optional
+`remote` file owner in the local grants. Its `workspace` and `read_paths` are
+absolute remote paths; `command` is an operator-supplied argument list beginning
+with an absolute local executable, normally SSH invoking `research_files.py`
+with a remote grants file. The remote file owner applies the existing grants,
+confinement and execution backend. Local `workspace` is a separate receiving
+directory and local `python` runs only the control adapter. Remote paths are
+not resolved on the local machine. Stage selected source and inputs separately
+before launching; this interface does not deploy environments or mirror runs.
+
+Ordinary read, write and job operations are forwarded through the existing JSON
+interface. On `finish`, only the explicitly selected completed UTF-8 report and
+records are received locally, checked against their remote byte bindings. The
+delivery retains their remote originals. State arrays and mutable progress stay
+remote. Authentication stays with the local inference host; the remote control
+command receives no model credentials. Reconnection uses the same remote grants,
+workspace and original jobs. A control failure does not authorize another solve.
+This optional transport adds no scheduling or scientific decision layer.
+
 ```sh
 node integrations/dsh/packages/bundle/lib/launch.js \
   --program research-files --file-config "$RESEARCH_GRANTS" \

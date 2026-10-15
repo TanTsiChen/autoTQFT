@@ -10,10 +10,11 @@ import codecs
 import json
 import math
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 
@@ -287,7 +288,8 @@ class Files:
             raise ValueError('Deliver a report in the research workspace.')
         with source.open('rb') as stream:
             digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-        result = {'file': str(source), 'sha256': digest, 'bytes': source.stat().st_size}
+        result = {'file': str(source), 'sha256': digest, 'bytes': source.stat().st_size,
+                  'workspace': str(self.workspace)}
         records = {}
         for name in files:
             path = self.path(name)
@@ -304,19 +306,107 @@ class Files:
         return result
 
 
+def remote_call(config, operation, arguments):
+    """Call an operator-selected remote file owner; receive only final text.
+
+    The fixed control command speaks this module's ordinary JSON stdin/stdout
+    interface. It may use SSH, but contains no scientific scheduling logic.
+    Remote grants and confinement remain with that file owner. The local
+    workspace holds selected completed text, never a mirrored state workspace.
+    """
+    remote = config['remote']
+    command = remote['command']
+    if (not isinstance(command, list) or not command
+            or any(not isinstance(x, str) or not x or '\0' in x for x in command)
+            or not Path(command[0]).is_absolute()):
+        raise ValueError('Select an absolute operator control command and literal arguments.')
+
+    def call(verb, args):
+        try:
+            process = subprocess.run(command, input=json.dumps({'operation': verb, 'arguments': args}),
+                                     text=True, capture_output=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError('Remote file control timed out. Inspect the original files and job '
+                               'when access returns; do not replace an uncertain submission.') from None
+        if process.returncode and not process.stdout.strip():
+            raise RuntimeError(f'Remote file control unavailable (exit {process.returncode}). '
+                               'Inspect the original job when access returns.')
+        value = json.loads(process.stdout)
+        if process.returncode or 'error' in value:
+            raise RuntimeError(value.get('error', process.stderr or 'Remote file control failed.'))
+        return value['result']
+
+    result = call(operation, arguments)
+    if operation != 'finish':
+        return result
+    workspace = Path(config['workspace']).resolve(strict=True)
+    # Only the remote owner can resolve its workspace aliases. Its admitted
+    # references and root use the same canonical namespace; local path rules
+    # must not reinterpret the operator's remote spelling.
+    remote_workspace = PurePosixPath(result['workspace'])
+
+    def receive(reference):
+        # Resolve the source identity before deriving a local relative path.
+        relative = PurePosixPath(reference['file']).relative_to(remote_workspace)
+        if not relative.parts or '..' in relative.parts:
+            raise ValueError('Delivered text must belong to the selected remote workspace.')
+        target = (workspace / str(relative)).resolve()
+        if not target.is_relative_to(workspace):
+            raise ValueError('Received text must stay in its local receiving directory.')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        expected_size = reference.get('byte_count', reference.get('bytes'))
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as output:
+                temporary = Path(output.name)
+                digest = hashlib.sha256()
+                offset = 0
+                while True:
+                    page = call('read', {'path': reference['file'], 'offset': offset, 'length': 64000})
+                    raw = page['text'].encode('utf-8')
+                    output.write(raw); digest.update(raw)
+                    offset += len(raw)
+                    if page['next_offset'] is None:
+                        break
+                    if page['next_offset'] != offset or not raw:
+                        raise ValueError('Remote text pagination changed its byte positions.')
+                if digest.hexdigest() != reference['sha256'] or offset != expected_size:
+                    raise ValueError('Remote scientific text changed during receiving.')
+            if target.exists():
+                with target.open('rb') as saved:
+                    current = hashlib.file_digest(saved, 'sha256').hexdigest()
+                if current != reference['sha256'] or target.stat().st_size != expected_size:
+                    raise ValueError('Preserve the earlier received scientific text; use a new destination.')
+            else:
+                # Exclusive publication cannot replace an earlier record.
+                os.link(temporary, target)
+            return {'file': str(target), 'sha256': reference['sha256'], 'byte_count': expected_size}
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+
+    report = receive(result)
+    records = {name: receive(ref) for name, ref in result.get('files', {}).items()}
+    return {'file': report['file'], 'sha256': report['sha256'], 'bytes': report['byte_count'],
+            'files': records, 'remote_originals': result}
+
+
 def main():
     # The host passes a clean environment. Never inherit its credentials into C.
     request = json.load(sys.stdin)
-    files = Files(json.loads(Path(sys.argv[1]).read_text()))
+    config = json.loads(Path(sys.argv[1]).read_text())
     operation = request['operation']
     if operation not in {'read', 'write', 'run', 'job', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')
+    if config.get('remote') is not None:
+        return remote_call(config, operation, request['arguments'])
+    files = Files(config)
     return getattr(files, operation)(**request['arguments'])
 
 
 if __name__ == '__main__':
     try:
         print(json.dumps({'result': main()}))
-    except (ValueError, OSError, RuntimeError, KeyError) as error:
+    except (ValueError, OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:
         print(json.dumps({'error': str(error)}))
         sys.exit(1)

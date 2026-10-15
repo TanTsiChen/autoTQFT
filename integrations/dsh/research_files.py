@@ -288,7 +288,8 @@ class Files:
             raise ValueError('Deliver a report in the research workspace.')
         with source.open('rb') as stream:
             digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-        result = {'file': str(source), 'sha256': digest, 'bytes': source.stat().st_size}
+        result = {'file': str(source), 'sha256': digest, 'bytes': source.stat().st_size,
+                  'workspace': str(self.workspace)}
         records = {}
         for name in files:
             path = self.path(name)
@@ -339,7 +340,10 @@ def remote_call(config, operation, arguments):
     if operation != 'finish':
         return result
     workspace = Path(config['workspace']).resolve(strict=True)
-    remote_workspace = PurePosixPath(remote['workspace'])
+    # Only the remote owner can resolve its workspace aliases. Its admitted
+    # references and root use the same canonical namespace; local path rules
+    # must not reinterpret the operator's remote spelling.
+    remote_workspace = PurePosixPath(result['workspace'])
 
     def receive(reference):
         # Resolve the source identity before deriving a local relative path.

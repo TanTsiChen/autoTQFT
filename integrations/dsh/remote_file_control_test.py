@@ -34,6 +34,22 @@ class RemoteFileControlTest(unittest.TestCase):
         self.assertEqual(self.call('read', path='code.py')['text'], 'print("ordinary file")\n')
         self.assertEqual(list(self.receive.iterdir()), [])
 
+    def test_remote_workspace_alias_preserves_final_original_identity(self):
+        alias = self.root/'workspace-alias'
+        alias.symlink_to(self.remote, target_is_directory=True)
+        grants = Path(self.config['remote']['command'][-1])
+        value = json.loads(grants.read_text())
+        value['workspace'] = str(alias)
+        grants.write_text(json.dumps(value))
+        self.config['remote']['workspace'] = str(alias)
+        self.call('write', path='report.md', text='original scientific scope')
+        self.assertEqual(self.call('read', path='report.md')['text'], 'original scientific scope')
+        result = self.call('finish', report='report.md')
+        self.assertEqual(Path(result['file']).read_text(), 'original scientific scope')
+        self.assertEqual(result['remote_originals']['workspace'], str(self.remote))
+        self.assertEqual(result['remote_originals']['file'], str(self.remote/'report.md'))
+        self.assertEqual(self.call('finish', report='report.md'), result)
+
     def test_final_text_preserves_multibyte_pages_and_origin(self):
         text = 'Measurement αβγ\n'*10000
         (self.remote/'report.md').write_text(text)

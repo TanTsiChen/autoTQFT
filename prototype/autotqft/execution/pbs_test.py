@@ -184,6 +184,15 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(state['command_exit']['exit_code'],0)
         self.assertEqual(pbs.tail(self.cluster,job).strip(),'done')
 
+    def test_original_completion_recovers_lost_submission_identity(self):
+        job = self.submit()
+        Path(job, 'job_id').unlink()
+        state = pbs.inspect(self.cluster, job)
+        self.assertEqual(state['status'], 'completed')
+        self.assertEqual(state['job_id'], state['command_exit']['job_id'])
+        self.assertEqual(len([call for call in self.calls() if call[0] == 'qsub']), 1)
+        self.assertFalse(Path(job, 'job_id').exists())
+
     def test_nonzero_exit_and_no_scientific_interpretation(self):
         job=self.submit(code='raise SystemExit(17)')
         state=pbs.inspect(self.cluster,job)

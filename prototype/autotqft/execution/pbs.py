@@ -167,6 +167,42 @@ def _script(directory, command, cwd, env, compute_host, launcher_python='python3
     ])
 
 
+def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
+                    walltime_seconds=None):
+    """Resolve a command's effective requirements without filesystem or control I/O.
+
+    Submission and callers comparing a retained request use this same value.
+    Profile fields that affect the command belong here, not in host adapters.
+    """
+    _positive(memory_bytes, 'memory_bytes'); _positive(threads, 'threads')
+    cwd = _absolute(cwd)
+    if (not isinstance(command, (list, tuple)) or not command or
+            any(not isinstance(x, str) or '\0' in x for x in command)):
+        raise ValueError('Command must be an argument list.')
+    overrides = dict(env or {})
+    if any(not isinstance(k, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', k)
+           or not isinstance(v, str) or '\0' in v for k, v in overrides.items()):
+        raise ValueError('Environment overrides must be shell variable/string pairs.')
+    overrides.update({key: str(threads) for key in THREAD_ENV})
+    seconds = cluster.walltime_seconds if walltime_seconds is None else walltime_seconds
+    if seconds is None:
+        raise ValueError('Set walltime_seconds in the site profile or this request; '
+                         'do not silently inherit an unknown scheduler deadline.')
+    _duration(seconds)
+    return dict(command=list(command), cwd=cwd, memory_bytes=memory_bytes,
+                threads=threads, env=overrides, walltime_seconds=seconds,
+                compute_host=cluster.compute_host)
+
+
+def same_command(cluster, retained, command, **requirements):
+    """Compare the original request with effective requirements, without I/O.
+
+    Request defaults and equivalence belong to this backend, not its host.
+    This does not change a retained request or authorize resubmission.
+    """
+    return retained == _command_request(cluster, command, **requirements)
+
+
 def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
            walltime_seconds=None):
     """Submit a fresh foreground command; return its compute-side job directory.
@@ -185,25 +221,11 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     """
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,63}', name):
         raise ValueError('Use an ordinary PBS name of at most 64 characters.')
-    _positive(memory_bytes, 'memory_bytes'); _positive(threads, 'threads')
-    cwd = _absolute(cwd)
-    if (not isinstance(command, (list, tuple)) or not command or
-            any(not isinstance(x, str) or '\0' in x for x in command)):
-        raise ValueError('Command must be an argument list.')
-    overrides = dict(env or {})
-    if any(not isinstance(k, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', k)
-           or not isinstance(v, str) or '\0' in v for k, v in overrides.items()):
-        raise ValueError('Environment overrides must be shell variable/string pairs.')
-    overrides.update({key: str(threads) for key in THREAD_ENV})
-    seconds = cluster.walltime_seconds if walltime_seconds is None else walltime_seconds
-    if seconds is None:
-        raise ValueError('Set walltime_seconds in the site profile or this request; '
-                         'do not silently inherit an unknown scheduler deadline.')
-    duration = _duration(seconds)
+    request = _command_request(cluster, command, cwd=cwd, memory_bytes=memory_bytes,
+                              threads=threads, env=env, walltime_seconds=walltime_seconds)
+    cwd, overrides = request['cwd'], request['env']
+    duration = _duration(request['walltime_seconds'])
     directory = str(PurePosixPath(cluster.work_root)/name)
-    request = dict(command=list(command), cwd=cwd, memory_bytes=memory_bytes,
-                   threads=threads, env=overrides, walltime_seconds=seconds,
-                   compute_host=cluster.compute_host)
     args = [cluster.pbs_command('qsub'), '-f', '-N', name, '-S', '/bin/sh',
             '-C', '', '-m', 'n', '-r', 'n', '-j', 'oe', '-k', 'oe',
             '-l', f'select=1:ncpus={threads}:mpiprocs=1:ompthreads={threads}:'
@@ -218,7 +240,8 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     prepare = '\n'.join([
         'set -eu', 'umask 077', 'mkdir -p -- '+q(cluster.work_root),
         'mkdir -- '+q(directory),
-        'printf %s '+q(json.dumps(request, sort_keys=True))+' > '+q(directory+'/request.json'),
+        'printf %s '+q(json.dumps(request, sort_keys=True))+' > '+q(directory+'/request.json.tmp'),
+        'mv -- '+q(directory+'/request.json.tmp')+' '+q(directory+'/request.json'),
         'printf %s '+q(_script(directory, command, cwd, overrides, cluster.compute_host,
                               cluster.launcher_python))+' > '+q(directory+'/run.sh'),
         shlex.join(args)+' > '+q(directory+'/job_id.tmp'),
@@ -250,6 +273,12 @@ def inspect(cluster, directory):
     result = dict(directory=directory, request=json.loads(raw_request),
                   log=directory+'/output.log')
     identifier = _read(cluster, directory, 'job_id')
+    receipt = _read(cluster, directory, 'exit.json')
+    # A lost qsub response can leave the accepted command without job_id.
+    # Its original completion receipt supplies the scheduler identity without
+    # another submission, queue-name matching or a second host registry.
+    if not identifier and receipt:
+        identifier = json.loads(receipt)['job_id']
     if not identifier:
         return dict(result, status='submission_unknown', job_id=None,
                     message='Check the PBS queue before replacing this submission.')
@@ -282,7 +311,6 @@ def inspect(cluster, directory):
             result['status'] = 'completed' if result['exit_code'] == 0 else 'failed'
     else:
         result.update(status='unknown', native_state=None)
-    receipt = _read(cluster, directory, 'exit.json')
     if receipt:
         completion = json.loads(receipt)
         if completion['job_id'] != identifier:

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { expect, it } from 'vitest'
 
-it.each(['absolute', 'relative'])('delivers an original report using %s grants without a producer dependency', async (form) => {
+it.each([['local', 'absolute'], ['local', 'relative'], ['pbs', 'absolute']])('delivers an original report using %s / %s grants without a producer dependency', async (backend, form) => {
   const python = process.env.AUTOTQFT_PYTHON
   if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
   const checkout = resolve(import.meta.dirname, '../../../../..')
@@ -17,11 +17,14 @@ it.each(['absolute', 'relative'])('delivers an original report using %s grants w
   const env = { ...process.env, AUTOTQFT_PYTHON: python, AUTOTQFT_WORK: root,
     PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' }
   const paths = JSON.parse(execFileSync(python, ['-B', '-c', 'import sys,json;print(json.dumps([sys.prefix,sys.base_prefix]))'], { env, encoding: 'utf8' })) as string[]
-  execFileSync(python, ['-B', '-c', 'import sys;from autotqft.execution.local import configure;configure(sys.argv[1],memory_bytes=536870912,threads=2)', pool], { env })
+  const execution = backend === 'local' ? { pool } : { pbs: JSON.parse(execFileSync(python,
+    ['-B', '-c', 'import json,sys;from research_pbs_test import fixture;print(json.dumps(fixture(sys.argv[1])))', root],
+    { env: { ...env, PYTHONPATH: `${join(checkout, 'prototype')}:${join(checkout, 'integrations/dsh')}` }, encoding: 'utf8' })) }
+  if (backend === 'local') execFileSync(python, ['-B', '-c', 'import sys;from autotqft.execution.local import configure;configure(sys.argv[1],memory_bytes=536870912,threads=2)', pool], { env })
   const config = join(root, 'grants.json')
   const location = (path: string) => form === 'relative' ? relative(root, path) : path
   writeFileSync(config, JSON.stringify({ workspace: location(science), read_paths: [location(input)],
-    runtime_paths: paths.map(location), pool: location(pool), python: location(python),
+    runtime_paths: paths.map(location), ...execution, ...(backend === 'local' ? { pool: location(pool) } : {}), python: location(python),
     environment: { PYTHONPATH: '', PATH: '/usr/bin:/bin' } }))
   try {
     const result = await promisify(execFile)(process.execPath, [join(checkout, 'integrations/dsh/packages/bundle/lib/launch.js'),
@@ -34,7 +37,7 @@ it.each(['absolute', 'relative'])('delivers an original report using %s grants w
     expect(existsSync(join(run, 'worker'))).toBe(false)
     expect(existsSync(join(run, 'numerical'))).toBe(false)
     const receipt = JSON.parse(readFileSync(join(run, 'delivered.json'), 'utf8'))
-    rmSync(run, { recursive: true }); rmSync(pool, { recursive: true })
+    rmSync(run, { recursive: true }); rmSync(backend === 'local' ? pool : join(root, 'pbs-jobs'), { recursive: true })
     expect(readFileSync(receipt.file, 'utf8')).toContain('Scripted integration control only')
     expect(readFileSync(join(science, 'observation.txt'), 'utf8')).toContain('authentication absent')
     expect(readFileSync(input, 'utf8')).toBe('selected original')

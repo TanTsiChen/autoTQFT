@@ -1,10 +1,40 @@
 /** Actual native DSH composition, ordinary C job and surviving scientific files. */
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import { prepareFileGrants } from '../src/launch.js'
+import { callFiles } from '../src/research-files.js'
+
+it('refuses remote operator configuration writable by research before admitting a tool', async () => {
+  const python = process.env.AUTOTQFT_PYTHON
+  if (!python) throw new Error('Set the qualified local Python.')
+  const checkout = resolve(import.meta.dirname, '../../../../..')
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'remote-configuration-owner-')))
+  try {
+    const science = join(root, 'science'), receive = join(root, 'receive')
+    mkdirSync(science); mkdirSync(receive)
+    const owner = join(science, 'owner.json'), alias = join(root, 'owner-alias.json')
+    writeFileSync(owner, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [],
+      python, pool: join(root, 'unused-pool') }))
+    symlinkSync(owner, alias)
+    vi.stubEnv('AUTOTQFT_CHECKOUT', checkout)
+    for (const [index, selected] of [owner, alias].entries()) {
+      const config = join(root, `controller-${index}.json`)
+      writeFileSync(config, JSON.stringify({ workspace: receive, read_paths: [], runtime_paths: [], python,
+        remote: { workspace: science, read_paths: [], command: [python, '-B',
+          join(checkout, 'integrations/dsh/research_files.py'), selected] } }))
+      const grants = prepareFileGrants(config, join(root, `run-${index}`), join(root, `home-${index}`))
+      vi.stubEnv('AUTOTQFT_FILE_CONFIG', grants.configFile)
+      await expect(callFiles('write', { path: 'not-admitted.txt', text: 'not admitted' }))
+        .rejects.toThrow('Operator configuration must be separate')
+    }
+    expect(existsSync(join(science, 'not-admitted.txt'))).toBe(false)
+    expect(existsSync(join(receive, 'not-admitted.txt'))).toBe(false)
+  } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
+})
 
 it.each([['local', 'absolute'], ['local', 'relative'], ['pbs', 'absolute'], ['remote', 'absolute']])('delivers an original report using %s / %s grants without a producer dependency', async (backend, form) => {
   const python = process.env.AUTOTQFT_PYTHON

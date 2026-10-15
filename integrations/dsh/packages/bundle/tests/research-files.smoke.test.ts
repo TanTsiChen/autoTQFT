@@ -41,7 +41,7 @@ it.each(['absolute', 'relative'])('delivers an original report using %s grants w
   } finally { rmSync(root, { recursive: true, force: true }) }
 }, 150000)
 
-it.each(['plain', 'pause'])('re-enters actual native file research after a %s return', async (mode) => {
+it.each(['plain', 'pause', 'working'])('re-enters actual native file research after a %s return', async (mode) => {
   const python = process.env.AUTOTQFT_PYTHON
   if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
   const checkout = resolve(import.meta.dirname, '../../../../..')
@@ -60,6 +60,8 @@ visits, outcomes = [], []
 def launch(program, grants, run, **options):
     visits.append(time.time())
     env = dict(os.environ)
+    if mode == 'working':
+        env['AUTOTQFT_MOCK_FILES_CONTEXT'] = 'working'
     if len(visits) == 1:
         env['AUTOTQFT_MOCK_FILES_RETURN'] = mode
     else:
@@ -67,6 +69,8 @@ def launch(program, grants, run, **options):
     command = [node, launcher, '--program', program, '--file-config', str(grants),
         '--run-root', str(run), '--route', 'autotqft-mock', '--model', 'mock',
         '--effort', '', '--no-tmux-check', '--dsh-patch', overlay, options['prompt']]
+    if options.get('resume'):
+        command += ['--resume-run', str(options['resume'])]
     with (root/(run.name+'.log')).open('w') as log:
         return subprocess.run(command, env=env, stdout=log, stderr=log, check=False).returncode
 host = research_host.Host({'read_paths': [str(root/'input.txt')],
@@ -85,6 +89,25 @@ assert visits[1] >= outcomes[0]['review_at']
 assert len([p for p in (pool/'jobs').iterdir() if p.is_dir()]) == 1
 assert (root/'numerical/observation.txt').read_text() == 'read selected original; authentication absent'
 assert not (root/'hosts/numerical-0001/delivered.json').exists()
+if mode == 'plain':
+    assert 'I will review the calculation later.' in (root/'numerical-0001.log').read_text()
+first, second = [json.loads((root/f'hosts/numerical-{i:04d}/native-session.json').read_text()) for i in (1,2)]
+assert first['session_id'] == second['session_id']
+assert second['start_seq'] >= first['end_seq'] > 0
+homes = [json.loads((root/f'hosts/numerical-{i:04d}/launch.json').read_text())['dsh_home'] for i in (1,2)]
+assert homes[0] == homes[1]
+assert not (root/'hosts/numerical-0002/dsh-home').exists()
+if mode == 'working':
+    # A new read grant must not smuggle prior role context across an input change.
+    grants = json.loads((root/'numerical-0002-grants.json').read_text())
+    grants['read_paths'] = []
+    changed = root/'changed-grants.json'; changed.write_text(json.dumps(grants))
+    invalid = subprocess.run([node, launcher, '--program', 'research-files', '--file-config', str(changed),
+        '--run-root', str(root/'refused'), '--resume-run', str(root/'hosts/numerical-0001'),
+        '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
+        '--dsh-patch', overlay, 'Continue current research.'], env=os.environ, capture_output=True, text=True)
+    assert invalid.returncode == 2 and 'same workspace and execution/read grants' in invalid.stderr, invalid.stderr
+    assert not (root/'refused/native-session.json').exists()
 print(json.dumps({'statuses': [r['status'] for r in outcomes], 'native_return':
     json.loads((root/'hosts/numerical-0001/turn.json').read_text())['kind']}))
 `

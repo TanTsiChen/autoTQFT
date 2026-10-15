@@ -27,6 +27,10 @@
       "types": "./lib/research-files.d.ts",
       "default": "./lib/research-files.js"
     },
+    "./files-run": {
+      "types": "./lib/files-run.d.ts",
+      "default": "./lib/files-run.js"
+    },
     "./policy": {
       "types": "./lib/policy.d.ts",
       "default": "./lib/policy.js"

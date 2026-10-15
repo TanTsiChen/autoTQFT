@@ -150,6 +150,10 @@ class ResearchHostTest(unittest.TestCase):
             checked = process.call_args.args[0]
             self.assertEqual(checked[-1], '--no-tmux-check')
             self.assertNotIn(initial[-1], checked)
+            host.launch_native('research-files', self.root/'grants.json', self.root/'files-next',
+                               resume=self.root/'files-prior', prompt='Inspect changed output.')
+            self.assertEqual(process.call_args.args[0][-3:],
+                             ['--resume-run', str(self.root/'files-prior'), 'Inspect changed output.'])
 
     def test_relative_runtime_is_bound_before_launch_and_reused_from_another_directory(self):
         # Runtime availability is checked by execution, not by report reuse.
@@ -463,9 +467,12 @@ os._exit(19)
                     self.assertNotIn('TARGET_CONTEXT', prompt)
                 if run.name.endswith('-0001'):
                     run.mkdir()
+                    research_host.store(run/'native-session.json', {'session_id': role + '-context'})
                     research_host.store(run/'pending.json', {'reason': reasons[role],
                                                             'review_at': time.time()+.01})
                     return 0
+                self.assertEqual(options['resume'], root/'hosts'/(role+'-0001'))
+                self.assertIn('retained conversation', prompt)
                 self.assertIn(reasons[role], prompt)
                 other = 'comparison' if role == 'numerical' else 'numerical'
                 self.assertNotIn(reasons[other], prompt)
@@ -473,6 +480,21 @@ os._exit(19)
         self.host.launch = launch
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.assertEqual({k: len(v) for k, v in seen.items()}, {'numerical': 2, 'comparison': 2})
+
+    def test_startup_failure_does_not_displace_the_same_role_native_context(self):
+        root = self.prepare()
+        for name in ('numerical-0001', 'numerical-0002', 'comparison-0003'):
+            run = root/'hosts'/name
+            run.mkdir(parents=True)
+            if name != 'numerical-0002':
+                research_host.store(run/'native-session.json', {'session_id': name})
+        def launch(program, task, run, **options):
+            self.assertEqual(options['resume'], root/'hosts/numerical-0001')
+            self.assertNotIn('TARGET_CONTEXT', options['prompt'])
+            return self.launch(program, task, run, **options)
+        self.host.launch = launch
+        result = self.host._files_role(root, 'numerical', list((root/'input').iterdir()), 'Original task.')
+        self.assertEqual(result['status'], 'delivered')
 
     def test_plain_response_does_not_stop_ordinary_file_research(self):
         self.host = research_host.Host({**self.runtime, 'review_interval_seconds': .01}, launch=self.launch)

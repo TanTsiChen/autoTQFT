@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -67,6 +68,75 @@ class RemoteFileControlTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'outside'):
             self.call('read', path=str(outside))
         self.assertFalse(any(self.receive.iterdir()))
+
+    def test_remote_configuration_cannot_be_owned_by_the_research_workspace(self):
+        original = Path(self.config['remote']['command'][-1])
+        exposed = self.remote/'owner-grants.json'
+        exposed.write_bytes(original.read_bytes())
+        self.config['remote']['command'][-1] = str(exposed)
+        operations = {
+            'read': {'path': 'owner-grants.json'},
+            'write': {'path': 'new.txt', 'text': 'must not be written'},
+            'run': {'name': 'must-not-submit', 'script': 'new.py', 'memory_bytes': 1, 'threads': 1},
+            'job': {}, 'pause': {'reason': 'must not start'},
+            'finish': {'report': 'owner-grants.json'},
+        }
+        for operation, arguments in operations.items():
+            with self.subTest(operation=operation), self.assertRaisesRegex(RuntimeError, 'configuration.*separate'):
+                self.call(operation, **arguments)
+        self.assertEqual(list(self.remote.iterdir()), [exposed])
+        self.assertFalse(any(self.receive.iterdir()))
+
+    def test_configuration_aliases_cannot_pass_through_writable_research_paths(self):
+        original = Path(self.config['remote']['command'][-1])
+        exposed = self.remote/'owner-grants.json'
+        exposed.write_bytes(original.read_bytes())
+        incoming = self.root/'incoming.json'; incoming.symlink_to(exposed)
+        outgoing = self.remote/'outgoing.json'; outgoing.symlink_to(original)
+        indirect = self.root/'indirect.json'; indirect.symlink_to(outgoing)
+        directory = self.root/'workspace-alias'; directory.symlink_to(self.remote, target_is_directory=True)
+        traversed = self.receive/'..'/self.remote.name/outgoing.name
+        for index, path in enumerate((incoming, outgoing, indirect, directory/exposed.name, traversed)):
+            self.config['remote']['command'][-1] = str(path)
+            with self.subTest(path=path.name), self.assertRaisesRegex(RuntimeError, 'configuration.*separate'):
+                self.call('write', path=f'must-not-write-{index}.txt', text='not admitted')
+        self.assertEqual(list(self.remote.glob('must-not-write-*')), [])
+        safe = self.root/'operator-alias.json'; safe.symlink_to(original)
+        self.config['remote']['command'][-1] = str(safe)
+        self.call('write', path='valid.txt', text='unchanged ordinary authoring')
+        self.assertEqual(self.call('read', path='valid.txt')['text'], 'unchanged ordinary authoring')
+
+    def test_confined_research_cannot_change_external_operator_configuration(self):
+        from autotqft.execution import local
+        path = Path(self.config['remote']['command'][-1])
+        grants = json.loads(path.read_bytes())
+        grants.update(runtime_paths=[sys.prefix, sys.base_prefix],
+            pool=str(local.configure(self.root/'execution', memory_bytes=256*1024**2, threads=1)),
+            environment={'PATH': '/usr/bin:/bin', 'PYTHONPATH': ''})
+        original = json.dumps(grants).encode()
+        path.write_bytes(original)
+        alias = self.remote/'operator-alias.json'; alias.symlink_to(path)
+        # A private filesystem may permit a same-named sandbox-local file.
+        # Isolation is checked against the host's original bytes after exit.
+        script = ('from pathlib import Path\n'
+            f'for name in {list(map(str, [path, alias]))!r}:\n'
+            '    try:\n        Path(name).write_text("changed")\n'
+            '    except OSError:\n        pass\n'
+            'Path("result.txt").write_text("Research writes succeed; operator grants remain protected.")\n')
+        self.call('write', path='check.py', text=script)
+        self.call('run', name='configuration-control', script='check.py', memory_bytes=128*1024**2, threads=1)
+        deadline = time.monotonic()+20
+        while time.monotonic() < deadline:
+            result = self.call('job', name='configuration-control')
+            if result['status'] in local.TERMINAL:
+                break
+            time.sleep(.05)
+        else:
+            self.call('job', name='configuration-control', stop=True)
+            self.fail('Filesystem control did not complete.')
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertIn('remain protected', self.call('read', path='result.txt')['text'])
 
     def test_pause_does_not_copy_or_deliver_science(self):
         result = self.call('pause', reason='Review the original job later.', review_after_seconds=30)

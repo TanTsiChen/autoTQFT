@@ -3109,7 +3109,10 @@ For local inference with a remote scientific workspace, select an optional
 absolute remote paths; `command` is an operator-supplied argument list beginning
 with an absolute local executable, normally SSH invoking `research_files.py`
 with a remote grants file. The remote file owner applies the existing grants,
-confinement and execution backend. Local `workspace` is a separate receiving
+confinement and execution backend. Keep that configuration and any symlinks
+used to locate it outside the writable research workspace. The Python file
+owner checks this separation before serving operations, independently of the
+local launcher's configuration checks. Local `workspace` is a separate receiving
 directory and local `python` runs only the control adapter. Remote paths are
 not resolved on the local machine. Stage selected source and inputs separately
 before launching; this interface does not deploy environments or mirror runs.

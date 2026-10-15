@@ -391,10 +391,34 @@ def remote_call(config, operation, arguments):
             'files': records, 'remote_originals': result}
 
 
+def read_config(path):
+    """Operator authority must not be replaceable from the writable workspace."""
+    path = Path(path).absolute()
+    resolved = path.resolve(strict=True)
+    config = json.loads(resolved.read_text())
+    workspace = Path(config['workspace']).resolve(strict=True)
+    # Check both the target and the entries used to find it. A symlink inside
+    # research can redirect a later call even if its current target is outside.
+    pending, checked = [path, resolved], set()
+    for entry in pending:
+        if entry in checked:
+            continue
+        checked.add(entry)
+        # Resolve its directory without following the entry itself: both a
+        # replaceable link and its target matter, including paths using '..'.
+        located = entry.parent.resolve(strict=True) / entry.name
+        if located.is_relative_to(workspace):
+            raise ValueError('Operator configuration must be separate from the writable research workspace.')
+        pending.extend(entry.parents)
+        if entry.is_symlink():
+            pending.append(entry.parent / entry.readlink())
+    return config
+
+
 def main():
     # The host passes a clean environment. Never inherit its credentials into C.
     request = json.load(sys.stdin)
-    config = json.loads(Path(sys.argv[1]).read_text())
+    config = read_config(sys.argv[1])
     operation = request['operation']
     if operation not in {'read', 'write', 'run', 'job', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')

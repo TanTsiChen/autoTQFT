@@ -411,6 +411,62 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
   exit 1
 fi
 
+# Matrix expressions can resemble email, including in prose and commit messages.
+# Keep the exception at the matched token, never at the line or file boundary.
+email_cases=0
+check_email_case() {
+  local expected=$1 name=$2 value=$3 output status
+  printf '%s\n' "$value" >"$tmp/email-case.txt"
+  output=$(cd "$repo2" && "$scanner" file "$tmp/email-case.txt" 2>&1)
+  status=$?
+  if [ "$status" -ne "$expected" ] ||
+    { [ "$expected" -eq 1 ] && ! printf '%s' "$output" | grep -q 'rule=personal_email'; }; then
+    printf 'privacy_scan_selftest=FAIL case=email_%s\n' "$name" >&2
+    exit 1
+  fi
+  email_cases=$((email_cases + 1))
+}
+check_email_case 0 residual 'A@A-np.eye(n)'
+check_email_case 0 attributes 'self.A@self.A-np.eye(n)'
+check_email_case 0 different_operand 'D@D-np.eye(3)'
+check_email_case 0 constructor 'A@np.array([[1, 0], [0, 1]])'
+check_email_case 0 numpy_alias 'A@numpy.eye(n)'
+check_email_case 0 identity 'A@A-numpy.identity(n)'
+check_email_case 0 whitespace 'A@np.zeros ( (2, 2) )'
+check_email_case 0 ones 'A@np.ones((2, 2))'
+check_email_case 0 diagonal 'A@np.diag(values)'
+check_email_case 0 prose 'The expression `A@A-np.eye(n)` is a residual.'
+check_email_case 0 shell_literal "printf '%s\\n' 'A@A-np.eye(n)'"
+check_email_case 1 ordinary "$mail_value"
+check_email_case 1 parenthesized_note "$mail_value(maintainer)"
+check_email_case 1 spaced_note "$mail_value (maintainer)"
+check_email_case 1 quoted "contact=\"$mail_value\""
+check_email_case 1 adjacent_to_math "A@A-np.eye(n); contact=$mail_value"
+check_email_case 1 email_then_math "$mail_value; A@A-np.eye(n)"
+check_email_case 1 noncall "contact=reader@np."'eye'
+check_email_case 1 other_call "$mail_value()"
+
+math_repo=$tmp/math-history
+git init -q "$math_repo" || exit 2
+git -C "$math_repo" config user.name 'Automation' || exit 2
+git -C "$math_repo" config user.email 'automation@example.invalid' || exit 2
+printf '%s\n' 'A@A-np.eye(n)' >"$math_repo/expression.py.txt"
+git -C "$math_repo" add expression.py.txt || exit 2
+git -C "$math_repo" commit -qm 'Explain A@A-np.eye(n)' || exit 2
+output=$(cd "$math_repo" && "$scanner" all 2>&1)
+if [ $? -ne 0 ]; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=email_arithmetic_history' >&2
+  exit 1
+fi
+email_cases=$((email_cases + 1))
+git -C "$math_repo" commit --allow-empty -qm "Contact $mail_value(maintainer); A@A-np.eye(n)" || exit 2
+output=$(cd "$math_repo" && "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=commits.*rule=personal_email'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=email_message_next_to_arithmetic' >&2
+  exit 1
+fi
+email_cases=$((email_cases + 1))
+
 # conversation-bleed tripwire: CJK in committed-content bytes (constructed from hex escapes
 # here -- a literal would make this test file a finding) and in COMMIT MESSAGES (the former
 # commit-object blind spot) must both be caught on the warm incremental path
@@ -575,4 +631,4 @@ if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
   exit 1
 fi
 
-printf 'privacy_scan_selftest=PASS cases=%d\n' "$((32 + cluster_cases))"
+printf 'privacy_scan_selftest=PASS cases=%d\n' "$((32 + cluster_cases + email_cases))"

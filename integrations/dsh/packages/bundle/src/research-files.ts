@@ -24,11 +24,12 @@ export async function callFiles(operation: string, args: unknown): Promise<unkno
   const config = process.env.AUTOTQFT_FILE_CONFIG!
   // Only the PBS control client may use the operator's SSH agent. Scientific
   // commands receive neither its socket nor the host's inference credentials.
-  const pbs = JSON.parse(readFileSync(config, 'utf8')).pbs !== undefined
+  const grants = JSON.parse(readFileSync(config, 'utf8'))
+  const controlSSH = grants.pbs !== undefined || grants.remote !== undefined
   return await new Promise((resolve, reject) => {
     const child = spawn(process.env.AUTOTQFT_PYTHON!, ['-B', join(checkout, 'integrations/dsh/research_files.py'), config], {
       env: { ...runtimeEnvironment(process.env),
-        ...(pbs && process.env.SSH_AUTH_SOCK ? { SSH_AUTH_SOCK: process.env.SSH_AUTH_SOCK } : {}),
+        ...(controlSSH && process.env.SSH_AUTH_SOCK ? { SSH_AUTH_SOCK: process.env.SSH_AUTH_SOCK } : {}),
         PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' },
       stdio: ['pipe', 'pipe', 'pipe'],
     })
@@ -115,9 +116,15 @@ export function apply(ctx: Context): void {
       process.exit(process.exitCode)
     }, 6000).unref()
   })
-  const config = JSON.parse(readFileSync(process.env.AUTOTQFT_FILE_CONFIG!, 'utf8')) as { workspace: string; read_paths: string[]; pbs?: unknown }
+  const config = JSON.parse(readFileSync(process.env.AUTOTQFT_FILE_CONFIG!, 'utf8')) as {
+    workspace: string; read_paths: string[]; pbs?: unknown
+    remote?: { workspace: string; read_paths: string[] }
+  }
+  const scientificFiles = config.remote ?? config
+  const destination = config.remote ? 'remote file owner and its explicitly configured computation backend; state arrays remain remote'
+    : config.pbs === undefined ? 'local command pool' : 'explicitly assigned PBS allocation; shared files retain their original paths'
   ctx.systemPrompt.section({ name: 'autotqft:selected-files', order: 4900,
-    text: `Research workspace: ${config.workspace}\nSelected read-only originals and API documentation:\n${config.read_paths.join('\n')}\nExecution destination: ${config.pbs === undefined ? 'local command pool' : 'explicitly assigned PBS allocation; shared files retain their original paths'}. Use research_* tools. Python runs without network or credentials and can read only selected files and its configured runtime. Scientific results remain ordinary files, independent of host sessions and execution records. The task supplies the scientific question and role; these tools impose no research method or phase verdict. Unavailable control observations do not mean failed computation. Inspect original jobs after re-entry; do not duplicate an uncertain submission.` })
+    text: `Research workspace: ${scientificFiles.workspace}\nSelected read-only originals and API documentation:\n${scientificFiles.read_paths.join('\n')}\nExecution destination: ${destination}. Use research_* tools. Python runs without network or credentials and can read only selected files and its configured runtime. Scientific results remain ordinary files, independent of host sessions and execution records. The task supplies the scientific question and role; these tools impose no research method or phase verdict. Unavailable control observations do not mean failed computation. Inspect original jobs after re-entry; do not duplicate an uncertain submission.` })
   let returned = false
   for (const tool of tools) ctx.tools.register(defineTool({
     name: `research_${tool.operation}`, description: tool.description, parameters: tool.parameters,

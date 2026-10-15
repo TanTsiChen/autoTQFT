@@ -389,6 +389,14 @@ use placeholders and runtime configuration interfaces.
 
 ## Validation
 
+When the configured remote cluster is available, submit all numerical tests
+there, including the numerical parts of full-chain agent tests. Keep inference
+credentials on the local host and numerical arrays at the remote scientific
+workspace. Pure build, filesystem and control-layer checks may run locally.
+Report unavailable cluster access; do not silently fall back to local numerical
+computation. Theory and numerical environments and host assignments remain
+separate operator selections.
+
 Run focused tests for the exact changed proposition. Structural checks:
 
 ```sh

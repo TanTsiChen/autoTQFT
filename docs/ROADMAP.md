@@ -1143,6 +1143,16 @@ separate difficult Read--Rezayi cut study, does not establish that coverage:
 | Honeycomb spinless fermion | Native fermionic signs, retained-state accuracy and coverage, cut preparation and MES/S; any T route must separately establish its boundary/spin-structure conventions. |
 | Toric code and both gapped Ising cases | Exact arithmetic/convention controls and conventional-order counterexamples; do not substitute these for interacting-model evidence or require expensive modular measurements after a justified conventional conclusion. |
 
+The completed [local seam tests](reports/numerical-direct-t-paths-2026-10-14.md)
+and [covariant rotation control](reports/numerical-covariant-action-2026-10-15.md)
+separate numerical transport convergence from physical applicability. The
+anisotropic interacting positive qualifies a finite mixed-rotation route,
+not direct Dehn T or general-role adoption. Do not spend the next allocation
+on finer versions of the completed meshes. A new direct-T experiment needs
+a distinct physical deformation/closure argument and a discriminating control,
+compared with the selected #148/#155 preparation duty. Suitable S and
+conditional relative-spin evidence remain usable.
+
 Review existing trajectories and reuse valid scientific states before choosing
 new calculations. Run affected focused numerical controls, then target-blind
 general-role method/interpretation episodes across the three interacting

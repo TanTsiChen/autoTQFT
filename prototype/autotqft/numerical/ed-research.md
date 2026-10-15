@@ -118,13 +118,18 @@ and the number/positions of factors on either side are finite-cut information,
 not an automatic quality score. Review them before attributing a large change
 in an overlap matrix to state accuracy or ordering more eigenstates.
 
-For an operation-based S/T extraction, justify the operation and its action on
-cycles and on the selected states. A microscopic rotation is not automatically
-S or T, and an arbitrary shear is not a demonstrated Dehn twist. This is one
-route: other extraction methods have their own assumptions and required data,
-and need not use MES. Absence of a qualified operation does not prove T is
-inaccessible by every method. Use an applicable qualified extraction relation;
-missing T can leave identity unresolved while intrinsic order remains supported.
+T extraction depends on the model, finite geometry, boundary conditions and
+method; it is not a mandatory successful measurement on every model. For an
+operation-based S/T extraction, justify the operation and its action on cycles
+and on the selected states. A microscopic rotation is not automatically S or T,
+and an arbitrary shear is not a demonstrated Dehn twist. Other methods have
+their own assumptions and required data, and need not use MES. Explain whether
+the tested route is inapplicable, the available numerical/finite-size evidence
+is insufficient, or a needed method is not yet implemented. None establishes
+that T is inaccessible by every method. Distinguish conditional relative spins
+from a full T with a specified common-phase convention. Missing T can leave
+identity unresolved while intrinsic order remains supported; it is not physical
+counterevidence.
 
 For a physically justified deforming-Hamiltonian route,
 `modular.subspace_parallel_transport` composes chronological overlaps of

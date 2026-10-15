@@ -747,6 +747,18 @@ native calculations. The small-array `modular.subspace_parallel_transport`
 operation passes independent ED/native-MPS controls and replays a nonqualifying interacting
 shear. Engineered toric paths qualify computation; general interacting Dehn
 extraction and autonomous use remain open under #293.
+The [direct-path follow-up](docs/reports/numerical-direct-t-paths-2026-10-14.md)
+now records a translation-reversal obstruction and a distinct three-cell
+seam loop whose stable phase still lacks a qualified low multiplet.
+A separate [covariant rotation experiment](docs/reports/numerical-covariant-action-2026-10-15.md)
+on a 24-site anisotropic interacting HCB model retains useful finite conditional
+S/T without exact rotation symmetry of the initial Hamiltonian. Forty-seven
+physical columns, eight directly checked MES candidates and mesh/action controls
+pass independent receiving. Path, cut and vacuum-label dependence remain
+explicit. This is a mixed rotation operation, not direct Dehn T, autonomous
+adoption or release #136. The selected experiments are complete; #293 remains
+a physical-method qualification duty, not a request to keep refining these meshes.
+
 The [testset-1 follow-up](docs/reports/numerical-set1-modular-qualification-2026-10-14.md)
 now covers all three interacting models with independent finite controls and
 completed target-blind retained-state episodes. A physical C6 honeycomb control

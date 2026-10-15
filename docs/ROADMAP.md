@@ -1104,6 +1104,54 @@ The [entry closeout](reports/numerical-entry-closeout-2026-10-14.md) and
 readers and admitted-job recovery without inheriting old producer protocols.
 Issues #139/#140/#146/#156 are closed at that finite scope; broader scientific
 research and release #136 remain separate.
+Next method work addresses the retained interacting-state/cut questions and
+physical Dehn-twist extraction in #293. The
+[qualification of native-MPS cuts and subspace parallel transport](reports/numerical-native-cut-transport-qualification-2026-10-14.md)
+adds original-state measurement evidence and `modular.subspace_parallel_transport`;
+toric-code controls, including engineered perturbations, are development
+oracles rather than general research acceptance. Qualify useful interacting
+paths and actual general-role use before closing that capability. The primary
+multi-model qualification uses [testset 1](../harness/benchmarks/numerical/set-1/README.md),
+including all three non-exact interacting models; one successful model, or the
+separate difficult Read--Rezayi cut study, does not establish that coverage:
+
+| Evaluator case | Scientific question for the next focused qualification |
+| --- | --- |
+| Honeycomb hard-core boson | Stable MES/S across useful cuts and geometries; compare a justified physical-action or deformation route with the available conditional spin information, retaining any unresolved branches. |
+| Checkerboard hard-core boson | Larger candidate-frame MES/S and cut dependence; investigate T only with a justified physical operation or deformation, not by identifying a spatial rotation with a Dehn twist. |
+| Honeycomb spinless fermion | Native fermionic signs, retained-state accuracy and coverage, cut preparation and MES/S; any T route must separately establish its boundary/spin-structure conventions. |
+| Toric code and both gapped Ising cases | Exact arithmetic/convention controls and conventional-order counterexamples; do not substitute these for interacting-model evidence or require expensive modular measurements after a justified conventional conclusion. |
+
+Review existing trajectories and reuse valid scientific states before choosing
+new calculations. Run affected focused numerical controls, then target-blind
+general-role method/interpretation episodes across the three interacting
+models; integrated six-model Hamiltonian-to-result qualification remains the
+separate #136 step. State preparation and measurement qualification remain
+distinct for ED and finite DMRG. Model labels, reference matrices and successful
+parameter recipes stay with the evaluator, not in the production harness.
+Record actual positive extraction and remaining limitations for each model;
+neither a generic overlap-transport pass nor three qualified non-results
+establishes a useful physical T capability. T need not be available for every
+model or geometry. Keep this work independent of long preparation or integrated
+E2E campaigns.
+The [three-model focused qualification](reports/numerical-set1-modular-qualification-2026-10-14.md)
+records the independent numerical controls, physical-rotation experiment and
+general-role receiving separately; none silently closes the Dehn-path gap.
+The [seam-path follow-up](reports/numerical-seam-path-qualification-2026-10-14.md)
+adds actual interacting deformations and autonomous discovery/use of the
+available C6 action. The tested seam paths expose physical limitations after
+numerical accuracy and mesh checks. Select the next #293 experiment to address
+that physical path/geometry question; another optimizer refinement, larger
+state count or nearly unitary overlap matrix is not by itself progress toward
+modular-T applicability. The positive retained-state action episode does not
+qualify a Dehn path or a fresh Hamiltonian study.
+The [direct-overlap/rotation receiving](reports/numerical-direct-t-paths-2026-10-14.md)
+also checks raw common-factor behavior and a successful-rotation geometry's
+seam path. Fixed-momentum continuation still exchanges C2 symmetry sectors,
+as confirmed by two meshes and cold receiving. The next experiment must address physical deformation or
+boundary-action applicability; those controls do not justify another automatic
+size, state-count or mesh escalation. Finite phase structure remains available
+for interpretation, without promoting a convenient branch to measured T.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3
@@ -1154,7 +1202,9 @@ dimensions, S and topological spins/relative T. Gap, splitting, cross-size and
 geometry analysis and necessary local diagnostics establish the physical
 premises. MES and physical actions are extraction methods. Derived fusion and
 c_minus modulo 8 remain dependent consistency checks. Do not expand this target
-into general physical response or adiabatic-transport development.
+into a separate general physical-response programme. Physically justified
+Berry holonomy calculations, including Dehn-twist paths, for the declared
+modular data are within this scope.
 
 Release requires three kinds of actual evidence:
 
@@ -2009,7 +2059,8 @@ native dependency build or larger lattice is required merely to accompany
 the receiving commit.
 
 Further method or cost work must resolve a measured obstacle to the listed
-topological extraction or its necessary diagnostics. General transport,
+topological extraction or its necessary diagnostics. Modular Berry/Dehn-twist
+extraction is in scope; unrelated general transport,
 additional response observables and disk-backed sweeping are not independent
 development targets. Current HDF5 persistence is not disk-backed sweeping.
 No new eigensolver, management layer, mandatory paper-size reproduction or

@@ -195,6 +195,13 @@ retain that resolution limit rather than interpreting roundoff as a positive
 leakage or certified exact preservation. Nonorthogonal MES rays need their
 actual source metric, not an identity-metric substitution.
 
+For a justified Hamiltonian path, native inter-frame overlaps can also feed
+`modular.subspace_parallel_transport`. Those frames must be orthonormal in
+their actual native metric and expressed in matching physical coordinates. Keep MPS solve
+accuracy and any alignment truncation distinct from path-step refinement.
+Supply the actual endpoint identification; the small-matrix operation neither
+constructs that physical path nor certifies it as a modular transformation.
+
 Reconstruct a selected ray with `mps_mes.combine(result['frame'],
 result['coordinates'][:, column])`; independent native entropy uses the returned
 `basis` and prefix `range(result['bond'])`. This is useful for a new contraction

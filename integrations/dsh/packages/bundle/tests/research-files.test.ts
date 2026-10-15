@@ -1,11 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import { runtimeEnvironment } from '../src/research-files.js'
-import { parse, prepareFileGrants } from '../src/launch.js'
+import { fileResume, parse, prepareFileGrants } from '../src/launch.js'
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
 describe('ordinary file research host', () => {
+  it('reuses only an unfinished file-role native home', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'files-native-context-')))
+    try {
+      const home = join(root, 'home'); mkdirSync(home)
+      const launch = { program: 'research-files', mode: 'run', dsh_home: home }
+      const grants = { workspace: '/science', read_paths: ['/original'] }
+      writeFileSync(join(root, 'launch.json'), JSON.stringify(launch))
+      writeFileSync(join(root, 'file-grants.json'), JSON.stringify(grants))
+      writeFileSync(join(root, 'native-session.json'), JSON.stringify({ session_id: 'file-session', start_seq: 0 }))
+      expect(fileResume(root)).toEqual({ home, grants })
+      writeFileSync(join(root, 'launch.json'), JSON.stringify({ ...launch, program: 'lattice-proposal' }))
+      expect(() => fileResume(root)).toThrow('unfinished research-files')
+      writeFileSync(join(root, 'launch.json'), JSON.stringify(launch))
+      writeFileSync(join(root, 'delivered.json'), '{}')
+      expect(() => fileResume(root)).toThrow('unfinished research-files')
+    } finally { rmSync(root, { recursive: true, force: true }) }
+  })
   it('keeps authentication and unrelated role configuration out of command execution', () => {
     expect(runtimeEnvironment({ PATH: '/runtime/bin', LANG: 'en_US.UTF-8', HOME: '/personal',
       CODEX_HOME: '/account', OPENAI_API_KEY: 'test-only-secret', AUTOTQFT_COMPARISON_TASK: '/target',

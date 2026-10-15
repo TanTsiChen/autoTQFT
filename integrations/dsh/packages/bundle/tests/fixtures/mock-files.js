@@ -18,13 +18,22 @@ class FileMock extends LlmAdapter {
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const completed = results.some(r => r.status === 'completed')
+    const priorCalls = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-call'))
+    const working = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'working'
+    const resumed = working && priorCalls.some(call => call.name === 'research_pause')
     let operation, args
-    if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'pause') {
+    if (working && !resumed && this.step === 2) {
+      operation = 'pause'; args = { reason: 'The original control was submitted; inspect that job after review.', review_after_seconds: .08 }
+    } else if (resumed && this.step === 0) {
+      if (!priorCalls.some(call => call.name === 'research_run') || !priorCalls.some(call => call.name === 'research_write'))
+        throw new Error('The original command and file creation are missing from native context')
+      operation = 'job'; args = { name: 'control' }
+    } else if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'pause') {
       if (this.step !== 0) throw new Error('Inference resumed after an accepted pause')
       operation = 'pause'; args = { reason: 'Initialization reviewed; inspect original output at next review.', review_after_seconds: .08 }
-    } else if (this.step === 0) {
+    } else if (!resumed && this.step === 0) {
       operation = 'write'; args = { path: 'check.py', text: `import os\nfrom pathlib import Path\nassert not any(k in os.environ for k in ('CODEX_HOME','AUTOTQFT_CODEX_HOME','OPENAI_API_KEY','AUTOTQFT_COMPARISON_TASK'))\nassert Path(${JSON.stringify(process.env.AUTOTQFT_MOCK_FILES_INPUT)}).read_text() == 'selected original'\nPath('observation.txt').write_text('read selected original; authentication absent')\nprint('COMPLETED_CONTROL')\n` }
-    } else if (this.step === 1) {
+    } else if (!resumed && this.step === 1) {
       operation = 'run'; args = { name: 'control', script: 'check.py', memory_bytes: 67108864, threads: 1 }
     } else if (!completed) {
       const failure = results.find(r => ['failed', 'stopped', 'interrupted'].includes(r.status))
@@ -38,7 +47,8 @@ class FileMock extends LlmAdapter {
       operation = 'finish'; args = { report: 'assessment.md' }
     }
     this.step++
-    const id = ToolCallId(`files-${this.step}`), name = `research_${operation}`, text = JSON.stringify(args)
+    const ordinal = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-call')).length + 1
+    const id = ToolCallId(`files-${ordinal}`), name = `research_${operation}`, text = JSON.stringify(args)
     yield { type: 'block-start', index: 0, blockType: 'tool-call' }
     yield { type: 'tool-call-delta', index: 0, id, name, argumentsDelta: text }
     yield { type: 'block-end', index: 0, block: { type: 'tool-call', id, name, arguments: text } }

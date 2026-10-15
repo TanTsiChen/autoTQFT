@@ -667,7 +667,8 @@ from a shorter entry. A real retained-state inquiry delivers without a new solve
 arrays pass receiving. One native operator-name mistake is self-recovered.
 The local test now uses production's existing first-entry/continuation boundary.
 This qualifies useful operation discovery, not reduced total token cost or live
-pause behavior. The finite #119/#147 scope awaits numerical-owner closure;
+pause behavior. Finite operation-use #119 and role/help #147 are closed, including the
+separately qualified modular-help publication in merged #294;
 broader research decisions and integrated release #136 remain open.
 The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
 is independently reviewed and receives the merged #290 cutover at `9035dbb03`.
@@ -702,10 +703,21 @@ conventional-order conclusion without interpreting cat entropy or cross-cut
 overlap as topological data. All 11 commands complete without agent API errors;
 the episode takes 1157.676 seconds, including 145.330 summed command seconds.
 No inference correction, new policy or solver change is made. The result is
-published separately as #291. #119/#147 await numerical-owner finite closeout after the merged
-#287/#288 receiving; they do not require universal API perfection
-or a causal token-saving experiment. Quantitative selected-sector ED/MPS cost
+merged separately as #291. The received #287/#288/#291 evidence closes
+finite operation-use #119 and role/help #147 after merged #294.
+Neither requires universal API perfection or a causal token-saving experiment. Quantitative selected-sector ED/MPS cost
 comparison and harder low-energy uncertainty remain #148 work, separate from #136.
+The [spectral/MES follow-through](docs/reports/numerical-followthrough-mes-receiving-2026-10-14.md)
+is independently received: the original incomplete capped-boson window now
+has an observed fixed-charge exterior separation of 0.06192249, and direct
+physical receiving checks 45 MES rays across three contrasting cases.
+Actual comparison and lattice-proposer consumers in merged #300 preserve
+the surviving two-cut evidence and withdrawn third-cut interpretations.
+This is retained-study continuation, not a fresh release or adoption of the
+experimental action helpers. Finite operation-use #119 and conditional
+delivery #154 are closed; broader #148/#155, physical T #293 and release #136
+remain open.
+
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

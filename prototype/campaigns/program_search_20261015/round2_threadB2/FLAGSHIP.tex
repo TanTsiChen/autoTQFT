@@ -1,0 +1,352 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newcommand{\C}{\mathcal C}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\rk}{\operatorname{rank}}
+\newtheorem{conjecture}{Provisional conjecture}
+\newtheorem{proposition}{Proposition}
+\title{Round 2, thread B2: a possible algebra-length bound\protect\\
+for fusion multiplicities on condensation walls}
+\author{Research card ledger}
+\date{16 October 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} One provisional survivor from 21 cards. No new theorem
+or certified-new conjecture is claimed. The universal assertion below has
+neither a proof nor a counterexample in this report. A targeted but incomplete
+literature check was performed. The search for a flagship remains unresolved.
+No statement here uses weak integrality or a Witt-class hypothesis.
+
+\section{The statement and its physical meaning}
+
+Let $\C$ be a unitary modular tensor category over $\mathbb C$. A
+\emph{connected etale algebra} $A$ is a commutative separable algebra object
+with $\dim\Hom_{\C}(\mathbf1,A)=1$. Write
+\[
+ A\cong\bigoplus_{i\in\Irr(\C)}a_iX_i,
+ \qquad L(A)=\sum_i a_i,
+ \qquad M(\C)=\max_{i,j,k}\dim\Hom_\C(X_i\otimes X_j,X_k).
+\]
+$L(A)$ is the ordinary length of the underlying object, counting multiplicity.
+It is neither the number of supported labels nor $\FPdim(A)$.
+
+The category $\D=\C_A$ of all right $A$-modules is a fusion category under
+$\otimes_A$. Its unit is $A$, and its dimension convention is
+$\FPdim_\D(M)=\FPdim_\C(U(M))/\FPdim_\C(A)$. It describes the wall sectors,
+including confined ones. The braided local subcategory $\C_A^0$ describes the
+deconfined child bulk. These must not be conflated. Nor is $\C_A$ the full
+Morita-dual category ${}_A\C_A$ of all bimodules.
+
+\begin{conjecture}[C15: algebra-length amplification]
+For every such pair $(\C,A)$,
+\begin{equation}\label{eq:guess}
+ \boxed{\quad M(\C_A)\ \leq\ L(A)\,M(\C).\quad}
+\end{equation}
+\end{conjecture}
+
+Because local modules form a full fusion subcategory, the same upper bound
+would hold for $M(\C_A^0)$. The all-module version is the proposed flagship.
+It predicts that a wall junction with multiplicity $m$ requires at least
+$\lceil m/M(\C)\rceil$ vacuum branching channels. It is an operation-relative
+bound; it is not the dimension--rank budget in the supplied exemplar.
+
+\section{What is already elementary, and where the gap lies}
+
+Let $F(X)=X\otimes A$ be tensor induction and let $U$ forget the module action.
+Every simple of $\D$ occurs in $F(X_i)$ for some parent simple $X_i$. If
+$a,b,c\in\Irr(\D)$ occur in $F(X_i),F(X_j),F(X_k)$ respectively, then
+\begin{align}
+ N_{ab}^{c}
+ &\leq \dim\Hom_\D(F(X_i)\otimes_A F(X_j),F(X_k))\nonumber\\
+ &=\dim\Hom_\C(X_i\otimes X_j,X_k\otimes A)\nonumber\\
+ &=\sum_s a_s\sum_l N_{ij}^{l}N_{ks}^{l}.\label{eq:hom}
+\end{align}
+This is standard induction and adjunction, not a conjecture
+\cite{Kong,EGNO}. In particular it gives the computable general bound
+\[
+ M(\D)\leq K(\C,A):=
+ \max_{i,j,k}\sum_s a_s\sum_lN_{ij}^{l}N_{ks}^{l}.
+\]
+The conjecture replaces this potentially large overlap of fusion channels by
+$L(A)M(\C)$. No valid argument for this replacement is known here.
+
+\begin{proposition}[Simple-current case; C14]
+If $A=\bigoplus_{h\in H}h$ for an isotropic group of invertible objects, then
+\eqref{eq:guess} holds for all right modules, including resolved fixed points.
+\end{proposition}
+\begin{proof}
+Each $X_k\otimes h$ is simple. Thus the final expression in
+\eqref{eq:hom} is $\sum_{h\in H}N_{ij}^{kh}\leq |H|M(\C)$.
+The choice of lifts only requires occurrence as a summand; it does not require
+free orbits or irreducible induction. Since $L(A)=|H|$, this proves the claim.
+\end{proof}
+
+For example, the elementary $K$ values for the E6, E8 and $G_2{}_3$
+condensates are respectively $6,24,11$, while the conjectured bounds are
+$2,4,4$. Therefore the elementary proof does not explain those tests.
+
+\section{Exact evidence table}
+
+Every complete boundary-fusion test is shown below. In the D rows
+$A=0+k$. E6 uses $0+6$; E8 uses $0+10+18+28$. In standard $G_2$ weight
+coordinates, the algebras at levels 3 and 4 are $\mathbf1+(1,1)$ and
+$\mathbf1+(3,0)$. For $SU(3)_5$, $A=(0,0)+(2,2)$.
+
+\begin{center}\small
+\begin{longtable}{lrrrrrrr}
+\toprule
+Parent/algebra & $r_\C$ & $r_\D$ & $M_\C$ & $L$ & $M_\D$ & $LM_\C$ & $K$\\
+\midrule\endhead
+$SU(2)_4$, D &5&4&1&2&1&2&2\\
+$SU(2)_8$, D &9&6&1&2&2&2&2\\
+$SU(2)_{12}$, D &13&8&1&2&2&2&2\\
+$SU(2)_{16}$, D &17&10&1&2&2&2&2\\
+$SU(2)_{20}$, D &21&12&1&2&2&2&2\\
+$SU(2)_{24}$, D &25&14&1&2&2&2&2\\
+$SU(2)_{28}$, D &29&16&1&2&2&2&2\\
+$SU(2)_{32}$, D &33&18&1&2&2&2&2\\
+$SU(2)_{36}$, D &37&20&1&2&2&2&2\\
+$SU(2)_{40}$, D &41&22&1&2&2&2&2\\
+$SU(2)_{10}$, E6 &11&6&1&2&2&2&6\\
+$SU(2)_{28}$, E8 &29&8&1&4&3&4&24\\
+$G_2{}_3$ &6&4&2&2&3&4&11\\
+$G_2{}_4$ &9&6&3&2&2&6&28\\
+$SU(3)_5$, E5 &21&12&2&2&1&4&15\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+These are 15 distinct condensations, not 15 unrelated mechanisms. Ten D
+entries are already covered by the proposition. The five exceptional entries
+are the additional evidence. Ten entries attain equality. A non-counterexample
+is not proof, and repeated levels do not provide statistical confidence.
+The machine-readable table is \texttt{results/flagship\_evidence.json}.
+
+\subsection*{How the exceptional rings were obtained}
+For E6 and E8, integer graph adjacency gives the complete $SU(2)$ nimrep via
+$n_{j+1}=Gn_j-n_{j-1}$. A cyclic graph vertex determines the self-fusion
+matrices as polynomials in $G$. The resulting nonnegative integer rings,
+their induction maps, and all fusion identities are verified. Existence of
+the corresponding module tensor categories is the ADE construction
+\cite{KO,Ostrik}; the arithmetic reconstruction does not replace that theorem.
+
+For $G_2$ the script enumerates its twelve Weyl transformations, forms the
+alternating modular matrix in a rational cyclotomic field, and applies
+Verlinde exactly. At level 3 the boundary ring is the established
+$\mathbb Z_3+3$ near-group ring:
+\[
+ g^3=1,\qquad g\rho=\rho g=\rho,\qquad
+ \rho^2=1+g+g^2+3\rho.
+\]
+The two nonidentity invertibles have identical restriction columns; the full
+induction homomorphism is nevertheless checked. At level 4 the local group
+is $\mathbb Z_4=\langle p\rangle$ and the other simples $x,y$ are self-dual,
+with $px=y$, $py=x$ and
+\[
+ x^2=y^2=1+p^2+2x+2y,\qquad xy=p+p^3+2x+2y.
+\]
+The two unresolved restriction columns are $p,p^3$. The local $D_7{}_1$
+group, free induced objects, and rigidity resolve them. All products and
+induction identities are checked. These module categories are the conformal
+constructions of \cite{CRT,Hill}; no fresh associator construction is claimed.
+
+For $SU(3)_5$ the tensor is obtained by affine Weyl folding using exact
+Gelfand--Tsetlin weight multiplicities, independently checked against the
+fundamental Pieri rule. Factoring the induction Gram matrix yields a full-rank
+branching matrix, which forces the entire boundary ring over $\mathbb Q$;
+its coefficients are nonnegative integers and have maximum one. This uses
+the known E5 algebra \cite{Gannon}. A separate presentation of the E5 based
+ring is a consistency control, not an additional category sample.
+
+\section{Attempted counterexamples and sharpness}
+
+\paragraph{Fixed points.}
+The complete D-even rings include their two resolved fixed-point simples.
+No violation occurs at levels $4,8,\ldots,40$. The weaker story that only
+fixed points create multiplicity is false: in the local part of $SU(2)_{12}$,
+\[
+ N_{[4],[4]}^{[4]}=N_{44}^{4}+N_{44}^{8}=2,
+\]
+and all three orbits have trivial stabilizer. Free local channels were
+additionally scanned at levels $4,8,\ldots,80$; that scan does not compute
+every fixed-point coefficient at the higher levels.
+
+\paragraph{Noninvertible condensates.}
+E6 is sharp despite a noninvertible summand. E8 allows larger fusion-channel
+overlap but reaches only $3$ against the proposed $4$. The near-group output
+of $G_2{}_3$ was specifically tested because its self-fusion multiplicity
+$3$ exceeds the parent's maximum $2$. The two further exceptional rings
+in the table also pass. These five cases do not exhaust noninvertible
+condensations or exotic module categories.
+
+\paragraph{Products force a linear scale.}
+For $SU(2)_8$ with $A=0+8$, the all-module coefficient
+$N_{[2],[3]}^{[3]}=2$ is sharp. This involves a confined sector, whereas the
+local example above starts at level 12. Taking $t$ Deligne products gives
+\[
+ M(\C^{\boxtimes t})=1,\quad
+ L(A^{\boxtimes t})=\FPdim(A^{\boxtimes t})=2^t,\quad
+ M((\C_A)^{\boxtimes t})=2^t.
+\]
+Thus no universal $o(L)$ replacement of the proposed factor can hold.
+In particular C21's $\sqrt{\FPdim(A)}$ guess is false already at $t=1$.
+Product closure is a proof of this sharpness statement, not extra empirical
+evidence for the universal inequality.
+
+\paragraph{A tempting second flagship was elementary.}
+The cards also proposed that
+$\Delta(A)=\FPdim(A)-\dim\End_\C(A)$ is either zero or at least one.
+It has a two-line proof. Adjunction and semisimplicity give
+\[
+ F(A)\cong\mathbf1^{\oplus Q(A)}\oplus Y,
+ \qquad Q(A)=\dim\End_\C(A),
+ \qquad\Delta(A)=\FPdim(Y).
+\]
+If $Y\ne0$, its dimension is at least one. The diagonal Ising algebra
+attains $\Delta=1$. We mark C17 and C18 TRIVIAL and do not retain a second
+flagship. The noncommutative control $\End(\tau)=1+\tau$ in Fibonacci has
+deficit $\varphi-1\in(0,1)$, illustrating why the tensor-induction hypothesis
+matters.
+
+\section{What a proof would imply}
+
+A proof would put a sharp combinatorial cost on producing fusion
+multiplicity at a condensation wall. If the bulk is multiplicity-free and
+the algebra has length two, every wall coefficient would be at most two,
+regardless of the wall's rank or quantum dimensions. More generally a
+specified wall spectrum with maximum $m$ could rule out every candidate
+condensate of length less than $\lceil m/M(\C)\rceil$ without solving for its
+multiplication. The local child would obey the same restriction. The product
+family shows that the linear dependence cannot be improved in general.
+
+This would not construct a new TQFT, classify algebras, or supply an existence
+criterion. It would be a necessary quantitative constraint on a physical
+construction already specified by an actual algebra.
+
+\section{Smallest unresolved case and a kill procedure}
+
+Length one is the unit algebra, so the first unresolved \emph{parameter
+slice of this report} is
+\[
+ A=\mathbf1\oplus X,\quad X\text{ noninvertible},\quad
+ M(\C)=1:\qquad M(\C_A)\stackrel{?}{\leq}2.
+\]
+A boundary coefficient $3$ would be the smallest possible violation in
+$(L,M(\C),M(\C_A))=(2,1,3)$. E6 shows that the bound two is attained.
+This is not a claim that the slice is a new open problem in the literature.
+No globally smallest-rank open UMTC, and no named category known to realize
+this violation, was identified. The report does not relabel a missing
+calculation as a mathematically open existence question.
+
+The most plausible mathematical kill is a noninvertible short algebra with
+large overlaps in \eqref{eq:hom}, perhaps in an exceptional or exotic-center
+construction, where a boundary coefficient survives above $LM(\C)$.
+One cheap search step is especially clean: if parent simples $i,j,k$ have
+irreducible free inductions, then \eqref{eq:hom} is an equality for that
+triple. A value greater than $LM(\C)$ is then a counterexample once the
+algebra's existence has been established. Reducible induction instead
+requires genuine fixed-point/module resolution; the large Hom bound alone
+does not refute the conjecture.
+
+The fastest novelty kill would be an existing central-tensor-functor theorem
+that already bounds this maximum by the length of the right adjoint's image
+of the unit. Our elementary argument does not do so, but the literature
+check is not strong enough to exclude such a theorem.
+
+\section{Literature check and its limits}
+
+The actual search record is \texttt{results/literature.json}. Shell HTTPS
+could not resolve arXiv; native Chrome accessibility access did work for
+several searches and two primary texts. Queries included ``fusion
+multiplicities'' with ``condensation'' and ``tensor functor'', and ``fusion
+coefficient bound module category length algebra condensation''.
+
+Hill's 2026 paper \cite{Hill}, especially its introduction, \S2.1 and \S5,
+was inspected for the $G_2$ module constructions and standard induction
+facts. No general algebra-length bound was found in those portions.
+Zhang's recent paper \cite{Zhang} was inspected in its abstract, introduction,
+and beginning of the categorical review. Its advertised bound is an entropic
+order-parameter bound governed by quantum dimension and an operator-algebra
+index; it is not \eqref{eq:guess}. This does not certify that every later
+statement in that paper was checked.
+
+Search metadata also located Kikuchi's low-rank etale-algebra classification
+\cite{Kikuchi}. Its full text was not successfully inspected; no complete
+low-rank theorem for our conjecture is inferred from it. A recent paper
+on Grothendieck rings of module categories over Drinfeld doubles appeared
+only as an unreviewed search lead. The standard ADE, $SU(3)$, and induction
+references below are provenance, not a claim to have re-read their full
+texts in this session. A complete novelty check remains necessary.
+
+\section{Non-claims and exact-data scope}
+
+The broader card search computed 44 $SU(2)$ physical invariant matrices
+through level 28; full $SU(3)$ fusion at levels 1--9; four $SU(3)$ conformal
+branching fixtures at levels 3,5,9,21; six small quantum-double ranks; a full
+$D(S_3)$ fusion tensor; Ising and 14 TY sign fixtures; pointed binary
+boundaries through four layers; and all 115 supplied based rings.
+Those counts are not 115 or more independent tests of the flagship.
+
+For $SU(3)_{21}$ only dimensions, twists, and conformal branching are built.
+The four conformal fixtures check exact dimensions and twist compatibility;
+their $S$ intertwining is not independently replayed. The TY tests check a
+Fourier associator block and its standard second indicator, not all
+pentagons. Except for $S_3$, the double fixtures compute centralizer/class
+counts rather than complete double fusion. Canon verification establishes
+based-ring identities only. No generic categorical realization, complete
+modular-invariant classification, higher-genus representation calculation,
+or full associator validation is asserted.
+
+\section{Reproduction}
+Run from the delivered directory:
+\begin{verbatim}
+<conda init script>
+conda activate <local-python-env>
+python scripts/build_data.py
+python scripts/exceptional.py
+python scripts/audit_results.py
+\end{verbatim}
+The scripts use integer matrices, rational coefficients, and explicit
+cyclotomic quotient rings. No floating-point rounding decides a fusion
+coefficient or verdict. The final audit replays saved induction identities,
+checks the five exceptional associativity tensors by independent scalar
+summation, checks sharpness/counterexample arithmetic, and writes the
+evidence table, coverage record, and JSON hashes. Arithmetic verification
+supports the displayed finite cases, not the universal conjecture.
+
+\begin{thebibliography}{99}
+\bibitem{Kong} L. Kong, \emph{Anyon condensation and tensor categories},
+Nucl. Phys. B 886 (2014), \href{https://arxiv.org/abs/1307.8244}{arXiv:1307.8244}.
+\bibitem{EGNO} P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik,
+\emph{Tensor Categories}, AMS Mathematical Surveys and Monographs 205 (2015).
+\bibitem{KO} A. Kirillov Jr., V. Ostrik, \emph{On a q-analogue of the McKay
+correspondence and the ADE classification of sl2 conformal field theories},
+Adv. Math. 171 (2002),
+\href{https://arxiv.org/abs/math/0101219}{arXiv:math/0101219}.
+\bibitem{Ostrik} V. Ostrik, \emph{Module categories, weak Hopf algebras and
+modular invariants}, Transform. Groups 8 (2003),
+\href{https://arxiv.org/abs/math/0111139}{arXiv:math/0111139}.
+\bibitem{Gannon} T. Gannon, \emph{The classification of affine SU(3) modular
+invariant partition functions}, Commun. Math. Phys. 161 (1994), 233--263.
+\bibitem{CRT} R. Coquereaux, R. Rais, E. H. Tahri, \emph{Exceptional quantum
+subgroups for the rank two Lie algebras B2 and G2}, J. Math. Phys. 51 (2010).
+\bibitem{Hill} C. Kennedy Hill, \emph{Type G2 Quantum Subgroups from Graph
+Planar Algebra Embeddings},
+\href{https://arxiv.org/abs/2601.05381}{arXiv:2601.05381} (2026).
+\bibitem{Zhang} H.-C. Zhang, \emph{Connecting the tensor-categorical
+formulation of anyon condensation with operator algebras and entropic order
+parameters}, \href{https://arxiv.org/abs/2608.12157}{arXiv:2608.12157v3} (2026).
+\bibitem{Kikuchi} K. Kikuchi, \emph{Classification of connected etale algebras
+in multiplicity-free modular fusion categories up to rank nine},
+\href{https://arxiv.org/abs/2404.16125}{arXiv:2404.16125} (2024).
+Bibliographic search lead; full text not inspected here.
+\end{thebibliography}
+\end{document}

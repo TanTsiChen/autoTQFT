@@ -1,0 +1,1620 @@
+[
+  {
+    "classes": [
+      {
+        "centralizer_class_count": 2,
+        "centralizer_order": 2,
+        "class_size": 1,
+        "representative": [
+          0,
+          1
+        ]
+      },
+      {
+        "centralizer_class_count": 2,
+        "centralizer_order": 2,
+        "class_size": 1,
+        "representative": [
+          1,
+          0
+        ]
+      }
+    ],
+    "cyclic_subgroup_algebras": [
+      {
+        "deficit": 0,
+        "index_dim_A": 2,
+        "subgroup": [
+          [
+            0,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      },
+      {
+        "deficit": 0,
+        "index_dim_A": 1,
+        "subgroup": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "vacuum_norm_squared": 1
+      }
+    ],
+    "global_dimension_double": 4,
+    "group": "C2",
+    "order": 2,
+    "rank_double": 4,
+    "rank_electric_boundary": 2
+  },
+  {
+    "classes": [
+      {
+        "centralizer_class_count": 3,
+        "centralizer_order": 3,
+        "class_size": 1,
+        "representative": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "centralizer_class_count": 3,
+        "centralizer_order": 3,
+        "class_size": 1,
+        "representative": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "centralizer_class_count": 3,
+        "centralizer_order": 3,
+        "class_size": 1,
+        "representative": [
+          2,
+          0,
+          1
+        ]
+      }
+    ],
+    "cyclic_subgroup_algebras": [
+      {
+        "deficit": 0,
+        "index_dim_A": 3,
+        "subgroup": [
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 3
+      },
+      {
+        "deficit": 0,
+        "index_dim_A": 1,
+        "subgroup": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 1
+      }
+    ],
+    "global_dimension_double": 9,
+    "group": "C3",
+    "order": 3,
+    "rank_double": 9,
+    "rank_electric_boundary": 3
+  },
+  {
+    "classes": [
+      {
+        "centralizer_class_count": 3,
+        "centralizer_order": 6,
+        "class_size": 1,
+        "representative": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "centralizer_class_count": 2,
+        "centralizer_order": 2,
+        "class_size": 3,
+        "representative": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "centralizer_class_count": 3,
+        "centralizer_order": 3,
+        "class_size": 2,
+        "representative": [
+          1,
+          2,
+          0
+        ]
+      }
+    ],
+    "cyclic_subgroup_algebras": [
+      {
+        "deficit": 0,
+        "index_dim_A": 6,
+        "subgroup": [
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 6
+      },
+      {
+        "deficit": 1,
+        "index_dim_A": 3,
+        "subgroup": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      },
+      {
+        "deficit": 1,
+        "index_dim_A": 3,
+        "subgroup": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      },
+      {
+        "deficit": 1,
+        "index_dim_A": 3,
+        "subgroup": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      },
+      {
+        "deficit": 0,
+        "index_dim_A": 2,
+        "subgroup": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            0
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      }
+    ],
+    "global_dimension_double": 36,
+    "group": "S3",
+    "order": 6,
+    "rank_double": 8,
+    "rank_electric_boundary": 6
+  },
+  {
+    "classes": [
+      {
+        "centralizer_class_count": 5,
+        "centralizer_order": 8,
+        "class_size": 1,
+        "representative": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "centralizer_class_count": 4,
+        "centralizer_order": 4,
+        "class_size": 2,
+        "representative": [
+          0,
+          3,
+          2,
+          1
+        ]
+      },
+      {
+        "centralizer_class_count": 4,
+        "centralizer_order": 4,
+        "class_size": 2,
+        "representative": [
+          1,
+          0,
+          3,
+          2
+        ]
+      },
+      {
+        "centralizer_class_count": 4,
+        "centralizer_order": 4,
+        "class_size": 2,
+        "representative": [
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "centralizer_class_count": 5,
+        "centralizer_order": 8,
+        "class_size": 1,
+        "representative": [
+          2,
+          3,
+          0,
+          1
+        ]
+      }
+    ],
+    "cyclic_subgroup_algebras": [
+      {
+        "deficit": 0,
+        "index_dim_A": 8,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 1,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            3,
+            2,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 3
+      },
+      {
+        "deficit": 1,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            0,
+            3,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 3
+      },
+      {
+        "deficit": 1,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            1,
+            0,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 3
+      },
+      {
+        "deficit": 0,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            0,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 1,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            1,
+            0
+          ]
+        ],
+        "vacuum_norm_squared": 3
+      },
+      {
+        "deficit": 0,
+        "index_dim_A": 2,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            3,
+            0
+          ],
+          [
+            2,
+            3,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            1,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      }
+    ],
+    "global_dimension_double": 64,
+    "group": "D8",
+    "order": 8,
+    "rank_double": 22,
+    "rank_electric_boundary": 8
+  },
+  {
+    "classes": [
+      {
+        "centralizer_class_count": 4,
+        "centralizer_order": 12,
+        "class_size": 1,
+        "representative": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "centralizer_class_count": 3,
+        "centralizer_order": 3,
+        "class_size": 4,
+        "representative": [
+          0,
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "centralizer_class_count": 3,
+        "centralizer_order": 3,
+        "class_size": 4,
+        "representative": [
+          0,
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "centralizer_class_count": 4,
+        "centralizer_order": 4,
+        "class_size": 3,
+        "representative": [
+          1,
+          0,
+          3,
+          2
+        ]
+      }
+    ],
+    "cyclic_subgroup_algebras": [
+      {
+        "deficit": 0,
+        "index_dim_A": 12,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 12
+      },
+      {
+        "deficit": 2,
+        "index_dim_A": 6,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            0,
+            3,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 2,
+        "index_dim_A": 6,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            0,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 2,
+        "index_dim_A": 6,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            1,
+            0
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 2,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3,
+            1
+          ],
+          [
+            0,
+            3,
+            1,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      },
+      {
+        "deficit": 2,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            2,
+            0,
+            3
+          ],
+          [
+            2,
+            0,
+            1,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      },
+      {
+        "deficit": 2,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            2,
+            0
+          ],
+          [
+            3,
+            0,
+            2,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      },
+      {
+        "deficit": 2,
+        "index_dim_A": 4,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            1,
+            3,
+            0
+          ],
+          [
+            3,
+            1,
+            0,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 2
+      }
+    ],
+    "global_dimension_double": 144,
+    "group": "A4",
+    "order": 12,
+    "rank_double": 14,
+    "rank_electric_boundary": 12
+  },
+  {
+    "classes": [
+      {
+        "centralizer_class_count": 5,
+        "centralizer_order": 60,
+        "class_size": 1,
+        "representative": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "centralizer_class_count": 3,
+        "centralizer_order": 3,
+        "class_size": 20,
+        "representative": [
+          0,
+          1,
+          3,
+          4,
+          2
+        ]
+      },
+      {
+        "centralizer_class_count": 4,
+        "centralizer_order": 4,
+        "class_size": 15,
+        "representative": [
+          0,
+          2,
+          1,
+          4,
+          3
+        ]
+      },
+      {
+        "centralizer_class_count": 5,
+        "centralizer_order": 5,
+        "class_size": 12,
+        "representative": [
+          1,
+          2,
+          3,
+          4,
+          0
+        ]
+      },
+      {
+        "centralizer_class_count": 5,
+        "centralizer_order": 5,
+        "class_size": 12,
+        "representative": [
+          1,
+          2,
+          4,
+          0,
+          3
+        ]
+      }
+    ],
+    "cyclic_subgroup_algebras": [
+      {
+        "deficit": 0,
+        "index_dim_A": 60,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "vacuum_norm_squared": 60
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            2,
+            1,
+            4,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            3,
+            4,
+            1,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            0,
+            2,
+            4,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            0,
+            3,
+            2,
+            4
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            0,
+            4,
+            3,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            1,
+            0,
+            4,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            3,
+            0,
+            1,
+            4
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            4,
+            0,
+            3,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            1,
+            4,
+            0,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            2,
+            1,
+            0,
+            4
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            4,
+            2,
+            0,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            4,
+            1,
+            3,
+            2,
+            0
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            4,
+            2,
+            1,
+            3,
+            0
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 14,
+        "index_dim_A": 30,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            4,
+            3,
+            2,
+            1,
+            0
+          ]
+        ],
+        "vacuum_norm_squared": 16
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            1,
+            3,
+            4,
+            2
+          ],
+          [
+            0,
+            1,
+            4,
+            2,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            2,
+            3,
+            1,
+            4
+          ],
+          [
+            0,
+            3,
+            1,
+            2,
+            4
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            2,
+            4,
+            3,
+            1
+          ],
+          [
+            0,
+            4,
+            1,
+            3,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            0,
+            3,
+            2,
+            4,
+            1
+          ],
+          [
+            0,
+            4,
+            2,
+            1,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            0,
+            3,
+            4
+          ],
+          [
+            2,
+            0,
+            1,
+            3,
+            4
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            3,
+            2,
+            0,
+            4
+          ],
+          [
+            3,
+            0,
+            2,
+            1,
+            4
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            4,
+            2,
+            3,
+            0
+          ],
+          [
+            4,
+            0,
+            2,
+            3,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            1,
+            3,
+            0,
+            4
+          ],
+          [
+            3,
+            1,
+            0,
+            2,
+            4
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            1,
+            4,
+            3,
+            0
+          ],
+          [
+            4,
+            1,
+            0,
+            3,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 12,
+        "index_dim_A": 20,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            3,
+            1,
+            2,
+            4,
+            0
+          ],
+          [
+            4,
+            1,
+            2,
+            0,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 8
+      },
+      {
+        "deficit": 8,
+        "index_dim_A": 12,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            3,
+            4,
+            0
+          ],
+          [
+            2,
+            3,
+            4,
+            0,
+            1
+          ],
+          [
+            3,
+            4,
+            0,
+            1,
+            2
+          ],
+          [
+            4,
+            0,
+            1,
+            2,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 8,
+        "index_dim_A": 12,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            2,
+            4,
+            0,
+            3
+          ],
+          [
+            2,
+            4,
+            3,
+            1,
+            0
+          ],
+          [
+            3,
+            0,
+            1,
+            4,
+            2
+          ],
+          [
+            4,
+            3,
+            0,
+            2,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 8,
+        "index_dim_A": 12,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            3,
+            0,
+            4,
+            2
+          ],
+          [
+            2,
+            0,
+            4,
+            1,
+            3
+          ],
+          [
+            3,
+            4,
+            1,
+            2,
+            0
+          ],
+          [
+            4,
+            2,
+            3,
+            0,
+            1
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 8,
+        "index_dim_A": 12,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            3,
+            4,
+            2,
+            0
+          ],
+          [
+            2,
+            4,
+            1,
+            0,
+            3
+          ],
+          [
+            3,
+            2,
+            0,
+            4,
+            1
+          ],
+          [
+            4,
+            0,
+            3,
+            1,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 8,
+        "index_dim_A": 12,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            4,
+            0,
+            2,
+            3
+          ],
+          [
+            2,
+            0,
+            3,
+            4,
+            1
+          ],
+          [
+            3,
+            2,
+            4,
+            1,
+            0
+          ],
+          [
+            4,
+            3,
+            1,
+            0,
+            2
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      },
+      {
+        "deficit": 8,
+        "index_dim_A": 12,
+        "subgroup": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            1,
+            4,
+            3,
+            0,
+            2
+          ],
+          [
+            2,
+            3,
+            1,
+            4,
+            0
+          ],
+          [
+            3,
+            0,
+            4,
+            2,
+            1
+          ],
+          [
+            4,
+            2,
+            0,
+            1,
+            3
+          ]
+        ],
+        "vacuum_norm_squared": 4
+      }
+    ],
+    "global_dimension_double": 3600,
+    "group": "A5",
+    "order": 60,
+    "rank_double": 22,
+    "rank_electric_boundary": 60
+  }
+]

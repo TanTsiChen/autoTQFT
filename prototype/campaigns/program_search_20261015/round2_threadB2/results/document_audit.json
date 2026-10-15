@@ -1,0 +1,14 @@
+{
+  "card_count": 21,
+  "verdict_counts": {
+    "REFUTED": 14,
+    "KNOWN": 3,
+    "TRIVIAL": 3,
+    "SURVIVES": 1
+  },
+  "four_required_fields_present": true,
+  "final_message_characters": 2721,
+  "final_message_has_one_line_per_card": true,
+  "tex_citations_resolve_in_source": true,
+  "not_a_TeX_compilation_check": true
+}

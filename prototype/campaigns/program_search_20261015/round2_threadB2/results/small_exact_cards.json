@@ -1,0 +1,59 @@
+{
+  "FS_induction": {
+    "induction": "a+a^2 in Vec_C3",
+    "label": 2,
+    "nu2_induced": 0,
+    "nu2_parent": 1,
+    "parent": "SU2_4",
+    "reason": "neither a nor a^2 is self-dual"
+  },
+  "Fibonacci_braid_commutator": {
+    "conjugate_exceeds_2": true,
+    "consequence": "commutator has infinite projective order",
+    "cyclotomic_order": 20,
+    "determinant": 1,
+    "matrix_product_checked": true,
+    "trace": "3/2 - sqrt(5)/2",
+    "trace_Galois_conjugate": "sqrt(5)/2 + 3/2",
+    "trace_coordinates": [
+      "1",
+      "0",
+      "0",
+      "0",
+      "-1",
+      "0",
+      "1",
+      "0"
+    ]
+  },
+  "boundary_symmetry_obstruction": [
+    {
+      "algebra_automorphism_on_e": 1,
+      "equivariant": false,
+      "required_coherence": -1,
+      "square": 1
+    },
+    {
+      "algebra_automorphism_on_e": -1,
+      "equivariant": false,
+      "required_coherence": -1,
+      "square": 1
+    }
+  ],
+  "noncommutative_gap_control": {
+    "algebra": "End(tau)=1+tau",
+    "category": "Fibonacci",
+    "commutative": false,
+    "deficit": "-1/2 + sqrt(5)/2",
+    "dim_A": "(1/2 + sqrt(5)/2)**2",
+    "vacuum_norm_squared": 2
+  },
+  "torus_kernel": {
+    "T_cubed_identity_in_child": true,
+    "T_cubed_scalar_in_parent": false,
+    "child": "SU3_1",
+    "child_twist_order": 3,
+    "parent": "SU2_4",
+    "parent_twist_order": 24
+  }
+}

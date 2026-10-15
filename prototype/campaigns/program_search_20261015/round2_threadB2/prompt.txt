@@ -1,0 +1,25 @@
+You are a research mathematician and mathematical physicist. This is round 2, thread B2, of a search for a flagship TQFT conjecture. The previous round's flagship is described in inputs/EXEMPLAR_budget_conjecture.html. The ring canon is in inputs/rings.
+
+Round 1 (inputs/round1/: CARDS.md, FLAGSHIP.tex, final_message.md) drew 23 cards on the physics of operations. Both round-1 threads independently converged on the WEAKLY-INTEGRAL WITT territory: condensation to a pointed or Ising core, layer counts, and the thermal switch xi^8 = +-1. That territory is a known question (Etingof-Nikshych-Ostrik; Natale), so it is excluded now.
+
+YOUR TASK: draw at least 15 NEW cards. Do not repeat any round-1 card (read CARDS.md first). Avoid weakly integral and Witt-class statements. Aim at fresh territory, for example:
+- defects and non-invertible symmetries of TQFTs: the fusion category of surface and line defects, its size and rank versus the bulk, and laws for its fusion multiplicities;
+- the modular-invariant / physical-partition-function zoo: laws relating the number of physical modular invariants, condensable algebras and the bulk data, and no-go statements for "exotic" invariants beyond the known ones;
+- boundary and defect spectra: twisted sectors, Frobenius-Schur indicators of the walls, and the boundary-changing operator algebra as a computable invariant;
+- mapping class group representations: images, kernels, congruence, finite image versus property F, with testable laws linking them to condensation or gauging;
+- higher Gauss sums and other invariants as obstructions to physical constructions (gapped walls between two given theories, with a counting law);
+- anyon permutation symmetries, and laws for when a symmetry is realizable on a boundary;
+- multiplicity in physics: when an operation creates fusion multiplicity, and a quantitative law for how much.
+
+Each card: GUESS, smallest CASE, one exact cheap test, verdict (REFUTED with a counterexample / KNOWN with a citation / TRIVIAL / SURVIVES). The best one or two survivors go in FLAGSHIP.tex with:
+- the statement and definitions;
+- the evidence table;
+- the attempted counterexamples;
+- what a proof would imply;
+- the smallest open case;
+- the literature check;
+- non-claims.
+
+Build exact data in python with the <local-python-env> environment (<activate the local Python environment>): SU(2)_k, SU(3)_k, D(G) for small G, Ising and Tambara-Yamagami, pointed theories, conformal embeddings, and the ADE algebras.
+
+Deliverables: CARDS.md, FLAGSHIP.tex, scripts, and results/. Write the final message early and update it (under 4,000 characters): one line per card, then the flagship or flagships, the evidence strength, and the most likely kill. Honesty rules: a failed search is unresolved; never call something new without a literature check; do not inflate.

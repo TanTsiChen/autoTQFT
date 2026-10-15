@@ -1,0 +1,572 @@
+[
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0
+    ],
+    "level": 4,
+    "max_free_output_coefficient": 1,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2
+    ],
+    "level": 8,
+    "max_free_output_coefficient": 1,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4
+    ],
+    "level": 12,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      4,
+      4
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "level": 16,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      6,
+      6
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8
+    ],
+    "level": 20,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      8,
+      8
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "level": 24,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      10,
+      10
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "level": 28,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      12,
+      12
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ],
+    "level": 32,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      14,
+      14
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ],
+    "level": 36,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      16,
+      16
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18
+    ],
+    "level": 40,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      18,
+      18
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "level": 44,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      20,
+      20
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22
+    ],
+    "level": 48,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      22,
+      22
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24
+    ],
+    "level": 52,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      24,
+      24
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26
+    ],
+    "level": 56,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      26,
+      26
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28
+    ],
+    "level": 60,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      28,
+      28
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30
+    ],
+    "level": 64,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      30,
+      30
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32
+    ],
+    "level": 68,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      32,
+      32
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34
+    ],
+    "level": 72,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      34,
+      34
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36
+    ],
+    "level": 76,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      36,
+      36
+    ]
+  },
+  {
+    "bound": 2,
+    "fixed_point_coefficients_computed": false,
+    "free_local_labels": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38
+    ],
+    "level": 80,
+    "max_free_output_coefficient": 2,
+    "stabilizers": [
+      1,
+      1,
+      1
+    ],
+    "witness": [
+      4,
+      38,
+      38
+    ]
+  }
+]

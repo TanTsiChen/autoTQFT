@@ -1,0 +1,33 @@
+{
+  "SU2_modular_invariants": 44,
+  "SU3_21_scope": "dimensions, twists, conformal branching; no full fusion tensor",
+  "SU3_full_fusion_levels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "TY_fixtures": 14,
+  "WZW_invariant_fixtures": 38,
+  "canon_rings": 115,
+  "card_count": 21,
+  "conformal_SU3_embeddings": 4,
+  "finite_groups": 6,
+  "full_double_fusion": [
+    "S3"
+  ],
+  "generic_algebra_structures_solved": false,
+  "generic_modular_invariant_classification_performed": false,
+  "pentagons_recomputed": false,
+  "pointed_binary_layers": [
+    1,
+    2,
+    3,
+    4
+  ]
+}

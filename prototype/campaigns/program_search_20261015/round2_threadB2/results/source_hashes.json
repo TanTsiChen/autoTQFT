@@ -1,0 +1,6 @@
+{
+  "scripts/audit_results.py": "44dd9fbcb521376a2955f72e30c102c5945205bb3182d671a94ce3006ce1983b",
+  "scripts/build_data.py": "7f2c75d38be763f7497664144b48b6fc6b32553689d36ced5d592ab493e69b5f",
+  "scripts/exact.py": "c5bb949e7c5c291fb50f02f88874717bc8418b69bc29be58c8b0f8e74970ed51",
+  "scripts/exceptional.py": "435acb07484f9b8e47f801bd3a44d9b4b89bb06ca8cb19d13694eadb754af9af"
+}

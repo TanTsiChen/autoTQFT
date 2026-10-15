@@ -1,0 +1,63 @@
+{
+  "date_local": "2026-10-16",
+  "conclusion": "C15 has no certified novelty. No matching general algebra-length inequality was identified in the inspected material; this is not an exhaustive search or a proof of absence.",
+  "access": {
+    "shell_https": "curl to arxiv.org failed: DNS resolution unavailable",
+    "browser_connector": "in-app browser unavailable; extension reported unsupported authentication",
+    "successful_method": "native Chrome accessibility UI via cua_repl",
+    "later_limit": "some old/preprint version pages produced no accessible text, and later browser calls timed out; no missing source is counted as read"
+  },
+  "queries_inspected": [
+    {"query": "commutative Q-system index dimension relative commutant gap", "finding": "No direct gap result identified; C18 was subsequently proved elementary in this report."},
+    {"query": "\"fusion multiplicities\" \"condensation\" bound", "finding": "Related entanglement and bulk-to-boundary fusion papers; no matching general inequality identified."},
+    {"query": "\"G_2\" \"near-group\" \"algebra\"", "finding": "Located Hill 2601.05381 and followed it to primary text."},
+    {"query": "\"fusion multiplicities\" \"tensor functor\"", "finding": "No matching bound identified. A recent Grothendieck-rings/module-categories-over-doubles paper appeared as an unreviewed lead."},
+    {"query": "fusion coefficient bound module category length algebra condensation", "finding": "Located Zhang 2608.12157; its inspected bound concerns relative entropy and quantum dimension, not the maximum fusion coefficient and algebra length."},
+    {"query": "alpha induction number irreducible bimodules sum Z ij squared trace", "finding": "Related alpha-induction papers; the query alone did not verify the formula."},
+    {"query": "\"modular invariants\" \"trace\" \"bimodules\"", "finding": "Located Evans-Pinto math/0309174 and Chiral Structure of Modular Invariants for Subfactors."},
+    {"query": "\"multiplicity\" \"bound\" \"condensable\"", "finding": "Located Kikuchi 2404.16125 and Zhang 2608.12157; no exact C15 statement identified in the inspected snippets/text."}
+  ],
+  "primary_text_inspected": [
+    {
+      "id": "Hill",
+      "url": "https://arxiv.org/html/2601.05381v1",
+      "title": "Type G2 Quantum Subgroups from Graph Planar Algebra Embeddings",
+      "author": "Caleb Kennedy Hill",
+      "scope": "Introduction, section 2.1, displayed conformal embeddings, and section 5 equivalence statements; not a complete theorem-by-theorem audit",
+      "finding": "Constructs the right-module tensor categories for G2 levels 3 and 4 conformal embeddings. Section 2.1 recalls tensor induction, its forgetful right adjoint, and the half-braiding. References Coquereaux-Rais-Tahri for module graphs. No general algebra-length bound was found in these inspected portions.",
+      "use": "Existence provenance and standard induction framework for the exceptional C15 tests. The G2 weight convention in our code is explicitly independent of the article's displayed labels."
+    },
+    {
+      "id": "Zhang",
+      "url": "https://arxiv.org/html/2608.12157v3",
+      "title": "Connecting the tensor-categorical formulation of anyon condensation with operator algebras and entropic order parameters",
+      "author": "Hua-Chen Zhang",
+      "scope": "Abstract, introduction, and beginning of the categorical review, inspected through the accessibility text",
+      "finding": "Its stated bound is a Pimsner-Popa/Watatani-index bound for an entropic order parameter involving the quantum dimension of the condensable algebra. It is not the C15 maximum-fusion-coefficient inequality. Later sections were not exhaustively checked."
+    }
+  ],
+  "metadata_or_snippets_only": [
+    {"id": "Kikuchi", "url": "https://arxiv.org/abs/2404.16125", "title": "Classification of connected etale algebras in multiplicity-free modular fusion categories up to rank nine", "status": "Search metadata/snippet seen; attempted HTML versions yielded no readable content. Do not infer C15's complete low-rank validity from this source."},
+    {"id": "EP", "url": "https://arxiv.org/abs/math/0309174", "title": "Subfactor realisation of modular invariants", "status": "Search metadata and bimodule-count snippet seen; old HTML retrieval did not yield readable primary text."},
+    {"id": "BEK", "url": "https://www.ms.u-tokyo.ac.jp/~yasuyuki/bek2_48.pdf", "title": "Chiral Structure of Modular Invariants for Subfactors", "status": "Search metadata seen; full PDF not read."},
+    {"id": "recent_double_lead", "title": "Grothendieck Rings of Module Categories over Drinfeld Doubles", "status": "Search-result lead only, not verified or cited as a theorem. Priority follow-up for a complete novelty check."}
+  ],
+  "standard_references_not_reread": [
+    {"id":"KO","url":"https://arxiv.org/abs/math/0101219","use":"SU(2) connected etale algebras; ADE extension cases"},
+    {"id":"O","url":"https://arxiv.org/abs/math/0111139","use":"Module categories and ADE modular invariants"},
+    {"id":"FRS","url":"https://arxiv.org/abs/hep-th/0204148","use":"Full-center/partition-function framework"},
+    {"id":"LWW","url":"https://arxiv.org/abs/1408.6514","use":"Gapped boundaries and annulus degeneracy"},
+    {"id":"K","url":"https://arxiv.org/abs/1307.8244","use":"Condensable algebras, wall modules, tensor induction"},
+    {"id":"NS","url":"https://arxiv.org/abs/0806.2493","use":"Genus-one congruence property"},
+    {"id":"BJLP","url":"https://arxiv.org/abs/1811.00434","use":"Equivariant algebra obstruction to symmetry-preserving condensation"},
+    {"id":"TY/Shimizu","use":"TY construction and second-indicator formula; journal citations in CARDS.md"},
+    {"id":"Gannon-SU3","use":"SU(3) modular-invariant/conformal-branching fixtures; journal citation in CARDS.md"},
+    {"id":"EGNO","use":"FP dimensions, adjunction, and tensor functors"}
+  ],
+  "novelty_kill_checks_remaining": [
+    "Read full tensor-functor/induction multiplicity bounds, including terminology such as algebra length, object length, and fusion-coefficient amplification.",
+    "Check the full recent literature on module categories over Drinfeld doubles, and the low-rank etale-algebra classification.",
+    "Determine whether the proposed inequality follows from an existing general theorem on central tensor functors. The elementary lifted-Hom estimate alone does not yield it.",
+    "A mathematical counterexample must have an actual connected etale algebra and actual boundary fusion category; a nonnegative ring or induction matrix by itself is insufficient."
+  ]
+}

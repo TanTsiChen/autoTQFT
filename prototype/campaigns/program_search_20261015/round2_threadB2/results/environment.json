@@ -1,0 +1,9 @@
+{
+  "all_jobs_completed": true,
+  "arithmetic": "integer matrices, rational numbers, cyclotomic quotient rings",
+  "executable": "<local-python>",
+  "numpy": "2.3.5",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "python": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "sympy": "1.14.0"
+}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "pdflatex",
+    "--disable-installer",
+    "-no-shell-escape",
+    "-interaction=nonstopmode",
+    "-halt-on-error",
+    "-output-directory=results",
+    "FLAGSHIP.tex"
+  ],
+  "timed_out": true,
+  "pdf_exists": false
+}

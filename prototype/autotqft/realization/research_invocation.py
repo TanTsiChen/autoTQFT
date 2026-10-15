@@ -144,6 +144,7 @@ def returned(run, code, review_seconds=300, *, delivered=False):
                     'next_action': 'Correct the inference/runtime failure, then resume this same research.'}
         delay = max(interval(review_seconds), float(turn.get('retry_after_ms', 0)) / 1000)
         return {**result, 'status': 'research_pending', 'review_at': time.time() + delay,
+                'retry_delay_seconds': delay,
                 'reason': 'Retry the transient inference failure; inspect original jobs before new work.'}
     if manifest.is_file() and turn.get('kind') == 'completed':
         # The native Worker session can resume failed/interrupted invocations,
@@ -159,23 +160,67 @@ def returned(run, code, review_seconds=300, *, delivered=False):
     return {**result, 'next_action': 'Inspect this invocation failure and resume the existing workspace.'}
 
 
-def supervise(step, state_path, *, follow=True):
+def inference_backoff(result, previous, *, max_retries, max_delay_seconds):
+    """Pace failed inference invocations without changing research attention.
+
+    The adapter owns retryability. Retain the failure and its deadline in the
+    caller checkpoint, so a restarted caller cannot create a fresh retry budget.
+    Different transient error codes share the same consecutive allowance.
+    """
+    if result.get('status') != 'research_pending' or not result.get('failure', {}).get('retryable'):
+        return result
+    prior = previous.get('inference_retry', {})
+    if previous.get('stage') != result.get('stage'):
+        prior = {}
+    failures = prior.get('failures', 0) + 1
+    now = time.time()
+    base = interval(result['retry_delay_seconds'])
+    backoff = min(max_delay_seconds, max(base, prior.get('backoff_seconds', 0) * 2))
+    retry = {'failures': failures, 'first_failed_at': prior.get('first_failed_at', now),
+             'backoff_seconds': backoff}
+    result = {**result, 'inference_retry': retry}
+    if failures > max_retries:
+        result.pop('review_at', None)
+        return {**result, 'status': 'host_unavailable',
+                'next_action': 'Automatic inference retries exhausted. Inspect the retained failure '
+                               'and original jobs; explicitly retry this same research after repair.'}
+    # A provider's longer Retry-After remains binding even above our backoff cap.
+    result['review_at'] = max(result['review_at'], now + backoff)
+    result['reason'] = 'Waiting after consecutive inference failures; inspect original jobs before new work.'
+    return result
+
+
+def supervise(step, state_path, *, follow=True, max_inference_retries=5,
+              max_retry_seconds=1800, retry_inference=False):
     """Call again at the saved attention time, independent of output movement.
 
     The caller holds exclusive ownership. A one-step/manual caller receives the
     same pending status and deadline; it must arrange re-entry itself. Signals
     interrupt this host, not accepted commands. No job is submitted here.
     """
+    if type(max_inference_retries) is not int or max_inference_retries < 0:
+        raise ValueError('The inference retry allowance must be a nonnegative integer.')
+    max_retry_seconds = interval(max_retry_seconds)
     path = Path(state_path)
     previous = json.loads(path.read_bytes()) if path.is_file() else {}
+    if previous.get('status') == 'host_unavailable' and previous.get('inference_retry'):
+        if not retry_inference:
+            return previous
+        # Only an explicit operator re-entry may renew an exhausted allowance.
+        # This flag does not shorten a pending backoff or scientific pause.
+        previous = {}
     while True:
-        if follow and previous.get('status') == 'research_pending':
+        if previous.get('status') == 'research_pending':
             delay = previous['review_at'] - time.time()
             if delay > 0:
-                time.sleep(delay)
+                if follow:
+                    time.sleep(delay)
+                elif previous.get('inference_retry'):
+                    return previous
         result = None
         try:
-            result = step()
+            result = inference_backoff(step(), previous,
+                max_retries=max_inference_retries, max_delay_seconds=max_retry_seconds)
         except Exception as exc:
             # Preserve the original exception for diagnosis. A failed caller
             # is not still waiting, and no automatic scientific retry follows.

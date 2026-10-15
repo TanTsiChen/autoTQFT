@@ -3137,6 +3137,19 @@ continuation checkpoint was not saved. A callback exception records
 pending status or automatically retry scientific work. Process interruption
 is recognized before reading auxiliary terminal metadata.
 
+For explicitly retryable inference errors, this caller retains the consecutive
+failure count and next retry time in `continuation.json`. Repeated failures
+double the wait, capped at 30 minutes; a longer provider `Retry-After` still
+applies. The initial wait uses the configured fallback review interval. Different
+retryable error codes share the same allowance, so alternating transport and
+capacity errors cannot create an unlimited loop. A successful research turn
+resets the streak; its requested scientific review time is not extended.
+After five automatic retries, a further inference failure returns
+`host_unavailable` with the original diagnostic and requires operator action.
+Restarting the caller or polling with `--once` preserves the allowance and wait.
+Unknown failures, authentication/input requirements and explicit interruption
+remain separate stops; accepted C commands continue independently.
+
 The optional lattice-to-numerics caller is
 `python -m autotqft.realization.research_host --help`. It consumes a prepared
 lattice task or committed research decision, prepares target-blind physical
@@ -3144,6 +3157,11 @@ inputs, follows numerical reviews, and returns completed evidence through the
 existing comparison/lattice decision loop. `--once` returns responsibility for
 pending re-entry to its caller. `--continue-episode` resumes the original
 workspace and jobs; it does not clone state arrays or resubmit calculations.
+After inspecting an exhausted inference allowance and resolving the cause,
+`--continue-episode ... --retry-inference` explicitly renews that allowance.
+It does not bypass a pending wait. This policy belongs to the project file-host
+caller; it does not change an external Codex native goal's lifecycle or qualify
+automatic recovery of a stalled native goal (issue #233).
 The predecessor `research_loop` CLI now only inspects retained steps and
 continues comparison/feedback after a whole frozen numerical result. It cannot
 prepare or launch new Study research. Original records retain their declared
@@ -3360,6 +3378,52 @@ model/account and workspace; do not edit its goal database, duplicate admitted
 work or install a theory supervisor. An authorized bounded retry is not a
 general recovery qualification. Persistent or unknown failure needs an
 actionable report, not an unlimited loop; a live PID does not prove progress.
+
+For a native Codex research entry, the optional project-owned
+[`inference_wait.py`](../integrations/codex/inference_wait.py) forwards inference
+through its supported HTTP/SSE provider interface. Select the original inference
+base URL explicitly; do not replace an existing gateway or account endpoint by
+guessing a default:
+
+```sh
+python integrations/codex/inference_wait.py \
+  --upstream "$AUTOTQFT_INFERENCE_BASE_URL" \
+  -- codex -C "$AUTOTQFT_RESEARCH_WORKSPACE"
+```
+
+The wrapper owns a loopback forwarder for that native process. It uses a private
+native TUI host, forwards request/response bytes without inspecting scientific
+content, and never changes goal state, launches tools or resubmits calculations.
+The default OpenAI entry uses a custom provider with native OpenAI authentication,
+because the built-in provider cannot be overridden. Model selection and the
+existing native login remain unchanged. An existing custom Responses provider
+can be selected with `--provider`; its authentication configuration is retained.
+The adapter selects that provider as well as its waiting endpoint. Supply the
+provider selection through `--provider`, not a second native `model_provider`
+command-line override; model, permissions and other native settings remain native.
+Ordinary `codex app-server --stdio` and `codex exec` entries are also supported.
+Do not supply conflicting native transport overrides or attach a remote host.
+
+Before forwarding HTTP 500/502/503/504 or connection reset/refusal/timeout, this
+entry waits 10, 20, 40, then 60 seconds on consecutive inference failures. A
+successful HTTP inference response resets this wait; a longer `Retry-After`
+remains binding. The forwarder makes exactly one upstream call per incoming
+request. The native streaming retry loop remains the sole retry owner, with
+five retries by default; its nested HTTP retries are disabled to avoid multiplying
+that allowance. `--retries` configures the native allowance. `--delay`, `--max-delay`
+and `--timeout` configure pacing and the upstream socket timeout (300 seconds
+by default). Native cancellation ends a pending wait. The final failure is also
+paced before native exhaustion handling; waiting is not a success disposition.
+Diagnostics contain status, timing and failure counts, not credentials or bodies.
+
+Other HTTP errors, including quota/authentication errors and HTTP 429s,
+pass through without added waiting. Their native classification and retry policy
+are unchanged. After response headers have been delivered, this adapter never
+replays the stream; native streaming recovery and user controls remain native.
+Compaction and other endpoints are forwarded without this retry policy. The
+entry selects SSE and does not implement a second WebSocket client. It does not
+watch an already running session or reactivate an already blocked goal. See the
+[native and project-caller qualification](reports/host-inference-backoff-2026-10-14.md).
 
 ### Close completed work without retaining every working copy
 

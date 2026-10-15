@@ -583,7 +583,7 @@ Request/help correction #280 has no-findings independent reviews and is
 composed on merged theory #265/#279 main `3c609dad7`, without numerical changes
 relative to its reviewed implementation. Reviewed numerical #280/#281/#283/#284 are merged at `fdf23bdc1`.
 Actual finite-solve and retained-MPS consumer evidence is complete in separately
-published #282, whose updated composition requires independent review.
+merged #282, with #289 and #292 preserving their separate receiving scopes.
 Release #136 remains separate.
 The [interacting-MPS report](docs/reports/numerical-mps-method-receiving-2026-10-13.md)
 records positive finite modular evidence conditional on the retained span.
@@ -638,7 +638,7 @@ records current operations, original-job recovery and independent spectrum
 checks. Issues #139/#140/#146/#156 are closed at the qualified successor and
 retired-fresh-entry scope. This does not close broader research #148
 or release #136. Independently reviewed #286/#287/#288 are merged at
-`f61f591c8`; #282/#289 remain separate full-chain publications.
+`f61f591c8`; separate full-chain #282/#289/#292 are merged at `4314e5dea`.
 The [subsequent decision receiving](docs/reports/fullchain-decision-receiving-2026-10-14.md)
 checks the real-agent #283 ED follow-up and paired #284 retained-MPS studies,
 with fresh original-data replays and public cold reads. These cases distinguish
@@ -651,8 +651,23 @@ qualification is received separately in that theory PR, without a core adoption.
 The [local Study entry audit](docs/reports/legacy-study-entry-audit-2026-10-14.md)
 records the current-operation versus original-reader boundary and its receiving.
 The merged retirement preserves original reads and admitted-job recovery; no
-further entry-retirement implementation is queued. Updated #282/#289 heads
-require independent publication review.
+further entry-retirement implementation is queued. The #282/#289/#292
+receiving stack is now merged without changing scientific implementations.
+
+The [larger finite-instance qualification](docs/reports/numerical-large-method-decision-2026-10-14.md)
+completes on clean `8e52bb455`. The anonymous general-role control follows an
+instructed small-ED start, selects comparison sizes and requests, and then
+chooses native finite DMRG on the supplied 8 by 4 cylinder. Independent
+receiving checks 28 ED levels, five low-pair spans, 68 local projections, six
+MPS energies, entropies and all 32 delivered text bindings. It reaches a supported
+conventional-order conclusion without interpreting cat entropy or cross-cut
+overlap as topological data. All 11 commands complete without agent API errors;
+the episode takes 1157.676 seconds, including 145.330 summed command seconds.
+No inference correction, new policy or solver change is made. The result is
+published separately as #291. #119/#147 await numerical-owner finite closeout after the merged
+#287/#288 receiving; they do not require universal API perfection
+or a causal token-saving experiment. Quantitative selected-sector ED/MPS cost
+comparison and harder low-energy uncertainty remain #148 work, separate from #136.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

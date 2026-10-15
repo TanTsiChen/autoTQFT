@@ -718,6 +718,21 @@ experimental action helpers. Finite operation-use #119 and conditional
 delivery #154 are closed; broader #148/#155, physical T #293 and release #136
 remain open.
 
+The spectral/MES and physical-sector reuse deliveries #308/#309 are merged
+at `7df01255b`/`5b3f17306`; #297/#301 are closed at their qualified scopes.
+The shared-file PBS host #259 is also merged, producing accepted main
+`64e85ab46`. These receiving commits do not repeat the original calculations
+or establish fresh integrated release #136.
+The [retained fermion decision](docs/reports/numerical-manifold-decision-2026-10-15.md)
+adds an actual six-geometry density-channel inquiry and practical ED/MPS
+comparison; 598 independent comparison groups and 18 text bindings pass.
+The [changed-interaction receiving](docs/reports/numerical-onsite-response-receiving-2026-10-15.md)
+checks 140 retained states, 173 comparisons and 19 delivery bindings. The
+actual agent distinguishes compact low-three evidence from thin density-order
+doublets, without transferring old-coupling modular observations.
+These are scoped decision/receiving qualifications, not new difficult MPS
+preparation. Full-chain #299 retains the remaining consumer scope.
+
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

@@ -447,3 +447,12 @@ Publish the composed head through the ordinary common gate for independent
 review of this final delta before merge. Theory-owned #250 remains open until
 accepted publication. Its finite qualification is complete; no resource wait,
 larger benchmark, optional #251 placement or joint #136 release is introduced.
+
+Main subsequently received the independently reviewed #303 continuation at
+`603a1adb6`. The final composition preserves that implementation without any
+theory-source adaptation. Its accepted 4,396-event main prefix is unchanged;
+the same seventeen theory events and the preceding composition note are
+replayed through the writer. Both parents' 81 distinct completed entries remain.
+This updates only the coordination composition and its record, not any of the
+received mathematical propositions. Review the final published head; the
+earlier composition is not a second scientific qualification requirement.

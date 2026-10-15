@@ -972,7 +972,8 @@ assert study['attempts']==[{'plan':'p0001','status':'computed'}]
     expect(turns).toBe(1)
   })
 
-  it.each(['TRANSPORT', 'TIMEOUT', 'SERVER', 'RATE_LIMIT'])('recovers %s before submission and after collection', async code => {
+  it.each(['TRANSPORT', 'TIMEOUT', 'SERVER', 'RATE_LIMIT', 'PI_AI_ERROR'])('recovers %s before submission and after collection', async code => {
+    const failure = { code, message: code === 'PI_AI_ERROR' ? 'WebSocket closed 1000' : 'transient control' }
     for (const jobs of [{}, { p0001: { collection: { retained: true } } }]) {
       let clock = 0
       let turns = 0
@@ -983,11 +984,11 @@ assert study['attempts']==[{'plan':'p0001','status':'computed'}]
       }, async message => {
         expect(message).toContain('Re-read retained job and evidence state')
         expect(message).toContain('execution_authorization')
-        if (++turns === 1) return numericalTurnOutcome('error', { code, message: 'transient control' })
+        if (++turns === 1) return numericalTurnOutcome('error', failure)
         analyzed = true
         return 'completed'
       }, async ms => { expect(ms).toBeLessThanOrEqual(30_000); clock += ms }, () => clock,
-      numericalTurnOutcome('error', { code, message: 'transient control' }))
+      numericalTurnOutcome('error', failure))
       expect(turns).toBe(2)
       expect(clock).toBe(90_000)
     }

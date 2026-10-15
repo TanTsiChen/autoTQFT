@@ -83,6 +83,11 @@ class NativeContinuationTest(unittest.TestCase):
             result = fixture.host.episode(root)
         self.assertEqual(result['status'], 'feedback_ready', result)
         self.assertGreater(len(numerical_calls), 1)
+        if mode == 'websocket':
+            self.assertEqual(terminal_returns[0]['turn']['code'], 'PI_AI_ERROR')
+            self.assertEqual(terminal_returns[0]['turn']['cause'], {
+                'kind': 'incomplete_response', 'transport': 'websocket', 'close_code': 1000})
+            self.assertTrue(terminal_returns[0]['turn']['retryable'])
         self.assertEqual((root/'numerical/executions.txt').read_text().splitlines(), ['once'])
         self.assertEqual((root/'numerical/observation.txt').read_text(), 'original command completed')
         self.assertEqual(local.inspect(job)['status'], 'completed')
@@ -105,6 +110,9 @@ class NativeContinuationTest(unittest.TestCase):
 
     def test_repeated_native_failures_wait_then_receive_the_original_command(self):
         self.control('repeated-failure')
+
+    def test_native_unfinished_websocket_response_reenters(self):
+        self.control('websocket')
 
     def test_native_account_failure_preserves_jobs_for_explicit_reentry(self):
         self.control('unavailable')

@@ -1088,12 +1088,22 @@ assessment with a justified stopping decision. A disclosed operator-runtime
 correction limits unaided-launch qualification; this is not a fresh release
 campaign or completion of every ED/MPS decision control.
 
+Use the [completed spectral/MES receiving](reports/numerical-followthrough-mes-receiving-2026-10-14.md)
+and its actual #300 consumers before selecting more work. The consequential
+partial window and the bounded #297 premise-use controls are complete;
+do not repeat their large solves or treat successful calls as a universal
+decision policy. Numerical #119 and #154 are closed at their received scopes.
+The next scientific priority remains a useful uncertain-space or ED/MPS
+method decision under #148/#155, followed by a physically justified T route
+under #293. Independent TEE and general method transfer retain their separate
+roles. Release #136 still requires its integrated fresh qualification.
+
 The next numerical units are ordered by the actual scientific gaps, not by
 the age or number of open issues:
 
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / delivery and finite issues | Merged #290 is received and #139/#140/#146/#156 are closed at their successor/retired-entry scope. The reviewed #286 -> #287 -> #288 stack is merged at `f61f591c8`; numerical owners review finite #119/#147 closure. #291 separately publishes the new decision qualification. #282/#289/#292 are merged; numerical owners retain #154 disposition. | Original reads and admitted jobs survive; no new compatibility layer, perpetual interface obligation or repeated large calculation. See the [entry closeout](reports/numerical-entry-closeout-2026-10-14.md). |
+| 1 / delivery and finite issues | Merged #290 is received and #139/#140/#146/#156 are closed at their successor/retired-entry scope. The reviewed #286 -> #287 -> #288 stack is merged at `f61f591c8`; finite #119 and #154 are closed. #291 is merged; #147 awaits the separately qualified modular-help publication in #294. #282/#289/#292/#300 are merged. | Original reads and admitted jobs survive; no new compatibility layer, perpetual interface obligation or repeated large calculation. See the [entry closeout](reports/numerical-entry-closeout-2026-10-14.md). |
 | 2 / autonomous decisions | #148: reuse the completed fresh-preparation, retained-state and [larger conventional-control qualification](reports/numerical-large-method-decision-2026-10-14.md). Use the received lattice-family feedback to select a consequential low-energy ED/MPS alternative or uncertain-span refinement; compare its value with other useful research before launching it. Methods, state counts and stopping remain research decisions. | Check recorded alternative costs and scientific value, not a prescribed method switch. The 8 by 4 control starts with ED by instruction and qualifies subsequent unprescribed MPS use and physical interpretation, not autonomous initial-method selection, quantitative sector-cost reasoning or causal context savings. Keep complete-path cost and difficult uncertainty visible; no new policy manager. |
 | 3 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remain shared-owner work. | Useful measured performance and state-preserving continuation through the existing thin execution boundary; no benchmark per job or estimate-based scientific refusal. |
 | 4 / release | #136: after focused gaps and actual consumer receiving, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Review full trajectories, independently checked finite results, conventional controls and comparison/feedback. Long jobs do not serialize disjoint focused work; historical results retain their original scope. |

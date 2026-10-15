@@ -571,9 +571,10 @@ at `f0e2cf1d9`; its tree equals the reviewed combined `eea98a14f` tree. See the
 [receiving and follow-through record](docs/reports/numerical-request-followthrough-2026-10-13.md).
 Request/help correction #280 has no-findings independent reviews and is
 composed on merged theory #265/#279 main `3c609dad7`, without numerical changes
-relative to its reviewed implementation. Actual finite-solve and retained-MPS
-consumer evidence is complete in separately published #282; publication of
-that report, method qualification #281 and release #136 retain separate scopes.
+relative to its reviewed implementation. Reviewed numerical #280/#281/#283/#284 are merged at `fdf23bdc1`.
+Actual finite-solve and retained-MPS consumer evidence is complete in separately
+published #282, whose updated composition requires independent review.
+Release #136 remains separate.
 The [interacting-MPS report](docs/reports/numerical-mps-method-receiving-2026-10-13.md)
 records positive finite modular evidence conditional on the retained span.
 Subsequently supplied preparation metadata explains the historical constant
@@ -618,15 +619,30 @@ from a shorter entry. A real retained-state inquiry delivers without a new solve
 arrays pass receiving. One native operator-name mistake is self-recovered.
 The local test now uses production's existing first-entry/continuation boundary.
 This qualifies useful operation discovery, not reduced total token cost or live
-pause behavior; #119/#147 and integrated release #136 remain open.
+pause behavior. The finite #119/#147 scope awaits numerical-owner closure;
+broader research decisions and integrated release #136 remain open.
 The [retained-entry receiving audit](docs/reports/numerical-study-entry-receiving-2026-10-14.md)
 is independently reviewed and receives the merged #290 cutover at `9035dbb03`.
 The [numerical closeout](docs/reports/numerical-entry-closeout-2026-10-14.md)
 records current operations, original-job recovery and independent spectrum
 checks. Issues #139/#140/#146/#156 are closed at the qualified successor and
-retired-fresh-entry scope. This does not close general research #119/#147/#148
-or release #136. Separately reviewed #287/#288 retain fresh-input and help
-qualification; #282/#289 remain full-chain publications.
+retired-fresh-entry scope. This does not close broader research #148
+or release #136. Independently reviewed #286/#287/#288 are merged at
+`f61f591c8`; #282/#289 remain separate full-chain publications.
+The [subsequent decision receiving](docs/reports/fullchain-decision-receiving-2026-10-14.md)
+checks the real-agent #283 ED follow-up and paired #284 retained-MPS studies,
+with fresh original-data replays and public cold reads. These cases distinguish
+state accuracy, source-space suitability, spectral coverage and useful stopping.
+Their independently reviewed numerical stack is merged at `fdf23bdc1`;
+general large-size method selection, new downstream use of these assessments
+and release #136 remain separate. The same report reviews theory #285 independently, preserving its
+partial-mathematics scope. Its later ordinary-allocation and native-proof
+qualification is received separately in that theory PR, without a core adoption.
+The [local Study entry audit](docs/reports/legacy-study-entry-audit-2026-10-14.md)
+records the current-operation versus original-reader boundary and its receiving.
+The merged retirement preserves original reads and admitted-job recovery; no
+further entry-retirement implementation is queued. Updated #282/#289 heads
+require independent publication review.
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

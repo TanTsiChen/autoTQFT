@@ -1080,15 +1080,17 @@ the age or number of open issues:
 
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
-| 1 / delivery closeout | #280/#281/#283/#284 and entry cutover #290 are merged. Compose independently reviewed #286 -> #287 -> #288 with main; preserve the distinct #282/#289 full-chain publications and settle #154 after #282 acceptance/merge. | Numerical #139/#140/#146/#156 are closed at the successor/retired-entry scope. No repeated large solve, new compatibility framework or general release claim. |
-| 2 / autonomous decisions | #148/#147/#119: qualify useful method, low-energy-space, refinement and stopping choices using the general numerical role and physical contract. Reuse the independently checked [fresh preparation and method study](reports/numerical-fresh-preparation-2026-10-14.md) and the [on-demand help qualification](reports/numerical-operation-help-2026-10-14.md); select a consequential larger-instance question. | Independently receive calculations, interpretation and complete-path costs, including API recovery and reading behavior. No expected phase, forced DMRG switch or causal efficiency claim from an unpaired run. |
+| 1 / delivery closeout | #280/#281/#283/#284, entry cutover #290 and independently reviewed #286 -> #287 -> #288 are merged. Finish updated-head review of separate full-chain #282 -> #289, numerical #291 and theory #285. | Preserve original real-agent evidence and accepted ledger prefixes. Numerical owner reviews finite #119/#147 closure, and #154 after #282 acceptance/merge. No repeated state solve or release claim. |
+| 2 / autonomous decisions | #148: receive the completed lattice-family studies and larger-instance method inquiry; compare the value of each proposed next question with other useful research. | Independently checked calculations, interpretation and actual lattice feedback, including useful stopping, API recovery and complete-path cost. A retained next-study decision is not automatic authority for indefinite work. No target answer or forced method switch. |
 | 3 / practical execution | #248 core selection and #236 explicit study allowances remain distinct from memory requirements; coordinate optional remote #247/#246/#251 with their owners. | Useful measured performance and original-job continuation; no benchmark per task, estimate-based scientific refusal or second scheduler. |
 | 4 / release | #136: qualify the integrated clean candidate with the original six autonomous Hamiltonian studies after focused gaps and consumer receiving. | Full trajectories, independent finite results, conventional controls and comparison/feedback; long work does not block independent focused development. |
 
 Merged #290 and numerical receiving complete the fresh Study entry disposition.
-Preserve named original readers and admitted-job recovery. The
-[entry closeout](reports/numerical-entry-closeout-2026-10-14.md)
-records the finite issue decisions without inheriting old producer protocols.
+The [entry closeout](reports/numerical-entry-closeout-2026-10-14.md) and
+[full-chain audit](reports/legacy-study-entry-audit-2026-10-14.md) record original
+readers and admitted-job recovery without inheriting old producer protocols.
+Issues #139/#140/#146/#156 are closed at that finite scope; broader scientific
+research and release #136 remain separate.
 Treat #153 variance workspace, #155 larger-manifold preparation and larger
 many-constraint enumeration as separate measured improvements. Promote one
 only when an actual scientific question needs it. Flat-band projected set-3

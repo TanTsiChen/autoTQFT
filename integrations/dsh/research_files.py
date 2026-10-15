@@ -404,7 +404,10 @@ def read_config(path):
         if entry in checked:
             continue
         checked.add(entry)
-        if entry.is_relative_to(workspace):
+        # Resolve its directory without following the entry itself: both a
+        # replaceable link and its target matter, including paths using '..'.
+        located = entry.parent.resolve(strict=True) / entry.name
+        if located.is_relative_to(workspace):
             raise ValueError('Operator configuration must be separate from the writable research workspace.')
         pending.extend(entry.parents)
         if entry.is_symlink():

@@ -95,7 +95,8 @@ class RemoteFileControlTest(unittest.TestCase):
         outgoing = self.remote/'outgoing.json'; outgoing.symlink_to(original)
         indirect = self.root/'indirect.json'; indirect.symlink_to(outgoing)
         directory = self.root/'workspace-alias'; directory.symlink_to(self.remote, target_is_directory=True)
-        for index, path in enumerate((incoming, outgoing, indirect, directory/exposed.name)):
+        traversed = self.receive/'..'/self.remote.name/outgoing.name
+        for index, path in enumerate((incoming, outgoing, indirect, directory/exposed.name, traversed)):
             self.config['remote']['command'][-1] = str(path)
             with self.subTest(path=path.name), self.assertRaisesRegex(RuntimeError, 'configuration.*separate'):
                 self.call('write', path=f'must-not-write-{index}.txt', text='not admitted')

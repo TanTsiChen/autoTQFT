@@ -267,6 +267,10 @@ automatically retried. PBS rerunning is disabled for these ordinary commands.
 
 ## Scientific callers and host access
 
+For external theory research, the [startup handoff](../../../docs/INSTALL_AND_OPERATE.md#remote-execution-handoff-for-theory-research)
+connects this interface to the selected private deployment and scientific-result
+reader. It adds no execution adapter or authority to a configured profile.
+
 Theory and full-chain sessions use this same public command interface. The
 controller needs its private profile and ordinary SSH access; the submitted
 process needs its own qualified runtime, source and inputs. Qualification covers

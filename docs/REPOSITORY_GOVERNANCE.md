@@ -259,11 +259,26 @@ Silent suppression is forbidden; a debt entry is a documented decision.
 
 ## CI
 
-CI checks out full branch/tag history, checks shell syntax, and runs the
-privacy-rule test. Push and pull-request jobs scan the triggering `HEAD` and
-its reachable history; weekly/manual jobs explicitly scan every fetched ref.
-It does not install or exercise the scientific Python/Julia stack. The
-workflow is intentionally short and should remain easy to inspect.
+CI runs on pull requests and pushes to `main`, with manual and weekly audit
+entrypoints. Feature pushes do not also run a duplicate workflow. A PR checks
+the synthetic merge result, and a main push checks the actual integrated
+commit. Only an older run for the same PR is cancelled by a newer update;
+main pushes and explicit/weekly audits retain independent run identities.
+
+CI checks shell syntax, privacy rules and portable PBS command behavior. These
+PBS controls use executable fixtures without cluster credentials; they do not
+qualify native-site deployment or perform numerical scientific computation.
+The workflow does not install the scientific Python/Julia stack or replace
+affected-domain tests and real-agent scientific receiving.
+
+Privacy checks fetch full branch/tag history. Ordinary checks scan the
+triggering `HEAD` and its reachable history; weekly/manual jobs explicitly
+scan every fetched ref. Only successful main push scans publish the reusable
+main-frontier cache. PRs restore that verified cache but do not publish their
+temporary merge tip as the next update's baseline. During migration, an exact
+existing base-commit cache is also eligible. Every cache is scoped by scanner
+content; absent, changed-rule or unavailable-tip proof still causes a complete
+current-lineage scan. A base SHA alone is never proof of a prior scan.
 
 ## Project continuity and current state
 

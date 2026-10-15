@@ -356,6 +356,61 @@ if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
   printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_explicit_warm' >&2
   exit 1
 fi
+# CI checks successive synthetic merge commits in fresh clones. Reuse the
+# verified base frontier, not the previous temporary merge object. No fixture
+# assumes that knowing the base SHA establishes a clean scan.
+pr_origin=$tmp/pr-origin
+git clone --no-local -q "$repo2" "$pr_origin" || exit 2
+git -C "$pr_origin" config user.name 'Automation' || exit 2
+git -C "$pr_origin" config user.email 'automation@example.invalid' || exit 2
+pr_base=$(git -C "$pr_origin" rev-parse HEAD) || exit 2
+git -C "$pr_origin" checkout -qb feature || exit 2
+for revision in 1 2; do
+  printf 'safe revision %s\n' "$revision" >"$pr_origin/feature.txt"
+  git -C "$pr_origin" add feature.txt || exit 2
+  git -C "$pr_origin" commit -qm "feature $revision" || exit 2
+  pr_head=$(git -C "$pr_origin" rev-parse HEAD) || exit 2
+  pr_tree=$(git -C "$pr_origin" rev-parse 'HEAD^{tree}') || exit 2
+  pr_merge=$(git -C "$pr_origin" commit-tree "$pr_tree" -p "$pr_base" -p "$pr_head" \
+    -m "synthetic merge $revision") || exit 2
+  git -C "$pr_origin" update-ref refs/heads/pr-merge "$pr_merge" || exit 2
+  pr_checkout=$tmp/pr-checkout-$revision
+  git clone --no-local -q --branch pr-merge "$pr_origin" "$pr_checkout" || exit 2
+  if [ "$revision" -eq 2 ]; then
+    if git -C "$pr_checkout" cat-file -e "$previous_merge^{commit}" 2>/dev/null; then
+      printf '%s\n' 'privacy_scan_selftest=FAIL case=pr_fixture_retained_old_merge' >&2
+      exit 1
+    fi
+    cp "$tmp/previous-merge-frontier" "$tmp/pr-restored-frontier" || exit 2
+    output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-restored-frontier" "$scanner" incremental 2>&1)
+    if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
+      printf '%s\n' 'privacy_scan_selftest=FAIL case=pr_missing_merge_proof' >&2
+      exit 1
+    fi
+  fi
+  cp "$tmp/default-frontier-before" "$tmp/pr-restored-frontier" || exit 2
+  output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-restored-frontier" "$scanner" incremental 2>&1)
+  if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=pr_verified_base_reuse' >&2
+    exit 1
+  fi
+  cp "$tmp/pr-restored-frontier" "$tmp/previous-merge-frontier" || exit 2
+  previous_merge=$pr_merge
+done
+# New committed content remains checked even though the base is already proved.
+git -C "$pr_checkout" config user.name 'Automation' || exit 2
+git -C "$pr_checkout" config user.email 'automation@example.invalid' || exit 2
+printf 'workspace=%s\n' "$path_value" >"$pr_checkout/new-content.txt"
+git -C "$pr_checkout" add new-content.txt || exit 2
+git -C "$pr_checkout" commit -qm 'new private configuration fixture' || exit 2
+cp "$tmp/default-frontier-before" "$tmp/pr-restored-frontier" || exit 2
+output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-restored-frontier" "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
+  ! printf '%s' "$output" | grep -q 'scope=history.*rule=local_absolute_path'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=pr_new_content' >&2
+  exit 1
+fi
+
 # conversation-bleed tripwire: CJK in committed-content bytes (constructed from hex escapes
 # here -- a literal would make this test file a finding) and in COMMIT MESSAGES (the former
 # commit-object blind spot) must both be caught on the warm incremental path
@@ -520,4 +575,4 @@ if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
   exit 1
 fi
 
-printf 'privacy_scan_selftest=PASS cases=%d\n' "$((28 + cluster_cases))"
+printf 'privacy_scan_selftest=PASS cases=%d\n' "$((32 + cluster_cases))"

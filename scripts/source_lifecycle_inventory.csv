@@ -2,6 +2,9 @@ path,lifecycle
 .github/workflows/ci.yml,live-core
 harness/benchmarks/numerical/set-2/kagome_ring_input.py,claim-scoped
 harness/benchmarks/numerical/set-2/square_inputs.py,claim-scoped
+integrations/codex/inference_wait.py,live-core
+integrations/codex/inference_wait_test.py,claim-scoped
+integrations/codex/native_wait_test.py,claim-scoped
 integrations/dsh/e2e/dsh_e2e.py,claim-scoped
 integrations/dsh/e2e/dsh_e2e_test.py,claim-scoped
 integrations/dsh/packages/bundle/src/accounting.ts,live-core

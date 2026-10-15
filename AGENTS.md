@@ -274,6 +274,11 @@ consumer cutover; it is not a gate on unrelated matrix research.
 
 ## Minimal implementation rule
 
+External packages are not modified or privately repaired for project behavior.
+Use their supported interfaces through a thin autoTQFT-owned adapter. Keep
+retry/wait handling with the existing caller; do not copy an external host's
+scheduler, goal lifecycle or scientific state into another framework.
+
 Across the repository, scientific capability, correctness, practical research
 use and maintainability determine implementation choices. Simplicity is a
 quality of the resulting whole chain, not an independent objective to minimize

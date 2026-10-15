@@ -225,7 +225,7 @@ class Host:
         store(receipt, result)
         return result
 
-    def episode(self, root, *, follow=True):
+    def episode(self, root, *, follow=True, retry_inference=False):
         """Follow one research episode, or explicitly hand re-entry to a caller.
 
         The host's attention timer never stops computation or decides science.
@@ -238,7 +238,7 @@ class Host:
             self._lock_fd = descriptor
             try:
                 return research_invocation.supervise(lambda: self._episode(root),
-                    root / 'continuation.json', follow=follow)
+                    root / 'continuation.json', follow=follow, retry_inference=retry_inference)
             finally:
                 self._lock_fd = None
 
@@ -334,7 +334,11 @@ def main():
     parser.add_argument('--max-research-rounds', type=int, default=1)
     parser.add_argument('--completed-check-run', help='Reuse a completed independent candidate check after checking its original inputs; continue at lattice feedback.')
     parser.add_argument('--once', action='store_true', help='Return after one invocation; the caller owns any pending re-entry. Default follows scheduled reviews.')
+    parser.add_argument('--retry-inference', action='store_true',
+        help='Explicitly renew an exhausted inference retry allowance for --continue-episode after inspecting the failure.')
     args = parser.parse_args()
+    if args.retry_inference and not args.continue_episode:
+        parser.error('--retry-inference requires --continue-episode.')
     root = Path(args.output).resolve()
     owners = [args.category_root, args.proposal_task, args.research_run,
               args.continue_episode, args.completed_check_run]
@@ -347,7 +351,8 @@ def main():
     history = []
     selected = None
     if args.continue_episode:
-        received = host.episode(args.continue_episode, follow=not args.once)
+        received = host.episode(args.continue_episode, follow=not args.once,
+                                retry_inference=args.retry_inference)
         store(root / 'continued.json', received)
         if received['status'] != 'feedback_ready':
             print(json_text(received))

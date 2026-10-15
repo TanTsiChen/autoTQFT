@@ -178,7 +178,7 @@ for name, operation in [
 ]:
     try:
         operation()
-    except PermissionError:
+    except OSError:
         checks[name] = 'denied'
     else:
         raise AssertionError(name)

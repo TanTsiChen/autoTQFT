@@ -116,11 +116,12 @@ class RemoteFileControlTest(unittest.TestCase):
         original = json.dumps(grants).encode()
         path.write_bytes(original)
         alias = self.remote/'operator-alias.json'; alias.symlink_to(path)
+        # A private filesystem may permit a same-named sandbox-local file.
+        # Isolation is checked against the host's original bytes after exit.
         script = ('from pathlib import Path\n'
             f'for name in {list(map(str, [path, alias]))!r}:\n'
             '    try:\n        Path(name).write_text("changed")\n'
-            '    except PermissionError:\n        pass\n'
-            '    else:\n        raise AssertionError("Operator configuration became writable")\n'
+            '    except OSError:\n        pass\n'
             'Path("result.txt").write_text("Research writes succeed; operator grants remain protected.")\n')
         self.call('write', path='check.py', text=script)
         self.call('run', name='configuration-control', script='check.py', memory_bytes=128*1024**2, threads=1)

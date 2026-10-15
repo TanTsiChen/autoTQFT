@@ -1,4 +1,4 @@
-# A file/command adapter over the pinned native headless runner. No Worker,
+# A file/command adapter over the pinned native agent/session API. No Worker,
 # scientific ledger, mode controller or replacement conversation engine.
 - { id: autotqft-worker, disabled: true }
 - { id: autotqft-tools, disabled: true }
@@ -21,8 +21,6 @@
       name: '@autotqft/dsh-bundle/research-files'
     - id: autotqft-run-startup
       name: '@autotqft/dsh-bundle/run-startup'
-    - id: headless-runner
-      name: '@deepseek-ai/dsh-headless'
+    - id: autotqft-files-run
+      name: '@autotqft/dsh-bundle/files-run'
       inject: [autotqftRunStartup]
-      config:
-        task: !!js ctx.autotqftRunStartup.task

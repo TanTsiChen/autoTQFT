@@ -16,7 +16,7 @@
  *        [--transport t] [--port n] [--retained-roots a:b]
  *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--dsh-patch f.yml]
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
- *        [--resume-run interrupted-run] (restore lattice/check context in a fresh run root)
+ *        [--resume-run prior-run] (restore lattice/check context or continue file research)
  *        [--numerical-task original-input --numerical-context retained-run] (numerical recovery only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
  *        [--check-task prepared-root] (for --program proposal-check only)
@@ -44,6 +44,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync,
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { constants } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 
 interface Args {
   mode: 'run' | 'web'
@@ -240,12 +241,12 @@ function main(): number {
   if (!operating && args.operatorRoots !== '' && process.env.AUTOTQFT_OPERATOR_ROOTS !== args.operatorRoots) { console.error('--operator-roots is only for --program operator'); return 2 }
   const separateRole = lattice || numerical || comparison || checking || files
   if (args.resumeRun !== '') {
-    if ((!lattice && !checking) || args.mode !== 'run' || args.task.trim() !== '') {
+    if (!files && ((!lattice && !checking) || args.mode !== 'run' || args.task.trim() !== '')) {
       console.error('--resume-run restores an interrupted lattice-proposal or proposal-check task; do not supply a new task message'); return 2
     }
     if (lattice && args.latticeTask === '') args.latticeTask = join(resolve(args.resumeRun), 'lattice', 'inputs')
     if (checking && args.checkTask === '') args.checkTask = join(resolve(args.resumeRun), 'checks', 'inputs')
-    args.task = 'Continue the unfinished task after the connection interruption. Your original conversation, tool records, resource identifiers and drafts are restored. Completed calculations and checks remain available; do not repeat them solely because the connection failed. The original scientific scope and remaining allocation are unchanged.'
+    if (!files) args.task = 'Continue the unfinished task after the connection interruption. Your original conversation, tool records, resource identifiers and drafts are restored. Completed calculations and checks remain available; do not repeat them solely because the connection failed. The original scientific scope and remaining allocation are unchanged.'
   }
   if (checking && (args.mode !== 'run' || args.checkTask === '' || (args.resumeRun === '' && args.task.trim() !== '') || args.slots !== '' || args.allocation !== '')) {
     console.error('proposal-check needs --mode run and --check-task; free-form task text and category controls are not accepted'); return 2
@@ -287,13 +288,17 @@ function main(): number {
   if (existsSync(runRoot)) { console.error(`autotqft-run: run root must be fresh: ${runRoot}`); return 2 }
   const slots = separateRole ? '' : args.slots !== '' ? args.slots : args.mode === 'run' ? '4' : ''
   const dshPatch = args.dshPatch === '' ? '' : resolve(args.dshPatch)
-  const dshHome = args.dshHome !== '' ? resolve(args.dshHome) : join(runRoot, 'dsh-home')
-  if (separateRole && existsSync(dshHome)) { console.error('separate roles require a fresh DSH home'); return 2 }
+  const fileContext = files && args.resumeRun !== '' ? fileResume(args.resumeRun) : undefined
+  const dshHome = args.dshHome !== '' ? resolve(args.dshHome) : fileContext?.home ?? join(runRoot, 'dsh-home')
+  if (fileContext && realpathSync(dshHome) !== fileContext.home) {
+    console.error('Continue file research in its original native home.'); return 2
+  }
+  if (separateRole && !fileContext && existsSync(dshHome)) { console.error('separate roles require a fresh DSH home'); return 2 }
   if (args.resumeRun !== '') {
     const check = spawnSync(python, ['-B', '-c',
       'import sys\nfrom autotqft.realization.research_invocation import check_invocation_root\n' +
-      'check_invocation_root(sys.argv[1], context=sys.argv[2], extra_outputs=[sys.argv[3]])',
-      runRoot, resolve(args.resumeRun), dshHome], {
+      'check_invocation_root(sys.argv[1], context=sys.argv[2], extra_outputs=[sys.argv[3]] if sys.argv[3] else [])',
+      runRoot, resolve(args.resumeRun), files ? '' : dshHome], {
       cwd: checkout, env: { ...process.env, PYTHONPATH: join(checkout, 'prototype') }, encoding: 'utf8',
     })
     if (check.status !== 0) { console.error(check.error?.message ?? check.stderr); return 2 }
@@ -313,6 +318,9 @@ function main(): number {
   // Scientific work survives a host invocation. Its existing directory and
   // read grants are operator configuration, not another scientific contract.
   const fileGrants = files ? prepareFileGrants(args.fileConfig, runRoot, dshHome) : undefined
+  if (fileContext && !isDeepStrictEqual(fileContext.grants, JSON.parse(readFileSync(fileGrants!.configFile, 'utf8')))) {
+    console.error('Native file context can continue only with the same workspace and execution/read grants.'); return 2
+  }
   const workspace = fileGrants?.workspace ?? join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
   mkdirSync(dshHome, { recursive: true })
@@ -434,6 +442,18 @@ function main(): number {
     rmSync(dshHome, { recursive: true, force: true })
   }
   return status
+}
+
+/** Native context is operational and same-role only; scientific files stay independent. */
+export function fileResume(previous: string): { home: string; grants: unknown } {
+  const root = resolve(previous)
+  const launch = JSON.parse(readFileSync(join(root, 'launch.json'), 'utf8'))
+  const session = JSON.parse(readFileSync(join(root, 'native-session.json'), 'utf8'))
+  if (launch.program !== 'research-files' || launch.mode !== 'run' ||
+      typeof session.session_id !== 'string' || session.session_id === '' ||
+      existsSync(join(root, 'delivered.json')))
+    throw new Error('Native file continuation needs an unfinished research-files invocation.')
+  return { home: realpathSync(launch.dsh_home), grants: JSON.parse(readFileSync(join(root, 'file-grants.json'), 'utf8')) }
 }
 
 /** Freeze operator grants outside writable research files before starting DSH. */

@@ -7,6 +7,7 @@ integrations/dsh/e2e/dsh_e2e_test.py,claim-scoped
 integrations/dsh/packages/bundle/src/accounting.ts,live-core
 integrations/dsh/packages/bundle/src/codex-home-auth.ts,live-core
 integrations/dsh/packages/bundle/src/exact-json.ts,live-core
+integrations/dsh/packages/bundle/src/files-run.ts,live-core
 integrations/dsh/packages/bundle/src/index.ts,live-core
 integrations/dsh/packages/bundle/src/launch.ts,live-core
 integrations/dsh/packages/bundle/src/policy.ts,live-core

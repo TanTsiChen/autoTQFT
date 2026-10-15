@@ -1,7 +1,7 @@
 {
   "schema": "checkpoint@v0",
-  "task": "T-FULLCHAIN-LATTICE-FAMILY-SIZE-20261014",
-  "base_commit": "ae43dbcbed5316b6c3f310fe52d0694ea33bd113",
+  "task": "T-FULLCHAIN-RESEARCH-CONTEXT-302-20261015",
+  "base_commit": "4314e5dea35ade6409dfa51d6b2fdb4d4d9122a7",
   "done": [
     "2026-10-13 UTC: independent PR275 reviews find no actionable defects on f45255eba. The follow-up direction audit finds no runtime Lean requirement but corrects older principles/draft assurance prose implying that adequate exact results await formalization.20 focused controls pass without skips, including eight with Lean import/execution prohibited; executable based-ring AST is unchanged. No live-agent selection behavior or new native qualification is claimed. Details:docs/reports/theory-research-proof-check-2026-10-12.md#research-direction-audit--2026-10-13-utc.",
     "2026-10-13 UTC: PR275 independent review found two false-acceptance paths and a diagnostic parsing defect despite the original passing tests. The correction handles unsafe/partial declarations, actual standard-axiom declarations/origins and separate stdout/stderr;19 proof/category controls pass without skips in166.134s, including five native tests. Research guidance now explicitly keeps Lean optional and selected by scientific value and total formalization cost, not a gate on exploration. No category, shared-host or numerical source change; no new category or general MB proof claimed. Details:docs/reports/theory-research-proof-check-2026-10-12.md.",
@@ -86,5 +86,5 @@
     "Release136 remains the original six fresh models on one clean integrated candidate with actual numerical, comparison and lattice-proposer consumers. Focused research can continue independently.",
     "Optional259/246 remote research access and capacity observations remain separate; theory and numerical environments are independently supplied and native exclusive251 is optional for the qualified theory destination. Promote153/155/248/236 only from an actual useful need; retain native recovery233 separately."
   ],
-  "scientific_focus_review": "The larger-square unit ends with useful finite observations and a measured state-accuracy obstacle, not a third resolved spectrum. Its 29 completed commands already support an explicit comparison/feedback result. Receive and publish these products now rather than automatically buying further bond growth or transport refinement. The next scientific unit must justify its information gain against construction/model-family research; no extra controller or mandatory gate is introduced."
+  "scientific_focus_review": "The current onsite-family study continues on its frozen source. Against launching another sample-h numerical study, this bounded unit addresses measured repeated context reconstruction across waiting invocations (issue302), improving autonomous research efficiency without changing science. Reuse native session facilities in the adapter, preserve role isolation and original jobs, and stop at controls plus a real remote continuation comparison; do not add a memory service or job controller. Theory head d0963cca4 is unchanged by this work; numerical sector-equivalence research remains with its owner under301."
 }

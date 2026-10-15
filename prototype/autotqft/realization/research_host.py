@@ -99,6 +99,8 @@ class Host:
                    '--keep-home', '--no-tmux-check']
         if resume is not None:
             command += ['--resume-run', str(resume)]
+            if program == 'research-files':
+                command.append(prompt)
         elif program == 'lattice-proposal':
             command.append(prompt or 'Read the prepared task and original feedback. '
                            'Choose and deliver the next research action using decide.')
@@ -184,6 +186,11 @@ class Host:
                 return {'status': 'research_pending', 'host': str(previous[-1]), 'stage': role, **pending}
             ordinal = int(previous[-1].name.rsplit('-', 1)[1]) + 1 if previous else 1
             run = hosts / (role + '-%04d' % ordinal)
+            context = next((p for p in reversed(previous) if (p / 'native-session.json').is_file()), None)
+            if context is not None:
+                prompt = ('Continue the same research task with your retained conversation. '
+                          'Inspect current original job output and act on the next unresolved question. '
+                          'Earlier observations remain dated evidence, not the current job state.')
             config = {**self.runtime, 'workspace': str(workspace),
                       'review_interval_seconds': self.review_seconds,
                       'read_paths': [*self.runtime['read_paths'], *map(str, reads)]}
@@ -214,7 +221,8 @@ class Host:
                        'selecting completed cited text records in files. Do not freeze mutable progress '
                        'or scratch; numerical arrays remain in their original files.')
             result, disposition = research_invocation.invoke(run,
-                lambda: self.launch('research-files', grants, run, prompt=prompt),
+                lambda: self.launch('research-files', grants, run, prompt=prompt,
+                                    **({'resume': context} if context is not None else {})),
                 lambda: read_delivery(run / 'delivered.json'), self.review_seconds)
             if disposition['status'] != 'delivered':
                 return {**disposition, 'stage': role}

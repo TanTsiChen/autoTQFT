@@ -3060,6 +3060,23 @@ same-role handoff and checks original jobs and changed output first; full notes
 and method help remain available on demand. There is no automatic stage
 classifier, walltime stop or numerical accuracy change in this mechanism.
 
+The file host also continues the same native DSH conversation after an ordinary
+pause, plain return or recoverable inference failure. Each invocation keeps a
+fresh run directory and a `native-session.json` receipt with its session identity
+and event offsets; the original private DSH home holds one growing log. It does
+not copy every earlier transcript into each invocation. Keep that operational
+home while this research is active. Completed scientific files and C jobs do
+not acquire a dependency on the conversation. Invocations created before this
+adapter have no native receipt and continue using their saved handoff.
+
+For a direct continuation, select the unfinished file invocation with
+`--resume-run`, the same `--file-config` grants, a fresh `--run-root`, and the
+current review message. The launcher requires unchanged workspace and grants;
+another role or input exposure starts a separate context. Prior tool results
+are dated observations: inspect current jobs and changed files, and reread any
+original needed for a scientific decision. The caller's attention schedule,
+explicit-stop handling and original-job ownership remain unchanged.
+
 The persistent caller, not the prompt, owns re-entry. `research_invocation.supervise`
 honors the saved time across restart and without new output. A normal ordinary-file
 response with neither pause nor validated delivery is scheduled again using

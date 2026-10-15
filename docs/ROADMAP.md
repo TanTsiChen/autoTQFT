@@ -1103,11 +1103,15 @@ do not repeat the spectral recovery, candidate checks or sector-reuse solves.
 The [retained fermion decision](reports/numerical-manifold-decision-2026-10-15.md)
 and [changed-interaction receiving](reports/numerical-onsite-response-receiving-2026-10-15.md)
 add independently checked physical decisions. They do not qualify difficult
-native-MPS preparation or erase #148/#155. The next preparation control should
-distinguish a consequential local-solve limitation from finite bond error on
-the same Hamiltonian and retained ray before choosing more bond or new size.
-Keep native defaults, experiment settings and physical interpretation separate;
-this is a selected comparison, not a mandatory refinement stage.
+native-MPS preparation or erase #148/#155. The
+[fixed-bond native continuation control](reports/numerical-native-continuation-2026-10-15.md)
+now isolates the effective local-tolerance reset on the same retained ray and
+checks small states against complete ED. Three saved large continuations and
+their measurements reopen consistently. This resolves a specific preparation
+diagnostic, not finite-bond error or complete-manifold adequacy. Use the result
+for a consequential general-role accuracy/measurement decision before automatic
+bond or size growth. Native defaults remain unchanged; another repeated mesh
+or a universal tolerance-management layer would not answer that question.
 
 The next numerical units are ordered by the actual scientific gaps, not by
 the age or number of open issues:
@@ -1117,7 +1121,7 @@ the age or number of open issues:
 | 1 / delivery and finite issues | Merged #290 is received and #139/#140/#146/#156 are closed at their successor/retired-entry scope. The reviewed #286 -> #287 -> #288 stack is merged at `f61f591c8`; finite #119 and #154 are closed. #291 and #294 are merged; finite role/help #147 is closed. #282/#289/#292/#300 are merged. | Original reads and admitted jobs survive; no new compatibility layer, perpetual interface obligation or repeated large calculation. See the [entry closeout](reports/numerical-entry-closeout-2026-10-14.md). |
 | 2 / autonomous decisions | #148: reuse the completed fresh-preparation, retained-state and [larger conventional-control qualification](reports/numerical-large-method-decision-2026-10-14.md). Use the received lattice-family feedback to select a consequential low-energy ED/MPS alternative or uncertain-span refinement; compare its value with other useful research before launching it. Methods, state counts and stopping remain research decisions. | Check recorded alternative costs and scientific value, not a prescribed method switch. The 8 by 4 control starts with ED by instruction and qualifies subsequent unprescribed MPS use and physical interpretation, not autonomous initial-method selection, quantitative sector-cost reasoning or causal context savings. Keep complete-path cost and difficult uncertainty visible; no new policy manager. |
 | 3 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remain shared-owner work. | Useful measured performance and state-preserving continuation through the existing thin execution boundary; no benchmark per job or estimate-based scientific refusal. |
-| 4 / release | #136: after focused gaps and actual consumer receiving, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Review full trajectories, independently checked finite results, conventional controls and comparison/feedback. Long jobs do not serialize disjoint focused work; historical results retain their original scope. |
+| 4 / release | #136: after focused gaps and actual consumer receiving, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies plus selected set-2 cases 006/014/018, as recorded in the [nine-input campaign scope](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6201479698). | Review full trajectories, independently checked finite results, conventional controls and comparison/feedback. Long jobs do not serialize disjoint focused work; historical results retain their original scope. |
 
 Merged #290 and numerical receiving complete the fresh Study entry disposition.
 The [entry closeout](reports/numerical-entry-closeout-2026-10-14.md) and

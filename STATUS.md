@@ -733,6 +733,15 @@ doublets, without transferring old-coupling modular observations.
 These are scoped decision/receiving qualifications, not new difficult MPS
 preparation. Full-chain #299 retains the remaining consumer scope.
 
+The [fixed-bond native continuation control](docs/reports/numerical-native-continuation-2026-10-15.md)
+now receives three one-sweep 48-site continuations and small complete-ED controls.
+An effective local-tolerance reset changes both runtime and finite observables;
+neither iteration-cap hits nor small state updates establish adequate accuracy.
+All saved states reopen consistently. No solver/default changes or complete
+large-manifold qualification follow; #148/#155 retain autonomous choice and
+useful preparation scope. The separate #312/#313 deliveries are merged at
+`74a82cf8b`/`04a170e8a`.
+
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks
 retained evidence, six native swap refinements and a general-role retained-data

@@ -17,6 +17,7 @@ import tempfile
 import threading
 import time
 import unittest
+from urllib.parse import urlsplit
 
 from integrations.codex.inference_wait import InferenceWait
 
@@ -108,7 +109,7 @@ class Native:
 
 
 @contextmanager
-def control(replies, *, wrapped=False, default_provider=False):
+def control(replies, *, wrapped=False, default_provider=False, global_options=False):
     calls = []
 
     class Provider(BaseHTTPRequestHandler):
@@ -152,7 +153,7 @@ def control(replies, *, wrapped=False, default_provider=False):
             del config['model_providers.autotqft_control.stream_max_retries']
         if default_provider:
             config = {'model': 'gpt-6-astra', 'features.goals': True}
-        command = [shutil.which('codex'), 'app-server', '--stdio']
+        command = [shutil.which('codex'), *(['-C', tmp] if global_options else []), 'app-server', '--stdio']
         for key, value in config.items():
             command += ['-c', f'{key}={json.dumps(value)}']
         if wrapped:
@@ -230,13 +231,20 @@ class NativeWaitTest(unittest.TestCase):
 
     def test_wrapper_selects_the_provider_without_native_preselection(self):
         for default in (False, True):
-            with self.subTest(default_provider=default):
-                with control([], wrapped=True, default_provider=default) as (native, calls, waits):
+            for global_options in (False, True):
+                with self.subTest(default_provider=default, global_options=global_options), \
+                        control([], wrapped=True, default_provider=default,
+                                global_options=global_options) as (native, calls, waits):
                     config = native.call('config/read', {'includeLayers': False})['config']
                     expected = 'autotqft_wait' if default else 'autotqft_control'
                     self.assertEqual(config['model_provider'], expected)
                     self.assertEqual(native.started_thread['modelProvider'], expected)
                     self.assertEqual(config['model'], 'gpt-6-astra')
+                    endpoint = urlsplit(config['model_providers'][expected]['base_url'])
+                    self.assertEqual((endpoint.scheme, endpoint.hostname), ('http', '127.0.0.1'))
+                    self.assertIsNotNone(endpoint.port)
+                    self.assertFalse(config['model_providers'][expected]['supports_websockets'])
+                    self.assertEqual(config['model_providers'][expected]['stream_max_retries'], 2)
                     if not default:
                         self.assertEqual(config['model_providers'][expected]['name'], 'Isolated control')
                         self.assertFalse(config['model_providers'][expected]['requires_openai_auth'])

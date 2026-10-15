@@ -68,6 +68,17 @@ def request(host, path='/responses', method='POST'):
 
 
 class InferenceWaitTest(unittest.TestCase):
+    def test_literal_operands_do_not_become_transport_configuration(self):
+        operand = '-cmodel_provider="literal prompt"'
+        with patch('integrations.codex.inference_wait.subprocess.Popen') as start:
+            start.return_value.wait.return_value = 0
+            result = main(['--upstream', 'https://example.invalid/v1', '--',
+                           'codex', '-C', '/tmp', 'exec', '--', operand, '--remote=literal'])
+        self.assertEqual(result, 0)
+        command = start.call_args.args[0]
+        self.assertEqual(command[command.index('--'):], ['--', operand, '--remote=literal'])
+        self.assertLess(command.index('exec'), command.index('model_provider="autotqft_wait"'))
+
     def test_native_provider_override_cannot_bypass_selected_transport(self):
         for provider in ('openai', 'selected_control'):
             for option in (['-c', 'model_provider="other"'],

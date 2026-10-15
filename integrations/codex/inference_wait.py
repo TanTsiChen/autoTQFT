@@ -208,11 +208,15 @@ def main(argv=None):
         parser.error('Provide a native command and an alphanumeric provider ID.')
     if args.retries < 0:
         parser.error('The native retry count must be nonnegative.')
-    if '--remote' in command or any(arg.startswith('--remote=') for arg in command):
+    # Only tokens before the native option terminator are configuration. Keep
+    # prompt/script operands literal, including ones resembling native flags.
+    boundary = command.index('--', 1) if '--' in command[1:] else len(command)
+    native_options = command[1:boundary]
+    if '--remote' in native_options or any(arg.startswith('--remote=') for arg in native_options):
         parser.error('This local adapter needs an owned local native host.')
     provider = 'autotqft_wait' if args.provider == 'openai' else args.provider
-    for index, arg in enumerate(command):
-        value = (command[index+1] if arg in ('-c', '--config') and index+1 < len(command)
+    for index, arg in enumerate(native_options):
+        value = (native_options[index+1] if arg in ('-c', '--config') and index+1 < len(native_options)
                  else arg[len('--config='):] if arg.startswith('--config=')
                  else arg[2:] if arg.startswith('-c') and arg != '-c' else '')
         key = value.partition('=')[0].strip()
@@ -239,12 +243,10 @@ def main(argv=None):
                     '-c', 'model_providers.autotqft_wait.env_http_headers.OpenAI-Project="OPENAI_PROJECT"']
     # Only the transport is selected here. Native model, permissions, account,
     # goals, tools and input remain the caller's original choices.
-    # These native subcommands own their config parser; TUI/resume use the
-    # top-level parser. A private TUI host keeps this endpoint's lifetime owned.
-    if command[1:2] in (['app-server'], ['exec'], ['review']):
-        launch = [*command[:2], *options, *command[2:]]
-    else:
-        launch = [command[0], '--no-daemon', *options, *command[1:]]
+    # Append to the selected native parser, before literal operands. This works
+    # with leading global options and nested subcommands without reimplementing
+    # Codex's argument grammar. The root flag keeps any TUI endpoint local.
+    launch = [command[0], '--no-daemon', *command[1:boundary], *options, *command[boundary:]]
     try:
         child = subprocess.Popen(launch)
         previous = signal.signal(signal.SIGTERM, lambda signum, frame: child.send_signal(signum))

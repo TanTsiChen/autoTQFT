@@ -14,6 +14,33 @@ Even the HCB geometry with useful rotation-based S/T does not make the tested
 linear seam interpolation suitable. These observations do not refute intrinsic
 order of the original models, or invalidate independent MES/S extraction.
 
+## Qualification boundary
+
+T extraction is qualified for stated models, geometries, boundary conditions
+and methods. It does not promise a successful T measurement for every
+benchmark. For a phase described by a bosonic UMTC, the theoretical twists
+exist independently of whether the available finite numerical data and
+implemented operations suffice to extract them. Fermionic interpretations
+also require the appropriate spin and boundary conventions. A failed tested
+path, insufficient state/finite-size evidence and a missing implementation
+are different limitations; none alone proves that every T extraction route
+is unavailable or that the original model lacks intrinsic order. Conditional
+relative spins retain their value without determining the common framing
+phase. These distinctions follow the maintained
+[research notes](../../prototype/autotqft/numerical/ed-research.md#entanglement-and-modular-observations).
+
+Toric code remains an exact control, not sufficient qualification of a
+general interacting-model route. Its relative T in the anyon basis is
+`diag(1,1,1,-1)`, the N=2 specialization of
+[Moradi and Wen's Z_N result](https://arxiv.org/abs/1401.0518), so T and its
+inverse coincide: this control alone cannot expose a reversed twist direction.
+An independently constructed logical operation checks its declared arithmetic
+and physical action, not automatic construction of a suitable deformation for
+another Hamiltonian. The interacting-model experiments below test those
+additional premises. Their unsuccessful paths remain method evidence, not
+negative phase verdicts or closure of #293; the independently supported
+rotation-based and MES/S observations remain available.
+
 ## Direct microscopic shear overlap
 
 [Moradi and Wen](https://arxiv.org/abs/1401.0518) propose universal information
@@ -381,3 +408,197 @@ All five scientific commands are terminal. Thirty-two result files are
 checked against their retained copies before five duplicate compute workspaces
 are retired; five locally received summaries match those same bindings.
 The original numerical states, actual experimental source and raw results remain.
+
+## Local reconnection and a translation-reversal obstruction — 2026-10-15
+
+The next bounded experiment changes the seam locally, in anchor order, instead
+of interpolating the entire seam simultaneously. Each hopping term and its
+Hermitian conjugate retain the same real interpolation weight. The selected
+question is whether this avoids the earlier extended weak seam and exact
+retracing; it is not an amplitude search against a desired topological spin.
+The scientific implementation remains `816270195`, whose lattice/numerical
+Python sources match `5accc5bd1`. Only isolated experimental scripts change.
+
+Local dislocation motion motivates this construction. The assumptions in
+[Smith, Golan and Ringel, section V](https://arxiv.org/html/2005.05343) include
+control of defect-bound topological flux and a suitable local adiabatic path;
+their stoquastic construction is not a theorem qualifying the present chiral
+HCB interpolation. No polarization field, microscopic anyon projector or
+inferred Wilson loop has been supplied here. The general circuit construction
+of [Zhu, Lavasani and Barkeshli](https://arxiv.org/html/1806.06078) likewise does
+not turn an arbitrary hopping interpolation into a Dehn twist. These references
+motivate a test, not an accepted physical operation.
+
+Let `z` count local anchor updates. On the previous two-cell cycle, a first
+integer shear has two anchor changes, `D0` and `D1`. Its path is
+`H0 -> H0+D0 -> H1=H0+D0+D1`; the next shear removes the changes in the same
+anchor order and returns to `H0`. Interpolation is linear within each local
+update. Fourteen independent complete-ED matrix controls on 8- and 12-site
+systems pass; maximum matrix discrepancy is 5.16e-15. The matrices no longer
+literally retrace. Tiny complete-loop arithmetic also passes reversal checks,
+but its selected pair has an exterior crossing and is not a physical T control.
+
+Three new native matrix-free solves use the same 24 sites, six particles and
+134,596-dimensional number sector as the preceding compact-torus experiment:
+
+| Local progress z | Selected-pair width | Gap to third level | Maximum onsite-density spread |
+| --- | ---: | ---: | ---: |
+| 0.5 | 0.0658392 | 0.282950 | 0.0419264 |
+| 1.0 | 0.0598097 | 0.109823 | 0.101296 |
+| 1.5 | 0.0374038 | 0.257741 | 0.0552822 |
+
+All three requested pairs return. The solves take 67.90 seconds together and
+peak at 0.757 GB. Independent occupation actions give residuals below 9.92e-9
+for all nine vectors, and density-spread differences below 3.61e-16. A cold
+SciPy ARPACK calculation at `z=1` agrees within 1.67e-13 in energy and 1.09e-8
+in the selected subspace. This receiving takes 12.08 seconds, peaking at
+0.930 GB; its sparse reference matrices are temporary verification workspace,
+not production Hamiltonians or retained files.
+
+There is nevertheless an algebraic obstruction. If `X` translates by one
+cell around the two-cell direction, then `X D0 X†=D1`, and the represented
+Hamiltonians satisfy `H(4-z)=X H(z) X†`. Five independent actual-size sparse
+operator comparisons give exactly zero discrepancy. Both the initial and
+integer-midpoint selected pairs carry `X=I`: the deviations from a scalar
+are below 7.14e-16, with leakage below 9.08e-9 at the retained state precision.
+These endpoint frames are reused and independently checked, not recomputed.
+
+This gives a direct calculation-level conclusion. If `U` is the geometric
+transport of an isolated selected space along the first half, transport along
+the second half is `X U† X†`. The full loop restricts to
+`X0 U† X1† U`; scalar endpoint representations make its relative holonomy
+trivial. If isolation fails, there is instead no qualified ground-space loop.
+Thus either possibility prevents this candidate from supplying the desired
+nontrivial relative T. A full loop or finer mesh is not run. This conclusion
+concerns this path and geometry, not the initial phase or its useful S/action
+evidence. Non-retracing alone is not sufficient.
+
+### Three-cell cycle at unchanged Hilbert dimension
+
+The next comparison uses the already studied rectangular 4-by-3 HCB torus.
+The determinant-one coordinate change `old(x,y)=(-v,u)` gives marked periods
+`(3,0),(0,4)` with the same 24 physical sites and number sector. A twist changes
+the second period's first component from zero to three. Complete small ED
+checks the exact coordinate covariance and eight path matrices. None of the
+three cell translations relates the selected forward/reverse test points as
+in the two-cell obstruction.
+
+| Local progress z | Selected-pair width | Gap to third level | Maximum onsite-density spread |
+| --- | ---: | ---: | ---: |
+| 1.5, local first-step midpoint | 0.0908188 | 0.215433 | 0.112992 |
+| 3.0, first integer shear | 0.00209356 | 0.532619 | 0.0150997 |
+
+Both native three-pair solves return, in 70.62 seconds with a 0.722 GB peak.
+Independent raw-bond construction and cold ARPACK calculations agree within
+3.82e-13 in energy and 7.28e-9 in the selected subspaces. The original initial
+frame is reused after the explicit coordinate permutation; its independent
+residuals remain below 3.38e-9. Receiving takes 13.68 seconds and 0.726 GB.
+
+This removes the proved two-cell obstruction, without establishing modular
+applicability. A complete geometric loop with half-anchor steps reuses those
+frames and the initial state. All 17 interior points return the three requested
+pairs. The smallest sampled exterior separation is 0.101559 at `z=5`; there the
+pair width is 0.0746767, or 73.5% of that separation. The largest sampled onsite
+density spread is 0.140017. These are physical limitations of the finite path,
+not failed eigensolver residual checks. Sampling does not prove isolation
+between points.
+
+An experiment-only coordinate-metadata mistake interrupts the first attempt
+before transport: the initial vector entries have been correctly permuted,
+but the writer retains the old factor identifiers. The existing basis check
+rejects their reuse. The corrected writer uses the destination Hamiltonian's
+basis; the vector entries are identical and independent action residuals remain
+below 3.38e-9. The corrected archive has a distinct filename. The interrupted
+attempt's two completed new spectra are reused without recalculation. This
+requires no production compatibility path or relaxed numerical check.
+
+The resumed loop takes 291.58 seconds with a 0.816 GB peak, following a
+45.34-second interrupted attempt. Independent raw-occupation receiving checks
+all 53 distinct retained columns (55 evaluations with the repeated endpoint)
+and their local-density spreads. Its largest residual
+is 9.999e-9. A cold four-pair ARPACK solve at the smallest sampled exterior
+separation agrees within 4.62e-14 in energy and 8.34e-9 in the selected
+subspace. Reopened links match exactly; a Hermitian inverse-root polar product,
+independent basis gauges and reversal agree within 1.51e-15. Receiving takes
+14.40 seconds and 0.857 GB. Thus the measured loop is a correctly computed
+finite geometric transport, not yet qualified modular T.
+
+The same retained frames also supply an integer-step mesh. Relative eigenphase
+separation changes from 2.981227 to 2.799827 radians on halving the step; the
+matrix Frobenius difference is 0.157590. The half-step mesh's weakest link has
+singular value 0.183009. A single quarter-step refinement addresses this
+discretization question, reusing every previously computed point. Neither the
+phase nor its agreement with a desired spin is used to choose the path.
+
+The pre-existing MES cut winding old `a2` is the one corresponding to the
+declared twist. Its coefficients remain unchanged by the passive site
+permutation. The finite MES Gram has off-diagonal magnitude 0.0104573; it is
+not silently replaced by identity. In those normalized rays the half-step
+transport has same-ray absolute overlaps 0.996722 and 0.995155, with orthogonal
+ray distances 0.0808981 and 0.0983137. The physical overlaps `C† W C` and
+coordinate action `C^-1 W C` are retained separately. These diagnostics show
+approximately ray-preserving finite transport; they do not identify its
+eigenphases with topological spins or establish a large-size limit.
+
+### Quarter-step result and the remaining physical boundary
+
+Eighteen additional native solves complete the 37-point quarter-step loop;
+all 35 interior points, including reused ones, have three returned pairs.
+This command takes 410.48 seconds and peaks at 0.912 GB. The relative eigenphase
+separation is 2.801169 radians, changing by 0.00134122 from the half-step result.
+The full matrix changes by 0.0233967 in Frobenius norm and the weakest link
+singular value increases to 0.301966. Two agreeing eigenphase separations do
+not establish an extrapolated matrix or the path's physical interpretation.
+
+| Anchor step | Relative eigenphase separation (radians) | Smallest link singular value | How computed |
+| --- | ---: | ---: | --- |
+| 1 | 2.981227 | not separately recorded | Subsample the half-step frames; no new solve |
+| 1/2 | 2.799827 | 0.183009 | Complete coarse loop |
+| 1/4 | 2.801169 | 0.301966 | Reuse all preceding frames and add 18 points |
+
+The additional points expose physical information hidden by coarse sampling.
+At `z=0.75`, the pair width is 0.154128 and exterior separation 0.102709; the
+ratio is 1.50062. The smallest sampled exterior separation becomes 0.0818484
+at `z=6.75`. None of these finite positive sampled gaps proves continuous-path
+isolation, nor does the large splitting-to-gap ratio alone become a universal
+acceptance threshold. It does show that the original well-separated,
+locally similar multiplet is substantially distorted along this path.
+
+The quarter-step transport in the original energy coordinates is
+
+```text
+[[-0.18409872-0.01591592i,  0.53934535-0.82156006i],
+ [ 0.39508031-0.89986993i, -0.11364623-0.14570583i]]
+```
+
+In the same preselected MES rays its absolute self-overlaps are 0.995975 and
+0.994453, with ray distances 0.0896283 and 0.105177. These are retained finite
+results, not orthogonalized or phase-fitted modular data. The remaining
+question is whether a deformation implements the topological operation in a
+useful low-energy regime; another state-accuracy increase does not answer it.
+This candidate is not promoted to a production Dehn-T constructor, and this
+bounded experiment does not automatically start a larger size, a finer mesh
+or another bond profile. Its limitation neither retracts the initial model's
+useful S/physical-action evidence nor refutes intrinsic topological order.
+
+Independent receiving reopens all 107 distinct physical columns (109 evaluations
+with the repeated endpoint), checks raw-occupation actions and every recorded
+density spread, and repeats a cold four-pair ARPACK solve at `z=6.75`. The
+energy discrepancy is 1.03e-13 and selected-subspace discrepancy 8.65e-9; all
+physical residuals remain below 1e-8. Reopened links agree exactly, and the
+independent transport, frame-gauge and reverse-path checks agree within
+2.28e-15. Subsampling exactly recovers the earlier half-step matrix. This
+receiving takes 24.63 seconds with a 0.973 GB peak.
+
+No production constructor, numerical tolerance or agent instruction is changed.
+The work-unit inputs, experimental source, small references and numerical
+receipts are indexed under `WORK/numerical-local-seam-20261015-*/`; arrays stay
+on the recorded compute storage. This is developer method research, not an
+autonomous-agent qualification or closure of #293/#136.
+All nine native commands are terminal, including the preserved metadata-error
+attempt and its successful continuation. Eight locally received result records
+match their original remote bytes. Original failed/corrected experimental
+source revisions match the submitted source hashes. The single retained
+compute workspace occupies 0.306 GB; it holds the reviewed states and actual
+experimental source for receiving, rather than an output copy per invocation.
+No worker or automatic follow-up is left running by this work unit.

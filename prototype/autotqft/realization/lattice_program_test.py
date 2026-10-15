@@ -335,6 +335,95 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(len({row['model_binding']['sha256'] for row in results}), 1)
         self.assertEqual(len({row['proposal_binding']['sha256'] for row in results}), 3)
 
+    def test_scientific_feedback_accepts_original_names_without_rewriting_evidence(self):
+        from autotqft.realization import study_handoff as handoff
+
+        model = json.loads(EXAMPLE.read_bytes())
+        evidence = self.root/'original-evidence'; evidence.mkdir()
+        for name in ('question.md', 'assessment.md', 'comparison.md'):
+            (evidence/name).write_text('Original transport control, not a numerical claim.\n')
+        self.write('model.json', json.dumps(model))
+        self.write('source.md', 'The supplied explicitly ordered fermion Hamiltonian.\n')
+        category = json.loads(self.worker.lattice_session.resources['inputs/category.json'])
+        for ordinal, conditions in enumerate((None, {'charges': [{'sum': {'F': 'n'}, 'value': 2}]}), 1):
+            with self.subTest(conditions=conditions):
+                selected = {}
+                if conditions is not None:
+                    self.write('conditions.json', json.dumps(conditions))
+                    selected['physical_conditions'] = 'conditions.json'
+                result = self.call('propose', model='model.json', source='source.md',
+                    assembly_notes=['Receive independently supplied physical input.'], **selected)
+                self.worker.checkpoint()
+                with patch.object(handoff, 'export_category_input', return_value=category):
+                    candidate = handoff.reopen_proposal(self.root/'run', result['revision'], self.category_root)
+                self.assertNotEqual(model, candidate['physical'])
+                (evidence/'model.json').write_text(json.dumps(model))
+                arguments = dict(candidate=candidate, model=evidence/'model.json', question=evidence/'question.md',
+                    assessment=evidence/'assessment.md', observations={'original-model': evidence/'model.json'},
+                    comparison=evidence/'comparison.md')
+                if conditions is not None:
+                    (evidence/'conditions.json').write_text(json.dumps(conditions))
+                    arguments['physical_conditions'] = evidence/'conditions.json'
+                output = self.root/f'original-feedback-{ordinal}'
+                handoff.prepare_scientific_feedback(output, **arguments)
+                _, inputs, _ = lattice_task.read_task(output)
+                index = json.loads(inputs['numerical-feedback.json'])
+                for key, name in [('model', 'model.json'), *([('physical_conditions', 'conditions.json')]
+                                                          if conditions is not None else [])]:
+                    ref = index[key]
+                    retained = inputs.selected(ref['resource'].removeprefix('inputs/'))
+                    self.assertEqual(retained.raw, (evidence/name).read_bytes())
+                    self.assertEqual(retained.path, (evidence/name).resolve())
+                self.assertEqual(index['model']['sha256'], index['observations']['original-model']['sha256'])
+
+                # Identifier transport must not erase a changed operator,
+                # coefficient, geometry, or declared physical restriction.
+                variants = []
+                changed = deepcopy(model); changed['terms'][0]['coefficient'] = 7; variants.append(changed)
+                changed = deepcopy(model); changed['instance']['shape'][0] += 1; variants.append(changed)
+                changed = deepcopy(model); changed['instance']['periodic'][0] = False; variants.append(changed)
+                changed = deepcopy(model); changed['local_spaces']['F']['operators']['n'] = {
+                    'matrix': [[0, 0], [0, 2]]}; variants.append(changed)
+                for variant, changed in enumerate(variants):
+                    (evidence/'changed-model.json').write_text(json.dumps(changed))
+                    with self.subTest(variant=variant), self.assertRaises(ValueError):
+                        handoff.prepare_scientific_feedback(self.root/f'changed-{ordinal}-{variant}',
+                            **{**arguments, 'model': evidence/'changed-model.json'})
+                if conditions is not None:
+                    (evidence/'wrong-conditions.json').write_text(json.dumps({'charges': []}))
+                    with self.assertRaisesRegex(ValueError, 'physical conditions'):
+                        handoff.prepare_scientific_feedback(self.root/'changed-condition',
+                            **{**arguments, 'physical_conditions': evidence/'wrong-conditions.json'})
+
+    def test_scientific_feedback_compares_exact_written_coefficients(self):
+        from autotqft.realization import study_handoff as handoff
+
+        model = json.loads(EXAMPLE.read_bytes())
+        model['terms'][0]['coefficient'] = 'EXACT_COEFFICIENT'
+        template = json.dumps(model)
+        coefficient = '0.123456789012345678901234567891'
+        raw = template.replace('"EXACT_COEFFICIENT"', coefficient)
+        self.write('model.json', raw)
+        self.write('source.md', 'Retain the exact written Hamiltonian coefficient.\n')
+        result = self.call('propose', model='model.json', source='source.md', assembly_notes=['Exact input control.'])
+        self.worker.checkpoint()
+        category = json.loads(self.worker.lattice_session.resources['inputs/category.json'])
+        with patch.object(handoff, 'export_category_input', return_value=category):
+            candidate = handoff.reopen_proposal(self.root/'run', result['revision'], self.category_root)
+        evidence = self.root/'exact-evidence'; evidence.mkdir()
+        (evidence/'model.json').write_text(raw)
+        for name in ('question.md', 'assessment.md', 'comparison.md'):
+            (evidence/name).write_text('Input control only; no numerical result.\n')
+        arguments = dict(candidate=candidate, model=evidence/'model.json', question=evidence/'question.md',
+            assessment=evidence/'assessment.md', observations={}, comparison=evidence/'comparison.md')
+        handoff.prepare_scientific_feedback(self.root/'exact-feedback', **arguments)
+        different = '0.123456789012345678901234567892'
+        self.assertEqual(float(coefficient), float(different))
+        (evidence/'different.json').write_text(template.replace('"EXACT_COEFFICIENT"', different))
+        with self.assertRaisesRegex(ValueError, 'numerical input'):
+            handoff.prepare_scientific_feedback(self.root/'different-feedback',
+                **{**arguments, 'model': evidence/'different.json'})
+
     def test_scientific_feedback_requires_original_physical_scope(self):
         from autotqft.lattice.numerical_input import prepare_numerical_study
         from autotqft.realization import study_handoff as handoff

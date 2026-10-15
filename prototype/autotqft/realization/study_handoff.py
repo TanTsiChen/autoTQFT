@@ -20,6 +20,7 @@ from autotqft.realization.category_input import check_category_input, export_cat
 from autotqft.realization.lattice_task import (
     binding, candidate_context, inherited_context, freeze_task, json_text, read_proposal_check, read_task, reference_name, REFERENCES)
 from autotqft.lattice.numerical_input import prepare_numerical_input, prepare_numerical_study
+from autotqft.lattice.expressions import loads as physical_json
 from autotqft.realization.resource_read import read_file
 from autotqft.realization import numerical_storage as storage
 from autotqft.lattice.products import read_candidate, read_selection
@@ -1265,14 +1266,21 @@ def prepare_scientific_feedback(output, *, candidate, model, question, assessmen
         kind = 'target_aware_analysis' if role == 'comparison' else 'numerical_evidence'
         ref = retain(path, kind, 'numerical-' + role)
         index[role] = ref
-    actual = json.loads(materials.data(files[index['model']['resource'].removeprefix('inputs/')][1]))
+    actual = physical_json(materials.data(files[index['model']['resource'].removeprefix('inputs/')][1]))
+    # Independently supplied numerical definitions may retain their own names.
+    # Compare the existing physical transport views, keeping original bytes and
+    # citation coordinates intact. This is not Hamiltonian equivalence search.
+    if physical_conditions is not None:
+        actual_conditions = physical_json(materials.data(files[
+            index['physical_conditions']['resource'].removeprefix('inputs/')][1]))
+        transported = prepare_numerical_study(actual, actual_conditions)
+        actual = transported['model']
+        if transported['physical_conditions'] != expected_conditions:
+            raise ValueError('The original physical conditions do not match the selected candidate.')
+    else:
+        actual = prepare_numerical_input(actual)
     if actual != expected:
         raise ValueError('The original numerical input does not match the selected candidate.')
-    if physical_conditions is not None:
-        actual_conditions = json.loads(materials.data(files[
-            index['physical_conditions']['resource'].removeprefix('inputs/')][1]))
-        if actual_conditions != expected_conditions:
-            raise ValueError('The original physical conditions do not match the selected candidate.')
     for group, paths in groups:
         index[group] = {name: retain(path, 'reference', group) for name, path in paths.items()}
     index['scope'] = ('Original numerical input, question, empirical assessment and selected observations; '

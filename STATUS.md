@@ -274,8 +274,8 @@ independently reviewed and merged at `88d7bc531`. All 92 local/PBS tests and
 separate local-command environment correction #258 is independently received
 and merged at `bb8b2f7d6`; all 66 local-command/research-files controls pass on
 the unchanged receiving implementation, with the common gate and remote checks.
-Exclusive-host qualification #251 remains draft after the
-site rejected that placement flag. The later operator-approved
+Exclusive-host qualification #251 is closed as deferred after the
+site rejected that placement flag; its evidence and branch remain. The later operator-approved
 [ordinary whole-resource control](docs/reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
 qualifies one task at a time across the theory host's two CPU pools without
 `exclhost`; this is not a silent shared-placement fallback.
@@ -356,7 +356,7 @@ finds no actionable defect in #259 `ca40cf873` and its #251 placement extension
 optional Numba skips, plus four actual-command/control groups. No scientific
 implementation changes follow from that code review. The subsequent ordinary
 allocation test above supplies scoped native-site evidence, not qualification
-of either draft's entire remote-host or native-exclusive extension.
+of either entire remote-host or native-exclusive extension.
 On `fc6d0a59d`, the test-inclusive whole-checkout inventory is 536 executable
 sources /251,765 physical lines: live-core 228 /87,502; claim-scoped 307 /164,146;
 historical 1 /117. These are not theory-only counts. The unchanged joint
@@ -787,7 +787,7 @@ physical contract inputs. Foundations #224–#226 and #228–#232 are merged;
 #235, #239 and #240 preserve scientific delivery and current consumer recovery.
 Optional PBS #227, attention #242 and independent thread/core increments
 #253/#254 and PBS command correction #252 are merged. Native exclusive-host
-qualification #251 remains a separate draft; local-command environment
+qualification #251 is separately deferred; local-command environment
 correction #258 retains its own review/acceptance scope.
 Closed #159/#160 are not prerequisites; current main's theory, lattice and
 shared Worker owners remain intact.
@@ -1576,10 +1576,14 @@ qualifies separate theory and numerical environments through ordinary remote
 commands on the current scientific source. Seven complete-category controls,
 two-dimensional real/complex ED and finite-MPS controls, and original-product
 reads pass. Theory and numerical setup instructions and evidence remain separate;
-only the generic execution/access principles are shared. PR #227 is merged;
-its evidence does not establish site exclusivity or unrestricted host access.
-Authorized sessions can use the received command interface;
-the confined `research-files` host still provides local execution only.
+only the generic execution/access principles are shared. PR #227 and its
+command-boundary corrections are merged. Authorized sessions can use that
+command interface. The [explicit shared-file PBS research-host increment](docs/reports/research-files-pbs-receiving-2026-10-12.md)
+is received at the bounded shared-path scope of PR #259. Matching-host MKL
+solve, original-state measurement and controller reconnection evidence is
+retained. General heterogeneous-controller remote-agent deployment remains
+under #247, separately from these developer-driven scientific controls.
+The earlier evidence does not establish site exclusivity or unrestricted host access.
 
 The isolated [ED/DMRG memory correction](docs/reports/numerical-memory-lifetimes-2026-09-30.md),
 merged through PR #109 and checked on the merged head, uses selected symmetry, native block shapes and actual allocation lifetimes.

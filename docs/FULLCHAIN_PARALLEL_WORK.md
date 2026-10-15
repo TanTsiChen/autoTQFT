@@ -203,6 +203,13 @@ episode checks composition but does not replace targeted checks for state
 selection, physical/diagnostic distinctions, decoding/allocation or retained
 evidence. Neither side's passing tests alone establish the other's acceptance.
 
+Scientific-core reviews in all three sessions require real-agent E2E evidence
+through the affected scientific operation and its consumers. Inspect the actual
+claims, evidence and consequential research use. Focused tests and retained-data
+replays supplement this requirement; select the E2E scope from the changed
+scientific responsibility. Publication gates and purely operational changes
+retain their own validation scope.
+
 ### Real E2E acceptance of numerical scientific deliveries
 
 Every delivery affecting the numerical scientific core requires real-agent E2E

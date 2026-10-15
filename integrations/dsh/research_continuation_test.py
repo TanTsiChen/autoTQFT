@@ -34,10 +34,16 @@ class NativeContinuationTest(unittest.TestCase):
         native = fixture.host.launch_native
         numerical_calls = []
         terminal_returns = []
+        retry_deadlines = []
         def launch(program, task, run, **options):
             if not run.name.startswith('numerical-'):
                 return fixture.launch(program, task, run, **options)
             numerical_calls.append(run.name)
+            checkpoint = run.parent.parent/'continuation.json'
+            if checkpoint.exists():
+                previous = json.loads(checkpoint.read_bytes())
+                if previous.get('inference_retry'):
+                    retry_deadlines.append(previous)
             # Keep the actual Host launch/lock plumbing; only append a mock
             # provider to its normal native command.
             execute = subprocess.run
@@ -83,6 +89,10 @@ class NativeContinuationTest(unittest.TestCase):
         self.assertEqual(len(list((pool/'jobs').iterdir())), 1)
         self.assertEqual(fixture.calls, ['comparison', 'lattice'])
         self.assertFalse(any(p.name == 'worker' for p in (root/'hosts').glob('numerical-*/*')))
+        if mode == 'repeated-failure':
+            self.assertEqual([r['inference_retry']['failures'] for r in retry_deadlines], [1, 2, 3])
+            self.assertEqual([r['inference_retry']['backoff_seconds'] for r in retry_deadlines],
+                             [.05, .1, .2])
 
     def test_explicit_pause_reenters_and_delivers_without_resubmitting(self):
         self.control('pause')
@@ -92,6 +102,9 @@ class NativeContinuationTest(unittest.TestCase):
 
     def test_native_transport_failure_reenters(self):
         self.control('failure')
+
+    def test_repeated_native_failures_wait_then_receive_the_original_command(self):
+        self.control('repeated-failure')
 
     def test_native_account_failure_preserves_jobs_for_explicit_reentry(self):
         self.control('unavailable')

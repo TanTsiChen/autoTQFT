@@ -10,12 +10,17 @@ class ContinuationMock extends LlmAdapter {
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const first = process.env.AUTOTQFT_MOCK_ATTEMPT === '1'
     const mode = process.env.AUTOTQFT_MOCK_RETURN
+    if (mode === 'repeated-failure' && !first && Number(process.env.AUTOTQFT_MOCK_ATTEMPT) <= 3) {
+      throw new LlmError('Injected repeated provider unavailability.', 'SERVER')
+    }
     let operation, args
     if (first && this.step === 0) {
       operation = 'write'; args = { path: 'original.py', text:
         "from pathlib import Path\nimport time\nwith Path('executions.txt').open('a') as f:f.write('once\\n')\ntime.sleep(9)\nPath('observation.txt').write_text('original command completed')\n" }
     } else if (first && this.step === 1) {
       operation = 'run'; args = { name: 'original', script: 'original.py', memory_bytes: 67108864, threads: 1 }
+    } else if (first && mode === 'repeated-failure') {
+      throw new LlmError('Injected repeated provider unavailability.', 'SERVER')
     } else if (first && mode === 'failure') {
       throw new LlmError('Injected connection loss, not a scientific failure.', 'TRANSPORT')
     } else if (first && mode === 'unavailable') {

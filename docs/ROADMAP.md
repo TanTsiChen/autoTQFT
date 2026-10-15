@@ -123,24 +123,16 @@ shared lifetime and parallel-verifier deliveries are also received through
 remains optional; neither a general MB proof nor another proof-tool campaign is
 needed to close those units.
 
+The existing documentation and scoped scientific packet are [independently
+reviewed and published](reports/theory-research-products-receiving-2026-10-12.md#independent-review-and-merged-closeout--2026-10-13)
+through #265 then #279 on main `3c609dad7`. That finite delivery is closed;
+its next mathematical question, specialist acceptance and novelty do not
+reopen publication or authorize campaign methods as maintained core tools.
+
 Execute the remaining theory work in this order. Independent research and
 resource preparation may proceed alongside bounded receiving:
 
-1. **Receive and publish the existing scoped scientific packet.** PR #265 owns
-   the earlier documentation reconciliation (`f0c173e85`), not all later theory
-   work. Its current-main composition at `f25bb4602` preserves the merged #275
-   boundary and awaits independent review; this scientific packet follows it. The five later scientific-receiving commits
-   `2171dc68c`, `502373afb`, `cc388afa0`, `f1c44e392`, `d88f5034c` now have a
-   [separate review packet](reports/theory-research-products-receiving-2026-10-12.md#publication-boundary--2026-10-13-utc):
-   original-source C7 reasoning, general cup/weight equations, special loci and
-   the source-bound sextic reduction. Independent receiving must distinguish
-   the categorical premises from exact algebra and novelty; a documentation
-   gate is not scientific acceptance. The old proof-tool commit superseded by
-   #275 and all running experimental code/data are excluded. End at independent
-   receiving and publication of those results;
-   do not require solving their next mathematical question or adopt campaign
-   methods into the core merely to receive them.
-2. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**
+1. **Use high-rank/genuine-multiplicity research to expose consequential gaps.**
    The authorized independent discovery goal has resumed after inference failure;
    the exited rank-24 proof remains unresolved, with no automatic heavy restart.
    Agents may
@@ -151,19 +143,40 @@ resource preparation may proceed alongside bounded receiving:
    optimizations; otherwise do not invent a core implementation task. Receive
    complete outputs and assess novelty separately. Adopt methods for demonstrated
    reusable value, not simply because a campaign produced them. C12 stays stopped.
-3. **Qualify heavy theory execution at the real resource boundary (#250).**
+2. **Receive #250's completed finite qualification, then reuse it.**
    Reuse the merged block-parallel verifier and existing command backend.
    Theory owns the exact runtime, input/block/field-based requirement assessment,
    whole-process-tree memory observations, scientific progress and original-proof
-   readback. Shared owners qualify physical isolation/capacity (#246/#251) and
+   readback. Shared owners qualify physical separation/capacity (#246) and
    remote research-host access (#247/#259). Prepare bounded inputs and checks
    independently, but do not claim deployment readiness before actual site
    evidence. Predicted demand, allocated capacity and observed peak stay distinct;
    uncertain symbolic growth is not a mathematical rejection. No new scheduler,
    fixed global memory cap, automatic heavy retry or universal memory predictor.
+   The operator requires one scientific task per physical host, not a particular
+   placement flag. The [ordinary whole-resource control](reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
+   now passes actual shared-pool accounting, competing-command waiting,
+   sequential completion and resource release on the theory destination. Native
+   `exclhost` in #251 is an optional means, not a prerequisite when ordinary
+   allocation already establishes the required behavior. Reservation allowance
+   is not an estimate of the command's actual memory or CPU use.
    Select new tool sources only at an idle research boundary; C12 and the exited
    rank-24 attempt do not restart automatically.
-4. **Resolve scoped scientific and author tails.** The
+   The existing external research caller's [ordinary-PBS handoff and actual
+   read-only access](reports/theory-cluster-receiving-2026-10-11.md#existing-research-caller-handoff--2026-10-13)
+   are complete; do not repeat that access check or the unchanged environment
+   qualification. The subsequent [bounded current native control](reports/theory-cluster-receiving-2026-10-11.md#bounded-native-progress-and-memory-qualification--2026-10-14)
+   passes complete multiplicity-two N/F/R, internal progress, process-tree RSS,
+   fresh original-proof reading and release under this allocation. Finish
+   independent receiving/publication review of that evidence; do not reopen a
+   placement wait, repeat the control or automatically launch a larger campaign.
+   The observed cgroup/address-space settings have no finite per-job cap;
+   over-limit termination is untested. Future heavy commands assess actual
+   requirements/occupancy without claiming a universal memory bound. Confined-host
+   integration and other destinations retain their separate owners. The private
+   caller note is corrected without changing its per-command authority or imposing
+   a scientific method, construction family or local-only route.
+3. **Resolve scoped scientific and author tails.** The
    [rank-17 receiving and scope review](reports/theory-research-architecture-assessment-2026-10-07.md#completed-campaign-and-bounded-scientific-receiving--2026-10-09-utc)
    and bounded [Multiplicity Laws review](reports/multiplicity-laws-receiving-2026-09-30.md)
    retain their completed checks, including the later 35-module Lean continuation
@@ -179,7 +192,7 @@ resource preparation may proceed alongside bounded receiving:
    R4/bounded enumeration and targeted external records remain available controls
    when an affected claim needs them; unrestricted enumeration and full external
    DB reproduction are not prerequisites to this research release.
-5. **Finish only justified remaining reconstruction duties, then decide joint scale.**
+4. **Finish only justified remaining reconstruction duties, then decide joint scale.**
    The defined theory reconstruction is closed, not the whole repository's P1-R.
    Review a demonstrated redundant ownership/coupling problem across its affected
    chain; qualify any Python/native change on the complete consumer. Do not
@@ -190,7 +203,7 @@ resource preparation may proceed alongside bounded receiving:
    necessary mathematics and tests. End obsolete source/storage dependencies when
    their real consumers finish. Current instructions must match the accepted
    source; do not rewrite historical findings into current authority.
-6. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
+5. **Conclude joint release acceptance when its inputs are ready.** Join affected theory
    qualification, public capabilities, original reads, current documentation,
    storage disposition and actual receiving. When other owners' agreed packages
    and E2E are ready, full-chain coordinates joint structural/scale and M3
@@ -272,7 +285,7 @@ P1-R or delay actual receiving until the final joint batch.
 | P0: affected correctness/baseline | Repair demonstrated defects and receive relevant shared changes without losing either owner's work. Correct instructions affecting the selected claim before using them. | Complete affected positive, negative, operational and original-read controls on the actual combined source; appropriate ordinary gate and task-writer reconciliation. An unrelated receiving wait is not a P0 blocker. |
 | Shared Worker lifetime (#171 / #213 / #216) | Closed through merged #216; retain the original receiving evidence. Review future changes at their actual owning boundary. | Python owns admission, request identity, interruption and process liveness; the adapter owns startup/release and observation. No lattice-product dependency, second registry or scientific deadline. |
 | Full-chain: lattice and numerical receiving | Main contains #211, #224–#232, #235, #239/#240, #242, #244/#245 and #253/#254. The bounded [joined lifecycle receiving](reports/fullchain-lifecycle-receiving-2026-10-12.md) closes #234; the final theory #255 handoff is independently received and merged. Continue consequential lattice construction and parameter feedback. | Preserve blind numerical inputs, explicit physical conditions and original products. A late invocation failure does not invalidate a validated product; interruption still prevents dispatch. Scientific release #136 remains separate, and original research sources are not hotpatched. |
-| Shared remote research access | PBS command correction #252 and local-command environment correction #258 are independently received and merged. Develop thin #247 access over existing execution operations, with separate theory/numerical environments. Keep #251 draft until supported whole-host placement can be qualified for #246; theory owns #250 and numerics owns #248. | Actual compute observations and allocation remain distinct from estimates. Qualified native jobs survive agent/connection loss. No second scheduler or repeated submission to work around a site refusal; local scientific work continues. |
+| Shared remote research access | PBS command correction #252 and local-command environment correction #258 are independently received and merged. Develop thin #247 access over existing execution operations, with separate theory/numerical environments. Receive the ordinary whole-resource theory-host control under #246; #251's optional native-exclusive extension is no longer a theory prerequisite. Its disposition and other-host qualification remain with shared owners. Theory owns #250 and numerics owns #248. | Actual compute observations, admission serialization, effective limits and predicted demand remain distinct. Qualified native jobs survive agent/connection loss. No second scheduler or repeated submission to work around a site refusal; local scientific work continues. |
 | P1-A/P1-R: verifier corrective unit | Closed in #164 with independent review and actual consumer receiving; retain the [finite verifier criteria](design/theory-development-execution-plan.md#complete-verifier-path-qualification) for an affected future change, not another automatic audit. | Analogous causes have dispositions, complete feasible paths preserve mathematics and evidence, and costs are measured without a whole-proof speedup claim. Joint release still needs the other owner packages and structural/scale decision. |
 | P1-A: research capability | Close missing or insufficiently qualified capabilities in the declared high-rank/genuine-multiplicity chain through the [allocation below](#p1-a-allocation-framework-capability-and-research-validation). Use representative research to discover limits and test repairs; reuse adequate existing evidence. Deliver qualified tools through the [existing packet](reports/theory-incremental-receiving-2026-09-24.md#receiver-quick-start), separately from independent scientific results. | Actual proposal/task/worker consumption of complete NF/NFR, retained mathematical inputs, informative failures, authorized revision, fresh proof and scoped comparison/retention. Preserve zeros, multiplicities, exact fields, bases and unknown identity. A constructor/export alone is not integration; completing a new case is not an additional acceptance condition. |
 | Same unit: mathematics/performance | Address a demonstrated capability/cost gap or investigate an unknown framework limit. Prefer structure, support/grading, field/basis choice, block decomposition, exact elimination and sufficient certificates to a longer naive CAS sweep. Python owns control/evidence; qualify a native replacement on its whole consumer. | Preserve all predicates, zero strata, embeddings and failure meanings. Measure complete construction/conversion/proof/identity/read costs and meaningful internal progress under the execution host's authorized allocation and time-first policy. Discharge every premise of an adopted reduction. A neutral or failed alternative may close the experiment; it does not require another optimization. |

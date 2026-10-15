@@ -425,6 +425,12 @@ release, external-union result, writer state, or product authority.
 
 ## Long computations
 
+When starting or handing over external theory research, explicitly provide the
+[remote execution handoff](docs/INSTALL_AND_OPERATE.md#remote-execution-handoff-for-theory-research)
+if a cluster route is configured. A profile or a link to an old campaign does
+not teach the researcher to submit, observe and read results. Keep actual site
+choices private, reuse qualified setup, and preserve the selected host's grants.
+
 ### Classify before launch
 
 Read the execution host's actual allocation and explicit local configuration;

@@ -315,6 +315,13 @@ sub scan_handle {
 
     while ($line =~ /([A-Z0-9._%+-]+\@[A-Z0-9.-]+\.[A-Z]{2,})/ig) {
       my $mail = $1;
+      # A matrix product followed by a NumPy constructor is an expression
+      # token. Parentheses alone do not excuse an address: ordinary mailboxes
+      # followed by a parenthesized note must still be reported.
+      next if substr($line, pos($line)) =~ /^\s*\(/
+        && $mail =~ /\A[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\@
+                     (?:[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*[+-])?
+                     (?:np|numpy)\.(?:array|eye|identity|zeros|ones|diag)\z/x;
       $finding->($line_number, 'personal_email')
         unless $mail =~ /\@(?:[A-Za-z0-9-]+\.)*example\.(?:invalid|test|com|net|org)$/i
           || $mail =~ /^noreply\@anthropic\.com$|\@users\.noreply\.github\.com$/i;

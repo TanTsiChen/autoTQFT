@@ -40,15 +40,20 @@ async function run(ctx: Context): Promise<number> {
   await agent.whenIdle()
   await ctx.sessions.flush(agent.session)
   writeFileSync(path, JSON.stringify({ ...receipt, end_seq: agent.session.seq }) + '\n')
-  let completed = false
+  let completed = false, finalText = ''
   for (let seq = firstSeq; seq < agent.session.seq; seq++) {
     const event = agent.session.eventAt(SessionSeq(seq))
+    if (event?.type === 'assistant/message') {
+      const text = event.data.message.content.filter(block => block.type === 'text').map(block => block.text).join('')
+      if (text !== '') finalText = text
+    }
     if (event?.type === 'turn/end') {
       completed = event.data.reason.kind === 'completed'
       if (event.data.reason.kind === 'error')
         process.stderr.write(`dsh: ${event.data.reason.error.code}: ${event.data.reason.error.message}\n`)
     }
   }
+  process.stdout.write(finalText + '\n')
   return completed ? 0 : 1
 }
 

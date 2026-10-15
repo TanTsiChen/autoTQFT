@@ -89,6 +89,8 @@ assert visits[1] >= outcomes[0]['review_at']
 assert len([p for p in (pool/'jobs').iterdir() if p.is_dir()]) == 1
 assert (root/'numerical/observation.txt').read_text() == 'read selected original; authentication absent'
 assert not (root/'hosts/numerical-0001/delivered.json').exists()
+if mode == 'plain':
+    assert 'I will review the calculation later.' in (root/'numerical-0001.log').read_text()
 first, second = [json.loads((root/f'hosts/numerical-{i:04d}/native-session.json').read_text()) for i in (1,2)]
 assert first['session_id'] == second['session_id']
 assert second['start_seq'] >= first['end_seq'] > 0

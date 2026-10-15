@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-15/16 Asia/Shanghai",
+  "scope": "Targeted check, not an exhaustive novelty search. Five focused search queries; two primary texts inspected in native Chrome. Google AI overviews were excluded as evidence.",
+  "access": "Terminal DNS unavailable. Browser extension API authentication unsupported. Native Chrome worked, with some navigation interference; a separate window enabled primary-text reading. APS full text met a security-verification page; its arXiv version was read instead.",
+  "queries": [
+    {"query": "\"Verlinde\" \"log-convex\"", "finding": "Visible results mostly unrelated; did not locate A13 or a relative-genus monotonicity theorem."},
+    {"query": "anyon condensation genus ground state degeneracy inequality", "finding": "Located Ritz-Zwilling et al., Phys. Rev. B 109, 045130, whose stability inequality required direct inspection."},
+    {"query": "\"Topological and nontopological degeneracies\" arxiv", "finding": "Located arXiv:2309.00343."},
+    {"query": "Frobenius formula surface group homomorphisms finite groups characters", "finding": "Located Klug arXiv:2106.11089 and Relative Frobenius Formula arXiv:1603.06190. Klug was read; the other was only a search lead."},
+    {"query": "Verlinde formula large genus asymptotics quantum dimensions", "finding": "Visible results largely concerned large-level or moduli-space asymptotics, not fixed-category genus growth. No new implication for A13 was established."}
+  ],
+  "primary_texts_read": [
+    {"url": "https://arxiv.org/html/2309.00343v2", "authors": "Anna Ritz-Zwilling, Jean-Noel Fuchs, Steven H. Simon, Julien Vidal", "title": "Topological and nontopological degeneracies in generalized string-net models", "locations": "Introduction, spectral-degeneracy context, Appendix C.2, equations (95)-(98), bibliography", "finding": "Appendix C.2 uses restriction commuting with fusion and S/T intertwining. Its stability inequality is n_A1 n_B1 <= sum_C N_AB^C n_C1. This is not the relative-genus moment inequality. No deduction of A13 from it was found in the inspected text."},
+    {"url": "https://arxiv.org/html/2106.11089v2", "authors": "Michael R. Klug", "title": "Counting homomorphisms from surface groups to finite groups", "locations": "Introduction, Theorem 1, character-theoretic setup", "finding": "Separates orientable surface character sums from nonorientable Frobenius-Schur-indicator sums. The introduction attributes the closed orientable result to Mednykh and discusses Frobenius, Schur, Dijkgraaf-Witten, Freed-Quinn and Zagier. It does not supply A13."}
+  ],
+  "known_references_not_freshly_read": [
+    {"key":"DMNO","url":"https://arxiv.org/abs/1009.2117","title":"The Witt group of non-degenerate braided fusion categories","use":"local-module dimension and Witt equivalence"},
+    {"key":"KO","url":"https://arxiv.org/abs/math/0101219","title":"On a q-analogue of the McKay correspondence and the ADE classification of sl(2) conformal field theories","use":"ADE algebra existence"},
+    {"key":"TY","authors":"D. Tambara and S. Yamagami","title":"Tensor categories with fusion rules of self-duality for finite abelian groups","use":"standard TY construction"},
+    {"key":"Kong","url":"https://arxiv.org/abs/1307.8244","title":"Anyon condensation and tensor categories","use":"categorical condensation framework"},
+    {"key":"Verlinde","title":"Fusion rules and modular transformations in 2D conformal field theory","use":"standard surface-dimension formula; bibliographic entry checked in Ritz-Zwilling et al."}
+  ],
+  "limitations": "No MathSciNet/Zentralblatt search, systematic forward/backward citation tracing, full conformal-embedding survey, or full formal-modular-intertwiner enumeration. No novelty claim and no demonstrated implication for a named pre-existing open classification problem."
+}

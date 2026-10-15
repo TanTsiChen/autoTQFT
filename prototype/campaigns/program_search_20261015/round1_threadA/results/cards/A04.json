@@ -1,0 +1,324 @@
+{
+  "id": "A04",
+  "name": "Branching trace law",
+  "guess": "For a connected \u00e9tale A in modular C, rank(C_A)=trace(bb^t), where b is local branching.",
+  "smallest_case": "SU(2)_4: trace 4, module rank 4",
+  "verdict": "KNOWN",
+  "reason": "The standard type-I modular-invariant / alpha-induction trace identity.",
+  "source": "B\u00f6ckenhauer\u2013Evans\u2013Kawahigashi; alpha induction and type-I modular invariants",
+  "limitations": "Only explicitly reconstructed local branching / Lagrangian vectors tested.",
+  "tests": [
+    {
+      "example": "SU2_E6",
+      "trace_bbT": 6,
+      "module_rank": 6,
+      "holds": true
+    },
+    {
+      "example": "SU2_E8",
+      "trace_bbT": 8,
+      "module_rank": 8,
+      "holds": true
+    },
+    {
+      "example": "SU3_embedding_5",
+      "trace_bbT": 12,
+      "module_rank": 12,
+      "holds": true
+    },
+    {
+      "example": "SU3_embedding_9",
+      "trace_bbT": 12,
+      "module_rank": 12,
+      "holds": true
+    },
+    {
+      "example": "D_S3_electric",
+      "trace_bbT": 6,
+      "module_rank": 6,
+      "holds": true
+    },
+    {
+      "example": "D_S3_magnetic",
+      "trace_bbT": 3,
+      "module_rank": 3,
+      "holds": true
+    },
+    {
+      "example": "D_A4_electric",
+      "trace_bbT": 12,
+      "module_rank": 12,
+      "holds": true
+    },
+    {
+      "example": "D_A4_magnetic",
+      "trace_bbT": 4,
+      "module_rank": 4,
+      "holds": true
+    },
+    {
+      "example": "D_S4_electric",
+      "trace_bbT": 24,
+      "module_rank": 24,
+      "holds": true
+    },
+    {
+      "example": "D_S4_magnetic",
+      "trace_bbT": 5,
+      "module_rank": 5,
+      "holds": true
+    },
+    {
+      "example": "D_A5_electric",
+      "trace_bbT": 60,
+      "module_rank": 60,
+      "holds": true
+    },
+    {
+      "example": "D_A5_magnetic",
+      "trace_bbT": 5,
+      "module_rank": 5,
+      "holds": true
+    },
+    {
+      "example": "D_D8_electric",
+      "trace_bbT": 8,
+      "module_rank": 8,
+      "holds": true
+    },
+    {
+      "example": "D_D8_magnetic",
+      "trace_bbT": 5,
+      "module_rank": 5,
+      "holds": true
+    },
+    {
+      "example": "D_Q8_electric",
+      "trace_bbT": 8,
+      "module_rank": 8,
+      "holds": true
+    },
+    {
+      "example": "D_Q8_magnetic",
+      "trace_bbT": 5,
+      "module_rank": 5,
+      "holds": true
+    },
+    {
+      "example": "D_C2_electric",
+      "trace_bbT": 2,
+      "module_rank": 2,
+      "holds": true
+    },
+    {
+      "example": "D_C2_magnetic",
+      "trace_bbT": 2,
+      "module_rank": 2,
+      "holds": true
+    },
+    {
+      "example": "D_C3_electric",
+      "trace_bbT": 3,
+      "module_rank": 3,
+      "holds": true
+    },
+    {
+      "example": "D_C3_magnetic",
+      "trace_bbT": 3,
+      "module_rank": 3,
+      "holds": true
+    },
+    {
+      "example": "D_C4_electric",
+      "trace_bbT": 4,
+      "module_rank": 4,
+      "holds": true
+    },
+    {
+      "example": "D_C4_magnetic",
+      "trace_bbT": 4,
+      "module_rank": 4,
+      "holds": true
+    },
+    {
+      "example": "D_C5_electric",
+      "trace_bbT": 5,
+      "module_rank": 5,
+      "holds": true
+    },
+    {
+      "example": "D_C5_magnetic",
+      "trace_bbT": 5,
+      "module_rank": 5,
+      "holds": true
+    },
+    {
+      "example": "D_C6_electric",
+      "trace_bbT": 6,
+      "module_rank": 6,
+      "holds": true
+    },
+    {
+      "example": "D_C6_magnetic",
+      "trace_bbT": 6,
+      "module_rank": 6,
+      "holds": true
+    },
+    {
+      "example": "D_C7_electric",
+      "trace_bbT": 7,
+      "module_rank": 7,
+      "holds": true
+    },
+    {
+      "example": "D_C7_magnetic",
+      "trace_bbT": 7,
+      "module_rank": 7,
+      "holds": true
+    },
+    {
+      "example": "D_C8_electric",
+      "trace_bbT": 8,
+      "module_rank": 8,
+      "holds": true
+    },
+    {
+      "example": "D_C8_magnetic",
+      "trace_bbT": 8,
+      "module_rank": 8,
+      "holds": true
+    },
+    {
+      "example": "D_C9_electric",
+      "trace_bbT": 9,
+      "module_rank": 9,
+      "holds": true
+    },
+    {
+      "example": "D_C9_magnetic",
+      "trace_bbT": 9,
+      "module_rank": 9,
+      "holds": true
+    },
+    {
+      "example": "D_C11_electric",
+      "trace_bbT": 11,
+      "module_rank": 11,
+      "holds": true
+    },
+    {
+      "example": "D_C11_magnetic",
+      "trace_bbT": 11,
+      "module_rank": 11,
+      "holds": true
+    },
+    {
+      "example": "D_C13_electric",
+      "trace_bbT": 13,
+      "module_rank": 13,
+      "holds": true
+    },
+    {
+      "example": "D_C13_magnetic",
+      "trace_bbT": 13,
+      "module_rank": 13,
+      "holds": true
+    },
+    {
+      "example": "D_D10_electric",
+      "trace_bbT": 10,
+      "module_rank": 10,
+      "holds": true
+    },
+    {
+      "example": "D_D10_magnetic",
+      "trace_bbT": 4,
+      "module_rank": 4,
+      "holds": true
+    },
+    {
+      "example": "D_D14_electric",
+      "trace_bbT": 14,
+      "module_rank": 14,
+      "holds": true
+    },
+    {
+      "example": "D_D14_magnetic",
+      "trace_bbT": 5,
+      "module_rank": 5,
+      "holds": true
+    },
+    {
+      "example": "D_D18_electric",
+      "trace_bbT": 18,
+      "module_rank": 18,
+      "holds": true
+    },
+    {
+      "example": "D_D18_magnetic",
+      "trace_bbT": 6,
+      "module_rank": 6,
+      "holds": true
+    },
+    {
+      "example": "D_D22_electric",
+      "trace_bbT": 22,
+      "module_rank": 22,
+      "holds": true
+    },
+    {
+      "example": "D_D22_magnetic",
+      "trace_bbT": 7,
+      "module_rank": 7,
+      "holds": true
+    },
+    {
+      "example": "D_D26_electric",
+      "trace_bbT": 26,
+      "module_rank": 26,
+      "holds": true
+    },
+    {
+      "example": "D_D26_magnetic",
+      "trace_bbT": 8,
+      "module_rank": 8,
+      "holds": true
+    },
+    {
+      "example": "diagonal_SU(2)_4",
+      "trace_bbT": 5,
+      "module_rank": 5,
+      "holds": true
+    },
+    {
+      "example": "diagonal_SU(3)_3",
+      "trace_bbT": 10,
+      "module_rank": 10,
+      "holds": true
+    },
+    {
+      "example": "diagonal_Fibonacci",
+      "trace_bbT": 2,
+      "module_rank": 2,
+      "holds": true
+    },
+    {
+      "example": "diagonal_Yang-Lee",
+      "trace_bbT": 2,
+      "module_rank": 2,
+      "holds": true
+    },
+    {
+      "example": "diagonal_Ising_nu1",
+      "trace_bbT": 3,
+      "module_rank": 3,
+      "holds": true
+    },
+    {
+      "example": "diagonal_D(S3)",
+      "trace_bbT": 8,
+      "module_rank": 8,
+      "holds": true
+    }
+  ]
+}

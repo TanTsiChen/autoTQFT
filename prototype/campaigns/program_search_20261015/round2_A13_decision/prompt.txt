@@ -1,0 +1,21 @@
+You are a research mathematician and mathematical physicist. This is round 2, thread A2, of a search for a flagship TQFT conjecture. The previous round's flagship is described in inputs/EXEMPLAR_budget_conjecture.html.
+
+Round 1 (inputs/round1/: CARDS.md, FLAGSHIP.tex, final_message.md, scripts/, results/) produced one new-looking survivor, card A13, the GENUS GROWTH-RATIO LAW. For a unitary modular category C, a connected étale algebra A in C, and D = C_A^0, it states
+
+  Z_{g+1}(C) Z_g(D) >= Z_g(C) Z_{g+1}(D)   for all g >= 1,
+
+where Z_g(X) = sum over simples x of (dim X / d_x^2)^{g-1}. Round 1 has exact all-genus certificates on 145 unitary records. Plain genus-two monotonicity is false (SO(17)_2: 280 -> 289).
+
+YOUR TASK: decide A13 as far as possible. Rigor over breadth.
+1. KILL ATTEMPT. Search hard for a counterexample among condensations the round-1 corpus under-sampled:
+   - exceptional non-simple-current algebras: the E6 and E8 algebras of SU(2)_10 and SU(2)_28, and the D-series;
+   - conformal-embedding algebras (SU(2)_4 in SU(3)_1, SU(3)_3 in SO(8)_1, G2_3 in E6_1, SU(2)_10 in Sp(4)_1, SU(2)_28 in (G2)_1, and others);
+   - Drinfeld centres D(G) of nonabelian G (S3, D4, Q8, A4, S4, A5) with non-Lagrangian, nonpointed-child algebras;
+   - Deligne products and their diagonal algebras, which are the "many small split objects" regime;
+   - nonunitary or Galois-conjugate controls, labelled separately.
+   Use exact arithmetic and exact all-genus certificates (the Z_g are sums of exponentials in g, so the inequality is a statement about an exponential polynomial).
+2. If it survives, PROVE what you can. Rewrite the law in terms of the dimension distributions of C and D: the ratio Z_{g+1}/Z_g is a power-mean or log-convexity statement. Find the exact structural input that makes it true for categories. Candidates include the induction/restriction between C and D, the identity dim C = dim(A)^2 dim D, and the fact that the free-module functor sends simples to objects of known dimension. Determine whether it holds for every pair of "dimension multisets" related by those identities, which would make it combinatorial and hence weak. Equally important: determine whether it fails for formal modular-data candidates or for fusion-ring-level analogues, which would make it genuinely categorical.
+3. Connect it: identify what a proof would imply (e.g. constraints on condensation, gapped boundaries, Witt classes) and what known open problem it touches, if any. Run a literature check: log-convexity of the Verlinde dimension, genus asymptotics, Frobenius-Schur, and the condensation literature. State how thorough the check was.
+4. If it is TRUE BUT ELEMENTARY (provable from dim identities alone), say so plainly; then derive the sharpest non-elementary strengthening that still survives your tests, and test that instead.
+
+Deliverables: A13_DECISION.tex (statement, kill attempts with full tables, proofs or reductions, literature, an honest verdict: KILLED / ELEMENTARY / SURVIVES-NONTRIVIAL), scripts, and results/. Write the final message early and update it (under 3,500 characters). Use the <local-python-env> environment (<activate the local Python environment>). Honesty rules: a failed search is unresolved; distinguish formal tests from category tests; do not inflate.

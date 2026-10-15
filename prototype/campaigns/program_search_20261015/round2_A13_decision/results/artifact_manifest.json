@@ -1,0 +1,160 @@
+{
+  "verdict": "SURVIVES-NONTRIVIAL; unresolved",
+  "files": [
+    {
+      "path": "A13_DECISION.tex",
+      "bytes": 27864,
+      "sha256": "cb815a3281975e33534145b6721319e96716b6e7efecf2976c4d37d573eaec5a"
+    },
+    {
+      "path": "final_message.md",
+      "bytes": 2335,
+      "sha256": "eb0a51d9ed224b84fd6d24c2dcc9aafb5cb1be9c8897ad751064e54e427b5b07"
+    },
+    {
+      "path": "TODO.md",
+      "bytes": 755,
+      "sha256": "e5c3394793f58f15524a26e342f7de2057c4f373babce309418653740c742b01"
+    },
+    {
+      "path": "scripts/audit.py",
+      "bytes": 5579,
+      "sha256": "7abbc8b7d8febb988301ee65d264b0b25ea607f61b67b340d9830cd0c1123a0b"
+    },
+    {
+      "path": "scripts/check_document.py",
+      "bytes": 2085,
+      "sha256": "80aa5212ed0630cec1e3d2223bc11a17f638c6c765d6cc93a83fa9f2b1dc73fb"
+    },
+    {
+      "path": "scripts/diagonals.py",
+      "bytes": 3631,
+      "sha256": "ede77e0b534fe0b755ef6aa1c60bda076355ea314469b3e80dc8dc46a9527eb9"
+    },
+    {
+      "path": "scripts/exceptional.py",
+      "bytes": 4041,
+      "sha256": "d70ecbfa6667df5381e94cfc32434a015e92c4e09820b39051ba5aa6dd55ec4e"
+    },
+    {
+      "path": "scripts/export_tables.py",
+      "bytes": 2683,
+      "sha256": "89481b54616c6c76669979c6a73027481a51ee6443479a6096b99b9d54194600"
+    },
+    {
+      "path": "scripts/formal_controls.py",
+      "bytes": 3438,
+      "sha256": "b7f1e58f2f9fbad3810b99eb08af7236d5ed45e8af70d10ed511bcc24cfb0201"
+    },
+    {
+      "path": "scripts/fusion_analogue.py",
+      "bytes": 4634,
+      "sha256": "3527f83fb4fa63a40f79e8f24572708e8efce7924decf53b1b5556a37e188bca"
+    },
+    {
+      "path": "scripts/groups.py",
+      "bytes": 8122,
+      "sha256": "b0835ea87a95ffcd248c643c9d23effc1680b959c7d4b7173e350e06c80d90c9"
+    },
+    {
+      "path": "scripts/spectra.py",
+      "bytes": 6867,
+      "sha256": "028c469ea551c293ea01e0b54d8add44653606251014b3cac71aedb955da0fca"
+    },
+    {
+      "path": "scripts/theory_checks.py",
+      "bytes": 1832,
+      "sha256": "2d80d5eb0a28b7be1bd7e311a95fce0bfd9dff618ec3052d02a7e6037bdaafba"
+    },
+    {
+      "path": "results/audit.json",
+      "bytes": 27828,
+      "sha256": "e51cd669108d63bbb68272201d1894888e11f62e223ec76e5b068648283d34b3"
+    },
+    {
+      "path": "results/diagonals.json",
+      "bytes": 2257807,
+      "sha256": "6d09a02ba51a6fda1d9b42853cd35f4689a878486832ddc3ec3451943e350dd7"
+    },
+    {
+      "path": "results/document_check.json",
+      "bytes": 489,
+      "sha256": "d553870d9537e370406c1ac161133597d505189e0bde9daef6e8a7466bb18899"
+    },
+    {
+      "path": "results/exceptional.json",
+      "bytes": 296122,
+      "sha256": "99e55914c04fb3a832528f29fa6fd517bb481b4c1a0925cdcea12013fe94bdc7"
+    },
+    {
+      "path": "results/formal_controls.json",
+      "bytes": 45024,
+      "sha256": "21c4d76acbe671d82b0c81a9cd03a43f4427b7bad904541ff9b9fc31388d59e0"
+    },
+    {
+      "path": "results/fusion_analogue.json",
+      "bytes": 109655,
+      "sha256": "5095764fcda909ecc63094aeee381cbb3790f8d0e36db2d38a75658a04604f63"
+    },
+    {
+      "path": "results/fusion_analogue_ring.json",
+      "bytes": 246701,
+      "sha256": "936649b64f7df8d042815b4ee439639d7768484c4b8f1837f28817fab2ead51e"
+    },
+    {
+      "path": "results/galois_controls.json",
+      "bytes": 76107,
+      "sha256": "156302ff7ca0c9fa5b827564f729087b2fb90e7f1148dbfffa0bf1be372d8ca6"
+    },
+    {
+      "path": "results/group_centres.json",
+      "bytes": 126877,
+      "sha256": "e5b8e3d9da159bf9730b242a9fa2f571203fa79bd5f7dcd8acb018cb9e9faed8"
+    },
+    {
+      "path": "results/group_enumeration.json",
+      "bytes": 1281,
+      "sha256": "c35d4df38ca0b866675e384ea05808ed616c13a73714e388c509b48d967be281"
+    },
+    {
+      "path": "results/group_pairs.json",
+      "bytes": 141674,
+      "sha256": "f5d5bb8f478bbfad75164eb5bcb94c1da55593ba6c26f528ef430c9c4de22fb3"
+    },
+    {
+      "path": "results/literature.json",
+      "bytes": 3837,
+      "sha256": "bd437e83fbaf213fa379c8256643c5ee2725f82edfa8518556587ff4c60b71bb"
+    },
+    {
+      "path": "results/round2_metadata.json",
+      "bytes": 169,
+      "sha256": "a566b56714911a82ef9f8a7830b7e2d0163b6c838b0e4ba82a6aeb202b69c52e"
+    },
+    {
+      "path": "results/theory_checks.json",
+      "bytes": 1650,
+      "sha256": "83ea62429fd618553bd0a1a98711118786c263d0816dec48430367ec350625c7"
+    },
+    {
+      "path": "results/diagonal_table.tex",
+      "bytes": 3842,
+      "sha256": "060c862f538b8fe3efb6e0c57649d3ec8cffa47a0efec860306ddc21bd0a6c28"
+    },
+    {
+      "path": "results/exceptional_table.tex",
+      "bytes": 1220,
+      "sha256": "2ff07db156e0d06768f0f3ae142bb8627d75a7d2e879d4aa565d2e4157b751ac"
+    },
+    {
+      "path": "results/galois_table.tex",
+      "bytes": 1485,
+      "sha256": "32b91abe61570cb6883ef1b5d81c2b7b67de8f0981a41b968f852b8d6a5d956f"
+    },
+    {
+      "path": "results/group_table.tex",
+      "bytes": 2071,
+      "sha256": "1e8083451db735abe8cf804ad2f67b7792894fa2f4534520daf99a2d41ed8c9a"
+    }
+  ]
+}

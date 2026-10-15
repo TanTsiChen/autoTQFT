@@ -1,0 +1,165 @@
+{
+  "guess": "All completely anisotropic endpoints obtained by maximal connected etale condensation of C are braided equivalent.",
+  "id": "B03",
+  "reason": "Uniqueness of the completely anisotropic representative of a Witt class; not a new flow law.",
+  "references": [
+    "DMNO"
+  ],
+  "smallest_case": "Toric code electric and magnetic boundaries",
+  "tests": [
+    {
+      "case": "D^0(Z2)",
+      "endpoint": "Vec",
+      "maximal_algebra": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "case": "D^0(Z2)",
+      "endpoint": "Vec",
+      "maximal_algebra": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "case": "D^1(Z2)",
+      "endpoint": "Vec",
+      "maximal_algebra": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "case": "D^0(Z3)",
+      "endpoint": "Vec",
+      "maximal_algebra": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "case": "D^0(Z3)",
+      "endpoint": "Vec",
+      "maximal_algebra": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "case": "D^0(Z4)",
+      "endpoint": "Vec",
+      "maximal_algebra": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "case": "D^0(Z4)",
+      "endpoint": "Vec",
+      "maximal_algebra": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "case": "D^0(Z4)",
+      "endpoint": "Vec",
+      "maximal_algebra": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "pass": true
+    }
+  ],
+  "title": "Confluent condensation endpoints",
+  "verdict": "KNOWN"
+}

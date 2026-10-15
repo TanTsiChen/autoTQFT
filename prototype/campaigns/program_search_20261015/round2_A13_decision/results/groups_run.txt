@@ -1,0 +1,6 @@
+S3 subgroups 6 pairs 12 quotients 4
+D4_order8 subgroups 10 pairs 30 quotients 5
+Q8 subgroups 6 pairs 18 quotients 5
+A4 subgroups 10 pairs 23 quotients 5
+S4 subgroups 30 pairs 93 quotients 9
+A5 subgroups 59 pairs 153 quotients 9

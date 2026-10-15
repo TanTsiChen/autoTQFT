@@ -1,0 +1,319 @@
+{
+  "toric_boundaries": [
+    {
+      "n": 1,
+      "rank": 4,
+      "boundaries": 2,
+      "isotropic_subspace_counts": [
+        1,
+        2
+      ],
+      "evidence": "Exact maximal totally singular subspace enumeration; pointed braided algebras"
+    },
+    {
+      "n": 2,
+      "rank": 16,
+      "boundaries": 6,
+      "isotropic_subspace_counts": [
+        1,
+        9,
+        6
+      ],
+      "evidence": "Exact maximal totally singular subspace enumeration; pointed braided algebras"
+    },
+    {
+      "n": 3,
+      "rank": 64,
+      "boundaries": 30,
+      "isotropic_subspace_counts": [
+        1,
+        35,
+        105,
+        30
+      ],
+      "evidence": "Exact maximal totally singular subspace enumeration; pointed braided algebras"
+    },
+    {
+      "n": 4,
+      "rank": 256,
+      "boundaries": 270,
+      "isotropic_subspace_counts": [
+        1,
+        135,
+        1575,
+        2025,
+        270
+      ],
+      "evidence": "Exact maximal totally singular subspace enumeration; pointed braided algebras"
+    }
+  ],
+  "pointed_Z5": {
+    "order": 5,
+    "twists": [
+      "1",
+      "z",
+      "-z**3 - z**2 - z - 1",
+      "-z**3 - z**2 - z - 1",
+      "z"
+    ],
+    "tau1": "-2*z**3 - 2*z**2 - 1",
+    "tau1_squared": "5",
+    "positive_embedding": "sqrt(5)",
+    "central_charge_mod8": 0,
+    "bosons": 1,
+    "lagrangian": false,
+    "no_go": "Pointed algebra dimensions are integers, whereas a Lagrangian would have dimension sqrt(5)."
+  },
+  "typeIII": {
+    "group": "(Z3)^3",
+    "omega_exponent": "a1*b2*c3 mod 3",
+    "pentagon_checks": 531441,
+    "cyclic_restrictions": [
+      {
+        "generator": [
+          0,
+          0,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          0,
+          0,
+          2
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          0,
+          1,
+          0
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          0,
+          1,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          0,
+          1,
+          2
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          0,
+          2,
+          0
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          0,
+          2,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          0,
+          2,
+          2
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          0,
+          0
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          0,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          0,
+          2
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          1,
+          0
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          1,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          1,
+          2
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          2,
+          0
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          2,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          1,
+          2,
+          2
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          0,
+          0
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          0,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          0,
+          2
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          1,
+          0
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          1,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          1,
+          2
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          2,
+          0
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          2,
+          1
+        ],
+        "cyclic_obstruction": 0
+      },
+      {
+        "generator": [
+          2,
+          2,
+          2
+        ],
+        "cyclic_obstruction": 0
+      }
+    ],
+    "alternating_obstruction": 1,
+    "verdict": "All cyclic restrictions trivial, but no full rank-one module/fibre functor."
+  },
+  "uncondensable_boson": {
+    "category": "SU(2)_13",
+    "label": 10,
+    "twist": "1",
+    "dimension": "-2*z**14 - z**12 + z**8 + 2*z**6 + 2*z**4 + z**2 - 1",
+    "cyclotomic_order": 60,
+    "obstruction": "ADE: at level 13 only the trivial connected \u00e9tale algebra exists.",
+    "limitation": "The no-algebra statement uses the known ADE classification, not a pentagon search."
+  },
+  "minimal_extensions": [
+    {
+      "base": "sVec",
+      "base_dimension": 2,
+      "extension": "Ising_nu1",
+      "dimension": 4,
+      "ratio": 2,
+      "evidence": "Known realized minimal extension"
+    },
+    {
+      "base": "sVec",
+      "base_dimension": 2,
+      "extension": "toric code",
+      "dimension": 4,
+      "ratio": 2,
+      "evidence": "Known realized minimal extension"
+    },
+    {
+      "base": "sVec",
+      "base_dimension": 2,
+      "extension": "Z4 q(a)=exp(pi*i*a*a/4)",
+      "dimension": 4,
+      "ratio": 2,
+      "evidence": "Known realized minimal extension"
+    }
+  ]
+}

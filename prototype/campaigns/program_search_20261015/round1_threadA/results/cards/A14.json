@@ -1,0 +1,228 @@
+{
+  "id": "A14",
+  "name": "Cyclic tests detect a gauging anomaly",
+  "guess": "If every cyclic restriction of omega in H\u00b3(G,U(1)) is trivial, then omega is trivial.",
+  "smallest_case": "G=(Z3)^3, omega(a,b,c)=zeta3^(a1*b2*c3)",
+  "verdict": "REFUTED",
+  "reason": "26 nonzero-generator cyclic tests vanish, but the alternating trilinear invariant is zeta3.",
+  "source": "Standard type-III finite-group 3-cocycle; group-cohomological obstruction to a rank-one module",
+  "limitations": "This is an associator/rank-one-module obstruction for a pointed fusion symmetry, not a claim that all 2+1D 0-form anomalies lie in H\u00b3.",
+  "tests": [
+    {
+      "example": "full pentagon",
+      "checks": 531441,
+      "holds": true
+    },
+    {
+      "generator": [
+        0,
+        0,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        0,
+        0,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        0,
+        1,
+        0
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        0,
+        1,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        0,
+        1,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        0,
+        2,
+        0
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        0,
+        2,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        0,
+        2,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        0,
+        0
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        0,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        0,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        1,
+        0
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        1,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        1,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        2,
+        0
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        2,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        1,
+        2,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        0,
+        0
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        0,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        0,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        1,
+        0
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        1,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        1,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        2,
+        0
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        2,
+        1
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "generator": [
+        2,
+        2,
+        2
+      ],
+      "cyclic_obstruction": 0
+    },
+    {
+      "alternating_obstruction": 1
+    }
+  ]
+}

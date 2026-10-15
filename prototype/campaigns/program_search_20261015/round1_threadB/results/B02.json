@@ -1,0 +1,74 @@
+{
+  "guess": "In a fixed parent C, FPdim(A)=FPdim(B) predicts braided-equivalent local children.",
+  "id": "B02",
+  "reason": "Order-two condensates give respectively toric code and double semion (both rank and dimension 4).",
+  "references": [
+    "DMNO",
+    "pointed-classification"
+  ],
+  "smallest_case": "D(Z4), H=< (2,0) > versus < (2,2) >",
+  "tests": [
+    {
+      "case": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "child_twists": [
+        "0",
+        "0",
+        "0",
+        "1/2"
+      ],
+      "dim_A": 2,
+      "rank_child": 4
+    },
+    {
+      "case": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "child_twists": [
+        "0",
+        "0",
+        "0",
+        "1/2"
+      ],
+      "dim_A": 2,
+      "rank_child": 4
+    },
+    {
+      "case": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "child_twists": [
+        "0",
+        "0",
+        "1/4",
+        "3/4"
+      ],
+      "dim_A": 2,
+      "rank_child": 4
+    }
+  ],
+  "title": "Equal-size condensates have equal outputs",
+  "verdict": "REFUTED"
+}

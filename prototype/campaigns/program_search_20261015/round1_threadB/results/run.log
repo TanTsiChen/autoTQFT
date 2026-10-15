@@ -1,0 +1,52 @@
+Named category invariant fixtures: 124; operation fixtures: 94
+B01 REFUTED: Rank cooling
+B02 REFUTED: Equal-size condensates have equal outputs
+B03 KNOWN: Confluent condensation endpoints
+B04 KNOWN: Flatten sequential condensation
+B05 REFUTED: Order-free incompatible measurements
+B06 REFUTED: Condense every boson
+B07 REFUTED: Thermally silent means gappable
+B08 REFUTED: Coprime lens-space completeness
+B09 REFUTED: Prime-saturated lens-space layer counter
+B10 REFUTED: Forget the gauging cocycle
+B11 KNOWN: Predict electric ungauging outputs
+B12 REFUTED: One-layer bosonic abelianization
+B13 KNOWN: Diagonal dimension-charge integralization
+B14 SURVIVES: Exchange-compatible two-layer abelianization
+B15 REFUTED: Invertible-only condensation can do the whole job
+B16 KNOWN: Galois transport of condensation
+B17 REFUTED: Zesting preserves condensation choices
+B18 REFUTED: Noise equals coherent condensation
+B19 REFUTED: The local child determines its wall
+B20 REFUTED: Conformal embeddings are just simple-current gauging
+B21 REFUTED: Ring canon predicts the operation graph
+B22 REFUTED: Remove weak integrality from the two-layer routine
+B23 SURVIVES: Thermal switch for the minimal abelianization layer count
+{
+  "category_invariant_fixtures": 132,
+  "operation_fixtures": 120,
+  "TY_fixtures": 8,
+  "ring_only_fixtures": 115,
+  "card_count": 23,
+  "verdict_counts": {
+    "REFUTED": 16,
+    "KNOWN": 5,
+    "SURVIVES": 2
+  },
+  "flagship_status_counts": {
+    "PASS": 97,
+    "OUTSIDE_HYPOTHESIS": 35,
+    "PASS_THEOREM_CERTIFICATE": 8
+  },
+  "exact_arithmetic": "SymPy QQ.cyclotomic_field; rational exponents; integer fusion and cocycle identities",
+  "not_implemented": [
+    "general F/R solver",
+    "full nonabelian twisted-double F/R data",
+    "full TY pentagon replay (Fourier F block only)",
+    "Haagerup or near-group associator/tube computations",
+    "complete SU(3)_9 boundary",
+    "proof of unknown-categorical realizability",
+    "any tested weakly integral category outside the known WGT class"
+  ],
+  "important_scope": "Named constructions guarantee existence. Exact invariant and branching checks are not independent new categorical constructions."
+}

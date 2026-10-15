@@ -1,0 +1,214 @@
+{
+  "guess": "For N normal in G, condensing Fun(G/N) in Z(Vec_G^omega) gives Z(Vec_N^(omega|N)).",
+  "id": "B11",
+  "reason": "Restriction of a finite-group gauge theory / de-equivariantization. Includes confined coset fluxes; not a new construction.",
+  "references": [
+    "DGNO",
+    "DW"
+  ],
+  "smallest_case": "G=S3, N=Z3",
+  "tests": [
+    {
+      "algebra": "1+sign",
+      "case": "D(S3) -> D(Z3)",
+      "check": true,
+      "child_D": 9,
+      "child_rank": 9,
+      "dim_A": 2,
+      "parent_D": 36,
+      "parent_rank": 8
+    },
+    {
+      "algebra": "Fun(A4/V4)",
+      "case": "D(A4) -> D(V4)",
+      "check": true,
+      "child_D": 16,
+      "child_rank": 16,
+      "dim_A": 3,
+      "parent_D": 144,
+      "parent_rank": 14
+    },
+    {
+      "algebra": "Fun(D8/Z4)",
+      "case": "D(D8) -> D(Z4)",
+      "check": true,
+      "child_D": 16,
+      "child_rank": 16,
+      "dim_A": 2,
+      "parent_D": 64,
+      "parent_rank": 22
+    },
+    {
+      "algebra": "Fun(D8/V4)",
+      "case": "D(D8) -> D(V4)",
+      "check": true,
+      "child_D": 16,
+      "child_rank": 16,
+      "dim_A": 2,
+      "parent_D": 64,
+      "parent_rank": 22
+    },
+    {
+      "boundary": "Vec_Z2^omega_0",
+      "case": "D^0(Z2) full electric condensation",
+      "child": "Vec",
+      "confined_count": 1,
+      "dim_A": 2,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z2^omega_1",
+      "case": "D^1(Z2) full electric condensation",
+      "child": "Vec",
+      "confined_count": 1,
+      "dim_A": 2,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z3^omega_0",
+      "case": "D^0(Z3) full electric condensation",
+      "child": "Vec",
+      "confined_count": 2,
+      "dim_A": 3,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z3^omega_1",
+      "case": "D^1(Z3) full electric condensation",
+      "child": "Vec",
+      "confined_count": 2,
+      "dim_A": 3,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z3^omega_2",
+      "case": "D^2(Z3) full electric condensation",
+      "child": "Vec",
+      "confined_count": 2,
+      "dim_A": 3,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z4^omega_0",
+      "case": "D^0(Z4) full electric condensation",
+      "child": "Vec",
+      "confined_count": 3,
+      "dim_A": 4,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z4^omega_1",
+      "case": "D^1(Z4) full electric condensation",
+      "child": "Vec",
+      "confined_count": 3,
+      "dim_A": 4,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z4^omega_2",
+      "case": "D^2(Z4) full electric condensation",
+      "child": "Vec",
+      "confined_count": 3,
+      "dim_A": 4,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z4^omega_3",
+      "case": "D^3(Z4) full electric condensation",
+      "child": "Vec",
+      "confined_count": 3,
+      "dim_A": 4,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z5^omega_0",
+      "case": "D^0(Z5) full electric condensation",
+      "child": "Vec",
+      "confined_count": 4,
+      "dim_A": 5,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z5^omega_1",
+      "case": "D^1(Z5) full electric condensation",
+      "child": "Vec",
+      "confined_count": 4,
+      "dim_A": 5,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z5^omega_2",
+      "case": "D^2(Z5) full electric condensation",
+      "child": "Vec",
+      "confined_count": 4,
+      "dim_A": 5,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z5^omega_3",
+      "case": "D^3(Z5) full electric condensation",
+      "child": "Vec",
+      "confined_count": 4,
+      "dim_A": 5,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z5^omega_4",
+      "case": "D^4(Z5) full electric condensation",
+      "child": "Vec",
+      "confined_count": 4,
+      "dim_A": 5,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z6^omega_0",
+      "case": "D^0(Z6) full electric condensation",
+      "child": "Vec",
+      "confined_count": 5,
+      "dim_A": 6,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z6^omega_1",
+      "case": "D^1(Z6) full electric condensation",
+      "child": "Vec",
+      "confined_count": 5,
+      "dim_A": 6,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z6^omega_2",
+      "case": "D^2(Z6) full electric condensation",
+      "child": "Vec",
+      "confined_count": 5,
+      "dim_A": 6,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z6^omega_3",
+      "case": "D^3(Z6) full electric condensation",
+      "child": "Vec",
+      "confined_count": 5,
+      "dim_A": 6,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z6^omega_4",
+      "case": "D^4(Z6) full electric condensation",
+      "child": "Vec",
+      "confined_count": 5,
+      "dim_A": 6,
+      "pass": true
+    },
+    {
+      "boundary": "Vec_Z6^omega_5",
+      "case": "D^5(Z6) full electric condensation",
+      "child": "Vec",
+      "confined_count": 5,
+      "dim_A": 6,
+      "pass": true
+    }
+  ],
+  "title": "Predict electric ungauging outputs",
+  "verdict": "KNOWN"
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "group": "S3",
+    "subgroups": 6,
+    "normal_pairs": 12,
+    "distinct_quotient_signatures": 4,
+    "method": "All subgroups and all their normal subgroups, no cocycle/twisted-algebra exhaustion"
+  },
+  {
+    "group": "D4_order8",
+    "subgroups": 10,
+    "normal_pairs": 30,
+    "distinct_quotient_signatures": 5,
+    "method": "All subgroups and all their normal subgroups, no cocycle/twisted-algebra exhaustion"
+  },
+  {
+    "group": "Q8",
+    "subgroups": 6,
+    "normal_pairs": 18,
+    "distinct_quotient_signatures": 5,
+    "method": "All subgroups and all their normal subgroups, no cocycle/twisted-algebra exhaustion"
+  },
+  {
+    "group": "A4",
+    "subgroups": 10,
+    "normal_pairs": 23,
+    "distinct_quotient_signatures": 5,
+    "method": "All subgroups and all their normal subgroups, no cocycle/twisted-algebra exhaustion"
+  },
+  {
+    "group": "S4",
+    "subgroups": 30,
+    "normal_pairs": 93,
+    "distinct_quotient_signatures": 9,
+    "method": "All subgroups and all their normal subgroups, no cocycle/twisted-algebra exhaustion"
+  },
+  {
+    "group": "A5",
+    "subgroups": 59,
+    "normal_pairs": 153,
+    "distinct_quotient_signatures": 9,
+    "method": "All subgroups and all their normal subgroups, no cocycle/twisted-algebra exhaustion"
+  }
+]

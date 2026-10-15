@@ -1,0 +1,342 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{proposition}{Proposition}
+\newcommand{\FP}{\operatorname{FPdim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\title{Two provisional laws for physical constructions\\Thread A research record}
+\author{Exact card-drawing search}
+\date{15 October 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Outcome and non-claims.}
+Twenty cards produced thirteen refutations, four known results, and three surviving
+statements, of which one follows from another. This search has \emph{not}
+established a new flagship satisfying every requirement in the brief. The two
+best survivors are retained below because they are precise and testable. The genus
+law has an exact all-genus certificate on the operation corpus, but its novelty and
+connection to a pre-existing named open problem remain unresolved. The arithmetic
+endpoint law would answer an open Witt-core question, but is a natural conjectural
+extension of a published theorem; no novelty claim is made. Both universal
+statements are \textbf{conjectures, not theorems}.
+
+No failed counterexample search is evidence beyond the stated examples.
+The 115 fusion rings in the supplied canon remain N-only data.
+No new category, complete WZW F/R reconstruction, or Lean certificate was produced.
+The certificates below are ordinary Python/SymPy exact arithmetic verifications.
+
+\section{Conventions and evidence grades}
+Let $\mathcal C$ be a unitary modular tensor category. Write
+$d_i=\FP(i)>0$ for a simple dimension and
+$D_{\mathcal C}=\FP(\mathcal C)=\sum_i d_i^2$ for its \emph{global} dimension.
+The total quantum dimension is $\sqrt{D_{\mathcal C}}$.
+An algebra $A$ is connected \'etale when it is commutative, separable, and
+$\dim\operatorname{Hom}(\mathbf1,A)=1$.
+Put $a=\FP(A)$, $\mathcal M=\mathcal C_A$ for right modules, and
+$\mathcal D=\mathcal C_A^0$ for local (deconfined) modules.
+The other simples of $\mathcal M$ are called confined in these records.
+The known formulas are
+\[
+ \FP(\mathcal M)=D_{\mathcal C}/a,\qquad
+ D_{\mathcal D}=D_{\mathcal C}/a^2.
+\]
+A Lagrangian algebra has $a^2=D_{\mathcal C}$, equivalently
+$\mathcal D\simeq\mathrm{Vec}$. For a closed oriented genus-$g$ surface put
+\[
+ Z_g(\mathcal C)=\dim V_{\mathcal C}(\Sigma_g)
+ =D_{\mathcal C}^{g-1}\sum_{i\in\Irr(\mathcal C)}d_i^{2-2g}.
+\]
+Verlinde's formula is a computational tool here, not a proposed new law.
+
+The base corpus has 199 category records and 118 condensation records. A further
+28 operations test higher SU($N$) simple-current extensions and permutation
+gaugings. All 146 operation records have all-genus certificates: 145 unitary
+records and one labelled Yang--Lee diagonal control. These are not 146
+inequivalent constructions: equivalent presentations and products are retained
+as cross-checks, not counted as independent discoveries.
+Standard existence theorems supply the categories and algebras. Explicit cyclic
+and type-III pointed associators are separately pentagon-checked. Several
+conformal-embedding confined dimensions and subgroup module ranks are not
+reconstructed and are recorded as null.
+
+\section{Candidate I: genus growth under condensation (A13)}
+\begin{conjecture}[Genus growth-ratio law]
+For every $\mathcal C,A,\mathcal D$ as above and every integer $g\geq1$,
+\begin{equation}\label{eq:main}
+ Z_{g+1}(\mathcal C)Z_g(\mathcal D)
+ \ \geq\ Z_g(\mathcal C)Z_{g+1}(\mathcal D).
+\end{equation}
+Equivalently, $Z_g(\mathcal C)/Z_g(\mathcal D)$ is nondecreasing for $g\geq1$.
+\end{conjecture}
+This compares relative growth of surface ground-state spaces. It does not say
+condensation decreases their dimension at any fixed genus. In particular the
+statement cannot start at $g=0$, where both state spaces have dimension one.
+
+\paragraph{Provenance and initial failures.}
+A01 guessed torus-rank monotonicity and A12 guessed genus-two monotonicity.
+Both fail in electric $\mathbb Z_2$ condensation of odd metaplectics:
+\[
+ SO(N)_2\longrightarrow\mathcal C(\mathbb Z_N,q),\quad
+ D_{\mathcal C}=4N,\quad D_{\mathcal D}=N,\quad
+ \rk\mathcal C=(N+7)/2,\quad\rk\mathcal D=N.
+\]
+The parent dimensions are $1,1$, $(N-1)/2$ copies of $2$, and two copies of
+$\sqrt N$. The module category has $N$ invertible local objects and \emph{one}
+confined object of dimension $\sqrt N$, so its global dimension is $2N$.
+The two parent spinors merge on forgetting equivariance.
+At $N=9$ ranks rise from $8$ to $9$; at $N=17$ genus-two dimensions rise from
+$280$ to $289$. These exact failures motivated the ratio law.
+
+\subsection{Rigorous partial proofs and finite reduction}
+\begin{proposition}[Exact finite reduction for each pair of spectra]\label{prop:tail}
+For any given nontrivial unitary condensation with exactly specified algebraic
+dimensions, checking \eqref{eq:main} for all genera reduces to finitely many
+exact inequalities, with an effectively computable cutoff.
+\end{proposition}
+\begin{proof}
+Set $x_i=D_{\mathcal C}/d_i^2$,
+$y_\alpha=D_{\mathcal D}/\delta_\alpha^2$, and $t=g-1$. The difference in
+\eqref{eq:main} is
+\[
+ \Delta_t=\sum_{i,\alpha}(x_i-y_\alpha)(x_i y_\alpha)^t.
+\]
+Since $d_i,\delta_\alpha\geq1$, the largest base is
+$M=D_{\mathcal C}D_{\mathcal D}$, with positive coefficient
+\[
+ c=|\operatorname{Inv}\mathcal C|\,|\operatorname{Inv}\mathcal D|
+       (D_{\mathcal C}-D_{\mathcal D}).
+\]
+Let $B$ be the sum of absolute values of the negative coefficients, and $b$
+their largest base. If there are no negative coefficients, all genera pass.
+Otherwise $b<M$ and $\Delta_t\geq cM^t-Bb^t$.
+Choose $T\geq0$ such that $c\geq B(b/M)^T$. Every $t\geq T$ then passes.
+Check the finite prefix $0\leq t<T$ exactly. Algebraic-number ordering makes
+this effective. For $A=\mathbf1$ the conjecture is equality.
+\end{proof}
+This elementary exponential-sum routine is not itself a new categorical theorem.
+It also proves \emph{eventual} ratio monotonicity for every nontrivial
+condensation. The conjectural content is the absence of early failures.
+
+The implementation works in $\mathbb Q[z]/\Phi_n(z)$.
+For real sign decisions it rewrites an element using Chebyshev polynomials in
+$u=2\cos(2\pi/n)$, reduces modulo its minimal polynomial, and isolates the largest
+real root with rational intervals. No decimal estimate certifies a sign.
+All 146 operation records pass. The largest required prefix is $T=2$; the
+remaining infinite tail is rigorously bounded.
+Full coefficients, intervals, and residuals are in
+\texttt{results/all\_genus\_certificates.json}.
+
+\begin{proposition}[Families and closure]
+The genus law holds for pointed condensations, Lagrangian condensations, and
+all odd metaplectic electric condensations. It is preserved by Deligne products
+and by composition of condensations that individually satisfy it.
+\end{proposition}
+\begin{proof}
+For a pointed condensation by an isotropic subgroup of order $a$, the ratio is
+$a^{2g}$. For a Lagrangian algebra, $Z_g(\mathcal D)=1$ and every parent spectral
+base $D_{\mathcal C}/d_i^2\geq1$.
+For metaplectic $N$, direct substitution with $t=g-1$ gives
+\[
+ R_t:=\frac{Z_g(SO(N)_2)}{N^g}
+ =\frac2N4^t+\frac{N-1}{2N}+\frac2N(4/N)^t,
+\]
+\[
+ R_{t+1}-R_t=\frac2N\left(3\,4^t+(4/N-1)(4/N)^t\right)>0.
+\]
+When $N>4$ the magnitude of the negative summand is smaller than $4^t$;
+otherwise both terms are positive. Ratios multiply under products and under
+composition, proving the closure claims.
+\end{proof}
+For every \emph{fixed} $g$, the metaplectic ratio tends to $1/2$ as odd
+$N\to\infty$. Thus no fixed genus enjoys absolute ground-state-degeneracy
+monotonicity under all condensations.
+
+\subsection{Attempted counterexamples and essential limitations}
+Tests include metaplectics through $N=257$, subgroup condensations of $D(G)$,
+exceptional ADE and SU(3) conformal embeddings, higher-rank simple-current fixed
+points, permutation defects, products, and Galois controls.
+The stress corpus reaches $SU(7)_7$ of rank $1716$. These directions were chosen
+because splitting and confinement can change counts in opposite directions.
+They do not exhaust these families.
+
+A coarse formal shadow fails: pretend a dimension-two condensate in $D(S_4)$
+has pointed child $D(\mathbb Z_{12})$. Their dimensions $576$ and $144$ obey
+the dimension quotient, and both centres have trivial ordinary and coprime
+higher central charges. Their $(Z_1,Z_2)$ are $(21,1851)$ and $(144,20736)$,
+so $\Delta_0=-168912$. This is \emph{not} a purported modular intertwiner or
+fusion-ring algebra certificate. The actual sign-charge algebra has child
+$D(A_4)$. The genus law adds a constraint to these coarse invariants, but
+separation from all known branching or modular inequalities has not been proved.
+
+\paragraph{Consequences and missing flagship criterion.}
+A proof would forbid every early decrease of the relative surface-space growth.
+Once $Z_g(\mathcal C)\geq Z_g(\mathcal D)$, the order could never reverse at
+larger genus. However, no reduction of a pre-existing named open classification
+problem to this law has been established. A counterexample could be an
+already-known category outside the corpus; it need not be a new category.
+This is why A13 is a provisional research candidate, not a qualified flagship.
+
+\paragraph{Smallest open case and kill test.}
+This work does not identify the smallest untested category by rank. An explicit
+open subproblem of this analysis is the universal law for arbitrary bosonic
+order-two simple-current extensions, rather than selected WZW examples.
+Every listed instance, at every genus, has already been checked, so a larger
+untested WZW level is not presented as a new mathematical obstruction.
+The most promising kill test is a noninvertible exceptional extension with a
+nonpointed local theory and many small split objects, followed by the finite
+prefix routine above.
+
+\paragraph{Literature check.}
+Searches used \emph{anyon condensation genus ground state degeneracy
+monotonicity} and \emph{condensation genus inequality}. They returned reviews
+and work on defects and degeneracies, but did not locate this exact ratio law.
+The closest retrieved lead, arXiv:2309.15181, was not successfully read.
+There was no exhaustive citation search. The law might follow from an existing
+inequality; novelty is unresolved.
+
+\section{Candidate II: weakly integral condensation endpoint (A19)}
+A fusion category is weakly integral if its global FP dimension is an integer,
+and integral if every simple FP dimension is an integer. Pointed means all
+simples are invertible. An Ising modular category has dimensions $1,1,\sqrt2$.
+\begin{conjecture}[Universal arithmetic endpoint]
+Every unitary weakly integral modular category $\mathcal C$ has a connected
+\'etale algebra $A$ with
+\[
+ \mathcal C_A^0\simeq\mathcal P
+ \quad\text{or}\quad
+ \mathcal C_A^0\simeq\mathcal P\boxtimes\mathcal I,
+\]
+where $\mathcal P$ is pointed modular and $\mathcal I$ is one Ising modular
+category. If $\mathcal C$ is integral, the first alternative suffices.
+\end{conjecture}
+This would forbid an intrinsically non-Abelian integral condensation endpoint.
+It extends Natale's theorem for weakly group-theoretical categories:
+it is \textbf{not claimed to be a new conjecture}.
+Every tested example belongs to that already-known class.
+
+\subsection{Rigorous reduction and established open question}
+Completely anisotropic means that the only connected \'etale algebra is the
+unit. Known Witt theory supplies a unique such representative of each Witt
+class, obtained by a maximal connected \'etale condensation. Weak integrality
+is preserved in local modules. The conjecture therefore reduces to classifying
+completely anisotropic weakly integral modular categories as pointed or
+pointed times at most one Ising category.
+
+Natale's Theorem 6.2 and proof establish the needed reduction and decomposition
+for weakly group-theoretical categories. Two Ising factors contain the boson
+$\psi\boxtimes\psi$; condensing $\mathbf1\oplus(\psi\boxtimes\psi)$ yields a
+pointed category of dimension four. Hence an anisotropic representative has
+at most one Ising factor, and none when integral.
+
+ENO asks whether every weakly integral fusion category is weakly
+group-theoretical. A positive answer implies this endpoint law. A counterexample
+to the endpoint law would be a weakly integral modular category outside the
+weakly group-theoretical class, refuting ENO's question.
+The converse implication is not asserted: a hypothetical integral fusion
+category outside that class might still have a centre with its usual
+Lagrangian algebra.
+
+Card A20 is the weaker consequence
+\[
+ \mathcal C^{\boxtimes16}\text{ admits a Lagrangian algebra}.
+\]
+The pointed Witt subgroup has exponent eight and an Ising Witt class has order
+sixteen, so their generated subgroup has exponent sixteen.
+The Ising central charge shows that sixteen is necessary for a uniform
+statement. This is not the exponent thirty-two of general Witt torsion.
+The scripts do not construct multiplication maps for sixteen-copy algebras;
+the consequence uses known Witt theory and is not an independent flagship.
+
+\subsection{Evidence, counterexample attempts, and smallest open case}
+The endpoint table lists every applicable weakly integral modular record of
+the base corpus. Centres and cyclic twisted doubles use canonical Lagrangians;
+metaplectics use electric $\mathbb Z_2$ condensation; $SU(2)_4$ and $SU(3)_3$
+use the recorded simple-current algebras; pointed and Ising cases use the unit.
+All other base records lie outside the hypothesis or are non-modular controls.
+Higher WZW and permutation operations stress Candidate I; they are not claimed
+as new evidence outside Candidate II's known weakly group-theoretical range.
+
+Fibonacci's infinite Witt order, and its twentieth power with all coprime
+higher central charges one, refute removing weak integrality. Yang--Lee is not
+unitary evidence obtained by relabelling FP dimensions as categorical ones.
+Pointed $\mathbb Z_5$ with $q(x)=e^{2\pi i x^2/5}$ has central charge zero and
+no Lagrangian algebra: a pointed algebra has integer dimension while a
+Lagrangian would have dimension $\sqrt5$. It satisfies the endpoint conjecture
+with $A=\mathbf1$: the conjecture does not assert a boundary for every
+weakly integral category.
+
+The smallest structural issue is the possible existence of a nonpointed,
+completely anisotropic integral modular category. The inspected Natale
+Theorem 8.1 excludes global dimension below $1800$. This is a certified lower
+excluded range, \emph{not} a claim that dimension $1800$ is currently open or
+minimal. Later exclusions were not exhaustively reviewed. No smallest unresolved
+numerical rank or dimension is established by this search.
+The likely kill would be a new weakly integral modular category with an
+anisotropic core outside pointed/Ising; absence of a boson in incomplete data
+would not certify the requisite absence of an \'etale algebra.
+
+\paragraph{Literature and non-claims.}
+The primary HTML of Natale arXiv:1301.6078v1 was read, including Theorem 6.2,
+its proof, the introduction's ENO question, and Theorem 8.1.
+This rules out presenting the known endpoint theorem as new. It does not settle
+whether the precise universal extension is already stated as a conjecture.
+No new formal fusion-ring or modular-data counterexample to A19 was built.
+The evidence outside the known class is empty, not a failed search interpreted
+as support.
+
+\section{Reproducibility and evidence tables}
+All Python runs use the requested \texttt{<local-python-env>} conda environment,
+\texttt{python}, SymPy 1.14, and exact rational/cyclotomic arithmetic.
+README.md gives the command sequence. The independent ring audit checks unit,
+duality, Frobenius reciprocity, and associativity of all 115 supplied rings,
+without modifying the inputs. Closed supports are not treated as braided
+algebras. A16 supplies the associator obstruction: the same cyclic fusion
+ring supports cocycles with different rank-one-module existence.
+The type-III control checks $27^4=531441$ pentagon instances; every cyclic
+restriction is trivial but its alternating invariant is nontrivial.
+These are known counterexamples, not flagship claims.
+
+\paragraph{Candidate I: every recorded operation.}
+The label \texttt{direct} means a coefficientwise or Lagrangian proof;
+\texttt{prod.} uses product closure; $T$ is the cutoff in
+Proposition~\ref{prop:tail}. Full $Z_1$ through $Z_6$, exact cross products,
+and tail coefficients are in the JSON and complete card ledger.
+\begingroup\scriptsize
+\input{results/genus_evidence.tex}
+\endgroup
+
+\paragraph{Candidate II: every applicable base-corpus category.}
+Every row is an already-known weakly group-theoretical case.
+Full dimensions, twists, provenance, and missing fields for all other records
+are in \texttt{results/categories.json}.
+\begingroup\scriptsize
+\input{results/endpoint_evidence.tex}
+\endgroup
+
+\begin{thebibliography}{9}
+\bibitem{DMNO} A. Davydov, M. M\"uger, D. Nikshych and V. Ostrik,
+\emph{The Witt group of non-degenerate braided fusion categories},
+\href{https://arxiv.org/abs/1009.2117}{arXiv:1009.2117}.
+\bibitem{DNO} A. Davydov, D. Nikshych and V. Ostrik,
+\emph{On the structure of the Witt group of braided fusion categories},
+\href{https://arxiv.org/abs/1109.5558}{arXiv:1109.5558}.
+\bibitem{Natale} S. Natale,
+\emph{On weakly group-theoretical non-degenerate braided fusion categories},
+\href{https://arxiv.org/abs/1301.6078}{arXiv:1301.6078}, Theorems 6.2 and 8.1.
+\bibitem{KO} A. Kirillov Jr. and V. Ostrik,
+\emph{On a q-analogue of the McKay correspondence and the ADE classification
+of sl(2) conformal field theories},
+\href{https://arxiv.org/abs/math/0101219}{arXiv:math/0101219}.
+\bibitem{NSW} S.-H. Ng, A. Schopieray and Y. Wang,
+\emph{Higher Gauss sums of modular categories},
+\href{https://arxiv.org/abs/1812.11234}{arXiv:1812.11234}.
+\end{thebibliography}
+\paragraph{Bibliographic audit limit.}
+Only Natale was successfully reread as primary full text in this run.
+Other references are standard sources and are distinguished from search
+snippets in \texttt{results/literature.json}; no unverified theorem numbers
+are attributed to them. These references do not certify novelty.
+\end{document}

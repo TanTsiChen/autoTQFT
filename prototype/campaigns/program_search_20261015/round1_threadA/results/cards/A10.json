@@ -1,0 +1,1180 @@
+{
+  "id": "A10",
+  "name": "Topological entropy cost",
+  "guess": "For unitary C and A, gamma(C)-gamma(C_A^0)=log FPdim(A), gamma=log sqrt(FPdim C).",
+  "smallest_case": "Toric code -> Vec: log 2",
+  "verdict": "KNOWN",
+  "reason": "Immediate from the local-module dimension theorem.",
+  "source": "DMNO / standard local-module FP-dimension formula",
+  "limitations": "Dimension identities are checked when generating raw WZW data; copied/derived entries are labelled in corpus provenance.",
+  "tests": [
+    {
+      "example": "SU2_D_4",
+      "FPdim_C": "12",
+      "FPdim_A": "2",
+      "FPdim_local": "3",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_D_8",
+      "FPdim_C": "-20*z**12 + 20*z**8 + 40",
+      "FPdim_A": "2",
+      "FPdim_local": "-5*z**12 + 5*z**8 + 10",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_D_12",
+      "FPdim_C": "-56*z**20 + 28*z**16 - 28*z**12 + 56*z**8 + 84",
+      "FPdim_A": "2",
+      "FPdim_local": "-14*z**20 + 7*z**16 - 7*z**12 + 14*z**8 + 21",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_D_16",
+      "FPdim_C": "-72*z**20 - 36*z**16 + 108*z**8 + 108*z**4 + 108",
+      "FPdim_A": "2",
+      "FPdim_local": "-18*z**20 - 9*z**16 + 27*z**8 + 27*z**4 + 27",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_D_20",
+      "FPdim_C": "-176*z**36 + 44*z**32 - 132*z**28 + 88*z**24 - 88*z**20 + 132*z**16 - 44*z**12 + 176*z**8 + 220",
+      "FPdim_A": "2",
+      "FPdim_local": "-44*z**36 + 11*z**32 - 33*z**28 + 22*z**24 - 22*z**20 + 33*z**16 - 11*z**12 + 44*z**8 + 55",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_D_24",
+      "FPdim_C": "-260*z**44 + 52*z**40 - 208*z**36 + 104*z**32 - 156*z**28 + 156*z**24 - 104*z**20 + 208*z**16 - 52*z**12 + 260*z**8 + 312",
+      "FPdim_A": "2",
+      "FPdim_local": "-65*z**44 + 13*z**40 - 52*z**36 + 26*z**32 - 39*z**28 + 39*z**24 - 26*z**20 + 52*z**16 - 13*z**12 + 65*z**8 + 78",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_D_28",
+      "FPdim_C": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+      "FPdim_A": "2",
+      "FPdim_local": "-45*z**28 - 75*z**24 - 45*z**20 + 30*z**16 + 90*z**12 + 135*z**8 + 120*z**4 + 60",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_D_32",
+      "FPdim_C": "-476*z**60 + 68*z**56 - 408*z**52 + 136*z**48 - 340*z**44 + 204*z**40 - 272*z**36 + 272*z**32 - 204*z**28 + 340*z**24 - 136*z**20 + 408*z**16 - 68*z**12 + 476*z**8 + 544",
+      "FPdim_A": "2",
+      "FPdim_local": "-119*z**60 + 17*z**56 - 102*z**52 + 34*z**48 - 85*z**44 + 51*z**40 - 68*z**36 + 68*z**32 - 51*z**28 + 85*z**24 - 34*z**20 + 102*z**16 - 17*z**12 + 119*z**8 + 136",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_E6",
+      "FPdim_C": "-24*z**12 + 48*z**4 + 48",
+      "FPdim_A": "-z**12 + 2*z**4 + 3",
+      "FPdim_local": "4",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU2_E8",
+      "FPdim_C": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+      "FPdim_A": "-2*z**28 - 4*z**24 - 2*z**20 + 2*z**16 + 4*z**12 + 6*z**8 + 6*z**4 + 6",
+      "FPdim_local": "-z**28 + z**12 + z**8 + 2",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU3_Z3_3",
+      "FPdim_C": "36",
+      "FPdim_A": "3",
+      "FPdim_local": "4",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU3_embedding_5",
+      "FPdim_C": "-96*z**10 + 96*z**6 + 96*z**2 + 144",
+      "FPdim_A": "-2*z**10 + 2*z**6 + 2*z**2 + 4",
+      "FPdim_local": "6",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU3_Z3_6",
+      "FPdim_C": "-162*z**15 - 81*z**12 + 243*z**6 + 243*z**3 + 243",
+      "FPdim_A": "3",
+      "FPdim_local": "-18*z**15 - 9*z**12 + 27*z**6 + 27*z**3 + 27",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU3_Z3_9",
+      "FPdim_C": "-1728*z**18 + 3456*z**6 + 3024",
+      "FPdim_A": "3",
+      "FPdim_local": "-192*z**18 + 384*z**6 + 336",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU3_embedding_9",
+      "FPdim_C": "-1728*z**18 + 3456*z**6 + 3024",
+      "FPdim_A": "-12*z**18 + 24*z**6 + 24",
+      "FPdim_local": "3",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU3_Z3_12",
+      "FPdim_C": "-4050*z**21 - 7425*z**18 - 4725*z**15 + 2700*z**12 + 8775*z**9 + 13500*z**6 + 12150*z**3 + 6075",
+      "FPdim_A": "3",
+      "FPdim_local": "-450*z**21 - 825*z**18 - 525*z**15 + 300*z**12 + 975*z**9 + 1500*z**6 + 1350*z**3 + 675",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_3",
+      "FPdim_C": "12",
+      "FPdim_A": "2",
+      "FPdim_local": "3",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_5",
+      "FPdim_C": "20",
+      "FPdim_A": "2",
+      "FPdim_local": "5",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_7",
+      "FPdim_C": "28",
+      "FPdim_A": "2",
+      "FPdim_local": "7",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_9",
+      "FPdim_C": "36",
+      "FPdim_A": "2",
+      "FPdim_local": "9",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_11",
+      "FPdim_C": "44",
+      "FPdim_A": "2",
+      "FPdim_local": "11",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_13",
+      "FPdim_C": "52",
+      "FPdim_A": "2",
+      "FPdim_local": "13",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_15",
+      "FPdim_C": "60",
+      "FPdim_A": "2",
+      "FPdim_local": "15",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_17",
+      "FPdim_C": "68",
+      "FPdim_A": "2",
+      "FPdim_local": "17",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_19",
+      "FPdim_C": "76",
+      "FPdim_A": "2",
+      "FPdim_local": "19",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_21",
+      "FPdim_C": "84",
+      "FPdim_A": "2",
+      "FPdim_local": "21",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_23",
+      "FPdim_C": "92",
+      "FPdim_A": "2",
+      "FPdim_local": "23",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_25",
+      "FPdim_C": "100",
+      "FPdim_A": "2",
+      "FPdim_local": "25",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_27",
+      "FPdim_C": "108",
+      "FPdim_A": "2",
+      "FPdim_local": "27",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_29",
+      "FPdim_C": "116",
+      "FPdim_A": "2",
+      "FPdim_local": "29",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_31",
+      "FPdim_C": "124",
+      "FPdim_A": "2",
+      "FPdim_local": "31",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_49",
+      "FPdim_C": "196",
+      "FPdim_A": "2",
+      "FPdim_local": "49",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_81",
+      "FPdim_C": "324",
+      "FPdim_A": "2",
+      "FPdim_local": "81",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_101",
+      "FPdim_C": "404",
+      "FPdim_A": "2",
+      "FPdim_local": "101",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "metaplectic_257",
+      "FPdim_C": "1028",
+      "FPdim_A": "2",
+      "FPdim_local": "257",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_S3_electric",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_S3_magnetic",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_A4_electric",
+      "FPdim_C": "144",
+      "FPdim_A": "12",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_A4_magnetic",
+      "FPdim_C": "144",
+      "FPdim_A": "12",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_S4_electric",
+      "FPdim_C": "576",
+      "FPdim_A": "24",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_S4_magnetic",
+      "FPdim_C": "576",
+      "FPdim_A": "24",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_A5_electric",
+      "FPdim_C": "3600",
+      "FPdim_A": "60",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_A5_magnetic",
+      "FPdim_C": "3600",
+      "FPdim_A": "60",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D8_electric",
+      "FPdim_C": "64",
+      "FPdim_A": "8",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D8_magnetic",
+      "FPdim_C": "64",
+      "FPdim_A": "8",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_Q8_electric",
+      "FPdim_C": "64",
+      "FPdim_A": "8",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_Q8_magnetic",
+      "FPdim_C": "64",
+      "FPdim_A": "8",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C2_electric",
+      "FPdim_C": "4",
+      "FPdim_A": "2",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C2_magnetic",
+      "FPdim_C": "4",
+      "FPdim_A": "2",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C3_electric",
+      "FPdim_C": "9",
+      "FPdim_A": "3",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C3_magnetic",
+      "FPdim_C": "9",
+      "FPdim_A": "3",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C4_electric",
+      "FPdim_C": "16",
+      "FPdim_A": "4",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C4_magnetic",
+      "FPdim_C": "16",
+      "FPdim_A": "4",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C5_electric",
+      "FPdim_C": "25",
+      "FPdim_A": "5",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C5_magnetic",
+      "FPdim_C": "25",
+      "FPdim_A": "5",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C6_electric",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C6_magnetic",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C7_electric",
+      "FPdim_C": "49",
+      "FPdim_A": "7",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C7_magnetic",
+      "FPdim_C": "49",
+      "FPdim_A": "7",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C8_electric",
+      "FPdim_C": "64",
+      "FPdim_A": "8",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C8_magnetic",
+      "FPdim_C": "64",
+      "FPdim_A": "8",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C9_electric",
+      "FPdim_C": "81",
+      "FPdim_A": "9",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C9_magnetic",
+      "FPdim_C": "81",
+      "FPdim_A": "9",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C11_electric",
+      "FPdim_C": "121",
+      "FPdim_A": "11",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C11_magnetic",
+      "FPdim_C": "121",
+      "FPdim_A": "11",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C13_electric",
+      "FPdim_C": "169",
+      "FPdim_A": "13",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_C13_magnetic",
+      "FPdim_C": "169",
+      "FPdim_A": "13",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D10_electric",
+      "FPdim_C": "100",
+      "FPdim_A": "10",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D10_magnetic",
+      "FPdim_C": "100",
+      "FPdim_A": "10",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D14_electric",
+      "FPdim_C": "196",
+      "FPdim_A": "14",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D14_magnetic",
+      "FPdim_C": "196",
+      "FPdim_A": "14",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D18_electric",
+      "FPdim_C": "324",
+      "FPdim_A": "18",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D18_magnetic",
+      "FPdim_C": "324",
+      "FPdim_A": "18",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D22_electric",
+      "FPdim_C": "484",
+      "FPdim_A": "22",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D22_magnetic",
+      "FPdim_C": "484",
+      "FPdim_A": "22",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D26_electric",
+      "FPdim_C": "676",
+      "FPdim_A": "26",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "D_D26_magnetic",
+      "FPdim_C": "676",
+      "FPdim_A": "26",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_S3_C2",
+      "FPdim_C": "36",
+      "FPdim_A": "3",
+      "FPdim_local": "4",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_S3_C3",
+      "FPdim_C": "36",
+      "FPdim_A": "2",
+      "FPdim_local": "9",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_A4_C3",
+      "FPdim_C": "144",
+      "FPdim_A": "4",
+      "FPdim_local": "9",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_A4_C2",
+      "FPdim_C": "144",
+      "FPdim_A": "6",
+      "FPdim_local": "4",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_S4_S3",
+      "FPdim_C": "576",
+      "FPdim_A": "4",
+      "FPdim_local": "36",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_S4_A4",
+      "FPdim_C": "576",
+      "FPdim_A": "2",
+      "FPdim_local": "144",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_S4_D8",
+      "FPdim_C": "576",
+      "FPdim_A": "3",
+      "FPdim_local": "64",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_A5_A4",
+      "FPdim_C": "3600",
+      "FPdim_A": "5",
+      "FPdim_local": "144",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_A5_C5",
+      "FPdim_C": "3600",
+      "FPdim_A": "12",
+      "FPdim_local": "25",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_A5_C3",
+      "FPdim_C": "3600",
+      "FPdim_A": "20",
+      "FPdim_local": "9",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_D14_C7",
+      "FPdim_C": "196",
+      "FPdim_A": "2",
+      "FPdim_local": "49",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "subgroup_D26_C13",
+      "FPdim_C": "676",
+      "FPdim_A": "2",
+      "FPdim_local": "169",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_2_0",
+      "FPdim_C": "4",
+      "FPdim_A": "2",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_2_1",
+      "FPdim_C": "4",
+      "FPdim_A": "2",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_3_0",
+      "FPdim_C": "9",
+      "FPdim_A": "3",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_3_1",
+      "FPdim_C": "9",
+      "FPdim_A": "3",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_3_2",
+      "FPdim_C": "9",
+      "FPdim_A": "3",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_4_0",
+      "FPdim_C": "16",
+      "FPdim_A": "4",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_4_1",
+      "FPdim_C": "16",
+      "FPdim_A": "4",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_4_2",
+      "FPdim_C": "16",
+      "FPdim_A": "4",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_4_3",
+      "FPdim_C": "16",
+      "FPdim_A": "4",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_5_0",
+      "FPdim_C": "25",
+      "FPdim_A": "5",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_5_1",
+      "FPdim_C": "25",
+      "FPdim_A": "5",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_5_2",
+      "FPdim_C": "25",
+      "FPdim_A": "5",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_5_3",
+      "FPdim_C": "25",
+      "FPdim_A": "5",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_5_4",
+      "FPdim_C": "25",
+      "FPdim_A": "5",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_6_0",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_6_1",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_6_2",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_6_3",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_6_4",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "twisted_electric_6_5",
+      "FPdim_C": "36",
+      "FPdim_A": "6",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "diagonal_SU(2)_4",
+      "FPdim_C": "(12)^2",
+      "FPdim_A": "12",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "diagonal_SU(3)_3",
+      "FPdim_C": "(36)^2",
+      "FPdim_A": "36",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "diagonal_Fibonacci",
+      "FPdim_C": "(-z**6 + z**4 + 3)^2",
+      "FPdim_A": "-z**6 + z**4 + 3",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "diagonal_Yang-Lee",
+      "FPdim_C": "(-z**6 + z**4 + 3)^2",
+      "FPdim_A": "-z**6 + z**4 + 3",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "diagonal_Ising_nu1",
+      "FPdim_C": "(4)^2",
+      "FPdim_A": "4",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "diagonal_D(S3)",
+      "FPdim_C": "(36)^2",
+      "FPdim_A": "36",
+      "FPdim_local": "1",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "product_SU2_D_4_metaplectic_17",
+      "FPdim_C": "(12)*(68)",
+      "FPdim_A": "(2)*(2)",
+      "FPdim_local": "(3)*(17)",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "product_SU2_E6_SU3_embedding_5",
+      "FPdim_C": "(-24*z**12 + 48*z**4 + 48)*(-96*z**10 + 96*z**6 + 96*z**2 + 144)",
+      "FPdim_A": "(-z**12 + 2*z**4 + 3)*(-2*z**10 + 2*z**6 + 2*z**2 + 4)",
+      "FPdim_local": "(4)*(6)",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "product_metaplectic_9_metaplectic_31",
+      "FPdim_C": "(36)*(124)",
+      "FPdim_A": "(2)*(2)",
+      "FPdim_local": "(9)*(31)",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(3)_6/Z3",
+      "FPdim_C": "-162*z**5 - 81*z**4 + 243*z**2 + 243*z + 243",
+      "FPdim_A": "3",
+      "FPdim_local": "-18*z**5 - 9*z**4 + 27*z**2 + 27*z + 27",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(4)_2/Z2",
+      "FPdim_C": "24",
+      "FPdim_A": "2",
+      "FPdim_local": "6",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(4)_4/Z2",
+      "FPdim_C": "-256*z**6 + 256*z**2 + 384",
+      "FPdim_A": "2",
+      "FPdim_local": "-64*z**6 + 64*z**2 + 96",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(4)_6/Z2",
+      "FPdim_C": "-6400*z**6 + 6400*z**4 + 10400",
+      "FPdim_A": "2",
+      "FPdim_local": "-1600*z**6 + 1600*z**4 + 2600",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(4)_8/Z2",
+      "FPdim_C": "-51840*z**6 + 103680*z**2 + 89856",
+      "FPdim_A": "2",
+      "FPdim_local": "-12960*z**6 + 25920*z**2 + 22464",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(4)_8/Z4",
+      "FPdim_C": "-51840*z**6 + 103680*z**2 + 89856",
+      "FPdim_A": "4",
+      "FPdim_local": "-3240*z**6 + 6480*z**2 + 5616",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(5)_5/Z5",
+      "FPdim_C": "-16000*z**6 + 16000*z**4 + 26000",
+      "FPdim_A": "5",
+      "FPdim_local": "-640*z**6 + 640*z**4 + 1040",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(6)_3/Z3",
+      "FPdim_C": "-324*z**5 - 162*z**4 + 486*z**2 + 486*z + 486",
+      "FPdim_A": "3",
+      "FPdim_local": "-36*z**5 - 18*z**4 + 54*z**2 + 54*z + 54",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(6)_4/Z2",
+      "FPdim_C": "-9600*z**6 + 9600*z**4 + 15600",
+      "FPdim_A": "2",
+      "FPdim_local": "-2400*z**6 + 2400*z**4 + 3900",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(7)_7/Z7",
+      "FPdim_C": "-458533376*z**10 + 204065792*z**8 - 204065792*z**6 + 458533376*z**4 + 571783744",
+      "FPdim_A": "7",
+      "FPdim_local": "-9357824*z**10 + 4164608*z**8 - 4164608*z**6 + 9357824*z**4 + 11669056",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(8)_2/Z2",
+      "FPdim_C": "-80*z**6 + 80*z**4 + 160",
+      "FPdim_A": "2",
+      "FPdim_local": "-20*z**6 + 20*z**4 + 40",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(8)_3/Z2",
+      "FPdim_C": "-2640*z**9 + 440*z**8 - 2024*z**7 + 1144*z**6 - 1144*z**5 + 2024*z**4 - 440*z**3 + 2640*z**2 + 2992",
+      "FPdim_A": "2",
+      "FPdim_local": "-660*z**9 + 110*z**8 - 506*z**7 + 286*z**6 - 286*z**5 + 506*z**4 - 110*z**3 + 660*z**2 + 748",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(8)_4/Z2",
+      "FPdim_C": "-103680*z**6 + 207360*z**2 + 179712",
+      "FPdim_A": "2",
+      "FPdim_local": "-25920*z**6 + 51840*z**2 + 44928",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "SU(8)_4/Z4",
+      "FPdim_C": "-103680*z**6 + 207360*z**2 + 179712",
+      "FPdim_A": "4",
+      "FPdim_local": "-6480*z**6 + 12960*z**2 + 11232",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_1",
+      "FPdim_C": "16",
+      "FPdim_A": "2",
+      "FPdim_local": "4",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_2",
+      "FPdim_C": "64",
+      "FPdim_A": "2",
+      "FPdim_local": "16",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_3",
+      "FPdim_C": "-80*z**6 + 80*z**4 + 160",
+      "FPdim_A": "2",
+      "FPdim_local": "-20*z**6 + 20*z**4 + 40",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_4",
+      "FPdim_C": "576",
+      "FPdim_A": "2",
+      "FPdim_local": "144",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_5",
+      "FPdim_C": "-560*z**10 + 224*z**8 - 224*z**6 + 560*z**4 + 784",
+      "FPdim_A": "2",
+      "FPdim_local": "-140*z**10 + 56*z**8 - 56*z**6 + 140*z**4 + 196",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_7",
+      "FPdim_C": "-1296*z**10 - 864*z**8 + 2160*z**4 + 2160*z**2 + 2160",
+      "FPdim_A": "2",
+      "FPdim_local": "-324*z**10 - 216*z**8 + 540*z**4 + 540*z**2 + 540",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_10",
+      "FPdim_C": "-9216*z**12 + 18432*z**4 + 16128",
+      "FPdim_A": "2",
+      "FPdim_local": "-2304*z**12 + 4608*z**4 + 4032",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_16",
+      "FPdim_C": "-88128*z**20 - 46656*z**16 + 134784*z**8 + 134784*z**4 + 119232",
+      "FPdim_A": "2",
+      "FPdim_local": "-22032*z**20 - 11664*z**16 + 33696*z**8 + 33696*z**4 + 29808",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU2_28",
+      "FPdim_C": "-979200*z**28 - 1656000*z**24 - 1022400*z**20 + 633600*z**16 + 2001600*z**12 + 3024000*z**8 + 2678400*z**4 + 1238400",
+      "FPdim_A": "2",
+      "FPdim_local": "-244800*z**28 - 414000*z**24 - 255600*z**20 + 158400*z**16 + 500400*z**12 + 756000*z**8 + 669600*z**4 + 309600",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU3_1",
+      "FPdim_C": "36",
+      "FPdim_A": "2",
+      "FPdim_local": "9",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU3_2",
+      "FPdim_C": "-180*z**7 + 180*z**3 + 180*z**2 + 180",
+      "FPdim_A": "2",
+      "FPdim_local": "-45*z**7 + 45*z**3 + 45*z**2 + 45",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU3_3",
+      "FPdim_C": "5184",
+      "FPdim_A": "2",
+      "FPdim_local": "1296",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU3_5",
+      "FPdim_C": "-110592*z**10 + 110592*z**6 + 110592*z**2 + 156672",
+      "FPdim_A": "2",
+      "FPdim_local": "-27648*z**10 + 27648*z**6 + 27648*z**2 + 39168",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    },
+    {
+      "example": "permutation_SU3_9",
+      "FPdim_C": "-41803776*z**18 + 83607552*z**6 + 72410112",
+      "FPdim_A": "2",
+      "FPdim_local": "-10450944*z**18 + 20901888*z**6 + 18102528",
+      "equality": "D_local=D_parent/a\u00b2",
+      "entropy_drop": "log(a)"
+    }
+  ]
+}

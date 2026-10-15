@@ -1,0 +1,538 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,array}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{lemma}{Lemma}
+\newcommand{\FP}{\operatorname{FPdim}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Vec}{\mathrm{Vec}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\TY}{\operatorname{TY}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Z}{\mathbb Z}
+\title{A13 decision: genus growth under condensation\\Round 2, thread A2}
+\author{Exact counterexample search and structural reductions}
+\date{15--16 October 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Verdict: \textbf{SURVIVES-NONTRIVIAL}, unresolved.}
+No counterexample to A13 was found among the realized unitary condensations
+computed here. There are \textbf{122 round-2 test records with exact all-genus
+certificates}, including rechecks and dependent product constructions; this
+is not a count of independent categories or new examples. The strongest
+new result is negative: the global-dimension identity, even supplemented
+by the full induction/restriction dimension identities, does not imply A13.
+A stronger fusion-level analogue fails for an actual unitary fusion category
+and an actual tensor functor. These failures are \emph{not} modular-condensation
+counterexamples. The universal law, and whether modular branching constraints
+alone imply it, remain open in this investigation.
+
+The word ``nontrivial'' here means that the specified dimension-only and
+fusion-level shortcuts fail. It does not assert novelty, a need for the full
+pentagon equations, or a solution to a pre-existing open problem. In particular,
+this is not yet a flagship of the strength of the supplied multiplicity-budget
+exemplar. The conditional instruction to replace a true but elementary law by
+a stronger one does not apply: neither truth nor an elementary proof has been
+established.
+
+\section{Statement and the exact moment problem}
+Let $\mathcal C$ be unitary modular, $A$ a connected \'etale algebra,
+$a=\FP(A)$, $\mathcal M=\mathcal C_A$, and $\mathcal D=\mathcal C_A^0$.
+Write $D=\FP(\mathcal C)$, $E=\FP(\mathcal D)$, and let $d_i,e_\alpha$
+be their simple dimensions. Thus $D=a^2E$ and $\FP(\mathcal M)=D/a$.
+The convention uses \emph{global} dimension, not its square root.
+Put
+\[
+ x_i=D/d_i^2,\qquad y_\alpha=E/e_\alpha^2,\qquad
+ P(t)=\sum_i x_i^t,\quad Q(t)=\sum_\alpha y_\alpha^t.
+\]
+For $t=g-1\geq0$, these are $Z_g(\mathcal C),Z_g(\mathcal D)$.
+\begin{conjecture}[A13]
+For every such condensation and integer $t\geq0$,
+\begin{equation}\label{a13}
+ \Delta_t=P(t+1)Q(t)-P(t)Q(t+1)
+ =\sum_{i,\alpha}(x_i-y_\alpha)(x_i y_\alpha)^t\geq0.
+\end{equation}
+\end{conjecture}
+Define the tilted empirical distribution
+$\mu_{C,t}(i)=x_i^t/P(t)$. Then
+\[
+ \frac{Z_{g+1}(\mathcal C)}{Z_g(\mathcal C)}
+ =\mathbb E_{\mu_{C,t}}[x]
+ =D\,\frac{\sum_i d_i^{-2t-2}}{\sum_i d_i^{-2t}}.
+\]
+This is a consecutive moment ratio (a Lehmer mean), related to power means,
+but not simply the usual power mean itself. A13 is exactly
+\begin{equation}\label{lehmer}
+ a^2\frac{\sum_i d_i^{-2t-2}}{\sum_i d_i^{-2t}}
+ \ \geq\ \frac{\sum_\alpha e_\alpha^{-2t-2}}{\sum_\alpha e_\alpha^{-2t}}.
+\end{equation}
+For a single spectrum,
+\[
+ P(t+2)P(t)-P(t+1)^2
+ =\tfrac12\sum_{i,j}(x_ix_j)^t(x_i-x_j)^2\geq0.
+\]
+Thus each consecutive ratio increases separately. Comparing two separately
+increasing ratios requires additional information; log-convexity alone does
+not prove \eqref{a13}.
+
+Nor can one strengthen A13 by declaring the relative sequence
+$R_g=Z_g(C)/Z_g(D)$ itself log-convex. The genuine E6 condensation already
+violates that claim at $g=4$:
+\[
+ Z_6(C)Z_4(C)Z_5(D)^2-Z_5(C)^2Z_6(D)Z_4(D)
+ =-7859372374506864640.
+\]
+Here the three parent values are $1470040,129443600,11546375776$ and the
+child values are $136,528,2080$. This is a refuted strengthening, not a
+failure of A13. Exact checks are in \texttt{results/theory\_checks.json}.
+
+\begin{proposition}[Elementary sufficient cases and finite reduction]\label{finite}
+A13 holds if $\min_i x_i\geq\max_\alpha y_\alpha$; in particular it holds
+if $\max_i d_i\leq a$. For a pointed child it is enough to check $g=1$.
+For every specified nontrivial unitary condensation, all genera reduce to
+an effectively computable finite prefix, and A13 holds eventually.
+\end{proposition}
+\begin{proof}
+The first assertion is termwise positivity in \eqref{a13}. For a pointed child
+$Q(t+1)/Q(t)=E$ is constant, whereas $P(t+1)/P(t)$ increases.
+For the last assertion use $d_i,e_\alpha\geq1$ and the existence of the units.
+The largest base in \eqref{a13} is $M=DE$, with positive coefficient
+$c=n_Cn_D(D-E)$, where $n_C,n_D$ are the numbers of invertibles.
+Let $B=\sum_{x_i<y_\alpha}(y_\alpha-x_i)$, with multiplicities, and let
+$b$ be the largest base among these negative terms. Then $b<M$ and
+\[
+ \Delta_t\geq cM^t-Bb^t.
+\]
+Choose an integer $T\geq0$ such that $c\geq B(b/M)^T$; check
+$0\leq t<T$ exactly. This also gives an explicit eventual theorem.
+For $A=\mathbf1$ there is equality at all genera.
+\end{proof}
+The general asymptotic formula is
+\[
+ Z_g(\mathcal C)=D^{g-1}\bigl(n_C+O(\rho_C^{g-1})\bigr),\quad
+ \rho_C=\max_{d_i>1}d_i^{-2}<1,
+\]
+with the error omitted for a pointed category. Consequently
+$Z_{g+1}(C)/Z_g(C)\to D$ and the quotient of the two consecutive ratios
+converges to $a^2$. None of this controls the finite prefix universally.
+
+A13 is preserved by independent Deligne products and by composition of
+condensations satisfying it: the relative sequences $P(t)/Q(t)$ multiply.
+Lagrangian condensations satisfy it because the child sequence is $1$ and
+all parent bases are at least $1$. For odd metaplectics the round-1 family
+proof remains valid:
+\[
+ \frac{Z_g(SO(N)_2)}{N^g}
+ =\frac2N4^t+\frac{N-1}{2N}+\frac2N(4/N)^t,\qquad t=g-1.
+\]
+Its consecutive difference is positive. These are useful proven families,
+not a proof of arbitrary condensation.
+
+\section{What induction and restriction actually supply}
+Let $m_\beta$ denote all simple dimensions of $\mathcal M$, normalized so that
+the tensor unit $A$ has dimension $1$, and let
+$B_{i\beta}=\dim\operatorname{Hom}_{\mathcal C}(i,U\beta)$.
+Free-module induction $F(i)=i\otimes A$ preserves FP dimension in this
+normalization; forgetting a module multiplies it by $a$. Frobenius reciprocity
+therefore gives
+\begin{equation}\label{branch}
+ Bm=d,\qquad B^Td=am,\qquad B_{0\beta}=\delta_{0\beta}.
+\end{equation}
+For the local-column submatrix $b$, one has
+\begin{equation}\label{localbranch}
+ be\leq d,\qquad b^Td=ae.
+\end{equation}
+If $b_{i\alpha}>0$, then $d_i\leq ae_\alpha$, so $x_i\geq y_\alpha$.
+This support inequality is real information. But it does not control all
+unmatched parent simples and their weights in \eqref{a13}. The following
+counterexample makes that obstruction explicit.
+
+\begin{proposition}[The complete dimension bookkeeping is insufficient]\label{formal}
+There are positive integral dimension multisets and a nonnegative integral
+$B$ satisfying \eqref{branch}, \eqref{localbranch}, $D=a^2E$, and
+$\FP(\mathcal M)=D/a$, for which $\Delta_0<0$. All proposed $Z_g$ are integers.
+\end{proposition}
+\begin{proof}
+Take $a=2$ and the multisets
+\[
+ d=(1^2,2^{31},3^{14}),\quad e=(1^{63}),\quad
+ m=(1^{63},3^7).
+\]
+Superscripts here mean multiplicity, not exponentiation.
+Both dimension-one parent rows restrict to the same local unit.
+Each of the 31 dimension-two rows restricts to its own pair of distinct
+local invertibles. Pair the 14 dimension-three rows, and restrict each pair
+to a different confined module of dimension three. This specifies $B$.
+Every row has the correct dimension, and each column has total parent
+dimension twice its module dimension. The first row is supported only on
+the module unit. The dimension totals are $D=252$, $E=63$, and $\FP(M)=126$.
+The spectra and initial genera are
+\[
+ x=(252^2,63^{31},28^{14}),\quad y=(63^{63}),\qquad
+ (Z_1(C),Z_2(C))=(47,2849),\quad (Z_1(D),Z_2(D))=(63,3969).
+\]
+Hence $\Delta_0=2849\cdot63-47\cdot3969=-7056$.
+Integral bases give integral moments at every integer genus.
+\end{proof}
+This is a dimension-matrix example only. No fusion coefficients, $S,T$,
+associator, braiding or algebra multiplication is supplied for it.
+The complete $47\times70$ matrix is in
+\texttt{results/formal\_controls.json}.
+
+\subsection{A realized fusion-level failure}
+The next example removes the possible objection that the preceding matrix
+might fail even elementary tensor-functor compatibility.
+Let
+\[
+ \mathcal M=\TY(\Z_9,\chi,+1/3)\boxtimes\Vec_{\Z_{15}},\qquad
+ \chi(u,v)=\exp(2\pi iuv/9).
+\]
+The neutral component $\mathcal D=\Vec_{\Z_9\times\Z_{15}}$ has 135
+invertibles. The odd component has 15 simples $(m,h)$ of dimension three.
+Simultaneous inversion sends $(u,h)$ to $(-u,-h)$ and $(m,h)$ to $(m,-h)$.
+The usual TY associators are invariant under this relabeling since
+$\chi(-u,-v)=\chi(u,v)$. Reindexing the standard fusion bases gives a
+coherent order-two tensor action. Set $\mathcal C=\mathcal M^{\Z_2}$.
+These are standard realized unitary \emph{fusion} categories.
+
+The 135 neutral invertibles form one fixed orbit and 67 free orbits.
+The 15 odd objects form one fixed orbit and seven free orbits. A fixed
+object has two one-dimensional equivariant structures, while a free orbit
+has one equivariant simple. Thus
+\begin{equation}\label{fusiondims}
+ d_C=(1^2,2^{67},3^2,6^7),\qquad
+ D=540,\quad \rk(C)=78.
+\end{equation}
+There is an actual connected commutative algebra $A=\operatorname{Fun}(\Z_2)$
+in the canonical central $\Rep(\Z_2)$, of dimension two. Its module category
+is $\mathcal M$, of dimension 270. The distinguished neutral fusion category
+has dimension 135, so all the dimension identities in the modular problem,
+and the actual tensor-functor identities, hold with $E=135$.
+Nevertheless the artificial Verlinde-style moments give
+\[
+ (Z_1(C),Z_2(C))=(78,10350),\quad
+ (Z_1(D),Z_2(D))=(135,18225),\quad \Delta_0=-24300.
+\]
+\textbf{This is not a counterexample to A13.} No modular braiding on $C$
+with $D$ its local modules is claimed. The definition of $Z_g$ here is a
+fusion-level numerical analogue, not an RT surface-space dimension.
+It proves that a distinguished neutral component together with the
+specified tensor functor and dimension equations is insufficient.
+
+\texttt{scripts/fusion\_analogue.py} constructs the entire rank-78 based ring.
+It checks all $78^3=474552$ associativity triples, the tensor unit, duality,
+commutativity, dimension multiplicativity, and restriction as a ring map.
+The $78\times150$ restriction matrix and exact failure are recorded in
+\texttt{results/fusion\_analogue.json}; the full multiplication table is
+\texttt{results/fusion\_analogue\_ring.json}. Existence of the associator uses
+the standard TY construction; no separate machine-checked pentagon certificate
+is claimed.
+
+The obstruction is an infinite family, not an isolated numerical accident.
+Replace $9,15$ by odd integers $n>1,h$, and take the positive TY parameter
+$1/\sqrt n$. The same inversion action gives parent dimensions
+\[
+ (1^2,\;2^{(nh-1)/2},\;(\sqrt n)^2,\;(2\sqrt n)^{(h-1)/2}),
+\]
+again using superscripts for multiplicity. With the pointed neutral child
+of dimension $nh$, direct substitution gives
+\[
+ \Delta_0=\frac{nh^2}{2}\bigl(9n+15-h(n-1)\bigr).
+\]
+It is negative whenever $h(n-1)>9n+15$. Choosing an odd square $n$
+makes every parent dimension integral. The recorded rank-78 example is
+$n=9,h=15$; no minimal-rank claim is made. The formula is verified
+symbolically in \texttt{scripts/theory\_checks.py}.
+
+\subsection{Modular-data controls and the unresolved structural gap}
+The round-1 modular-pair shadow was rechecked:
+\[
+ C=\Rep D(S_4),\qquad D'=\Rep D(\Z_{12}),\qquad
+ 576=2^2\cdot144,\qquad \Delta_0=-168912.
+\]
+Both endpoints are actual unitary modular categories of Witt class zero.
+The alleged condensation is false: the actual electric algebra
+$\mathbf1\oplus\mathrm{sign}$ has local child $\Rep D(A_4)$.
+Indeed the hypothetical pointed child already contradicts \eqref{localbranch}:
+only the two dimension-one parent simples and the single dimension-two
+simple can appear in a column of total dimension two. Their squared
+capacity is $6$, whereas the 144 local columns require total weighted
+capacity $288$. Thus this control fails before full modular intertwining.
+A separate square-dimension comparison of the actual fusion rings
+$\Rep(S_4\times S_4)$ and $\Vec_{\Z_{144}}$ also fails, with
+$\Delta_0=-11456$, but its purported child is again false.
+
+For a genuine condensation one additionally has, in normalized conventions,
+$S_Cb=bS_D$, $T_Cb=bT_D$, compatibility of free induction with fusion,
+and a compatible braided algebra structure. The dimension matrix example
+satisfies none of the extra equations by assertion; the realized fusion
+example satisfies the tensor-functor part, but not the asserted modular
+locality. \emph{No counterexample with a fully checked formal modular
+intertwiner was constructed, and no proof from those intertwiner equations
+was obtained.} A full formal modular-data candidate search is not claimed.
+In particular, the results do not show that $F/R$ data, as opposed to
+$N,S,T$ and branching, are essential.
+
+\section{Exact kill attempts on realized condensations}
+\subsection{Arithmetic and reproducibility}
+All dimensions and moments are computed in $\mathbb Q[z]/\Phi_n(z)$ with
+physical embedding $z=e^{2\pi i/n}$, or in its rational subfield. Signs are
+certified by rational isolation of $2\cos(2\pi/n)$ as the largest real root
+of its minimal polynomial. The optimized evaluator precomputes reduced
+Chebyshev polynomials; it uses the same exact root-isolation argument as
+round 1. No floating-point comparison is a certificate.
+
+Each JSON row gives both spectra (base and multiplicity), initial exact
+moments and cross-products, and an all-genus certificate. The factored
+exponential polynomial is precisely \eqref{a13}; there is no need to expand
+millions of repeated product terms. The certificate stores $M,c,B,b,T$, the
+exact nonnegative tail residual $c-B(b/M)^T$, every checked prefix value,
+and the rational isolating interval. Identity cases are separately flagged.
+The maximum $T$ in the 122 unitary rows is 15, so the longest finite check
+is $g=1,\ldots,15$, followed by the infinite-tail proof for $g\geq16$.
+
+The round-1 inputs are read-only. Its 145 unitary operation certificates are
+background evidence, not added to the round-2 total; several rows overlap.
+The results establish the listed spectra for standard constructions, not
+new existence proofs or new $F/R$ reconstructions.
+
+\subsection{ADE and conformal embeddings: 21 records}
+All listed rows pass at every genus. The $D$-series covers the 14 displayed
+levels, not every level. In $SU(2)_k$, $k\equiv0\pmod4$, the algebra is
+$0\oplus k$; neutral free orbits retain dimension and the fixed label $k/2$
+splits into two objects of half dimension. The exceptional branching blocks
+are
+\[
+ E_6:\ (0,6),(3,7),(4,10),\qquad
+ E_8:\ (0,10,18,28),(6,12,16,22).
+\]
+Their local theories are $Sp(4)_1$ (Ising dimensions) and $(G_2)_1$
+(Fibonacci dimensions). $SU(2)_4\subset SU(3)_1$ is the $D$-series row at
+level four. $SU(3)_3\subset SO(8)_1$ is included explicitly.
+$G_{2,3}\subset E_{6,1}$ uses $A=\mathbf1\oplus(1,1)$ and a pointed
+rank-three child. Its dimensions are recomputed by the quantum Weyl formula
+using the six positive $G_2$ roots. $SU(3)_{21}\subset E_{7,1}$ adds a
+non-simple-current embedding beyond the round-1 levels.
+
+For the exceptional and conformal-embedding rows the parent minimum spectral
+base is already at least the child maximum, giving termwise nonnegativity at all
+genera. Thus these important under-sampled algebras turn out to be easy
+instances of Proposition~\ref{finite}, not particularly severe tests.
+\input{results/exceptional_table.tex}
+
+\subsection{Nonabelian group centres: 329 construction pairs, 37 spectral rows}
+Here $D_4$ denotes the dihedral group of order eight. For every subgroup
+$H\leq G$ and every normal $N\triangleleft H$, use electric condensation
+by $\operatorname{Fun}(G/H)$, then the braided group algebra $\mathbb C[N]$
+in $\Rep D(H)$. The local category is $\Rep D(H/N)$ and the composite
+algebra has dimension $[G:H]|N|$. These are actual untwisted constructions,
+including magnetic quotient condensation, not just subgroup inclusions.
+\[
+\begin{array}{c|rrrrrr}
+G&S_3&D_4&Q_8&A_4&S_4&A_5\\\hline
+\#\{H\}&6&10&6&10&30&59\\
+\#\{(H,N):N\triangleleft H\}&12&30&18&23&93&153\\
+\text{retained quotient signatures}&4&5&5&5&9&9
+\end{array}
+\]
+The pair total is \textbf{329}; an earlier progress message's 429 was an
+arithmetic typo. Every pair and its certificate-row reference is recorded in
+\texttt{results/group\_pairs.json}, but only one representative per
+quotient signature is used for the spectral inequality table. Distinct
+abelian quotient signatures can have the same spectrum, so 37 is not a
+count of independent spectra or inequivalent condensations.
+
+The double simples have dimensions $|[g]|\dim\rho$, with
+$\rho\in\Irr C_G(g)$. Multiplication tables generate all classes and
+centralizers. For each centralizer visited, its order, class count,
+abelianization, and the sum of squared character degrees uniquely determine
+the character-degree multiset; uniqueness is checked rather than assumed
+for arbitrary groups. The records retain the full resulting class tables.
+Nontrivial nonpointed children include $D(S_3)$, $D(A_4)$ and $D(D_4)$
+inside $D(S_4)$, and $D(S_3)$, $D(D_{10})$ and $D(A_4)$ inside $D(A_5)$.
+The smaller requested groups have no proper nonabelian subquotient; their
+identity rows are not advertised as nontrivial tests of that regime.
+Twisted algebras and cocycle-deformed doubles were not exhaustively searched.
+\input{results/group_table.tex}
+
+\subsection{Products and diagonal algebras: 64 records}
+Sixty rows condense an order-two boson that is diagonal across multiple
+factors, rather than independent factor algebras. They include powers of
+Ising, odd metaplectics, $SU(2)_k$, and mixed products. If $P_v$ counts all
+parent simples of squared dimension $v$, $S_v$ is the signed count weighted
+by their monodromy with the boson, and $F_v$ counts its fixed objects, then
+\[
+ n_v^0=(P_v+S_v)/2,\qquad
+ \text{local squared dimensions: }v^{(n_v^0-F_v)/2},\quad
+ (v/4)^{2F_v}.
+\]
+The signed counts and fixed counts multiply under products. The total
+boson twist is checked to be $+1$, and the local squared-dimension sum is
+checked to be exactly one quarter of the parent's. This explicitly tests
+the regime with many small split objects, without enumerating their copies.
+For example, $SO(257)_2^{\boxtimes6}$ has $128^6$ fixed objects.
+Four further rows use the full noninvertible diagonal in
+$SU(2)_k\boxtimes SU(2)_k^{\mathrm{rev}}$, with an Ising spectator so the
+child is nonpointed. Their ratio is exactly $Z_g(SU(2)_k)^2$; these are
+closure checks, not independent hard cases. Likewise the group diagonal
+$\Delta G\subset G\times G$ gives $D(G)^2\to D(G)$ with relative sequence
+$Z_g(D(G))$, an immediate all-genus proof even for nonabelian $G$.
+
+Every row in the following table passes. The displayed lower bound is the
+exact rational $\lfloor100 L_1(C)/L_1(D)\rfloor/100$, where
+$L_1=Z_2/Z_1$; the unreduced exact moments and all tail certificates are in
+\texttt{results/diagonals.json}. A bound equal to one is not a claim of
+equality. ``Fixed'' counts parent simples fixed by the diagonal involution.
+\input{results/diagonal_table.tex}
+
+\section{Galois controls and dependence on fusion rules}
+Thirty explicitly computed Galois controls from E6, E8 and $G_{2,3}$ pass.
+They use conjugated \emph{categorical} dimensions, never pretend that those
+are positive FP dimensions, and are not counted as extra unitary evidence.
+The runs verify the same initial integer moment sequences. In fact there is
+an all-genus reason that these controls cannot change the decision.
+\begin{proposition}[Galois conjugation cannot kill this law]
+For a fixed modular category, simultaneous Galois conjugation of its
+categorical data preserves the multiset $\{D/d_i^2\}$ and hence every $Z_g$.
+Consequently conjugating a condensation preserves every A13 cross-product.
+\end{proposition}
+\begin{proof}
+In the commutative fusion ring let $N_i$ be the multiplication matrices and
+$H=\sum_iN_iN_{i^*}$. Verlinde diagonalization and the orthogonality identity
+$\sum_iS_{ij}S_{i^*j}=1$ give eigenvalues
+$1/S_{0j}^2=D/d_j^2$ for the integral matrix $H$.
+The multiset of roots of its integer characteristic polynomial is invariant
+under Galois automorphisms. Its nonnegative integer power traces are precisely
+$Z_g=\operatorname{Tr}H^{g-1}$.
+\end{proof}
+Thus A13 depends only on the two endpoint fusion rings once the modular
+condensation exists. A Galois search cannot separate it from a unitary seed.
+Nonunitary categories not obtained by simultaneous Galois conjugation of
+such seeds are not covered by this argument or by the tests here.
+\input{results/galois_table.tex}
+
+\section{Consequences, connections, and the limits of the literature check}
+If A13 is true, relative surface-space dimension is nondecreasing in genus.
+Once $Z_g(C)\geq Z_g(D)$, it can never reverse at a larger genus. It provides
+a necessary test for a proposed condensation with known endpoint fusion
+rings, beyond the global-dimension and Witt-class conditions. It does not
+imply absolute genus-two monotonicity: the known $SO(17)_2\to\Vec_{\Z_{17}}$
+example has $Z_2:280\to289$. Nor does it classify gapped boundaries:
+Lagrangian condensations already satisfy A13 automatically. It cannot be a
+Witt invariant because Deligne multiplication by a centre changes $Z_g$
+while preserving the Witt class. Witt equivalence alone does not order
+these growth ratios, as the $D(S_4)$ shadow demonstrates.
+
+For untwisted doubles, the character-theoretic form is
+\[
+ Z_g(D(G))=\sum_{[h]}\sum_{\rho\in\Irr C_G(h)}
+ \left(\frac{|C_G(h)|}{\dim\rho}\right)^{2g-2}
+ =\frac{|\operatorname{Hom}(\pi_1(\Sigma_g)\times\Z,G)|}{|G|}.
+\]
+The second equality follows from the orientable surface-group character
+formula, applied to each centralizer, and summing conjugacy classes.
+Thus the subgroup cases of A13 are precise inequalities for relative
+finite-gauge surface counts. Frobenius--Schur indicators enter analogous
+\emph{nonorientable} formulas; their signs do not directly prove this
+positive orientable ratio inequality. No reduction to an established named
+open problem was found, and the link to homomorphism counts is not presented
+as one.
+
+\paragraph{What was actually checked.}
+Five focused search queries covered log-convexity, condensation/genus
+inequalities, a specific nearby paper, Frobenius surface counts, and genus
+asymptotics. Two primary texts were inspected:
+Ritz-Zwilling--Fuchs--Simon--Vidal \cite{RZ}, especially Appendix C.2,
+and Klug \cite{Klug}, especially the introduction and Theorem 1.
+The ``stability inequality'' in \cite{RZ} is
+\[
+ n_{A1}n_{B1}\leq\sum_C N_{AB}^{C}n_{C1},
+\]
+obtained from fusion/restriction compatibility, alongside modular
+intertwining. It is not A13; no implication for A13 was found in the
+inspected argument. Klug distinguishes orientable character sums and
+nonorientable Frobenius--Schur sums and provides their historical references.
+The genus-asymptotic query mostly returned large-level or moduli-space
+asymptotics, rather than the fixed-category limit at issue here. The latter
+limit and log-convexity are proved directly above and are elementary.
+
+The standard ADE, TY, local-module and Witt references
+\cite{KO,TY,DMNO,Kong} are used for known constructions, but were not freshly
+read in full. Terminal DNS and the browser extension were unavailable;
+native Chrome enabled the two primary-text checks. Google AI overviews
+were not used as evidence. There was no MathSciNet/Zentralblatt review,
+systematic citation tracing, or exhaustive novelty search. Exact search
+queries, URLs, findings and access limitations are recorded in
+\texttt{results/literature.json}. Failure to locate the law does not establish
+that it is new.
+
+\section{Decision and the remaining mathematical work}
+The exact tests establish A13 for the listed spectra at every genus. The
+proved universal statements are the moment reformulation, log-convexity of
+each individual sequence, the sufficient cases, product/composition closure,
+eventual positivity with a finite exact reduction, and Galois invariance.
+The formal dimension matrix and the realized fusion-level counterexample
+prove that the indicated weaker structural packages are insufficient.
+
+What remains is a theorem forcing \eqref{lehmer} from genuine modular
+locality, or an actual condensation violating it in the finite prefix.
+The highest-value gap is a non-simple-current, non-Lagrangian algebra with
+a nonpointed child for which the termwise spectral bound fails; the familiar
+exceptional embeddings do not supply such a hard case. Twisted nonabelian
+doubles, more general noninvertible relative diagonals, and centres of the
+fusion-level example are not exhausted here. There is no claimed smallest
+untested category, and no inference from search failure to universal truth.
+The honest label remains \textbf{SURVIVES-NONTRIVIAL (unresolved)}.
+
+\paragraph{Reproduction.}
+From this workspace use the prescribed environment:
+\begin{verbatim}
+<conda init script>
+conda activate <local-python-env>
+python scripts/exceptional.py
+python scripts/groups.py
+python scripts/diagonals.py
+python scripts/formal_controls.py
+python scripts/fusion_analogue.py
+python scripts/theory_checks.py
+python scripts/export_tables.py
+python scripts/audit.py
+python scripts/check_document.py
+pdflatex -interaction=nonstopmode -halt-on-error A13_DECISION.tex
+pdflatex -interaction=nonstopmode -halt-on-error A13_DECISION.tex
+\end{verbatim}
+The arithmetic helpers in \texttt{inputs/round1/scripts} are imported read-only.
+All exact test evidence is in \texttt{results/}. An audit report records the
+replay checks and input hashes. No proof-assistant verification is claimed.
+The completed audit verified 157 stored records, 1,692,880 spectral pairs,
+217 prefix values, and 354 comparisons against the original exact sign
+evaluator. The full Galois spectral multisets agree, not just a finite
+moment prefix. Static TeX checks pass. PDF compilation was not verified:
+the installed MiKTeX executable produced no compilation output, and even
+\texttt{pdflatex --version} timed out. No compiled PDF is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{Verlinde} E. Verlinde, \emph{Fusion rules and modular transformations
+in 2D conformal field theory}, Nuclear Physics B 300 (1988), 360--376.
+\bibitem{KO} A. Kirillov Jr. and V. Ostrik, \emph{On a q-analogue of the McKay
+correspondence and the ADE classification of sl(2) conformal field theories},
+\href{https://arxiv.org/abs/math/0101219}{arXiv:math/0101219}.
+\bibitem{DMNO} A. Davydov, M. M\"uger, D. Nikshych and V. Ostrik,
+\emph{The Witt group of non-degenerate braided fusion categories},
+\href{https://arxiv.org/abs/1009.2117}{arXiv:1009.2117}.
+\bibitem{Kong} L. Kong, \emph{Anyon condensation and tensor categories},
+\href{https://arxiv.org/abs/1307.8244}{arXiv:1307.8244}.
+\bibitem{TY} D. Tambara and S. Yamagami, \emph{Tensor categories with fusion
+rules of self-duality for finite abelian groups}, Journal of Algebra 209
+(1998), 692--707.
+\bibitem{RZ} A. Ritz-Zwilling, J.-N. Fuchs, S. H. Simon and J. Vidal,
+\emph{Topological and nontopological degeneracies in generalized string-net
+models}, Physical Review B 109, 045130 (2024),
+\href{https://arxiv.org/html/2309.00343v2}{arXiv:2309.00343v2}.
+\bibitem{Klug} M. R. Klug, \emph{Counting homomorphisms from surface groups
+to finite groups}, \href{https://arxiv.org/html/2106.11089v2}{arXiv:2106.11089v2}.
+\end{thebibliography}
+\end{document}

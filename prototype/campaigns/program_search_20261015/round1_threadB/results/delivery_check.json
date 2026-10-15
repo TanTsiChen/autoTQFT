@@ -1,0 +1,32 @@
+{
+  "PDF": "NOT_COMPILED",
+  "card_count": 23,
+  "executable": "<local-python>",
+  "files": {
+    "CARDS.md": "1312cac36b75551f33d6e44f2b98d5a62c35c6dfd684d745d554c0ec4a7b416f",
+    "FLAGSHIP.tex": "8c3939e251d9ff4648a45365508f9c1c4791fd86d894709778c1af6ec529a290",
+    "README.md": "e99bcb88dbcd50b26f31954632460cbd6011ccf0823417edc7c859f5ea70c589",
+    "TODO.md": "f71af7ff1085e3e0597e29dccfee32a728c8b538a109404456355c577ead6e52",
+    "inputs/EXEMPLAR_budget_conjecture.html": "1059ad663932075d170b3e4eccc8400e48d317fef658f96ea423354d29e4f2c4",
+    "inputs/EXEMPLAR_session28_brief.txt": "4ea5cab3eaf98e5e127e0c7bfd19a7d2457c3ad62f5cfdd673f374e14be70282",
+    "inputs/rings/README.md": "def39f586ea158b9125549ac3ca04b98fefc11a19ba12ecd3d54632c98894fb4",
+    "inputs/rings/category_l0_canon_v1.json": "045e3d1b1721425fabea3dfbd2d5895bd3e394bb85c52f49e6fbfe21580f70b4",
+    "inputs/rings/category_l0_multfree_ranks_1_7_release_v1.json": "daf01d52c3caf7fc4ec7b044f334760c19ef019570285ea6da5a2acf35affa38",
+    "inputs/rings/rings_rank1.json": "6df92c6a8052779d68e3f4026d2c8d5aa2060a81bc179affb9954c2c7bcebf3e",
+    "inputs/rings/rings_rank2.json": "c8d96f771990f47a93dee9233075f9104da4c2cbf19740588608d518fd31c96e",
+    "inputs/rings/rings_rank3.json": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14",
+    "inputs/rings/rings_rank4.json": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "inputs/rings/rings_rank5.json": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "inputs/rings/rings_rank6.json": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "inputs/rings/rings_rank7.json": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "scripts/audit.py": "a317dcabc0fdd27d5ccb14a2e138fd2177bfa31eb9d00b760952fd17f9e97a3f",
+    "scripts/corpus.py": "00646c0037cdf3d80df29cdc0f7dd5956cf33865e3960fa24f5f9926bd1bdcab",
+    "scripts/exact.py": "1ed717149154c0f72f12923d8ff5328f9e15aa657c555a430891229b98c1932a",
+    "scripts/run.py": "8f838a8361eceaea3e8d17073d349fe9754169cbf8bd63d780ad894f46e88973",
+    "scripts/tex_tables.py": "cca4e6f9028dc202caa62793b2a3f10700220bcb027acfa5e1a229c56727cdd5"
+  },
+  "independent_audit_groups": 12,
+  "python": "3.11.14",
+  "sympy": "1.14.0",
+  "tex_static_braces_inputs_citations": "PASS; not a compilation"
+}

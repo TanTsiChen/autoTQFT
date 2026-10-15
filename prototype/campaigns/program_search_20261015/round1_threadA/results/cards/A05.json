@@ -1,0 +1,580 @@
+{
+  "id": "A05",
+  "name": "Multiplicity-free condensate",
+  "guess": "Every connected \u00e9tale algebra is multiplicity-free as an object.",
+  "smallest_case": "Electric Lagrangian in D(S3)",
+  "verdict": "REFUTED",
+  "reason": "A=1 + sign + 2 standard in D(S3) is connected \u00e9tale and Lagrangian.",
+  "source": "Canonical induction algebra in a Drinfeld centre",
+  "limitations": "",
+  "tests": [
+    {
+      "example": "D_S3_electric",
+      "multiplicities": [
+        1,
+        1,
+        2
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_S3_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_A4_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        3
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_A4_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_S4_electric",
+      "multiplicities": [
+        1,
+        1,
+        2,
+        3,
+        3
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_S4_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_A5_electric",
+      "multiplicities": [
+        1,
+        3,
+        3,
+        4,
+        5
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_A5_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_D8_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_D8_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_Q8_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_Q8_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C2_electric",
+      "multiplicities": [
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C2_magnetic",
+      "multiplicities": [
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C3_electric",
+      "multiplicities": [
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C3_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C4_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C4_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C5_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C5_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C6_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C6_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C7_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C7_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C8_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C8_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C9_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C9_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C11_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C11_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C13_electric",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_C13_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_D10_electric",
+      "multiplicities": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_D10_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_D14_electric",
+      "multiplicities": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_D14_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_D18_electric",
+      "multiplicities": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_D18_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_D22_electric",
+      "multiplicities": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_D22_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "D_D26_electric",
+      "multiplicities": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "holds": false
+    },
+    {
+      "example": "D_D26_magnetic",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "diagonal_SU(2)_4",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "diagonal_SU(3)_3",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "diagonal_Fibonacci",
+      "multiplicities": [
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "diagonal_Yang-Lee",
+      "multiplicities": [
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "diagonal_Ising_nu1",
+      "multiplicities": [
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    },
+    {
+      "example": "diagonal_D(S3)",
+      "multiplicities": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "holds": true
+    }
+  ]
+}

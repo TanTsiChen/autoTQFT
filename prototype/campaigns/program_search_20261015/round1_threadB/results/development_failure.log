@@ -1,0 +1,31 @@
+Named category invariant fixtures: 123; operation fixtures: 92
+B01 REFUTED: Rank cooling
+B02 REFUTED: Equal-size condensates have equal outputs
+B03 KNOWN: Confluent condensation endpoints
+B04 KNOWN: Flatten sequential condensation
+B05 REFUTED: Order-free incompatible measurements
+B06 REFUTED: Condense every boson
+B07 REFUTED: Thermally silent means gappable
+B08 REFUTED: Coprime lens-space completeness
+B09 REFUTED: Prime-saturated lens-space layer counter
+B10 REFUTED: Forget the gauging cocycle
+B11 KNOWN: Predict electric ungauging outputs
+B12 REFUTED: One-layer bosonic abelianization
+B13 KNOWN: Diagonal dimension-charge integralization
+B14 SURVIVES: Exchange-compatible two-layer abelianization
+B15 REFUTED: Integer-only condensation can do the whole job
+B16 KNOWN: Galois transport of condensation
+B17 REFUTED: Zesting preserves condensation choices
+B18 REFUTED: Noise equals coherent condensation
+B19 REFUTED: The local child determines its wall
+Traceback (most recent call last):
+  File "$AUTOTQFT_WORK/program-search-20261015/B/scripts/run.py", line 369, in <module>
+    if __name__=="__main__":main()
+                            ^^^^^^
+  File "$AUTOTQFT_WORK/program-search-20261015/B/scripts/run.py", line 323, in main
+    "The E6 algebra is 0+6 with d_6=2+sqrt(3). The SU(3)_5 E5 algebra is another noninvertible example.",[
+                                                                                                         ^
+  File "$AUTOTQFT_WORK/program-search-20261015/B/scripts/run.py", line 324, in <listcomp>
+    {"case":o["parent"],"algebra_labels":o["algebra_labels"],"dim_A":o["algebra_dimension"],"child_rank":o["child_rank"],
+                                         ~^^^^^^^^^^^^^^^^^^
+KeyError: 'algebra_labels'

@@ -1,0 +1,9 @@
+{
+  "status": "NOT_COMPILED",
+  "requested_source_delivered": "FLAGSHIP.tex",
+  "generated_inputs_delivered": ["results/counts.tex", "results/thermal_table.tex"],
+  "attempted_command": "pdflatex -interaction=nonstopmode -halt-on-error -output-directory=results FLAGSHIP.tex",
+  "engine": "$HOME/bin/pdflatex -> MiKTeX miktex-pdftex",
+  "observed": "The installed engine produced no log output or PDF and remained running. It was interrupted with Ctrl-C (exit 130). The cause was not established.",
+  "claim": "No successful TeX compilation or PDF verification is claimed. Exact Python experiments and modular audits are separate."
+}

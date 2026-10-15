@@ -1,0 +1,43 @@
+{
+  "guess": "Two condensations in the same bulk with the same local child have tensor-equivalent boundary excitation categories.",
+  "id": "B19",
+  "reason": "The two boundaries have local child Vec but boundary categories Vec_S3 (rank 6) and Rep(S3) (rank 3). Wall spectra carry information absent from the local child.",
+  "references": [
+    "Morita-centers",
+    "DW"
+  ],
+  "smallest_case": "D(S3): electric and magnetic Lagrangian boundaries",
+  "tests": [
+    {
+      "bulk": "D(S3)",
+      "case": "electric boundary",
+      "dim_A": 6,
+      "local_child": "Vec",
+      "wall": "Vec_S3",
+      "wall_dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wall_rank": 6
+    },
+    {
+      "bulk": "D(S3)",
+      "case": "magnetic boundary",
+      "dim_A": 6,
+      "local_child": "Vec",
+      "wall": "Rep(S3)",
+      "wall_dimensions": [
+        1,
+        1,
+        2
+      ],
+      "wall_rank": 3
+    }
+  ],
+  "title": "The local child determines its wall",
+  "verdict": "REFUTED"
+}

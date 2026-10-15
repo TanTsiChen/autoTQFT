@@ -1,0 +1,11 @@
+{
+  "categories": 199,
+  "condensations": 118,
+  "arithmetic": "Exact rationals and quotient Q[z]/Phi_n, with z interpreted as exp(2*pi*i/n)",
+  "limitations": [
+    "No complete F/R reconstruction except explicit pointed cocycle pentagons",
+    "Standard WZW/centre/extension existence is cited, not reproved",
+    "Some confined dimensions and subgroup module ranks are explicitly unavailable",
+    "Quantum dimensions alone are not a new category certificate"
+  ]
+}

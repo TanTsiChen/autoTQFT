@@ -1,0 +1,79 @@
+{
+  "fusion_family": {
+    "construction": "(TY(Z_n) x Vec_Z_h)^Z2, simultaneous inversion; n,h odd and n>1",
+    "distinguished_child": "Vec_(Z_n x Z_h)",
+    "parent_rank": "(h*n + h + 6)/2",
+    "genus_one_cross_product": "-h**2*n*(h*n - h - 9*n - 15)/2",
+    "failure_condition": "h*(n-1) > 9*n+15",
+    "checked_instance": {
+      "n": 9,
+      "h": 15,
+      "delta0": -24300
+    },
+    "evidence": "Realized fusion analogue, not a modular condensation"
+  },
+  "relative_logconvexity": {
+    "operation": "E6_SU2_10",
+    "status": "FALSE",
+    "inequality": "R_(g+2) R_g >= R_(g+1)^2",
+    "checked_genera": [
+      {
+        "g": 1,
+        "numerator": 10671232,
+        "parent_moments": [
+          11,
+          286,
+          17732
+        ],
+        "child_moments": [
+          3,
+          10,
+          36
+        ]
+      },
+      {
+        "g": 2,
+        "numerator": 117262745600,
+        "parent_moments": [
+          286,
+          17732,
+          1470040
+        ],
+        "child_moments": [
+          10,
+          36,
+          136
+        ]
+      },
+      {
+        "g": 3,
+        "numerator": 1377133684326400,
+        "parent_moments": [
+          17732,
+          1470040,
+          129443600
+        ],
+        "child_moments": [
+          36,
+          136,
+          528
+        ]
+      },
+      {
+        "g": 4,
+        "numerator": -7859372374506864640,
+        "parent_moments": [
+          1470040,
+          129443600,
+          11546375776
+        ],
+        "child_moments": [
+          136,
+          528,
+          2080
+        ]
+      }
+    ],
+    "caveat": "This refutes a strengthening, not A13"
+  }
+}

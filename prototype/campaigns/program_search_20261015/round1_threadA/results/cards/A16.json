@@ -1,0 +1,3435 @@
+{
+  "id": "A16",
+  "name": "Ring-level gaugeability",
+  "guess": "The based fusion ring determines whether a pointed fusion category has a rank-one module/fibre functor.",
+  "smallest_case": "Vec_C2 and Vec_C2^omega1",
+  "verdict": "REFUTED",
+  "reason": "Identical N; nontrivial cyclic cocycle obstruction forbids the second fibre functor.",
+  "source": "Module categories over Vec_G^omega are controlled by subgroups with trivial restricted cocycle",
+  "limitations": "All 115 canon rings are independently checked; none is counted as an F/R example.",
+  "tests": [
+    {
+      "group": "C2",
+      "p": 0,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 0,
+      "rank_one_module_exists": true
+    },
+    {
+      "group": "C2",
+      "p": 1,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 1,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C3",
+      "p": 0,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 0,
+      "rank_one_module_exists": true
+    },
+    {
+      "group": "C3",
+      "p": 1,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 1,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C3",
+      "p": 2,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 2,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C4",
+      "p": 0,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 0,
+      "rank_one_module_exists": true
+    },
+    {
+      "group": "C4",
+      "p": 1,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 1,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C4",
+      "p": 2,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 2,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C4",
+      "p": 3,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 3,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C5",
+      "p": 0,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 0,
+      "rank_one_module_exists": true
+    },
+    {
+      "group": "C5",
+      "p": 1,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 1,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C5",
+      "p": 2,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 2,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C5",
+      "p": 3,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 3,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C5",
+      "p": 4,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 4,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C6",
+      "p": 0,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 0,
+      "rank_one_module_exists": true
+    },
+    {
+      "group": "C6",
+      "p": 1,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 1,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C6",
+      "p": 2,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 2,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C6",
+      "p": 3,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 3,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C6",
+      "p": 4,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 4,
+      "rank_one_module_exists": false
+    },
+    {
+      "group": "C6",
+      "p": 5,
+      "fusion_ring": "Cyclic group ring, independent of p",
+      "obstruction": 5,
+      "rank_one_module_exists": false
+    },
+    {
+      "example": "R1.1",
+      "rank": 1,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R2.1",
+      "rank": 2,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R2.2",
+      "rank": 2,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R3.1",
+      "rank": 3,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R3.2",
+      "rank": 3,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R3.3",
+      "rank": 3,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R3.4",
+      "rank": 3,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.1",
+      "rank": 4,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.2",
+      "rank": 4,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.3",
+      "rank": 4,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.4",
+      "rank": 4,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.5",
+      "rank": 4,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.6",
+      "rank": 4,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.7",
+      "rank": 4,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.8",
+      "rank": 4,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.9",
+      "rank": 4,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R4.10",
+      "rank": 4,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.1",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.2",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.3",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.4",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.5",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.6",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.7",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.8",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.9",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.10",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.11",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.12",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.13",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.14",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.15",
+      "rank": 5,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R5.16",
+      "rank": 5,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.1",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          6
+        ],
+        [
+          1,
+          4,
+          6
+        ],
+        [
+          1,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.2",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          6
+        ],
+        [
+          1,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.3",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.4",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.5",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.6",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.7",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.8",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.9",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.10",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.11",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.12",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.13",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.14",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.15",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          5
+        ],
+        [
+          1,
+          2,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.16",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.17",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.18",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.19",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.20",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.21",
+      "rank": 6,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.22",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.23",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.24",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.25",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.26",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.27",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.28",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.29",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.30",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.31",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.32",
+      "rank": 6,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.33",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.34",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.35",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.36",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.37",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.38",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R6.39",
+      "rank": 6,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.1",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          5,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.2",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.3",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          5,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.4",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.5",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          5,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.6",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.7",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.8",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.9",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.10",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.11",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.12",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.13",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.14",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.15",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.16",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.17",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.18",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.19",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.20",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.21",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.22",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.23",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.24",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.25",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.26",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.27",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.28",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.29",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.30",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.31",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.32",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.33",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.34",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.35",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.36",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.37",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.38",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.39",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.40",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.41",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.42",
+      "rank": 7,
+      "pointed": false,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    },
+    {
+      "example": "R7.43",
+      "rank": 7,
+      "pointed": true,
+      "closed_supports": [
+        [
+          1
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "test_status": "N-only: associator obstruction unavailable"
+    }
+  ]
+}

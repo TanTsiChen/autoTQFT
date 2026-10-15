@@ -1,0 +1,86 @@
+{
+  "guess": "If all xi_n with gcd(n,ord(T))=1 equal 1, then C has a gapped boundary.",
+  "id": "B08",
+  "reason": "All 12 coprime Gauss phases are 1; each primary plane is anisotropic. A Lagrangian would need isotropic subgroups of orders 3 and 7, neither of which exists.",
+  "references": [
+    "Kaidi-et-al",
+    "NSW-higher"
+  ],
+  "smallest_case": "Metric(Z3^2) x Metric(Z7^2), q=sum of two squares at each prime",
+  "tests": [
+    {
+      "case": "n=1",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=2",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=4",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=5",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=8",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=10",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=11",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=13",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=16",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=17",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=19",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    },
+    {
+      "case": "n=20",
+      "coprime": true,
+      "tau_n": "21",
+      "xi_n": "1"
+    }
+  ],
+  "title": "Coprime lens-space completeness",
+  "verdict": "REFUTED"
+}

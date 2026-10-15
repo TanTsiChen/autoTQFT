@@ -1,0 +1,62 @@
+{
+  "id": "A06",
+  "name": "Boundary count bounded by bulk rank",
+  "guess": "The number of equivalence classes of gapped boundaries is <= rank(C).",
+  "smallest_case": "Four toric-code layers",
+  "verdict": "REFUTED",
+  "reason": "270 Lagrangian subgroups > bulk rank 256.",
+  "source": "Pointed braided algebras correspond to Lagrangian subgroups; exact quadratic-space enumeration",
+  "limitations": "Enumeration counts boundary types without quotienting by bulk autoequivalences.",
+  "tests": [
+    {
+      "n": 1,
+      "rank": 4,
+      "boundaries": 2,
+      "isotropic_subspace_counts": [
+        1,
+        2
+      ],
+      "evidence": "Exact maximal totally singular subspace enumeration; pointed braided algebras",
+      "holds": true
+    },
+    {
+      "n": 2,
+      "rank": 16,
+      "boundaries": 6,
+      "isotropic_subspace_counts": [
+        1,
+        9,
+        6
+      ],
+      "evidence": "Exact maximal totally singular subspace enumeration; pointed braided algebras",
+      "holds": true
+    },
+    {
+      "n": 3,
+      "rank": 64,
+      "boundaries": 30,
+      "isotropic_subspace_counts": [
+        1,
+        35,
+        105,
+        30
+      ],
+      "evidence": "Exact maximal totally singular subspace enumeration; pointed braided algebras",
+      "holds": true
+    },
+    {
+      "n": 4,
+      "rank": 256,
+      "boundaries": 270,
+      "isotropic_subspace_counts": [
+        1,
+        135,
+        1575,
+        2025,
+        270
+      ],
+      "evidence": "Exact maximal totally singular subspace enumeration; pointed braided algebras",
+      "holds": false
+    }
+  ]
+}

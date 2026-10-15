@@ -1,0 +1,28 @@
+{
+  "TY_fixtures": 8,
+  "card_count": 23,
+  "category_invariant_fixtures": 132,
+  "exact_arithmetic": "SymPy QQ.cyclotomic_field; rational exponents; integer fusion and cocycle identities",
+  "flagship_status_counts": {
+    "OUTSIDE_HYPOTHESIS": 35,
+    "PASS": 97,
+    "PASS_THEOREM_CERTIFICATE": 8
+  },
+  "important_scope": "Named constructions guarantee existence. Exact invariant and branching checks are not independent new categorical constructions.",
+  "not_implemented": [
+    "general F/R solver",
+    "full nonabelian twisted-double F/R data",
+    "full TY pentagon replay (Fourier F block only)",
+    "Haagerup or near-group associator/tube computations",
+    "complete SU(3)_9 boundary",
+    "proof of unknown-categorical realizability",
+    "any tested weakly integral category outside the known WGT class"
+  ],
+  "operation_fixtures": 120,
+  "ring_only_fixtures": 115,
+  "verdict_counts": {
+    "KNOWN": 5,
+    "REFUTED": 16,
+    "SURVIVES": 2
+  }
+}

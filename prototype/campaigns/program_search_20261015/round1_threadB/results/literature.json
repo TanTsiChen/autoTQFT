@@ -1,0 +1,76 @@
+{
+  "date": "2026-10-15",
+  "method": "Targeted native-Chrome Google searches plus direct arXiv abstract/full-HTML reading. No generated AI search overviews were used as evidence.",
+  "limitations": [
+    "This is not a systematic review and does not certify novelty.",
+    "Shell requests failed DNS; the browser extension failed authentication. Native browser navigation succeeded.",
+    "Only selected primary texts were read. Other standard construction references were identified from bibliographic knowledge and cross-references; their complete proofs were not reread.",
+    "No claim is made that all literature through October 2026 was covered.",
+    "No expert consultation, MathSciNet review, or exhaustive citation-chain search was performed."
+  ],
+  "queries": [
+    {"query": "integral modular category nontrivial Tannakian subcategory conjecture", "observed": "Integral almost square-free modular categories; classification papers; odd-dimensional modular-category work. No broad new theorem inferred."},
+    {"query": "\"higher central charges\" \"sufficient\" \"abelian\"", "observed": "Kaidi et al., arXiv:2107.13091; known abelian boundary tests. Killed the claim that this direction alone is a new mechanism."},
+    {"query": "\"weakly integral\" \"Witt\" \"conjecture\"", "observed": "Metaplectic classification and existing weakly-group-theoretical conjecture context."},
+    {"query": "\"weakly integral\" \"condensation\" \"pointed\"", "observed": "Ardonne-Cheng-Rowell-Wang metaplectic gauging proposal; recent property-F paper. Shows broad abelian-origin programs predate this search."},
+    {"query": "Witt group modular categories torsion exponent 32 conjecture", "observed": "Ng-Rowell-Wang-Zhang, arXiv:2002.03570. Exponent 32 for Witt torsion is already known; it is not proposed as a flagship."},
+    {"query": "Natale Witt classes weakly group theoretical nondegenerate braided fusion categories Ising", "observed": "arXiv:1301.6078 and 1704.03523. These explain all tested B14 examples."},
+    {"query": "\"weakly integral\" \"square\" \"pointed\"", "observed": "Low-rank and square-free-dimension classification papers; no exact two-layer statement identified on the inspected result page. This is not evidence of novelty."},
+    {"query": "site:arxiv.org/html/1704.03523 \"Theorem\" \"Ising\"", "observed": "No matches; unsuccessful query, not mathematical evidence."},
+    {"query": "\"core\" \"weakly group-theoretical\" \"Ising\"", "observed": "Natale core theorem and integral-core corollary, subsequently read directly."},
+    {"query": "\"1912.12260\" \"conjecture\" \"Witt\"", "observed": "Located Conjecture 5.9 in Gannon-Schopieray."},
+    {"query": "\"1912.12260\" \"Conjecture 5.9\"", "observed": "Indexed snippet states surjectivity of S restricted to W_Q onto sW_Q. This is a minimal-extension/Witt-homomorphism question, not an exact prior statement of the thermal layer-count formula. Full discussion could not be read reliably."},
+    {"query": "\"weakly integral\" \"Witt\" \"pointed\" \"conjecture\"", "observed": "Ardonne-Cheng-Rowell-Wang's metaplectic paper already proposes pointed-origin gauging, including the super-modular/fermion-parity qualification. No certified novelty for B23 follows from this search."}
+  ],
+  "primary_reading": [
+    {
+      "url": "https://arxiv.org/abs/1704.03523",
+      "scope": "Abstract read directly",
+      "finding": "Core of a WGT braided category is pointed times Vec or Ising; integral core is pointed."
+    },
+    {
+      "url": "https://arxiv.org/html/1704.03523v1#S1.Thmtheorem1",
+      "scope": "Theorem 1.1, surrounding introduction, core definition, and bibliography inspected directly; full proof not independently re-proved",
+      "finding": "This is an existing structure theorem. B14's WGT case is a consequence, not a new result of the experiments."
+    },
+    {
+      "url": "https://arxiv.org/abs/2002.03570",
+      "scope": "Title, authors and abstract read directly",
+      "finding": "Higher central charges and Witt groups is by Siu-Hung Ng, Eric C. Rowell, Yilong Wang and Qing Zhang. It constructs infinitely many square roots of Ising Witt classes, warning against an unrestricted square-to-pointed claim."
+    },
+    {
+      "url": "https://arxiv.org/abs/1912.12260",
+      "scope": "Title, authors and abstract read directly; HTML attempted twice but accessibility failed; Conjecture 5.9 seen only in indexed snippets",
+      "finding": "Terry Gannon and Andrew Schopieray study dimension fields, dimensional gradings, central-charge bounds and Witt subgroups. The broad thermal and Witt context predates this search."
+    }
+  ],
+  "references": {
+    "DMNO": {"authors": "A. Davydov, M. Muger, D. Nikshych, V. Ostrik", "title": "The Witt group of non-degenerate braided fusion categories", "url": "https://arxiv.org/abs/1009.2117", "use": "Connected etale algebras, local modules, anisotropic Witt representatives, center identity"},
+    "DNO-Witt": {"authors": "A. Davydov, D. Nikshych, V. Ostrik", "title": "On the structure of the Witt group of braided fusion categories", "url": "https://arxiv.org/abs/1109.5558", "use": "Pointed/Ising Witt classes and known relations"},
+    "DGNO": {"authors": "V. Drinfeld, S. Gelaki, D. Nikshych, V. Ostrik", "title": "On braided fusion categories I", "url": "https://arxiv.org/abs/0906.0620", "use": "De-equivariantization, core, Tannakian centralizers"},
+    "Natale-core": {"authors": "S. Natale", "title": "The core of a weakly group-theoretical braided fusion category", "url": "https://arxiv.org/abs/1704.03523", "use": "Theorem 1.1, read directly"},
+    "Natale-Witt": {"authors": "S. Natale", "title": "On weakly group-theoretical non-degenerate braided fusion categories", "url": "https://arxiv.org/abs/1301.6078", "use": "Known WGT Witt reduction to pointed and Ising"},
+    "ENO-WGT-question": {"authors": "P. Etingof, D. Nikshych, V. Ostrik", "title": "Weakly group-theoretical and solvable fusion categories", "url": "https://arxiv.org/abs/0809.3031", "use": "Existing open question whether weakly integral fusion categories are weakly group-theoretical"},
+    "GN-dimension-grading": {"authors": "S. Gelaki, D. Nikshych", "title": "Nilpotent fusion categories", "publication": "Advances in Mathematics 217 (2008), 1053-1071", "use": "Square-class dimensional grading"},
+    "KO-ADE": {"authors": "A. Kirillov Jr., V. Ostrik", "title": "On a q-analogue of the McKay correspondence and the ADE classification of sl2 conformal field theories", "url": "https://arxiv.org/abs/math/0101219", "use": "Connected etale SU(2) algebras; only A, D_even, E6, E8 are the commutative-extension cases"},
+    "SU3-modular-invariants": {"authors": "T. Gannon", "title": "The classification of affine SU(3) modular invariant partition functions", "publication": "Communications in Mathematical Physics 161 (1994), 233-264", "use": "E5 and E9 conformal modular invariants; cited background, not fully reread"},
+    "Kaidi-et-al": {"authors": "J. Kaidi, Z. Komargodski, K. Ohmori, S. Seifnashri, S.-H. Shao", "title": "Higher central charges and topological boundaries in 2+1-dimensional TQFTs", "url": "https://arxiv.org/abs/2107.13091", "use": "Known relation between higher charges, prime components and gapped boundaries; search results inspected"},
+    "NSW-higher": {"authors": "S.-H. Ng, A. Schopieray, Y. Wang", "title": "Higher Gauss sums of modular categories", "publication": "Selecta Mathematica 25 (2019), article 53", "use": "Higher Gauss sums; standard background, not fully reread"},
+    "NRWZ-Witt": {"authors": "S.-H. Ng, E. C. Rowell, Y. Wang, Q. Zhang", "title": "Higher central charges and Witt groups", "url": "https://arxiv.org/abs/2002.03570", "use": "Known torsion results and infinitely many square roots of Ising classes"},
+    "GS-dimensions": {"authors": "T. Gannon, A. Schopieray", "title": "Algebraic number fields generated by Frobenius-Perron dimensions in fusion rings", "url": "https://arxiv.org/abs/1912.12260", "use": "Dimensional gradings, central-charge bounds and Witt subgroups; abstract read, full conjecture discussion not verified"},
+    "ACRW-metaplectic": {"authors": "E. Ardonne, M. Cheng, E. C. Rowell, Z. Wang", "title": "Classification of Metaplectic Modular Categories", "url": "https://arxiv.org/abs/1601.05460", "use": "Existing gauging-origin program, with the super-modular qualification; indexed excerpts inspected"},
+    "DW": {"authors": "R. Dijkgraaf, E. Witten", "title": "Topological gauge theories and group cohomology", "publication": "Communications in Mathematical Physics 129 (1990), 393-429", "use": "Twisted finite-group gauge theories"},
+    "Bais-Slingerland": {"authors": "F. A. Bais, J. K. Slingerland", "title": "Condensate-induced transitions between topologically ordered phases", "publication": "Physical Review B 79 (2009), 045316", "use": "Confinement and anyon condensation"},
+    "TY": {"authors": "D. Tambara, S. Yamagami", "title": "Tensor categories with fusion rules of self-duality for finite abelian groups", "publication": "Journal of Algebra 209 (1998), 692-707", "use": "TY construction"},
+    "GNN-centers": {"authors": "S. Gelaki, D. Naidu, D. Nikshych", "title": "Centers of graded fusion categories", "publication": "Algebra and Number Theory 3 (2009), 959-990", "use": "TY center labels and forgetful functor"},
+    "pointed-classification": {"description": "Standard classification of pointed braided fusion categories by finite metric groups, as developed/recalled in DGNO and DMNO."},
+    "ENO-extensions": {"description": "Standard obstruction/torsor theory of fusion-category extensions and gauging; no novelty claimed."},
+    "zesting": {"description": "Braided zesting literature, including Delaney-Galindo-Plavnik-Rowell-Zhang; toric code/double semion are computed directly here. No claim of a new zesting operation."},
+    "Morita-centers": {"description": "Standard Morita invariance of Drinfeld centers; Z(Vec_G) is braided equivalent to Z(Rep(G)), giving the two displayed Lagrangian boundaries."},
+    "orthogonal-level-rank": {"description": "Classical conformal embedding SO(m)_n x SO(n)_m subset SO(mn)_1, with m=n=3 and SO(3)_3=SU(2)_6. Exact branch data are independently checked here."},
+    "base-change": {"description": "Algebraic scalar transport of structural morphisms; elementary consequence, not an independent discovery."},
+    "elementary-channel-calculation": {"description": "Explicit rational density matrices in results/B18.json; no literature-dependent classification assertion."},
+    "input-canon": {"description": "Read-only inputs/rings/README.md; no categorical structure supplied by the canon."}
+  },
+  "novelty_verdict": "No certified-new flagship. B23 is the strongest operational reformulation, with B14 its weaker consequence. No exact prior thermal minimal-layer formula or layer-swap refinement was identified in the targeted check, but the known-case mechanism, Witt containment question, and stronger WGT and gauging-origin programs predate this search."
+}

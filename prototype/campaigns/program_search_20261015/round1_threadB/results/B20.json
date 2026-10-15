@@ -1,0 +1,128 @@
+{
+  "guess": "Every conformal-embedding condensation algebra is a sum of invertible parent objects.",
+  "id": "B20",
+  "reason": "The E6 algebra is 0+6 with d_6=2+sqrt(3). The SU(3)_5 E5 algebra is another noninvertible example.",
+  "references": [
+    "KO-ADE",
+    "SU3-modular-invariants"
+  ],
+  "smallest_case": "SU(2)_10 subset SO(5)_1",
+  "tests": [
+    {
+      "algebra_labels": [
+        0,
+        6
+      ],
+      "all_summands_invertible": false,
+      "case": "SU(2)_10",
+      "child_rank": 3,
+      "dim_A": "-z**12 + 2*z**4 + 3"
+    },
+    {
+      "algebra_labels": [
+        0,
+        10,
+        18,
+        28
+      ],
+      "all_summands_invertible": false,
+      "case": "SU(2)_28",
+      "child_rank": 2,
+      "dim_A": "-2*z**28 - 4*z**24 - 2*z**20 + 2*z**16 + 4*z**12 + 6*z**8 + 6*z**4 + 6"
+    },
+    {
+      "algebra_labels": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "all_summands_invertible": false,
+      "case": "SU(3)_5",
+      "child_rank": 6,
+      "dim_A": "-2*z**10 + 2*z**6 + 2*z**2 + 4"
+    },
+    {
+      "algebra_labels": [
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "all_summands_invertible": true,
+      "case": "SU(3)_3",
+      "child_rank": 4,
+      "dim_A": "3"
+    },
+    {
+      "algebra_labels": [
+        [
+          0,
+          0
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "all_summands_invertible": false,
+      "case": "SU(3)_9",
+      "child_rank": 3,
+      "dim_A": "-12*z**18 + 24*z**6 + 24"
+    },
+    {
+      "algebra_labels": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "all_summands_invertible": false,
+      "case": "SU(2)_6^2",
+      "child_rank": 3,
+      "dim_A": "-4*z**12 + 4*z**4 + 8"
+    }
+  ],
+  "title": "Conformal embeddings are just simple-current gauging",
+  "verdict": "REFUTED"
+}

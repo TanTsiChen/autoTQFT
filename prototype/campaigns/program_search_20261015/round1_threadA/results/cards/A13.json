@@ -1,0 +1,4246 @@
+{
+  "id": "A13",
+  "name": "Genus growth-ratio law",
+  "guess": "For every unitary connected \u00e9tale condensation and every integer g>=1: Z_(g+1)(C) Z_g(C_A^0) >= Z_g(C) Z_(g+1)(C_A^0).",
+  "smallest_case": "Toric code -> Vec; harder: metaplectic rank-increasing cases",
+  "verdict": "SURVIVES",
+  "reason": "Passes every recorded g=1,...,5 cross product; exact all-genus certificates are generated separately, using a finite prefix and a dominant-positive-tail bound.",
+  "source": "Targeted searches for condensation/genus/inequality and ground-state-degeneracy monotonicity did not locate this exact statement.",
+  "limitations": "Novelty NOT established. No reduction of a pre-existing named open problem has been proved; therefore not yet a fully qualified flagship. Yang\u2013Lee diagonal is a separately labelled nonunitary control.",
+  "tests": [
+    {
+      "example": "SU2_D_4",
+      "parent_Z1_to_Z6": [
+        5,
+        35,
+        329,
+        3611,
+        42065,
+        499955
+      ],
+      "local_Z1_to_Z6": [
+        3,
+        9,
+        27,
+        81,
+        243,
+        729
+      ],
+      "cross_products": [
+        60,
+        2016,
+        70848,
+        2529792,
+        90823680
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU2_D_8",
+      "parent_Z1_to_Z6": [
+        9,
+        165,
+        6105,
+        294525,
+        15130225,
+        788483125
+      ],
+      "local_Z1_to_Z6": [
+        4,
+        25,
+        225,
+        2500,
+        30625,
+        390625
+      ],
+      "cross_products": [
+        435,
+        115500,
+        51005625,
+        28805734375,
+        18237051562500
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU2_D_12",
+      "parent_Z1_to_Z6": [
+        13,
+        455,
+        43953,
+        5770583,
+        802918753,
+        113077051815
+      ],
+      "local_Z1_to_Z6": [
+        5,
+        56,
+        1372,
+        44933,
+        1565452,
+        55177381
+      ],
+      "cross_products": [
+        1547,
+        1837108,
+        5942299727,
+        27043977630033,
+        132713742971569487
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU2_D_16",
+      "parent_Z1_to_Z6": [
+        17,
+        969,
+        194769,
+        54218457,
+        15946322337,
+        4742927091369
+      ],
+      "local_Z1_to_Z6": [
+        6,
+        108,
+        5832,
+        417717,
+        31020408,
+        2313362673
+      ],
+      "cross_products": [
+        3978,
+        15383844,
+        234843718851,
+        4979171270374173,
+        110237906622477731751
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU2_D_20",
+      "parent_Z1_to_Z6": [
+        21,
+        1771,
+        642873,
+        326426419,
+        174796219697,
+        94617535280411
+      ],
+      "local_Z1_to_Z6": [
+        7,
+        187,
+        18997,
+        2510266,
+        339978661,
+        46150291407
+      ],
+      "cross_products": [
+        8470,
+        86573564,
+        4587340447525,
+        327806990387264443,
+        24101046475895848065992
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU2_D_24",
+      "parent_Z1_to_Z6": [
+        25,
+        2925,
+        1741545,
+        1458950805,
+        1287458620305,
+        1148207052114525
+      ],
+      "local_Z1_to_Z6": [
+        8,
+        299,
+        51207,
+        11215685,
+        2504199919,
+        560059475079
+      ],
+      "cross_products": [
+        15925,
+        370941480,
+        55175873738310,
+        10786225848169499130,
+        2154286607826470412844380
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU2_D_28",
+      "parent_Z1_to_Z6": [
+        29,
+        4495,
+        4094945,
+        5268432175,
+        7134643148225,
+        9763321969399375
+      ],
+      "local_Z1_to_Z6": [
+        9,
+        450,
+        120150,
+        40500000,
+        13878033750,
+        4762329187500
+      ],
+      "cross_products": [
+        27405,
+        1302651000,
+        467156853326250,
+        215837567968876593750,
+        101518192496252187161718750
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU2_D_32",
+      "parent_Z1_to_Z6": [
+        33,
+        6545,
+        8656417,
+        16209603377,
+        31932828563009,
+        63562044158011985
+      ],
+      "local_Z1_to_Z6": [
+        10,
+        646,
+        253742,
+        124613332,
+        62116739246,
+        31004519959376
+      ],
+      "cross_products": [
+        44132,
+        3931303992,
+        3034352214535290,
+        2972368461171133402246,
+        2958204902364823520851540926
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU2_E6",
+      "parent_Z1_to_Z6": [
+        11,
+        286,
+        17732,
+        1470040,
+        129443600,
+        11546375776
+      ],
+      "local_Z1_to_Z6": [
+        3,
+        10,
+        36,
+        136,
+        528,
+        2080
+      ],
+      "cross_products": [
+        748,
+        167024,
+        50509888,
+        16828148480,
+        5827243721728
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU2_E8",
+      "parent_Z1_to_Z6": [
+        29,
+        4495,
+        4094945,
+        5268432175,
+        7134643148225,
+        9763321969399375
+      ],
+      "local_Z1_to_Z6": [
+        2,
+        5,
+        15,
+        50,
+        175,
+        625
+      ],
+      "cross_products": [
+        8845,
+        20407300,
+        78821735375,
+        355810181780625,
+        1704122192677250000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU3_Z3_3",
+      "parent_Z1_to_Z6": [
+        10,
+        166,
+        4390,
+        144406,
+        5078470,
+        181753846
+      ],
+      "local_Z1_to_Z6": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "cross_products": [
+        504,
+        59616,
+        8118144,
+        1152216576,
+        165314525184
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU3_embedding_5",
+      "parent_Z1_to_Z6": [
+        21,
+        1332,
+        252720,
+        66443328,
+        18411639552,
+        5143011812352
+      ],
+      "local_Z1_to_Z6": [
+        6,
+        36,
+        216,
+        1296,
+        7776,
+        46656
+      ],
+      "cross_products": [
+        7236,
+        8810208,
+        14024233728,
+        23344821540864,
+        39133046397911040
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU3_Z3_6",
+      "parent_Z1_to_Z6": [
+        28,
+        3168,
+        1436940,
+        916205013,
+        610933419900,
+        409850585690193
+      ],
+      "local_Z1_to_Z6": [
+        6,
+        108,
+        5832,
+        417717,
+        31020408,
+        2313362673
+      ],
+      "cross_products": [
+        15984,
+        136713744,
+        4743073369836,
+        226776222045462996,
+        11300421817863853066044
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU3_Z3_9",
+      "parent_Z1_to_Z6": [
+        55,
+        27313,
+        113236555,
+        656813899945,
+        3934779022458835,
+        23662090968771508033
+      ],
+      "local_Z1_to_Z6": [
+        9,
+        771,
+        448521,
+        298844187,
+        199777321041,
+        133561621414131
+      ],
+      "cross_products": [
+        203412,
+        75054929832,
+        260754740999575560,
+        1044669316637861769299400,
+        4201613677823700885960916624968
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU3_embedding_9",
+      "parent_Z1_to_Z6": [
+        55,
+        27313,
+        113236555,
+        656813899945,
+        3934779022458835,
+        23662090968771508033
+      ],
+      "local_Z1_to_Z6": [
+        3,
+        9,
+        27,
+        81,
+        243,
+        729
+      ],
+      "cross_products": [
+        81444,
+        1018391544,
+        17724803137560,
+        318557495041479000,
+        5747019651504103961304
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU3_Z3_12",
+      "parent_Z1_to_Z6": [
+        91,
+        150280,
+        3616784680,
+        119624358108700,
+        4066887691405803400,
+        138693383533859257716250
+      ],
+      "local_Z1_to_Z6": [
+        13,
+        4140,
+        14388260,
+        54478595100,
+        206517258217300,
+        782880083935698750
+      ],
+      "cross_products": [
+        1576900,
+        12811220862400,
+        1524149018655480794000,
+        196853833404657350257182830000,
+        25458691923088200821670430560115375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "metaplectic_3",
+      "parent_Z1_to_Z6": [
+        5,
+        35,
+        329,
+        3611,
+        42065,
+        499955
+      ],
+      "local_Z1_to_Z6": [
+        3,
+        9,
+        27,
+        81,
+        243,
+        729
+      ],
+      "cross_products": [
+        60,
+        2016,
+        70848,
+        2529792,
+        90823680
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_5",
+      "parent_Z1_to_Z6": [
+        6,
+        58,
+        882,
+        16378,
+        321762,
+        6408298
+      ],
+      "local_Z1_to_Z6": [
+        5,
+        25,
+        125,
+        625,
+        3125,
+        15625
+      ],
+      "cross_products": [
+        140,
+        14800,
+        1496000,
+        149920000,
+        14998400000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_7",
+      "parent_Z1_to_Z6": [
+        7,
+        85,
+        1747,
+        45061,
+        1237027,
+        34473205
+      ],
+      "local_Z1_to_Z6": [
+        7,
+        49,
+        343,
+        2401,
+        16807,
+        117649
+      ],
+      "cross_products": [
+        252,
+        56448,
+        11261376,
+        2212761600,
+        433856166912
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_9",
+      "parent_Z1_to_Z6": [
+        8,
+        116,
+        2948,
+        96356,
+        3385988,
+        121170596
+      ],
+      "local_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "cross_products": [
+        396,
+        154224,
+        50901696,
+        16525741824,
+        5355549674496
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_11",
+      "parent_Z1_to_Z6": [
+        9,
+        151,
+        4509,
+        177151,
+        7569909,
+        330639751
+      ],
+      "local_Z1_to_Z6": [
+        11,
+        121,
+        1331,
+        14641,
+        161051,
+        1771561
+      ],
+      "cross_products": [
+        572,
+        344608,
+        169771712,
+        82300691968,
+        39839306980352
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_13",
+      "parent_Z1_to_Z6": [
+        10,
+        190,
+        6454,
+        294526,
+        14795110,
+        762637870
+      ],
+      "local_Z1_to_Z6": [
+        13,
+        169,
+        2197,
+        28561,
+        371293,
+        4826809
+      ],
+      "cross_products": [
+        780,
+        673296,
+        462740928,
+        313207694592,
+        211748932561920
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_15",
+      "parent_Z1_to_Z6": [
+        11,
+        233,
+        8807,
+        455753,
+        26274887,
+        1560517673
+      ],
+      "local_Z1_to_Z6": [
+        15,
+        225,
+        3375,
+        50625,
+        759375,
+        11390625
+      ],
+      "cross_products": [
+        1020,
+        1195200,
+        1092312000,
+        984078720000,
+        885730723200000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_17",
+      "parent_Z1_to_Z6": [
+        12,
+        280,
+        11592,
+        668296,
+        43431432,
+        2919228040
+      ],
+      "local_Z1_to_Z6": [
+        17,
+        289,
+        4913,
+        83521,
+        1419857,
+        24137569
+      ],
+      "cross_products": [
+        1292,
+        1974448,
+        2315162816,
+        2678551878400,
+        3096557180521472
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_19",
+      "parent_Z1_to_Z6": [
+        13,
+        331,
+        14833,
+        939811,
+        67897753,
+        5093337691
+      ],
+      "local_Z1_to_Z6": [
+        19,
+        361,
+        6859,
+        130321,
+        2476099,
+        47045881
+      ],
+      "cross_products": [
+        1596,
+        3084384,
+        4513112256,
+        6521437991424,
+        9417298755542016
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_21",
+      "parent_Z1_to_Z6": [
+        14,
+        386,
+        18554,
+        1278146,
+        101519594,
+        8405081906
+      ],
+      "local_Z1_to_Z6": [
+        21,
+        441,
+        9261,
+        194481,
+        4084101,
+        85766121
+      ],
+      "cross_products": [
+        1932,
+        4607568,
+        8228509632,
+        14523554803968,
+        25620261634501632
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_23",
+      "parent_Z1_to_Z6": [
+        15,
+        445,
+        22779,
+        1691341,
+        146357355,
+        13252432285
+      ],
+      "local_Z1_to_Z6": [
+        23,
+        529,
+        12167,
+        279841,
+        6436343,
+        148035889
+      ],
+      "cross_products": [
+        2300,
+        6635776,
+        14204047808,
+        30070737774592,
+        63631058611420160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_25",
+      "parent_Z1_to_Z6": [
+        16,
+        508,
+        27532,
+        2187628,
+        204688012,
+        20117189548
+      ],
+      "local_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "cross_products": [
+        2700,
+        9270000,
+        23427000000,
+        58592700000000,
+        146484270000000000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_27",
+      "parent_Z1_to_Z6": [
+        17,
+        575,
+        32837,
+        2775431,
+        279007037,
+        29573099375
+      ],
+      "local_Z1_to_Z6": [
+        27,
+        729,
+        19683,
+        531441,
+        14348907,
+        387420489
+      ],
+      "cross_products": [
+        3132,
+        12620448,
+        37177880256,
+        108451377446400,
+        316248609924652032
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_29",
+      "parent_Z1_to_Z6": [
+        18,
+        646,
+        38718,
+        3463366,
+        372030318,
+        42293991286
+      ],
+      "local_Z1_to_Z6": [
+        29,
+        841,
+        24389,
+        707281,
+        20511149,
+        594823321
+      ],
+      "cross_products": [
+        3596,
+        16806544,
+        57083527616,
+        192092359277824,
+        646206047806401536
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_31",
+      "parent_Z1_to_Z6": [
+        19,
+        721,
+        45199,
+        4260241,
+        486696079,
+        59061940561
+      ],
+      "local_Z1_to_Z6": [
+        31,
+        961,
+        29791,
+        923521,
+        28629151,
+        887503681
+      ],
+      "cross_products": [
+        4092,
+        21956928,
+        85174613952,
+        327506966688768,
+        1258948653033126912
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_49",
+      "parent_Z1_to_Z6": [
+        28,
+        1576,
+        134488,
+        17882776,
+        3089933848,
+        585288717976
+      ],
+      "local_Z1_to_Z6": [
+        49,
+        2401,
+        117649,
+        5764801,
+        282475249,
+        13841287201
+      ],
+      "cross_products": [
+        9996,
+        137490864,
+        1328594156736,
+        12761412133473024,
+        122560914524902296576
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_81",
+      "parent_Z1_to_Z6": [
+        44,
+        3896,
+        472424,
+        89282216,
+        23761790504,
+        7280405831336
+      ],
+      "local_Z1_to_Z6": [
+        81,
+        6561,
+        531441,
+        43046721,
+        3486784401,
+        282429536481
+      ],
+      "cross_products": [
+        26892,
+        1029079728,
+        27111926031552,
+        711559328250624768,
+        18674174007648454413312
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_101",
+      "parent_Z1_to_Z6": [
+        54,
+        5866,
+        836514,
+        183393706,
+        58481945874,
+        22050190853146
+      ],
+      "local_Z1_to_Z6": [
+        101,
+        10201,
+        1030301,
+        104060401,
+        10510100501,
+        1061520150601
+      ],
+      "cross_products": [
+        41612,
+        2489533648,
+        101902736403392,
+        4158168457597888768,
+        169669957941187381455872
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "metaplectic_257",
+      "parent_Z1_to_Z6": [
+        132,
+        34960,
+        10567872,
+        4345495936,
+        2791981057152,
+        2439633047294080
+      ],
+      "local_Z1_to_Z6": [
+        257,
+        66049,
+        16974593,
+        4362470401,
+        1121154893057,
+        288136807515649
+      ],
+      "cross_products": [
+        266252,
+        104565606448,
+        27660996095197376,
+        7307960690572581241600,
+        1930734019785373251825830912
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_S3_electric",
+      "parent_Z1_to_Z6": [
+        8,
+        116,
+        2948,
+        96356,
+        3385988,
+        121170596
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        108,
+        2832,
+        93408,
+        3289632,
+        117784608
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_S3_magnetic",
+      "parent_Z1_to_Z6": [
+        8,
+        116,
+        2948,
+        96356,
+        3385988,
+        121170596
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        108,
+        2832,
+        93408,
+        3289632,
+        117784608
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_A4_electric",
+      "parent_Z1_to_Z6": [
+        14,
+        566,
+        63974,
+        8982806,
+        1290312134,
+        185757689846
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        552,
+        63408,
+        8918832,
+        1281329328,
+        184467377712
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_A4_magnetic",
+      "parent_Z1_to_Z6": [
+        14,
+        566,
+        63974,
+        8982806,
+        1290312134,
+        185757689846
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        552,
+        63408,
+        8918832,
+        1281329328,
+        184467377712
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_S4_electric",
+      "parent_Z1_to_Z6": [
+        21,
+        1851,
+        711411,
+        386803851,
+        220681882851,
+        126875131360251
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1830,
+        709560,
+        386092440,
+        220295079000,
+        126654449477400
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_S4_magnetic",
+      "parent_Z1_to_Z6": [
+        21,
+        1851,
+        711411,
+        386803851,
+        220681882851,
+        126875131360251
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1830,
+        709560,
+        386092440,
+        220295079000,
+        126654449477400
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_A5_electric",
+      "parent_Z1_to_Z6": [
+        22,
+        5110,
+        13358878,
+        46798551430,
+        168015797060398,
+        604682878669782550
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        5088,
+        13353768,
+        46785192552,
+        167968998508968,
+        604514862872722152
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_A5_magnetic",
+      "parent_Z1_to_Z6": [
+        22,
+        5110,
+        13358878,
+        46798551430,
+        168015797060398,
+        604682878669782550
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        5088,
+        13353768,
+        46785192552,
+        167968998508968,
+        604514862872722152
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D8_electric",
+      "parent_Z1_to_Z6": [
+        22,
+        736,
+        36352,
+        2154496,
+        135135232,
+        8604614656
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        714,
+        35616,
+        2118144,
+        132980736,
+        8469479424
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D8_magnetic",
+      "parent_Z1_to_Z6": [
+        22,
+        736,
+        36352,
+        2154496,
+        135135232,
+        8604614656
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        714,
+        35616,
+        2118144,
+        132980736,
+        8469479424
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_Q8_electric",
+      "parent_Z1_to_Z6": [
+        22,
+        736,
+        36352,
+        2154496,
+        135135232,
+        8604614656
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        714,
+        35616,
+        2118144,
+        132980736,
+        8469479424
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_Q8_magnetic",
+      "parent_Z1_to_Z6": [
+        22,
+        736,
+        36352,
+        2154496,
+        135135232,
+        8604614656
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        714,
+        35616,
+        2118144,
+        132980736,
+        8469479424
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C2_electric",
+      "parent_Z1_to_Z6": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        12,
+        48,
+        192,
+        768,
+        3072
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C2_magnetic",
+      "parent_Z1_to_Z6": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        12,
+        48,
+        192,
+        768,
+        3072
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C3_electric",
+      "parent_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        72,
+        648,
+        5832,
+        52488,
+        472392
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C3_magnetic",
+      "parent_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        72,
+        648,
+        5832,
+        52488,
+        472392
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C4_electric",
+      "parent_Z1_to_Z6": [
+        16,
+        256,
+        4096,
+        65536,
+        1048576,
+        16777216
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        240,
+        3840,
+        61440,
+        983040,
+        15728640
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C4_magnetic",
+      "parent_Z1_to_Z6": [
+        16,
+        256,
+        4096,
+        65536,
+        1048576,
+        16777216
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        240,
+        3840,
+        61440,
+        983040,
+        15728640
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C5_electric",
+      "parent_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        600,
+        15000,
+        375000,
+        9375000,
+        234375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C5_magnetic",
+      "parent_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        600,
+        15000,
+        375000,
+        9375000,
+        234375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C6_electric",
+      "parent_Z1_to_Z6": [
+        36,
+        1296,
+        46656,
+        1679616,
+        60466176,
+        2176782336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1260,
+        45360,
+        1632960,
+        58786560,
+        2116316160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C6_magnetic",
+      "parent_Z1_to_Z6": [
+        36,
+        1296,
+        46656,
+        1679616,
+        60466176,
+        2176782336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1260,
+        45360,
+        1632960,
+        58786560,
+        2116316160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C7_electric",
+      "parent_Z1_to_Z6": [
+        49,
+        2401,
+        117649,
+        5764801,
+        282475249,
+        13841287201
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        2352,
+        115248,
+        5647152,
+        276710448,
+        13558811952
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C7_magnetic",
+      "parent_Z1_to_Z6": [
+        49,
+        2401,
+        117649,
+        5764801,
+        282475249,
+        13841287201
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        2352,
+        115248,
+        5647152,
+        276710448,
+        13558811952
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C8_electric",
+      "parent_Z1_to_Z6": [
+        64,
+        4096,
+        262144,
+        16777216,
+        1073741824,
+        68719476736
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        4032,
+        258048,
+        16515072,
+        1056964608,
+        67645734912
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C8_magnetic",
+      "parent_Z1_to_Z6": [
+        64,
+        4096,
+        262144,
+        16777216,
+        1073741824,
+        68719476736
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        4032,
+        258048,
+        16515072,
+        1056964608,
+        67645734912
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C9_electric",
+      "parent_Z1_to_Z6": [
+        81,
+        6561,
+        531441,
+        43046721,
+        3486784401,
+        282429536481
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        6480,
+        524880,
+        42515280,
+        3443737680,
+        278942752080
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C9_magnetic",
+      "parent_Z1_to_Z6": [
+        81,
+        6561,
+        531441,
+        43046721,
+        3486784401,
+        282429536481
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        6480,
+        524880,
+        42515280,
+        3443737680,
+        278942752080
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C11_electric",
+      "parent_Z1_to_Z6": [
+        121,
+        14641,
+        1771561,
+        214358881,
+        25937424601,
+        3138428376721
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        14520,
+        1756920,
+        212587320,
+        25723065720,
+        3112490952120
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C11_magnetic",
+      "parent_Z1_to_Z6": [
+        121,
+        14641,
+        1771561,
+        214358881,
+        25937424601,
+        3138428376721
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        14520,
+        1756920,
+        212587320,
+        25723065720,
+        3112490952120
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C13_electric",
+      "parent_Z1_to_Z6": [
+        169,
+        28561,
+        4826809,
+        815730721,
+        137858491849,
+        23298085122481
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        28392,
+        4798248,
+        810903912,
+        137042761128,
+        23160226630632
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_C13_magnetic",
+      "parent_Z1_to_Z6": [
+        169,
+        28561,
+        4826809,
+        815730721,
+        137858491849,
+        23298085122481
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        28392,
+        4798248,
+        810903912,
+        137042761128,
+        23160226630632
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D10_electric",
+      "parent_Z1_to_Z6": [
+        16,
+        508,
+        27532,
+        2187628,
+        204688012,
+        20117189548
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        492,
+        27024,
+        2160096,
+        202500384,
+        19912501536
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D10_magnetic",
+      "parent_Z1_to_Z6": [
+        16,
+        508,
+        27532,
+        2187628,
+        204688012,
+        20117189548
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        492,
+        27024,
+        2160096,
+        202500384,
+        19912501536
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D14_electric",
+      "parent_Z1_to_Z6": [
+        28,
+        1576,
+        134488,
+        17882776,
+        3089933848,
+        585288717976
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1548,
+        132912,
+        17748288,
+        3072051072,
+        582198784128
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D14_magnetic",
+      "parent_Z1_to_Z6": [
+        28,
+        1576,
+        134488,
+        17882776,
+        3089933848,
+        585288717976
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1548,
+        132912,
+        17748288,
+        3072051072,
+        582198784128
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D18_electric",
+      "parent_Z1_to_Z6": [
+        44,
+        3896,
+        472424,
+        89282216,
+        23761790504,
+        7280405831336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        3852,
+        468528,
+        88809792,
+        23672508288,
+        7256644040832
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D18_magnetic",
+      "parent_Z1_to_Z6": [
+        44,
+        3896,
+        472424,
+        89282216,
+        23761790504,
+        7280405831336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        3852,
+        468528,
+        88809792,
+        23672508288,
+        7256644040832
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D22_electric",
+      "parent_Z1_to_Z6": [
+        64,
+        8236,
+        1347004,
+        333053596,
+        122613280444,
+        54676091060956
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        8172,
+        1338768,
+        331706592,
+        122280226848,
+        54553477780512
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D22_magnetic",
+      "parent_Z1_to_Z6": [
+        64,
+        8236,
+        1347004,
+        333053596,
+        122613280444,
+        54676091060956
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        8172,
+        1338768,
+        331706592,
+        122280226848,
+        54553477780512
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D26_electric",
+      "parent_Z1_to_Z6": [
+        88,
+        15556,
+        3313108,
+        1023283636,
+        486175510228,
+        293914304624116
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        15468,
+        3297552,
+        1019970528,
+        485152226592,
+        293428129113888
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "D_D26_magnetic",
+      "parent_Z1_to_Z6": [
+        88,
+        15556,
+        3313108,
+        1023283636,
+        486175510228,
+        293914304624116
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        15468,
+        3297552,
+        1019970528,
+        485152226592,
+        293428129113888
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_S3_C2",
+      "parent_Z1_to_Z6": [
+        8,
+        116,
+        2948,
+        96356,
+        3385988,
+        121170596
+      ],
+      "local_Z1_to_Z6": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "cross_products": [
+        336,
+        39744,
+        5412096,
+        768144384,
+        110209683456
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_S3_C3",
+      "parent_Z1_to_Z6": [
+        8,
+        116,
+        2948,
+        96356,
+        3385988,
+        121170596
+      ],
+      "local_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "cross_products": [
+        396,
+        154224,
+        50901696,
+        16525741824,
+        5355549674496
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_A4_C3",
+      "parent_Z1_to_Z6": [
+        14,
+        566,
+        63974,
+        8982806,
+        1290312134,
+        185757689846
+      ],
+      "local_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "cross_products": [
+        3960,
+        4769280,
+        6128732160,
+        7935312199680,
+        10283081056911360
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_A4_C2",
+      "parent_Z1_to_Z6": [
+        14,
+        566,
+        63974,
+        8982806,
+        1290312134,
+        185757689846
+      ],
+      "local_Z1_to_Z6": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "cross_products": [
+        2040,
+        987360,
+        558522240,
+        321121512960,
+        184930755901440
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_S4_S3",
+      "parent_Z1_to_Z6": [
+        21,
+        1851,
+        711411,
+        386803851,
+        220681882851,
+        126875131360251
+      ],
+      "local_Z1_to_Z6": [
+        8,
+        116,
+        2948,
+        96356,
+        3385988,
+        121170596
+      ],
+      "cross_products": [
+        12372,
+        77066928,
+        1071749034432,
+        19954310306151168,
+        402857517012775713792
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_S4_A4",
+      "parent_Z1_to_Z6": [
+        21,
+        1851,
+        711411,
+        386803851,
+        220681882851,
+        126875131360251
+      ],
+      "local_Z1_to_Z6": [
+        14,
+        566,
+        63974,
+        8982806,
+        1290312134,
+        185757689846
+      ],
+      "cross_products": [
+        14028,
+        284242752,
+        18354922564608,
+        1483244838942031872,
+        122715164747708426354688
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "subgroup_S4_D8",
+      "parent_Z1_to_Z6": [
+        21,
+        1851,
+        711411,
+        386803851,
+        220681882851,
+        126875131360251
+      ],
+      "local_Z1_to_Z6": [
+        22,
+        736,
+        36352,
+        2154496,
+        135135232,
+        8604614656
+      ],
+      "cross_products": [
+        25266,
+        456310944,
+        12528361437696,
+        423187405731569664,
+        15246417747904604798976
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_A5_A4",
+      "parent_Z1_to_Z6": [
+        22,
+        5110,
+        13358878,
+        46798551430,
+        168015797060398,
+        604682878669782550
+      ],
+      "local_Z1_to_Z6": [
+        14,
+        566,
+        63974,
+        8982806,
+        1290312134,
+        185757689846
+      ],
+      "cross_products": [
+        59088,
+        7234217808,
+        2873890319731152,
+        1448868571165173465168,
+        749019429250096313193142992
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_A5_C5",
+      "parent_Z1_to_Z6": [
+        22,
+        5110,
+        13358878,
+        46798551430,
+        168015797060398,
+        604682878669782550
+      ],
+      "local_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "cross_products": [
+        114000,
+        8269455000,
+        726009054375000,
+        65174153622909375000,
+        5864086755305396484375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_A5_C3",
+      "parent_Z1_to_Z6": [
+        22,
+        5110,
+        13358878,
+        46798551430,
+        168015797060398,
+        604682878669782550
+      ],
+      "local_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "cross_products": [
+        44208,
+        1078343928,
+        34028496393912,
+        1099588236849881208,
+        35616628819366414821432
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_D14_C7",
+      "parent_Z1_to_Z6": [
+        28,
+        1576,
+        134488,
+        17882776,
+        3089933848,
+        585288717976
+      ],
+      "local_Z1_to_Z6": [
+        49,
+        2401,
+        117649,
+        5764801,
+        282475249,
+        13841287201
+      ],
+      "cross_products": [
+        9996,
+        137490864,
+        1328594156736,
+        12761412133473024,
+        122560914524902296576
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "subgroup_D26_C13",
+      "parent_Z1_to_Z6": [
+        88,
+        15556,
+        3313108,
+        1023283636,
+        486175510228,
+        293914304624116
+      ],
+      "local_Z1_to_Z6": [
+        169,
+        28561,
+        4826809,
+        815730721,
+        137858491849,
+        23298085122481
+      ],
+      "cross_products": [
+        115596,
+        19539836784,
+        2236590686206656,
+        255519960698108231424,
+        29191624346570622546594816
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_2_0",
+      "parent_Z1_to_Z6": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        12,
+        48,
+        192,
+        768,
+        3072
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_2_1",
+      "parent_Z1_to_Z6": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        12,
+        48,
+        192,
+        768,
+        3072
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_3_0",
+      "parent_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        72,
+        648,
+        5832,
+        52488,
+        472392
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_3_1",
+      "parent_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        72,
+        648,
+        5832,
+        52488,
+        472392
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_3_2",
+      "parent_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        72,
+        648,
+        5832,
+        52488,
+        472392
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_4_0",
+      "parent_Z1_to_Z6": [
+        16,
+        256,
+        4096,
+        65536,
+        1048576,
+        16777216
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        240,
+        3840,
+        61440,
+        983040,
+        15728640
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_4_1",
+      "parent_Z1_to_Z6": [
+        16,
+        256,
+        4096,
+        65536,
+        1048576,
+        16777216
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        240,
+        3840,
+        61440,
+        983040,
+        15728640
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_4_2",
+      "parent_Z1_to_Z6": [
+        16,
+        256,
+        4096,
+        65536,
+        1048576,
+        16777216
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        240,
+        3840,
+        61440,
+        983040,
+        15728640
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_4_3",
+      "parent_Z1_to_Z6": [
+        16,
+        256,
+        4096,
+        65536,
+        1048576,
+        16777216
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        240,
+        3840,
+        61440,
+        983040,
+        15728640
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_5_0",
+      "parent_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        600,
+        15000,
+        375000,
+        9375000,
+        234375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_5_1",
+      "parent_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        600,
+        15000,
+        375000,
+        9375000,
+        234375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_5_2",
+      "parent_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        600,
+        15000,
+        375000,
+        9375000,
+        234375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_5_3",
+      "parent_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        600,
+        15000,
+        375000,
+        9375000,
+        234375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_5_4",
+      "parent_Z1_to_Z6": [
+        25,
+        625,
+        15625,
+        390625,
+        9765625,
+        244140625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        600,
+        15000,
+        375000,
+        9375000,
+        234375000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_6_0",
+      "parent_Z1_to_Z6": [
+        36,
+        1296,
+        46656,
+        1679616,
+        60466176,
+        2176782336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1260,
+        45360,
+        1632960,
+        58786560,
+        2116316160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_6_1",
+      "parent_Z1_to_Z6": [
+        36,
+        1296,
+        46656,
+        1679616,
+        60466176,
+        2176782336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1260,
+        45360,
+        1632960,
+        58786560,
+        2116316160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_6_2",
+      "parent_Z1_to_Z6": [
+        36,
+        1296,
+        46656,
+        1679616,
+        60466176,
+        2176782336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1260,
+        45360,
+        1632960,
+        58786560,
+        2116316160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_6_3",
+      "parent_Z1_to_Z6": [
+        36,
+        1296,
+        46656,
+        1679616,
+        60466176,
+        2176782336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1260,
+        45360,
+        1632960,
+        58786560,
+        2116316160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_6_4",
+      "parent_Z1_to_Z6": [
+        36,
+        1296,
+        46656,
+        1679616,
+        60466176,
+        2176782336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1260,
+        45360,
+        1632960,
+        58786560,
+        2116316160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "twisted_electric_6_5",
+      "parent_Z1_to_Z6": [
+        36,
+        1296,
+        46656,
+        1679616,
+        60466176,
+        2176782336
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1260,
+        45360,
+        1632960,
+        58786560,
+        2116316160
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "diagonal_SU(2)_4",
+      "parent_Z1_to_Z6": [
+        25,
+        1225,
+        108241,
+        13039321,
+        1769464225,
+        249955002025
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        1200,
+        107016,
+        12931080,
+        1756424904,
+        248185537800
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "diagonal_SU(3)_3",
+      "parent_Z1_to_Z6": [
+        100,
+        27556,
+        19272100,
+        20853092836,
+        25790857540900,
+        33034460535791716
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        27456,
+        19244544,
+        20833820736,
+        25770004448064,
+        33008669678250816
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "diagonal_Fibonacci",
+      "parent_Z1_to_Z6": [
+        4,
+        25,
+        225,
+        2500,
+        30625,
+        390625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        21,
+        200,
+        2275,
+        28125,
+        360000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "diagonal_Yang-Lee",
+      "parent_Z1_to_Z6": [
+        4,
+        25,
+        225,
+        2500,
+        30625,
+        390625
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        21,
+        200,
+        2275,
+        28125,
+        360000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "diagonal_Ising_nu1",
+      "parent_Z1_to_Z6": [
+        9,
+        100,
+        1296,
+        18496,
+        278784,
+        4326400
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        91,
+        1196,
+        17200,
+        260288,
+        4047616
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "diagonal_D(S3)",
+      "parent_Z1_to_Z6": [
+        64,
+        13456,
+        8690704,
+        9284478736,
+        11464914736144,
+        14682313334995216
+      ],
+      "local_Z1_to_Z6": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "cross_products": [
+        13392,
+        8677248,
+        9275788032,
+        11455630257408,
+        14670848420259072
+      ],
+      "holds": true,
+      "all_genus_certificate": "Lagrangian: every parent spectral base D/d_i\u00b2 >=1",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "product_SU2_D_4_metaplectic_17",
+      "parent_Z1_to_Z6": [
+        60,
+        9800,
+        3813768,
+        2413216856,
+        1826943187080,
+        1459482654738200
+      ],
+      "local_Z1_to_Z6": [
+        51,
+        2601,
+        132651,
+        6765201,
+        345025251,
+        17596287801
+      ],
+      "cross_products": [
+        343740,
+        8619630768,
+        294314722077888,
+        11527017124717972224,
+        471410951165257929477120
+      ],
+      "holds": true,
+      "all_genus_certificate": "Deligne-product closure from component certificates",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "product_SU2_E6_SU3_embedding_5",
+      "parent_Z1_to_Z6": [
+        231,
+        380952,
+        4481231040,
+        97674349893120,
+        2383268905513267200,
+        59383147005822990385152
+      ],
+      "local_Z1_to_Z6": [
+        18,
+        360,
+        7776,
+        176256,
+        4105728,
+        97044480
+      ],
+      "cross_products": [
+        6773976,
+        1610280891648,
+        758725900910714880,
+        419664419896908443811840,
+        243579766298287910519524294656
+      ],
+      "holds": true,
+      "all_genus_certificate": "Deligne-product closure from component certificates",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "product_metaplectic_9_metaplectic_31",
+      "parent_Z1_to_Z6": [
+        152,
+        83636,
+        133246652,
+        410499781796,
+        1647947083141052,
+        7156570538692944356
+      ],
+      "local_Z1_to_Z6": [
+        279,
+        77841,
+        21717639,
+        6059221281,
+        1690522737399,
+        471655843734321
+      ],
+      "cross_products": [
+        11502612,
+        8555676182928,
+        8107715121203898432,
+        9291316821306672494539008,
+        11321081345531826221226250724352
+      ],
+      "holds": true,
+      "all_genus_certificate": "Deligne-product closure from component certificates",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU(3)_6/Z3",
+      "parent_Z1_to_Z6": [
+        28,
+        3168,
+        1436940,
+        916205013,
+        610933419900,
+        409850585690193
+      ],
+      "local_Z1_to_Z6": [
+        6,
+        108,
+        5832,
+        417717,
+        31020408,
+        2313362673
+      ],
+      "cross_products": [
+        15984,
+        136713744,
+        4743073369836,
+        226776222045462996,
+        11300421817863853066044
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU(4)_2/Z2",
+      "parent_Z1_to_Z6": [
+        10,
+        140,
+        2632,
+        57776,
+        1346080,
+        31997120
+      ],
+      "local_Z1_to_Z6": [
+        6,
+        36,
+        216,
+        1296,
+        7776,
+        46656
+      ],
+      "cross_products": [
+        480,
+        64512,
+        9068544,
+        1295253504,
+        186006896640
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU(4)_4/Z2",
+      "parent_Z1_to_Z6": [
+        35,
+        4680,
+        2361408,
+        1673593344,
+        1240375234560,
+        924547612180480
+      ],
+      "local_Z1_to_Z6": [
+        14,
+        592,
+        74880,
+        13124608,
+        2424578048,
+        451512696832
+      ],
+      "cross_products": [
+        44800,
+        1047515136,
+        94326115270656,
+        12221681043366739968,
+        1681592677583799053189120
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU(4)_6/Z2",
+      "parent_Z1_to_Z6": [
+        84,
+        83628,
+        848679096,
+        11864708631072,
+        169917133391694304,
+        2438657561677009217728
+      ],
+      "local_Z1_to_Z6": [
+        28,
+        9016,
+        25990128,
+        92482501024,
+        331787975008192,
+        1190719668750065536
+      ],
+      "cross_products": [
+        1584240,
+        5478188305152,
+        229877330639398662912,
+        11777793812126916410469225472,
+        606793581340111033802169522233720832
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU(4)_8/Z2",
+      "parent_Z1_to_Z6": [
+        165,
+        984539,
+        131643197145,
+        23226343605931235,
+        4166609602947182238705,
+        748422602302881781037855339
+      ],
+      "local_Z1_to_Z6": [
+        50,
+        104054,
+        4048619570,
+        181197221549510,
+        8136873513655893986,
+        365436569352968425907414
+      ],
+      "cross_products": [
+        32058040,
+        9711977372897600,
+        70181247703949178787120000,
+        565988263229363679490632344829731840,
+        4567188530565585253081044306509041748610832384
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 2
+    },
+    {
+      "example": "SU(4)_8/Z4",
+      "parent_Z1_to_Z6": [
+        165,
+        984539,
+        131643197145,
+        23226343605931235,
+        4166609602947182238705,
+        748422602302881781037855339
+      ],
+      "local_Z1_to_Z6": [
+        16,
+        11938,
+        126123766,
+        1415438436178,
+        15892257444003238,
+        178435790382817095298
+      ],
+      "cross_products": [
+        13782854,
+        1447382721063136,
+        2743061084889676340919200,
+        5528460348491459449002722958530560,
+        11150652394989731743258802631539989122478592
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU(5)_5/Z5",
+      "parent_Z1_to_Z6": [
+        126,
+        255016,
+        6595250256,
+        231568371097846,
+        8295998417187565536,
+        297684484163841797923576
+      ],
+      "local_Z1_to_Z6": [
+        10,
+        1546,
+        2062386,
+        2958360826,
+        4246815114466,
+        6096479852697706
+      ],
+      "cross_products": [
+        2355364,
+        9670315467600,
+        458072236599985349100,
+        23559128671555094949434052500,
+        1213634579480621917680310803288190000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU(6)_3/Z3",
+      "parent_Z1_to_Z6": [
+        56,
+        12672,
+        11495520,
+        14659280208,
+        19549869436800,
+        26230437484172352
+      ],
+      "local_Z1_to_Z6": [
+        12,
+        432,
+        46656,
+        6683472,
+        992653056,
+        148055211072
+      ],
+      "cross_products": [
+        127872,
+        4374839808,
+        607113391339008,
+        116109425687277053952,
+        23143263882985171079258112
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU(6)_4/Z2",
+      "parent_Z1_to_Z6": [
+        126,
+        188163,
+        2864291949,
+        60065087444802,
+        1290308231693178621,
+        27777833788477183120683
+      ],
+      "local_Z1_to_Z6": [
+        42,
+        20286,
+        87716682,
+        468192661434,
+        2519514935218458,
+        13563041226856215246
+      ],
+      "cross_products": [
+        5346810,
+        41599992442248,
+        3927669703971600592098,
+        452777960164246280678253447198,
+        52486163356277660793434045095281711048
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU(7)_7/Z7",
+      "parent_Z1_to_Z6": [
+        1716,
+        8647984290,
+        7799761249783057906,
+        8169174932058684896591883792,
+        8598059916508324222944602670568230610,
+        9051483934434878702115497064294631806969183040
+      ],
+      "local_Z1_to_Z6": [
+        42,
+        21565314,
+        461593495330626,
+        9917099265184552458018,
+        213065370145016514682677908866,
+        4577634209788673902312205130222810594
+      ],
+      "cross_products": [
+        326209261356,
+        164212447180618633619206944,
+        3693487004297459027528749930707916482623484,
+        83527245399338982773837252325265694033672929948506329031108,
+        1889199001640416570186475630032686829447141619572291307998267079971849750300
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU(8)_2/Z2",
+      "parent_Z1_to_Z6": [
+        36,
+        2640,
+        390720,
+        75398400,
+        15493350400,
+        3229626880000
+      ],
+      "local_Z1_to_Z6": [
+        16,
+        400,
+        14400,
+        640000,
+        31360000,
+        1600000000
+      ],
+      "cross_products": [
+        27840,
+        118272000,
+        835676160000,
+        7551250432000000,
+        76491738316800000000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "SU(8)_3/Z2",
+      "parent_Z1_to_Z6": [
+        120,
+        100672,
+        564940288,
+        4458015367168,
+        36436622194475008,
+        299077092429668810752
+      ],
+      "local_Z1_to_Z6": [
+        30,
+        6292,
+        8827192,
+        17414122528,
+        35582638861792,
+        73016868268962112
+      ],
+      "cross_products": [
+        2265120,
+        2665953219072,
+        29513818188706824192,
+        475883852550774025459335168,
+        7981464128819768544021050648690688
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "SU(8)_4/Z2",
+      "parent_Z1_to_Z6": [
+        330,
+        3938156,
+        1053145577160,
+        371621497694899760,
+        133331507294309831638560,
+        47899046547384433986422741696
+      ],
+      "local_Z1_to_Z6": [
+        100,
+        416216,
+        32388956560,
+        2899155544792160,
+        260379952436988607552,
+        23387940438589979258074496
+      ],
+      "cross_products": [
+        256464320,
+        310783275932723200,
+        8983199706105494884751360000,
+        289785990773434203899203760552822702080,
+        9353602110598318598309978739730517501154984722432
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 2
+    },
+    {
+      "example": "SU(8)_4/Z4",
+      "parent_Z1_to_Z6": [
+        330,
+        3938156,
+        1053145577160,
+        371621497694899760,
+        133331507294309831638560,
+        47899046547384433986422741696
+      ],
+      "local_Z1_to_Z6": [
+        32,
+        47752,
+        1008990128,
+        22647014978848,
+        508552238208103616,
+        11419890584500294099072
+      ],
+      "cross_products": [
+        110262832,
+        46316247074020352,
+        351111818865878571637657600,
+        2830571698427627237889394154767646720,
+        22836536104938970610194027789393897722836156416
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "permutation_SU2_1",
+      "parent_Z1_to_Z6": [
+        9,
+        100,
+        1296,
+        18496,
+        278784,
+        4326400
+      ],
+      "local_Z1_to_Z6": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "cross_products": [
+        256,
+        14336,
+        851968,
+        52428800,
+        3288334336
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "permutation_SU2_2",
+      "parent_Z1_to_Z6": [
+        15,
+        400,
+        18432,
+        1079296,
+        67584000,
+        4302438400
+      ],
+      "local_Z1_to_Z6": [
+        9,
+        100,
+        1296,
+        18496,
+        278784,
+        4326400
+      ],
+      "cross_products": [
+        2100,
+        1324800,
+        1057849344,
+        949143207936,
+        907055569305600
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "permutation_SU2_3",
+      "parent_Z1_to_Z6": [
+        22,
+        1260,
+        187440,
+        37142400,
+        7711507200,
+        1612673920000
+      ],
+      "local_Z1_to_Z6": [
+        16,
+        400,
+        14400,
+        640000,
+        31360000,
+        1600000000
+      ],
+      "cross_products": [
+        11360,
+        56832000,
+        414888960000,
+        3770578944000000,
+        38235042611200000000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "permutation_SU2_4",
+      "parent_Z1_to_Z6": [
+        30,
+        3360,
+        1389696,
+        769545216,
+        440847943680,
+        253682022727680
+      ],
+      "local_Z1_to_Z6": [
+        25,
+        1225,
+        108241,
+        13039321,
+        1769464225,
+        249955002025
+      ],
+      "cross_products": [
+        47250,
+        1338687840,
+        65175651488640,
+        4386675120601543680,
+        338689115087015191296000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "permutation_SU2_5",
+      "parent_Z1_to_Z6": [
+        39,
+        7896,
+        7938784,
+        10631105856,
+        14633626258944,
+        20215467969156096
+      ],
+      "local_Z1_to_Z6": [
+        36,
+        3136,
+        614656,
+        177635584,
+        58308726784,
+        19858217537536
+      ],
+      "cross_products": [
+        161952,
+        20042702848,
+        5124262468935680,
+        1979566499775966216192,
+        888140465011117073136353280
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "permutation_SU2_7",
+      "parent_Z1_to_Z6": [
+        60,
+        33000,
+        144555552,
+        833716974528,
+        4916177774166528,
+        29077674877695974400
+      ],
+      "local_Z1_to_Z6": [
+        64,
+        14400,
+        10969344,
+        13705853184,
+        19462073389056,
+        28499165983641600
+      ],
+      "cross_products": [
+        1248000,
+        1719611596800,
+        7164071119592792064,
+        51154549855204672949059584,
+        425804876061767412181093947801600
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "permutation_SU2_10",
+      "parent_Z1_to_Z6": [
+        99,
+        176176,
+        4235252736,
+        132802123939840,
+        4246344538300170240,
+        136161802934268487008256
+      ],
+      "local_Z1_to_Z6": [
+        121,
+        81796,
+        314423824,
+        2161017601600,
+        16755645580960000,
+        133318793560599602176
+      ],
+      "cross_products": [
+        13219492,
+        291032801176832,
+        32603695934765880770560,
+        6951239968590010912027049984000,
+        1715361380742302108725443665619331317760
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 2
+    },
+    {
+      "example": "permutation_SU2_16",
+      "parent_Z1_to_Z6": [
+        204,
+        1938000,
+        521282867904,
+        181805350050885888,
+        64558979792537588481024,
+        22987276274625642837764075520
+      ],
+      "local_Z1_to_Z6": [
+        289,
+        938961,
+        37934963361,
+        2939641079460849,
+        254285196075505141569,
+        22495357394042002474294161
+      ],
+      "cross_products": [
+        368533956,
+        415946323936389744,
+        5364394760504373930065259072,
+        143549819960960967331518729171483151104,
+        4393046731307120301079432443704603781941464790016
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 2
+    },
+    {
+      "example": "permutation_SU2_28",
+      "parent_Z1_to_Z6": [
+        522,
+        40850560,
+        233125677483840,
+        1721482333144467558400,
+        12933479735787581774174131200,
+        97428978838211270661809181521920000
+      ],
+      "local_Z1_to_Z6": [
+        841,
+        20205025,
+        16768574553025,
+        27756377582575230625,
+        50903132852513939320650625,
+        95322455878156490383898250390625
+      ],
+      "cross_products": [
+        23808297910,
+        4025304480810103352000,
+        22396080516613304458411435373560000,
+        271357703095796959007672978216675277255824000000,
+        3726589202020594681279572927596275438790455435134929200000000
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 2
+    },
+    {
+      "example": "permutation_SU3_1",
+      "parent_Z1_to_Z6": [
+        15,
+        315,
+        8883,
+        292491,
+        10221795,
+        364467195
+      ],
+      "local_Z1_to_Z6": [
+        9,
+        81,
+        729,
+        6561,
+        59049,
+        531441
+      ],
+      "cross_products": [
+        1620,
+        489888,
+        154944576,
+        49793895936,
+        16089142440960
+      ],
+      "holds": true,
+      "all_genus_certificate": "Every coefficient x_i-y_a is nonnegative",
+      "finite_prefix_length": 0
+    },
+    {
+      "example": "permutation_SU3_2",
+      "parent_Z1_to_Z6": [
+        39,
+        4410,
+        1434510,
+        636115275,
+        296669186550,
+        139520803151250
+      ],
+      "local_Z1_to_Z6": [
+        36,
+        2025,
+        164025,
+        16402500,
+        1808375625,
+        207594140625
+      ],
+      "cross_products": [
+        79785,
+        2181532500,
+        80809257706875,
+        3715780974386203125,
+        190719234767378629687500
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "permutation_SU3_3",
+      "parent_Z1_to_Z6": [
+        85,
+        48031,
+        169748335,
+        843471348511,
+        4342023325846735,
+        22474513657879928191
+      ],
+      "local_Z1_to_Z6": [
+        100,
+        27556,
+        19272100,
+        20853092836,
+        25790857540900,
+        33034460535791716
+      ],
+      "cross_products": [
+        2460840,
+        3751926884160,
+        12715686387127415040,
+        68790766120681426925890560,
+        436200581848221526536053546864640
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 1
+    },
+    {
+      "example": "permutation_SU3_5",
+      "parent_Z1_to_Z6": [
+        294,
+        2793168,
+        611908432128,
+        185611699979145216,
+        57754367059442396626944,
+        18054668049452180767635406848
+      ],
+      "local_Z1_to_Z6": [
+        441,
+        1774224,
+        63867398400,
+        4414715835715584,
+        338988470992770760704,
+        26450570501992203659771904
+      ],
+      "cross_products": [
+        710165232,
+        907270252629737472,
+        9153134544945962971350171648,
+        192048892464751498393666155382132703232,
+        4592688358662108366203421964825585161299470319616
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 2
+    },
+    {
+      "example": "permutation_SU3_9",
+      "parent_Z1_to_Z6": [
+        1705,
+        1222492651,
+        130356801525157075,
+        18367076895594631113408475,
+        2644058776181577768538591761111715,
+        382341719255951211927139995905437305973291
+      ],
+      "local_Z1_to_Z6": [
+        3025,
+        745999969,
+        12822517388268025,
+        431404499160960471003025,
+        15482485955582105149329269557225,
+        559894549014418163543372716532983529089
+      ],
+      "cross_products": [
+        2426110322130,
+        81570736622228956489346400,
+        179275652191232937827450166172638681360000,
+        856290842009615188613992741982707803923338377771315456000,
+        4439206202555581873731851478954936419074626591870172812387659884564899840
+      ],
+      "holds": true,
+      "all_genus_certificate": "Exact finite prefix plus dominant-positive-tail bound",
+      "finite_prefix_length": 2
+    }
+  ]
+}

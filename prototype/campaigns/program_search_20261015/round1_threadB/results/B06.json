@@ -1,0 +1,55 @@
+{
+  "guess": "Every simple object with topological twist 1 occurs in a nontrivial connected etale algebra.",
+  "id": "B06",
+  "reason": "j=10 has h=2, but SU(2)_13 has only the trivial connected etale algebra by ADE. Twist tests cannot replace multiplication and associativity.",
+  "references": [
+    "KO-ADE"
+  ],
+  "smallest_case": "SU(2)_13, label 10",
+  "tests": [
+    {
+      "case": "SU(2)_4",
+      "dimension": "1",
+      "label": 4,
+      "occurs_in_etale_algebra": true,
+      "twist": "1"
+    },
+    {
+      "case": "SU(2)_8",
+      "dimension": "1",
+      "label": 8,
+      "occurs_in_etale_algebra": true,
+      "twist": "1"
+    },
+    {
+      "case": "SU(2)_10",
+      "dimension": "-z**12 + 2*z**4 + 2",
+      "label": 6,
+      "occurs_in_etale_algebra": true,
+      "twist": "1"
+    },
+    {
+      "case": "SU(2)_12",
+      "dimension": "1",
+      "label": 12,
+      "occurs_in_etale_algebra": true,
+      "twist": "1"
+    },
+    {
+      "case": "SU(2)_13",
+      "dimension": "-2*z**14 - z**12 + z**8 + 2*z**6 + 2*z**4 + z**2 - 1",
+      "label": 10,
+      "occurs_in_etale_algebra": false,
+      "twist": "1"
+    },
+    {
+      "case": "SU(2)_16",
+      "dimension": "1",
+      "label": 16,
+      "occurs_in_etale_algebra": true,
+      "twist": "1"
+    }
+  ],
+  "title": "Condense every boson",
+  "verdict": "REFUTED"
+}

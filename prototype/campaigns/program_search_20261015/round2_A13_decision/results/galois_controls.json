@@ -1,0 +1,2906 @@
+[
+  {
+    "name": "E6_SU2_10_galois_1",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 11,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-24*z**12 + 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "12",
+        "multiplicity": 2
+      },
+      {
+        "base": "24",
+        "multiplicity": 2
+      },
+      {
+        "base": "24*z**12 - 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "6",
+        "multiplicity": 1
+      },
+      {
+        "base": "8",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "2",
+        "multiplicity": 1
+      },
+      {
+        "base": "4",
+        "multiplicity": 2
+      }
+    ],
+    "exponent": 1,
+    "source_operation": "E6_SU2_10",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "11",
+      "286",
+      "17732",
+      "1470040"
+    ],
+    "Z_child": [
+      "3",
+      "10",
+      "36",
+      "136"
+    ],
+    "cross_g1_to_g3": [
+      "748",
+      "167024",
+      "50509888"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-96*z**12 + 192*z**4 + 192",
+      "top_coefficient": "-96*z**12 + 192*z**4 + 176",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-96*z**12 + 192*z**4 + 176",
+      "field_order": 48,
+      "sign_polynomial": "t**8 - 8*t**6 + 20*t**4 - 16*t**2 + 1",
+      "sign_interval": [
+        "115/58",
+        "232/117"
+      ]
+    }
+  },
+  {
+    "name": "E6_SU2_10_galois_5",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 11,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-24*z**12 + 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "12",
+        "multiplicity": 2
+      },
+      {
+        "base": "24",
+        "multiplicity": 2
+      },
+      {
+        "base": "24*z**12 - 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "6",
+        "multiplicity": 1
+      },
+      {
+        "base": "8",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "2",
+        "multiplicity": 1
+      },
+      {
+        "base": "4",
+        "multiplicity": 2
+      }
+    ],
+    "exponent": 5,
+    "source_operation": "E6_SU2_10",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "11",
+      "286",
+      "17732",
+      "1470040"
+    ],
+    "Z_child": [
+      "3",
+      "10",
+      "36",
+      "136"
+    ],
+    "cross_g1_to_g3": [
+      "748",
+      "167024",
+      "50509888"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-96*z**12 + 192*z**4 + 192",
+      "top_coefficient": "-96*z**12 + 192*z**4 + 176",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-96*z**12 + 192*z**4 + 176",
+      "field_order": 48,
+      "sign_polynomial": "t**8 - 8*t**6 + 20*t**4 - 16*t**2 + 1",
+      "sign_interval": [
+        "115/58",
+        "232/117"
+      ]
+    }
+  },
+  {
+    "name": "E6_SU2_10_galois_7",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 11,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-24*z**12 + 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "12",
+        "multiplicity": 2
+      },
+      {
+        "base": "24",
+        "multiplicity": 2
+      },
+      {
+        "base": "24*z**12 - 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "6",
+        "multiplicity": 1
+      },
+      {
+        "base": "8",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "2",
+        "multiplicity": 1
+      },
+      {
+        "base": "4",
+        "multiplicity": 2
+      }
+    ],
+    "exponent": 7,
+    "source_operation": "E6_SU2_10",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "11",
+      "286",
+      "17732",
+      "1470040"
+    ],
+    "Z_child": [
+      "3",
+      "10",
+      "36",
+      "136"
+    ],
+    "cross_g1_to_g3": [
+      "748",
+      "167024",
+      "50509888"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-96*z**12 + 192*z**4 + 192",
+      "top_coefficient": "-96*z**12 + 192*z**4 + 176",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-96*z**12 + 192*z**4 + 176",
+      "field_order": 48,
+      "sign_polynomial": "t**8 - 8*t**6 + 20*t**4 - 16*t**2 + 1",
+      "sign_interval": [
+        "115/58",
+        "232/117"
+      ]
+    }
+  },
+  {
+    "name": "E6_SU2_10_galois_11",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 11,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-24*z**12 + 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "12",
+        "multiplicity": 2
+      },
+      {
+        "base": "24",
+        "multiplicity": 2
+      },
+      {
+        "base": "24*z**12 - 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "6",
+        "multiplicity": 1
+      },
+      {
+        "base": "8",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "2",
+        "multiplicity": 1
+      },
+      {
+        "base": "4",
+        "multiplicity": 2
+      }
+    ],
+    "exponent": 11,
+    "source_operation": "E6_SU2_10",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "11",
+      "286",
+      "17732",
+      "1470040"
+    ],
+    "Z_child": [
+      "3",
+      "10",
+      "36",
+      "136"
+    ],
+    "cross_g1_to_g3": [
+      "748",
+      "167024",
+      "50509888"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-96*z**12 + 192*z**4 + 192",
+      "top_coefficient": "-96*z**12 + 192*z**4 + 176",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-96*z**12 + 192*z**4 + 176",
+      "field_order": 48,
+      "sign_polynomial": "t**8 - 8*t**6 + 20*t**4 - 16*t**2 + 1",
+      "sign_interval": [
+        "115/58",
+        "232/117"
+      ]
+    }
+  },
+  {
+    "name": "E6_SU2_10_galois_13",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 11,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-24*z**12 + 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "12",
+        "multiplicity": 2
+      },
+      {
+        "base": "24",
+        "multiplicity": 2
+      },
+      {
+        "base": "24*z**12 - 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "6",
+        "multiplicity": 1
+      },
+      {
+        "base": "8",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "2",
+        "multiplicity": 1
+      },
+      {
+        "base": "4",
+        "multiplicity": 2
+      }
+    ],
+    "exponent": 13,
+    "source_operation": "E6_SU2_10",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "11",
+      "286",
+      "17732",
+      "1470040"
+    ],
+    "Z_child": [
+      "3",
+      "10",
+      "36",
+      "136"
+    ],
+    "cross_g1_to_g3": [
+      "748",
+      "167024",
+      "50509888"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-96*z**12 + 192*z**4 + 192",
+      "top_coefficient": "-96*z**12 + 192*z**4 + 176",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-96*z**12 + 192*z**4 + 176",
+      "field_order": 48,
+      "sign_polynomial": "t**8 - 8*t**6 + 20*t**4 - 16*t**2 + 1",
+      "sign_interval": [
+        "115/58",
+        "232/117"
+      ]
+    }
+  },
+  {
+    "name": "E6_SU2_10_galois_17",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 11,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-24*z**12 + 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "12",
+        "multiplicity": 2
+      },
+      {
+        "base": "24",
+        "multiplicity": 2
+      },
+      {
+        "base": "24*z**12 - 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "6",
+        "multiplicity": 1
+      },
+      {
+        "base": "8",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "2",
+        "multiplicity": 1
+      },
+      {
+        "base": "4",
+        "multiplicity": 2
+      }
+    ],
+    "exponent": 17,
+    "source_operation": "E6_SU2_10",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "11",
+      "286",
+      "17732",
+      "1470040"
+    ],
+    "Z_child": [
+      "3",
+      "10",
+      "36",
+      "136"
+    ],
+    "cross_g1_to_g3": [
+      "748",
+      "167024",
+      "50509888"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-96*z**12 + 192*z**4 + 192",
+      "top_coefficient": "-96*z**12 + 192*z**4 + 176",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-96*z**12 + 192*z**4 + 176",
+      "field_order": 48,
+      "sign_polynomial": "t**8 - 8*t**6 + 20*t**4 - 16*t**2 + 1",
+      "sign_interval": [
+        "115/58",
+        "232/117"
+      ]
+    }
+  },
+  {
+    "name": "E6_SU2_10_galois_19",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 11,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-24*z**12 + 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "12",
+        "multiplicity": 2
+      },
+      {
+        "base": "24",
+        "multiplicity": 2
+      },
+      {
+        "base": "24*z**12 - 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "6",
+        "multiplicity": 1
+      },
+      {
+        "base": "8",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "2",
+        "multiplicity": 1
+      },
+      {
+        "base": "4",
+        "multiplicity": 2
+      }
+    ],
+    "exponent": 19,
+    "source_operation": "E6_SU2_10",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "11",
+      "286",
+      "17732",
+      "1470040"
+    ],
+    "Z_child": [
+      "3",
+      "10",
+      "36",
+      "136"
+    ],
+    "cross_g1_to_g3": [
+      "748",
+      "167024",
+      "50509888"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-96*z**12 + 192*z**4 + 192",
+      "top_coefficient": "-96*z**12 + 192*z**4 + 176",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-96*z**12 + 192*z**4 + 176",
+      "field_order": 48,
+      "sign_polynomial": "t**8 - 8*t**6 + 20*t**4 - 16*t**2 + 1",
+      "sign_interval": [
+        "115/58",
+        "232/117"
+      ]
+    }
+  },
+  {
+    "name": "E6_SU2_10_galois_23",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 11,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-24*z**12 + 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "12",
+        "multiplicity": 2
+      },
+      {
+        "base": "24",
+        "multiplicity": 2
+      },
+      {
+        "base": "24*z**12 - 48*z**4 + 48",
+        "multiplicity": 2
+      },
+      {
+        "base": "6",
+        "multiplicity": 1
+      },
+      {
+        "base": "8",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "2",
+        "multiplicity": 1
+      },
+      {
+        "base": "4",
+        "multiplicity": 2
+      }
+    ],
+    "exponent": 23,
+    "source_operation": "E6_SU2_10",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "11",
+      "286",
+      "17732",
+      "1470040"
+    ],
+    "Z_child": [
+      "3",
+      "10",
+      "36",
+      "136"
+    ],
+    "cross_g1_to_g3": [
+      "748",
+      "167024",
+      "50509888"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-96*z**12 + 192*z**4 + 192",
+      "top_coefficient": "-96*z**12 + 192*z**4 + 176",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-96*z**12 + 192*z**4 + 176",
+      "field_order": 48,
+      "sign_polynomial": "t**8 - 8*t**6 + 20*t**4 - 16*t**2 + 1",
+      "sign_interval": [
+        "115/58",
+        "232/117"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_1",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 1,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_7",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 7,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_11",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 11,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_13",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 13,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_17",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 17,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_19",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 19,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_23",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 23,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_29",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 29,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_31",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 31,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_37",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 37,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_41",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 41,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_43",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 43,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_47",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 47,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_49",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 49,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_53",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 53,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "E8_SU2_28_galois_59",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 29,
+    "child_rank": 2,
+    "parent_spectrum": [
+      {
+        "base": "-12*z**28 + 12*z**12 + 12*z**8 + 24",
+        "multiplicity": 2
+      },
+      {
+        "base": "-120*z**28 + 60*z**24 + 60*z**20 + 60*z**12 - 120*z**4 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "-240*z**28 - 180*z**24 + 300*z**20 + 480*z**16 - 60*z**12 - 360*z**8 - 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-420*z**28 + 300*z**24 + 180*z**20 - 120*z**16 + 240*z**12 + 60*z**8 - 480*z**4 + 180",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**24 - 60*z**20 + 60*z**12 + 120*z**8 + 120*z**4 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 + 60*z**12 + 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "-60*z**28 - 60*z**24 + 60*z**20 + 120*z**16 - 60*z**8 + 60",
+        "multiplicity": 2
+      },
+      {
+        "base": "12*z**28 - 12*z**12 - 12*z**8 + 36",
+        "multiplicity": 2
+      },
+      {
+        "base": "15",
+        "multiplicity": 1
+      },
+      {
+        "base": "180*z**28 + 60*z**24 - 60*z**20 - 120*z**16 - 120*z**12 - 60*z**8 + 240",
+        "multiplicity": 2
+      },
+      {
+        "base": "20",
+        "multiplicity": 2
+      },
+      {
+        "base": "60",
+        "multiplicity": 2
+      },
+      {
+        "base": "60*z**28 - 60*z**12 - 60*z**8 + 120",
+        "multiplicity": 2
+      },
+      {
+        "base": "840*z**28 + 180*z**24 - 300*z**20 - 480*z**16 - 540*z**12 - 240*z**8 + 120*z**4 + 900",
+        "multiplicity": 2
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "-z**28 + z**12 + z**8 + 2",
+        "multiplicity": 1
+      },
+      {
+        "base": "z**28 - z**12 - z**8 + 3",
+        "multiplicity": 1
+      }
+    ],
+    "exponent": 59,
+    "source_operation": "E8_SU2_28",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "29",
+      "4495",
+      "4094945",
+      "5268432175"
+    ],
+    "Z_child": [
+      "2",
+      "5",
+      "15",
+      "50"
+    ],
+    "cross_g1_to_g3": [
+      "8845",
+      "20407300",
+      "78821735375"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-660*z**28 - 1080*z**24 - 660*z**20 + 420*z**16 + 1320*z**12 + 1980*z**8 + 1740*z**4 + 840",
+      "top_coefficient": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-358*z**28 - 600*z**24 - 360*z**20 + 240*z**16 + 718*z**12 + 1078*z**8 + 960*z**4 + 476",
+      "field_order": 120,
+      "sign_polynomial": "t**16 - 16*t**14 + 105*t**12 - 364*t**10 + 714*t**8 - 784*t**6 + 440*t**4 - 96*t**2 + 1",
+      "sign_interval": [
+        "4372/2189",
+        "18217/9121"
+      ]
+    }
+  },
+  {
+    "name": "G2_3_E6_1_galois_1",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 6,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-21*z**11 - 21*z**9 + 21*z**8 + 21*z**7 - 21*z**4 + 42*z**2 + 21*z + 42",
+        "multiplicity": 1
+      },
+      {
+        "base": "21*z**11 + 21*z**9 - 21*z**8 - 21*z**7 + 21*z**4 - 42*z**2 - 21*z + 63",
+        "multiplicity": 1
+      },
+      {
+        "base": "3",
+        "multiplicity": 1
+      },
+      {
+        "base": "7",
+        "multiplicity": 3
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "3",
+        "multiplicity": 3
+      }
+    ],
+    "exponent": 1,
+    "source_operation": "G2_3_E6_1",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "6",
+      "129",
+      "10299",
+      "1019766"
+    ],
+    "Z_child": [
+      "3",
+      "9",
+      "27",
+      "81"
+    ],
+    "cross_g1_to_g3": [
+      "333",
+      "89208",
+      "26699463"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 126",
+      "top_coefficient": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "field_order": 42,
+      "sign_polynomial": "t**6 + t**5 - 6*t**4 - 6*t**3 + 8*t**2 + 8*t + 1",
+      "sign_interval": [
+        "354/179",
+        "89/45"
+      ]
+    }
+  },
+  {
+    "name": "G2_3_E6_1_galois_5",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 6,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-21*z**11 - 21*z**9 + 21*z**8 + 21*z**7 - 21*z**4 + 42*z**2 + 21*z + 42",
+        "multiplicity": 1
+      },
+      {
+        "base": "21*z**11 + 21*z**9 - 21*z**8 - 21*z**7 + 21*z**4 - 42*z**2 - 21*z + 63",
+        "multiplicity": 1
+      },
+      {
+        "base": "3",
+        "multiplicity": 1
+      },
+      {
+        "base": "7",
+        "multiplicity": 3
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "3",
+        "multiplicity": 3
+      }
+    ],
+    "exponent": 5,
+    "source_operation": "G2_3_E6_1",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "6",
+      "129",
+      "10299",
+      "1019766"
+    ],
+    "Z_child": [
+      "3",
+      "9",
+      "27",
+      "81"
+    ],
+    "cross_g1_to_g3": [
+      "333",
+      "89208",
+      "26699463"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 126",
+      "top_coefficient": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "field_order": 42,
+      "sign_polynomial": "t**6 + t**5 - 6*t**4 - 6*t**3 + 8*t**2 + 8*t + 1",
+      "sign_interval": [
+        "354/179",
+        "89/45"
+      ]
+    }
+  },
+  {
+    "name": "G2_3_E6_1_galois_11",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 6,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-21*z**11 - 21*z**9 + 21*z**8 + 21*z**7 - 21*z**4 + 42*z**2 + 21*z + 42",
+        "multiplicity": 1
+      },
+      {
+        "base": "21*z**11 + 21*z**9 - 21*z**8 - 21*z**7 + 21*z**4 - 42*z**2 - 21*z + 63",
+        "multiplicity": 1
+      },
+      {
+        "base": "3",
+        "multiplicity": 1
+      },
+      {
+        "base": "7",
+        "multiplicity": 3
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "3",
+        "multiplicity": 3
+      }
+    ],
+    "exponent": 11,
+    "source_operation": "G2_3_E6_1",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "6",
+      "129",
+      "10299",
+      "1019766"
+    ],
+    "Z_child": [
+      "3",
+      "9",
+      "27",
+      "81"
+    ],
+    "cross_g1_to_g3": [
+      "333",
+      "89208",
+      "26699463"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 126",
+      "top_coefficient": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "field_order": 42,
+      "sign_polynomial": "t**6 + t**5 - 6*t**4 - 6*t**3 + 8*t**2 + 8*t + 1",
+      "sign_interval": [
+        "354/179",
+        "89/45"
+      ]
+    }
+  },
+  {
+    "name": "G2_3_E6_1_galois_13",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 6,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-21*z**11 - 21*z**9 + 21*z**8 + 21*z**7 - 21*z**4 + 42*z**2 + 21*z + 42",
+        "multiplicity": 1
+      },
+      {
+        "base": "21*z**11 + 21*z**9 - 21*z**8 - 21*z**7 + 21*z**4 - 42*z**2 - 21*z + 63",
+        "multiplicity": 1
+      },
+      {
+        "base": "3",
+        "multiplicity": 1
+      },
+      {
+        "base": "7",
+        "multiplicity": 3
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "3",
+        "multiplicity": 3
+      }
+    ],
+    "exponent": 13,
+    "source_operation": "G2_3_E6_1",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "6",
+      "129",
+      "10299",
+      "1019766"
+    ],
+    "Z_child": [
+      "3",
+      "9",
+      "27",
+      "81"
+    ],
+    "cross_g1_to_g3": [
+      "333",
+      "89208",
+      "26699463"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 126",
+      "top_coefficient": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "field_order": 42,
+      "sign_polynomial": "t**6 + t**5 - 6*t**4 - 6*t**3 + 8*t**2 + 8*t + 1",
+      "sign_interval": [
+        "354/179",
+        "89/45"
+      ]
+    }
+  },
+  {
+    "name": "G2_3_E6_1_galois_17",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 6,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-21*z**11 - 21*z**9 + 21*z**8 + 21*z**7 - 21*z**4 + 42*z**2 + 21*z + 42",
+        "multiplicity": 1
+      },
+      {
+        "base": "21*z**11 + 21*z**9 - 21*z**8 - 21*z**7 + 21*z**4 - 42*z**2 - 21*z + 63",
+        "multiplicity": 1
+      },
+      {
+        "base": "3",
+        "multiplicity": 1
+      },
+      {
+        "base": "7",
+        "multiplicity": 3
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "3",
+        "multiplicity": 3
+      }
+    ],
+    "exponent": 17,
+    "source_operation": "G2_3_E6_1",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "6",
+      "129",
+      "10299",
+      "1019766"
+    ],
+    "Z_child": [
+      "3",
+      "9",
+      "27",
+      "81"
+    ],
+    "cross_g1_to_g3": [
+      "333",
+      "89208",
+      "26699463"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 126",
+      "top_coefficient": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "field_order": 42,
+      "sign_polynomial": "t**6 + t**5 - 6*t**4 - 6*t**3 + 8*t**2 + 8*t + 1",
+      "sign_interval": [
+        "354/179",
+        "89/45"
+      ]
+    }
+  },
+  {
+    "name": "G2_3_E6_1_galois_19",
+    "family": "Galois categorical-dimension control",
+    "parent_rank": 6,
+    "child_rank": 3,
+    "parent_spectrum": [
+      {
+        "base": "-21*z**11 - 21*z**9 + 21*z**8 + 21*z**7 - 21*z**4 + 42*z**2 + 21*z + 42",
+        "multiplicity": 1
+      },
+      {
+        "base": "21*z**11 + 21*z**9 - 21*z**8 - 21*z**7 + 21*z**4 - 42*z**2 - 21*z + 63",
+        "multiplicity": 1
+      },
+      {
+        "base": "3",
+        "multiplicity": 1
+      },
+      {
+        "base": "7",
+        "multiplicity": 3
+      }
+    ],
+    "child_spectrum": [
+      {
+        "base": "3",
+        "multiplicity": 3
+      }
+    ],
+    "exponent": 19,
+    "source_operation": "G2_3_E6_1",
+    "evidence": "Conjugate categorical dimensions; unitarity not asserted",
+    "Z_parent": [
+      "6",
+      "129",
+      "10299",
+      "1019766"
+    ],
+    "Z_child": [
+      "3",
+      "9",
+      "27",
+      "81"
+    ],
+    "cross_g1_to_g3": [
+      "333",
+      "89208",
+      "26699463"
+    ],
+    "certificate": {
+      "status": "PASS",
+      "method": "factored exponential polynomial; exact prefix and dominant-positive-tail",
+      "tail_T": 0,
+      "prefix": [],
+      "first_failing_g": null,
+      "top": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 126",
+      "top_coefficient": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "negative_max": null,
+      "negative_sum": "0",
+      "tail_residual": "-63*z**11 - 63*z**9 + 63*z**8 + 63*z**7 - 63*z**4 + 126*z**2 + 63*z + 117",
+      "field_order": 42,
+      "sign_polynomial": "t**6 + t**5 - 6*t**4 - 6*t**3 + 8*t**2 + 8*t + 1",
+      "sign_interval": [
+        "354/179",
+        "89/45"
+      ]
+    }
+  }
+]

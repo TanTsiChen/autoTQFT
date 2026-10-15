@@ -1,0 +1,752 @@
+{
+  "id": "A20",
+  "name": "Uniform sixteen-copy cancellation",
+  "guess": "For every unitary weakly integral modular C, C^tensor16 admits a Lagrangian algebra.",
+  "smallest_case": "Ising requires 16 copies by its central charge",
+  "verdict": "SURVIVES",
+  "reason": "Follows from A19 plus exponent 8 of pointed Witt classes and order 16 of Ising.",
+  "source": "Natale 6.2; DMNO/DNO pointed and Ising Witt classes",
+  "limitations": "Already known on every tested weakly group-theoretical example; weaker than A19 and not an independent flagship. Do not confuse exponent 16 of this subgroup with exponent 32 of general Witt torsion.",
+  "tests": [
+    {
+      "example": "SU(2)_1",
+      "FPdim": "2",
+      "rank": 2,
+      "endpoint": "pointed",
+      "witness": "A=1 (rank/dimension 1,2 or3 in this selected WZW set)",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(3)_1",
+      "FPdim": "1",
+      "rank": 1,
+      "endpoint": "Vec",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SU(2)_2",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SU(2)_4",
+      "FPdim": "12",
+      "rank": 5,
+      "endpoint": "pointed Z3",
+      "witness": "ADE D4",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SU(3)_1",
+      "FPdim": "3",
+      "rank": 3,
+      "endpoint": "pointed",
+      "witness": "A=1 (rank/dimension 1,2 or3 in this selected WZW set)",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SU(3)_3",
+      "FPdim": "36",
+      "rank": 10,
+      "endpoint": "pointed (Z2)^2",
+      "witness": "Z3 simple-current algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Ising_nu1",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising_nu1",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Ising_nu3",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising_nu3",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Ising_nu5",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising_nu5",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Ising_nu7",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising_nu7",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Ising_nu9",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising_nu9",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Ising_nu11",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising_nu11",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Ising_nu13",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising_nu13",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Ising_nu15",
+      "FPdim": "4",
+      "rank": 3,
+      "endpoint": "Ising_nu15",
+      "witness": "A=1",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(3)_2",
+      "FPdim": "12",
+      "rank": 5,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(5)_2",
+      "FPdim": "20",
+      "rank": 6,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(7)_2",
+      "FPdim": "28",
+      "rank": 7,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(9)_2",
+      "FPdim": "36",
+      "rank": 8,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(11)_2",
+      "FPdim": "44",
+      "rank": 9,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(13)_2",
+      "FPdim": "52",
+      "rank": 10,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(15)_2",
+      "FPdim": "60",
+      "rank": 11,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(17)_2",
+      "FPdim": "68",
+      "rank": 12,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(19)_2",
+      "FPdim": "76",
+      "rank": 13,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(21)_2",
+      "FPdim": "84",
+      "rank": 14,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(23)_2",
+      "FPdim": "92",
+      "rank": 15,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(25)_2",
+      "FPdim": "100",
+      "rank": 16,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(27)_2",
+      "FPdim": "108",
+      "rank": 17,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(29)_2",
+      "FPdim": "116",
+      "rank": 18,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(31)_2",
+      "FPdim": "124",
+      "rank": 19,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(49)_2",
+      "FPdim": "196",
+      "rank": 28,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(81)_2",
+      "FPdim": "324",
+      "rank": 44,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(101)_2",
+      "FPdim": "404",
+      "rank": 54,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "SO(257)_2",
+      "FPdim": "1028",
+      "rank": 132,
+      "endpoint": "pointed cyclic",
+      "witness": "Recorded Z2 electric algebra",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(S3)",
+      "FPdim": "36",
+      "rank": 8,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(A4)",
+      "FPdim": "144",
+      "rank": 14,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(S4)",
+      "FPdim": "576",
+      "rank": 21,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(A5)",
+      "FPdim": "3600",
+      "rank": 22,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(D8)",
+      "FPdim": "64",
+      "rank": 22,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(Q8)",
+      "FPdim": "64",
+      "rank": 22,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C2)",
+      "FPdim": "4",
+      "rank": 4,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C3)",
+      "FPdim": "9",
+      "rank": 9,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C4)",
+      "FPdim": "16",
+      "rank": 16,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C5)",
+      "FPdim": "25",
+      "rank": 25,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C6)",
+      "FPdim": "36",
+      "rank": 36,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C7)",
+      "FPdim": "49",
+      "rank": 49,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C8)",
+      "FPdim": "64",
+      "rank": 64,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C9)",
+      "FPdim": "81",
+      "rank": 81,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C11)",
+      "FPdim": "121",
+      "rank": 121,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(C13)",
+      "FPdim": "169",
+      "rank": 169,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(D10)",
+      "FPdim": "100",
+      "rank": 16,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(D14)",
+      "FPdim": "196",
+      "rank": 28,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(D18)",
+      "FPdim": "324",
+      "rank": 44,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(D22)",
+      "FPdim": "484",
+      "rank": 64,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "D(D26)",
+      "FPdim": "676",
+      "rank": 88,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C2,0)",
+      "FPdim": "4",
+      "rank": 4,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C2,1)",
+      "FPdim": "4",
+      "rank": 4,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C3,0)",
+      "FPdim": "9",
+      "rank": 9,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C3,1)",
+      "FPdim": "9",
+      "rank": 9,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C3,2)",
+      "FPdim": "9",
+      "rank": 9,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C4,0)",
+      "FPdim": "16",
+      "rank": 16,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C4,1)",
+      "FPdim": "16",
+      "rank": 16,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C4,2)",
+      "FPdim": "16",
+      "rank": 16,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C4,3)",
+      "FPdim": "16",
+      "rank": 16,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C5,0)",
+      "FPdim": "25",
+      "rank": 25,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C5,1)",
+      "FPdim": "25",
+      "rank": 25,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C5,2)",
+      "FPdim": "25",
+      "rank": 25,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C5,3)",
+      "FPdim": "25",
+      "rank": 25,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C5,4)",
+      "FPdim": "25",
+      "rank": 25,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C6,0)",
+      "FPdim": "36",
+      "rank": 36,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C6,1)",
+      "FPdim": "36",
+      "rank": 36,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C6,2)",
+      "FPdim": "36",
+      "rank": 36,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C6,3)",
+      "FPdim": "36",
+      "rank": 36,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C6,4)",
+      "FPdim": "36",
+      "rank": 36,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    },
+    {
+      "example": "Domega(C6,5)",
+      "FPdim": "36",
+      "rank": 36,
+      "endpoint": "Vec",
+      "witness": "Recorded canonical Lagrangian",
+      "status": "known weakly group-theoretical case; does not probe the open gap",
+      "stack_power": 16,
+      "certificate": "Known Witt-group theorem, not a constructed 16-fold algebra"
+    }
+  ]
+}

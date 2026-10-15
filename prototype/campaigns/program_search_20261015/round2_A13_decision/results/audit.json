@@ -1,0 +1,1006 @@
+{
+  "status": "PASS",
+  "records_verified": 157,
+  "direct_spectral_pairs": 1692880,
+  "prefix_values": 217,
+  "independent_sign_crosschecks": 354,
+  "Galois_multisets_identical": true,
+  "fusion_associativity_triples": 474552,
+  "environment": "<local-python-env>",
+  "sympy": "1.14.0",
+  "input_sha256": {
+    "inputs/EXEMPLAR_budget_conjecture.html": "1059ad663932075d170b3e4eccc8400e48d317fef658f96ea423354d29e4f2c4",
+    "inputs/EXEMPLAR_session28_brief.txt": "4ea5cab3eaf98e5e127e0c7bfd19a7d2457c3ad62f5cfdd673f374e14be70282",
+    "inputs/rings/README.md": "def39f586ea158b9125549ac3ca04b98fefc11a19ba12ecd3d54632c98894fb4",
+    "inputs/rings/category_l0_canon_v1.json": "045e3d1b1721425fabea3dfbd2d5895bd3e394bb85c52f49e6fbfe21580f70b4",
+    "inputs/rings/category_l0_multfree_ranks_1_7_release_v1.json": "daf01d52c3caf7fc4ec7b044f334760c19ef019570285ea6da5a2acf35affa38",
+    "inputs/rings/rings_rank1.json": "6df92c6a8052779d68e3f4026d2c8d5aa2060a81bc179affb9954c2c7bcebf3e",
+    "inputs/rings/rings_rank2.json": "c8d96f771990f47a93dee9233075f9104da4c2cbf19740588608d518fd31c96e",
+    "inputs/rings/rings_rank3.json": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14",
+    "inputs/rings/rings_rank4.json": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "inputs/rings/rings_rank5.json": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "inputs/rings/rings_rank6.json": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "inputs/rings/rings_rank7.json": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "inputs/round1/CARDS.md": "0370a88958afb3595638a0d48a63f3f1ac28ae20f18871ae307d3e7c906b564a",
+    "inputs/round1/FLAGSHIP.tex": "8a3dda3b9c1f82648e8c7379c9ae7a3ea8781695fd8cc2373056e3a40ca5363f",
+    "inputs/round1/final_message.md": "181fa87d957a574eb8637833c0274ea1ccc983b23b4467d66e4781bbd71da6fe",
+    "inputs/round1/results/all_genus_certificates.json": "67452f73abb7e4e67b9143a6927c3f8840de6fa0c8b77b7032f692ebed92250e",
+    "inputs/round1/results/artifact_manifest.json": "f443db43187d0dbbad024626e903bf020b69c143b89dbed4dc9cdd48cdc02ce9",
+    "inputs/round1/results/audit.json": "57dfd8bb831a743e58f6c9d5ded19b68ffcbc37df9a08ed19d115d7b526ed0de",
+    "inputs/round1/results/cards/A01.json": "f54cb9e58f956ea9bf2a3039f938517777568b61240f680fb964ceb6dc27d98c",
+    "inputs/round1/results/cards/A02.json": "e38f2311f5b5e087c7dd68b4b45a32978d11d877a3d690e0468754797c721cd0",
+    "inputs/round1/results/cards/A03.json": "c495eea6e3b616912f5802504d3bd997e05e0fa3520c961ad02c425ee492f577",
+    "inputs/round1/results/cards/A04.json": "c7b96571dab150aa8631df31d2569e5bd199e0472b2c54399ec1e0b4924c7654",
+    "inputs/round1/results/cards/A05.json": "a74d9dd7cc5b96e1c805429c8c72371138f2e41d229add9aafa54f9965525ae3",
+    "inputs/round1/results/cards/A06.json": "52dff0c582ddf1b196ce38a571d7cd0be74494dad3aa8135c44b23536b01367a",
+    "inputs/round1/results/cards/A07.json": "a32d61b17d3abb9333fbb0402a1380b64ca1a6c10a2b9ce4fc27097198f2cdfb",
+    "inputs/round1/results/cards/A08.json": "0d5f06956513906d8914512aa4c4ab1d8d94a6a43da1c1b3afe0a2f4db8fe5c5",
+    "inputs/round1/results/cards/A09.json": "e615d7f8c4b43ae7cfb8f34ccec11294020f2ce1761cb8c3c81e3b788dfe4740",
+    "inputs/round1/results/cards/A10.json": "5881cbe3f410d1b8e8b27fe5dd4b9022bef016c6c9d5669d8da3de90e4249285",
+    "inputs/round1/results/cards/A11.json": "6bf3c468b93fafa07d532683c545c043f329fef71e383194ce640fd9190ead01",
+    "inputs/round1/results/cards/A12.json": "86464521f8e26874ec3a35961e8184191536b3eaa33a7260697eae222361afd8",
+    "inputs/round1/results/cards/A13.json": "627ab5328677777695cc8c257f6601502983ff50ab0df552c068dde80c7c8103",
+    "inputs/round1/results/cards/A14.json": "8b63823e6b441dade4ec9b751b9d7b27f3f00e3c87f713bfdfb6ab711a36ab39",
+    "inputs/round1/results/cards/A15.json": "c6035d4605ed4030c4a21e5ff0b5d070e946df38e65f78771517b7a6c3adefa9",
+    "inputs/round1/results/cards/A16.json": "957347c29f37fd2b2b49e6453f304e57fd28efa309c5acfcd55aa02706acb0ac",
+    "inputs/round1/results/cards/A17.json": "148a6674b4ae95ebe518ecc530bec425e63c93d4e88516dd965bcf206c949161",
+    "inputs/round1/results/cards/A18.json": "84b0d741c9f88a4fc4bae33aec85910c7d38e15d67ea9d2454c86235892258a0",
+    "inputs/round1/results/cards/A19.json": "557986527c5ee3f0ec411d720dc8c0e3eb13875e206fc45cce0ddd604e05586f",
+    "inputs/round1/results/cards/A20.json": "7e14dfd9a3429fd1e8b598af743483ba798637c010207064323793cfaf5e6700",
+    "inputs/round1/results/cards.json": "93ee2b6c377220fdd64d7a93fc5dfcfe83c9d6827626bf2ccd8dd15cfb57d4a6",
+    "inputs/round1/results/categories.json": "1b403f90a34edd18108b75035589a80959c2ad7c0378a093a5abe379e15b2b09",
+    "inputs/round1/results/condensations.json": "b502f560e167828fe4f6173146783e2bbe3f66470f62843663e9ee8e50137b79",
+    "inputs/round1/results/corpus_metadata.json": "8bc4b06f5c38473bd2f07303d6ad236ef23cacff700596cdd9e0ba900f0274c0",
+    "inputs/round1/results/cyclic_cocycles.json": "e24f349309c1d1d211a729ad220d229e80d631836029e9e97beed330e675d104",
+    "inputs/round1/results/endpoint_evidence.tex": "e7fc3b71ddaeee791fd1836760a43d849b51f9f91c28cf628bcbdc383921277e",
+    "inputs/round1/results/fibonacci_higher_charges.json": "d0e036e7b79bdcaa006e40f270e35ef6575f4c3b9af5833d4e69ebaafbb1dcd4",
+    "inputs/round1/results/formal_shadow.json": "6cc7eda417b5928d963129689ac80a89152c07b0e1f8d255a7186f5f39412c03",
+    "inputs/round1/results/genus_evidence.tex": "944248379a19f3ec25aeda281f8a397ca8630be044ec9d98e8b8e08b52ddc37a",
+    "inputs/round1/results/literature.json": "707e014fd6fc1ec759c734c1c2870081dfa977521e4424fa8b2ca7660220e1a0",
+    "inputs/round1/results/ring_checks.json": "3896dba2dd204687a98685e277b087525afc45c59b9ae6924874ac761b8c51ef",
+    "inputs/round1/results/special_tests.json": "0c450bd39e12720ffcdc0175927f52e8fd2cc826fe7da2c965de8009d56c9c32",
+    "inputs/round1/results/stress_condensations.json": "f1f2bd72f580ef7724f55d7feacf635823c5a38aa69940690a6ae544bc6060c4",
+    "inputs/round1/scripts/audit_results.py": "61e3aa62abf47053c0526d4b43294062d3c2d90902aa09af63a6e9d63dc0177c",
+    "inputs/round1/scripts/build_corpus.py": "27dc150fcf5716c28dc1d86fc246fce892fcc285e6617d01157cacc7b834384b",
+    "inputs/round1/scripts/certify_genera.py": "16a36175c357aaaf7b25a32de49cafb630569b970abad1485b06c9a73c694ce5",
+    "inputs/round1/scripts/check_rings.py": "2b1d419d910f6ee01b267d7ba55b263afb12bfb397d0a41e271ba36031ce7647",
+    "inputs/round1/scripts/exact.py": "2459be7e6037b83a5177dcf8185f057fbd77a1497ce81b10809e618de87e5c01",
+    "inputs/round1/scripts/export_evidence.py": "7012b3de529b1f1048ce669a3dbd9a3c54a76df439ec9a2ed1b94d389403794b",
+    "inputs/round1/scripts/real_cyclo.py": "472b9f43723d9ffbe9755b04b8f8fa648aa68994fe3303d818a81c337139038f",
+    "inputs/round1/scripts/run_cards.py": "c6272bf16d551832c06dbd77550dca70b70f60aabbd1fed89c69d5605b15956a",
+    "inputs/round1/scripts/special_tests.py": "0d3a82edc93f8b0bc07d3846717ad24e365e6d24ead3cb4d2fbbfec65823a145",
+    "inputs/round1/scripts/stress_gsd.py": "64a9bb85246fa1c1077827b379ca90e5a25c23b3d33ba01c942a884610656fb0"
+  },
+  "records": [
+    {
+      "name": "D_SU2_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "D_SU2_8",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "D_SU2_12",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_16",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_20",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_24",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_28",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_32",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_36",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_40",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_48",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "D_SU2_60",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "D_SU2_80",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "D_SU2_100",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "E6_SU2_10",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "SU3_3_embedding",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "SU3_5_embedding",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "SU3_9_embedding",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "SU3_21_embedding",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "G2_3_E6_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S3_subquotient_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S3_subquotient_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S3_subquotient_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S3_subquotient_4",
+      "verified": "identity"
+    },
+    {
+      "name": "D4_order8_subquotient_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "D4_order8_subquotient_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "D4_order8_subquotient_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "D4_order8_subquotient_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "D4_order8_subquotient_5",
+      "verified": "identity"
+    },
+    {
+      "name": "Q8_subquotient_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "Q8_subquotient_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "Q8_subquotient_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "Q8_subquotient_4",
+      "verified": "identity"
+    },
+    {
+      "name": "Q8_subquotient_5",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A4_subquotient_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A4_subquotient_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A4_subquotient_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A4_subquotient_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A4_subquotient_5",
+      "verified": "identity"
+    },
+    {
+      "name": "S4_subquotient_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S4_subquotient_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S4_subquotient_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S4_subquotient_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S4_subquotient_5",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S4_subquotient_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S4_subquotient_7",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "S4_subquotient_8",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "S4_subquotient_9",
+      "verified": "identity"
+    },
+    {
+      "name": "A5_subquotient_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A5_subquotient_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A5_subquotient_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A5_subquotient_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A5_subquotient_5",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A5_subquotient_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A5_subquotient_7",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A5_subquotient_8",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "A5_subquotient_9",
+      "verified": "identity"
+    },
+    {
+      "name": "Ising_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "Ising_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "Ising_power_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "Ising_power_8",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "Ising_power_12",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "Ising_power_20",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 5
+    },
+    {
+      "name": "metaplectic_3_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "metaplectic_3_power_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "metaplectic_3_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "metaplectic_3_power_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "metaplectic_5_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "metaplectic_5_power_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "metaplectic_5_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "metaplectic_5_power_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 5
+    },
+    {
+      "name": "metaplectic_9_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "metaplectic_9_power_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "metaplectic_9_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "metaplectic_9_power_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 5
+    },
+    {
+      "name": "metaplectic_17_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "metaplectic_17_power_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "metaplectic_17_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 4
+    },
+    {
+      "name": "metaplectic_17_power_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 5
+    },
+    {
+      "name": "metaplectic_63_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "metaplectic_63_power_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 5
+    },
+    {
+      "name": "metaplectic_63_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 7
+    },
+    {
+      "name": "metaplectic_63_power_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 10
+    },
+    {
+      "name": "metaplectic_257_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 5
+    },
+    {
+      "name": "metaplectic_257_power_3",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 8
+    },
+    {
+      "name": "metaplectic_257_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 10
+    },
+    {
+      "name": "metaplectic_257_power_6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 15
+    },
+    {
+      "name": "meta_3_9_Ising2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "meta_3_17_Ising2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "meta_3_63_Ising2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "meta_9_17_Ising2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "meta_9_63_Ising2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "meta_17_63_Ising2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_4_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "SU2_4_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "SU2_4_power2_meta17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "SU2_6_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "SU2_6_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_6_power2_meta17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_8_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 1
+    },
+    {
+      "name": "SU2_8_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_8_power2_meta17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_10_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "SU2_10_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 4
+    },
+    {
+      "name": "SU2_10_power2_meta17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_12_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "SU2_12_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 4
+    },
+    {
+      "name": "SU2_12_power2_meta17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_16_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "SU2_16_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 5
+    },
+    {
+      "name": "SU2_16_power2_meta17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_20_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 2
+    },
+    {
+      "name": "SU2_20_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 5
+    },
+    {
+      "name": "SU2_20_power2_meta17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_28_power_2",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 3
+    },
+    {
+      "name": "SU2_28_power_4",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 6
+    },
+    {
+      "name": "SU2_28_power2_meta17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 4
+    },
+    {
+      "name": "full_diagonal_SU2_3_Ising_spectator",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "full_diagonal_SU2_4_Ising_spectator",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "full_diagonal_SU2_10_Ising_spectator",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "full_diagonal_SU2_28_Ising_spectator",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E6_SU2_10_galois_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E6_SU2_10_galois_5",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E6_SU2_10_galois_7",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E6_SU2_10_galois_11",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E6_SU2_10_galois_13",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E6_SU2_10_galois_17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E6_SU2_10_galois_19",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E6_SU2_10_galois_23",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_7",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_11",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_13",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_19",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_23",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_29",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_31",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_37",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_41",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_43",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_47",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_49",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_53",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "E8_SU2_28_galois_59",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "G2_3_E6_1_galois_1",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "G2_3_E6_1_galois_5",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "G2_3_E6_1_galois_11",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "G2_3_E6_1_galois_13",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "G2_3_E6_1_galois_17",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "G2_3_E6_1_galois_19",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "formal_full_dimension_branching",
+      "verified": "exact prefix and tail",
+      "status": "FAIL",
+      "tail_T": 1
+    },
+    {
+      "name": "unrelated_modular_pair_D(S4)_D(C12)",
+      "verified": "exact prefix and tail",
+      "status": "FAIL",
+      "tail_T": 1
+    },
+    {
+      "name": "fusion_ring_pair_Rep(S4)_Vec_C6",
+      "verified": "exact prefix and tail",
+      "status": "PASS",
+      "tail_T": 0
+    },
+    {
+      "name": "fusion_ring_pair_Rep(S4xS4)_Vec_C144",
+      "verified": "exact prefix and tail",
+      "status": "FAIL",
+      "tail_T": 1
+    },
+    {
+      "name": "TY_Z9_x_Vec_Z15_inversion_equivariantization",
+      "verified": "exact prefix and tail",
+      "status": "FAIL",
+      "tail_T": 1
+    }
+  ]
+}

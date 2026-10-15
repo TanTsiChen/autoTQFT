@@ -1,0 +1,15 @@
+{
+  "status": "STATIC_CHECK_PASS",
+  "tex_files": [
+    "A13_DECISION.tex",
+    "results/exceptional_table.tex",
+    "results/group_table.tex",
+    "results/diagonal_table.tex",
+    "results/galois_table.tex"
+  ],
+  "references_resolve": true,
+  "group_pair_references": 329,
+  "unitary_certificates": 122,
+  "galois_controls": 30,
+  "PDF_compilation": "UNVERIFIED: local MiKTeX pdflatex produced no output during compilation; even --version timed out after 10 seconds. No PDF claimed."
+}

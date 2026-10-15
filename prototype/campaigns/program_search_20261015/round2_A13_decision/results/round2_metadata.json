@@ -1,0 +1,9 @@
+{
+  "exceptional": 21,
+  "group_centres": 37,
+  "diagonals": 64,
+  "galois_controls": 30,
+  "unitary_records": 122,
+  "subgroup_normal_pairs": 329,
+  "max_tail_T": 15
+}

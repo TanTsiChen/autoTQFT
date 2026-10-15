@@ -1,0 +1,29 @@
+{
+  "guess": "Algebraic Galois base change commutes with forming local modules for a connected etale algebra.",
+  "id": "B16",
+  "reason": "Transport the multiplication, unit, braiding and separability idempotent; polynomial identities remain identities. Unitarity and positive spherical dimensions are not preserved.",
+  "references": [
+    "base-change"
+  ],
+  "smallest_case": "Fibonacci x reverse -> Vec, then its Yang-Lee conjugate",
+  "tests": [
+    {
+      "algebra": "1 + tau x tau",
+      "case": "Fibonacci x reverse",
+      "child": "Vec",
+      "parent_spherical_D": "-5*z**6 + 5*z**4 + 10",
+      "pass": true,
+      "spherical_dim_A": "-z**6 + z**4 + 3"
+    },
+    {
+      "algebra": "1 + tau x tau",
+      "case": "Yang-Lee x reverse",
+      "child": "Vec",
+      "parent_spherical_D": "5*z**6 - 5*z**4 + 5",
+      "pass": true,
+      "spherical_dim_A": "z**6 - z**4 + 2"
+    }
+  ],
+  "title": "Galois transport of condensation",
+  "verdict": "KNOWN"
+}

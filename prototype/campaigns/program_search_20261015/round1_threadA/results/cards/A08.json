@@ -1,0 +1,32 @@
+{
+  "id": "A08",
+  "name": "Higher-charge sufficiency without integrality",
+  "guess": "xi_n=1 for every n coprime to ord(T) implies a Lagrangian algebra.",
+  "smallest_case": "Fibonacci^20",
+  "verdict": "REFUTED",
+  "reason": "All four higher phases become 1 after 20 copies, but Fibonacci has infinite Witt order.",
+  "source": "DMNO, Witt group, property-S / Fibonacci infinite order; Ng\u2013Schopieray\u2013Wang higher Gauss sums",
+  "limitations": "No algebra was searched for on 2^20 simples; nonexistence uses the cited categorical theorem.",
+  "tests": [
+    {
+      "n": 1,
+      "tau": "2*z**6 - z**4 + z**2 - 1",
+      "phase_20_is_one": true
+    },
+    {
+      "n": 2,
+      "tau": "-2*z**6 - z**2 + 2",
+      "phase_20_is_one": true
+    },
+    {
+      "n": 3,
+      "tau": "z**6 + z**4 + z**2 + 1",
+      "phase_20_is_one": true
+    },
+    {
+      "n": 4,
+      "tau": "-z**4 - z**2",
+      "phase_20_is_one": true
+    }
+  ]
+}

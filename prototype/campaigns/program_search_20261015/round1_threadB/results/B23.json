@@ -1,0 +1,1346 @@
+{
+  "guess": "For a weakly integral UMTC C, let ell_ab(C) be the least positive m such that C^m admits a connected etale algebra with pointed local modules. Then ell_ab(C)=1 if xi(C)^8=1, and ell_ab(C)=2 if xi(C)^8=-1.",
+  "id": "B23",
+  "reason": "Exact thermal phases and explicit algebras agree on every in-domain fixture. This is a sharper operational reformulation of the weakly-integral Witt-containment question, not a certified new conjecture. The known WGT case follows from Natale's core theorem. B14 is the weaker two-layer consequence, not an independent second flagship.",
+  "references": [
+    "Natale-core",
+    "Natale-Witt",
+    "ENO-WGT-question",
+    "DNO-Witt"
+  ],
+  "smallest_case": "SU(2)_4 has xi^8=1 and needs one layer; Ising has xi^8=-1 and needs two",
+  "tests": [
+    {
+      "case": "SU(2)_1",
+      "dim_C": 2,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 2,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "SU(2)_2",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "Ising(3) diagonal fermion",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "SU(2)_3",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_4",
+      "dim_C": 12,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 3,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "0+4 simple-current algebra",
+      "witness_algebra_dimension": 2,
+      "xi_power8": 1
+    },
+    {
+      "case": "SU(2)_5",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_6",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_7",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_8",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_9",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_10",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_11",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_12",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_13",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_14",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_15",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_16",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_18",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_20",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_24",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(2)_28",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SO(3)_3",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SO(3)_5",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SO(3)_7",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SO(3)_9",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Fibonacci",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Yang-Lee",
+      "reason": "nonunitary and not weakly integral",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Fibonacci^2",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(3)_1",
+      "dim_C": 3,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 3,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "SU(3)_2",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(3)_3",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "Z3 regular algebra -> SO(8)_1",
+      "witness_algebra_dimension": 3,
+      "xi_power8": 1
+    },
+    {
+      "case": "SU(3)_4",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(3)_5",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "SU(3)_9",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Ising(1)",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "1 + psi x psi",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "Ising(3)",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "1 + psi x psi",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "Ising(5)",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "1 + psi x psi",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "Ising(7)",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "1 + psi x psi",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "Ising(9)",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "1 + psi x psi",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "Ising(11)",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "1 + psi x psi",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "Ising(13)",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "1 + psi x psi",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "Ising(15)",
+      "dim_C": 4,
+      "minimality": "xi^8=-1 forbids a pointed one-layer child",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 2,
+      "status": "PASS",
+      "witness": "1 + psi x psi",
+      "witness_algebra_dimension": 2,
+      "xi_power8": -1
+    },
+    {
+      "case": "Metric(Z2,a=1)",
+      "dim_C": 2,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 2,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z2,a=3)",
+      "dim_C": 2,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 2,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z3,a=1)",
+      "dim_C": 3,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 3,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z3,a=2)",
+      "dim_C": 3,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 3,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z4,a=1)",
+      "dim_C": 4,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z4,a=3)",
+      "dim_C": 4,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z4,a=5)",
+      "dim_C": 4,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z4,a=7)",
+      "dim_C": 4,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z5,a=1)",
+      "dim_C": 5,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 5,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z5,a=2)",
+      "dim_C": 5,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 5,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z5,a=3)",
+      "dim_C": 5,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 5,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z5,a=4)",
+      "dim_C": 5,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 5,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z6,a=1)",
+      "dim_C": 6,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 6,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z6,a=5)",
+      "dim_C": 6,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 6,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z6,a=7)",
+      "dim_C": 6,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 6,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z6,a=11)",
+      "dim_C": 6,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 6,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z7,a=1)",
+      "dim_C": 7,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 7,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z7,a=2)",
+      "dim_C": 7,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 7,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z7,a=3)",
+      "dim_C": 7,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 7,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z7,a=4)",
+      "dim_C": 7,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 7,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z7,a=5)",
+      "dim_C": 7,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 7,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z7,a=6)",
+      "dim_C": 7,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 7,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z8,a=1)",
+      "dim_C": 8,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 8,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z8,a=3)",
+      "dim_C": 8,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 8,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z8,a=5)",
+      "dim_C": 8,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 8,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z8,a=7)",
+      "dim_C": 8,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 8,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z8,a=9)",
+      "dim_C": 8,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 8,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z8,a=11)",
+      "dim_C": 8,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 8,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z8,a=13)",
+      "dim_C": 8,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 8,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z8,a=15)",
+      "dim_C": 8,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 8,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z9,a=1)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z9,a=2)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z9,a=4)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z9,a=5)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z9,a=7)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z9,a=8)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z10,a=1)",
+      "dim_C": 10,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 10,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z10,a=3)",
+      "dim_C": 10,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 10,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z10,a=7)",
+      "dim_C": 10,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 10,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z10,a=9)",
+      "dim_C": 10,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 10,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z10,a=11)",
+      "dim_C": 10,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 10,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z10,a=13)",
+      "dim_C": 10,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 10,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z10,a=17)",
+      "dim_C": 10,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 10,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z10,a=19)",
+      "dim_C": 10,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 10,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=1)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=2)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=3)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=4)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=5)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=6)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=7)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=8)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=9)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Metric(Z11,a=10)",
+      "dim_C": 11,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 11,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^0(Z2)",
+      "dim_C": 4,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^1(Z2)",
+      "dim_C": 4,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^0(Z3)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^1(Z3)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^2(Z3)",
+      "dim_C": 9,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^0(Z4)",
+      "dim_C": 16,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 16,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^1(Z4)",
+      "dim_C": 16,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 16,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^2(Z4)",
+      "dim_C": 16,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 16,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^3(Z4)",
+      "dim_C": 16,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 16,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^0(Z5)",
+      "dim_C": 25,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 25,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^1(Z5)",
+      "dim_C": 25,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 25,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^2(Z5)",
+      "dim_C": 25,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 25,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^3(Z5)",
+      "dim_C": 25,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 25,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^4(Z5)",
+      "dim_C": 25,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 25,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^0(Z6)",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 36,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^1(Z6)",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 36,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^2(Z6)",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 36,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^3(Z6)",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 36,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^4(Z6)",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 36,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D^5(Z6)",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 36,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "D(S3)",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "electric Lagrangian",
+      "witness_algebra_dimension": 6,
+      "xi_power8": 1
+    },
+    {
+      "case": "D(D8)",
+      "dim_C": 64,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "electric Lagrangian",
+      "witness_algebra_dimension": 8,
+      "xi_power8": 1
+    },
+    {
+      "case": "D(Q8)",
+      "dim_C": 64,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "electric Lagrangian",
+      "witness_algebra_dimension": 8,
+      "xi_power8": 1
+    },
+    {
+      "case": "D(A4)",
+      "dim_C": 144,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "electric Lagrangian",
+      "witness_algebra_dimension": 12,
+      "xi_power8": 1
+    },
+    {
+      "case": "D(A5)",
+      "dim_C": 3600,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "electric Lagrangian",
+      "witness_algebra_dimension": 60,
+      "xi_power8": 1
+    },
+    {
+      "case": "Rep(Z2)",
+      "reason": "symmetric, not modular",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Rep(S3)",
+      "reason": "symmetric, not modular",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Rep(D8)",
+      "reason": "symmetric, not modular",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Rep(Q8)",
+      "reason": "symmetric, not modular",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Ising(1)^2",
+      "dim_C": 16,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "diagonal fermion",
+      "witness_algebra_dimension": 2,
+      "xi_power8": 1
+    },
+    {
+      "case": "SU(2)_4^2",
+      "dim_C": 144,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 9,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "product of the two simple-current algebras",
+      "witness_algebra_dimension": 4,
+      "xi_power8": 1
+    },
+    {
+      "case": "SU(2)_6^2",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Fibonacci x Fibonacci^rev",
+      "reason": "FP global dimension is not an integer in this unitary fixture",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Yang-Lee x Yang-Lee^rev",
+      "reason": "nonunitary and not weakly integral",
+      "status": "OUTSIDE_HYPOTHESIS"
+    },
+    {
+      "case": "Semion^2",
+      "dim_C": 4,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Three-fermion",
+      "dim_C": 4,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 4,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Three-fermion^2",
+      "dim_C": 16,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 16,
+      "predicted_min_layers": 1,
+      "status": "PASS",
+      "witness": "already pointed",
+      "witness_algebra_dimension": 1,
+      "xi_power8": 1
+    },
+    {
+      "case": "Z(TY(Z2,chi=standard,tau=1/sqrt(2)))",
+      "dim_C": 16,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS_THEOREM_CERTIFICATE",
+      "witness": "canonical center Lagrangian (theorem certificate)",
+      "witness_algebra_dimension": 4,
+      "xi_power8": 1
+    },
+    {
+      "case": "Z(TY(Z2,chi=standard,tau=-1/sqrt(2)))",
+      "dim_C": 16,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS_THEOREM_CERTIFICATE",
+      "witness": "canonical center Lagrangian (theorem certificate)",
+      "witness_algebra_dimension": 4,
+      "xi_power8": 1
+    },
+    {
+      "case": "Z(TY(Z3,chi=standard,tau=1/sqrt(3)))",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS_THEOREM_CERTIFICATE",
+      "witness": "canonical center Lagrangian (theorem certificate)",
+      "witness_algebra_dimension": 6,
+      "xi_power8": 1
+    },
+    {
+      "case": "Z(TY(Z3,chi=standard,tau=-1/sqrt(3)))",
+      "dim_C": 36,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS_THEOREM_CERTIFICATE",
+      "witness": "canonical center Lagrangian (theorem certificate)",
+      "witness_algebra_dimension": 6,
+      "xi_power8": 1
+    },
+    {
+      "case": "Z(TY(Z4,chi=standard,tau=1/sqrt(4)))",
+      "dim_C": 64,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS_THEOREM_CERTIFICATE",
+      "witness": "canonical center Lagrangian (theorem certificate)",
+      "witness_algebra_dimension": 8,
+      "xi_power8": 1
+    },
+    {
+      "case": "Z(TY(Z4,chi=standard,tau=-1/sqrt(4)))",
+      "dim_C": 64,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS_THEOREM_CERTIFICATE",
+      "witness": "canonical center Lagrangian (theorem certificate)",
+      "witness_algebra_dimension": 8,
+      "xi_power8": 1
+    },
+    {
+      "case": "Z(TY(Z5,chi=standard,tau=1/sqrt(5)))",
+      "dim_C": 100,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS_THEOREM_CERTIFICATE",
+      "witness": "canonical center Lagrangian (theorem certificate)",
+      "witness_algebra_dimension": 10,
+      "xi_power8": 1
+    },
+    {
+      "case": "Z(TY(Z5,chi=standard,tau=-1/sqrt(5)))",
+      "dim_C": 100,
+      "minimality": "positive layer counts start at 1",
+      "pointed_child_dimension": 1,
+      "predicted_min_layers": 1,
+      "status": "PASS_THEOREM_CERTIFICATE",
+      "witness": "canonical center Lagrangian (theorem certificate)",
+      "witness_algebra_dimension": 10,
+      "xi_power8": 1
+    }
+  ],
+  "title": "Thermal switch for the minimal abelianization layer count",
+  "verdict": "SURVIVES"
+}

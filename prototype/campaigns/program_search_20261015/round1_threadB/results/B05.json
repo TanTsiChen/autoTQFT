@@ -1,0 +1,25 @@
+{
+  "guess": "Any two condensates can be successively condensed in either order without changing the available sectors.",
+  "id": "B05",
+  "reason": "The mutual monodromy is -1: condensing either confines the other; the proposed second local operation is undefined.",
+  "references": [
+    "Bais-Slingerland"
+  ],
+  "smallest_case": "Electric and magnetic algebras of the toric code",
+  "tests": [
+    {
+      "case": "e then m",
+      "monodromy_exponent": "1/2",
+      "q_e": "0",
+      "q_m": "0",
+      "second_is_local": false
+    },
+    {
+      "case": "m then e",
+      "monodromy_exponent": "1/2",
+      "second_is_local": false
+    }
+  ],
+  "title": "Order-free incompatible measurements",
+  "verdict": "REFUTED"
+}

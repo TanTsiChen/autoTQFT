@@ -1,0 +1,1822 @@
+[
+  {
+    "F_mmm_m": "tau * exp(-2*pi*i*a*b/n)",
+    "center": {
+      "Lagrangian_support": "X_(0,+) + X_(0,-) + sum_{b != 0} Y_(0,b)",
+      "boundary_rank": 3,
+      "canonical_Lagrangian_dimension": 4,
+      "confined_boundary_labels": [
+        "1",
+        "m"
+      ],
+      "dimension": 16,
+      "dimension_multiplicities": {
+        "1": 4,
+        "2": 1,
+        "sqrt(2)": 4
+      },
+      "local_child": "Vec",
+      "rank": 9,
+      "restriction": "X_(a,epsilon)->a; Y_(a,b)->a+b (direct sum); Z_(rho,Delta)->m"
+    },
+    "checks": {
+      "Fourier_F_unitarity": true,
+      "associativity_scalar_equalities": 81,
+      "dimension_equations": 0,
+      "rank": 3,
+      "rigidity": true,
+      "unit": true
+    },
+    "chi_exponent_mod_n": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "construction": "Tambara-Yamagami bicharacter and tau construction",
+    "dimensions": [
+      "1",
+      "1",
+      "sqrt(2)"
+    ],
+    "fusion_tensor": [
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "global_dimension": 4,
+    "grade": "CATEGORY_INVARIANTS",
+    "name": "TY(Z2,chi=standard,tau=1/sqrt(2))",
+    "tau_sign": 1,
+    "tau_squared": "1/2"
+  },
+  {
+    "F_mmm_m": "tau * exp(-2*pi*i*a*b/n)",
+    "center": {
+      "Lagrangian_support": "X_(0,+) + X_(0,-) + sum_{b != 0} Y_(0,b)",
+      "boundary_rank": 3,
+      "canonical_Lagrangian_dimension": 4,
+      "confined_boundary_labels": [
+        "1",
+        "m"
+      ],
+      "dimension": 16,
+      "dimension_multiplicities": {
+        "1": 4,
+        "2": 1,
+        "sqrt(2)": 4
+      },
+      "local_child": "Vec",
+      "rank": 9,
+      "restriction": "X_(a,epsilon)->a; Y_(a,b)->a+b (direct sum); Z_(rho,Delta)->m"
+    },
+    "checks": {
+      "Fourier_F_unitarity": true,
+      "associativity_scalar_equalities": 81,
+      "dimension_equations": 0,
+      "rank": 3,
+      "rigidity": true,
+      "unit": true
+    },
+    "chi_exponent_mod_n": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "construction": "Tambara-Yamagami bicharacter and tau construction",
+    "dimensions": [
+      "1",
+      "1",
+      "sqrt(2)"
+    ],
+    "fusion_tensor": [
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "global_dimension": 4,
+    "grade": "CATEGORY_INVARIANTS",
+    "name": "TY(Z2,chi=standard,tau=-1/sqrt(2))",
+    "tau_sign": -1,
+    "tau_squared": "1/2"
+  },
+  {
+    "F_mmm_m": "tau * exp(-2*pi*i*a*b/n)",
+    "center": {
+      "Lagrangian_support": "X_(0,+) + X_(0,-) + sum_{b != 0} Y_(0,b)",
+      "boundary_rank": 4,
+      "canonical_Lagrangian_dimension": 6,
+      "confined_boundary_labels": [
+        "1",
+        "2",
+        "m"
+      ],
+      "dimension": 36,
+      "dimension_multiplicities": {
+        "1": 6,
+        "2": 3,
+        "sqrt(3)": 6
+      },
+      "local_child": "Vec",
+      "rank": 15,
+      "restriction": "X_(a,epsilon)->a; Y_(a,b)->a+b (direct sum); Z_(rho,Delta)->m"
+    },
+    "checks": {
+      "Fourier_F_unitarity": true,
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "chi_exponent_mod_n": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        2,
+        1
+      ]
+    ],
+    "construction": "Tambara-Yamagami bicharacter and tau construction",
+    "dimensions": [
+      "1",
+      "1",
+      "1",
+      "sqrt(3)"
+    ],
+    "fusion_tensor": [
+      [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "global_dimension": 6,
+    "grade": "CATEGORY_INVARIANTS",
+    "name": "TY(Z3,chi=standard,tau=1/sqrt(3))",
+    "tau_sign": 1,
+    "tau_squared": "1/3"
+  },
+  {
+    "F_mmm_m": "tau * exp(-2*pi*i*a*b/n)",
+    "center": {
+      "Lagrangian_support": "X_(0,+) + X_(0,-) + sum_{b != 0} Y_(0,b)",
+      "boundary_rank": 4,
+      "canonical_Lagrangian_dimension": 6,
+      "confined_boundary_labels": [
+        "1",
+        "2",
+        "m"
+      ],
+      "dimension": 36,
+      "dimension_multiplicities": {
+        "1": 6,
+        "2": 3,
+        "sqrt(3)": 6
+      },
+      "local_child": "Vec",
+      "rank": 15,
+      "restriction": "X_(a,epsilon)->a; Y_(a,b)->a+b (direct sum); Z_(rho,Delta)->m"
+    },
+    "checks": {
+      "Fourier_F_unitarity": true,
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "chi_exponent_mod_n": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        2,
+        1
+      ]
+    ],
+    "construction": "Tambara-Yamagami bicharacter and tau construction",
+    "dimensions": [
+      "1",
+      "1",
+      "1",
+      "sqrt(3)"
+    ],
+    "fusion_tensor": [
+      [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "global_dimension": 6,
+    "grade": "CATEGORY_INVARIANTS",
+    "name": "TY(Z3,chi=standard,tau=-1/sqrt(3))",
+    "tau_sign": -1,
+    "tau_squared": "1/3"
+  },
+  {
+    "F_mmm_m": "tau * exp(-2*pi*i*a*b/n)",
+    "center": {
+      "Lagrangian_support": "X_(0,+) + X_(0,-) + sum_{b != 0} Y_(0,b)",
+      "boundary_rank": 5,
+      "canonical_Lagrangian_dimension": 8,
+      "confined_boundary_labels": [
+        "1",
+        "2",
+        "3",
+        "m"
+      ],
+      "dimension": 64,
+      "dimension_multiplicities": {
+        "1": 8,
+        "2": 6,
+        "sqrt(4)": 8
+      },
+      "local_child": "Vec",
+      "rank": 22,
+      "restriction": "X_(a,epsilon)->a; Y_(a,b)->a+b (direct sum); Z_(rho,Delta)->m"
+    },
+    "checks": {
+      "Fourier_F_unitarity": true,
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "chi_exponent_mod_n": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        2,
+        0,
+        2
+      ],
+      [
+        0,
+        3,
+        2,
+        1
+      ]
+    ],
+    "construction": "Tambara-Yamagami bicharacter and tau construction",
+    "dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "sqrt(4)"
+    ],
+    "fusion_tensor": [
+      [
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "global_dimension": 8,
+    "grade": "CATEGORY_INVARIANTS",
+    "name": "TY(Z4,chi=standard,tau=1/sqrt(4))",
+    "tau_sign": 1,
+    "tau_squared": "1/4"
+  },
+  {
+    "F_mmm_m": "tau * exp(-2*pi*i*a*b/n)",
+    "center": {
+      "Lagrangian_support": "X_(0,+) + X_(0,-) + sum_{b != 0} Y_(0,b)",
+      "boundary_rank": 5,
+      "canonical_Lagrangian_dimension": 8,
+      "confined_boundary_labels": [
+        "1",
+        "2",
+        "3",
+        "m"
+      ],
+      "dimension": 64,
+      "dimension_multiplicities": {
+        "1": 8,
+        "2": 6,
+        "sqrt(4)": 8
+      },
+      "local_child": "Vec",
+      "rank": 22,
+      "restriction": "X_(a,epsilon)->a; Y_(a,b)->a+b (direct sum); Z_(rho,Delta)->m"
+    },
+    "checks": {
+      "Fourier_F_unitarity": true,
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "chi_exponent_mod_n": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        2,
+        0,
+        2
+      ],
+      [
+        0,
+        3,
+        2,
+        1
+      ]
+    ],
+    "construction": "Tambara-Yamagami bicharacter and tau construction",
+    "dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "sqrt(4)"
+    ],
+    "fusion_tensor": [
+      [
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "global_dimension": 8,
+    "grade": "CATEGORY_INVARIANTS",
+    "name": "TY(Z4,chi=standard,tau=-1/sqrt(4))",
+    "tau_sign": -1,
+    "tau_squared": "1/4"
+  },
+  {
+    "F_mmm_m": "tau * exp(-2*pi*i*a*b/n)",
+    "center": {
+      "Lagrangian_support": "X_(0,+) + X_(0,-) + sum_{b != 0} Y_(0,b)",
+      "boundary_rank": 6,
+      "canonical_Lagrangian_dimension": 10,
+      "confined_boundary_labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "m"
+      ],
+      "dimension": 100,
+      "dimension_multiplicities": {
+        "1": 10,
+        "2": 10,
+        "sqrt(5)": 10
+      },
+      "local_child": "Vec",
+      "rank": 30,
+      "restriction": "X_(a,epsilon)->a; Y_(a,b)->a+b (direct sum); Z_(rho,Delta)->m"
+    },
+    "checks": {
+      "Fourier_F_unitarity": true,
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "chi_exponent_mod_n": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        0,
+        2,
+        4,
+        1,
+        3
+      ],
+      [
+        0,
+        3,
+        1,
+        4,
+        2
+      ],
+      [
+        0,
+        4,
+        3,
+        2,
+        1
+      ]
+    ],
+    "construction": "Tambara-Yamagami bicharacter and tau construction",
+    "dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "sqrt(5)"
+    ],
+    "fusion_tensor": [
+      [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "global_dimension": 10,
+    "grade": "CATEGORY_INVARIANTS",
+    "name": "TY(Z5,chi=standard,tau=1/sqrt(5))",
+    "tau_sign": 1,
+    "tau_squared": "1/5"
+  },
+  {
+    "F_mmm_m": "tau * exp(-2*pi*i*a*b/n)",
+    "center": {
+      "Lagrangian_support": "X_(0,+) + X_(0,-) + sum_{b != 0} Y_(0,b)",
+      "boundary_rank": 6,
+      "canonical_Lagrangian_dimension": 10,
+      "confined_boundary_labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "m"
+      ],
+      "dimension": 100,
+      "dimension_multiplicities": {
+        "1": 10,
+        "2": 10,
+        "sqrt(5)": 10
+      },
+      "local_child": "Vec",
+      "rank": 30,
+      "restriction": "X_(a,epsilon)->a; Y_(a,b)->a+b (direct sum); Z_(rho,Delta)->m"
+    },
+    "checks": {
+      "Fourier_F_unitarity": true,
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "chi_exponent_mod_n": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        0,
+        2,
+        4,
+        1,
+        3
+      ],
+      [
+        0,
+        3,
+        1,
+        4,
+        2
+      ],
+      [
+        0,
+        4,
+        3,
+        2,
+        1
+      ]
+    ],
+    "construction": "Tambara-Yamagami bicharacter and tau construction",
+    "dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "sqrt(5)"
+    ],
+    "fusion_tensor": [
+      [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "global_dimension": 10,
+    "grade": "CATEGORY_INVARIANTS",
+    "name": "TY(Z5,chi=standard,tau=-1/sqrt(5))",
+    "tau_sign": -1,
+    "tau_squared": "1/5"
+  }
+]

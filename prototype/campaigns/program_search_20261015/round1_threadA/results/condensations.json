@@ -1,0 +1,6363 @@
+[
+  {
+    "name": "SU2_D_4",
+    "parent": "SU(2)_4",
+    "child": "D-type local SU(2)_4",
+    "algebra_dimension": "2",
+    "parent_rank": 5,
+    "local_rank": 3,
+    "module_rank": 4,
+    "confined_rank": 1,
+    "parent_FPdim": "12",
+    "local_FPdim": "3",
+    "parent_gsd": [
+      5,
+      35,
+      329,
+      3611,
+      42065,
+      499955
+    ],
+    "local_gsd": [
+      3,
+      9,
+      27,
+      81,
+      243,
+      729
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_labels": [
+      0,
+      4
+    ],
+    "local_dimensions": [
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "-z**6 + 2*z**2"
+    ],
+    "source": "ADE: type D at k divisible by 4"
+  },
+  {
+    "name": "SU2_D_8",
+    "parent": "SU(2)_8",
+    "child": "D-type local SU(2)_8",
+    "algebra_dimension": "2",
+    "parent_rank": 9,
+    "local_rank": 4,
+    "module_rank": 6,
+    "confined_rank": 2,
+    "parent_FPdim": "-20*z**12 + 20*z**8 + 40",
+    "local_FPdim": "-5*z**12 + 5*z**8 + 10",
+    "parent_gsd": [
+      9,
+      165,
+      6105,
+      294525,
+      15130225,
+      788483125
+    ],
+    "local_gsd": [
+      4,
+      25,
+      225,
+      2500,
+      30625,
+      390625
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_labels": [
+      0,
+      8
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**12 + z**8 + 2",
+      "-z**12 + z**8 + 1",
+      "-z**12 + z**8 + 1"
+    ],
+    "confined_dimensions": [
+      "-z**14 + z**10 - z**6 + 2*z**2",
+      "-2*z**14 + z**10 + 2*z**2"
+    ],
+    "source": "ADE: type D at k divisible by 4"
+  },
+  {
+    "name": "SU2_D_12",
+    "parent": "SU(2)_12",
+    "child": "D-type local SU(2)_12",
+    "algebra_dimension": "2",
+    "parent_rank": 13,
+    "local_rank": 5,
+    "module_rank": 8,
+    "confined_rank": 3,
+    "parent_FPdim": "-56*z**20 + 28*z**16 - 28*z**12 + 56*z**8 + 84",
+    "local_FPdim": "-14*z**20 + 7*z**16 - 7*z**12 + 14*z**8 + 21",
+    "parent_gsd": [
+      13,
+      455,
+      43953,
+      5770583,
+      802918753,
+      113077051815
+    ],
+    "local_gsd": [
+      5,
+      56,
+      1372,
+      44933,
+      1565452,
+      55177381
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_labels": [
+      0,
+      12
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**20 + z**16 - z**12 + z**8 + 2",
+      "-2*z**20 + z**16 - z**12 + 2*z**8 + 2",
+      "-z**20 + z**8 + 1",
+      "-z**20 + z**8 + 1"
+    ],
+    "confined_dimensions": [
+      "-z**22 + z**18 - z**14 + z**10 - z**6 + 2*z**2",
+      "-2*z**22 + z**18 - z**14 + z**10 + 2*z**2",
+      "-2*z**22 - z**14 + 2*z**10 + 2*z**2"
+    ],
+    "source": "ADE: type D at k divisible by 4"
+  },
+  {
+    "name": "SU2_D_16",
+    "parent": "SU(2)_16",
+    "child": "D-type local SU(2)_16",
+    "algebra_dimension": "2",
+    "parent_rank": 17,
+    "local_rank": 6,
+    "module_rank": 10,
+    "confined_rank": 4,
+    "parent_FPdim": "-72*z**20 - 36*z**16 + 108*z**8 + 108*z**4 + 108",
+    "local_FPdim": "-18*z**20 - 9*z**16 + 27*z**8 + 27*z**4 + 27",
+    "parent_gsd": [
+      17,
+      969,
+      194769,
+      54218457,
+      15946322337,
+      4742927091369
+    ],
+    "local_gsd": [
+      6,
+      108,
+      5832,
+      417717,
+      31020408,
+      2313362673
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_labels": [
+      0,
+      16
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**20 + z**8 + z**4 + 1",
+      "-z**20 - z**16 + 2*z**8 + 2*z**4 + 1",
+      "-z**20 - z**16 + 2*z**8 + 2*z**4 + 2",
+      "-z**20 + z**8 + z**4 + 1",
+      "-z**20 + z**8 + z**4 + 1"
+    ],
+    "confined_dimensions": [
+      "-z**22 + z**10 + z**2",
+      "-z**22 - z**18 + z**10 + 2*z**6 + z**2",
+      "-z**22 - z**18 - z**14 + 2*z**10 + 2*z**6 + 2*z**2",
+      "-2*z**22 - z**18 + 2*z**10 + 2*z**6 + 2*z**2"
+    ],
+    "source": "ADE: type D at k divisible by 4"
+  },
+  {
+    "name": "SU2_D_20",
+    "parent": "SU(2)_20",
+    "child": "D-type local SU(2)_20",
+    "algebra_dimension": "2",
+    "parent_rank": 21,
+    "local_rank": 7,
+    "module_rank": 12,
+    "confined_rank": 5,
+    "parent_FPdim": "-176*z**36 + 44*z**32 - 132*z**28 + 88*z**24 - 88*z**20 + 132*z**16 - 44*z**12 + 176*z**8 + 220",
+    "local_FPdim": "-44*z**36 + 11*z**32 - 33*z**28 + 22*z**24 - 22*z**20 + 33*z**16 - 11*z**12 + 44*z**8 + 55",
+    "parent_gsd": [
+      21,
+      1771,
+      642873,
+      326426419,
+      174796219697,
+      94617535280411
+    ],
+    "local_gsd": [
+      7,
+      187,
+      18997,
+      2510266,
+      339978661,
+      46150291407
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_labels": [
+      0,
+      20
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**36 + z**32 - z**28 + z**24 - z**20 + z**16 - z**12 + z**8 + 2",
+      "-2*z**36 + z**32 - z**28 + z**24 - z**20 + z**16 - z**12 + 2*z**8 + 2",
+      "-2*z**36 - z**28 + z**24 - z**20 + z**16 + 2*z**8 + 2",
+      "-2*z**36 - 2*z**28 + z**24 - z**20 + 2*z**16 + 2*z**8 + 2",
+      "-z**36 - z**28 + z**16 + z**8 + 1",
+      "-z**36 - z**28 + z**16 + z**8 + 1"
+    ],
+    "confined_dimensions": [
+      "-z**38 + z**34 - z**30 + z**26 - z**22 + z**18 - z**14 + z**10 - z**6 + 2*z**2",
+      "-2*z**38 + z**34 - z**30 + z**26 - z**22 + z**18 - z**14 + z**10 + 2*z**2",
+      "-2*z**38 - z**30 + z**26 - z**22 + z**18 - z**14 + 2*z**10 + 2*z**2",
+      "-2*z**38 - 2*z**30 + z**26 - z**22 + z**18 + 2*z**10 + 2*z**2",
+      "-2*z**38 - 2*z**30 - z**22 + 2*z**18 + 2*z**10 + 2*z**2"
+    ],
+    "source": "ADE: type D at k divisible by 4"
+  },
+  {
+    "name": "SU2_D_24",
+    "parent": "SU(2)_24",
+    "child": "D-type local SU(2)_24",
+    "algebra_dimension": "2",
+    "parent_rank": 25,
+    "local_rank": 8,
+    "module_rank": 14,
+    "confined_rank": 6,
+    "parent_FPdim": "-260*z**44 + 52*z**40 - 208*z**36 + 104*z**32 - 156*z**28 + 156*z**24 - 104*z**20 + 208*z**16 - 52*z**12 + 260*z**8 + 312",
+    "local_FPdim": "-65*z**44 + 13*z**40 - 52*z**36 + 26*z**32 - 39*z**28 + 39*z**24 - 26*z**20 + 52*z**16 - 13*z**12 + 65*z**8 + 78",
+    "parent_gsd": [
+      25,
+      2925,
+      1741545,
+      1458950805,
+      1287458620305,
+      1148207052114525
+    ],
+    "local_gsd": [
+      8,
+      299,
+      51207,
+      11215685,
+      2504199919,
+      560059475079
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_labels": [
+      0,
+      24
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**44 + z**40 - z**36 + z**32 - z**28 + z**24 - z**20 + z**16 - z**12 + z**8 + 2",
+      "-2*z**44 + z**40 - z**36 + z**32 - z**28 + z**24 - z**20 + z**16 - z**12 + 2*z**8 + 2",
+      "-2*z**44 - z**36 + z**32 - z**28 + z**24 - z**20 + z**16 + 2*z**8 + 2",
+      "-2*z**44 - 2*z**36 + z**32 - z**28 + z**24 - z**20 + 2*z**16 + 2*z**8 + 2",
+      "-2*z**44 - 2*z**36 - z**28 + z**24 + 2*z**16 + 2*z**8 + 2",
+      "-z**44 - z**36 - z**28 + z**24 + z**16 + z**8 + 1",
+      "-z**44 - z**36 - z**28 + z**24 + z**16 + z**8 + 1"
+    ],
+    "confined_dimensions": [
+      "-z**46 + z**42 - z**38 + z**34 - z**30 + z**26 - z**22 + z**18 - z**14 + z**10 - z**6 + 2*z**2",
+      "-2*z**46 + z**42 - z**38 + z**34 - z**30 + z**26 - z**22 + z**18 - z**14 + z**10 + 2*z**2",
+      "-2*z**46 - z**38 + z**34 - z**30 + z**26 - z**22 + z**18 - z**14 + 2*z**10 + 2*z**2",
+      "-2*z**46 - 2*z**38 + z**34 - z**30 + z**26 - z**22 + z**18 + 2*z**10 + 2*z**2",
+      "-2*z**46 - 2*z**38 - z**30 + z**26 - z**22 + 2*z**18 + 2*z**10 + 2*z**2",
+      "-2*z**46 - 2*z**38 - 2*z**30 + z**26 + 2*z**18 + 2*z**10 + 2*z**2"
+    ],
+    "source": "ADE: type D at k divisible by 4"
+  },
+  {
+    "name": "SU2_D_28",
+    "parent": "SU(2)_28",
+    "child": "D-type local SU(2)_28",
+    "algebra_dimension": "2",
+    "parent_rank": 29,
+    "local_rank": 9,
+    "module_rank": 16,
+    "confined_rank": 7,
+    "parent_FPdim": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+    "local_FPdim": "-45*z**28 - 75*z**24 - 45*z**20 + 30*z**16 + 90*z**12 + 135*z**8 + 120*z**4 + 60",
+    "parent_gsd": [
+      29,
+      4495,
+      4094945,
+      5268432175,
+      7134643148225,
+      9763321969399375
+    ],
+    "local_gsd": [
+      9,
+      450,
+      120150,
+      40500000,
+      13878033750,
+      4762329187500
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_labels": [
+      0,
+      28
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**28 - z**24 + z**16 + z**12 + z**8 + z**4",
+      "-z**24 - z**20 + z**12 + 2*z**8 + 2*z**4 + 1",
+      "-z**28 - z**24 - z**20 + 2*z**12 + 3*z**8 + 2*z**4 + 1",
+      "-z**28 - 2*z**24 - z**20 + z**16 + 2*z**12 + 3*z**8 + 3*z**4 + 1",
+      "-z**28 - 2*z**24 - z**20 + z**16 + 2*z**12 + 3*z**8 + 3*z**4 + 2",
+      "-2*z**28 - 2*z**24 - z**20 + z**16 + 3*z**12 + 4*z**8 + 3*z**4 + 1",
+      "-z**24 - z**20 + z**12 + 2*z**8 + 2*z**4 + 1",
+      "-z**24 - z**20 + z**12 + 2*z**8 + 2*z**4 + 1"
+    ],
+    "confined_dimensions": [
+      "-z**30 - z**26 + z**18 + z**14 + z**10",
+      "-z**26 - z**22 + z**14 + z**10 + 2*z**6 + z**2",
+      "-z**30 - z**26 - z**22 + z**14 + 3*z**10 + 2*z**6 + z**2",
+      "-z**30 - 2*z**26 - z**22 + 2*z**14 + 3*z**10 + 3*z**6 + z**2",
+      "-z**30 - 2*z**26 - 2*z**22 + z**18 + 2*z**14 + 3*z**10 + 3*z**6 + 2*z**2",
+      "-2*z**30 - 3*z**26 - z**22 + z**18 + 3*z**14 + 4*z**10 + 3*z**6 + z**2",
+      "-z**30 - 2*z**26 - 2*z**22 + 2*z**14 + 4*z**10 + 4*z**6 + 2*z**2"
+    ],
+    "source": "ADE: type D at k divisible by 4"
+  },
+  {
+    "name": "SU2_D_32",
+    "parent": "SU(2)_32",
+    "child": "D-type local SU(2)_32",
+    "algebra_dimension": "2",
+    "parent_rank": 33,
+    "local_rank": 10,
+    "module_rank": 18,
+    "confined_rank": 8,
+    "parent_FPdim": "-476*z**60 + 68*z**56 - 408*z**52 + 136*z**48 - 340*z**44 + 204*z**40 - 272*z**36 + 272*z**32 - 204*z**28 + 340*z**24 - 136*z**20 + 408*z**16 - 68*z**12 + 476*z**8 + 544",
+    "local_FPdim": "-119*z**60 + 17*z**56 - 102*z**52 + 34*z**48 - 85*z**44 + 51*z**40 - 68*z**36 + 68*z**32 - 51*z**28 + 85*z**24 - 34*z**20 + 102*z**16 - 17*z**12 + 119*z**8 + 136",
+    "parent_gsd": [
+      33,
+      6545,
+      8656417,
+      16209603377,
+      31932828563009,
+      63562044158011985
+    ],
+    "local_gsd": [
+      10,
+      646,
+      253742,
+      124613332,
+      62116739246,
+      31004519959376
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_labels": [
+      0,
+      32
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**60 + z**56 - z**52 + z**48 - z**44 + z**40 - z**36 + z**32 - z**28 + z**24 - z**20 + z**16 - z**12 + z**8 + 2",
+      "-2*z**60 + z**56 - z**52 + z**48 - z**44 + z**40 - z**36 + z**32 - z**28 + z**24 - z**20 + z**16 - z**12 + 2*z**8 + 2",
+      "-2*z**60 - z**52 + z**48 - z**44 + z**40 - z**36 + z**32 - z**28 + z**24 - z**20 + z**16 + 2*z**8 + 2",
+      "-2*z**60 - 2*z**52 + z**48 - z**44 + z**40 - z**36 + z**32 - z**28 + z**24 - z**20 + 2*z**16 + 2*z**8 + 2",
+      "-2*z**60 - 2*z**52 - z**44 + z**40 - z**36 + z**32 - z**28 + z**24 + 2*z**16 + 2*z**8 + 2",
+      "-2*z**60 - 2*z**52 - 2*z**44 + z**40 - z**36 + z**32 - z**28 + 2*z**24 + 2*z**16 + 2*z**8 + 2",
+      "-2*z**60 - 2*z**52 - 2*z**44 - z**36 + z**32 + 2*z**24 + 2*z**16 + 2*z**8 + 2",
+      "-z**60 - z**52 - z**44 - z**36 + z**32 + z**24 + z**16 + z**8 + 1",
+      "-z**60 - z**52 - z**44 - z**36 + z**32 + z**24 + z**16 + z**8 + 1"
+    ],
+    "confined_dimensions": [
+      "-z**62 + z**58 - z**54 + z**50 - z**46 + z**42 - z**38 + z**34 - z**30 + z**26 - z**22 + z**18 - z**14 + z**10 - z**6 + 2*z**2",
+      "-2*z**62 + z**58 - z**54 + z**50 - z**46 + z**42 - z**38 + z**34 - z**30 + z**26 - z**22 + z**18 - z**14 + z**10 + 2*z**2",
+      "-2*z**62 - z**54 + z**50 - z**46 + z**42 - z**38 + z**34 - z**30 + z**26 - z**22 + z**18 - z**14 + 2*z**10 + 2*z**2",
+      "-2*z**62 - 2*z**54 + z**50 - z**46 + z**42 - z**38 + z**34 - z**30 + z**26 - z**22 + z**18 + 2*z**10 + 2*z**2",
+      "-2*z**62 - 2*z**54 - z**46 + z**42 - z**38 + z**34 - z**30 + z**26 - z**22 + 2*z**18 + 2*z**10 + 2*z**2",
+      "-2*z**62 - 2*z**54 - 2*z**46 + z**42 - z**38 + z**34 - z**30 + z**26 + 2*z**18 + 2*z**10 + 2*z**2",
+      "-2*z**62 - 2*z**54 - 2*z**46 - z**38 + z**34 - z**30 + 2*z**26 + 2*z**18 + 2*z**10 + 2*z**2",
+      "-2*z**62 - 2*z**54 - 2*z**46 - 2*z**38 + z**34 + 2*z**26 + 2*z**18 + 2*z**10 + 2*z**2"
+    ],
+    "source": "ADE: type D at k divisible by 4"
+  },
+  {
+    "name": "SU2_E6",
+    "parent": "SU(2)_10",
+    "child": "Ising (Spin(5)_1)",
+    "algebra_dimension": "-z**12 + 2*z**4 + 3",
+    "parent_rank": 11,
+    "local_rank": 3,
+    "module_rank": 6,
+    "confined_rank": 3,
+    "parent_FPdim": "-24*z**12 + 48*z**4 + 48",
+    "local_FPdim": "4",
+    "parent_gsd": [
+      11,
+      286,
+      17732,
+      1470040,
+      129443600,
+      11546375776
+    ],
+    "local_gsd": [
+      3,
+      10,
+      36,
+      136,
+      528,
+      2080
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "branching_blocks": [
+      [
+        0,
+        6
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        4,
+        10
+      ]
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**10 + z**6 + z**2",
+      "1"
+    ],
+    "confined_dimensions": [
+      "-z**14 + z**6 + z**2",
+      "-z**12 + 2*z**4 + 1",
+      "-z**14 + z**6 + z**2"
+    ],
+    "source": "ADE connected étale E6/E8; E7 is not a new commutative extension"
+  },
+  {
+    "name": "SU2_E8",
+    "parent": "SU(2)_28",
+    "child": "Fibonacci (G2_1)",
+    "algebra_dimension": "-2*z**28 - 4*z**24 - 2*z**20 + 2*z**16 + 4*z**12 + 6*z**8 + 6*z**4 + 6",
+    "parent_rank": 29,
+    "local_rank": 2,
+    "module_rank": 8,
+    "confined_rank": 6,
+    "parent_FPdim": "-180*z**28 - 300*z**24 - 180*z**20 + 120*z**16 + 360*z**12 + 540*z**8 + 480*z**4 + 240",
+    "local_FPdim": "-z**28 + z**12 + z**8 + 2",
+    "parent_gsd": [
+      29,
+      4495,
+      4094945,
+      5268432175,
+      7134643148225,
+      9763321969399375
+    ],
+    "local_gsd": [
+      2,
+      5,
+      15,
+      50,
+      175,
+      625
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "branching_blocks": [
+      [
+        0,
+        10,
+        18,
+        28
+      ],
+      [
+        6,
+        12,
+        16,
+        22
+      ]
+    ],
+    "local_dimensions": [
+      "1",
+      "-z**28 + z**12 + z**8"
+    ],
+    "confined_dimensions": [
+      "-z**30 - z**26 + z**14 + 2*z**10 + z**6",
+      "-z**24 - z**20 + z**12 + 2*z**8 + 2*z**4 + 1",
+      "-z**26 - z**22 + z**14 + z**10 + 2*z**6 + z**2",
+      "-z**28 - z**24 + z**16 + z**12 + z**8 + z**4",
+      "-z**30 - z**26 + z**18 + z**14 + z**10",
+      "-z**22 + z**10 + z**6 + z**2"
+    ],
+    "source": "ADE connected étale E6/E8; E7 is not a new commutative extension"
+  },
+  {
+    "name": "SU3_Z3_3",
+    "parent": "SU(3)_3",
+    "child": "SU(3)_3/Z3",
+    "algebra_dimension": "3",
+    "parent_rank": 10,
+    "local_rank": 4,
+    "module_rank": 6,
+    "confined_rank": 2,
+    "parent_FPdim": "36",
+    "local_FPdim": "4",
+    "parent_gsd": [
+      10,
+      166,
+      4390,
+      144406,
+      5078470,
+      181753846
+    ],
+    "local_gsd": [
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "2",
+      "2"
+    ],
+    "source": "Bosonic simple-current extension"
+  },
+  {
+    "name": "SU3_embedding_5",
+    "parent": "SU(3)_5",
+    "child": "SU(6)_1",
+    "algebra_dimension": "-2*z**10 + 2*z**6 + 2*z**2 + 4",
+    "parent_rank": 21,
+    "local_rank": 6,
+    "module_rank": 12,
+    "confined_rank": 6,
+    "parent_FPdim": "-96*z**10 + 96*z**6 + 96*z**2 + 144",
+    "local_FPdim": "6",
+    "parent_gsd": [
+      21,
+      1332,
+      252720,
+      66443328,
+      18411639552,
+      5143011812352
+    ],
+    "local_gsd": [
+      6,
+      36,
+      216,
+      1296,
+      7776,
+      46656
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "branching_blocks": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      [
+        [
+          1,
+          2
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    ],
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": null,
+    "source": "Conformal embedding SU(3)_5 ⊂ SU(6)_1 or SU(3)_9 ⊂ E6_1",
+    "limitation": "Full confined dimensions not reconstructed; module rank is trace(bb^t)=12"
+  },
+  {
+    "name": "SU3_Z3_6",
+    "parent": "SU(3)_6",
+    "child": "SU(3)_6/Z3",
+    "algebra_dimension": "3",
+    "parent_rank": 28,
+    "local_rank": 6,
+    "module_rank": 12,
+    "confined_rank": 6,
+    "parent_FPdim": "-162*z**15 - 81*z**12 + 243*z**6 + 243*z**3 + 243",
+    "local_FPdim": "-18*z**15 - 9*z**12 + 27*z**6 + 27*z**3 + 27",
+    "parent_gsd": [
+      28,
+      3168,
+      1436940,
+      916205013,
+      610933419900,
+      409850585690193
+    ],
+    "local_gsd": [
+      6,
+      108,
+      5832,
+      417717,
+      31020408,
+      2313362673
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "-z**15 - z**12 + 2*z**6 + 2*z**3 + 1",
+      "-z**15 - z**12 + 2*z**6 + 2*z**3 + 2",
+      "-z**15 + z**6 + z**3 + 1",
+      "-z**15 + z**6 + z**3 + 1",
+      "-z**15 + z**6 + z**3 + 1"
+    ],
+    "confined_dimensions": [
+      "-z**12 + z**6 + z**3 + 1",
+      "-z**15 + z**6 + z**3 + 2",
+      "-z**15 + z**6 + z**3 + 2",
+      "-z**12 + z**6 + z**3 + 1",
+      "-2*z**15 - z**12 + 3*z**6 + 3*z**3 + 2",
+      "-2*z**15 - z**12 + 3*z**6 + 3*z**3 + 2"
+    ],
+    "source": "Bosonic simple-current extension"
+  },
+  {
+    "name": "SU3_Z3_9",
+    "parent": "SU(3)_9",
+    "child": "SU(3)_9/Z3",
+    "algebra_dimension": "3",
+    "parent_rank": 55,
+    "local_rank": 9,
+    "module_rank": 21,
+    "confined_rank": 12,
+    "parent_FPdim": "-1728*z**18 + 3456*z**6 + 3024",
+    "local_FPdim": "-192*z**18 + 384*z**6 + 336",
+    "parent_gsd": [
+      55,
+      27313,
+      113236555,
+      656813899945,
+      3934779022458835,
+      23662090968771508033
+    ],
+    "local_gsd": [
+      9,
+      771,
+      448521,
+      298844187,
+      199777321041,
+      133561621414131
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "-2*z**18 + 4*z**6 + 3",
+      "-2*z**18 + 4*z**6 + 3",
+      "-2*z**18 + 4*z**6 + 3",
+      "-4*z**18 + 8*z**6 + 7",
+      "-4*z**18 + 8*z**6 + 8",
+      "-2*z**18 + 4*z**6 + 3",
+      "-2*z**18 + 4*z**6 + 3",
+      "-2*z**18 + 4*z**6 + 3"
+    ],
+    "confined_dimensions": [
+      "-z**18 + 2*z**6 + 1",
+      "-z**18 + 2*z**6 + 3",
+      "-2*z**18 + 4*z**6 + 4",
+      "-2*z**18 + 4*z**6 + 4",
+      "-z**18 + 2*z**6 + 3",
+      "-z**18 + 2*z**6 + 1",
+      "-3*z**18 + 6*z**6 + 5",
+      "-4*z**18 + 8*z**6 + 6",
+      "-4*z**18 + 8*z**6 + 6",
+      "-3*z**18 + 6*z**6 + 5",
+      "-5*z**18 + 10*z**6 + 9",
+      "-5*z**18 + 10*z**6 + 9"
+    ],
+    "source": "Bosonic simple-current extension"
+  },
+  {
+    "name": "SU3_embedding_9",
+    "parent": "SU(3)_9",
+    "child": "E6_1",
+    "algebra_dimension": "-12*z**18 + 24*z**6 + 24",
+    "parent_rank": 55,
+    "local_rank": 3,
+    "module_rank": 12,
+    "confined_rank": 9,
+    "parent_FPdim": "-1728*z**18 + 3456*z**6 + 3024",
+    "local_FPdim": "3",
+    "parent_gsd": [
+      55,
+      27313,
+      113236555,
+      656813899945,
+      3934779022458835,
+      23662090968771508033
+    ],
+    "local_gsd": [
+      3,
+      9,
+      27,
+      81,
+      243,
+      729
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "branching_blocks": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          9,
+          0
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    ],
+    "local_dimensions": [
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": null,
+    "source": "Conformal embedding SU(3)_5 ⊂ SU(6)_1 or SU(3)_9 ⊂ E6_1",
+    "limitation": "Full confined dimensions not reconstructed; module rank is trace(bb^t)=12"
+  },
+  {
+    "name": "SU3_Z3_12",
+    "parent": "SU(3)_12",
+    "child": "SU(3)_12/Z3",
+    "algebra_dimension": "3",
+    "parent_rank": 91,
+    "local_rank": 13,
+    "module_rank": 33,
+    "confined_rank": 20,
+    "parent_FPdim": "-4050*z**21 - 7425*z**18 - 4725*z**15 + 2700*z**12 + 8775*z**9 + 13500*z**6 + 12150*z**3 + 6075",
+    "local_FPdim": "-450*z**21 - 825*z**18 - 525*z**15 + 300*z**12 + 975*z**9 + 1500*z**6 + 1350*z**3 + 675",
+    "parent_gsd": [
+      91,
+      150280,
+      3616784680,
+      119624358108700,
+      4066887691405803400,
+      138693383533859257716250
+    ],
+    "local_gsd": [
+      13,
+      4140,
+      14388260,
+      54478595100,
+      206517258217300,
+      782880083935698750
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "z**21 - z**18 - 2*z**15 - z**12 + z**9 + 3*z**6 + 3*z**3 + 3",
+      "-2*z**21 - 3*z**18 - z**15 + 2*z**12 + 3*z**9 + 4*z**6 + 4*z**3 + 2",
+      "z**21 - z**18 - 2*z**15 - z**12 + z**9 + 3*z**6 + 3*z**3 + 3",
+      "2*z**21 - z**18 - 2*z**15 - z**12 + 2*z**6 + 3*z**3 + 4",
+      "-2*z**21 - 4*z**18 - 3*z**15 + z**12 + 5*z**9 + 8*z**6 + 7*z**3 + 4",
+      "-2*z**21 - 4*z**18 - 3*z**15 + z**12 + 5*z**9 + 8*z**6 + 7*z**3 + 4",
+      "-4*z**18 - 3*z**15 + z**12 + 3*z**9 + 6*z**6 + 7*z**3 + 6",
+      "-5*z**21 - 7*z**18 - 4*z**15 + 3*z**12 + 9*z**9 + 13*z**6 + 11*z**3 + 3",
+      "-5*z**21 - 7*z**18 - 4*z**15 + 3*z**12 + 9*z**9 + 13*z**6 + 11*z**3 + 4",
+      "-3*z**21 - 3*z**18 - z**15 + 2*z**12 + 4*z**9 + 5*z**6 + 4*z**3 + 1",
+      "-3*z**21 - 3*z**18 - z**15 + 2*z**12 + 4*z**9 + 5*z**6 + 4*z**3 + 1",
+      "-3*z**21 - 3*z**18 - z**15 + 2*z**12 + 4*z**9 + 5*z**6 + 4*z**3 + 1"
+    ],
+    "confined_dimensions": [
+      "z**21 - z**15 - z**12 + z**6 + z**3 + 2",
+      "z**21 - z**18 - z**15 + z**6 + 2*z**3 + 3",
+      "-z**21 - 2*z**18 - z**15 + z**12 + 2*z**9 + 3*z**6 + 3*z**3 + 3",
+      "-z**21 - 2*z**18 - 2*z**15 + 3*z**9 + 5*z**6 + 4*z**3 + 2",
+      "-z**21 - 2*z**18 - 2*z**15 + 3*z**9 + 5*z**6 + 4*z**3 + 2",
+      "-z**21 - 2*z**18 - z**15 + z**12 + 2*z**9 + 3*z**6 + 3*z**3 + 3",
+      "z**21 - z**18 - z**15 + z**6 + 2*z**3 + 3",
+      "z**21 - z**15 - z**12 + z**6 + z**3 + 2",
+      "2*z**21 - 2*z**18 - 3*z**15 - z**12 + z**9 + 4*z**6 + 5*z**3 + 5",
+      "-3*z**18 - 3*z**15 + 3*z**9 + 6*z**6 + 6*z**3 + 5",
+      "-3*z**21 - 5*z**18 - 3*z**15 + 2*z**12 + 6*z**9 + 9*z**6 + 8*z**3 + 3",
+      "-3*z**21 - 5*z**18 - 3*z**15 + 2*z**12 + 6*z**9 + 9*z**6 + 8*z**3 + 3",
+      "-3*z**18 - 3*z**15 + 3*z**9 + 6*z**6 + 6*z**3 + 5",
+      "2*z**21 - 2*z**18 - 3*z**15 - z**12 + z**9 + 4*z**6 + 5*z**3 + 5",
+      "-2*z**21 - 5*z**18 - 4*z**15 + z**12 + 6*z**9 + 10*z**6 + 9*z**3 + 5",
+      "-5*z**21 - 7*z**18 - 3*z**15 + 4*z**12 + 8*z**9 + 11*z**6 + 10*z**3 + 4",
+      "-5*z**21 - 7*z**18 - 3*z**15 + 4*z**12 + 8*z**9 + 11*z**6 + 10*z**3 + 4",
+      "-2*z**21 - 5*z**18 - 4*z**15 + z**12 + 6*z**9 + 10*z**6 + 9*z**3 + 5",
+      "-7*z**21 - 8*z**18 - 4*z**15 + 4*z**12 + 11*z**9 + 15*z**6 + 12*z**3 + 3",
+      "-7*z**21 - 8*z**18 - 4*z**15 + 4*z**12 + 11*z**9 + 15*z**6 + 12*z**3 + 3"
+    ],
+    "source": "Bosonic simple-current extension"
+  },
+  {
+    "name": "metaplectic_3",
+    "parent": "SO(3)_2",
+    "child": "pointed Z_3",
+    "algebra_dimension": "2",
+    "parent_rank": 5,
+    "local_rank": 3,
+    "module_rank": 4,
+    "confined_rank": 1,
+    "parent_FPdim": "12",
+    "local_FPdim": "3",
+    "parent_gsd": [
+      5,
+      35,
+      329,
+      3611,
+      42065,
+      499955
+    ],
+    "local_gsd": [
+      3,
+      9,
+      27,
+      81,
+      243,
+      729
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(3)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_5",
+    "parent": "SO(5)_2",
+    "child": "pointed Z_5",
+    "algebra_dimension": "2",
+    "parent_rank": 6,
+    "local_rank": 5,
+    "module_rank": 6,
+    "confined_rank": 1,
+    "parent_FPdim": "20",
+    "local_FPdim": "5",
+    "parent_gsd": [
+      6,
+      58,
+      882,
+      16378,
+      321762,
+      6408298
+    ],
+    "local_gsd": [
+      5,
+      25,
+      125,
+      625,
+      3125,
+      15625
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(5)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_7",
+    "parent": "SO(7)_2",
+    "child": "pointed Z_7",
+    "algebra_dimension": "2",
+    "parent_rank": 7,
+    "local_rank": 7,
+    "module_rank": 8,
+    "confined_rank": 1,
+    "parent_FPdim": "28",
+    "local_FPdim": "7",
+    "parent_gsd": [
+      7,
+      85,
+      1747,
+      45061,
+      1237027,
+      34473205
+    ],
+    "local_gsd": [
+      7,
+      49,
+      343,
+      2401,
+      16807,
+      117649
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(7)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_9",
+    "parent": "SO(9)_2",
+    "child": "pointed Z_9",
+    "algebra_dimension": "2",
+    "parent_rank": 8,
+    "local_rank": 9,
+    "module_rank": 10,
+    "confined_rank": 1,
+    "parent_FPdim": "36",
+    "local_FPdim": "9",
+    "parent_gsd": [
+      8,
+      116,
+      2948,
+      96356,
+      3385988,
+      121170596
+    ],
+    "local_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(9)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_11",
+    "parent": "SO(11)_2",
+    "child": "pointed Z_11",
+    "algebra_dimension": "2",
+    "parent_rank": 9,
+    "local_rank": 11,
+    "module_rank": 12,
+    "confined_rank": 1,
+    "parent_FPdim": "44",
+    "local_FPdim": "11",
+    "parent_gsd": [
+      9,
+      151,
+      4509,
+      177151,
+      7569909,
+      330639751
+    ],
+    "local_gsd": [
+      11,
+      121,
+      1331,
+      14641,
+      161051,
+      1771561
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(11)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_13",
+    "parent": "SO(13)_2",
+    "child": "pointed Z_13",
+    "algebra_dimension": "2",
+    "parent_rank": 10,
+    "local_rank": 13,
+    "module_rank": 14,
+    "confined_rank": 1,
+    "parent_FPdim": "52",
+    "local_FPdim": "13",
+    "parent_gsd": [
+      10,
+      190,
+      6454,
+      294526,
+      14795110,
+      762637870
+    ],
+    "local_gsd": [
+      13,
+      169,
+      2197,
+      28561,
+      371293,
+      4826809
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(13)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_15",
+    "parent": "SO(15)_2",
+    "child": "pointed Z_15",
+    "algebra_dimension": "2",
+    "parent_rank": 11,
+    "local_rank": 15,
+    "module_rank": 16,
+    "confined_rank": 1,
+    "parent_FPdim": "60",
+    "local_FPdim": "15",
+    "parent_gsd": [
+      11,
+      233,
+      8807,
+      455753,
+      26274887,
+      1560517673
+    ],
+    "local_gsd": [
+      15,
+      225,
+      3375,
+      50625,
+      759375,
+      11390625
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(15)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_17",
+    "parent": "SO(17)_2",
+    "child": "pointed Z_17",
+    "algebra_dimension": "2",
+    "parent_rank": 12,
+    "local_rank": 17,
+    "module_rank": 18,
+    "confined_rank": 1,
+    "parent_FPdim": "68",
+    "local_FPdim": "17",
+    "parent_gsd": [
+      12,
+      280,
+      11592,
+      668296,
+      43431432,
+      2919228040
+    ],
+    "local_gsd": [
+      17,
+      289,
+      4913,
+      83521,
+      1419857,
+      24137569
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(17)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_19",
+    "parent": "SO(19)_2",
+    "child": "pointed Z_19",
+    "algebra_dimension": "2",
+    "parent_rank": 13,
+    "local_rank": 19,
+    "module_rank": 20,
+    "confined_rank": 1,
+    "parent_FPdim": "76",
+    "local_FPdim": "19",
+    "parent_gsd": [
+      13,
+      331,
+      14833,
+      939811,
+      67897753,
+      5093337691
+    ],
+    "local_gsd": [
+      19,
+      361,
+      6859,
+      130321,
+      2476099,
+      47045881
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(19)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_21",
+    "parent": "SO(21)_2",
+    "child": "pointed Z_21",
+    "algebra_dimension": "2",
+    "parent_rank": 14,
+    "local_rank": 21,
+    "module_rank": 22,
+    "confined_rank": 1,
+    "parent_FPdim": "84",
+    "local_FPdim": "21",
+    "parent_gsd": [
+      14,
+      386,
+      18554,
+      1278146,
+      101519594,
+      8405081906
+    ],
+    "local_gsd": [
+      21,
+      441,
+      9261,
+      194481,
+      4084101,
+      85766121
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(21)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_23",
+    "parent": "SO(23)_2",
+    "child": "pointed Z_23",
+    "algebra_dimension": "2",
+    "parent_rank": 15,
+    "local_rank": 23,
+    "module_rank": 24,
+    "confined_rank": 1,
+    "parent_FPdim": "92",
+    "local_FPdim": "23",
+    "parent_gsd": [
+      15,
+      445,
+      22779,
+      1691341,
+      146357355,
+      13252432285
+    ],
+    "local_gsd": [
+      23,
+      529,
+      12167,
+      279841,
+      6436343,
+      148035889
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(23)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_25",
+    "parent": "SO(25)_2",
+    "child": "pointed Z_25",
+    "algebra_dimension": "2",
+    "parent_rank": 16,
+    "local_rank": 25,
+    "module_rank": 26,
+    "confined_rank": 1,
+    "parent_FPdim": "100",
+    "local_FPdim": "25",
+    "parent_gsd": [
+      16,
+      508,
+      27532,
+      2187628,
+      204688012,
+      20117189548
+    ],
+    "local_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(25)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_27",
+    "parent": "SO(27)_2",
+    "child": "pointed Z_27",
+    "algebra_dimension": "2",
+    "parent_rank": 17,
+    "local_rank": 27,
+    "module_rank": 28,
+    "confined_rank": 1,
+    "parent_FPdim": "108",
+    "local_FPdim": "27",
+    "parent_gsd": [
+      17,
+      575,
+      32837,
+      2775431,
+      279007037,
+      29573099375
+    ],
+    "local_gsd": [
+      27,
+      729,
+      19683,
+      531441,
+      14348907,
+      387420489
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(27)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_29",
+    "parent": "SO(29)_2",
+    "child": "pointed Z_29",
+    "algebra_dimension": "2",
+    "parent_rank": 18,
+    "local_rank": 29,
+    "module_rank": 30,
+    "confined_rank": 1,
+    "parent_FPdim": "116",
+    "local_FPdim": "29",
+    "parent_gsd": [
+      18,
+      646,
+      38718,
+      3463366,
+      372030318,
+      42293991286
+    ],
+    "local_gsd": [
+      29,
+      841,
+      24389,
+      707281,
+      20511149,
+      594823321
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(29)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_31",
+    "parent": "SO(31)_2",
+    "child": "pointed Z_31",
+    "algebra_dimension": "2",
+    "parent_rank": 19,
+    "local_rank": 31,
+    "module_rank": 32,
+    "confined_rank": 1,
+    "parent_FPdim": "124",
+    "local_FPdim": "31",
+    "parent_gsd": [
+      19,
+      721,
+      45199,
+      4260241,
+      486696079,
+      59061940561
+    ],
+    "local_gsd": [
+      31,
+      961,
+      29791,
+      923521,
+      28629151,
+      887503681
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(31)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_49",
+    "parent": "SO(49)_2",
+    "child": "pointed Z_49",
+    "algebra_dimension": "2",
+    "parent_rank": 28,
+    "local_rank": 49,
+    "module_rank": 50,
+    "confined_rank": 1,
+    "parent_FPdim": "196",
+    "local_FPdim": "49",
+    "parent_gsd": [
+      28,
+      1576,
+      134488,
+      17882776,
+      3089933848,
+      585288717976
+    ],
+    "local_gsd": [
+      49,
+      2401,
+      117649,
+      5764801,
+      282475249,
+      13841287201
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(49)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_81",
+    "parent": "SO(81)_2",
+    "child": "pointed Z_81",
+    "algebra_dimension": "2",
+    "parent_rank": 44,
+    "local_rank": 81,
+    "module_rank": 82,
+    "confined_rank": 1,
+    "parent_FPdim": "324",
+    "local_FPdim": "81",
+    "parent_gsd": [
+      44,
+      3896,
+      472424,
+      89282216,
+      23761790504,
+      7280405831336
+    ],
+    "local_gsd": [
+      81,
+      6561,
+      531441,
+      43046721,
+      3486784401,
+      282429536481
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(81)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_101",
+    "parent": "SO(101)_2",
+    "child": "pointed Z_101",
+    "algebra_dimension": "2",
+    "parent_rank": 54,
+    "local_rank": 101,
+    "module_rank": 102,
+    "confined_rank": 1,
+    "parent_FPdim": "404",
+    "local_FPdim": "101",
+    "parent_gsd": [
+      54,
+      5866,
+      836514,
+      183393706,
+      58481945874,
+      22050190853146
+    ],
+    "local_gsd": [
+      101,
+      10201,
+      1030301,
+      104060401,
+      10510100501,
+      1061520150601
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(101)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "metaplectic_257",
+    "parent": "SO(257)_2",
+    "child": "pointed Z_257",
+    "algebra_dimension": "2",
+    "parent_rank": 132,
+    "local_rank": 257,
+    "module_rank": 258,
+    "confined_rank": 1,
+    "parent_FPdim": "1028",
+    "local_FPdim": "257",
+    "parent_gsd": [
+      132,
+      34960,
+      10567872,
+      4345495936,
+      2791981057152,
+      2439633047294080
+    ],
+    "local_gsd": [
+      257,
+      66049,
+      16974593,
+      4362470401,
+      1121154893057,
+      288136807515649
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "local_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "confined_dimensions": [
+      "sqrt(257)"
+    ],
+    "algebra_labels": [
+      "1",
+      "Z"
+    ],
+    "source": "Inverse Z2 gauging"
+  },
+  {
+    "name": "D_S3_electric",
+    "parent": "D(S3)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 8,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      8,
+      116,
+      2948,
+      96356,
+      3385988,
+      121170596
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      2
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_S3_magnetic",
+    "parent": "D(S3)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 8,
+    "local_rank": 1,
+    "module_rank": 3,
+    "confined_rank": 2,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      8,
+      116,
+      2948,
+      96356,
+      3385988,
+      121170596
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      3,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "2"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_A4_electric",
+    "parent": "D(A4)",
+    "child": "Vec",
+    "algebra_dimension": "12",
+    "parent_rank": 14,
+    "local_rank": 1,
+    "module_rank": 12,
+    "confined_rank": 11,
+    "parent_FPdim": "144",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      14,
+      566,
+      63974,
+      8982806,
+      1290312134,
+      185757689846
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      3
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      3
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_A4_magnetic",
+    "parent": "D(A4)",
+    "child": "Vec",
+    "algebra_dimension": "12",
+    "parent_rank": 14,
+    "local_rank": 1,
+    "module_rank": 4,
+    "confined_rank": 3,
+    "parent_FPdim": "144",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      14,
+      566,
+      63974,
+      8982806,
+      1290312134,
+      185757689846
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      3,
+      4,
+      4
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "3"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_S4_electric",
+    "parent": "D(S4)",
+    "child": "Vec",
+    "algebra_dimension": "24",
+    "parent_rank": 21,
+    "local_rank": 1,
+    "module_rank": 24,
+    "confined_rank": 23,
+    "parent_FPdim": "576",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      21,
+      1851,
+      711411,
+      386803851,
+      220681882851,
+      126875131360251
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      2,
+      3,
+      3
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2,
+      3,
+      3
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_S4_magnetic",
+    "parent": "D(S4)",
+    "child": "Vec",
+    "algebra_dimension": "24",
+    "parent_rank": 21,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "576",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      21,
+      1851,
+      711411,
+      386803851,
+      220681882851,
+      126875131360251
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      6,
+      3,
+      8,
+      6
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "2",
+      "3",
+      "3"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_A5_electric",
+    "parent": "D(A5)",
+    "child": "Vec",
+    "algebra_dimension": "60",
+    "parent_rank": 22,
+    "local_rank": 1,
+    "module_rank": 60,
+    "confined_rank": 59,
+    "parent_FPdim": "3600",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      22,
+      5110,
+      13358878,
+      46798551430,
+      168015797060398,
+      604682878669782550
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      3,
+      3,
+      4,
+      5
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      3,
+      3,
+      4,
+      5
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_A5_magnetic",
+    "parent": "D(A5)",
+    "child": "Vec",
+    "algebra_dimension": "60",
+    "parent_rank": 22,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "3600",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      22,
+      5110,
+      13358878,
+      46798551430,
+      168015797060398,
+      604682878669782550
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      15,
+      20,
+      12,
+      12
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "3",
+      "3",
+      "4",
+      "5"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_D8_electric",
+    "parent": "D(D8)",
+    "child": "Vec",
+    "algebra_dimension": "8",
+    "parent_rank": 22,
+    "local_rank": 1,
+    "module_rank": 8,
+    "confined_rank": 7,
+    "parent_FPdim": "64",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      22,
+      736,
+      36352,
+      2154496,
+      135135232,
+      8604614656
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      2
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_D8_magnetic",
+    "parent": "D(D8)",
+    "child": "Vec",
+    "algebra_dimension": "8",
+    "parent_rank": 22,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "64",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      22,
+      736,
+      36352,
+      2154496,
+      135135232,
+      8604614656
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "2"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_Q8_electric",
+    "parent": "D(Q8)",
+    "child": "Vec",
+    "algebra_dimension": "8",
+    "parent_rank": 22,
+    "local_rank": 1,
+    "module_rank": 8,
+    "confined_rank": 7,
+    "parent_FPdim": "64",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      22,
+      736,
+      36352,
+      2154496,
+      135135232,
+      8604614656
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      2
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_Q8_magnetic",
+    "parent": "D(Q8)",
+    "child": "Vec",
+    "algebra_dimension": "8",
+    "parent_rank": 22,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "64",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      22,
+      736,
+      36352,
+      2154496,
+      135135232,
+      8604614656
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "2"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C2_electric",
+    "parent": "D(C2)",
+    "child": "Vec",
+    "algebra_dimension": "2",
+    "parent_rank": 4,
+    "local_rank": 1,
+    "module_rank": 2,
+    "confined_rank": 1,
+    "parent_FPdim": "4",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C2_magnetic",
+    "parent": "D(C2)",
+    "child": "Vec",
+    "algebra_dimension": "2",
+    "parent_rank": 4,
+    "local_rank": 1,
+    "module_rank": 2,
+    "confined_rank": 1,
+    "parent_FPdim": "4",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C3_electric",
+    "parent": "D(C3)",
+    "child": "Vec",
+    "algebra_dimension": "3",
+    "parent_rank": 9,
+    "local_rank": 1,
+    "module_rank": 3,
+    "confined_rank": 2,
+    "parent_FPdim": "9",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C3_magnetic",
+    "parent": "D(C3)",
+    "child": "Vec",
+    "algebra_dimension": "3",
+    "parent_rank": 9,
+    "local_rank": 1,
+    "module_rank": 3,
+    "confined_rank": 2,
+    "parent_FPdim": "9",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C4_electric",
+    "parent": "D(C4)",
+    "child": "Vec",
+    "algebra_dimension": "4",
+    "parent_rank": 16,
+    "local_rank": 1,
+    "module_rank": 4,
+    "confined_rank": 3,
+    "parent_FPdim": "16",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      16,
+      256,
+      4096,
+      65536,
+      1048576,
+      16777216
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C4_magnetic",
+    "parent": "D(C4)",
+    "child": "Vec",
+    "algebra_dimension": "4",
+    "parent_rank": 16,
+    "local_rank": 1,
+    "module_rank": 4,
+    "confined_rank": 3,
+    "parent_FPdim": "16",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      16,
+      256,
+      4096,
+      65536,
+      1048576,
+      16777216
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C5_electric",
+    "parent": "D(C5)",
+    "child": "Vec",
+    "algebra_dimension": "5",
+    "parent_rank": 25,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "25",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C5_magnetic",
+    "parent": "D(C5)",
+    "child": "Vec",
+    "algebra_dimension": "5",
+    "parent_rank": 25,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "25",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C6_electric",
+    "parent": "D(C6)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 36,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      36,
+      1296,
+      46656,
+      1679616,
+      60466176,
+      2176782336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C6_magnetic",
+    "parent": "D(C6)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 36,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      36,
+      1296,
+      46656,
+      1679616,
+      60466176,
+      2176782336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C7_electric",
+    "parent": "D(C7)",
+    "child": "Vec",
+    "algebra_dimension": "7",
+    "parent_rank": 49,
+    "local_rank": 1,
+    "module_rank": 7,
+    "confined_rank": 6,
+    "parent_FPdim": "49",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      49,
+      2401,
+      117649,
+      5764801,
+      282475249,
+      13841287201
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C7_magnetic",
+    "parent": "D(C7)",
+    "child": "Vec",
+    "algebra_dimension": "7",
+    "parent_rank": 49,
+    "local_rank": 1,
+    "module_rank": 7,
+    "confined_rank": 6,
+    "parent_FPdim": "49",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      49,
+      2401,
+      117649,
+      5764801,
+      282475249,
+      13841287201
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C8_electric",
+    "parent": "D(C8)",
+    "child": "Vec",
+    "algebra_dimension": "8",
+    "parent_rank": 64,
+    "local_rank": 1,
+    "module_rank": 8,
+    "confined_rank": 7,
+    "parent_FPdim": "64",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      64,
+      4096,
+      262144,
+      16777216,
+      1073741824,
+      68719476736
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C8_magnetic",
+    "parent": "D(C8)",
+    "child": "Vec",
+    "algebra_dimension": "8",
+    "parent_rank": 64,
+    "local_rank": 1,
+    "module_rank": 8,
+    "confined_rank": 7,
+    "parent_FPdim": "64",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      64,
+      4096,
+      262144,
+      16777216,
+      1073741824,
+      68719476736
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C9_electric",
+    "parent": "D(C9)",
+    "child": "Vec",
+    "algebra_dimension": "9",
+    "parent_rank": 81,
+    "local_rank": 1,
+    "module_rank": 9,
+    "confined_rank": 8,
+    "parent_FPdim": "81",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      81,
+      6561,
+      531441,
+      43046721,
+      3486784401,
+      282429536481
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C9_magnetic",
+    "parent": "D(C9)",
+    "child": "Vec",
+    "algebra_dimension": "9",
+    "parent_rank": 81,
+    "local_rank": 1,
+    "module_rank": 9,
+    "confined_rank": 8,
+    "parent_FPdim": "81",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      81,
+      6561,
+      531441,
+      43046721,
+      3486784401,
+      282429536481
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C11_electric",
+    "parent": "D(C11)",
+    "child": "Vec",
+    "algebra_dimension": "11",
+    "parent_rank": 121,
+    "local_rank": 1,
+    "module_rank": 11,
+    "confined_rank": 10,
+    "parent_FPdim": "121",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      121,
+      14641,
+      1771561,
+      214358881,
+      25937424601,
+      3138428376721
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C11_magnetic",
+    "parent": "D(C11)",
+    "child": "Vec",
+    "algebra_dimension": "11",
+    "parent_rank": 121,
+    "local_rank": 1,
+    "module_rank": 11,
+    "confined_rank": 10,
+    "parent_FPdim": "121",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      121,
+      14641,
+      1771561,
+      214358881,
+      25937424601,
+      3138428376721
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_C13_electric",
+    "parent": "D(C13)",
+    "child": "Vec",
+    "algebra_dimension": "13",
+    "parent_rank": 169,
+    "local_rank": 1,
+    "module_rank": 13,
+    "confined_rank": 12,
+    "parent_FPdim": "169",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      169,
+      28561,
+      4826809,
+      815730721,
+      137858491849,
+      23298085122481
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_C13_magnetic",
+    "parent": "D(C13)",
+    "child": "Vec",
+    "algebra_dimension": "13",
+    "parent_rank": 169,
+    "local_rank": 1,
+    "module_rank": 13,
+    "confined_rank": 12,
+    "parent_FPdim": "169",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      169,
+      28561,
+      4826809,
+      815730721,
+      137858491849,
+      23298085122481
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_D10_electric",
+    "parent": "D(D10)",
+    "child": "Vec",
+    "algebra_dimension": "10",
+    "parent_rank": 16,
+    "local_rank": 1,
+    "module_rank": 10,
+    "confined_rank": 9,
+    "parent_FPdim": "100",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      16,
+      508,
+      27532,
+      2187628,
+      204688012,
+      20117189548
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_D10_magnetic",
+    "parent": "D(D10)",
+    "child": "Vec",
+    "algebra_dimension": "10",
+    "parent_rank": 16,
+    "local_rank": 1,
+    "module_rank": 4,
+    "confined_rank": 3,
+    "parent_FPdim": "100",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      16,
+      508,
+      27532,
+      2187628,
+      204688012,
+      20117189548
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      2,
+      2,
+      5
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "2",
+      "2"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_D14_electric",
+    "parent": "D(D14)",
+    "child": "Vec",
+    "algebra_dimension": "14",
+    "parent_rank": 28,
+    "local_rank": 1,
+    "module_rank": 14,
+    "confined_rank": 13,
+    "parent_FPdim": "196",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      28,
+      1576,
+      134488,
+      17882776,
+      3089933848,
+      585288717976
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_D14_magnetic",
+    "parent": "D(D14)",
+    "child": "Vec",
+    "algebra_dimension": "14",
+    "parent_rank": 28,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "196",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      28,
+      1576,
+      134488,
+      17882776,
+      3089933848,
+      585288717976
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      2,
+      2,
+      2,
+      7
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "2",
+      "2",
+      "2"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_D18_electric",
+    "parent": "D(D18)",
+    "child": "Vec",
+    "algebra_dimension": "18",
+    "parent_rank": 44,
+    "local_rank": 1,
+    "module_rank": 18,
+    "confined_rank": 17,
+    "parent_FPdim": "324",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      44,
+      3896,
+      472424,
+      89282216,
+      23761790504,
+      7280405831336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_D18_magnetic",
+    "parent": "D(D18)",
+    "child": "Vec",
+    "algebra_dimension": "18",
+    "parent_rank": 44,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "324",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      44,
+      3896,
+      472424,
+      89282216,
+      23761790504,
+      7280405831336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      2,
+      2,
+      2,
+      2,
+      9
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_D22_electric",
+    "parent": "D(D22)",
+    "child": "Vec",
+    "algebra_dimension": "22",
+    "parent_rank": 64,
+    "local_rank": 1,
+    "module_rank": 22,
+    "confined_rank": 21,
+    "parent_FPdim": "484",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      64,
+      8236,
+      1347004,
+      333053596,
+      122613280444,
+      54676091060956
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_D22_magnetic",
+    "parent": "D(D22)",
+    "child": "Vec",
+    "algebra_dimension": "22",
+    "parent_rank": 64,
+    "local_rank": 1,
+    "module_rank": 7,
+    "confined_rank": 6,
+    "parent_FPdim": "484",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      64,
+      8236,
+      1347004,
+      333053596,
+      122613280444,
+      54676091060956
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      11
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "D_D26_electric",
+    "parent": "D(D26)",
+    "child": "Vec",
+    "algebra_dimension": "26",
+    "parent_rank": 88,
+    "local_rank": 1,
+    "module_rank": 26,
+    "confined_rank": 25,
+    "parent_FPdim": "676",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      88,
+      15556,
+      3313108,
+      1023283636,
+      486175510228,
+      293914304624116
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "source": "Canonical electric Lagrangian; module category Vec_G"
+  },
+  {
+    "name": "D_D26_magnetic",
+    "parent": "D(D26)",
+    "child": "Vec",
+    "algebra_dimension": "26",
+    "parent_rank": 88,
+    "local_rank": 1,
+    "module_rank": 8,
+    "confined_rank": 7,
+    "parent_FPdim": "676",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      88,
+      15556,
+      3313108,
+      1023283636,
+      486175510228,
+      293914304624116
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "algebra_simple_dimensions": [
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      13
+    ],
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2",
+      "2"
+    ],
+    "source": "Magnetic Lagrangian; module category Rep(G)"
+  },
+  {
+    "name": "subgroup_S3_C2",
+    "parent": "D(S3)",
+    "child": "D(C2)",
+    "algebra_dimension": "3",
+    "parent_rank": 8,
+    "local_rank": 4,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "36",
+    "local_FPdim": "4",
+    "parent_gsd": [
+      8,
+      116,
+      2948,
+      96356,
+      3385988,
+      121170596
+    ],
+    "local_gsd": [
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_S3_C3",
+    "parent": "D(S3)",
+    "child": "D(C3)",
+    "algebra_dimension": "2",
+    "parent_rank": 8,
+    "local_rank": 9,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "36",
+    "local_FPdim": "9",
+    "parent_gsd": [
+      8,
+      116,
+      2948,
+      96356,
+      3385988,
+      121170596
+    ],
+    "local_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_A4_C3",
+    "parent": "D(A4)",
+    "child": "D(C3)",
+    "algebra_dimension": "4",
+    "parent_rank": 14,
+    "local_rank": 9,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "144",
+    "local_FPdim": "9",
+    "parent_gsd": [
+      14,
+      566,
+      63974,
+      8982806,
+      1290312134,
+      185757689846
+    ],
+    "local_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_A4_C2",
+    "parent": "D(A4)",
+    "child": "D(C2)",
+    "algebra_dimension": "6",
+    "parent_rank": 14,
+    "local_rank": 4,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "144",
+    "local_FPdim": "4",
+    "parent_gsd": [
+      14,
+      566,
+      63974,
+      8982806,
+      1290312134,
+      185757689846
+    ],
+    "local_gsd": [
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_S4_S3",
+    "parent": "D(S4)",
+    "child": "D(S3)",
+    "algebra_dimension": "4",
+    "parent_rank": 21,
+    "local_rank": 8,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "576",
+    "local_FPdim": "36",
+    "parent_gsd": [
+      21,
+      1851,
+      711411,
+      386803851,
+      220681882851,
+      126875131360251
+    ],
+    "local_gsd": [
+      8,
+      116,
+      2948,
+      96356,
+      3385988,
+      121170596
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_S4_A4",
+    "parent": "D(S4)",
+    "child": "D(A4)",
+    "algebra_dimension": "2",
+    "parent_rank": 21,
+    "local_rank": 14,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "576",
+    "local_FPdim": "144",
+    "parent_gsd": [
+      21,
+      1851,
+      711411,
+      386803851,
+      220681882851,
+      126875131360251
+    ],
+    "local_gsd": [
+      14,
+      566,
+      63974,
+      8982806,
+      1290312134,
+      185757689846
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_S4_D8",
+    "parent": "D(S4)",
+    "child": "D(D8)",
+    "algebra_dimension": "3",
+    "parent_rank": 21,
+    "local_rank": 22,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "576",
+    "local_FPdim": "64",
+    "parent_gsd": [
+      21,
+      1851,
+      711411,
+      386803851,
+      220681882851,
+      126875131360251
+    ],
+    "local_gsd": [
+      22,
+      736,
+      36352,
+      2154496,
+      135135232,
+      8604614656
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_A5_A4",
+    "parent": "D(A5)",
+    "child": "D(A4)",
+    "algebra_dimension": "5",
+    "parent_rank": 22,
+    "local_rank": 14,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "3600",
+    "local_FPdim": "144",
+    "parent_gsd": [
+      22,
+      5110,
+      13358878,
+      46798551430,
+      168015797060398,
+      604682878669782550
+    ],
+    "local_gsd": [
+      14,
+      566,
+      63974,
+      8982806,
+      1290312134,
+      185757689846
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_A5_C5",
+    "parent": "D(A5)",
+    "child": "D(C5)",
+    "algebra_dimension": "12",
+    "parent_rank": 22,
+    "local_rank": 25,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "3600",
+    "local_FPdim": "25",
+    "parent_gsd": [
+      22,
+      5110,
+      13358878,
+      46798551430,
+      168015797060398,
+      604682878669782550
+    ],
+    "local_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_A5_C3",
+    "parent": "D(A5)",
+    "child": "D(C3)",
+    "algebra_dimension": "20",
+    "parent_rank": 22,
+    "local_rank": 9,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "3600",
+    "local_FPdim": "9",
+    "parent_gsd": [
+      22,
+      5110,
+      13358878,
+      46798551430,
+      168015797060398,
+      604682878669782550
+    ],
+    "local_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_D14_C7",
+    "parent": "D(D14)",
+    "child": "D(C7)",
+    "algebra_dimension": "2",
+    "parent_rank": 28,
+    "local_rank": 49,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "196",
+    "local_FPdim": "49",
+    "parent_gsd": [
+      28,
+      1576,
+      134488,
+      17882776,
+      3089933848,
+      585288717976
+    ],
+    "local_gsd": [
+      49,
+      2401,
+      117649,
+      5764801,
+      282475249,
+      13841287201
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "subgroup_D26_C13",
+    "parent": "D(D26)",
+    "child": "D(C13)",
+    "algebra_dimension": "2",
+    "parent_rank": 88,
+    "local_rank": 169,
+    "module_rank": null,
+    "confined_rank": null,
+    "parent_FPdim": "676",
+    "local_FPdim": "169",
+    "parent_gsd": [
+      88,
+      15556,
+      3313108,
+      1023283636,
+      486175510228,
+      293914304624116
+    ],
+    "local_gsd": [
+      169,
+      28561,
+      4826809,
+      815730721,
+      137858491849,
+      23298085122481
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Connected étale Fun(G/H) inside Rep(G) ⊂ D(G)",
+    "limitation": "Total/ confined module ranks not reconstructed for these subgroup cases"
+  },
+  {
+    "name": "twisted_electric_2_0",
+    "parent": "Domega(C2,0)",
+    "child": "Vec",
+    "algebra_dimension": "2",
+    "parent_rank": 4,
+    "local_rank": 1,
+    "module_rank": 2,
+    "confined_rank": 1,
+    "parent_FPdim": "4",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_2_1",
+    "parent": "Domega(C2,1)",
+    "child": "Vec",
+    "algebra_dimension": "2",
+    "parent_rank": 4,
+    "local_rank": 1,
+    "module_rank": 2,
+    "confined_rank": 1,
+    "parent_FPdim": "4",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      4,
+      16,
+      64,
+      256,
+      1024,
+      4096
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_3_0",
+    "parent": "Domega(C3,0)",
+    "child": "Vec",
+    "algebra_dimension": "3",
+    "parent_rank": 9,
+    "local_rank": 1,
+    "module_rank": 3,
+    "confined_rank": 2,
+    "parent_FPdim": "9",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_3_1",
+    "parent": "Domega(C3,1)",
+    "child": "Vec",
+    "algebra_dimension": "3",
+    "parent_rank": 9,
+    "local_rank": 1,
+    "module_rank": 3,
+    "confined_rank": 2,
+    "parent_FPdim": "9",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_3_2",
+    "parent": "Domega(C3,2)",
+    "child": "Vec",
+    "algebra_dimension": "3",
+    "parent_rank": 9,
+    "local_rank": 1,
+    "module_rank": 3,
+    "confined_rank": 2,
+    "parent_FPdim": "9",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      9,
+      81,
+      729,
+      6561,
+      59049,
+      531441
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_4_0",
+    "parent": "Domega(C4,0)",
+    "child": "Vec",
+    "algebra_dimension": "4",
+    "parent_rank": 16,
+    "local_rank": 1,
+    "module_rank": 4,
+    "confined_rank": 3,
+    "parent_FPdim": "16",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      16,
+      256,
+      4096,
+      65536,
+      1048576,
+      16777216
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_4_1",
+    "parent": "Domega(C4,1)",
+    "child": "Vec",
+    "algebra_dimension": "4",
+    "parent_rank": 16,
+    "local_rank": 1,
+    "module_rank": 4,
+    "confined_rank": 3,
+    "parent_FPdim": "16",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      16,
+      256,
+      4096,
+      65536,
+      1048576,
+      16777216
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_4_2",
+    "parent": "Domega(C4,2)",
+    "child": "Vec",
+    "algebra_dimension": "4",
+    "parent_rank": 16,
+    "local_rank": 1,
+    "module_rank": 4,
+    "confined_rank": 3,
+    "parent_FPdim": "16",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      16,
+      256,
+      4096,
+      65536,
+      1048576,
+      16777216
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_4_3",
+    "parent": "Domega(C4,3)",
+    "child": "Vec",
+    "algebra_dimension": "4",
+    "parent_rank": 16,
+    "local_rank": 1,
+    "module_rank": 4,
+    "confined_rank": 3,
+    "parent_FPdim": "16",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      16,
+      256,
+      4096,
+      65536,
+      1048576,
+      16777216
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_5_0",
+    "parent": "Domega(C5,0)",
+    "child": "Vec",
+    "algebra_dimension": "5",
+    "parent_rank": 25,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "25",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_5_1",
+    "parent": "Domega(C5,1)",
+    "child": "Vec",
+    "algebra_dimension": "5",
+    "parent_rank": 25,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "25",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_5_2",
+    "parent": "Domega(C5,2)",
+    "child": "Vec",
+    "algebra_dimension": "5",
+    "parent_rank": 25,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "25",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_5_3",
+    "parent": "Domega(C5,3)",
+    "child": "Vec",
+    "algebra_dimension": "5",
+    "parent_rank": 25,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "25",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_5_4",
+    "parent": "Domega(C5,4)",
+    "child": "Vec",
+    "algebra_dimension": "5",
+    "parent_rank": 25,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "25",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_6_0",
+    "parent": "Domega(C6,0)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 36,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      36,
+      1296,
+      46656,
+      1679616,
+      60466176,
+      2176782336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_6_1",
+    "parent": "Domega(C6,1)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 36,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      36,
+      1296,
+      46656,
+      1679616,
+      60466176,
+      2176782336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_6_2",
+    "parent": "Domega(C6,2)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 36,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      36,
+      1296,
+      46656,
+      1679616,
+      60466176,
+      2176782336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_6_3",
+    "parent": "Domega(C6,3)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 36,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      36,
+      1296,
+      46656,
+      1679616,
+      60466176,
+      2176782336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_6_4",
+    "parent": "Domega(C6,4)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 36,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      36,
+      1296,
+      46656,
+      1679616,
+      60466176,
+      2176782336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "twisted_electric_6_5",
+    "parent": "Domega(C6,5)",
+    "child": "Vec",
+    "algebra_dimension": "6",
+    "parent_rank": 36,
+    "local_rank": 1,
+    "module_rank": 6,
+    "confined_rank": 5,
+    "parent_FPdim": "36",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      36,
+      1296,
+      46656,
+      1679616,
+      60466176,
+      2176782336
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Canonical Lagrangian, boundary Vec_Cn^omega",
+    "local_dimensions": [
+      "1"
+    ],
+    "confined_dimensions": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ]
+  },
+  {
+    "name": "diagonal_SU(2)_4",
+    "parent": "SU(2)_4 x reverse",
+    "child": "Vec",
+    "algebra_dimension": "12",
+    "parent_rank": 25,
+    "local_rank": 1,
+    "module_rank": 5,
+    "confined_rank": 4,
+    "parent_FPdim": "(12)^2",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      25,
+      1225,
+      108241,
+      13039321,
+      1769464225,
+      249955002025
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "source": "Canonical diagonal Lagrangian in C ⊠ C^rev",
+    "limitation": ""
+  },
+  {
+    "name": "diagonal_SU(3)_3",
+    "parent": "SU(3)_3 x reverse",
+    "child": "Vec",
+    "algebra_dimension": "36",
+    "parent_rank": 100,
+    "local_rank": 1,
+    "module_rank": 10,
+    "confined_rank": 9,
+    "parent_FPdim": "(36)^2",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      100,
+      27556,
+      19272100,
+      20853092836,
+      25790857540900,
+      33034460535791716
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "source": "Canonical diagonal Lagrangian in C ⊠ C^rev",
+    "limitation": ""
+  },
+  {
+    "name": "diagonal_Fibonacci",
+    "parent": "Fibonacci x reverse",
+    "child": "Vec",
+    "algebra_dimension": "-z**6 + z**4 + 3",
+    "parent_rank": 4,
+    "local_rank": 1,
+    "module_rank": 2,
+    "confined_rank": 1,
+    "parent_FPdim": "(-z**6 + z**4 + 3)^2",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      4,
+      25,
+      225,
+      2500,
+      30625,
+      390625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1
+    ],
+    "source": "Canonical diagonal Lagrangian in C ⊠ C^rev",
+    "limitation": ""
+  },
+  {
+    "name": "diagonal_Yang-Lee",
+    "parent": "Yang-Lee x reverse",
+    "child": "Vec",
+    "algebra_dimension": "-z**6 + z**4 + 3",
+    "parent_rank": 4,
+    "local_rank": 1,
+    "module_rank": 2,
+    "confined_rank": 1,
+    "parent_FPdim": "(-z**6 + z**4 + 3)^2",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      4,
+      25,
+      225,
+      2500,
+      30625,
+      390625
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1
+    ],
+    "source": "Canonical diagonal Lagrangian in C ⊠ C^rev",
+    "limitation": "Yang-Lee case is categorical, not a unitary physical condensation"
+  },
+  {
+    "name": "diagonal_Ising_nu1",
+    "parent": "Ising_nu1 x reverse",
+    "child": "Vec",
+    "algebra_dimension": "4",
+    "parent_rank": 9,
+    "local_rank": 1,
+    "module_rank": 3,
+    "confined_rank": 2,
+    "parent_FPdim": "(4)^2",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      9,
+      100,
+      1296,
+      18496,
+      278784,
+      4326400
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1
+    ],
+    "source": "Canonical diagonal Lagrangian in C ⊠ C^rev",
+    "limitation": ""
+  },
+  {
+    "name": "diagonal_D(S3)",
+    "parent": "D(S3) x reverse",
+    "child": "Vec",
+    "algebra_dimension": "36",
+    "parent_rank": 64,
+    "local_rank": 1,
+    "module_rank": 8,
+    "confined_rank": 7,
+    "parent_FPdim": "(36)^2",
+    "local_FPdim": "1",
+    "parent_gsd": [
+      64,
+      13456,
+      8690704,
+      9284478736,
+      11464914736144,
+      14682313334995216
+    ],
+    "local_gsd": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "algebra_multiplicities": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "source": "Canonical diagonal Lagrangian in C ⊠ C^rev",
+    "limitation": ""
+  },
+  {
+    "name": "product_SU2_D_4_metaplectic_17",
+    "parent": "SU(2)_4 x SO(17)_2",
+    "child": "D-type local SU(2)_4 x pointed Z_17",
+    "algebra_dimension": "(2)*(2)",
+    "parent_rank": 60,
+    "local_rank": 51,
+    "module_rank": 72,
+    "confined_rank": 21,
+    "parent_FPdim": "(12)*(68)",
+    "local_FPdim": "(3)*(17)",
+    "parent_gsd": [
+      60,
+      9800,
+      3813768,
+      2413216856,
+      1826943187080,
+      1459482654738200
+    ],
+    "local_gsd": [
+      51,
+      2601,
+      132651,
+      6765201,
+      345025251,
+      17596287801
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Deligne product of independently realized condensations",
+    "factor_operations": [
+      "SU2_D_4",
+      "metaplectic_17"
+    ],
+    "dimension_interpretation": "Each parenthesized cyclotomic factor is in its own source field; resolve via factor_operations."
+  },
+  {
+    "name": "product_SU2_E6_SU3_embedding_5",
+    "parent": "SU(2)_10 x SU(3)_5",
+    "child": "Ising (Spin(5)_1) x SU(6)_1",
+    "algebra_dimension": "(-z**12 + 2*z**4 + 3)*(-2*z**10 + 2*z**6 + 2*z**2 + 4)",
+    "parent_rank": 231,
+    "local_rank": 18,
+    "module_rank": 72,
+    "confined_rank": 54,
+    "parent_FPdim": "(-24*z**12 + 48*z**4 + 48)*(-96*z**10 + 96*z**6 + 96*z**2 + 144)",
+    "local_FPdim": "(4)*(6)",
+    "parent_gsd": [
+      231,
+      380952,
+      4481231040,
+      97674349893120,
+      2383268905513267200,
+      59383147005822990385152
+    ],
+    "local_gsd": [
+      18,
+      360,
+      7776,
+      176256,
+      4105728,
+      97044480
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Deligne product of independently realized condensations",
+    "factor_operations": [
+      "SU2_E6",
+      "SU3_embedding_5"
+    ],
+    "dimension_interpretation": "Each parenthesized cyclotomic factor is in its own source field; resolve via factor_operations."
+  },
+  {
+    "name": "product_metaplectic_9_metaplectic_31",
+    "parent": "SO(9)_2 x SO(31)_2",
+    "child": "pointed Z_9 x pointed Z_31",
+    "algebra_dimension": "(2)*(2)",
+    "parent_rank": 152,
+    "local_rank": 279,
+    "module_rank": 320,
+    "confined_rank": 41,
+    "parent_FPdim": "(36)*(124)",
+    "local_FPdim": "(9)*(31)",
+    "parent_gsd": [
+      152,
+      83636,
+      133246652,
+      410499781796,
+      1647947083141052,
+      7156570538692944356
+    ],
+    "local_gsd": [
+      279,
+      77841,
+      21717639,
+      6059221281,
+      1690522737399,
+      471655843734321
+    ],
+    "evidence": "realized condensation; recorded standard algebra/branching",
+    "source": "Deligne product of independently realized condensations",
+    "factor_operations": [
+      "metaplectic_9",
+      "metaplectic_31"
+    ],
+    "dimension_interpretation": "Each parenthesized cyclotomic factor is in its own source field; resolve via factor_operations."
+  }
+]

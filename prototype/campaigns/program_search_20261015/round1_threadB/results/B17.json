@@ -1,0 +1,58 @@
+{
+  "guess": "Changing the associative/ribbon zesting while preserving fusion rules leaves the condensate graph unchanged.",
+  "id": "B17",
+  "reason": "The same fusion group has two versus one Lagrangian subgroups. Full associator/braiding data matter.",
+  "references": [
+    "zesting",
+    "pointed-classification"
+  ],
+  "smallest_case": "Toric code and double semion",
+  "tests": [
+    {
+      "Lagrangian_subgroups": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "case": "D^0(Z2)",
+      "fusion_group": "Z2 x Z2",
+      "number": 2
+    },
+    {
+      "Lagrangian_subgroups": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "case": "D^1(Z2)",
+      "fusion_group": "Z2 x Z2",
+      "number": 1
+    }
+  ],
+  "title": "Zesting preserves condensation choices",
+  "verdict": "REFUTED"
+}

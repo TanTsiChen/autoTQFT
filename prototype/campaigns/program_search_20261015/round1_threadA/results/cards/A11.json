@@ -1,0 +1,411 @@
+{
+  "id": "A11",
+  "name": "Gauging dimension amplification",
+  "guess": "A faithful anomaly-free G gauging multiplies global FP dimension by |G|\u00b2.",
+  "smallest_case": "Vec gauged by C2 -> D(C2), dimension 4",
+  "verdict": "KNOWN",
+  "reason": "Faithful G extension contributes |G| and equivariantization another |G|.",
+  "source": "Standard G-crossed extension and equivariantization dimension formulas",
+  "limitations": "",
+  "tests": [
+    {
+      "example": "SU3_Z3_3",
+      "group_order": "3",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "4",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "SU3_Z3_6",
+      "group_order": "3",
+      "parent_FPdim": "-162*z**15 - 81*z**12 + 243*z**6 + 243*z**3 + 243",
+      "neutral_FPdim": "-18*z**15 - 9*z**12 + 27*z**6 + 27*z**3 + 27",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "SU3_Z3_9",
+      "group_order": "3",
+      "parent_FPdim": "-1728*z**18 + 3456*z**6 + 3024",
+      "neutral_FPdim": "-192*z**18 + 384*z**6 + 336",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "SU3_Z3_12",
+      "group_order": "3",
+      "parent_FPdim": "-4050*z**21 - 7425*z**18 - 4725*z**15 + 2700*z**12 + 8775*z**9 + 13500*z**6 + 12150*z**3 + 6075",
+      "neutral_FPdim": "-450*z**21 - 825*z**18 - 525*z**15 + 300*z**12 + 975*z**9 + 1500*z**6 + 1350*z**3 + 675",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_3",
+      "group_order": "2",
+      "parent_FPdim": "12",
+      "neutral_FPdim": "3",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_5",
+      "group_order": "2",
+      "parent_FPdim": "20",
+      "neutral_FPdim": "5",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_7",
+      "group_order": "2",
+      "parent_FPdim": "28",
+      "neutral_FPdim": "7",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_9",
+      "group_order": "2",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "9",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_11",
+      "group_order": "2",
+      "parent_FPdim": "44",
+      "neutral_FPdim": "11",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_13",
+      "group_order": "2",
+      "parent_FPdim": "52",
+      "neutral_FPdim": "13",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_15",
+      "group_order": "2",
+      "parent_FPdim": "60",
+      "neutral_FPdim": "15",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_17",
+      "group_order": "2",
+      "parent_FPdim": "68",
+      "neutral_FPdim": "17",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_19",
+      "group_order": "2",
+      "parent_FPdim": "76",
+      "neutral_FPdim": "19",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_21",
+      "group_order": "2",
+      "parent_FPdim": "84",
+      "neutral_FPdim": "21",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_23",
+      "group_order": "2",
+      "parent_FPdim": "92",
+      "neutral_FPdim": "23",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_25",
+      "group_order": "2",
+      "parent_FPdim": "100",
+      "neutral_FPdim": "25",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_27",
+      "group_order": "2",
+      "parent_FPdim": "108",
+      "neutral_FPdim": "27",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_29",
+      "group_order": "2",
+      "parent_FPdim": "116",
+      "neutral_FPdim": "29",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_31",
+      "group_order": "2",
+      "parent_FPdim": "124",
+      "neutral_FPdim": "31",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_49",
+      "group_order": "2",
+      "parent_FPdim": "196",
+      "neutral_FPdim": "49",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_81",
+      "group_order": "2",
+      "parent_FPdim": "324",
+      "neutral_FPdim": "81",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_101",
+      "group_order": "2",
+      "parent_FPdim": "404",
+      "neutral_FPdim": "101",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "metaplectic_257",
+      "group_order": "2",
+      "parent_FPdim": "1028",
+      "neutral_FPdim": "257",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_2_0",
+      "group_order": "2",
+      "parent_FPdim": "4",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_2_1",
+      "group_order": "2",
+      "parent_FPdim": "4",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_3_0",
+      "group_order": "3",
+      "parent_FPdim": "9",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_3_1",
+      "group_order": "3",
+      "parent_FPdim": "9",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_3_2",
+      "group_order": "3",
+      "parent_FPdim": "9",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_4_0",
+      "group_order": "4",
+      "parent_FPdim": "16",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_4_1",
+      "group_order": "4",
+      "parent_FPdim": "16",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_4_2",
+      "group_order": "4",
+      "parent_FPdim": "16",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_4_3",
+      "group_order": "4",
+      "parent_FPdim": "16",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_5_0",
+      "group_order": "5",
+      "parent_FPdim": "25",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_5_1",
+      "group_order": "5",
+      "parent_FPdim": "25",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_5_2",
+      "group_order": "5",
+      "parent_FPdim": "25",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_5_3",
+      "group_order": "5",
+      "parent_FPdim": "25",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_5_4",
+      "group_order": "5",
+      "parent_FPdim": "25",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_6_0",
+      "group_order": "6",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_6_1",
+      "group_order": "6",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_6_2",
+      "group_order": "6",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_6_3",
+      "group_order": "6",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_6_4",
+      "group_order": "6",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "twisted_electric_6_5",
+      "group_order": "6",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "1",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_1",
+      "group_order": "2",
+      "parent_FPdim": "16",
+      "neutral_FPdim": "4",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_2",
+      "group_order": "2",
+      "parent_FPdim": "64",
+      "neutral_FPdim": "16",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_3",
+      "group_order": "2",
+      "parent_FPdim": "-80*z**6 + 80*z**4 + 160",
+      "neutral_FPdim": "-20*z**6 + 20*z**4 + 40",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_4",
+      "group_order": "2",
+      "parent_FPdim": "576",
+      "neutral_FPdim": "144",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_5",
+      "group_order": "2",
+      "parent_FPdim": "-560*z**10 + 224*z**8 - 224*z**6 + 560*z**4 + 784",
+      "neutral_FPdim": "-140*z**10 + 56*z**8 - 56*z**6 + 140*z**4 + 196",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_7",
+      "group_order": "2",
+      "parent_FPdim": "-1296*z**10 - 864*z**8 + 2160*z**4 + 2160*z**2 + 2160",
+      "neutral_FPdim": "-324*z**10 - 216*z**8 + 540*z**4 + 540*z**2 + 540",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_10",
+      "group_order": "2",
+      "parent_FPdim": "-9216*z**12 + 18432*z**4 + 16128",
+      "neutral_FPdim": "-2304*z**12 + 4608*z**4 + 4032",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_16",
+      "group_order": "2",
+      "parent_FPdim": "-88128*z**20 - 46656*z**16 + 134784*z**8 + 134784*z**4 + 119232",
+      "neutral_FPdim": "-22032*z**20 - 11664*z**16 + 33696*z**8 + 33696*z**4 + 29808",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU2_28",
+      "group_order": "2",
+      "parent_FPdim": "-979200*z**28 - 1656000*z**24 - 1022400*z**20 + 633600*z**16 + 2001600*z**12 + 3024000*z**8 + 2678400*z**4 + 1238400",
+      "neutral_FPdim": "-244800*z**28 - 414000*z**24 - 255600*z**20 + 158400*z**16 + 500400*z**12 + 756000*z**8 + 669600*z**4 + 309600",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU3_1",
+      "group_order": "2",
+      "parent_FPdim": "36",
+      "neutral_FPdim": "9",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU3_2",
+      "group_order": "2",
+      "parent_FPdim": "-180*z**7 + 180*z**3 + 180*z**2 + 180",
+      "neutral_FPdim": "-45*z**7 + 45*z**3 + 45*z**2 + 45",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU3_3",
+      "group_order": "2",
+      "parent_FPdim": "5184",
+      "neutral_FPdim": "1296",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU3_5",
+      "group_order": "2",
+      "parent_FPdim": "-110592*z**10 + 110592*z**6 + 110592*z**2 + 156672",
+      "neutral_FPdim": "-27648*z**10 + 27648*z**6 + 27648*z**2 + 39168",
+      "dimension_factor": "|G|\u00b2"
+    },
+    {
+      "example": "permutation_SU3_9",
+      "group_order": "2",
+      "parent_FPdim": "-41803776*z**18 + 83607552*z**6 + 72410112",
+      "neutral_FPdim": "-10450944*z**18 + 20901888*z**6 + 18102528",
+      "dimension_factor": "|G|\u00b2"
+    }
+  ]
+}

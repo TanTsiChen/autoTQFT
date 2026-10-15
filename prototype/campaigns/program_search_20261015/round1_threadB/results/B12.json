@@ -1,0 +1,86 @@
+{
+  "guess": "Every weakly integral UMTC condenses to a pointed modular category in one layer.",
+  "id": "B12",
+  "reason": "Ising has no nonunit boson, hence no nontrivial connected etale algebra; its sigma anyon remains non-Abelian.",
+  "references": [
+    "DMNO",
+    "Natale-core"
+  ],
+  "smallest_case": "Ising",
+  "tests": [
+    {
+      "case": "Ising(1)",
+      "nontrivial_etale_algebra": false,
+      "nonunit_twists": [
+        "1/2",
+        "1/16"
+      ],
+      "one_copy_pointed_output": false
+    },
+    {
+      "case": "Ising(3)",
+      "nontrivial_etale_algebra": false,
+      "nonunit_twists": [
+        "1/2",
+        "3/16"
+      ],
+      "one_copy_pointed_output": false
+    },
+    {
+      "case": "Ising(5)",
+      "nontrivial_etale_algebra": false,
+      "nonunit_twists": [
+        "1/2",
+        "5/16"
+      ],
+      "one_copy_pointed_output": false
+    },
+    {
+      "case": "Ising(7)",
+      "nontrivial_etale_algebra": false,
+      "nonunit_twists": [
+        "1/2",
+        "7/16"
+      ],
+      "one_copy_pointed_output": false
+    },
+    {
+      "case": "Ising(9)",
+      "nontrivial_etale_algebra": false,
+      "nonunit_twists": [
+        "1/2",
+        "9/16"
+      ],
+      "one_copy_pointed_output": false
+    },
+    {
+      "case": "Ising(11)",
+      "nontrivial_etale_algebra": false,
+      "nonunit_twists": [
+        "1/2",
+        "11/16"
+      ],
+      "one_copy_pointed_output": false
+    },
+    {
+      "case": "Ising(13)",
+      "nontrivial_etale_algebra": false,
+      "nonunit_twists": [
+        "1/2",
+        "13/16"
+      ],
+      "one_copy_pointed_output": false
+    },
+    {
+      "case": "Ising(15)",
+      "nontrivial_etale_algebra": false,
+      "nonunit_twists": [
+        "1/2",
+        "15/16"
+      ],
+      "one_copy_pointed_output": false
+    }
+  ],
+  "title": "One-layer bosonic abelianization",
+  "verdict": "REFUTED"
+}

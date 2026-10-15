@@ -1,0 +1,20 @@
+{
+  "parent": "D(S4)",
+  "proposed_child": "D(C12)",
+  "proposed_algebra_dimension": 2,
+  "parent_global_dimension": 576,
+  "child_global_dimension": 144,
+  "parent_rank": 21,
+  "child_rank": 144,
+  "parent_Z2": 1851,
+  "child_Z2": 20736,
+  "cross_product": -168912,
+  "coarse_checks": [
+    "dimension quotient a\u00b2",
+    "ordinary central charge",
+    "coprime higher central charges"
+  ],
+  "failed": "genus growth ratio",
+  "evidence": "Coarse numerical operation shadow using two genuine centres; NOT a branching-matrix or ring-level algebra certificate.",
+  "actual_operation": "The sign-charge algebra in D(S4) has local category D(A4), not D(C12)."
+}

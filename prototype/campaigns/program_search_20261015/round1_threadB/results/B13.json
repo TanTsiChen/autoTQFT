@@ -1,0 +1,134 @@
+{
+  "guess": "Let E be the square-class dimension grading of a weakly integral UMTC C and H=C_int' its elementary abelian character subgroup. Condensing sum_(h in H) h x h in C x C yields an integral local category.",
+  "id": "B13",
+  "reason": "A consequence of the dimension grading, centralizer duality and simple-current orbit resolution. It promises integral, not pointed, output.",
+  "references": [
+    "GN-dimension-grading",
+    "DGNO"
+  ],
+  "smallest_case": "Ising x Ising",
+  "tests": [
+    {
+      "H": "Z2 fermion",
+      "case": "Ising(1)^2",
+      "dim_A": 2,
+      "local_dimensions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "H": "Z2 fermion",
+      "case": "Ising(3)^2",
+      "dim_A": 2,
+      "local_dimensions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "H": "Z2 fermion",
+      "case": "Ising(5)^2",
+      "dim_A": 2,
+      "local_dimensions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "H": "Z2 fermion",
+      "case": "Ising(7)^2",
+      "dim_A": 2,
+      "local_dimensions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "H": "Z2 fermion",
+      "case": "Ising(9)^2",
+      "dim_A": 2,
+      "local_dimensions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "H": "Z2 fermion",
+      "case": "Ising(11)^2",
+      "dim_A": 2,
+      "local_dimensions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "H": "Z2 fermion",
+      "case": "Ising(13)^2",
+      "dim_A": 2,
+      "local_dimensions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "H": "Z2 fermion",
+      "case": "Ising(15)^2",
+      "dim_A": 2,
+      "local_dimensions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "pass": true
+    },
+    {
+      "H": "trivial (already integral)",
+      "case": "D(S3)^2",
+      "dim_A": 1,
+      "integral": true,
+      "pointed": false
+    },
+    {
+      "H": "Z2 boson",
+      "case": "SU(2)_4^2",
+      "dim_A": 2,
+      "integral": true,
+      "local_dimensions": [
+        "1",
+        "2",
+        "1",
+        "3",
+        "3",
+        "2",
+        "2",
+        "2"
+      ],
+      "local_global_dimension": 36
+    }
+  ],
+  "title": "Diagonal dimension-charge integralization",
+  "verdict": "KNOWN"
+}

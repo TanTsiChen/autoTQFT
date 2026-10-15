@@ -1,0 +1,456 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,longtable,booktabs,array,hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\newcommand{\C}{\mathcal C}
+\newcommand{\I}{\mathcal I}
+\newcommand{\Pcat}{\mathcal P}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Vec}{\operatorname{Vec}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\rev}{\mathrm{rev}}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{proposition}{Proposition}
+\input{results/counts.tex}
+\title{A thermal switch for anyon abelianization\\
+\large Thread B: an exact card search and a provisional operational conjecture}
+\author{Research notebook}
+\date{15 October 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status: conjecture, not theorem; novelty not established.}
+Twenty-three cards were drawn: sixteen refuted, five known, and two surviving.
+The two survivors are a stronger formulation and its weaker consequence,
+not independent discoveries. All tested cases of the strongest survivor are
+explained by existing theory. \textbf{No certified-new flagship of the requested
+calibre was found.} The absence of a concrete smallest unknown category is
+not concealed by a large count of positive fixtures.
+
+The useful output is a precise operational reformulation of the
+weakly-integral Witt-containment question, a known-case proof, explicit
+small witnesses and counterexamples, and a reproducible exact corpus.
+The reduction to an existing question is part of the result, not a novelty claim.
+
+\section{The proposed thermal prediction}
+All categories are over $\mathbb C$. A UMTC is a unitary modular tensor
+category with its positive spherical structure. Define
+\[
+ d_X=\FPdim(X),\quad D(\C)=\sum_{X\in\Irr(\C)}d_X^2,\quad
+ \tau_1(\C)=\sum_Xd_X^2\theta_X,\quad
+ \xi(\C)=\frac{\tau_1(\C)}{\sqrt{D(\C)}}.
+\]
+Here $\theta_X\in U(1)$ is the ribbon twist and $\sqrt D$ is positive.
+Weak integrality means $D\in\mathbb Z$; integrality means all $d_X\in\mathbb Z$.
+These are different hypotheses.
+
+A connected etale algebra $A$ is a unital associative commutative separable
+algebra object with $\dim\operatorname{Hom}(\mathbf1,A)=1$.
+A right module $(M,\mu)$ is local when $\mu c_{A,M}c_{M,A}=\mu$.
+The modular category of local modules is $\C_A^0$, whereas the full boundary
+fusion category of right modules is $\C_A$. Nonlocal boundary simples are
+confined sectors. A pointed category has only dimension-one simples.
+
+Define the \emph{homogeneous abelianization layer number}
+\[
+ \ell_{\rm ab}(\C)=\min\{m\geq1:\ \exists A\text{ connected etale in }
+ \C^{\boxtimes m},\ (\C^{\boxtimes m})_A^0\text{ pointed}\},
+\]
+with value $\infty$ if the set is empty. The unit algebra is allowed.
+Only identical layers are allowed: no reverse-chirality ancilla or unrelated
+topological order is supplied for free.
+
+\begin{conjecture}[Thermal abelianization switch; B23]
+For every weakly integral UMTC $\C$, the phase
+$\varepsilon(\C)=\xi(\C)^8$ belongs to $\{1,-1\}$ and
+\[
+ \boxed{\quad\ell_{\rm ab}(\C)=
+ \begin{cases}1,&\xi(\C)^8=1,\\2,&\xi(\C)^8=-1.\end{cases}\quad}
+\]
+In the two-layer realization the algebra can be chosen compatible with
+interchanging the identical layers.
+\end{conjecture}
+
+The phase restriction makes the prediction total; it is not offered as a new
+central-charge bound. The substantive conjecture is existence of an actual
+algebra with the predicted pointed child. If $\xi=e^{2\pi ic/8}$, the test
+uses the sign of $e^{2\pi ic}$. It does not identify the child metric group
+and does not claim a gapped boundary for the original theory. B07--B09
+refute stronger boundary predictions from thermal and lens-space phases.
+
+Layer interchange is the canonical braided functor
+$s(X\boxtimes Y)=Y\boxtimes X$. Compatibility means an algebra isomorphism
+$u:s(A)\to A$ with $u\circ s(u)=\operatorname{id}_A$, with the usual tensor
+coherences. Not every algebra or symmetry-fractionalization choice is claimed
+to work.
+
+\paragraph{Weaker survivor, B14.}
+Every weakly integral UMTC has a pointed child after condensation in two
+identical layers, with an interchange-equivariant algebra. A one-layer
+witness $B$ for B23 gives the witness $B\boxtimes B$ for B14. This is not
+a second independent flagship.
+
+\section{The routine and its known-case proof}
+The concrete routine suggested by the examples is:
+\begin{enumerate}
+\item Find a maximal Tannakian $\Rep(G)\subset\C$ and condense its regular
+function algebra. The local child is the braided core.
+\item If the core is pointed, stop after one layer.
+\item If the core is $\Pcat\boxtimes\I$ with $\I$ Ising, do the same
+first step in both layers and condense $1\oplus(\psi\boxtimes\psi)$
+in the two Ising factors.
+\item Lift the composite local condensation to a single etale algebra in
+the original layers; retain the pointed factors in the output.
+\end{enumerate}
+We do not assume this particular Tannakian search always suffices outside
+the known class. The universal algebra-existence statement is the conjecture.
+
+\begin{proposition}[Known-case reduction]
+The thermal switch and its interchange refinement hold for every weakly
+group-theoretical UMTC.
+\end{proposition}
+\begin{proof}
+Natale's core theorem \cite[Theorem 1.1]{NataleCore} expresses the core as
+pointed times either $\Vec$ or Ising; for modular input it is nondegenerate.
+The regular algebra in a maximal Tannakian subcategory realizes this core
+as an actual local condensation.
+
+If the core is pointed, one layer suffices. Otherwise it is
+$\Pcat\boxtimes\I$. The Ising fermion satisfies $\psi^2=1$ and
+$\theta_\psi=-1$. Thus $f=\psi\boxtimes\psi$ generates a bosonic
+Tannakian $\mathbb Z_2$, and $1\oplus f$ is connected etale.
+The local sectors are the vacuum, the descendant of $(1,\psi)$,
+and two resolutions of $(\sigma,\sigma)$, all of dimension one.
+If $\theta_\sigma=e^{\pi i\nu/8}$ with $\nu$ odd, their metric group is
+\[
+ \mathbb Z_4,\qquad q(a)=e^{\pi i\nu a^2/4}.
+\]
+The two confined boundary sectors have dimension $\sqrt2$ each.
+All eight odd ribbon choices are checked exactly in the corpus.
+
+Local condensation preserves the Witt class and multiplicative central
+charge. Pointed modular categories have $\xi^8=1$; Ising categories have
+$\xi^8=-1$. Hence the two core cases have exactly the two predicted signs.
+In the latter case a one-layer pointed child would contradict this invariant,
+proving minimality as well as existence in two layers.
+
+The first algebra, used identically in both layers, has canonical factor-swap
+equivariance. The second algebra is also fixed by swap: its multiplication
+on $f\otimes f$ is the tensor product of the same fermion evaluation twice.
+The braiding and associator signs cancel between the factors.
+Transitivity of local modules lifts this equivariant composite algebra to
+the original layers. These are standard categorical constructions, not
+existence conclusions inferred from dimension data.
+\end{proof}
+
+\paragraph{A useful intermediate operation, already implied by known theory.}
+The square-class dimension grading of a weakly integral modular category
+has an elementary abelian group $E$. The centralizer of the integral part
+is a symmetric pointed category $H$ dual to $E$. The diagonal
+$h\boxtimes h$ generate a bosonic Tannakian subgroup of the square.
+Their regular algebra forces the two dimension grades to match. Products
+of dimensions in the same square class are integers; fixed-point splitting
+gives rational multiples that are also algebraic integers, hence integers.
+Thus the local child is integral (B13). This follows from grading,
+centralizer and de-equivariantization theory, and does not imply that the
+child is pointed. For integral input $H$ can be trivial. The explicit
+$SU(2)_4^{\boxtimes2}$ calculation has integral local simples and local
+global dimension 36.
+
+\section{Reduction to an existing Witt question}
+Let $W$ be the Witt group of nondegenerate braided fusion categories.
+Let $W_{\rm wi}^{u}$ be its subgroup of classes represented by weakly integral
+UMTCs, $W_{\rm pt}$ the pointed subgroup, and $W_{\rm Ising}$ the subgroup
+generated by Ising categories. The relation in question is
+\begin{equation}\tag{R}\label{R}
+ W_{\rm wi}^{u}=\langle W_{\rm pt},W_{\rm Ising}\rangle.
+\end{equation}
+Natale proves the corresponding containment for weakly group-theoretical
+categories \cite{NataleWitt,NataleCore}. The broader question is connected
+to the existing ENO question whether all weakly integral fusion categories
+are weakly group-theoretical \cite{ENO}. Neither is advertised here as a
+new program.
+
+\begin{proposition}[Operational equivalence]
+The universal thermal switch is equivalent to \eqref{R}, using standard
+Witt and etale-algebra theory. Relation \eqref{R} also gives its interchange
+refinement.
+\end{proposition}
+\begin{proof}
+Assume \eqref{R}. The square of an Ising class is pointed. Therefore a class
+on the right is pointed or pointed times one Ising class, distinguished by
+$\xi^8$. A modular category with pointed Witt class has a pointed completely
+anisotropic representative. Uniqueness of that representative implies it
+is obtained by maximal etale condensation in the given category \cite{DMNO}.
+This proves the one-layer branch. In the odd Ising branch the square has
+pointed Witt class, and the charge obstruction proves two layers are minimal.
+
+For interchange, maximally condense $\C$. Its anisotropic child equals the
+anisotropic representative of a pointed-times-Ising category, which is
+weakly group-theoretical. Natale's theorem then expresses that child as
+pointed times Vec or Ising: anisotropy leaves no nontrivial Tannakian algebra
+to remove. Use the explicit paired construction of the preceding proof and
+lift it equivariantly.
+
+Conversely, the sign-$+1$ branch of the thermal switch gives
+$[\C]\in W_{\rm pt}$. In the sign-$-1$ branch choose an Ising category
+$\I$ and apply the sign-$+1$ branch to
+$\C\boxtimes\I^{\rev}$. This is again weakly integral and unitary, so
+$[\C]-[\I]\in W_{\rm pt}$. The opposite containment in \eqref{R}
+is automatic from the generating categories.
+\end{proof}
+
+\paragraph{Consequences and non-implications.}
+A proof would make a thermal response determine the least identical-layer
+count for abelianization, and settle \eqref{R}. It would reduce the universal
+weakly-integral Witt problem to finite metric groups plus an Ising parity.
+Since $W_{\rm pt}$ has exponent 8, the two-layer consequence implies
+$[\C]^{16}=1$: sixteen identical layers admit a Lagrangian algebra.
+A counterexample supplies a weakly integral UMTC outside the known WGT class.
+
+This does not prove the full ENO conjecture. Centers are Witt trivial even
+if their input fusion categories are complicated; a hypothetical non-WGT
+weakly integral center would pass this test. A categorical Lagrangian also
+does not remove an absolute thermal Hall response from an invertible $E_8$
+phase absent from UMTC data. The proposed observable concerns $c$ modulo 8.
+
+\section{Exact witnesses and attempted counterexamples}
+\begin{center}\small
+\begin{tabular}{llll}\toprule
+Input & $\xi^8$ & Operation & Pointed output\\\midrule
+Ising$_\nu$ & $-1$ & two layers, $1+\psi\psi$ & metric $\mathbb Z_4$\\
+$SU(2)_4$ & $+1$ & one layer, $0+4$ & metric $\mathbb Z_3$\\
+$SU(3)_3$ & $+1$ & three-current algebra & $SO(8)_1$\\
+$D(S_3)$ & $+1$ & electric algebra, dimension 6 & $\Vec$\\
+$D^\omega(\mathbb Z_n)$ & $+1$ & electric algebra, dimension $n$ & $\Vec$\\
+$Z(TY(\mathbb Z_n))$ & $+1$ & canonical algebra, dimension $2n$ & $\Vec$\\
+\bottomrule\end{tabular}
+\end{center}
+
+The tests go beyond global dimensions in the following cases.
+\begin{itemize}
+\item $D(S_3)\to D(\mathbb Z_3)$ increases local rank from 8 to 9.
+Its boundary has nine local dimension-one sectors and one confined
+dimension-three sector. The complete $8\times10$ restriction matrix
+satisfies $BB^t=N_{1+\mathrm{sign}}$, with fusion reconstructed from the
+exact character-sum $S$ matrix.
+\item In $D(\mathbb Z_4)$, the order-two subgroups generated by $(2,0)$
+and $(2,2)$ produce toric code and double semion. Equal algebra dimension
+does not determine the local child.
+\item $D(A_5)$ has only one invertible simple, as does its square. It
+cannot start a nontrivial invertible-only condensation, but it has an
+electric Lagrangian. Noninvertible algebra summands are essential.
+\item $SU(2)_{13}$ has the boson $j=10$, of conformal weight 2, but ADE
+allows no nontrivial connected etale algebra. E7 and odd-D modular invariants
+are not silently counted as commutative extension algebras.
+\item E6 and E8 nimreps give every boundary sector at levels 10 and 28.
+The $SU(3)_5\subset SU(6)_1$ algebra $(0,0)\oplus(2,2)$ has dimension
+$4+2\sqrt2$ and gives twelve boundary sectors: six local, six confined.
+\item All eight Ising twists and all cyclic cocycle twists for $2\leq n\leq6$
+are checked. Toric code and double semion have identical fusion tensors but
+two versus one Lagrangian subgroups.
+\item Galois transport from Fibonacci to Yang--Lee preserves the displayed
+algebra identities; it is not treated as preserving positive dimensions or
+unitarity. The nonunitary examples are excluded from the conjecture's domain.
+\end{itemize}
+
+\paragraph{Removing weak integrality fails (B22).}
+Fibonacci squared has twists
+$1,e^{4\pi i/5},e^{4\pi i/5},e^{8\pi i/5}$. There is no nonunit boson,
+so no nontrivial connected etale algebra; the square is not pointed.
+Thus a universal two-layer claim already fails for a rank-two input.
+
+A finite-layer comparison is $SU(2)_6$, with dimension $16+8\sqrt2$.
+The square has charge $e^{9\pi i/8}$, whose eighth power is $-1$, excluding
+a pointed child. Nevertheless the known conformal embedding
+\[
+ SU(2)_6\boxtimes SU(2)_6\subset SO(9)_1
+\]
+has algebra
+\[
+ (0,0)\oplus(2,4)\oplus(4,2)\oplus(6,6),\qquad \dim A=8+4\sqrt2.
+\]
+The exact Gram reconstruction has twelve boundary simples, three local and
+nine confined. The local twists $0,1/2,9/16$ and dimensions $1,1,\sqrt2$
+give Ising$_9$. Apply the embedding to two pairs, then condense the remaining
+fermion pair: four layers have a pointed child. This is a checked known
+route, not a newly constructed category.
+
+\paragraph{Thermal guesses that died.}
+The metric group $\mathbb Z_5$ with $q(x)=e^{2\pi ix^2/5}$ has $\xi=1$
+and no Lagrangian. The product of anisotropic sum-of-squares planes at
+primes 3 and 7 has every coprime higher Gauss sum equal to 21, but no
+Lagrangian. Finally $SU(2)_4$ has twist order 24 and the prime-saturated
+exponent $n=8$ gives
+\[
+ \tau_8=6-2\sqrt3\,i.
+\]
+Its phase has order 12 even though a $\mathbb Z_3$ child gives a four-copy
+Lagrangian. Non-coprime phases cannot simply be transported through gauging
+as Witt invariants. The initial temptation to use $n=4$ as saturated was
+corrected before the final table. These refutations explain why B23 only
+predicts reaching a pointed child, rather than reaching the vacuum.
+
+\section{An exact falsification procedure}
+Given exact $F,R$ symbols, the following finite test could refute a proposed
+layer count. This general solver is a specification, \emph{not} implemented here.
+\begin{enumerate}
+\item Compute $D$ and $\xi^8=\tau_1^8/D^4$. For the predicted $m$ enumerate
+$A=\bigoplus_Z n_ZZ$ in $\C^{\boxtimes m}$, with $n_1=1$, trivial twists
+on its support and $\dim A\leq D^{m/2}$. Positivity makes this finite.
+\item Filter for a positive integer $D^m/(\dim A)^2$, the required rank
+of a pointed local child. This does not certify an algebra.
+\item Solve exact unitality, associativity, braided commutativity and
+separability equations for multiplication and a splitting morphism. For
+interchange include an algebra isomorphism $u$ with $u\,s(u)=1$.
+\item Split the semisimple module endomorphism algebras, impose locality,
+and check every local simple has dimension one. An exact solution certifies
+success; exhaustive inconsistency for all supports refutes the prediction.
+\end{enumerate}
+Numerical failure, a partial support search, or failure of Gram factorization
+is not such a refutation. The actual scripts use known algebras, pointed
+subgroups, standard simple-current resolution and conformal embeddings.
+
+\section{Evidence strength, open case and literature limits}
+The corpus has \CorpusCount\ named invariant fixtures, \OperationCount\
+operation records, eight TY inputs and 115 read-only based rings.
+For B23 there are \PassCount\ in-domain entries with known-construction
+witnesses, \TheoremCount\ extra TY-center theorem certificates, and
+\ExcludedCount\ explicitly excluded entries. These are presentations,
+not pairwise-inequivalent categories or independent samples of the unknown
+regime. Every positive case is covered by the known WGT argument.
+
+The eight original TY fusion inputs, three exotic fusion-ring controls and
+115 N-only canon members have no specified modular structure in this corpus,
+so they are not additional tests of B23. Their separate exact inventories are
+in \texttt{tambara\_yamagami.json}, \texttt{exotic\_controls.json} and
+\texttt{ring\_canon\_checks.json}; only the explicitly described TY centers
+enter the modular prediction table.
+
+\textbf{Smallest open case: not located.} The remaining problem is a weakly
+integral Witt class outside $\langle W_{\rm pt},W_{\rm Ising}\rangle$.
+A hypothetical completely anisotropic integral nonpointed UMTC is a natural
+place to look, but this search establishes neither its existence nor the
+least possible rank or dimension. No fabricated fusion ring is labelled a
+category test. This is a substantial gap relative to the requested flagship
+standard, and cannot be repaired by more redundant pointed examples.
+
+\textbf{Most promising mathematical kill test.} Find a weakly integral UMTC
+with $\xi^8=1$ and nonpointed completely anisotropic representative. Its
+predicted one-layer operation is impossible. A direct alternative is an
+exact exhaustion of all potential pointed-child algebras on an input.
+A failed search is not a certificate. The immediate threat to \emph{novelty}
+is a prior formulation in the existing Witt/core/gauging literature.
+
+The targeted review used native Chrome after shell DNS and browser-extension
+access failed. Searches covered Tannakian reduction, higher-charge boundary
+tests, weakly integral Witt classes, pointed-origin gaugings, torsion exponent
+32, Natale's core, and square-to-pointed formulations. Natale's abstract,
+Theorem 1.1, core discussion and bibliography were read directly. The
+abstract of Ng--Rowell--Wang--Zhang \cite{NRWZ} was read directly: infinitely
+many square roots of Ising Witt classes are already known. The Gannon--
+Schopieray dimension-field paper \cite{GS} was also identified and its
+abstract read; its complete conjecture discussion was not verified.
+\texttt{results/literature.json} records coverage and failed queries.
+No exhaustive citation search, expert consultation or novelty certification
+was performed. No statement in this document is advertised as new.
+
+\paragraph{Explicit non-claims.}
+No general pentagon/hexagon solver or new-category validator was run.
+The ring canon has no associators or braidings. Cyclic pointed inputs have
+complete associators checked; TY has defining data and one Fourier $F$
+block checked, not all pentagons. Near-group and Haagerup-type fixtures are
+known-ring controls, not reconstructed associators. $SU(3)_9$ has its local
+embedding blocks checked but not its full confined boundary. B18 compares
+two exact quantum channels; it does not classify mixed-state topological
+order. These gaps are never counted as positive evidence.
+
+\appendix
+\section{Every thermal-switch test}
+Each in-domain row gives the predicted minimum layer count, the exact
+algebra dimension at that count, and the pointed child's dimension.
+$D^m=(\dim A)^2|P|$ is checked exactly, but categorical existence comes
+from the named construction, not this equality. Every excluded fixture is
+retained. Full sector inventories and cyclotomic coordinates are in the JSON.
+\input{results/thermal_table.tex}
+
+\section{Reproduction}
+\begin{verbatim}
+<conda init script>
+conda activate <local-python-env>
+python scripts/run.py
+python scripts/audit.py
+python scripts/tex_tables.py
+pdflatex -interaction=nonstopmode -halt-on-error FLAGSHIP.tex
+\end{verbatim}
+Arithmetic uses SymPy rational cyclotomic fields and integer tensors.
+SU(3) fusion is generated by affine Weyl reflection of Gelfand--Tsetlin
+weights. The independent audit compares both fundamental fusion matrices
+with Weyl-character modular $S$ matrices at levels 1--5, checks the E5
+modular invariant against $S,T$, and verifies the E6/E8 modular branching
+intertwiners. All 115 input-ring associativity identities are checked and
+input hashes retained. Scripts and logs make the experiment reproducible;
+they are not formal proofs of the universal conjecture.
+
+The audit also verifies that all twelve columns in each of the E5 and
+$SU(2)_6^{\boxtimes2}$ Gram reconstructions are forced by norm-one rows,
+and checks the latter embedding's modular intertwiner to Ising$_9$.
+The installed MiKTeX process stalled without output and was interrupted;
+no successful PDF build is claimed. The requested TeX source and its generated
+inputs are delivered; see \texttt{results/tex\_build\_status.json}.
+
+\begin{thebibliography}{99}
+\bibitem{DMNO} A. Davydov, M. M\"uger, D. Nikshych, V. Ostrik,
+\emph{The Witt group of non-degenerate braided fusion categories},
+J. Reine Angew. Math. 677 (2013), 135--177.
+\href{https://arxiv.org/abs/1009.2117}{arXiv:1009.2117}.
+\bibitem{DNO} A. Davydov, D. Nikshych, V. Ostrik,
+\emph{On the structure of the Witt group of braided fusion categories}.
+\href{https://arxiv.org/abs/1109.5558}{arXiv:1109.5558}.
+\bibitem{DGNO} V. Drinfeld, S. Gelaki, D. Nikshych, V. Ostrik,
+\emph{On braided fusion categories I}, Selecta Math. 16 (2010), 1--119.
+\href{https://arxiv.org/abs/0906.0620}{arXiv:0906.0620}.
+\bibitem{NataleCore} S. Natale,
+\emph{The core of a weakly group-theoretical braided fusion category},
+Int. J. Math. 29 (2018), 1850012.
+\href{https://arxiv.org/abs/1704.03523}{arXiv:1704.03523}, Theorem 1.1.
+\bibitem{NataleWitt} S. Natale,
+\emph{On weakly group-theoretical non-degenerate braided fusion categories},
+J. Noncommut. Geom. 8 (2014), 1043--1060.
+\href{https://arxiv.org/abs/1301.6078}{arXiv:1301.6078}.
+\bibitem{ENO} P. Etingof, D. Nikshych, V. Ostrik,
+\emph{Weakly group-theoretical and solvable fusion categories},
+Adv. Math. 226 (2011), 176--205.
+\href{https://arxiv.org/abs/0809.3031}{arXiv:0809.3031}.
+\bibitem{GN} S. Gelaki, D. Nikshych,
+\emph{Nilpotent fusion categories}, Adv. Math. 217 (2008), 1053--1071.
+\bibitem{KO} A. Kirillov Jr., V. Ostrik,
+\emph{On a q-analogue of the McKay correspondence and the ADE classification
+of $\mathfrak{sl}_2$ conformal field theories}.
+\href{https://arxiv.org/abs/math/0101219}{arXiv:math/0101219}.
+\bibitem{Gannon} T. Gannon,
+\emph{The classification of affine $SU(3)$ modular invariant partition
+functions}, Commun. Math. Phys. 161 (1994), 233--264.
+\bibitem{DW} R. Dijkgraaf, E. Witten,
+\emph{Topological gauge theories and group cohomology},
+Commun. Math. Phys. 129 (1990), 393--429.
+\bibitem{TY} D. Tambara, S. Yamagami,
+\emph{Tensor categories with fusion rules of self-duality for finite abelian
+groups}, J. Algebra 209 (1998), 692--707.
+\bibitem{GNN} S. Gelaki, D. Naidu, D. Nikshych,
+\emph{Centers of graded fusion categories}, Algebra Number Theory 3 (2009), 959--990.
+\bibitem{Kaidi} J. Kaidi, Z. Komargodski, K. Ohmori, S. Seifnashri,
+S.-H. Shao, \emph{Higher central charges and topological boundaries in
+2+1-dimensional TQFTs}.
+\href{https://arxiv.org/abs/2107.13091}{arXiv:2107.13091}.
+\bibitem{NSW} S.-H. Ng, A. Schopieray, Y. Wang,
+\emph{Higher Gauss sums of modular categories}, Selecta Math. 25 (2019), article 53.
+\bibitem{NRWZ} S.-H. Ng, E. C. Rowell, Y. Wang, Q. Zhang,
+\emph{Higher central charges and Witt groups}, Adv. Math. 404 (2022), 108388.
+\href{https://arxiv.org/abs/2002.03570}{arXiv:2002.03570}.
+\bibitem{GS} T. Gannon, A. Schopieray,
+\emph{Algebraic number fields generated by Frobenius--Perron dimensions in
+fusion rings}. \href{https://arxiv.org/abs/1912.12260}{arXiv:1912.12260}.
+\end{thebibliography}
+\end{document}

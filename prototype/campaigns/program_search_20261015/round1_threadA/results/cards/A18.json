@@ -1,0 +1,50 @@
+{
+  "id": "A18",
+  "name": "Galois keeps physical dimensions",
+  "guess": "A Galois conjugate has the same positive categorical simple dimensions.",
+  "smallest_case": "Fibonacci -> Yang\u2013Lee",
+  "verdict": "REFUTED",
+  "reason": "The nontrivial categorical dimension becomes (1-sqrt(5))/2; FP dimension stays (1+sqrt(5))/2.",
+  "source": "Exact cyclotomic Galois substitution z -> z\u00b3",
+  "limitations": "Galois transport preserves algebraic equations, not unitarity or the positive categorical dimension character.",
+  "tests": [
+    {
+      "example": "Fibonacci",
+      "FP_dimensions": [
+        "1",
+        "-z**6 + z**4 + 1"
+      ],
+      "categorical_dimensions": [
+        "1",
+        "-z**6 + z**4 + 1"
+      ],
+      "gsd": [
+        2,
+        5,
+        15,
+        50,
+        175,
+        625
+      ]
+    },
+    {
+      "example": "Yang-Lee",
+      "FP_dimensions": [
+        "1",
+        "(1+sqrt(5))/2"
+      ],
+      "categorical_dimensions": [
+        "1",
+        "z**6 - z**4"
+      ],
+      "gsd": [
+        2,
+        5,
+        15,
+        50,
+        175,
+        625
+      ]
+    }
+  ]
+}

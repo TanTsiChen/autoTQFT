@@ -1,0 +1,48 @@
+You are a research mathematician and mathematical physicist working on thread B of a two-thread search.
+
+THREAD B FOCUS: PHYSICS OF OPERATIONS. Look for mechanisms, programs and routines: new physical operations on TQFTs, or new predictive understanding of known ones, that tell us which theories exist and how to build them. Examples of the territory, not a menu:
+- Condensation dynamics: a conjectural "flow" or ordering on theories under successive condensations, with fixed points, monotones or invariants that predict the endpoint.
+- Sequential gauging and ungauging, and duality webs, with a predictable classification of their outputs.
+- Interfaces and domain walls as a computational routine. Examples: build a new category as the wall algebra between two known theories, or as a fusion of walls.
+- Coupling layers of TQFTs (anyon-layer constructions and wire constructions in the abstract categorical form) to produce non-abelian theories from abelian ones, with a testable recipe.
+- Measurement, decoherence and mixed-state topological order as operations on categories.
+- Correspondences between conformal embeddings, condensable algebras and multiplicity.
+- A physical probe that separates classes of TQFT, such as interferometry, the spectrum of a defect, modular-invariant partition functions, or the thermal and entanglement response.
+
+Each program must make a concrete, falsifiable prediction on small cases and come with an exact test.
+
+DIVERSIFY: do NOT focus on near-group categories or on the multiplicity budget. The exemplar shows the level of result wanted, not the topic. Thread A is working separately on laws and no-go theorems for physical constructions, so concentrate on mechanisms and programs.
+
+Context in inputs/ (read-only; do not modify):
+- EXEMPLAR_budget_conjecture.html describes the flagship result of the previous run. An AI agent proposed the multiplicity budget M^2 + M <= FPdim(C) - rank(C) + 2. It is false for fusion rings but plausibly true for fusion categories. It was reduced, machine-checked in Lean, to the open question of near-group categories G + k|G| with k >= 3.
+- EXEMPLAR_session28_brief.txt is the card-drawing brief that produced it.
+- inputs/rings/ holds the exact canon of all multiplicity-free fusion rings of rank 1 to 7, one JSON file per rank. These are N-only rings, not categories; README.md explains the format.
+
+GOAL. Find one or two new FLAGSHIP CONJECTURES of the same calibre as the budget conjecture. A flagship can be a routine, a conjecture, a piece of physics, or a new law of TQFT; it need not be a theorem. It must be:
+1. Precisely stated, with every quantity defined.
+2. About fusion or modular categories or TQFTs, and it must use categorical structure in an essential way: ideally false for bare fusion rings or bare modular-data candidates and true for categories. Alternatively, it may be a physically meaningful mechanism.
+3. Testable, and true on every exact example you can build.
+4. Non-trivial: not a restatement of a known theorem. Excluded examples: Frobenius-Perron theory, Ocneanu rigidity, rank finiteness, Verlinde, Anderson-Moore-Vafa, Ng-Schauenburg congruence, Galois symmetry, Frobenius-Schur indicator theorems, Etingof-Nikshych-Ostrik bounds, Liu-Palcoux-Wu bounds, and known modular inequalities.
+5. Consequential: a proof would settle or reduce a known open problem, or a counterexample would be a new category.
+
+METHOD: card drawing, fast. For each card: GUESS, smallest CASE, one cheap exact test, verdict. Draw at least 15 cards; one counterexample refutes.
+
+Build your own exact test corpus in python. Use the <local-python-env> environment (`<activate the local Python environment>`) with sympy and exact cyclotomic arithmetic. Include:
+- quantum-group categories SU(2)_k, SU(3)_k, SO(3)_k, Fibonacci and Yang-Lee;
+- Ising and Tambara-Yamagami;
+- pointed Vec_G^omega, Drinfeld centres D(G) and twisted doubles for small G, and Rep(G);
+- condensable and Lagrangian algebras: those of D(G), of SU(2)_k (the ADE classification), and of conformal embeddings, together with the resulting child theories and their confined and local sectors;
+- gaugings and de-equivariantizations, zesting, Deligne products and Galois conjugates;
+- a few exotic examples (near-groups, Haagerup-type data) only as controls;
+- the ring canon in inputs/rings.
+
+Record the full test table for each card. Check novelty in the literature with whatever search you have, and state how thorough the check was.
+
+DELIVERABLES. Write files in this directory, and update the final message early and often so an interruption does not lose everything.
+- CARDS.md: every card with its verdict, REFUTED (give the counterexample), KNOWN (cite), TRIVIAL, or SURVIVES, with the exact test data.
+- FLAGSHIP.tex: the best one or two survivors. For each give the statement, the definitions, the provenance (which card), the evidence table on all examples, the attempted counterexamples, what a proof would imply, the smallest open case, any partial proofs or reductions you can make rigorously, the literature check, and explicit non-claims ("conjecture, not theorem").
+- Scripts, and a results/ directory with the exact data.
+
+FINAL MESSAGE, under 4,000 characters: one line per card, then the flagship statement or statements, the evidence strength, and the most likely way to kill each flagship.
+
+HONESTY RULES. A failed search is unresolved; it is never evidence of truth beyond what was tested. Distinguish fusion-ring tests from category tests. Never call something new without the literature check. Do not inflate.

@@ -1,0 +1,21 @@
+{
+  "id": "A15",
+  "name": "Boson implies condensability",
+  "guess": "Every nontrivial twist-one simple is a summand of some nontrivial connected \u00e9tale algebra.",
+  "smallest_case": "SU(2)_13 simple 10",
+  "verdict": "REFUTED",
+  "reason": "theta_10=exp(2*pi*i*120/60)=1, but ADE permits no nontrivial connected \u00e9tale algebra at level 13.",
+  "source": "Kirillov\u2013Ostrik ADE classification",
+  "limitations": "",
+  "tests": [
+    {
+      "category": "SU(2)_13",
+      "label": 10,
+      "twist": "1",
+      "dimension": "-2*z**14 - z**12 + z**8 + 2*z**6 + 2*z**4 + z**2 - 1",
+      "cyclotomic_order": 60,
+      "obstruction": "ADE: at level 13 only the trivial connected \u00e9tale algebra exists.",
+      "limitation": "The no-algebra statement uses the known ADE classification, not a pentagon search."
+    }
+  ]
+}

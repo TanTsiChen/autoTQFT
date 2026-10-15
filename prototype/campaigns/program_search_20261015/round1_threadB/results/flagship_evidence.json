@@ -1,0 +1,1122 @@
+[
+  {
+    "case": "SU(2)_1",
+    "dim_C": 2,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "SU(2)_2",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "Ising(3) diagonal fermion"
+  },
+  {
+    "case": "SU(2)_3",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_4",
+    "dim_C": 12,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 9,
+    "square_algebra_dimension": 4,
+    "status": "PASS",
+    "witness": "(0+4) in each layer -> Metric(Z3)^2"
+  },
+  {
+    "case": "SU(2)_5",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_6",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_7",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_8",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_9",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_10",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_11",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_12",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_13",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_14",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_15",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_16",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_18",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_20",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_24",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(2)_28",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SO(3)_3",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SO(3)_5",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SO(3)_7",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SO(3)_9",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Fibonacci",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Yang-Lee",
+    "reason": "nonunitary and not weakly integral",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Fibonacci^2",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(3)_1",
+    "dim_C": 3,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 9,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "SU(3)_2",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(3)_3",
+    "dim_C": 36,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 9,
+    "status": "PASS",
+    "witness": "Z3 regular algebra in each layer -> three-fermion^2"
+  },
+  {
+    "case": "SU(3)_4",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(3)_5",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "SU(3)_9",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Ising(1)",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "1 + psi x psi"
+  },
+  {
+    "case": "Ising(3)",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "1 + psi x psi"
+  },
+  {
+    "case": "Ising(5)",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "1 + psi x psi"
+  },
+  {
+    "case": "Ising(7)",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "1 + psi x psi"
+  },
+  {
+    "case": "Ising(9)",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "1 + psi x psi"
+  },
+  {
+    "case": "Ising(11)",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "1 + psi x psi"
+  },
+  {
+    "case": "Ising(13)",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "1 + psi x psi"
+  },
+  {
+    "case": "Ising(15)",
+    "dim_C": 4,
+    "exchange_equivariance": "factor swap fixes multiplication",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 2,
+    "status": "PASS",
+    "witness": "1 + psi x psi"
+  },
+  {
+    "case": "Metric(Z2,a=1)",
+    "dim_C": 2,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z2,a=3)",
+    "dim_C": 2,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 4,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z3,a=1)",
+    "dim_C": 3,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 9,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z3,a=2)",
+    "dim_C": 3,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 9,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z4,a=1)",
+    "dim_C": 4,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z4,a=3)",
+    "dim_C": 4,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z4,a=5)",
+    "dim_C": 4,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z4,a=7)",
+    "dim_C": 4,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z5,a=1)",
+    "dim_C": 5,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 25,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z5,a=2)",
+    "dim_C": 5,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 25,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z5,a=3)",
+    "dim_C": 5,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 25,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z5,a=4)",
+    "dim_C": 5,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 25,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z6,a=1)",
+    "dim_C": 6,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 36,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z6,a=5)",
+    "dim_C": 6,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 36,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z6,a=7)",
+    "dim_C": 6,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 36,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z6,a=11)",
+    "dim_C": 6,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 36,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z7,a=1)",
+    "dim_C": 7,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 49,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z7,a=2)",
+    "dim_C": 7,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 49,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z7,a=3)",
+    "dim_C": 7,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 49,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z7,a=4)",
+    "dim_C": 7,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 49,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z7,a=5)",
+    "dim_C": 7,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 49,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z7,a=6)",
+    "dim_C": 7,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 49,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z8,a=1)",
+    "dim_C": 8,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 64,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z8,a=3)",
+    "dim_C": 8,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 64,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z8,a=5)",
+    "dim_C": 8,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 64,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z8,a=7)",
+    "dim_C": 8,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 64,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z8,a=9)",
+    "dim_C": 8,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 64,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z8,a=11)",
+    "dim_C": 8,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 64,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z8,a=13)",
+    "dim_C": 8,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 64,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z8,a=15)",
+    "dim_C": 8,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 64,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z9,a=1)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z9,a=2)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z9,a=4)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z9,a=5)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z9,a=7)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z9,a=8)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z10,a=1)",
+    "dim_C": 10,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 100,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z10,a=3)",
+    "dim_C": 10,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 100,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z10,a=7)",
+    "dim_C": 10,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 100,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z10,a=9)",
+    "dim_C": 10,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 100,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z10,a=11)",
+    "dim_C": 10,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 100,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z10,a=13)",
+    "dim_C": 10,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 100,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z10,a=17)",
+    "dim_C": 10,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 100,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z10,a=19)",
+    "dim_C": 10,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 100,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=1)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=2)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=3)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=4)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=5)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=6)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=7)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=8)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=9)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Metric(Z11,a=10)",
+    "dim_C": 11,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 121,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^0(Z2)",
+    "dim_C": 4,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^1(Z2)",
+    "dim_C": 4,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^0(Z3)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^1(Z3)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^2(Z3)",
+    "dim_C": 9,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^0(Z4)",
+    "dim_C": 16,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 256,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^1(Z4)",
+    "dim_C": 16,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 256,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^2(Z4)",
+    "dim_C": 16,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 256,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^3(Z4)",
+    "dim_C": 16,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 256,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^0(Z5)",
+    "dim_C": 25,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 625,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^1(Z5)",
+    "dim_C": 25,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 625,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^2(Z5)",
+    "dim_C": 25,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 625,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^3(Z5)",
+    "dim_C": 25,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 625,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^4(Z5)",
+    "dim_C": 25,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 625,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^0(Z6)",
+    "dim_C": 36,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 1296,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^1(Z6)",
+    "dim_C": 36,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 1296,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^2(Z6)",
+    "dim_C": 36,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 1296,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^3(Z6)",
+    "dim_C": 36,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 1296,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^4(Z6)",
+    "dim_C": 36,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 1296,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D^5(Z6)",
+    "dim_C": 36,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 1296,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "D(S3)",
+    "dim_C": 36,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 36,
+    "status": "PASS",
+    "witness": "electric Lagrangian in each layer"
+  },
+  {
+    "case": "D(D8)",
+    "dim_C": 64,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 64,
+    "status": "PASS",
+    "witness": "electric Lagrangian in each layer"
+  },
+  {
+    "case": "D(Q8)",
+    "dim_C": 64,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 64,
+    "status": "PASS",
+    "witness": "electric Lagrangian in each layer"
+  },
+  {
+    "case": "D(A4)",
+    "dim_C": 144,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 144,
+    "status": "PASS",
+    "witness": "electric Lagrangian in each layer"
+  },
+  {
+    "case": "D(A5)",
+    "dim_C": 3600,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 3600,
+    "status": "PASS",
+    "witness": "electric Lagrangian in each layer"
+  },
+  {
+    "case": "Rep(Z2)",
+    "reason": "symmetric, not modular",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Rep(S3)",
+    "reason": "symmetric, not modular",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Rep(D8)",
+    "reason": "symmetric, not modular",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Rep(Q8)",
+    "reason": "symmetric, not modular",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Ising(1)^2",
+    "dim_C": 16,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 4,
+    "status": "PASS",
+    "witness": "intralayer diagonal-fermion condensate, then product of the two algebras"
+  },
+  {
+    "case": "SU(2)_4^2",
+    "dim_C": 144,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 81,
+    "square_algebra_dimension": 16,
+    "status": "PASS",
+    "witness": "simple-current algebra in each of the four SU(2)_4 factors"
+  },
+  {
+    "case": "SU(2)_6^2",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Fibonacci x Fibonacci^rev",
+    "reason": "FP global dimension is not an integer in this unitary fixture",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Yang-Lee x Yang-Lee^rev",
+    "reason": "nonunitary and not weakly integral",
+    "status": "OUTSIDE_HYPOTHESIS"
+  },
+  {
+    "case": "Semion^2",
+    "dim_C": 4,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Three-fermion",
+    "dim_C": 4,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 16,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Three-fermion^2",
+    "dim_C": 16,
+    "exchange_equivariance": "identity on unit",
+    "pointed_child_dimension": 256,
+    "square_algebra_dimension": 1,
+    "status": "PASS",
+    "witness": "unit algebra; square already pointed"
+  },
+  {
+    "case": "Z(TY(Z2,chi=standard,tau=1/sqrt(2)))",
+    "dim_C": 16,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 16,
+    "status": "PASS_THEOREM_CERTIFICATE",
+    "witness": "product of canonical center Lagrangians; only dimensions/restrictions checked here"
+  },
+  {
+    "case": "Z(TY(Z2,chi=standard,tau=-1/sqrt(2)))",
+    "dim_C": 16,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 16,
+    "status": "PASS_THEOREM_CERTIFICATE",
+    "witness": "product of canonical center Lagrangians; only dimensions/restrictions checked here"
+  },
+  {
+    "case": "Z(TY(Z3,chi=standard,tau=1/sqrt(3)))",
+    "dim_C": 36,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 36,
+    "status": "PASS_THEOREM_CERTIFICATE",
+    "witness": "product of canonical center Lagrangians; only dimensions/restrictions checked here"
+  },
+  {
+    "case": "Z(TY(Z3,chi=standard,tau=-1/sqrt(3)))",
+    "dim_C": 36,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 36,
+    "status": "PASS_THEOREM_CERTIFICATE",
+    "witness": "product of canonical center Lagrangians; only dimensions/restrictions checked here"
+  },
+  {
+    "case": "Z(TY(Z4,chi=standard,tau=1/sqrt(4)))",
+    "dim_C": 64,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 64,
+    "status": "PASS_THEOREM_CERTIFICATE",
+    "witness": "product of canonical center Lagrangians; only dimensions/restrictions checked here"
+  },
+  {
+    "case": "Z(TY(Z4,chi=standard,tau=-1/sqrt(4)))",
+    "dim_C": 64,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 64,
+    "status": "PASS_THEOREM_CERTIFICATE",
+    "witness": "product of canonical center Lagrangians; only dimensions/restrictions checked here"
+  },
+  {
+    "case": "Z(TY(Z5,chi=standard,tau=1/sqrt(5)))",
+    "dim_C": 100,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 100,
+    "status": "PASS_THEOREM_CERTIFICATE",
+    "witness": "product of canonical center Lagrangians; only dimensions/restrictions checked here"
+  },
+  {
+    "case": "Z(TY(Z5,chi=standard,tau=-1/sqrt(5)))",
+    "dim_C": 100,
+    "exchange_equivariance": "canonical factor swap",
+    "pointed_child_dimension": 1,
+    "square_algebra_dimension": 100,
+    "status": "PASS_THEOREM_CERTIFICATE",
+    "witness": "product of canonical center Lagrangians; only dimensions/restrictions checked here"
+  }
+]

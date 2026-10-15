@@ -1,0 +1,72 @@
+{
+  "guess": "Every UMTC has a pointed local child after condensing an algebra in two identical layers.",
+  "id": "B22",
+  "reason": "Fibonacci^2 has no nonunit boson and is not pointed. SU(2)_6^2 supplies a second obstruction: its central charge has order 16, whereas pointed categories have charge order dividing 8. The checked SO(9)_1 embedding gives a four-layer route for SU(2)_6.",
+  "references": [
+    "DNO-Witt",
+    "orthogonal-level-rank"
+  ],
+  "smallest_case": "Fibonacci^2; SU(2)_6 supplies a finite four-layer comparison",
+  "tests": [
+    {
+      "case": "Fibonacci^2",
+      "nontrivial_etale_algebra_possible": false,
+      "pointed": false,
+      "twist_exponents": [
+        "0",
+        "2/5",
+        "2/5",
+        "4/5"
+      ]
+    },
+    {
+      "D_single": "-8*z**12 + 8*z**4 + 16",
+      "case": "SU(2)_6^2",
+      "pointed_child_possible": false,
+      "xi_square": "-z**2",
+      "xi_square_power8": "-1"
+    },
+    {
+      "algebra_dimension": "-4*z**12 + 4*z**4 + 8",
+      "algebra_support": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "boundary_rank": 12,
+      "case": "SU(2)_6^2 -> SO(9)_1",
+      "local_rank": 3,
+      "local_twists": [
+        "0",
+        "1/2",
+        "9/16"
+      ]
+    },
+    {
+      "case": "SU(2)_6^4 -> Metric(Z4,a=1)",
+      "pointed_rank": 4,
+      "route": "apply the above embedding to each pair, then condense the diagonal Ising(9) fermion"
+    },
+    {
+      "case": "SU(2)_10^2",
+      "pointed_rank": 4,
+      "route": "E6 condensation in each copy, then the diagonal Ising(5) fermion",
+      "weak_integrality_necessary_for_every_individual_input": false
+    }
+  ],
+  "title": "Remove weak integrality from the two-layer routine",
+  "verdict": "REFUTED"
+}

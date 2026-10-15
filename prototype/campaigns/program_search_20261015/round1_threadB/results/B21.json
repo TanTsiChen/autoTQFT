@@ -1,0 +1,69 @@
+{
+  "guess": "Fusion coefficients alone determine which condensations and gauging outputs are physically available.",
+  "id": "B21",
+  "reason": "The canon checks 115 associative based rings, not algebras in categories. Ising twists share one N; toric code and double semion share one N but have different Lagrangian counts.",
+  "references": [
+    "input-canon",
+    "DW"
+  ],
+  "smallest_case": "All Ising twists and the toric-code/double-semion pair",
+  "tests": [
+    {
+      "case": "rank 1",
+      "categorification_inferred": false,
+      "condensation_inferred": false,
+      "rings_checked": 1
+    },
+    {
+      "case": "rank 2",
+      "categorification_inferred": false,
+      "condensation_inferred": false,
+      "rings_checked": 2
+    },
+    {
+      "case": "rank 3",
+      "categorification_inferred": false,
+      "condensation_inferred": false,
+      "rings_checked": 4
+    },
+    {
+      "case": "rank 4",
+      "categorification_inferred": false,
+      "condensation_inferred": false,
+      "rings_checked": 10
+    },
+    {
+      "case": "rank 5",
+      "categorification_inferred": false,
+      "condensation_inferred": false,
+      "rings_checked": 16
+    },
+    {
+      "case": "rank 6",
+      "categorification_inferred": false,
+      "condensation_inferred": false,
+      "rings_checked": 39
+    },
+    {
+      "case": "rank 7",
+      "categorification_inferred": false,
+      "condensation_inferred": false,
+      "rings_checked": 43
+    },
+    {
+      "case": "Ising(1),...,Ising(15)",
+      "distinct_twist_choices": 8,
+      "same_N": true
+    },
+    {
+      "Lagrangian_counts": [
+        2,
+        1
+      ],
+      "case": "toric code vs double semion",
+      "same_N": true
+    }
+  ],
+  "title": "Ring canon predicts the operation graph",
+  "verdict": "REFUTED"
+}

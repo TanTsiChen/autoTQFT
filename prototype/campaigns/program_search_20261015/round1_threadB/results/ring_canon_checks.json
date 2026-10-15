@@ -1,0 +1,2171 @@
+[
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1,
+      "dimension_equations": 0,
+      "rank": 1,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank1-00",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 1,
+    "source_sha256": "6df92c6a8052779d68e3f4026d2c8d5aa2060a81bc179affb9954c2c7bcebf3e"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 16,
+      "dimension_equations": 0,
+      "rank": 2,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank2-00",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 2,
+    "source_sha256": "c8d96f771990f47a93dee9233075f9104da4c2cbf19740588608d518fd31c96e"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 16,
+      "dimension_equations": 0,
+      "rank": 2,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank2-01",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 2,
+    "source_sha256": "c8d96f771990f47a93dee9233075f9104da4c2cbf19740588608d518fd31c96e"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 81,
+      "dimension_equations": 0,
+      "rank": 3,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank3-00",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 3,
+    "source_sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 81,
+      "dimension_equations": 0,
+      "rank": 3,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank3-01",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 3,
+    "source_sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 81,
+      "dimension_equations": 0,
+      "rank": 3,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank3-02",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 3,
+    "source_sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 81,
+      "dimension_equations": 0,
+      "rank": 3,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank3-03",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3
+    ],
+    "rank": 3,
+    "source_sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-00",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-01",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-02",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-03",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-04",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-05",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-06",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-07",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-08",
+    "invertible_labels_1_based": [
+      1,
+      3,
+      4
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 256,
+      "dimension_equations": 0,
+      "rank": 4,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank4-09",
+    "invertible_labels_1_based": [
+      1,
+      3,
+      4
+    ],
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-00",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-01",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-02",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-03",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-04",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-05",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-06",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-07",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-08",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-09",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-10",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-11",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-12",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-13",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-14",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 625,
+      "dimension_equations": 0,
+      "rank": 5,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank5-15",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-00",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-01",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-02",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-03",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-04",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-05",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-06",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-07",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-08",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-09",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-10",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-11",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-12",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-13",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-14",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-15",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-16",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-17",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-18",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-19",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-20",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-21",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-22",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-23",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-24",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      5,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-25",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      5,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-26",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-27",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-28",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-29",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      5,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-30",
+    "invertible_labels_1_based": [
+      1,
+      5,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-31",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-32",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-33",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-34",
+    "invertible_labels_1_based": [
+      1,
+      3,
+      4
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-35",
+    "invertible_labels_1_based": [
+      1,
+      3,
+      4,
+      5,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-36",
+    "invertible_labels_1_based": [
+      1,
+      3,
+      4
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-37",
+    "invertible_labels_1_based": [
+      1,
+      3,
+      4
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 1296,
+      "dimension_equations": 0,
+      "rank": 6,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank6-38",
+    "invertible_labels_1_based": [
+      1,
+      3,
+      4,
+      5,
+      6
+    ],
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-00",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-01",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-02",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-03",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-04",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-05",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-06",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-07",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-08",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-09",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-10",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-11",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-12",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-13",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-14",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-15",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-16",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-17",
+    "invertible_labels_1_based": [
+      1
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-18",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-19",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-20",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-21",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-22",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-23",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-24",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-25",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-26",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-27",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-28",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-29",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-30",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-31",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-32",
+    "invertible_labels_1_based": [
+      1,
+      2
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-33",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-34",
+    "invertible_labels_1_based": [
+      1,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-35",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-36",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-37",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-38",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-39",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-40",
+    "invertible_labels_1_based": [
+      1,
+      4,
+      5
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-41",
+    "invertible_labels_1_based": [
+      1,
+      4,
+      5
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  },
+  {
+    "checks": {
+      "associativity_scalar_equalities": 2401,
+      "dimension_equations": 0,
+      "rank": 7,
+      "rigidity": true,
+      "unit": true
+    },
+    "condensates_or_categorification_inferred": false,
+    "grade": "RING_ONLY",
+    "id": "rank7-42",
+    "invertible_labels_1_based": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6"
+  }
+]

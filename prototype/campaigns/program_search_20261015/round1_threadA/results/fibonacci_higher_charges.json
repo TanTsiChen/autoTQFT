@@ -1,0 +1,27 @@
+{
+  "order": 5,
+  "tests": [
+    {
+      "n": 1,
+      "tau": "2*z**6 - z**4 + z**2 - 1",
+      "phase_20_is_one": true
+    },
+    {
+      "n": 2,
+      "tau": "-2*z**6 - z**2 + 2",
+      "phase_20_is_one": true
+    },
+    {
+      "n": 3,
+      "tau": "z**6 + z**4 + z**2 + 1",
+      "phase_20_is_one": true
+    },
+    {
+      "n": 4,
+      "tau": "-z**4 - z**2",
+      "phase_20_is_one": true
+    }
+  ],
+  "no_boundary_source": "DMNO property-S categories: Fibonacci has infinite Witt order",
+  "status": "exact phase checks plus cited categorical theorem; not an F/R boundary search"
+}

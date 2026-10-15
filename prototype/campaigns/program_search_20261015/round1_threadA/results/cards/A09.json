@@ -1,0 +1,888 @@
+{
+  "id": "A09",
+  "name": "Integral condensation cost",
+  "guess": "Every connected \u00e9tale algebra in a unitary modular category has integer FP dimension.",
+  "smallest_case": "SU(2)_10 E6 algebra",
+  "verdict": "REFUTED",
+  "reason": "FPdim(0+6)=3+sqrt(3), nonintegral.",
+  "source": "ADE E6 conformal embedding",
+  "limitations": "Each tested scalar is reduced in its exact cyclotomic field; product entries are explicitly unclassified, not treated as failures.",
+  "tests": [
+    {
+      "example": "SU2_D_4",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_D_8",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_D_12",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_D_16",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_D_20",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_D_24",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_D_28",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_D_32",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_E6",
+      "algebra_dimension": "-z**12 + 2*z**4 + 3",
+      "integer": false,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU2_E8",
+      "algebra_dimension": "-2*z**28 - 4*z**24 - 2*z**20 + 2*z**16 + 4*z**12 + 6*z**8 + 6*z**4 + 6",
+      "integer": false,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU3_Z3_3",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU3_embedding_5",
+      "algebra_dimension": "-2*z**10 + 2*z**6 + 2*z**2 + 4",
+      "integer": false,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU3_Z3_6",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU3_Z3_9",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU3_embedding_9",
+      "algebra_dimension": "-12*z**18 + 24*z**6 + 24",
+      "integer": false,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU3_Z3_12",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_3",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_5",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_7",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_9",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_11",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_13",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_15",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_17",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_19",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_21",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_23",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_25",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_27",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_29",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_31",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_49",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_81",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_101",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "metaplectic_257",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_S3_electric",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_S3_magnetic",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_A4_electric",
+      "algebra_dimension": "12",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_A4_magnetic",
+      "algebra_dimension": "12",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_S4_electric",
+      "algebra_dimension": "24",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_S4_magnetic",
+      "algebra_dimension": "24",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_A5_electric",
+      "algebra_dimension": "60",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_A5_magnetic",
+      "algebra_dimension": "60",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D8_electric",
+      "algebra_dimension": "8",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D8_magnetic",
+      "algebra_dimension": "8",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_Q8_electric",
+      "algebra_dimension": "8",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_Q8_magnetic",
+      "algebra_dimension": "8",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C2_electric",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C2_magnetic",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C3_electric",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C3_magnetic",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C4_electric",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C4_magnetic",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C5_electric",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C5_magnetic",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C6_electric",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C6_magnetic",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C7_electric",
+      "algebra_dimension": "7",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C7_magnetic",
+      "algebra_dimension": "7",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C8_electric",
+      "algebra_dimension": "8",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C8_magnetic",
+      "algebra_dimension": "8",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C9_electric",
+      "algebra_dimension": "9",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C9_magnetic",
+      "algebra_dimension": "9",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C11_electric",
+      "algebra_dimension": "11",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C11_magnetic",
+      "algebra_dimension": "11",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C13_electric",
+      "algebra_dimension": "13",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_C13_magnetic",
+      "algebra_dimension": "13",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D10_electric",
+      "algebra_dimension": "10",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D10_magnetic",
+      "algebra_dimension": "10",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D14_electric",
+      "algebra_dimension": "14",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D14_magnetic",
+      "algebra_dimension": "14",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D18_electric",
+      "algebra_dimension": "18",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D18_magnetic",
+      "algebra_dimension": "18",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D22_electric",
+      "algebra_dimension": "22",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D22_magnetic",
+      "algebra_dimension": "22",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D26_electric",
+      "algebra_dimension": "26",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "D_D26_magnetic",
+      "algebra_dimension": "26",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_S3_C2",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_S3_C3",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_A4_C3",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_A4_C2",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_S4_S3",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_S4_A4",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_S4_D8",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_A5_A4",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_A5_C5",
+      "algebra_dimension": "12",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_A5_C3",
+      "algebra_dimension": "20",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_D14_C7",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "subgroup_D26_C13",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_2_0",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_2_1",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_3_0",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_3_1",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_3_2",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_4_0",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_4_1",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_4_2",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_4_3",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_5_0",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_5_1",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_5_2",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_5_3",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_5_4",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_6_0",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_6_1",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_6_2",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_6_3",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_6_4",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "twisted_electric_6_5",
+      "algebra_dimension": "6",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "diagonal_SU(2)_4",
+      "algebra_dimension": "12",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "diagonal_SU(3)_3",
+      "algebra_dimension": "36",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "diagonal_Fibonacci",
+      "algebra_dimension": "-z**6 + z**4 + 3",
+      "integer": false,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "diagonal_Yang-Lee",
+      "algebra_dimension": "-z**6 + z**4 + 3",
+      "integer": false,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "diagonal_Ising_nu1",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "diagonal_D(S3)",
+      "algebra_dimension": "36",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "product_SU2_D_4_metaplectic_17",
+      "algebra_dimension": "(2)*(2)",
+      "integer": null,
+      "status": "Not classified here: exact factor fields recorded separately"
+    },
+    {
+      "example": "product_SU2_E6_SU3_embedding_5",
+      "algebra_dimension": "(-z**12 + 2*z**4 + 3)*(-2*z**10 + 2*z**6 + 2*z**2 + 4)",
+      "integer": null,
+      "status": "Not classified here: exact factor fields recorded separately"
+    },
+    {
+      "example": "product_metaplectic_9_metaplectic_31",
+      "algebra_dimension": "(2)*(2)",
+      "integer": null,
+      "status": "Not classified here: exact factor fields recorded separately"
+    },
+    {
+      "example": "SU(3)_6/Z3",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(4)_2/Z2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(4)_4/Z2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(4)_6/Z2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(4)_8/Z2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(4)_8/Z4",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(5)_5/Z5",
+      "algebra_dimension": "5",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(6)_3/Z3",
+      "algebra_dimension": "3",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(6)_4/Z2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(7)_7/Z7",
+      "algebra_dimension": "7",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(8)_2/Z2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(8)_3/Z2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(8)_4/Z2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "SU(8)_4/Z4",
+      "algebra_dimension": "4",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_1",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_3",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_4",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_5",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_7",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_10",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_16",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU2_28",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU3_1",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU3_2",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU3_3",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU3_5",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    },
+    {
+      "example": "permutation_SU3_9",
+      "algebra_dimension": "2",
+      "integer": true,
+      "status": "Exact cyclotomic rationality check"
+    }
+  ]
+}

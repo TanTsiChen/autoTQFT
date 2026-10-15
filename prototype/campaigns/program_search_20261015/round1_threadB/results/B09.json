@@ -1,0 +1,119 @@
+{
+  "guess": "The lcm of orders of nonzero Gauss phases at n with gcd(n,N/gcd(n,N))=1 gives the least identical-layer count admitting a boundary.",
+  "id": "B09",
+  "reason": "At the actual twist order N=24, n=8 is saturated. tau_8=6-2*sqrt(3)*i has phase exp(-pi*i/6), order 12, but SU(2)_4 has Witt order 4 via its Z3 child. Gauging changes these non-coprime phases.",
+  "references": [
+    "Kaidi-et-al",
+    "NSW-higher"
+  ],
+  "smallest_case": "SU(2)_4, n=4, N=24",
+  "tests": [
+    {
+      "case": "SU(2)_4 n=1",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "4*z**4 - 2",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=3",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "6",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=5",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "2 - 4*z**4",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=7",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "4*z**4 - 2",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=8",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "8 - 4*z**4",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=9",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "6",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=11",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "2 - 4*z**4",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=13",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "4*z**4 - 2",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=15",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "6",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=16",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "4*z**4 + 4",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=17",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "2 - 4*z**4",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=19",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "4*z**4 - 2",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=21",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "6",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=23",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "2 - 4*z**4",
+      "twist_order": 24
+    },
+    {
+      "case": "SU(2)_4 n=24",
+      "known_gapping_layers": 4,
+      "saturated": true,
+      "tau_n": "12",
+      "twist_order": 24
+    }
+  ],
+  "title": "Prime-saturated lens-space layer counter",
+  "verdict": "REFUTED"
+}

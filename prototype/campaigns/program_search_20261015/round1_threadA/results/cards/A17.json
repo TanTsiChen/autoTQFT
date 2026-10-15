@@ -1,0 +1,36 @@
+{
+  "id": "A17",
+  "name": "Minimal-extension dimension",
+  "guess": "A minimal modular extension of a slightly degenerate category has twice its FP dimension.",
+  "smallest_case": "sVec -> Ising",
+  "verdict": "KNOWN",
+  "reason": "This is the defining minimality equality, via the M\u00fcger centralizer dimension formula.",
+  "source": "M\u00fcger centralizer formula; minimal nondegenerate extension literature",
+  "limitations": "No new assertion about the existence or count of all minimal extensions is made.",
+  "tests": [
+    {
+      "base": "sVec",
+      "base_dimension": 2,
+      "extension": "Ising_nu1",
+      "dimension": 4,
+      "ratio": 2,
+      "evidence": "Known realized minimal extension"
+    },
+    {
+      "base": "sVec",
+      "base_dimension": 2,
+      "extension": "toric code",
+      "dimension": 4,
+      "ratio": 2,
+      "evidence": "Known realized minimal extension"
+    },
+    {
+      "base": "sVec",
+      "base_dimension": 2,
+      "extension": "Z4 q(a)=exp(pi*i*a*a/4)",
+      "dimension": 4,
+      "ratio": 2,
+      "evidence": "Known realized minimal extension"
+    }
+  ]
+}

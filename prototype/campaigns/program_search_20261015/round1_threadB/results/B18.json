@@ -1,0 +1,75 @@
+{
+  "guess": "Nonselective Wilson-loop dephasing is the same physical operation as coherent projection to the vacuum channel.",
+  "id": "B18",
+  "reason": "Dephasing gives a mixed state of rank 2 and purity 1/2; selective projection gives rank 1 and purity 1. This refutes equality of channels, not any proposed classification of mixed-state topological order.",
+  "references": [
+    "elementary-channel-calculation"
+  ],
+  "smallest_case": "A toric-code logical ground-space state |++>",
+  "tests": [
+    {
+      "case": "nonselective dephasing",
+      "density_matrix": [
+        [
+          "1/4",
+          "1/4",
+          "0",
+          "0"
+        ],
+        [
+          "1/4",
+          "1/4",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "1/4",
+          "1/4"
+        ],
+        [
+          "0",
+          "0",
+          "1/4",
+          "1/4"
+        ]
+      ],
+      "purity": "1/2",
+      "rank": 2
+    },
+    {
+      "case": "selective projection",
+      "density_matrix": [
+        [
+          "1/2",
+          "1/2",
+          "0",
+          "0"
+        ],
+        [
+          "1/2",
+          "1/2",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "purity": "1",
+      "rank": 1
+    }
+  ],
+  "title": "Noise equals coherent condensation",
+  "verdict": "REFUTED"
+}

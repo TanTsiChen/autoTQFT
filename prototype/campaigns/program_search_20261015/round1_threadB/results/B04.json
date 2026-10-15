@@ -1,0 +1,29 @@
+{
+  "guess": "A local condensate after condensation of A lifts to a single connected etale algebra in C; dimensions multiply.",
+  "id": "B04",
+  "reason": "Transitivity of local modules / extension of etale algebras.",
+  "references": [
+    "DMNO"
+  ],
+  "smallest_case": "D(Z4), H of order 2 inside an electric Lagrangian of order 4",
+  "tests": [
+    {
+      "case": "D(Z4): 2 then 2",
+      "final_D": 1,
+      "intermediate_D": 4,
+      "lift_dim": 4,
+      "parent_D": 16,
+      "pass": true
+    },
+    {
+      "case": "D(S3): quotient Z2 then remaining Z3 electric algebra",
+      "final_D": 1,
+      "intermediate_D": 9,
+      "lift_dim": 6,
+      "parent_D": 36,
+      "pass": true
+    }
+  ],
+  "title": "Flatten sequential condensation",
+  "verdict": "KNOWN"
+}

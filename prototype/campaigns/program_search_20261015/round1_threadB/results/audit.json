@@ -1,0 +1,67 @@
+[
+  {
+    "case": "SU(3)_1",
+    "independent_test": "Weyl-character S symmetry, norm, and diagonalization of both fundamental fusion matrices",
+    "scalar_equalities": 36,
+    "pass": true
+  },
+  {
+    "case": "SU(3)_2",
+    "independent_test": "Weyl-character S symmetry, norm, and diagonalization of both fundamental fusion matrices",
+    "scalar_equalities": 144,
+    "pass": true
+  },
+  {
+    "case": "SU(3)_3",
+    "independent_test": "Weyl-character S symmetry, norm, and diagonalization of both fundamental fusion matrices",
+    "scalar_equalities": 400,
+    "pass": true
+  },
+  {
+    "case": "SU(3)_4",
+    "independent_test": "Weyl-character S symmetry, norm, and diagonalization of both fundamental fusion matrices",
+    "scalar_equalities": 900,
+    "pass": true
+  },
+  {
+    "case": "SU(3)_5",
+    "independent_test": "Weyl-character S symmetry, norm, and diagonalization of both fundamental fusion matrices",
+    "scalar_equalities": 1764,
+    "pass": true
+  },
+  {
+    "case": "SU(3)_5 conformal embedding",
+    "independent_test": "local branching modular invariant commutes with character S and twist T",
+    "pass": true
+  },
+  {
+    "case": "SU(2)_10 E6",
+    "independent_test": "S_C B = B S_child, after clearing the positive normalizations",
+    "pass": true
+  },
+  {
+    "case": "SU(2)_28 E8",
+    "independent_test": "S_C B = B S_child, after clearing the positive normalizations",
+    "pass": true
+  },
+  {
+    "case": "SU(3)_5",
+    "independent_test": "all 12 Gram columns forced by norm-one rows; no heuristic splitting",
+    "pass": true
+  },
+  {
+    "case": "(SU(2)_6) x (SU(2)_6)",
+    "independent_test": "all 12 Gram columns forced by norm-one rows; no heuristic splitting",
+    "pass": true
+  },
+  {
+    "case": "SU(2)_6 x SU(2)_6 -> SO(9)_1",
+    "independent_test": "exact modular S branching intertwiner to Ising(9)",
+    "pass": true
+  },
+  {
+    "case": "deliverables",
+    "independent_test": "per-card tables agree, have tests and resolved references; inputs retain recorded hashes",
+    "pass": true
+  }
+]

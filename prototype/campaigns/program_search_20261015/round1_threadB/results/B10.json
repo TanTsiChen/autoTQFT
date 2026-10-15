@@ -1,0 +1,36 @@
+{
+  "guess": "The symmetry group and its action on the original anyons determine the gauged theory.",
+  "id": "B10",
+  "reason": "Toric code and double semion have the same fusion group but different twists.",
+  "references": [
+    "DW",
+    "ENO-extensions"
+  ],
+  "smallest_case": "Gauge a trivial Z2 action on Vec, with either H^3(Z2,U(1)) choice",
+  "tests": [
+    {
+      "case": "omega=0",
+      "gauged": "D^0(Z2)",
+      "rank": 4,
+      "twists": [
+        "0",
+        "0",
+        "0",
+        "1/2"
+      ]
+    },
+    {
+      "case": "omega=1",
+      "gauged": "D^1(Z2)",
+      "rank": 4,
+      "twists": [
+        "0",
+        "0",
+        "1/4",
+        "3/4"
+      ]
+    }
+  ],
+  "title": "Forget the gauging cocycle",
+  "verdict": "REFUTED"
+}

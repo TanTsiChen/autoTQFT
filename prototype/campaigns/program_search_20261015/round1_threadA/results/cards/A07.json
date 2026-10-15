@@ -1,0 +1,29 @@
+{
+  "id": "A07",
+  "name": "Thermal Hall sufficiency",
+  "guess": "c=0 mod 8 implies a gapped boundary.",
+  "smallest_case": "Pointed Z5 with q(a)=exp(2*pi*i*a\u00b2/5)",
+  "verdict": "REFUTED",
+  "reason": "Pointed algebra dimensions are integers, whereas a Lagrangian would have dimension sqrt(5).",
+  "source": "Finite quadratic Gauss sums; dimension of a Lagrangian",
+  "limitations": "",
+  "tests": [
+    {
+      "order": 5,
+      "twists": [
+        "1",
+        "z",
+        "-z**3 - z**2 - z - 1",
+        "-z**3 - z**2 - z - 1",
+        "z"
+      ],
+      "tau1": "-2*z**3 - 2*z**2 - 1",
+      "tau1_squared": "5",
+      "positive_embedding": "sqrt(5)",
+      "central_charge_mod8": 0,
+      "bosons": 1,
+      "lagrangian": false,
+      "no_go": "Pointed algebra dimensions are integers, whereas a Lagrangian would have dimension sqrt(5)."
+    }
+  ]
+}

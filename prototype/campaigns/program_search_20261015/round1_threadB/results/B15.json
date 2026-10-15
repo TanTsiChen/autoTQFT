@@ -1,0 +1,49 @@
+{
+  "guess": "The two-layer routine can always use only condensates of invertible anyons.",
+  "id": "B15",
+  "reason": "D(A5) has exactly one invertible simple (A5 is perfect and centerless). So does its square. No nontrivial invertible condensate exists, but an electric Lagrangian does.",
+  "references": [
+    "DW",
+    "Natale-core"
+  ],
+  "smallest_case": "D(A5)^2",
+  "tests": [
+    {
+      "case": "D(S3)",
+      "electric_A_dimension": 6,
+      "invertibles": 2,
+      "only_invertibles_routine_blocked": false,
+      "square_invertibles": 4
+    },
+    {
+      "case": "D(D8)",
+      "electric_A_dimension": 8,
+      "invertibles": 8,
+      "only_invertibles_routine_blocked": false,
+      "square_invertibles": 64
+    },
+    {
+      "case": "D(Q8)",
+      "electric_A_dimension": 8,
+      "invertibles": 8,
+      "only_invertibles_routine_blocked": false,
+      "square_invertibles": 64
+    },
+    {
+      "case": "D(A4)",
+      "electric_A_dimension": 12,
+      "invertibles": 3,
+      "only_invertibles_routine_blocked": false,
+      "square_invertibles": 9
+    },
+    {
+      "case": "D(A5)",
+      "electric_A_dimension": 60,
+      "invertibles": 1,
+      "only_invertibles_routine_blocked": true,
+      "square_invertibles": 1
+    }
+  ],
+  "title": "Invertible-only condensation can do the whole job",
+  "verdict": "REFUTED"
+}

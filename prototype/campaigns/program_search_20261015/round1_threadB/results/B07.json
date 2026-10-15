@@ -1,0 +1,27 @@
+{
+  "guess": "Multiplicative central charge 1 implies the existence of a Lagrangian algebra.",
+  "id": "B07",
+  "reason": "The positive quadratic Gauss sum is sqrt(5), hence xi=1. No nonzero isotropic element exists and 5 is not a square.",
+  "references": [
+    "Kaidi-et-al"
+  ],
+  "smallest_case": "Metric(Z5,q(x)=exp(2*pi*i*x^2/5))",
+  "tests": [
+    {
+      "boundary": false,
+      "case": "Metric(Z5,a=1)",
+      "central_charge": "1",
+      "gauss": "-2*z**3 - 2*z**2 - 1",
+      "gauss_squared": "5",
+      "max_isotropic_size": 1
+    },
+    {
+      "boundary": true,
+      "case": "D^0(Z2)",
+      "gauss": "2",
+      "global_dimension": 4
+    }
+  ],
+  "title": "Thermally silent means gappable",
+  "verdict": "REFUTED"
+}

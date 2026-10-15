@@ -1,0 +1,4320 @@
+[
+  {
+    "id": "R1.1",
+    "rank": 1,
+    "source_sha256": "6df92c6a8052779d68e3f4026d2c8d5aa2060a81bc179affb9954c2c7bcebf3e",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R2.1",
+    "rank": 2,
+    "source_sha256": "c8d96f771990f47a93dee9233075f9104da4c2cbf19740588608d518fd31c96e",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R2.2",
+    "rank": 2,
+    "source_sha256": "c8d96f771990f47a93dee9233075f9104da4c2cbf19740588608d518fd31c96e",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R3.1",
+    "rank": 3,
+    "source_sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R3.2",
+    "rank": 3,
+    "source_sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R3.3",
+    "rank": 3,
+    "source_sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R3.4",
+    "rank": 3,
+    "source_sha256": "1007b42f72a71f4a61b2e179c8f04d65af6983a0b15a506f6d25353e4ea07f14",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.1",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.2",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.3",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.4",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.5",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.6",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.7",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.8",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.9",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R4.10",
+    "rank": 4,
+    "source_sha256": "ededebea794358f360aa9498e17f67c4cfd45a2801db5a906508d7fe48cfde51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.1",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.2",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.3",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.4",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.5",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.6",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.7",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.8",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.9",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.10",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.11",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.12",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.13",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.14",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.15",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R5.16",
+    "rank": 5,
+    "source_sha256": "e63e9bc28eac90c58cbfb66b6bc16a97876845d7c38db6c0ad8ccf2b13109af7",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.1",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        6
+      ],
+      [
+        1,
+        4,
+        6
+      ],
+      [
+        1,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.2",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        6
+      ],
+      [
+        1,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.3",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.4",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.5",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.6",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.7",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.8",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.9",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.10",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.11",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.12",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.13",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.14",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.15",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        5
+      ],
+      [
+        1,
+        2,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.16",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.17",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        2,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.18",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.19",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.20",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.21",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": false,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.22",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.23",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.24",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.25",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.26",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.27",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.28",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.29",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.30",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.31",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": false,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.32",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.33",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.34",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.35",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.36",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.37",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.38",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R6.39",
+    "rank": 6,
+    "source_sha256": "82fc3850a1a6f57644f7a0147e5a0b810cf819c54cc346257090ebaa9f32cd51",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.1",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        5,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.2",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.3",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        5,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.4",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.5",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        5,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.6",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.7",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.8",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.9",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.10",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.11",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.12",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.13",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.14",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.15",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.16",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.17",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.18",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.19",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": false,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.20",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": false,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.21",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.22",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.23",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.24",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.25",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.26",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.27",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.28",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.29",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.30",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.31",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.32",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.33",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.34",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.35",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": false,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.36",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.37",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.38",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.39",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.40",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.41",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.42",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": false,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        4,
+        5
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  },
+  {
+    "id": "R7.43",
+    "rank": 7,
+    "source_sha256": "be29f5090dea5e5b29a58690c3566f43ab6ac890b3bca53aa9e351868d8a99e6",
+    "checks": {
+      "unit": true,
+      "duality": true,
+      "associativity": true,
+      "Frobenius_reciprocity": true
+    },
+    "pointed": true,
+    "commutative": true,
+    "closed_supports": [
+      [
+        1
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "evidence": "N-only ring; no associator, braiding, twist, or algebra structure",
+    "observation": "For a pointed ring these supports are subgroups, not certificates that omega restricts trivially."
+  }
+]

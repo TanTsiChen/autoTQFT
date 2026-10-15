@@ -1,0 +1,888 @@
+{
+  "id": "A01",
+  "name": "Rank monotonicity",
+  "guess": "rank(C_A^0) <= rank(C)",
+  "smallest_case": "SO(9)_2 -> pointed Z9: 9 > 8",
+  "verdict": "REFUTED",
+  "reason": "SO(9)_2 -> pointed Z9: 9 > 8",
+  "source": "Standard metaplectic gauging and ADE data",
+  "limitations": "",
+  "tests": [
+    {
+      "example": "SU2_D_4",
+      "lhs": 3,
+      "rhs": 5,
+      "holds": true
+    },
+    {
+      "example": "SU2_D_8",
+      "lhs": 4,
+      "rhs": 9,
+      "holds": true
+    },
+    {
+      "example": "SU2_D_12",
+      "lhs": 5,
+      "rhs": 13,
+      "holds": true
+    },
+    {
+      "example": "SU2_D_16",
+      "lhs": 6,
+      "rhs": 17,
+      "holds": true
+    },
+    {
+      "example": "SU2_D_20",
+      "lhs": 7,
+      "rhs": 21,
+      "holds": true
+    },
+    {
+      "example": "SU2_D_24",
+      "lhs": 8,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "SU2_D_28",
+      "lhs": 9,
+      "rhs": 29,
+      "holds": true
+    },
+    {
+      "example": "SU2_D_32",
+      "lhs": 10,
+      "rhs": 33,
+      "holds": true
+    },
+    {
+      "example": "SU2_E6",
+      "lhs": 3,
+      "rhs": 11,
+      "holds": true
+    },
+    {
+      "example": "SU2_E8",
+      "lhs": 2,
+      "rhs": 29,
+      "holds": true
+    },
+    {
+      "example": "SU3_Z3_3",
+      "lhs": 4,
+      "rhs": 10,
+      "holds": true
+    },
+    {
+      "example": "SU3_embedding_5",
+      "lhs": 6,
+      "rhs": 21,
+      "holds": true
+    },
+    {
+      "example": "SU3_Z3_6",
+      "lhs": 6,
+      "rhs": 28,
+      "holds": true
+    },
+    {
+      "example": "SU3_Z3_9",
+      "lhs": 9,
+      "rhs": 55,
+      "holds": true
+    },
+    {
+      "example": "SU3_embedding_9",
+      "lhs": 3,
+      "rhs": 55,
+      "holds": true
+    },
+    {
+      "example": "SU3_Z3_12",
+      "lhs": 13,
+      "rhs": 91,
+      "holds": true
+    },
+    {
+      "example": "metaplectic_3",
+      "lhs": 3,
+      "rhs": 5,
+      "holds": true
+    },
+    {
+      "example": "metaplectic_5",
+      "lhs": 5,
+      "rhs": 6,
+      "holds": true
+    },
+    {
+      "example": "metaplectic_7",
+      "lhs": 7,
+      "rhs": 7,
+      "holds": true
+    },
+    {
+      "example": "metaplectic_9",
+      "lhs": 9,
+      "rhs": 8,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_11",
+      "lhs": 11,
+      "rhs": 9,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_13",
+      "lhs": 13,
+      "rhs": 10,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_15",
+      "lhs": 15,
+      "rhs": 11,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_17",
+      "lhs": 17,
+      "rhs": 12,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_19",
+      "lhs": 19,
+      "rhs": 13,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_21",
+      "lhs": 21,
+      "rhs": 14,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_23",
+      "lhs": 23,
+      "rhs": 15,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_25",
+      "lhs": 25,
+      "rhs": 16,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_27",
+      "lhs": 27,
+      "rhs": 17,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_29",
+      "lhs": 29,
+      "rhs": 18,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_31",
+      "lhs": 31,
+      "rhs": 19,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_49",
+      "lhs": 49,
+      "rhs": 28,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_81",
+      "lhs": 81,
+      "rhs": 44,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_101",
+      "lhs": 101,
+      "rhs": 54,
+      "holds": false
+    },
+    {
+      "example": "metaplectic_257",
+      "lhs": 257,
+      "rhs": 132,
+      "holds": false
+    },
+    {
+      "example": "D_S3_electric",
+      "lhs": 1,
+      "rhs": 8,
+      "holds": true
+    },
+    {
+      "example": "D_S3_magnetic",
+      "lhs": 1,
+      "rhs": 8,
+      "holds": true
+    },
+    {
+      "example": "D_A4_electric",
+      "lhs": 1,
+      "rhs": 14,
+      "holds": true
+    },
+    {
+      "example": "D_A4_magnetic",
+      "lhs": 1,
+      "rhs": 14,
+      "holds": true
+    },
+    {
+      "example": "D_S4_electric",
+      "lhs": 1,
+      "rhs": 21,
+      "holds": true
+    },
+    {
+      "example": "D_S4_magnetic",
+      "lhs": 1,
+      "rhs": 21,
+      "holds": true
+    },
+    {
+      "example": "D_A5_electric",
+      "lhs": 1,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "D_A5_magnetic",
+      "lhs": 1,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "D_D8_electric",
+      "lhs": 1,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "D_D8_magnetic",
+      "lhs": 1,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "D_Q8_electric",
+      "lhs": 1,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "D_Q8_magnetic",
+      "lhs": 1,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "D_C2_electric",
+      "lhs": 1,
+      "rhs": 4,
+      "holds": true
+    },
+    {
+      "example": "D_C2_magnetic",
+      "lhs": 1,
+      "rhs": 4,
+      "holds": true
+    },
+    {
+      "example": "D_C3_electric",
+      "lhs": 1,
+      "rhs": 9,
+      "holds": true
+    },
+    {
+      "example": "D_C3_magnetic",
+      "lhs": 1,
+      "rhs": 9,
+      "holds": true
+    },
+    {
+      "example": "D_C4_electric",
+      "lhs": 1,
+      "rhs": 16,
+      "holds": true
+    },
+    {
+      "example": "D_C4_magnetic",
+      "lhs": 1,
+      "rhs": 16,
+      "holds": true
+    },
+    {
+      "example": "D_C5_electric",
+      "lhs": 1,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "D_C5_magnetic",
+      "lhs": 1,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "D_C6_electric",
+      "lhs": 1,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "D_C6_magnetic",
+      "lhs": 1,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "D_C7_electric",
+      "lhs": 1,
+      "rhs": 49,
+      "holds": true
+    },
+    {
+      "example": "D_C7_magnetic",
+      "lhs": 1,
+      "rhs": 49,
+      "holds": true
+    },
+    {
+      "example": "D_C8_electric",
+      "lhs": 1,
+      "rhs": 64,
+      "holds": true
+    },
+    {
+      "example": "D_C8_magnetic",
+      "lhs": 1,
+      "rhs": 64,
+      "holds": true
+    },
+    {
+      "example": "D_C9_electric",
+      "lhs": 1,
+      "rhs": 81,
+      "holds": true
+    },
+    {
+      "example": "D_C9_magnetic",
+      "lhs": 1,
+      "rhs": 81,
+      "holds": true
+    },
+    {
+      "example": "D_C11_electric",
+      "lhs": 1,
+      "rhs": 121,
+      "holds": true
+    },
+    {
+      "example": "D_C11_magnetic",
+      "lhs": 1,
+      "rhs": 121,
+      "holds": true
+    },
+    {
+      "example": "D_C13_electric",
+      "lhs": 1,
+      "rhs": 169,
+      "holds": true
+    },
+    {
+      "example": "D_C13_magnetic",
+      "lhs": 1,
+      "rhs": 169,
+      "holds": true
+    },
+    {
+      "example": "D_D10_electric",
+      "lhs": 1,
+      "rhs": 16,
+      "holds": true
+    },
+    {
+      "example": "D_D10_magnetic",
+      "lhs": 1,
+      "rhs": 16,
+      "holds": true
+    },
+    {
+      "example": "D_D14_electric",
+      "lhs": 1,
+      "rhs": 28,
+      "holds": true
+    },
+    {
+      "example": "D_D14_magnetic",
+      "lhs": 1,
+      "rhs": 28,
+      "holds": true
+    },
+    {
+      "example": "D_D18_electric",
+      "lhs": 1,
+      "rhs": 44,
+      "holds": true
+    },
+    {
+      "example": "D_D18_magnetic",
+      "lhs": 1,
+      "rhs": 44,
+      "holds": true
+    },
+    {
+      "example": "D_D22_electric",
+      "lhs": 1,
+      "rhs": 64,
+      "holds": true
+    },
+    {
+      "example": "D_D22_magnetic",
+      "lhs": 1,
+      "rhs": 64,
+      "holds": true
+    },
+    {
+      "example": "D_D26_electric",
+      "lhs": 1,
+      "rhs": 88,
+      "holds": true
+    },
+    {
+      "example": "D_D26_magnetic",
+      "lhs": 1,
+      "rhs": 88,
+      "holds": true
+    },
+    {
+      "example": "subgroup_S3_C2",
+      "lhs": 4,
+      "rhs": 8,
+      "holds": true
+    },
+    {
+      "example": "subgroup_S3_C3",
+      "lhs": 9,
+      "rhs": 8,
+      "holds": false
+    },
+    {
+      "example": "subgroup_A4_C3",
+      "lhs": 9,
+      "rhs": 14,
+      "holds": true
+    },
+    {
+      "example": "subgroup_A4_C2",
+      "lhs": 4,
+      "rhs": 14,
+      "holds": true
+    },
+    {
+      "example": "subgroup_S4_S3",
+      "lhs": 8,
+      "rhs": 21,
+      "holds": true
+    },
+    {
+      "example": "subgroup_S4_A4",
+      "lhs": 14,
+      "rhs": 21,
+      "holds": true
+    },
+    {
+      "example": "subgroup_S4_D8",
+      "lhs": 22,
+      "rhs": 21,
+      "holds": false
+    },
+    {
+      "example": "subgroup_A5_A4",
+      "lhs": 14,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "subgroup_A5_C5",
+      "lhs": 25,
+      "rhs": 22,
+      "holds": false
+    },
+    {
+      "example": "subgroup_A5_C3",
+      "lhs": 9,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "subgroup_D14_C7",
+      "lhs": 49,
+      "rhs": 28,
+      "holds": false
+    },
+    {
+      "example": "subgroup_D26_C13",
+      "lhs": 169,
+      "rhs": 88,
+      "holds": false
+    },
+    {
+      "example": "twisted_electric_2_0",
+      "lhs": 1,
+      "rhs": 4,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_2_1",
+      "lhs": 1,
+      "rhs": 4,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_3_0",
+      "lhs": 1,
+      "rhs": 9,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_3_1",
+      "lhs": 1,
+      "rhs": 9,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_3_2",
+      "lhs": 1,
+      "rhs": 9,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_4_0",
+      "lhs": 1,
+      "rhs": 16,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_4_1",
+      "lhs": 1,
+      "rhs": 16,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_4_2",
+      "lhs": 1,
+      "rhs": 16,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_4_3",
+      "lhs": 1,
+      "rhs": 16,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_5_0",
+      "lhs": 1,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_5_1",
+      "lhs": 1,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_5_2",
+      "lhs": 1,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_5_3",
+      "lhs": 1,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_5_4",
+      "lhs": 1,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_6_0",
+      "lhs": 1,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_6_1",
+      "lhs": 1,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_6_2",
+      "lhs": 1,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_6_3",
+      "lhs": 1,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_6_4",
+      "lhs": 1,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "twisted_electric_6_5",
+      "lhs": 1,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "diagonal_SU(2)_4",
+      "lhs": 1,
+      "rhs": 25,
+      "holds": true
+    },
+    {
+      "example": "diagonal_SU(3)_3",
+      "lhs": 1,
+      "rhs": 100,
+      "holds": true
+    },
+    {
+      "example": "diagonal_Fibonacci",
+      "lhs": 1,
+      "rhs": 4,
+      "holds": true
+    },
+    {
+      "example": "diagonal_Yang-Lee",
+      "lhs": 1,
+      "rhs": 4,
+      "holds": true
+    },
+    {
+      "example": "diagonal_Ising_nu1",
+      "lhs": 1,
+      "rhs": 9,
+      "holds": true
+    },
+    {
+      "example": "diagonal_D(S3)",
+      "lhs": 1,
+      "rhs": 64,
+      "holds": true
+    },
+    {
+      "example": "product_SU2_D_4_metaplectic_17",
+      "lhs": 51,
+      "rhs": 60,
+      "holds": true
+    },
+    {
+      "example": "product_SU2_E6_SU3_embedding_5",
+      "lhs": 18,
+      "rhs": 231,
+      "holds": true
+    },
+    {
+      "example": "product_metaplectic_9_metaplectic_31",
+      "lhs": 279,
+      "rhs": 152,
+      "holds": false
+    },
+    {
+      "example": "SU(3)_6/Z3",
+      "lhs": 6,
+      "rhs": 28,
+      "holds": true
+    },
+    {
+      "example": "SU(4)_2/Z2",
+      "lhs": 6,
+      "rhs": 10,
+      "holds": true
+    },
+    {
+      "example": "SU(4)_4/Z2",
+      "lhs": 14,
+      "rhs": 35,
+      "holds": true
+    },
+    {
+      "example": "SU(4)_6/Z2",
+      "lhs": 28,
+      "rhs": 84,
+      "holds": true
+    },
+    {
+      "example": "SU(4)_8/Z2",
+      "lhs": 50,
+      "rhs": 165,
+      "holds": true
+    },
+    {
+      "example": "SU(4)_8/Z4",
+      "lhs": 16,
+      "rhs": 165,
+      "holds": true
+    },
+    {
+      "example": "SU(5)_5/Z5",
+      "lhs": 10,
+      "rhs": 126,
+      "holds": true
+    },
+    {
+      "example": "SU(6)_3/Z3",
+      "lhs": 12,
+      "rhs": 56,
+      "holds": true
+    },
+    {
+      "example": "SU(6)_4/Z2",
+      "lhs": 42,
+      "rhs": 126,
+      "holds": true
+    },
+    {
+      "example": "SU(7)_7/Z7",
+      "lhs": 42,
+      "rhs": 1716,
+      "holds": true
+    },
+    {
+      "example": "SU(8)_2/Z2",
+      "lhs": 16,
+      "rhs": 36,
+      "holds": true
+    },
+    {
+      "example": "SU(8)_3/Z2",
+      "lhs": 30,
+      "rhs": 120,
+      "holds": true
+    },
+    {
+      "example": "SU(8)_4/Z2",
+      "lhs": 100,
+      "rhs": 330,
+      "holds": true
+    },
+    {
+      "example": "SU(8)_4/Z4",
+      "lhs": 32,
+      "rhs": 330,
+      "holds": true
+    },
+    {
+      "example": "permutation_SU2_1",
+      "lhs": 4,
+      "rhs": 9,
+      "holds": true
+    },
+    {
+      "example": "permutation_SU2_2",
+      "lhs": 9,
+      "rhs": 15,
+      "holds": true
+    },
+    {
+      "example": "permutation_SU2_3",
+      "lhs": 16,
+      "rhs": 22,
+      "holds": true
+    },
+    {
+      "example": "permutation_SU2_4",
+      "lhs": 25,
+      "rhs": 30,
+      "holds": true
+    },
+    {
+      "example": "permutation_SU2_5",
+      "lhs": 36,
+      "rhs": 39,
+      "holds": true
+    },
+    {
+      "example": "permutation_SU2_7",
+      "lhs": 64,
+      "rhs": 60,
+      "holds": false
+    },
+    {
+      "example": "permutation_SU2_10",
+      "lhs": 121,
+      "rhs": 99,
+      "holds": false
+    },
+    {
+      "example": "permutation_SU2_16",
+      "lhs": 289,
+      "rhs": 204,
+      "holds": false
+    },
+    {
+      "example": "permutation_SU2_28",
+      "lhs": 841,
+      "rhs": 522,
+      "holds": false
+    },
+    {
+      "example": "permutation_SU3_1",
+      "lhs": 9,
+      "rhs": 15,
+      "holds": true
+    },
+    {
+      "example": "permutation_SU3_2",
+      "lhs": 36,
+      "rhs": 39,
+      "holds": true
+    },
+    {
+      "example": "permutation_SU3_3",
+      "lhs": 100,
+      "rhs": 85,
+      "holds": false
+    },
+    {
+      "example": "permutation_SU3_5",
+      "lhs": 441,
+      "rhs": 294,
+      "holds": false
+    },
+    {
+      "example": "permutation_SU3_9",
+      "lhs": 3025,
+      "rhs": 1705,
+      "holds": false
+    }
+  ]
+}

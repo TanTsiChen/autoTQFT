@@ -280,14 +280,72 @@ verifier or research configuration. C receives an ordinary command and does not
 translate scientific tasks or qualify their conclusions.
 
 Availability of this library does not silently change a host's permissions.
-The current `research-files` adapter's `research_run` is a read-confined local
-Python tool with networking denied. It does not become a PBS tool when a
-profile file is present. A session with explicitly authorized ordinary SSH and
-Python control can use this interface directly. Any later PBS exposure in the
-confined file host belongs at that host adapter, with its own execution and
-file grants; it must not add scheduling or remote-path responsibilities to
-category verification, lattice products or numerical operations. Keep local
-execution usable without a cluster profile.
+The `research-files` adapter selects PBS only when its operator grants include
+one explicit `pbs` profile, instead of `pool`. That value contains only the
+selected profile's fields from the private `clusters` mapping, not the mapping
+or credentials. Ordinary file tools and scientific APIs stay unchanged. The
+controller and allocation must see the same absolute workspace, input, runtime
+and operational paths; running the controller on a submission host with shared
+storage is one suitable deployment. The compute runtime must support the
+controller's confinement platform; heterogeneous controller/compute path or OS
+translation is not implemented. This adapter does not mount filesystems,
+map remote paths, synchronize workspaces or copy states on reconnection.
+
+The host retains the original grants outside writable research files. Its
+`run` submits an ordinary confined command; `job` uses this workspace's original
+C directories for inspection and explicit stop. Repeating the same name and
+command observes that submission only when the effective requirements still
+match, including the profile's selected compute host and walltime. Different
+commands or requirements need a new name; inspect and explicitly stop an old
+job before replacing its calculation. `job()` reads the original request and
+remains available after these profile values change. PBS submission owns
+creation of a fresh operational work root on the granted shared filesystem;
+the preconfigured-pool requirement belongs only to local execution.
+A lost control response returns `observation_unavailable`; a submitted
+directory with no known PBS identity remains `submission_unknown`. Neither
+authorizes another solve. An original completion receipt can recover a lost
+submission identity without submitting again or modifying the receipt.
+Only selected execution facts and scientific log tails enter the tool result;
+raw profiles, scheduler identities and native site diagnostics remain private.
+
+Linux file execution requires a site-qualified `bubblewrap` command (default
+`bwrap`, overridable in private grants). Configuration intake resolves a relative
+path or PATH-selected name to its absolute physical location before changing
+directories. The selected launcher must be outside the writable workspace.
+Saved grants preserve that location or its explicit absence; execution never
+searches again from the research directory. An unavailable launcher prevents
+new execution, not existing-file, report or job inspection. It mounts selected originals and
+runtimes read-only, the scientific workspace writable, and uses private process
+and network namespaces with an explicit environment. Granted child runtimes
+stay inside that confinement. There is no unconfined fallback. The existing
+macOS Seatbelt path retains its own qualification. Files and reports remain
+readable independently of a retired execution/runtime installation.
+
+C supplies library thread variables when it starts a command. The Linux host
+forwards those named values into the cleared sandbox environment at that time;
+it does not encode the requested thread count into the stored command identity.
+A waiting local-pool job can therefore correct its requirements through the
+existing local interface. Submitted PBS requests retain the immutable reuse
+rule above. Neither backend inherits arbitrary controller environment variables
+into the Linux sandbox.
+
+`pbs.same_command(...)` compares a retained request with the effective command,
+environment and resource requirements without I/O. Submission and comparison
+share one private request constructor; the host maintains no PBS fields or defaults.
+Each backend owns its request semantics. Linux confinement forwards the thread
+settings of the selected backend and does not import the unselected backend.
+
+This host increment does not establish site isolation or autonomous remote
+scientific qualification. Before use, qualify shared paths and confinement on
+the actual allocation and apply the placement/observation requirements above.
+Theory and numerical owners supply separate runtime grants and receiving tasks;
+a successful local scheduler fixture or login-side sandbox probe is not a
+complete-category or numerical remote receiving test. Issue #247 retains those
+obligations. Issue #246 owns actual physical assignments and placement
+qualification. Optional whole-host exclusivity in #251 is a separate capability,
+not a prerequisite for every numerical deployment; qualify the selected site's
+actual reservation and isolation behavior. Local use requires no PBS profile,
+SSH access or bubblewrap installation on macOS.
 
 ## Walltime, completion and release
 

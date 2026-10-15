@@ -2,6 +2,7 @@ name: repository checks
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   schedule:
@@ -9,6 +10,12 @@ on:
 
 permissions:
   contents: read
+
+# Replace obsolete PR checks only. Main pushes and explicit/weekly audits keep
+# independent run identities; none can cancel a different scientific subject.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   privacy:
@@ -26,16 +33,19 @@ jobs:
         run: bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
       - name: Test privacy rules including private cluster configuration
         run: ./scripts/test_privacy_scan.sh
-      # Verified-frontier cache: keyed by the scanner's own hash, so a ruleset change
-      # misses the cache and forces the cold full-history rescan (fail closed).
-      - name: Restore verified frontier
-        if: github.event_name != 'schedule'
-        uses: actions/cache@v4
+      # Only main publishes this namespace. A PR's temporary merge object is
+      # absent from its next fresh checkout and is not a reusable frontier.
+      # The final restore key accepts an existing verified base cache during
+      # migration; it never treats an unchecked base SHA as a scan result.
+      - name: Restore verified main frontier
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: actions/cache/restore@v4
         with:
           path: ${{ env.AUTOTQFT_PRIVACY_FRONTIER }}
-          key: privacy-frontier-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.sha }}
+          key: privacy-main-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.event.pull_request.base.sha || github.event.before }}
           restore-keys: |
-            privacy-frontier-${{ hashFiles('scripts/privacy_scan.sh') }}-
+            privacy-main-${{ hashFiles('scripts/privacy_scan.sh') }}-
+            privacy-frontier-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.event.pull_request.base.sha || github.event.before }}
       - name: Scan (incremental against the verified frontier)
         if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
         run: ./scripts/privacy_scan.sh incremental
@@ -43,6 +53,12 @@ jobs:
       - name: Scan repository and full history (weekly / manual)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: ./scripts/privacy_scan.sh all
+      - name: Save verified main frontier
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.AUTOTQFT_PRIVACY_FRONTIER }}
+          key: privacy-main-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.sha }}
   pbs-command-controls:
     runs-on: ubuntu-latest
     steps:

@@ -57,8 +57,10 @@ independent TEE when it adds useful support or a cross-check, or is the more
 informative practical route. Qualify T separately. These are research priorities,
 not mandatory gates or a requirement to measure every quantity.
 Ordinary entropy is a useful primitive, not a required research stage.
-The default intrinsic-order study covers these quantities; Berry/Chern response
-and transport require an explicitly broader question.
+The default intrinsic-order study includes these quantities and physically
+justified Berry holonomy calculations, including Dehn-twist paths, used to
+extract modular data. A separate response, Chern-number or charge/heat-transport
+investigation requires a broader question.
 
 Reliable numerical defaults normally suffice. Change a setting for an observed
 reason, explaining what uncertainty the next calculation can resolve. A request
@@ -104,6 +106,7 @@ just to complete an irrelevant requested window.
 | Explicit graded factor action and raw ED projection with direct subspace leakage | `vectors.permute`, `vectors.project` |
 | Phase-fixed two-cut representative, three-cut S and generators from an explicitly justified physical action | `modular.phase_fixed_overlap`, `modular.s_from_three_cuts`, `modular.from_action` |
 | Conditional relative-spin branches using retained three-cut phases and explicit attachment/vacuum hypotheses | `modular.spins_from_three_cuts` |
+| Discrete subspace parallel transport from chronological orthonormal-frame overlaps and an explicit raw endpoint overlap | `modular.subspace_parallel_transport` |
 
 ## Operation details on demand
 

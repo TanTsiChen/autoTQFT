@@ -675,6 +675,52 @@ assessment: all 47 existing MES tests pass, and independent receiving checks
 70 new ED entropy rays and the physical overlaps/actions. No new optimizer,
 physical threshold or mandatory search stage was needed. This bounded #260
 qualification is not complete large-MPS characterization or new state preparation.
+The [qualification of native-MPS cuts and subspace parallel transport](docs/reports/numerical-native-cut-transport-qualification-2026-10-14.md)
+now recontracts those original large MPS without requested cut truncation. A
+general-role measurement episode confirms finite cut sensitivity with actual
+native calculations. The small-array `modular.subspace_parallel_transport`
+operation passes independent ED/native-MPS controls and replays a nonqualifying interacting
+shear. Engineered toric paths qualify computation; general interacting Dehn
+extraction and autonomous use remain open under #293.
+The [testset-1 follow-up](docs/reports/numerical-set1-modular-qualification-2026-10-14.md)
+now covers all three interacting models with independent finite controls and
+completed target-blind retained-state episodes. A physical C6 honeycomb control
+gives conditional finite S/T; the fermion episode diagnoses and corrects a
+native operator-convention error before giving a scoped positive assessment.
+All 54 delivered records reopen and 2,674 recomputed entries pass. This is
+measurement receiving, not a general Dehn path or new Hamiltonian-to-result E2E.
+The [seam-path and autonomous-action follow-up](docs/reports/numerical-seam-path-qualification-2026-10-14.md)
+tests actual seam reconnection on all three interacting models. Conserved-sector
+exchanges, local distinguishability and a near-scalar loop after mesh refinement keep
+these finite paths from qualifying useful modular T. Separately, an unprompted
+physical-rotation discovery gives a scoped positive intrinsic-order assessment
+and conditional S/T; 26 delivered records and 5,896 floating-point entries pass
+independent receiving. The next Dehn question is physical path/geometry, not
+tighter optimizer digits. No production computation or physical threshold changed;
+#293 and integrated release #136 remain open.
+The same report's distributed-shear/opposite-seam follow-up checks all three
+interacting models and independently receives two difficult fermion points
+by complete momentum-block ED on an allocated compute host. Lowest energies
+agree within 3.38e-14 and selected-projector differences are below 8.02e-8;
+the candidate transport still has substantial mesh/local-state dependence.
+This closes that bounded diagnostic experiment, not the useful Dehn-T gap.
+The [direct-overlap and finite-rotation follow-up](docs/reports/numerical-direct-t-paths-2026-10-14.md)
+receives twelve microscopic shear overlaps and two fermion C6 geometries.
+Complete ED over all 10,626 states confirms that the larger rotation trial's
+three-state selection cuts a degenerate level; 336 independently contracted
+entropies pass. On the previously successful HCB rotation geometry, a seam
+path changes the selected pair's symmetry content. Half/quarter meshes and
+cold receiving show that fixing momentum alone still permits a C2-sector
+exchange; resulting polar phases are not qualified T. These bounded results
+refine the physical-path question without changing production tools,
+S extraction or the open #293/#136 qualification boundaries.
+The same report's seam-mechanism follow-up separates bond weakening, exact
+spatial symmetry and physical-cycle choice. Altered long-cycle midpoints do
+not restore the original spectral hierarchy. A short-cycle construction has
+better spectra but exactly retraces its represented Hamiltonians, explaining
+its identity holonomy. Independent occupation actions and two cold ARPACK
+comparisons pass; the on-demand ED notes now state this pre-loop check.
+No new Dehn constructor or autonomous extraction qualification is claimed.
 The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
 qualifies actual target-aware comparison and proposer feedback on retained ED
 observations. Positive finite evidence, all relative-spin branches and unresolved

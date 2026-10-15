@@ -3161,6 +3161,15 @@ continuation checkpoint was not saved. A callback exception records
 pending status or automatically retry scientific work. Process interruption
 is recognized before reading auxiliary terminal metadata.
 
+Both file and Worker hosts retain the same safe inference-cause facts. The
+pinned pi-ai provider reports an undecorated `WebSocket closed <code>` failure
+only when response completion was not observed. Selected transport/service
+closures can therefore use bounded re-entry, including code 1000; this is not a
+claim that every normal socket closure is a network outage. Protocol, payload,
+policy, authentication and unclassified failures remain actionable. The
+adapter preserves the original code and typed closure cause without retaining
+raw provider diagnostics or changing the external provider implementation.
+
 For explicitly retryable inference errors, this caller retains the consecutive
 failure count and next retry time in `continuation.json`. Repeated failures
 double the wait, capped at 30 minutes; a longer provider `Retry-After` still

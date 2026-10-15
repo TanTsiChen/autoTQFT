@@ -12,6 +12,7 @@ integrations/dsh/packages/bundle/src/codex-home-auth.ts,live-core
 integrations/dsh/packages/bundle/src/exact-json.ts,live-core
 integrations/dsh/packages/bundle/src/files-run.ts,live-core
 integrations/dsh/packages/bundle/src/index.ts,live-core
+integrations/dsh/packages/bundle/src/inference-failure.ts,live-core
 integrations/dsh/packages/bundle/src/launch.ts,live-core
 integrations/dsh/packages/bundle/src/policy.ts,live-core
 integrations/dsh/packages/bundle/src/protocol.ts,live-core
@@ -29,6 +30,7 @@ integrations/dsh/packages/bundle/tests/composition.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/drift.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/exact-json.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/fake-worker.ts,claim-scoped
+integrations/dsh/packages/bundle/tests/inference-failure.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/lattice-resume.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/material-fixture.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/operator-role.smoke.test.ts,claim-scoped

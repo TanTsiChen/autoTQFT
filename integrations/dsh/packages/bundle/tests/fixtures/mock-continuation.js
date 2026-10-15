@@ -23,6 +23,8 @@ class ContinuationMock extends LlmAdapter {
       throw new LlmError('Injected repeated provider unavailability.', 'SERVER')
     } else if (first && mode === 'failure') {
       throw new LlmError('Injected connection loss, not a scientific failure.', 'TRANSPORT')
+    } else if (first && mode === 'websocket') {
+      throw new LlmError('WebSocket closed 1000', 'PI_AI_ERROR')
     } else if (first && mode === 'unavailable') {
       throw new LlmError('Injected account unavailability.', 'AUTH')
     } else if (first && mode === 'interrupted') {

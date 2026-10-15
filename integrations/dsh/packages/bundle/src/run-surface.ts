@@ -16,7 +16,8 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import { installModelSelection } from '@deepseek-ai/dsh-agent'
 import type { ModelSelectionRef } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
-import { createUserMessage, resolveRetryPolicy } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { inferenceFailure } from './inference-failure.js'
 import type { LlmFailure } from '@deepseek-ai/dsh-llm'
 import type { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { SessionSeq } from '@deepseek-ai/dsh-session'
@@ -201,12 +202,10 @@ export function profileDrift(input: {
 const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive', 'verifier_positive_identity_terminal'])
 
 type NumericalTurnOutcome = 'completed' | 'failed' | 'interrupted' | 'unavailable'
-const numericalRetryPolicy = resolveRetryPolicy(undefined, 'numerical inference recovery')
 
 /** Retry the native transient classes; credentials/quota need operator action. */
 export function numericalTurnOutcome(kind: string | null, failure?: LlmFailure | null): NumericalTurnOutcome {
-  if (kind === 'error' && failure && numericalRetryPolicy.mode === 'normal'
-      && !numericalRetryPolicy.retryableCodes.includes(failure.code)) return 'unavailable'
+  if (kind === 'error' && failure && !inferenceFailure(failure).retryable) return 'unavailable'
   return kind === 'completed' ? 'completed' : kind === 'error' ? 'failed' : 'interrupted'
 }
 
@@ -568,7 +567,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         ...(['lattice-proposal', 'proposal-check'].includes(worker.config.program) && existsSync(join(root, 'worker/ledger.json'))
           ? { worker_ledger_sha256: sha256(readFileSync(join(root, 'worker/ledger.json'))) } : {}),
         tool_calls: ledger.tool_calls.length, policy_denials: policy.budget.policy_denials, turn_end_kind: ledger.turn_end_kind,
-        ...(ledger.turn_end_failure ? { inference_failure: { code: ledger.turn_end_failure.code, status: ledger.turn_end_failure.status, recovery: numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure) === 'unavailable' ? 'operator_action_required' : 'transient' } } : {}),
+        ...(ledger.turn_end_failure ? { inference_failure: { ...inferenceFailure(ledger.turn_end_failure), recovery: numericalTurnOutcome(ledger.turn_end_kind, ledger.turn_end_failure) === 'unavailable' ? 'operator_action_required' : 'transient' } } : {}),
         canary_denied: policy.budget.canary_denied, task_sha256: sha256(config.task),
       },
       validation_requests: validationRequests,

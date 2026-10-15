@@ -3,10 +3,10 @@ import type { Context } from '@deepseek-ai/cordis'
 import { defineTool, type ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-session'
-import { resolveRetryPolicy } from '@deepseek-ai/dsh-llm'
 import { spawn } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { inferenceFailure } from './inference-failure.js'
 
 export const name = 'autotqft-research-files'
 export const inject = ['tools', 'systemPrompt', 'sessions']
@@ -76,7 +76,6 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
 
 export function apply(ctx: Context): void {
   // Native turn failure facts, not substrings from scientific reports or logs.
-  const retry = resolveRetryPolicy(undefined, 'research inference recovery')
   let interrupted = false
   ctx.effect(() => {
     // The pinned native launcher handles SIGTERM as a clean exit (code 0)
@@ -97,11 +96,7 @@ export function apply(ctx: Context): void {
     if (event.type !== 'turn/end' || interrupted) return
     const reason = event.data.reason
     const failure = reason.kind === 'error' ? reason.error : null
-    const terminal = { kind: reason.kind, ...failure === null ? {} : {
-      code: failure.code, status: failure.status,
-      retryable: retry.mode === 'normal' && retry.retryableCodes.includes(failure.code),
-      retry_after_ms: failure.providerRetryAfterMs,
-    } }
+    const terminal = { kind: reason.kind, ...failure === null ? {} : inferenceFailure(failure) }
     writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), JSON.stringify(terminal)+'\n')
   })
   // The pinned native runner flushes the session before disposing the host.

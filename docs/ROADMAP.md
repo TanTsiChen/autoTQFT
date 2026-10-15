@@ -1098,6 +1098,17 @@ method decision under #148/#155, followed by a physically justified T route
 under #293. Independent TEE and general method transfer retain their separate
 roles. Release #136 still requires its integrated fresh qualification.
 
+The merged #308/#309 receiving closes #297/#301 at their bounded scopes;
+do not repeat the spectral recovery, candidate checks or sector-reuse solves.
+The [retained fermion decision](reports/numerical-manifold-decision-2026-10-15.md)
+and [changed-interaction receiving](reports/numerical-onsite-response-receiving-2026-10-15.md)
+add independently checked physical decisions. They do not qualify difficult
+native-MPS preparation or erase #148/#155. The next preparation control should
+distinguish a consequential local-solve limitation from finite bond error on
+the same Hamiltonian and retained ray before choosing more bond or new size.
+Keep native defaults, experiment settings and physical interpretation separate;
+this is a selected comparison, not a mandatory refinement stage.
+
 The next numerical units are ordered by the actual scientific gaps, not by
 the age or number of open issues:
 

@@ -245,3 +245,139 @@ Completed node scratch and transfer bundles are removed only after receiving,
 while scientific evidence and exact source/script bindings remain.
 No new autonomous-agent or downstream comparison acceptance is claimed.
 Issue #293 and integrated release #136 remain open.
+
+## Separating seam weakening, spatial symmetry and physical cycle choice
+
+A further focused experiment uses unchanged numerical source `816270195`.
+It changes only the candidate physical path on the same 24-site HCB torus,
+not the eigensolver accuracy, selected count, production tools or agent role.
+The first question is whether simultaneous bond weakening and exact spatial
+symmetries explain the unsuccessful first reconnection. The alternative
+would have been another full loop or larger mesh; the midpoint observations
+make that less useful before checking these mechanisms.
+
+For each changed hopping term, the original linear profile has old/new
+weights `(1-t,t)`. A second profile uses
+`(cos(pi*t/2),sin(pi*t/2))`, keeping their squared amplitudes summing to one.
+Unchanged physical bonds keep their original coefficient. This does not
+claim that the many-body bandwidth or gap is constant. A staggered variant
+replaces `t` at anchor `x` by
+`t + 0.2*sin(2*pi*(x+1/2)/6)*4*t*(1-t)`, a monotone interpolation with
+unchanged endpoints. The fourth profile combines both changes. These fixed
+choices diagnose mechanisms; no amplitude is optimized against a desired T.
+Hermitian conjugate terms receive the same real weight as their original term.
+
+Twenty independent 12-site, 220-state occupation-matrix controls check all
+four profiles at five points, including identical endpoint matrices. Maximum
+matrix discrepancy is 2.01e-14. Actual 24-site calculations use the entire
+134,596-state fixed-number space and request four lowest eigenpairs. Momentum
+and C2 are measured, not imposed to remove lower competing states.
+
+| Point/profile | Lowest-pair width | Gap to third level | Maximum onsite-density spread in the pair |
+| --- | ---: | ---: | ---: |
+| Original starting Hamiltonian | 0.00148015 | 0.556532 | 5.08e-10 |
+| Integer endpoint of the first step | 0.00425253 | 0.512608 | 0.0131726 |
+| Original linear midpoint | 0.350871 | 0.00431534 | 0.137412 |
+| Staggered linear midpoint | 0.293371 | 0.0135292 | 0.0668673 |
+| Constant-quadrature midpoint | 0.293706 | 0.0112250 | 0.0600927 |
+| Staggered constant-quadrature midpoint | 0.235796 | 0.0228374 | 0.0680534 |
+
+Starting and original-linear-midpoint values are retained earlier observations,
+not new solves. The four new solves take 161.75 seconds together and peak at
+0.783 GB. The altered midpoints still have substantial internal splitting
+relative to their exterior separation. The density spreads are measured
+operator spectra, not continuity bounds or a new numerical acceptance cutoff.
+These variants do not provide convincing recovery of the original low-energy
+topological manifold; they are not extended to complete loops.
+
+The quadrature path preserves C2 and still selects `(+1,+1)` at its midpoint,
+versus `(+1,-1)` at the integer endpoint. Its exact symmetry obstruction
+therefore remains. Staggering breaks the tested translation and C2 symmetries
+as intended; that removes this particular symmetry argument but does not
+restore the observed spectral hierarchy. A successful avoided crossing alone
+would not establish modular applicability.
+
+Cold receiving applies an independently assembled occupation Hamiltonian to
+all sixteen returned vectors, remeasures density spreads and overlaps, and
+compares the combined midpoint with a cold SciPy ARPACK solve. This separates
+the path observations from a native solver or matrix-construction error.
+Independent physical residuals are below 9.98e-9 and density differences below
+1.39e-16. The alternate solver's four energies agree within 1.50e-13 and the
+selected projector within 1.16e-7. Receiving takes 11.86 seconds with a 0.405 GB
+peak. Detailed records remain with the work-unit evidence described below.
+
+### Short physical cycle and an exactly retraced loop
+
+The initial compact period vectors in cell coordinates are `(2,2)` and
+`(-2,4)`. The earlier HNF construction instead used `(6,0)` and `(2,2)`;
+these define the same torus but a different marked-cycle basis. In the input's
+physical coordinates the first HNF cycle has length `sqrt(108)`, while a
+compact primitive cycle has length 6. This motivated a separate geometric
+screen, rather than another interpolation-strength adjustment.
+
+Use the exact unimodular cell change with columns `(1,1),(0,1)`. The compact
+periods become `(2,0),(-2,6)`; twisting the second marked cycle by the first
+changes its shift from -2 to 0. All physical local operators and couplings
+are unchanged. Five independent complete 28-state controls pass within
+8.44e-15 in energy. Relabelling the actual initial Hamiltonian action agrees
+within 2.35e-15; endpoint closure is exact on the tested physical columns.
+
+At the first midpoint the global pair width is 0.119791, the exterior
+separation is 0.188966 and the onsite-density spread is 0.0202354. This is
+substantially better than the preceding long-cycle midpoints. The screening
+solve takes 46.09 seconds. A coarse full loop therefore reuses that solve and
+the initial state, with only two additional Hamiltonians. At the integer
+midpoint its pair width is 0.000763810; the second half-step repeats the
+first half-step spectrum. Four links have minimum singular value 0.698007,
+yet the relative loop phase is only 1.79e-10 radians. The two additional
+solves and loop contractions take 58.57 seconds.
+
+There is an exact explanation that should have been checked **before** this
+coarse loop. The two-cell periodic direction leaves only two integer
+Hamiltonians: `H(-2)=H(0)`. Because each connection is linear,
+`H(-2+t)=H(-t)` for every `t` between zero and one. The second half exactly
+retraces the first. With the identity endpoint identification used here,
+projector holonomy is therefore identity, independently of mesh and state
+accuracy. The well-conditioned links do not make this a nontrivial T path.
+No mesh refinement is launched after recognizing this algebraic obstruction.
+
+Cold receiving checks that equality on actual 134,596-dimensional Hamiltonian
+actions at three independent interior coefficients, with discrepancies below
+1.12e-15. Independent occupation actions verify seven retained vectors with
+residuals below 1e-8. At the integer midpoint a cold ARPACK solve agrees within
+2.90e-13 in energy and 6.39e-9 in the selected projector. Reopened arrays
+reproduce every link exactly; a Hermitian-eigenvalue inverse-root product,
+independent frame gauges and path reversal agree within 1.45e-15.
+This receiving takes 17.43 seconds with a 0.405 GB peak. Thus neither an
+observed solver disagreement nor a polar-product error explains the trivial
+loop; the exact retracing does. This is not a complete large-spectrum proof.
+
+This is a limitation of the attempted finite Hamiltonian construction, not
+a result about the initial phase or the previously useful physical rotation.
+Marked geometric cycles alone are insufficient: their implementation in the
+actual Hamiltonians and endpoint basis must retain the intended operation.
+The on-demand ED method notes now state this check before a full loop and
+distinguish it from symmetry-protected crossings. No constructor, runtime
+gate, solver change or model-specific default is added. This small guidance
+change has not been relabeled as a fresh autonomous-agent qualification.
+The next useful deformation experiment needs a physically justified,
+non-retraced represented path and endpoint action. It should establish those
+premises before another full loop; no newly invented bond profile is accepted
+merely because it produces a nonzero or suggestive phase.
+
+This experiment is informed by the explicit subgap-mode discussion in
+[You and Cheng](https://arxiv.org/html/1502.03192): even their superconducting
+example requires a parameter regime in which the reconnected seam remains
+gapped. The paper does not establish that an arbitrary interpolation of an
+interacting Hamiltonian produces a useful modular path. Its fermion boundary
+conditions and common geometric phase also remain separate from relative
+topological twists.
+
+The isolated research scripts, original inputs, matrices, per-point states,
+diagnostics and native execution receipts are retained under
+`WORK/numerical-seam-mechanism-20261014-*/`. No unsuccessful profile is added
+as a production constructor or a model-specific agent instruction.
+All five scientific commands are terminal. Thirty-two result files are
+checked against their retained copies before five duplicate compute workspaces
+are retired; five locally received summaries match those same bindings.
+The original numerical states, actual experimental source and raw results remain.

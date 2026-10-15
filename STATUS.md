@@ -673,6 +673,13 @@ cold receiving show that fixing momentum alone still permits a C2-sector
 exchange; resulting polar phases are not qualified T. These bounded results
 refine the physical-path question without changing production tools,
 S extraction or the open #293/#136 qualification boundaries.
+The same report's seam-mechanism follow-up separates bond weakening, exact
+spatial symmetry and physical-cycle choice. Altered long-cycle midpoints do
+not restore the original spectral hierarchy. A short-cycle construction has
+better spectra but exactly retraces its represented Hamiltonians, explaining
+its identity holonomy. Independent occupation actions and two cold ARPACK
+comparisons pass; the on-demand ED notes now state this pre-loop check.
+No new Dehn constructor or autonomous extraction qualification is claimed.
 The [conditional modular receiving](docs/reports/numerical-conditional-modular-feedback-2026-10-13.md)
 qualifies actual target-aware comparison and proposer feedback on retained ED
 observations. Positive finite evidence, all relative-spin branches and unresolved

@@ -130,7 +130,11 @@ For a physically justified deforming-Hamiltonian route,
 `modular.subspace_parallel_transport` composes chronological overlaps of
 orthonormal frames with an explicit endpoint identification. Its help specifies the bra/ket
 order. Refine path steps separately from state accuracy and selected-space
-coverage; inspect the along-path spectrum and endpoint preservation. The polar
+coverage; inspect the along-path spectrum and endpoint preservation. Before
+solving a full loop, check the represented Hamiltonians as well as marked
+cycles: a retraced Hamiltonian path with identity endpoint identification has
+trivial holonomy. Refinement cannot repair that construction or a
+symmetry-protected crossing of the selected space. The polar
 link is part of discrete projector parallel transport, not permission to repair
 a raw MES overlap or the endpoint matrix. Matrix convergence alone does not
 establish modular T: local gap closures, finite splitting, common nonuniversal

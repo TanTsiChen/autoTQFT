@@ -1,0 +1,130 @@
+{
+  "integrated_patterns_checked": 24,
+  "linear_entries_checked": 1404,
+  "independent_linear_checks": [
+    {
+      "id": "n6_k4_b1_a0_e1_q0153_c0112",
+      "homogeneous": 33,
+      "affine": 30,
+      "phase_error": 3.2920499666705935e-15
+    },
+    {
+      "id": "n6_k4_b1_a1_e1_q0153_c0112",
+      "homogeneous": 26,
+      "affine": 23,
+      "phase_error": 2.7465400791133423e-15
+    },
+    {
+      "id": "n6_k4_b5_a0_e1_q0153_c0112",
+      "homogeneous": 29,
+      "affine": 26,
+      "phase_error": 6.9952861290293824e-15
+    },
+    {
+      "id": "n6_k4_b5_a1_e1_q0153_c0112",
+      "homogeneous": 27,
+      "affine": 24,
+      "phase_error": 7.309589165972992e-15
+    },
+    {
+      "id": "n6_k4_b1_a0_e-1_q0024_c0022",
+      "homogeneous": 60,
+      "affine": 58,
+      "phase_error": 3.2920499666705935e-15
+    },
+    {
+      "id": "n6_k4_b1_a1_e-1_q0024_c0022",
+      "homogeneous": 52,
+      "affine": 50,
+      "phase_error": 2.7465400791133423e-15
+    },
+    {
+      "id": "n6_k4_b5_a0_e-1_q0024_c0022",
+      "homogeneous": 52,
+      "affine": 50,
+      "phase_error": 6.9952861290293824e-15
+    },
+    {
+      "id": "n6_k4_b5_a1_e-1_q0024_c0022",
+      "homogeneous": 60,
+      "affine": 58,
+      "phase_error": 7.309589165972992e-15
+    }
+  ],
+  "cubic_crosscheck_max": 1.7419169285135556e-13,
+  "Z3_plus_6_exact": {
+    "method": "exact arithmetic in QQ(i,sqrt(3),sqrt(sqrt(3)/24))",
+    "characters": [
+      1,
+      1
+    ],
+    "epsilon": 1,
+    "C": "exp(-pi*i/6) I",
+    "d": "3+2*sqrt(3)",
+    "identically_zero_checks": {
+      "p1": 48,
+      "p2": 4,
+      "p3": 4,
+      "p4": 48,
+      "p5": 48,
+      "p6": 48,
+      "p7": 48,
+      "p8": 48,
+      "p9": 48,
+      "p10": 576
+    },
+    "not_in_pairing_ansatz": "b^{11}_{12}(1)=-i*zeta3*sqrt(sqrt(3)/24) is nonzero"
+  },
+  "Z3_plus_6_full_pentagons": {
+    "pentagon_max": 1.8728330450731676e-15,
+    "pentagon_l2": 4.3595963686569974e-14,
+    "entries": 89910,
+    "worst": [
+      [
+        3,
+        3,
+        2,
+        3
+      ],
+      2
+    ],
+    "inverse_max": 5.611790202584297e-16,
+    "specified_reverse_error": 5.456636046157619e-16
+  },
+  "Z3_k1_full_pentagons": [
+    {
+      "pentagon_max": 1.9014088701811927e-15,
+      "pentagon_l2": 2.518421920032716e-14,
+      "entries": 5346,
+      "worst": [
+        [
+          3,
+          3,
+          3,
+          3
+        ],
+        2
+      ],
+      "inverse_max": 2.7996027118272246e-16,
+      "dimension_sign": 1,
+      "specified_reverse_error": 8.118505867571457e-16
+    },
+    {
+      "pentagon_max": 9.38516118394264e-15,
+      "pentagon_l2": 8.577954026452438e-14,
+      "entries": 5346,
+      "worst": [
+        [
+          3,
+          3,
+          3,
+          3
+        ],
+        3
+      ],
+      "inverse_max": 1.6177736401681832e-15,
+      "dimension_sign": -1,
+      "specified_reverse_error": 3.886672627299052e-15
+    }
+  ]
+}

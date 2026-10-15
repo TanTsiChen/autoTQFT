@@ -1,0 +1,19 @@
+Continue on budget_core_N_ge_five; same no-loophole rules, unlimited resources. Strategy change: work from the surviving (5,8) candidates (dln_5_8_n30*), not from new generic levers.
+
+1. Full modular-data test of each (5,8) candidate. The candidate fixes twists, the dimensions dim Z = a + b x, and the V-row. Try to complete it to the modular data (S, T) of a Drinfeld centre:
+   - S symmetric, S² = charge conjugation, (ST)^3 = p⁺ S², and normalized unitarity S S̄ = D² I;
+   - Verlinde fusion coefficients in ℤ≥0;
+   - the Galois action on columns with the DLN sign rule;
+   - first rows fixed by the dimensions; the S-rows of I(1), I(g) and I(X) fixed by the induction (S_{Z, I(W)} = D · Tr of the forgetful image, as in CentreProj);
+   - Frobenius–Schur indicators of Z(C) consistent with the twists (ν₂ formula on the centre itself).
+   Use the induced-object rows: they determine S on a large span. Solve exactly.
+
+2. If every candidate fails, identify the specific failing constraint (e.g. Verlinde nonnegativity for a product of pure-X simples, or (ST)^3). Formalize that constraint as a theorem about every spherical realization's centre, using the modular centre (centre_modular), the induction formula and the S-matrix properties already in the project. Then turn it into a general exclusion criterion and see how much of the N ≥ 5 frontier it closes uniformly.
+
+3. If some candidate completes to valid modular data, also test it against:
+   - rank and FS exponent finiteness (Bruillard–Ng–Rowell–Wang rank finiteness);
+   - the existence of a Lagrangian algebra I(1) with the right dimension (it is the centre of C, so I(1) must be a Lagrangian étale algebra whose local modules are trivial);
+   - the near-group structure equations of Evans–Gannon / Izumi that hold for all spherical (not only C*) categories.
+   Write it up precisely as a counterexample candidate, and report it.
+
+Keep everything building and keep the axiom standard.

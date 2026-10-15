@@ -1,0 +1,18 @@
+Continue on budget_core; same no-loophole rules, unlimited resources. Integrality of the recorded centre data is not enough: (4,7) and (5,8) have integer solutions. The missing information lives in the actual category, not in the CentreDataEven fields. Next:
+
+1. Prove the Ostrik pairing as a theorem about the real centre, not the data interface. Build the étale algebra B = 1 ⊕ V ⊂ I(1) in Z(C). V is the Ostrik summand: connected, commutative, separable; use the I(1) algebra structure from the induction adjunction. Then show:
+   - the category of B-modules in Z(C) is equivalent to Z_K(C) (finish RelCentre.lean: fusion, rigid, the free-module functor Z(C) → Z_K(C), and the restriction functor);
+   - the local B-modules form Z(K);
+   - the induced decomposition: each simple Y of Z(K) lifts to simples of Z(C) as a σ̂-pair (a, b), (a, ka − b) over Y, or a single (2d_Y, k d_Y).
+   Then derive the exact pairing statement and add it to the even centre construction as a proved property: a lemma about centreDataEven_exists's construction, not a new field of the existing structure. Your scripts say the pairing kills (4,7), and all odd k at n = 80. Make that exclusion kernel-checked.
+
+2. For the even-k candidates (5,8), (6,4) (remaining twisted classes), (12,4) and (361,4), add the full modular-data constraints of Z(C) that the project can prove:
+   - the Gauss sums τ^± and central charge 0 of a Drinfeld centre;
+   - the S-matrix rows of the induced objects I(S_c) and I(X), computable from F and the Verlinde formula in C;
+   - the relations (ST)^3 = S², S² = charge conjugation and S unitary (normalized), restricted to the rows the data determines;
+   - the Galois permutation with the T-compatible sign rule.
+   Re-run the exact integer search with these, and produce kernel-checked certificates where it becomes infeasible.
+
+3. If a candidate survives everything including step 1's pairing, write it up in BUDGET_STATUS.md as a fully specified potential modular datum and assess whether it could be realized (rank, Frobenius–Schur exponent, comparison with known categories). That would be a strong counterexample candidate.
+
+Keep everything building, keep the axiom standard, and record the frontier.

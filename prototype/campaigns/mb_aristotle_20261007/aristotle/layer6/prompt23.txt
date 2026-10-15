@@ -1,0 +1,8 @@
+Continue on budget_core_N_ge_five; same no-loophole rules (only propext, Classical.choice, Quot.sound; no sorry/axiom/admit/native_decide/opaque/implemented_by; no statement or definition changes; everything builds), unlimited resources.
+
+Single focus this round: the pointed sorry, via the associator. The indicator method is exhausted (PRIME_POWER_INDICATORS.tex), so a proof must use the pentagon/recoupling data.
+1. Smallest surviving pointed cases: (N, k) = (6, 4) (G = Z/6, the only abelian group of order 6; κ = 24; centre twist exponent forced 240 | M) and (5, 8) (G = Z/5, κ = 40). Take NGGroupOutSystem (plus NGDimSystem/NGMixedSystem, the rigidity and Heisenberg compression, the symmetric nondegenerate β, the character blocks) for G = Z/6, k = 4. A previous exact computation (ROUTE_codex3.md) found that the (6,4) character branch with exponents (1,5,2,4) is inconsistent (the integrated identities force 1/d = −2, formalized as z6_branch_false). Enumerate ALL character branches for (6,4) and try to exclude each one with integrated (linear) identities, the trace/indicator constraints, and if needed the quadratic orthogonality relations. Report exactly which branches are excluded and which survive, and why.
+2. If every (6,4) branch is excluded, wire (6,4) into budget_core_N_ge_five as a proved subcase, then try to make the argument uniform (a family in N, k).
+3. If a branch survives every equation you can bring to bear, say so precisely; that is evidence for a genuine k ≥ 3 near-group candidate, which matters as much as a proof.
+
+Calibration: Z/3 + 6 (N = 3, k = 2) must satisfy every equation used. Report honestly; update BUDGET_STATUS.md.

@@ -1,0 +1,8 @@
+{"N": 6, "k": 4, "K": "D^w(S3) p2=0 p3=0", "n": 120, "eps": 1, "nu2": 1, "ansatz": false, "m_status": "infeasible", "reason": "class 2: forced moment not in Q(zeta_60)", "status": "infeasible", "secs": 3.6}
+{"N": 6, "k": 4, "K": "D^w(S3) p2=0 p3=0", "n": 120, "eps": 1, "nu2": -1, "ansatz": false, "m_status": "infeasible", "reason": "class 2: forced moment not in Q(zeta_60)", "status": "infeasible", "secs": 3.6}
+{"N": 6, "k": 4, "K": "D^w(S3) p2=0 p3=0", "n": 120, "eps": -1, "nu2": 1, "ansatz": false, "m_status": "infeasible", "reason": "class 2: forced moment not in Q(zeta_60)", "status": "infeasible", "secs": 3.6}
+{"N": 6, "k": 4, "K": "D^w(S3) p2=0 p3=0", "n": 120, "eps": -1, "nu2": -1, "ansatz": false, "m_status": "infeasible", "reason": "class 2: forced moment not in Q(zeta_60)", "status": "infeasible", "secs": 3.6}
+{"N": 6, "k": 4, "K": "D^w(S3) p2=1 p3=0", "n": 120, "eps": 1, "nu2": 1, "ansatz": false, "m_status": "infeasible", "reason": "class 2: forced moment not in Q(zeta_60)", "status": "infeasible", "secs": 3.6}
+{"N": 6, "k": 4, "K": "D^w(S3) p2=1 p3=0", "n": 120, "eps": 1, "nu2": -1, "ansatz": false, "m_status": "infeasible", "reason": "class 2: forced moment not in Q(zeta_60)", "status": "infeasible", "secs": 3.7}
+{"N": 6, "k": 4, "K": "D^w(S3) p2=1 p3=0", "n": 120, "eps": -1, "nu2": 1, "ansatz": false, "m_status": "infeasible", "reason": "class 2: forced moment not in Q(zeta_60)", "status": "infeasible", "secs": 3.6}
+{"N": 6, "k": 4, "K": "D^w(S3) p2=1 p3=0", "n": 120, "eps": -1, "nu2": -1, "ansatz": false, "m_status": "infeasible", "reason": "class 2: forced moment not in Q(zeta_60)", "status": "infeasible", "secs": 3.6}

@@ -1,0 +1,13 @@
+Continue on budget_core_N_ge_five; same no-loophole rules, unlimited resources. Two fronts this round. Attached: ROUTE_codex4.md, NONPOINTED_ROUTE.tex (17 formalization targets) and codex4_nonpointed_checks.py, a consultant's route for NON-POINTED K. Put them in the project root.
+
+A. Non-pointed K, following NONPOINTED_ROUTE.tex:
+   1. The absorption fiber functor ω(c) = Hom(X, c ⊗ X) is exact, faithful and strong monoidal with dim ω(c) = d_c. You need its tensorator and coherence, not full Hopf reconstruction, unless that becomes necessary.
+   2. The coend trace identity Σ_c d_c χ_{W_c} + d χ_T = (1 + kd) χ_reg. Then, by irrationality: Σ_c d_c W_c ≅ reg, T ≅ k·reg, and the permutation-matrix lemma (M n = d, M^T d = n ⇒ M is a permutation), so the simple degrees match.
+   3. The Rep(S3) obstruction and its general form: any K whose degree multiset, under every fiber functor, is incompatible with the trace identity is excluded for every k. State the general criterion as a Lean theorem, and prove the Rep(S3) instance and the other listed instances.
+   4. The pointed Morita reduction criterion (J_B simple ⇒ pointed dual rank-one extension with the same N, κ, k), if feasible. Together with the pointed results it covers group-theoretical K with the simplicity property.
+
+B. Pointed K, the remaining nonlinear core:
+   1. Complete NGMixedSystem with the pentagons (ρ,g,ρ,ρ), (ρ,ρ,g,ρ), the group-output pentagons, and the rigidity relations tying entries to d (e.g. P₁₁P'₁₁ = d^{-2}, and the trace of the unit channel equal to the dimension).
+   2. The trivial-character branch escapes every integrated linear identity (trivial_branch_solution). Use the cubic all-ρ pentagon restricted to that branch, with the Heisenberg compression and the rigidity nondegeneracy, to derive a nonlinear contradiction for k ≥ 3, or exhibit a solution of the completed system. Check that k = 2 (Z/3 + 6) and k = 1 survive whatever argument you find.
+
+Keep everything building, keep the axiom standard, and update BUDGET_STATUS.md with the exact frontier (pointed / non-pointed by type).

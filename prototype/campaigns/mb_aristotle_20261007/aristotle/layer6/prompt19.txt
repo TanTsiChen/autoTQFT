@@ -1,0 +1,11 @@
+Continue on budget_core_N_ge_five; same no-loophole rules (only propext, Classical.choice, Quot.sound; no sorry/axiom/admit/native_decide/opaque/implemented_by; no statement or definition changes; everything builds), unlimited resources. New consultant files are in the project root: NONLINEAR_INDICATORS.tex and ROUTE_codex6.md.
+
+1. Pointed core, nonlinear route (main task). NONLINEAR_INDICATORS.tex gives a rigorous partial obstruction in the all-trivial-character branch (the branch containing Z/3+6): using ν₃(ρ) together with the Galois unit moments of the centre, N ≡ 2 (mod 3) with 3 | k has no solution, and N ≡ 1 (mod 3) forces specific C-phase multiplicities. Its proof uses Izumi's rotation normal form, which is proved only for C* categories. Do two things:
+   (a) Prove the spherical version of what the argument actually uses from that normal form, working from NGDimSystem plus the twist/half-braiding data, with no positivity. If a step genuinely needs positivity, state exactly which and find the algebraic replacement (dual bases, inverse matrices; never conjugates).
+   (b) Formalize the ν₃ formula in terms of F (ν₃ is a trace over Hom(1, ρ³), of dimension κ, equal to a sum of κ cube roots of unity, already proved) and the resulting exclusion. Then push the same idea: combine ν₃, ν₂ and the centre twists of the inventory g + b_g X, g + (k − b_g) X, g + h + kX to get a contradiction for k ≥ 3. Z/3 + 6 (ν₃ = 3 − i√3, ν₄ = 1 + 2i) must survive any claimed obstruction; use it as a check.
+
+2. Group-output pentagons. Introduce the F^{ρρρ}_g data and prove the pentagons with group outputs, extending NGDimSystem (as a new structure, with every realization yielding a solution).
+
+3. Non-pointed instances. You reduced the exclusion of Rep(S3), Rep(D4), Rep(Q8), Rep(A4), Rep(Dic3) to commutativity of the coend algebra (budget_core_of_coend_comm), or more generally to a degree mismatch. Close these instances: show directly from the fusion rules of each K (the coend algebra has blocks n_{σ(c)} = N_XX^c and N b_j = κ n_j) that the realization is impossible, and wire them into budget_core_N_ge_five as proved subcases.
+
+Report honestly what remains; update BUDGET_STATUS.md.

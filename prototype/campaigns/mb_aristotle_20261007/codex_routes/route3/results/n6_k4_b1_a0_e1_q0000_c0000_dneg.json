@@ -1,0 +1,117 @@
+{
+  "label": "n6_k4_b1_a0_e1_q0000_c0000_dneg",
+  "branch": {
+    "n": 6,
+    "charges": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "roots": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pairing": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "signs": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "epsilon": 1,
+    "bicharacter": 1,
+    "refinement": 0,
+    "dimension_sign": -1
+  },
+  "complex_dim": 158,
+  "starts": [
+    {
+      "start": 0,
+      "inverse_quadratic_l2": 1.7825792499548319,
+      "coordinate_norm": 3.3521377417192824,
+      "nfev": 180,
+      "optimality": 8.125561003075044e-06,
+      "status": 0
+    },
+    {
+      "start": 1,
+      "inverse_quadratic_l2": 1.7825476948149062,
+      "coordinate_norm": 3.3778583143123426,
+      "nfev": 180,
+      "optimality": 5.397984954599736e-05,
+      "status": 0
+    },
+    {
+      "start": 2,
+      "inverse_quadratic_l2": 1.7825473857976566,
+      "coordinate_norm": 3.3854497652786812,
+      "nfev": 180,
+      "optimality": 3.7414557348123536e-05,
+      "status": 0
+    },
+    {
+      "start": 3,
+      "inverse_quadratic_l2": 1.782547166224988,
+      "coordinate_norm": 3.3804058781491038,
+      "nfev": 180,
+      "optimality": 3.330435896955763e-05,
+      "status": 0
+    },
+    {
+      "start": 4,
+      "inverse_quadratic_l2": 1.7825471236317392,
+      "coordinate_norm": 3.38369099133931,
+      "nfev": 180,
+      "optimality": 9.142543610867436e-06,
+      "status": 0
+    },
+    {
+      "start": 5,
+      "inverse_quadratic_l2": 1.7825470997985566,
+      "coordinate_norm": 3.38335225767499,
+      "nfev": 180,
+      "optimality": 8.048581293801371e-06,
+      "status": 0
+    },
+    {
+      "start": 6,
+      "inverse_quadratic_l2": 1.7825748983374405,
+      "coordinate_norm": 3.3542190169491075,
+      "nfev": 180,
+      "optimality": 9.476840524730431e-05,
+      "status": 0
+    },
+    {
+      "start": 7,
+      "inverse_quadratic_l2": 1.7825471331346372,
+      "coordinate_norm": 3.3837999281621256,
+      "nfev": 180,
+      "optimality": 9.945817623929418e-06,
+      "status": 0
+    }
+  ],
+  "seed": 773311,
+  "full_inverse_max": 0.41786584841207663,
+  "equation19_sample": {
+    "seed": 19,
+    "sample_count": 4096,
+    "max_abs": 0.40547372446480245,
+    "l2": 1.372522087486133,
+    "rms": 0.02144565761697083
+  },
+  "seconds": 5.194619207992218,
+  "scope": "Restricted holomorphic Izumi family, not unrestricted spherical data.",
+  "action_check": {
+    "function": 6.661338147750939e-16,
+    "jvp": 1.3322676295501878e-15,
+    "vjp": 2.6645352591003757e-15
+  }
+}

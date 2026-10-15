@@ -1,0 +1,11 @@
+{
+  "paired_phase_branches_with_reference_duplicates": 1404,
+  "integrated_patterns": 24,
+  "paired_branch_status": {
+    "survives_integrated_equalities": 1020,
+    "excluded_integrated_equalities": 384
+  },
+  "unpaired_rotation_multisets": 11970,
+  "spherical_exclusion": false,
+  "candidate_associator": false
+}

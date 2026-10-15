@@ -1,0 +1,15 @@
+Continue on budget_core; same no-loophole rules, unlimited resources. Associativity just worked (InvertibleIndicator gave ν₂(c) = 1, which closed N = 4 cases). Push this line, and close whole parameter ranges uniformly rather than pair by pair.
+
+1. Close N = 4 for every k ≥ 3: a uniform proof, not a scan. Generalize PointedExclusion + InvertibleIndicator to every pointed K = Vec_G^ω (N = |G|). t_2 = #{self-dual g with ν₂(g) = 1} − #{with ν₂ = −1}, and your lemma gives ν₂(g) = 1 for self-dual g whenever g ⊗ X ≅ X; this always holds in a rank-one extension (absorption). So t_2 = 1 + #{involutions of G} ≥ 1 for pointed K. Use the uniform Gauss-bound criteria (FirstMomentExclusion, SecondMomentExclusion) with t_2 fixed exactly for pointed K, to get a uniform statement for all pointed K, every N and k ≥ 3, wherever the inequality holds. Identify exactly which pointed (N, k) remain.
+
+2. More associativity: the G-action on X. In a rank-one extension with pointed K, X is fixed by tensoring with every g, g ⊗ X ≅ X, which gives a projective representation of G on Hom-spaces of X. Use the pentagon for (g, h, X) and (X, X, g), as in InvertibleIndicator, to compute or constrain:
+   - ν_n(X) (e.g. ν₂(X) in terms of the 3-cocycle ω restricted to involutions);
+   - the twists of the pure-X simples of Z(C);
+   - the Z(K)-component structure (the pairing) without the full étale-algebra machinery.
+   Izumi's near-group analysis (papers/Izumi_1512.04288.tex, §2–3) derives exactly such equations; take the pieces that hold for any spherical fusion category, not only C*.
+
+3. For (5,8) (K = Vec_Z5 pointed, odd N, even k) and (12,4), (361,4): apply 1–2. If they still survive, add the modular-data constraints from the previous request (Gauss sum τ⁺ = D for a centre, induced S-rows, (ST)^3 = S²).
+
+4. Non-pointed K, e.g. Rep S3 for N = 6 and N = 12 cases: a self-dual c with d_c > 1 has N_XX^c = d_c. Extend InvertibleIndicator to ν₂(c) = 1 for every c in K absorbed by X? (c ⊗ X = d_c X.) Prove it if true; otherwise find the correct statement.
+
+Keep everything building, keep the axiom standard, and record the frontier (including the pointed/non-pointed split) in BUDGET_STATUS.md.

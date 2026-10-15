@@ -1,0 +1,20 @@
+4 41 2 116 r2 [] [29] LP-feasible
+5 46 30 42 rm2 [3, 5] [7] CERT
+6 54 42 50 r2 [3, 7] [5] LP-feasible
+12 45 93 56 one [3, 31] [7] LP-feasible
+12 53 129 56 one [3, 43] [7] LP-feasible
+12 56 3 388 i [3] [97] LP-feasible
+15 46 465 32 one [3, 5, 31] [] LP-feasible
+23 46 46 156 rm2 [23] [3, 13] LP-feasible
+28 48 7 508 i [7] [127] LP-feasible
+29 54 638 62 rm2 [11, 29] [31] CERT
+32 46 418 72 r2 [11, 19] [3] LP-feasible
+36 44 697 60 one [17, 41] [3, 5] LP-feasible
+36 56 1129 60 one [1129] [3, 5] LP-feasible
+38 41 399 78 i [3, 7, 19] [13] LP-feasible
+39 42 1677 40 one [3, 13, 43] [5] LP-feasible
+39 58 3198 40 rm2 [3, 13, 41] [5] CERT
+40 43 110 164 rm2 [5, 11] [41] LP-feasible
+40 51 190 148 rm2 [5, 19] [37] LP-feasible
+40 54 2410 44 r2 [5, 241] [11] CERT
+40 55 1790 52 rm2 [5, 179] [13] LP-feasible

@@ -1,0 +1,13 @@
+{
+  "paired_parameter_entries": 1404,
+  "table_rows_including_both_roots": 2808,
+  "linear": {
+    "survives_linear": 1404
+  },
+  "integrated": {
+    "survives_integrated_equalities": 1020,
+    "excluded_integrated_equalities": 384
+  },
+  "spherical_case_settled": false,
+  "candidate_associator": false
+}

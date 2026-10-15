@@ -1,0 +1,13 @@
+New task: layer 2b. Add the attached file CentreLayer2b.lean to the project root, add "CentreLayer2b" to lakefile roots, and fill EVERY sorry in it. Then fill ns_formula in CentreLayer2.lean from them. The three pieces:
+- ns_trace: the Ng–Schauenburg trace formula, without finiteness of the twist order.
+- centre_modular: Müger, the S-matrix of the centre is invertible.
+- twist_root_of_unity: Vafa / Etingof.
+
+The resources are not limited. Build the full theory needed, however large: S and T matrices of the centre, the Verlinde formula, the SL(2,Z) relations (ST)^3 ~ S^2, Vafa's argument or Etingof's, and the induction-based trace formula ν_n(V) dim C = Tr(θ^n on I(V)) with the decomposition of I(V) into simples, using the layer-1 adjunctions. Work systematically in helper files, and do not stop at a report.
+
+Rules:
+- Do not change any statement or definition anywhere (including sEntry, twistMor and fsInd).
+- No axioms, admit, opaque, implemented_by, native_decide or added hypotheses.
+- Everything must build with lake build.
+- If you run out of time, keep completed work building so a "continue" resumes.
+- Prove the negation only if a statement is false as formalized, naming the cause.

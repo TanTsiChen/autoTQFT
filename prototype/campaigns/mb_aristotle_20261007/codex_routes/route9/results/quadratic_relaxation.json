@@ -1,0 +1,46 @@
+[
+  {
+    "label": "n3_k2_b1_a0_e1_q00_c00",
+    "real_dim": 8,
+    "constraint_rank": 13,
+    "solver": "CLARABEL",
+    "status": "optimal",
+    "objective": 4.642734410091837,
+    "exact_certificate": false,
+    "equation_max": 4.718447854656915e-16,
+    "minimum_eigenvalue": 0.12111488637393886,
+    "numerical_rank": 9,
+    "Y00": 1.0000000000000002
+  },
+  {
+    "label": "n3_k3_b1_a0_e1_q000_c000",
+    "real_dim": 30,
+    "constraint_rank": 57,
+    "solver": "CLARABEL",
+    "status": "optimal",
+    "objective": 9.65228172562056,
+    "exact_certificate": false,
+    "equation_max": 3.1363800445660672e-15,
+    "minimum_eigenvalue": 0.03425105943731044,
+    "numerical_rank": 31,
+    "Y00": 0.9999999999999996
+  },
+  {
+    "label": "n5_k4_b1_a0_e1_q1423_c0000",
+    "real_dim": 26,
+    "constraint_rank": 59,
+    "solver": "CLARABEL",
+    "status": "infeasible_inaccurate",
+    "objective": null,
+    "exact_certificate": false
+  },
+  {
+    "label": "n6_k4_b1_a0_e1_q1524_c0000",
+    "real_dim": 28,
+    "constraint_rank": 69,
+    "solver": "CLARABEL",
+    "status": "infeasible_inaccurate",
+    "objective": null,
+    "exact_certificate": false
+  }
+]

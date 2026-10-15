@@ -1,0 +1,117 @@
+{
+  "label": "n5_k8_b1_a0_e1_q00000000_c00000000_dneg",
+  "branch": {
+    "n": 5,
+    "charges": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "roots": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pairing": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "signs": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "epsilon": 1,
+    "bicharacter": 1,
+    "refinement": 0,
+    "dimension_sign": -1
+  },
+  "complex_dim": 1772,
+  "starts": [
+    {
+      "start": 0,
+      "inverse_quadratic_l2": 2.3917840597476556,
+      "coordinate_norm": 9.922944076049157,
+      "nfev": 120,
+      "optimality": 0.00038922919113459735,
+      "status": 0
+    },
+    {
+      "start": 1,
+      "inverse_quadratic_l2": 2.3837086888683854,
+      "coordinate_norm": 9.331315781197404,
+      "nfev": 120,
+      "optimality": 0.00033202412475354445,
+      "status": 0
+    },
+    {
+      "start": 2,
+      "inverse_quadratic_l2": 2.409473113542443,
+      "coordinate_norm": 9.788882688701733,
+      "nfev": 120,
+      "optimality": 0.0002936460895937073,
+      "status": 0
+    },
+    {
+      "start": 3,
+      "inverse_quadratic_l2": 2.4011364845430947,
+      "coordinate_norm": 9.35819990131715,
+      "nfev": 120,
+      "optimality": 0.0015846635803845725,
+      "status": 0
+    },
+    {
+      "start": 4,
+      "inverse_quadratic_l2": 2.373378911195769,
+      "coordinate_norm": 9.77648666488032,
+      "nfev": 120,
+      "optimality": 0.00041499102145639566,
+      "status": 0
+    },
+    {
+      "start": 5,
+      "inverse_quadratic_l2": 2.4196913537963907,
+      "coordinate_norm": 9.854191310390798,
+      "nfev": 120,
+      "optimality": 0.0013058183108949973,
+      "status": 0
+    }
+  ],
+  "seed": 773311,
+  "full_inverse_max": 0.22230392447817318,
+  "equation19_sample": {
+    "seed": 19,
+    "sample_count": 4096,
+    "max_abs": 0.19483409834267773,
+    "l2": 1.1781014501769773,
+    "rms": 0.01840783515901527
+  },
+  "seconds": 423.83440141699975,
+  "scope": "Restricted holomorphic Izumi family, not unrestricted spherical data.",
+  "action_check": {
+    "function": 6.661338147750939e-16,
+    "jvp": 1.3322676295501878e-15,
+    "vjp": 2.6645352591003757e-15
+  }
+}

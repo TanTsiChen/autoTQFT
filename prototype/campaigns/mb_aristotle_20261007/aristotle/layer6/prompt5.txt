@@ -1,0 +1,15 @@
+Continue on budget_core; same no-loophole rules, unlimited resources. The surviving case (b = 1, k even, e.g. (361,4)) is a near-group-type situation. Literature context:
+- Evans–Gannon, arXiv:1208.1500: near-group G + m with m ≥ |G| has m = k|G| and G abelian; they give the doubles and modular data.
+- Izumi, arXiv:1512.04288: Cuntz-algebra classification of near-group categories via explicit polynomial equations in the structure constants.
+- The only known example with k ≥ 2 is Z/3 + 6 (k = 2).
+- arXiv:2609.25185 ("On Haagerup–Izumi fusion categories"; Izumi 2017, Thm 12.9; Grossman–Izumi CMP "Infinite families of potential modular data related to quadratic categories") remarks that stretched Haagerup–Izumi categories would give near-groups with multiplicity r|G|, r ≥ 2. If such a category exists with r ≥ 3, it is a counterexample to MB.
+
+Two parallel routes. Report which one wins.
+
+Route P (proof):
+1. First settle the pointed case K = Vec_G^ω, i.e. near-groups R(G, k|G|) with k ≥ 3. Use Izumi's Cuntz-algebra equations for near-groups, or equivalently the associativity (pentagon) of C, written through the structure constants of ρ ⊗ ρ = Σ g + kn ρ. Those papers derive strong arithmetic constraints, such as quadratic Gauss-sum identities on G and the form of the twists in the double. Combine them with the Lean results: centre data, Galois action, twist sharing, V-row integrality and the relative-centre arithmetic. The goal is to show k ≤ 2.
+2. Then reduce the general integral K to the pointed case, or adapt the argument. Use the relative-centre shape b = 1 with N pure simples over X, and Z(K).
+
+Route C (counterexample): investigate whether Grossman–Izumi's potential modular data, or a stretched Haagerup–Izumi construction, gives a near-group with r ≥ 3, and whether the centre data of such a category passes every proved constraint. If a genuine category can be constructed in Lean (explicit F-symbols over a number field, verified pentagon and the Lean FusionRealization), prove ¬ Conjecture instead.
+
+Keep everything building, record progress and the precise frontier in BUDGET_STATUS.md, and keep the no-native_decide standard.

@@ -1,0 +1,258 @@
+{
+  "2": {
+    "scope": "Exact known Z/3+6 associator, dual-basis gauge; no general normal-form theorem",
+    "field_degree": 8,
+    "indicators": {
+      "2": "1",
+      "3": "3 - sqrt(3)*I",
+      "4": "1 + 2*I",
+      "5": "2",
+      "6": "3"
+    },
+    "rotation_dimensions": {
+      "2": 1,
+      "3": 6,
+      "4": 39,
+      "5": 252,
+      "6": 1629
+    },
+    "checks": [
+      "F M = M F = I, all 39 by 39 entries",
+      "R^3 = I",
+      "R^-1 V(g) R = U(g), all entries",
+      "nu2,nu3,nu4,nu6 from reassociation and pivotal bending",
+      "all eight field automorphisms preserve rotation covariance"
+    ],
+    "galois": [
+      {
+        "i_sign": 1,
+        "y_image": "i^0 y",
+        "d": "3 + 2*sqrt(3)",
+        "indicators": {
+          "2": "1",
+          "3": "3 - sqrt(3)*I",
+          "4": "1 + 2*I",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      {
+        "i_sign": 1,
+        "y_image": "i^1 y",
+        "d": "3 - 2*sqrt(3)",
+        "indicators": {
+          "2": "1",
+          "3": "3 + sqrt(3)*I",
+          "4": "1 + 2*I",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      {
+        "i_sign": 1,
+        "y_image": "i^2 y",
+        "d": "3 + 2*sqrt(3)",
+        "indicators": {
+          "2": "1",
+          "3": "3 - sqrt(3)*I",
+          "4": "1 + 2*I",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      {
+        "i_sign": 1,
+        "y_image": "i^3 y",
+        "d": "3 - 2*sqrt(3)",
+        "indicators": {
+          "2": "1",
+          "3": "3 + sqrt(3)*I",
+          "4": "1 + 2*I",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      {
+        "i_sign": -1,
+        "y_image": "i^0 y",
+        "d": "3 + 2*sqrt(3)",
+        "indicators": {
+          "2": "1",
+          "3": "3 + sqrt(3)*I",
+          "4": "1 - 2*I",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      {
+        "i_sign": -1,
+        "y_image": "i^1 y",
+        "d": "3 - 2*sqrt(3)",
+        "indicators": {
+          "2": "1",
+          "3": "3 - sqrt(3)*I",
+          "4": "1 - 2*I",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      {
+        "i_sign": -1,
+        "y_image": "i^2 y",
+        "d": "3 + 2*sqrt(3)",
+        "indicators": {
+          "2": "1",
+          "3": "3 + sqrt(3)*I",
+          "4": "1 - 2*I",
+          "5": "2",
+          "6": "3"
+        }
+      },
+      {
+        "i_sign": -1,
+        "y_image": "i^3 y",
+        "d": "3 - 2*sqrt(3)",
+        "indicators": {
+          "2": "1",
+          "3": "3 - sqrt(3)*I",
+          "4": "1 - 2*I",
+          "5": "2",
+          "6": "3"
+        }
+      }
+    ]
+  },
+  "1": {
+    "scope": "Exact Z/3+3 associator contractions, no centre inference",
+    "field_degree": 16,
+    "indicators": {
+      "2": "1",
+      "3": "3/2 - sqrt(3)*I/2",
+      "4": "0",
+      "5": "0",
+      "7": "1/2 + sqrt(7)*I/2"
+    },
+    "rotation_dimensions": {
+      "2": 1,
+      "3": 3,
+      "4": 12,
+      "5": 45,
+      "7": 648
+    },
+    "checks": [
+      "F M = M F = I",
+      "R3^3 = I",
+      "R3 covariance"
+    ]
+  },
+  "Z3_plus_6_all_moment_calibration": {
+    "scope": "Exact indicator calibration and an explicit compatible inventory moment witness; not a computed centre",
+    "witness_modulus": 12,
+    "B_class_weights": [
+      12,
+      0,
+      0,
+      4,
+      8,
+      0,
+      2,
+      8,
+      4,
+      0,
+      4,
+      0
+    ],
+    "pure_B_class_weights": [
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      2,
+      8,
+      0,
+      0,
+      4,
+      0
+    ],
+    "moment_checks": "all 12 moments and all four unit Galois actions",
+    "E6_inferred_counts_plus_omega_powers": [
+      287,
+      278,
+      272
+    ],
+    "E6_inferred_counts_minus_omega_powers": [
+      270,
+      264,
+      258
+    ],
+    "E6_power_traces": [
+      "1629",
+      "3",
+      "21 - 6*sqrt(3)*I",
+      "45",
+      "21 + 6*sqrt(3)*I",
+      "3"
+    ],
+    "conductor_warning": "nu2-k*t2/2=0 at k=2: the k>=3 conductor-doubling conclusion does not apply"
+  },
+  "Fibonacci_k1": {
+    "scope": "Known Fibonacci product centre, exact cyclotomic moments",
+    "N": 1,
+    "k": 1,
+    "M": 5,
+    "objects": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        1,
+        1,
+        0
+      ]
+    ],
+    "indicator_coefficients_1_sqrt5": [
+      [
+        "1/2",
+        "1/2"
+      ],
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0"
+      ],
+      [
+        "1",
+        "0"
+      ],
+      [
+        "0",
+        "0"
+      ]
+    ],
+    "ramified_p5_phase_counts": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "conductor_exception": "M=5 is odd, allowed since k=1 and nu2=k"
+  }
+}

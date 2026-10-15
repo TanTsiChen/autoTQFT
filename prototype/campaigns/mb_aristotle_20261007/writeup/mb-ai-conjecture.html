@@ -1,0 +1,176 @@
+<title>Multiplicity Budget Conjecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: a single reading column, like a preprint draft, with a status ledger and margin-free tables */
+:root {
+  --bg: #f5f7f9;
+  --surface: #ffffff;
+  --ink: #17212b;
+  --muted: #56636f;
+  --rule: #d7dee5;
+  --accent: #1d5a86;
+  --ok: #2f6b3f;
+  --ok-bg: #e5f1e8;
+  --warn: #8a5a12;
+  --warn-bg: #f7eedb;
+  --open: #9b2f2f;
+  --open-bg: #f6e3e1;
+  --code-bg: #eaeff4;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121820; --surface: #19212b; --ink: #e3e9ef; --muted: #9aa7b3; --rule: #2c3743;
+    --accent: #7fb4dc; --ok: #8fcf9e; --ok-bg: #1d3125; --warn: #e2b66a; --warn-bg: #3a2e18;
+    --open: #ec9a92; --open-bg: #3d2222; --code-bg: #222c37; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121820; --surface: #19212b; --ink: #e3e9ef; --muted: #9aa7b3; --rule: #2c3743;
+  --accent: #7fb4dc; --ok: #8fcf9e; --ok-bg: #1d3125; --warn: #e2b66a; --warn-bg: #3a2e18;
+  --open: #ec9a92; --open-bg: #3d2222; --code-bg: #222c37; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+main { max-width: 46rem; margin: 0 auto; padding-inline: 20px; padding-block: 48px 72px; display: flex; flex-direction: column; gap: 40px; }
+header { display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--rule); padding-bottom: 28px; }
+.eyebrow { font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.12; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; margin: 0; text-wrap: balance; }
+section { display: flex; flex-direction: column; gap: 14px; }
+p { margin: 0; }
+.lede { font-size: 1.12rem; color: var(--ink); }
+.statement { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
+.statement .formula { font-family: var(--font-mono); font-size: 1.15rem; color: var(--accent); overflow-x: auto; white-space: nowrap; }
+.statement .gloss { color: var(--muted); font-size: 0.95rem; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 0.05em 0.35em; border-radius: 3px; }
+blockquote { margin: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--accent); font-style: italic; color: var(--ink); }
+.cite { font-size: 0.88rem; color: var(--muted); }
+ul, ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 6px; }
+.ledger { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.chip { display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); }
+.chip.warn { color: var(--warn); background: var(--warn-bg); }
+.chip.open { color: var(--open); background: var(--open-bg); }
+.framing { background: var(--surface); border: 1px solid var(--accent); border-radius: 6px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.framing p { font-size: 1.05rem; }
+.note { font-size: 0.92rem; color: var(--muted); }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+footer { border-top: 1px solid var(--rule); padding-top: 20px; font-size: 0.88rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">Working draft · autoTQFT · October 2026</span>
+    <h1>An AI-proposed inequality for fusion categories, reduced to one open case</h1>
+    <p class="lede">An AI research agent proposed a bound on fusion multiplicities in September 2026. With Lean and an automated prover, the bound has since been machine-checked in every case except one precisely stated family. For pointed K, that family is equivalent to an open question: do near-group categories G + m with m &gt; 2|G| exist? The conjecture remains a conjecture.</p>
+  </header>
+
+  <section>
+    <h2>The statement</h2>
+    <div class="statement">
+      <span class="formula">M² + M ≤ FPdim(𝒞) − rank(𝒞) + 2</span>
+      <span class="gloss">For every fusion category 𝒞 over ℂ. Here M is the largest fusion coefficient N<sub>ij</sub><sup>k</sup>, FPdim(𝒞) = Σ d<sub>i</sub>² is the Frobenius–Perron dimension, and rank(𝒞) is the number of simple objects.</span>
+    </div>
+    <p>In Lean the statement is <code>AutoTQFT.Conjecture</code>, quantified over every fusion ring with a categorification. It is false for fusion rings in general. Near-group rings G + m with large m violate it, so any proof must use the category, not only its fusion rules.</p>
+  </section>
+
+  <section>
+    <h2>Where it came from</h2>
+    <p>On 28 September 2026, campaign session 28 ran gpt-6-astra at maximum reasoning effort as a research agent. The human-written brief asked for a "multiplicity law": an inequality or identity relating the maximum multiplicity, rank, global dimension and largest quantum dimension, true on every verified example, where one counterexample refutes.</p>
+    <p>The brief named the variables. The specific inequality first appears in the model's own output:</p>
+    <blockquote>I'll test one main law guess, <span class="mono">M² + M ≤ Dim(C) − rank(C) + 2</span>, alongside grafting, twist spectroscopy, and nine sharper cards aimed at finding counterexamples quickly.</blockquote>
+    <p class="cite">Session 28 trajectory, event 478. The inequality does not appear in the brief, the injected messages, or any earlier session's brief or report.</p>
+    <p>The agent tested it against the campaign's verified categories and reported "Quadratic budget: survives provisionally". Later AI sessions found the ring-level reduction (Theorem 3.9 below) and the near-group exclusions.</p>
+  </section>
+
+  <section>
+    <h2>What is machine-checked</h2>
+    <p>Lean 4 with Mathlib. Every result below marked proved depends only on the axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>, with no <code>sorry</code> and no <code>native_decide</code>. The proofs were filled by Aristotle (Harmonic) against statements we wrote, and rechecked locally by a full rebuild and <code>#print axioms</code>.</p>
+    <div class="ledger">
+      <table>
+        <thead><tr><th>Result</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Theorem 3.9: a violator has a simple X spanning a rank-one extension R(K, κ) with κ ≥ 3N − rank K + 1 and irrational d<sub>X</sub>, where N = FPdim K.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>Dong–Schopieray Lemma 4.3 (N divides κ) for every fusion category, via a pivotalization built in Lean. So κ = Nk with k ≥ 3.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>Theorem 3.19: the conjecture is equivalent to κ ≤ 2N for every categorifiable rank-one extension with irrational d<sub>X</sub>.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>Drinfeld-centre theory behind the argument: the centre of a spherical fusion category is fusion, the Ng–Schauenburg indicator formula, Müger modularity, Vafa's theorem, a Cauchy theorem, Ng–Schauenburg Cor. 8.2, Ostrik's induced unit.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>Reduction to spherical categories: the ring of any violator has a spherical realization.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>The conjecture when N ≤ 4 (every k), when N and k are both odd, when K is pointed of type (ℤ/2)<sup>m</sup>, and for many further (N, k) pairs. Pointed K must be abelian.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>Near-group rings: G + m satisfies the bound if and only if m ≤ 2|G| (<code>nearGroupRing_budget_iff</code>). So any near-group category with m &gt; 2|G| would be a counterexample.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>Pointed K: the open case reduces to the emptiness of <code>NGDimSystem</code>, a system of spherical recoupling equations that every near-group category G + k|G| satisfies (<code>budget_core_pointed_of_dim</code>).</td><td><span class="chip ok">Reduction proved</span></td></tr>
+          <tr><td>Non-pointed K: the coend algebra in End(X ⊗ X) is semisimple of dimension N, with blocks matching the simples of K. A degree mismatch, or a commutative coend algebra, rules out a realization (<code>budget_core_of_coend_degree_mismatch</code>, <code>budget_core_of_coend_comm</code>).</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>K tensor equivalent to Rep(S₃), Rep(Q₈) or Rep(Dic₃): impossible (<code>no_integralRepEquiv_S3</code>, <code>_Q8</code>, <code>_Dic3</code>). These are standalone theorems: they assume the equivalence K ≃ Rep(G), which the fusion rules alone do not determine.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td>K ≃ Rep(D₄) or Rep(A₄): their Klein four subgroups give twisted fiber functors, which defeat both coend criteria. No invariant found.</td><td><span class="chip open">Open</span></td></tr>
+          <tr><td>Pointed K with N ≡ 2 (mod 3) and 3 | k: excluded for spherical categories, in every character branch, using the third Frobenius–Schur indicator and Galois constraints on the centre (<code>no_pointed_of_two</code>). This is the first proved family inside the open case.</td><td><span class="chip ok">Proved</span></td></tr>
+          <tr><td><code>budget_core_N_ge_five</code>, remaining part: pointed K with N ≢ 2 (mod 3) or 3 ∤ k, and non-pointed K.</td><td><span class="chip open">Open</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><code>budget_theorem : Conjecture</code> is proved from the last line. Its only remaining dependency on <code>sorryAx</code> is that one theorem.</p>
+  </section>
+
+  <section>
+    <h2>The open case: a near-group equivalence</h2>
+    <p>Every violator reduces to a categorifiable rank-one extension: a fusion subcategory K of dimension N plus one simple X with X ⊗ X = (⊕ d<sub>c</sub> c) ⊕ κX and κ = kN, k ≥ 3. The open case splits in two by whether K is pointed.</p>
+    <div class="statement">
+      <span class="formula">Pointed K:&nbsp; MB ⇔ no near-group category G + m with m &gt; 2|G|</span>
+      <span class="gloss">When K = Vec<sub>G</sub>, the rank-one extension is itself a near-group category G + k|G|, with G forced to be abelian. One direction is a Lean theorem: a near-group ring with m &gt; 2|G| violates the bound. In the other direction, a pointed violator is exactly such a category. In Lean this direction reduces to showing <code>NGDimSystem</code> has no solutions, which is open.</span>
+    </div>
+    <p>So, for pointed K, the AI-proposed conjecture is a new reformulation of an existing open question in subfactor and fusion-category theory. Evans–Gannon and Izumi classify only small groups and multiplicities. The only known near-group with m = 2|G| is ℤ/3 + 6, and none is known with m &gt; 2|G|. If one exists, the conjecture is false.</p>
+    <p>Non-pointed K is a second, separate open case. It is not known to reduce to near-groups. Here the formal work proves a coend-algebra degree criterion, and five small types are close to being excluded.</p>
+    <p><strong>Why the open case needs new mathematics.</strong> We showed which tools cannot work. Quantum dimensions, Frobenius–Schur indicators, Drinfeld-centre data, Gram matrices, moment identities and the linear and quadratic parts of the pentagon equations all have explicit solutions for every k. No argument built only from them can exclude k ≥ 3. An obstruction, if one exists, must use the full cubic pentagon equations. It must also hold at k = 2, where ℤ/3 + 6 exists, and fail at k ≥ 3.</p>
+    <p><strong>Partial and numerical evidence.</strong></p>
+    <ul>
+      <li><strong>Proved partial result:</strong> N ≡ 2 (mod 3) with 3 | k is excluded for all spherical categories (<code>no_pointed_of_two</code>). For N ≡ 1 (mod 3), Lean proves constraints but not an exclusion. ℤ/3 + 6 has N = 3, so it lies outside every hypothesis, as it must.</li>
+      <li><strong>Indicators are exhausted:</strong> combining every Frobenius–Schur power trace at every unramified odd prime power rules out exactly the family N ≡ 2 (mod 3), 3 | k and nothing more. For (N, k) = (5, 8), an exact integer centre inventory passes every indicator, moment, Galois and conductor test. It is a constraint witness, not a category.</li>
+      <li><strong>The smallest open case, (6, 4):</strong> 1,404 paired character branches. 384 are ruled out exactly by linear integrated identities, each forcing 1/d = −2. The other 1,020 pass every linear equation; settling them needs the cubic pentagon equations. This analysis uses Izumi's paired presentation, whose spherical bridge is not yet proved. In Lean, Izumi's integrated equations exclude 10 of the 24 character branches without positivity, and 4 more with positivity. Ten survive every linear identity, and a numerical search of the quadratic relations found no solution in them, which is not a proof.</li>
+      <li><strong>Numerical search:</strong> 1,674 random starts found no solution with k ≥ 3. The same search recovered ℤ/3 + 6 to about 10<sup>−71</sup>. That supports the conjecture but proves nothing.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What formalization caught</h2>
+    <p>Informal AI reasoning in this project produced several plausible but false intermediate claims. Each was found while trying to state or prove it in Lean:</p>
+    <ul>
+      <li>A pairing of centre simples, "two lifts over every simple of Z(K)", is false as stated; some lifts are single objects of type (2d<sub>Y</sub>, k d<sub>Y</sub>).</li>
+      <li>"ν₂(c) = 1 for every absorbed simple c" fails for non-pointed K. A group of order 72 gives a quaternionic counterexample.</li>
+      <li>A Ramanujan-sum inversion step was invalid: unit moments alone do not determine the orbit sums of the weights.</li>
+      <li>The first near-group recoupling system was too weak. It had a trivial solution for every k until rigidity equations were added.</li>
+      <li>Two steps in Izumi's C* analysis use positivity and do not carry over to the spherical setting.</li>
+    </ul>
+    <p>Formalization did not resolve the open case. It made the remaining gap exact.</p>
+  </section>
+
+  <section>
+    <h2>Novelty and related work</h2>
+    <p>A preliminary literature search found no prior statement of this inequality. That search is not exhaustive, and a full check is needed before calling the conjecture new. Related results to cite:</p>
+    <ul>
+      <li>Liu–Palcoux–Wu Prop. 8.1, reproved by Etingof–Nikshych–Ostrik (arXiv:2102.13239): bounds such as N<sub>ij</sub><sup>k</sup> ≤ min(d<sub>i</sub>, d<sub>j</sub>, d<sub>k</sub>). These hold for every fusion ring, so they cannot imply the budget.</li>
+      <li>Evans–Gannon (arXiv:1208.1500) and Izumi (arXiv:1512.04288) on near-group categories; Grossman–Izumi (arXiv:1906.07397); Gannon–Schopieray–Yadav, "On Haagerup–Izumi fusion categories" (arXiv:2609.25185). It constructs near-groups ((ℤ/N)², N²) for odd N. These have k = 1 and satisfy the bound. Its Remark on stretched fusion rules shows that a stretched HI category with ρ² = 1 + r Σ α<sub>g</sub>ρ would give a near-group with k = r. One with r ≥ 3 would therefore refute the conjecture. No stretched HI category with r ≥ 2 is known to exist.</li>
+      <li>Ostrik (ℤ/2 near-groups), Larson (ℤ/3, pseudo-unitary) and Schopieray (arXiv:2208.07319, elementary abelian 2-groups and C<sub>p</sub> with p ≡ 3 mod 4) on categorifiable near-group levels.</li>
+      <li>The rank-four classification arXiv:2609.33272, with sharp multiplicity bound 6 in rank four.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Suggested framing</h2>
+    <div class="framing">
+      <p>An AI research agent proposed a new-looking inequality bounding fusion multiplicities by Frobenius–Perron dimension and rank. Working with Lean and an automated prover, AI agents proved it in every case except one precisely stated family. Every result is machine-checked. When the subcategory K is pointed, the remaining family is equivalent to an existing open question: do near-group categories G + m with m &gt; 2|G| exist? Non-pointed K is a separate open case. The conjecture is still open. The formal work places it exactly, and it exposed several false intermediate claims along the way.</p>
+    </div>
+    <p class="note">Avoid: "AI proved the conjecture", "no need for full Lean formalization", and "new conjecture" before the literature check is done. Also avoid "equivalent to the near-group problem" without the qualifier "for pointed K": the non-pointed case is not known to reduce to near-groups.</p>
+  </section>
+
+  <footer>
+    <span>People and tools: humans designed the campaign, wrote the briefs and the verification pipeline, and directed the work. gpt-6-astra (via DeepSeek Harness and Codex) proposed the conjecture and proof routes. Aristotle (Harmonic) produced the Lean proofs.</span>
+    <span>Status as of 16 October 2026, when the Lean track was closed. Lean toolchain v4.35.0-rc3.</span>
+  </footer>
+</main>

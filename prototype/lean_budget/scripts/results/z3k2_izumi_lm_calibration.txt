@@ -1,0 +1,36 @@
+eps=+1 e=(0,0) cidx=(0,0)
+vars(complex)=48 linear_rank=88 free=8 inconsistency=7.469e-16
+RESULT best_R=3.577862e-15 p10_max=1.773e-15
+eps=+1 e=(0,0) cidx=(0,1)
+vars(complex)=48 linear_rank=90 free=6 inconsistency=4.415e-16
+RESULT best_R=2.817549e-01 p10_max=1.646e-01
+eps=+1 e=(0,0) cidx=(0,2)
+vars(complex)=48 linear_rank=92 free=4 inconsistency=3.899e-16
+RESULT best_R=5.675100e-01 p10_max=4.786e-01
+eps=+1 e=(0,0) cidx=(1,0)
+vars(complex)=48 linear_rank=90 free=6 inconsistency=4.921e-16
+RESULT best_R=2.817549e-01 p10_max=1.646e-01
+eps=+1 e=(0,0) cidx=(1,1)
+vars(complex)=48 linear_rank=92 free=4 inconsistency=5.496e-16
+RESULT best_R=5.124209e-01 p10_max=3.280e-01
+eps=+1 e=(0,0) cidx=(1,2)
+vars(complex)=48 linear_rank=94 free=2 inconsistency=3.508e-16
+RESULT best_R=4.605617e-01 p10_max=3.888e-01
+eps=+1 e=(0,0) cidx=(2,0)
+vars(complex)=48 linear_rank=92 free=4 inconsistency=1.611e-16
+RESULT best_R=5.675100e-01 p10_max=4.786e-01
+eps=+1 e=(0,0) cidx=(2,1)
+vars(complex)=48 linear_rank=94 free=2 inconsistency=1.711e-16
+RESULT best_R=4.605617e-01 p10_max=3.888e-01
+eps=+1 e=(0,0) cidx=(2,2)
+vars(complex)=48 linear_rank=94 free=2 inconsistency=1.903e-16
+RESULT best_R=6.506845e-01 p10_max=5.593e-01
+eps=-1 e=(0,0) cidx=(0,0)
+vars(complex)=48 linear_rank=86 free=10 inconsistency=5.509e-16
+RESULT best_R=5.726899e-01 p10_max=2.624e-01
+eps=-1 e=(0,0) cidx=(1,1)
+vars(complex)=48 linear_rank=90 free=6 inconsistency=3.910e-16
+RESULT best_R=5.395256e-01 p10_max=2.453e-01
+eps=-1 e=(0,0) cidx=(2,2)
+vars(complex)=48 linear_rank=94 free=2 inconsistency=1.452e-16
+RESULT best_R=8.644918e-01 p10_max=3.111e-01

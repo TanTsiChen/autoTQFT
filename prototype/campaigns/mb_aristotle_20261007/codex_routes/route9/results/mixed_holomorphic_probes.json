@@ -1,0 +1,298 @@
+[
+  {
+    "label": "n6_k4_b1_a0_e1_q0153_c0000",
+    "branch": {
+      "n": 6,
+      "charges": [
+        0,
+        1,
+        5,
+        3
+      ],
+      "roots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pairing": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "signs": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "epsilon": 1,
+      "bicharacter": 1,
+      "refinement": 0,
+      "dimension_sign": 1
+    },
+    "complex_dim": 27,
+    "seed": 94261,
+    "starts": [
+      {
+        "start": 0,
+        "inverse_quadratic_l2": 0.8181799481346688,
+        "coordinate_norm": 3.719711977328462,
+        "nfev": 180,
+        "optimality": 3.16714737009921e-05
+      },
+      {
+        "start": 1,
+        "inverse_quadratic_l2": 0.8846958534593118,
+        "coordinate_norm": 3.67136521879208,
+        "nfev": 101,
+        "optimality": 6.595668431306048e-07
+      },
+      {
+        "start": 2,
+        "inverse_quadratic_l2": 0.829697620607039,
+        "coordinate_norm": 3.710768979427688,
+        "nfev": 40,
+        "optimality": 1.4595487238743096e-07
+      },
+      {
+        "start": 3,
+        "inverse_quadratic_l2": 0.7889663826637257,
+        "coordinate_norm": 3.7689670381819607,
+        "nfev": 86,
+        "optimality": 4.7679950189276343e-07
+      }
+    ],
+    "full_inverse_max": 0.2853638224549892,
+    "equation19_sample": {
+      "seed": 19,
+      "sample_count": 4096,
+      "max_abs": 0.12727756328133988,
+      "l2": 0.6623675509223051,
+      "rms": 0.010349492983161016
+    }
+  },
+  {
+    "label": "n6_k4_b1_a0_e1_q0153_c0000_dneg",
+    "branch": {
+      "n": 6,
+      "charges": [
+        0,
+        1,
+        5,
+        3
+      ],
+      "roots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pairing": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "signs": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "epsilon": 1,
+      "bicharacter": 1,
+      "refinement": 0,
+      "dimension_sign": -1
+    },
+    "complex_dim": 27,
+    "seed": 94261,
+    "starts": [
+      {
+        "start": 0,
+        "inverse_quadratic_l2": 1.7995570916705876,
+        "coordinate_norm": 3.365191878047468,
+        "nfev": 180,
+        "optimality": 1.1383699658834567e-05
+      },
+      {
+        "start": 1,
+        "inverse_quadratic_l2": 1.8180390206502988,
+        "coordinate_norm": 3.190723355575532,
+        "nfev": 151,
+        "optimality": 8.055180064515249e-07
+      },
+      {
+        "start": 2,
+        "inverse_quadratic_l2": 1.7923469426036531,
+        "coordinate_norm": 3.362007489285687,
+        "nfev": 62,
+        "optimality": 6.483765759915383e-07
+      },
+      {
+        "start": 3,
+        "inverse_quadratic_l2": 1.8180390207037624,
+        "coordinate_norm": 3.1907305655268865,
+        "nfev": 144,
+        "optimality": 9.349792285673342e-07
+      }
+    ],
+    "full_inverse_max": 0.5516269459426054,
+    "equation19_sample": {
+      "seed": 19,
+      "sample_count": 4096,
+      "max_abs": 0.3481963744248779,
+      "l2": 1.517146764793877,
+      "rms": 0.023705418199904328
+    }
+  },
+  {
+    "label": "n6_k4_b1_a0_e1_q0243_c0000",
+    "branch": {
+      "n": 6,
+      "charges": [
+        0,
+        2,
+        4,
+        3
+      ],
+      "roots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pairing": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "signs": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "epsilon": 1,
+      "bicharacter": 1,
+      "refinement": 0,
+      "dimension_sign": 1
+    },
+    "complex_dim": 29,
+    "seed": 94261,
+    "starts": [
+      {
+        "start": 0,
+        "inverse_quadratic_l2": 0.7032131104335984,
+        "coordinate_norm": 3.7885572699769683,
+        "nfev": 35,
+        "optimality": 1.1845781818067572e-07
+      },
+      {
+        "start": 1,
+        "inverse_quadratic_l2": 0.7130575057874013,
+        "coordinate_norm": 3.7814974305203766,
+        "nfev": 32,
+        "optimality": 1.3023100982018555e-07
+      },
+      {
+        "start": 2,
+        "inverse_quadratic_l2": 0.9425308222925762,
+        "coordinate_norm": 3.6278623992157275,
+        "nfev": 77,
+        "optimality": 4.2938416378035527e-07
+      },
+      {
+        "start": 3,
+        "inverse_quadratic_l2": 0.6994677764528885,
+        "coordinate_norm": 3.7898619372446993,
+        "nfev": 57,
+        "optimality": 2.0152044477177088e-07
+      }
+    ],
+    "full_inverse_max": 0.3020446454785608,
+    "equation19_sample": {
+      "seed": 19,
+      "sample_count": 4096,
+      "max_abs": 0.18506327068159587,
+      "l2": 0.7107770161986259,
+      "rms": 0.011105890878103526
+    }
+  },
+  {
+    "label": "n6_k4_b1_a0_e1_q0243_c0000_dneg",
+    "branch": {
+      "n": 6,
+      "charges": [
+        0,
+        2,
+        4,
+        3
+      ],
+      "roots": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pairing": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "signs": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "epsilon": 1,
+      "bicharacter": 1,
+      "refinement": 0,
+      "dimension_sign": -1
+    },
+    "complex_dim": 29,
+    "seed": 94261,
+    "starts": [
+      {
+        "start": 0,
+        "inverse_quadratic_l2": 1.796932424367551,
+        "coordinate_norm": 3.8637659917427616,
+        "nfev": 59,
+        "optimality": 6.120797123206068e-07
+      },
+      {
+        "start": 1,
+        "inverse_quadratic_l2": 1.6960090830301646,
+        "coordinate_norm": 5.042435582664936,
+        "nfev": 38,
+        "optimality": 6.117622664350564e-07
+      },
+      {
+        "start": 2,
+        "inverse_quadratic_l2": 1.7969324243645477,
+        "coordinate_norm": 3.8637660098822453,
+        "nfev": 49,
+        "optimality": 6.235178862928209e-07
+      },
+      {
+        "start": 3,
+        "inverse_quadratic_l2": 1.7601112434999446,
+        "coordinate_norm": 11.02154244096985,
+        "nfev": 180,
+        "optimality": 4.468949405026651e-05
+      }
+    ],
+    "full_inverse_max": 0.4374573843947815,
+    "equation19_sample": {
+      "seed": 19,
+      "sample_count": 4096,
+      "max_abs": 0.6755188008109404,
+      "l2": 2.9106382455279474,
+      "rms": 0.04547872258637418
+    }
+  }
+]

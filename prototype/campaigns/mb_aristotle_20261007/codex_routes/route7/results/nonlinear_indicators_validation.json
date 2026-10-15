@@ -1,0 +1,42 @@
+{
+  "full_pentagon_controls": [
+    {
+      "N": 3,
+      "k": 1,
+      "pentagon_max": 1.8728330450731676e-15,
+      "pentagon_l2": 2.2861537147975697e-14,
+      "entries": 5346,
+      "worst": [
+        [
+          3,
+          3,
+          2,
+          3
+        ],
+        2
+      ],
+      "inverse_max": 2.7996027118272246e-16,
+      "specified_reverse_error": 1.111350022871073e-15
+    },
+    {
+      "N": 3,
+      "k": 2,
+      "pentagon_max": 1.8728330450731676e-15,
+      "pentagon_l2": 5.317553018330979e-14,
+      "entries": 89910,
+      "worst": [
+        [
+          3,
+          3,
+          2,
+          3
+        ],
+        2
+      ],
+      "inverse_max": 3.356589068483857e-16,
+      "specified_reverse_error": 9.93498412932028e-16
+    }
+  ],
+  "even_order_full_L_vs_group_sum_error": 5.126297777653475e-15,
+  "even_order_check_scope": "arbitrary random b, N=6,k=3; not a solution"
+}

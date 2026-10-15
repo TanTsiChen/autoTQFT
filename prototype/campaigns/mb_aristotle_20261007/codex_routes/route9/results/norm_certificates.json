@@ -1,0 +1,108 @@
+[
+  {
+    "label": "n3_k2_b1_a0_e1_q00_c00",
+    "norm_variables": 5,
+    "primal_status": 0,
+    "scope": "This necessary integrated-norm subsystem is feasible.",
+    "equality_residual": 0.0
+  },
+  {
+    "label": "n3_k3_b1_a0_e1_q000_c000",
+    "norm_variables": 15,
+    "primal_status": 0,
+    "scope": "This necessary integrated-norm subsystem is feasible.",
+    "equality_residual": 0.0
+  },
+  {
+    "label": "n5_k4_b1_a0_e1_q1423_c0000",
+    "norm_variables": 5,
+    "primal_status": 0,
+    "scope": "This necessary integrated-norm subsystem is feasible.",
+    "equality_residual": 0.0
+  },
+  {
+    "label": "n6_k4_b1_a0_e1_q1524_c0000",
+    "norm_variables": 4,
+    "primal_status": 2,
+    "scope": "EXACT branch obstruction in the C* equations; does not apply to general spherical data.",
+    "dual": [
+      "-1",
+      "-1",
+      "-1",
+      "-1",
+      "-1",
+      "1",
+      "-1",
+      "-1",
+      "-1",
+      "1",
+      "-1",
+      "-1",
+      "1",
+      "-1",
+      "-1",
+      "1",
+      "1",
+      "-1",
+      "-1",
+      "1",
+      "-1",
+      "1",
+      "1",
+      "-1",
+      "-1",
+      "1",
+      "1",
+      "-1",
+      "1",
+      "-1",
+      "-1",
+      "1"
+    ],
+    "nonnegative_orbit_weights": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "constant": "-8",
+    "diagonal": "4",
+    "right_hand_side": "-10*sqrt(6)/3",
+    "identity": "sum_j nonnegative_weight[j]*v[j] = -8 - (4)/d < 0"
+  },
+  {
+    "label": "n5_k8_b1_a0_e1_q14142323_c00110011",
+    "norm_variables": 44,
+    "primal_status": 0,
+    "scope": "This necessary integrated-norm subsystem is feasible.",
+    "equality_residual": 2.220446049250313e-16
+  },
+  {
+    "label": "n5_k8_b2_a0_e1_q14142323_c00110011",
+    "norm_variables": 44,
+    "primal_status": 0,
+    "scope": "This necessary integrated-norm subsystem is feasible.",
+    "equality_residual": 2.220446049250313e-16
+  },
+  {
+    "label": "n5_k8_b1_a0_e-1_q14142323_c00110011",
+    "norm_variables": 44,
+    "primal_status": 0,
+    "scope": "This necessary integrated-norm subsystem is feasible.",
+    "equality_residual": 2.220446049250313e-16
+  },
+  {
+    "label": "n5_k8_b2_a0_e-1_q14142323_c00110011",
+    "norm_variables": 44,
+    "primal_status": 0,
+    "scope": "This necessary integrated-norm subsystem is feasible.",
+    "equality_residual": 2.220446049250313e-16
+  },
+  {
+    "label": "n5_k8_b1_a0_e1_q00141423_c01001100",
+    "norm_variables": 50,
+    "primal_status": 0,
+    "scope": "This necessary integrated-norm subsystem is feasible.",
+    "equality_residual": 1.1102230246251565e-15
+  }
+]

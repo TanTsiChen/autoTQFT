@@ -1,0 +1,103 @@
+41 4 6765 2 one [3, 5, 11, 41] [] LP-feasible
+41 16 4305 10 one [3, 5, 7, 41] [] LP-feasible
+42 3 4011 2 i [3, 7, 191] [] CERT
+42 4 42 26 r2 [3, 7] [13] LP-feasible
+44 3 11 40 i [11] [5] LP-feasible
+44 4 1947 4 i [3, 11, 59] [] LP-feasible
+44 5 759 8 i [3, 11, 23] [] LP-feasible
+44 7 165 24 one [3, 5, 11] [] LP-feasible
+44 8 7755 4 i [3, 5, 11, 47] [] CERT
+44 11 407 24 i [11, 37] [3] LP-feasible
+44 13 5115 8 i [3, 5, 11, 31] [] LP-feasible
+44 22 2343 20 i [3, 11, 71] [5] LP-feasible
+44 25 2101 24 one [11, 191] [3] LP-feasible
+44 28 3795 20 i [3, 5, 11, 23] [] LP-feasible
+44 34 1727 36 i [11, 157] [3] LP-feasible
+45 4 905 6 one [5, 181] [3] LP-feasible
+45 6 2030 6 rm2 [5, 7, 29] [3] CERT
+45 8 3605 6 one [5, 7, 103] [3] LP-feasible
+47 4 987 6 i [3, 7, 47] [] LP-feasible
+47 10 282 28 r2 [3, 47] [7] LP-feasible
+47 14 47 96 i [47] [3] LP-feasible
+48 3 327 8 i [3, 109] [] LP-feasible
+48 4 579 8 i [3, 193] [] LP-feasible
+48 5 903 8 i [3, 7, 43] [] LP-feasible
+48 6 1299 8 i [3, 433] [] LP-feasible
+48 7 1767 8 i [3, 19, 31] [] LP-feasible
+48 8 2307 8 i [3, 769] [] LP-feasible
+48 9 2919 8 i [3, 7, 139] [] LP-feasible
+48 10 3603 8 i [3, 1201] [] CERT
+48 11 4359 8 i [3, 1453] [] CERT
+48 12 5187 8 i [3, 7, 13, 19] [] LP-feasible
+48 28 3 776 i [3] [97] LP-feasible
+49 4 197 14 one [197] [7] LP-feasible
+49 6 442 14 r2 [13, 17] [7] LP-feasible
+49 8 785 14 one [5, 157] [7] LP-feasible
+49 10 1226 14 r2 [613] [7] CERT
+49 12 1765 14 one [5, 353] [7] LP-feasible
+49 20 29 182 one [29] [7, 13] LP-feasible
+50 3 227 10 i [227] [5] LP-feasible
+50 4 402 10 r2 [3, 67] [5] LP-feasible
+50 5 627 10 i [3, 11, 19] [5] LP-feasible
+50 6 902 10 rm2 [11, 41] [5] LP-feasible
+50 7 1227 10 i [3, 409] [5] LP-feasible
+50 8 178 30 r2 [89] [3, 5] LP-feasible
+50 9 2027 10 i [2027] [5] CERT
+50 10 278 30 rm2 [139] [3, 5] LP-feasible
+50 11 3027 10 i [3, 1009] [5] LP-feasible
+50 13 4227 10 i [3, 1409] [5] CERT
+50 14 4902 10 rm2 [3, 19, 43] [5] LP-feasible
+50 16 6402 10 r2 [3, 11, 97] [5] CERT
+50 17 803 30 i [11, 73] [3, 5] LP-feasible
+50 19 1003 30 i [17, 59] [3, 5] LP-feasible
+50 26 1878 30 rm2 [3, 313] [5] LP-feasible
+50 28 2 990 r2 [] [3, 5, 11] LP-feasible
+51 4 10455 2 i [3, 5, 17, 41] [] CERT
+51 6 5865 4 one [3, 5, 17, 23] [] LP-feasible
+51 14 51 100 i [3, 17] [5] LP-feasible
+52 3 1534 4 rm2 [13, 59] [] CERT
+52 4 2717 4 one [11, 13, 19] [] LP-feasible
+52 8 221 28 one [13, 17] [7] LP-feasible
+54 3 15 42 i [3, 5] [7] LP-feasible
+54 4 1302 6 rm2 [3, 7, 31] [] LP-feasible
+54 5 2031 6 i [3, 677] [] LP-feasible
+54 6 2922 6 r2 [3, 487] [] LP-feasible
+54 7 159 30 i [3, 53] [5] LP-feasible
+54 8 5190 6 rm2 [3, 5, 173] [] LP-feasible
+54 9 6567 6 i [3, 11, 199] [] CERT
+54 10 8106 6 r2 [3, 7, 193] [] CERT
+54 18 42 150 r2 [3, 7] [5] LP-feasible
+54 32 3318 30 rm2 [3, 7, 79] [5] LP-feasible
+55 6 1705 8 one [5, 11, 31] [] LP-feasible
+55 10 4730 8 r2 [5, 11, 43] [] CERT
+55 22 1430 32 rm2 [5, 11, 13] [] LP-feasible
+55 24 55 178 i [5, 11] [89] LP-feasible
+56 3 1778 4 r2 [7, 127] [] CERT
+56 4 14 60 rm2 [7] [3, 5] LP-feasible
+56 5 546 12 r2 [3, 7, 13] [] LP-feasible
+56 7 9618 4 r2 [3, 7, 229] [] CERT
+56 13 3682 12 r2 [7, 263] [3] CERT
+56 14 4270 12 rm2 [5, 7, 61] [3] LP-feasible
+56 21 3458 20 r2 [7, 13, 19] [5] LP-feasible
+56 29 6594 20 r2 [3, 7, 157] [5] LP-feasible
+56 32 2478 36 rm2 [3, 7, 59] [] LP-feasible
+57 30 6042 22 r2 [3, 19, 53] [11] CERT
+57 40 57 302 one [3, 19] [151] LP-feasible
+59 8 6195 6 i [3, 5, 7, 59] [] CERT
+59 10 2419 12 i [41, 59] [3] CERT
+59 12 5015 10 i [5, 17, 59] [] CERT
+59 34 5133 28 one [3, 29, 59] [7] LP-feasible
+60 3 510 8 rm2 [3, 5, 17] [] LP-feasible
+60 4 3615 4 i [3, 5, 241] [] LP-feasible
+60 5 1410 8 r2 [3, 5, 47] [] LP-feasible
+60 6 8115 4 i [3, 5, 541] [] CERT
+60 7 690 16 r2 [3, 5, 23] [] LP-feasible
+60 8 15 124 i [3, 5] [31] LP-feasible
+60 9 285 32 one [3, 5, 19] [] LP-feasible
+60 11 6810 8 r2 [3, 5, 227] [] LP-feasible
+60 13 9510 8 rm2 [3, 5, 317] [] LP-feasible
+60 15 3165 16 one [3, 5, 211] [] LP-feasible
+60 17 4065 16 one [3, 5, 271] [] LP-feasible
+60 23 465 64 one [3, 5, 31] [] LP-feasible
+60 25 8790 16 rm2 [3, 5, 293] [] LP-feasible
+60 31 13515 16 i [3, 5, 17, 53] [] CERT

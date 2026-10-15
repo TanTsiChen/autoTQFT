@@ -1,0 +1,10 @@
+Continue on budget_core; same no-loophole rules, unlimited resources. Constraints 1–4 cannot kill (361,4). So build and use the relative centre Z_K(C), following your own notes.
+
+1. Formalize B = 1 ⊕ V as a connected étale (commutative separable) algebra in Z(C). Prove that B-modules in Z(C) form a fusion category equivalent to Z_K(C), the relative centre of the K-bimodule category C (the centralizer of K in Z(C) after de-equivariantization). Its dimension is dim Z(C)/dim B = D²/(D/N) = DN.
+2. Show that Z_K(C) contains Z(K), the local modules, of dimension N², and that the remaining "pure-X" part M has dimension DN − N² = N(D − N) = N x², which is irrational. So Z_K(C) is a fusion category with a two-part decomposition Z(K) ⊕ M: a "quadratic" or "rank-one-like" structure over Z(K), where M ⊗ M contains Z(K) and M.
+3. Rerun the arithmetic of ds_lemma_4_3 and of the pivotalization on Z_K(C): formal codegrees, the conjugate character, sharp codegree arithmetic. Your note says a single pure-X simple forces 19 ∣ 4. Generalize it: show the formal-codegree / Galois arithmetic of Z_K(C) forces a divisibility or inequality incompatible with k ≥ 3, N ≥ 2, not both odd, or find exactly which (N, k) survive.
+4. Also try the Frobenius–Perron / Perron–Frobenius structure of M as a Z(K)-module category. Its FP dimensions are b·x times positive integers, and its fusion with X-images is governed by X ⊗ X = Σ d_c c + κ X. That gives integrality conditions on the multiset {b_Z} of pure-X simples (sum of squares = N(N + κ x)/x² · ...).
+
+For the native_decide in EvenCertN16K128.lean: before the final result, replace it by a kernel-checked argument. Since the first-moment bound is tight, a direct symbolic argument (order-257 twists, ν₂ ∈ 4ℤ) should avoid enumeration.
+
+Keep everything building, and record progress in BUDGET_STATUS.md.

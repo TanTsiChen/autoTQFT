@@ -1,0 +1,17 @@
+Continue on budget_core; same no-loophole rules, unlimited resources. You said you had no access to the papers. They are now attached as LaTeX sources: put them in a `papers/` folder in the project, but not in the lakefile:
+- EvansGannon_1208.1500.tex ("Near-group fusion categories and their doubles");
+- Izumi_1512.04288.tex ("A Cuntz algebra approach to the classification of near-group categories");
+- GrossmanIzumi_1906.07397.tex ("Infinite families of potential modular data related to quadratic categories");
+- HaagerupIzumi_2609.25185.tex ("On Haagerup–Izumi fusion categories").
+
+Read them, then:
+
+1. Extract every constraint these papers prove for near-groups G + k|G| with k ≥ 2: Izumi's polynomial equations and their consequences, the Evans–Gannon modular data of the double, and any existence/nonexistence theorem for k ≥ 3. Check each remaining budget_core family against them: Z/2+8, Z/3+18, Z/4+28, (361,4), and the stretched HI multiplicities Z/3 + 3r with r = 6, 8, 30, 112. Also check the Grossman–Izumi potential modular data against all proved Lean constraints. Record the results in BUDGET_STATUS.md.
+
+2. Strengthen the uniform exclusion beyond the first moment. Prove a uniform j ≤ 2 (and higher j) Gauss-bound criterion, like FirstMomentExclusion, using the second moment and the indicator constraint ν₂(X) = ±1. Then a criterion for the Pell-type families where s ≪ N, using all moments together with twist sharing, b = 1 relative-centre arithmetic and V-row integrality.
+
+3. If the papers give the associativity constraints in usable form, formalize the minimal part needed to finish the pointed case, then the general case.
+
+4. If any family survives every constraint and the papers give a construction, a counterexample becomes plausible: report it precisely, and attempt the Lean construction.
+
+Keep everything building, keep the axiom standard, and record the precise frontier.

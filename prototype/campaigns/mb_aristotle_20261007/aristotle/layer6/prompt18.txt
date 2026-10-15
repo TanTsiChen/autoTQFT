@@ -1,0 +1,12 @@
+Continue on budget_core_N_ge_five; same no-loophole rules, unlimited resources.
+
+1. The H* link (finite and concrete; do this first). Identify the coend algebra in End(X ⊗ X) from CoendTrace with the dual of the absorption fiber functor's endomorphism algebra: End(ω) ≅ H, with the coend side ≅ H*. Prove it is semisimple with the regular trace s = λ (normalized integral), so that coend_character_identity_general becomes the trace identity in terms of irreducible characters of H*. Then derive "T ≅ k·reg and the degree multisets of H and H* match" for every rank-one extension. Connect no_trace_identity_of_degree_mismatch to budget_core_N_ge_five for every K whose fiber functors all have mismatched degrees. Instantiate: K ≃ Rep(S3) has a unique fiber functor (proved via central-type subgroups), and likewise for Rep(D4), Rep(Q8), Rep(A4), Rep(Dic3) as listed. Exactness of ω is needed: prove it, since ω is a Hom functor in a semisimple category.
+
+2. Group-output pentagons with F^{ρρρ}_g data, to finish NGDimSystem.
+
+3. The pointed core (emptiness of NGDimSystem for k ≥ 3). It contains Z/3 + 6 at k = 2 in the trivial-character branch, so any obstruction must use k ≥ 3 essentially. Ideas:
+   - the Frobenius–Schur indicator ν₃(ρ) computed from F (ν₃ is a trace over Hom(1, ρ³) of dimension α₃ = κ, and must be a sum of κ cube roots of unity);
+   - the twist of ρ's centre lifts in terms of F, plus the centre-data constraints already proved (moments, Gram inventory). These are relations between the recoupling data and the centre data that no previous round combined. Derive the dictionary: the eigenvalues of the half-braiding / tube algebra from F, so that the inventory g + b_g X, g + (k − b_g) X, g + h + kX gets twists expressible via F.
+   Then look for the contradiction in the combined system.
+
+Keep everything building, keep the axiom standard, and update BUDGET_STATUS.md.

@@ -1,0 +1,12 @@
+Continue on budget_core_N_ge_five; same no-loophole rules, unlimited resources; infinite families first. Attached: ROUTE_codex3.md, ROUTE_codex3_details.md and codex3_exact_experiment.py, a numerical and exact pentagon experiment by the consultant. Put them in the project root. Findings:
+- 1,674 C* random starts found no near-group solution with k ≥ 3 for (5,8), (6,4) and controls, while Z/3 + 6 and k = 1 were recovered to 1e-71.
+- The conflict sits in the orthogonality equations after imposing the Fourier/reflection symmetry, mostly off-diagonal entries.
+- For the (6,4) character branch (1,5,2,4), the integrated Fourier/reflection identities plus four diagonal orthogonality equations force 2 + 1/d = 0, contradicting d² = 24d + 6 (Gröbner basis [1]).
+
+Tasks:
+1. Complete the algebraic system (NGRecouplingSystem) with the remaining mixed pentagons (ρ, g, ρ, ρ), (ρ, ρ, g, ρ) etc., and the rigidity/pivotal (dual-basis) equations, so that it is close to equivalent to a spherical near-group structure. Formalize the compressed Heisenberg form (eq. (20) of ROUTE_codex2): T ≅ ℂ^N ⊗ E with the U, V action.
+2. Spherical analogues of the Fourier/reflection identities. In the C* setting these are Izumi's (p1), (p7), (p8): the S-type Fourier transform over G and the reflection symmetry of the b-tensors. Derive their spherical versions from the mixed pentagons and rigidity, without adjoints.
+3. Generalize the exact (6,4) obstruction. Its mechanism: integrated (summed over G) Fourier/reflection identities plus diagonal "orthogonality" (the diagonal of F^{-1}F = 1) give a scalar equation in d, here 2 + 1/d = 0. Find the general scalar identity for all character branches, all N and all k: some combination like Σ_branch (…) = polynomial in (d, N, k) that is impossible for k ≥ 3 and possible for k ≤ 2. The integrated (trace) identities are the right tool, since they reduce to scalars. Use pentagon_contracted and trace_inv_mul as starting points. If a branch with all-trivial characters escapes, analyse it separately.
+4. Every identity you prove becomes a Lean lemma about NGRecouplingSystem. The goal is a theorem: NGRecouplingSystem with dim E ≥ 3 and d irrational ⇒ False. That closes all abelian pointed K. Then connect it to budget_core_N_ge_five for pointed K.
+
+Keep everything building, keep the axiom standard, and update BUDGET_STATUS.md.

@@ -1,0 +1,14 @@
+Continue on budget_core; same no-loophole rules, unlimited resources. The current obstruction is the pure-X simples (a_Z = 0), which can carry arbitrary twists. Attack them with the full modular data of Z(C), not only the moment equations. Candidate constraints, to formalize and combine:
+
+1. Pure-X simples. F(Z) = bX, so dim Z = b x and Hom_{Z(C)}(I(1), Z) = 0. By the adjunction, their multiplicity in I(S_c) is the multiplicity of S_c in F(Z), and I(X) contains each pure-X simple with multiplicity b. Use the induction decomposition:
+   - I(X) = Σ_Z [F Z : X] Z with dim I(X) = D x;
+   - I(1) = 1 + V + (a > 0 part);
+   - the counting identity Σ_Z b_Z dim Z = D x, which separates the pure-X mass from the rest;
+   - Σ_Z a_Z dim Z = D N for the K-part.
+   These are linear constraints, additional to the square moments, that bound the pure-X contribution.
+2. Verlinde integrality. The fusion coefficients of Z(C), computed from the S-matrix, are nonnegative integers. The fusion I(1) ⊗ I(1), and the action of the pure-X simples on I(1), are determined by the moment data.
+3. The congruence property (Ng–Schauenburg, "Congruence subgroups and generalized FS indicators"): the modular representation factors through SL(2, ℤ/M), and the Galois action is T-compatible, σ_u² acts by T^{u−u^{-1}}... (Dong–Lin–Ng). With the twist sharing note, this constrains the twists of pure-X simples via σ̂-orbits.
+4. Integrality and boundedness of indicators: |ν_m(X)| ≤ dim Hom(1, X^{⊗m}) for every Galois conjugate. Every P_m and its conjugates are bounded by the mass W, and the P_m are algebraic integers, which yields a finite candidate set for each (N, k).
+5. Test case (N, k) = (361, 4), s = 5, and (16, 8). Run your exact search on these with all constraints 1–4 added. If both die, extract the uniform mechanism and prove budget_core. If one survives everything, record the full surviving modular data in BUDGET_STATUS.md, and investigate whether it is realized (a counterexample to MB).
+
+Keep everything building, and record progress in BUDGET_STATUS.md.

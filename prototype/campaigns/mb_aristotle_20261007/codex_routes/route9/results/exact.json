@@ -1,0 +1,106 @@
+{
+  "rank_two_full_spherical": {
+    "input_polynomial_count": 14,
+    "groebner_basis": [
+      "A + v + 1",
+      "q - 1",
+      "A + D",
+      "-A + B*C",
+      "A**2 + A - 1"
+    ],
+    "evaluation_channel_roots": [
+      "-1/2 + sqrt(5)/2",
+      "-sqrt(5)/2 - 1/2"
+    ],
+    "interpretation": "Full normalized rank-two pentagons, with invertibility and nonzero evaluation. Fibonacci and Yang-Lee controls, not a k>=3 exclusion."
+  },
+  "z3_scalar_exact": {
+    "groebner_basis": [
+      "-t/4 + x**2 - 1/4",
+      "t**2 + t - 1/3"
+    ],
+    "identities_reduced_to_zero": 18,
+    "positive_dimension": "d=(3+sqrt(21))/2; t=1/d",
+    "b": "[-t, zeta3*(t/2+i*x), zeta3*(t/2-i*x)], x^2=1/3-t^2/4"
+  },
+  "wrong_rotation_branch_exact": {
+    "case": "Z3,k=1,chi=1,c=omega*exp(-pi*i/6)",
+    "polynomials": [
+      "3*t**2 + 3*t - 1",
+      "3*t**2 - 1"
+    ],
+    "groebner_basis": [
+      "1"
+    ],
+    "scope": "Only this discrete rotation branch. The root-0 positive branch exists."
+  },
+  "z6_k4_character_branch_exact": {
+    "group": "Z/6",
+    "k": 4,
+    "character_exponents": [
+      1,
+      5,
+      2,
+      4
+    ],
+    "norm_orbit_representatives": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        3,
+        3
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        2,
+        2,
+        2,
+        2
+      ]
+    ],
+    "p4_rows_s_u": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "equations": [
+      "2*c - 1",
+      "2*b + 2*c - 1",
+      "a + b - 1",
+      "2*a + 2*c + t - 1"
+    ],
+    "dimension_equation": "6*t**2 + 24*t - 1",
+    "eliminated_identity": "t+2=0, where t=1/d",
+    "unit_ideal_certificate": "1=(6*h^2-(6*t^2+24*t-1))/25, h=f4-2*f3+f2-2*f1=t+2",
+    "groebner_basis": [
+      "1"
+    ],
+    "certified_residual_bound": "R^2 >= ||P*(1-t*delta)||^2/6 = 2*(t+2)^2/15 = 5/9; hence R >= sqrt(5)/3",
+    "residual_definition": "R^2=||p4||_F^2+||p5||_F^2, with unscaled equation entries",
+    "scope": "All rotation phases, quadratic refinements, bicharacters and epsilon signs with this character spectrum and conjugate pairing. C* derivation; no general spherical normal form assumed."
+  }
+}

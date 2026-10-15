@@ -1,0 +1,9 @@
+You are a research mathematician with computing (code allowed only inside this directory: `<activate the local Python environment>`, `python`). Context: ROUTE_round*.md (your earlier work; round 3 found an exact obstruction for the (6,4) character branch with exponents (1,5,2,4), and numerical searches; round 8 showed the indicator method is exhausted), ROUTE_round3_status.md, BUDGET_STATUS.md (formal state), lean/ (the formal near-group systems up to NGGroupOutSystem), papers/ (Izumi 1512.04288, Evans–Gannon), scripts and results/.
+
+The pointed open case is: no spherical near-group category G + k|G| with k ≥ 3, |G| ≥ 5, |G| and k not both odd, not (|G| ≡ 2 mod 3 and 3 | k). A proof must use the associator. Smallest targets: (N,k) = (6,4), G = Z/6; and (5,8), G = Z/5.
+
+TASK: settle (6,4) exactly, or find a genuine candidate.
+1. Enumerate every character branch for (6,4) (the data χ_h, Fourier/reflection symmetry, FS signs, rotation phases compatible with the proved structure). For each, try to derive an exact contradiction from the integrated linear identities; then the quadratic orthogonality relations; then the cubic pentagon (Gröbner/elimination, exact arithmetic over the dimension field Q(√(κ²+4N)) = Q(√600) = Q(√6)). Use the spherical (non-unitary) system, with both roots of d.
+2. Report a table: branch → excluded (by which equation, exact certificate) or surviving (with what was checked). Calibrate every step on Z/3+6 (must survive) and k=1 examples.
+3. If all branches are excluded, extract the pattern and try to state a uniform family theorem in (N, k). If a branch survives everything including the full pentagons (to numerical precision 1e-30 or exactly), that is a candidate counterexample to the budget conjecture: give the data.
+Give exact lemma statements suitable for Lean. Rigor over breadth. Write your final message early with interim results and update it, so a rate-limit interruption does not lose everything.

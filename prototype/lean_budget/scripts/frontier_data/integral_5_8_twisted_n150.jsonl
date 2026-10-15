@@ -1,0 +1,1 @@
+{"N": 5, "k": 8, "K": "Z5 centre #1 twists ['0', '1/25', '11/25', '14/25', '16/25', '19/25', '21/25', '24/25', '4/25', '6/25', '9/25']", "n": 150, "eps": 1, "nu2": 1, "ansatz": false, "status": "error TimeoutExpired(['/workspace/request-project/scripts/csearch/bnb', '200000000'], 1500)"}

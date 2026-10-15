@@ -1,0 +1,50 @@
+{"N": 4, "k": 7, "found": false, "reason": "no exponent avoids a prime of s"}
+{"N": 4, "k": 18, "kap": 72, "s": 13, "f": 20, "w": "one", "Pg": [13], "Pe": [5], "Js": [4], "E": 4, "certs": [["0", "0", "0", "1", "1"], ["-5/2", "-21/26", "-1/2", "-5/26", "-1"], ["0", "0", "0", "-1", "1"], ["-5/2", "21/26", "-1/2", "5/26", "-1"]], "nfeat": 23, "found": true}
+{"N": 7, "k": 6, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 8, "k": 4, "kap": 32, "s": 66, "f": 4, "w": "r2", "Pg": [3, 11], "Pe": [], "Js": [12], "E": 4, "certs": [["-2", "-2/3", "-2", "20/33", "-1"], ["-2", "-2/3", "-2", "-20/33", "-1"], ["-2", "2/3", "-2", "-20/33", "-1"], ["-2", "2/3", "-2", "20/33", "-1"]], "nfeat": 23, "found": true}
+{"N": 8, "k": 11, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 8, "k": 12, "found": false, "reason": "no exponent avoids a prime of s"}
+{"N": 8, "k": 16, "kap": 128, "s": 114, "f": 12, "w": "r2", "Pg": [3, 19], "Pe": [], "Js": [3], "E": 4, "certs": [["-1", "-12/19", "-1", "12/19", "-1"], ["-1", "-12/19", "-1", "-12/19", "-1"], ["-1", "12/19", "-1", "-12/19", "-1"], ["-1", "12/19", "-1", "12/19", "-1"]], "nfeat": 21, "found": true}
+{"N": 5, "k": 8, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 9, "k": 4, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 6, "k": 4, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 6, "k": 40, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 8, "k": 7, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 10, "k": 15, "kap": 150, "s": 115, "f": 14, "w": "i", "Pg": [5, 23], "Pe": [7], "Js": [10], "E": 4, "certs": [["-2", "-4/5", "0", "88/115", "-1"], ["-2", "-4/5", "0", "-88/115", "-1"], ["-2", "4/5", "0", "-88/115", "-1"], ["-2", "4/5", "0", "88/115", "-1"]], "nfeat": 39, "found": true}
+{"N": 4, "k": 38, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 11, "k": 6, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 10, "k": 12, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 12, "k": 4, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 9, "k": 12, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 12, "k": 7, "kap": 84, "s": 111, "f": 8, "w": "i", "Pg": [3, 37], "Pe": [], "Js": [74], "E": 4, "certs": [["-1", "-36/37", "0", "24/37", "-1"], ["-1", "-36/37", "0", "-24/37", "-1"], ["-1", "36/37", "0", "-24/37", "-1"], ["-1", "36/37", "0", "24/37", "-1"]], "nfeat": 20, "found": true}
+{"N": 12, "k": 9, "kap": 108, "s": 183, "f": 8, "w": "i", "Pg": [3, 61], "Pe": [], "Js": [122], "E": 4, "certs": [["-1", "-60/61", "0", "40/61", "-1"], ["-1", "-60/61", "0", "-40/61", "-1"], ["-1", "60/61", "0", "-40/61", "-1"], ["-1", "60/61", "0", "40/61", "-1"]], "nfeat": 20, "found": true}
+{"N": 12, "k": 11, "kap": 132, "s": 273, "f": 8, "w": "one", "Pg": [3, 7, 13], "Pe": [], "Js": [182], "E": 4, "certs": [["-3/2", "-1/182", "-36/71", "48/91", "1/142"], ["0", "-72/91", "0", "0", "1"], ["-3/2", "1/182", "-36/71", "-48/91", "1/142"], ["0", "72/91", "0", "0", "1"]], "nfeat": 38, "found": true}
+{"N": 12, "k": 3, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 12, "k": 15, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 12, "k": 5, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 14, "k": 8, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 14, "k": 17, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 3, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 4, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 5, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 15, "k": 16, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 7, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 6, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 9, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 16, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 19, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 35, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 16, "k": 34, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 17, "k": 16, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 18, "k": 3, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 18, "k": 4, "kap": 72, "s": 146, "f": 6, "w": "r2", "Pg": [73], "Pe": [3], "Js": [4], "E": 4, "certs": [["0", "-1", "-1", "72/73", "-1"], ["0", "-1", "-1", "-72/73", "-1"], ["0", "1", "-1", "-72/73", "-1"], ["0", "1", "-1", "72/73", "-1"]], "nfeat": 23, "found": true}
+{"N": 18, "k": 8, "found": false, "reason": "no exponent avoids a prime of s"}
+{"N": 18, "k": 21, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 18, "k": 34, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 19, "k": 38, "kap": 722, "s": 665, "f": 28, "w": "one", "Pg": [5, 7, 19], "Pe": [], "Js": [95], "E": 4, "certs": [["-1", "-433/665", "1", "-71/665", "1"], ["-1", "433/665", "1", "71/665", "1"]], "nfeat": 40, "found": true}
+{"N": 20, "k": 3, "kap": 60, "s": 230, "f": 4, "w": "rm2", "Pg": [5, 23], "Pe": [], "Js": [20], "E": 4, "certs": [["-4", "-4/5", "-2", "88/115", "-1"], ["-4", "-4/5", "-2", "-88/115", "-1"], ["-4", "4/5", "-2", "-88/115", "-1"], ["-4", "4/5", "-2", "88/115", "-1"]], "nfeat": 23, "found": true}
+{"N": 20, "k": 4, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 20, "k": 5, "found": false, "reason": "all candidate exponents together infeasible"}
+{"N": 20, "k": 13, "kap": 260, "s": 470, "f": 12, "w": "rm2", "Pg": [5, 47], "Pe": [3], "Js": [20], "E": 4, "certs": [["0", "-4/5", "-1", "184/235", "-1"], ["0", "-4/5", "-1", "-184/235", "-1"], ["0", "4/5", "-1", "-184/235", "-1"], ["0", "4/5", "-1", "184/235", "-1"]], "nfeat": 45, "found": true}
+{"N": 20, "k": 14, "kap": 280, "s": 545, "f": 12, "w": "one", "Pg": [5, 109], "Pe": [3], "Js": [218], "E": 4, "certs": [["-1", "1/545", "-108/109", "432/545", "-1/109"], ["-1", "-539/545", "-215/109", "-1/545", "106/109"], ["-1", "-1/545", "-108/109", "-432/545", "-1/109"], ["-1", "539/545", "-215/109", "1/545", "106/109"]], "nfeat": 39, "found": true}
+{"N": 20, "k": 23, "found": false, "reason": "all candidate exponents together infeasible"}

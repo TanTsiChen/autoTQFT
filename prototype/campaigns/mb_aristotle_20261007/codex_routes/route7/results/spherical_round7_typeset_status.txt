@@ -1,0 +1,3 @@
+The local pdflatex/MiKTeX process produced no output or PDF during the
+bounded attempt and was interrupted. No PDF compilation is claimed.
+The mathematical source is SPHERICAL_INDICATORS.tex.

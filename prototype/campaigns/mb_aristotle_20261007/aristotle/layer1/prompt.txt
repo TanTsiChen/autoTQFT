@@ -1,0 +1,15 @@
+New task: layer 1 of the construction plan in GAPS_STATUS.md. Add the attached file CentreLayer1.lean to the project (put it at the project root and add "CentreLayer1" to the roots list in lakefile.toml) and fill EVERY sorry in it. This layer is bounded and concrete: the Drinfeld centre of a spherical fusion realization is a fusion category, the two-sided adjoint induction functor, and the nonvanishing of the global dimension. Fill all of them. Do not stop at a report, and do not explain why the whole programme is large: only this file is in scope.
+
+Targets in CentreLayer1.lean:
+- globalDim_ne_zero: ENO Thm 2.3 in spherical form, sum_i dimS_i^2 != 0.
+- the data instances centreAbelian, centreLinear, centreMonoidalPreadditive, centreMonoidalLinear, centreRigid on Mathlib's CategoryTheory.Center. They must be the genuine structures; they are pinned by forget_additive, forget_linear and forget_rightDual: the forgetful functor is faithful, so it determines the preadditive and linear structure.
+- centre_hom_finiteDimensional, centre_unit_simple, centre_semisimple and centre_finite_simples (Müger; EGNO 7.13 and 9.2; semisimplicity via the separable induction monad, using globalDim_ne_zero).
+- induction with both adjunctions and forget_induction_obj, F(I V) = biproduct over i of (S i)ᘁ ⊗ V ⊗ S i.
+
+Rules:
+- Do not change any statement or definition in CentreLayer1.lean or in any existing file. The only exception is replacing a `sorry` term by a real construction.
+- No axioms, admit, opaque, implemented_by, native_decide or added hypotheses.
+- You may add helper files and lemmas freely.
+- Everything must build with lake build.
+
+Only if a statement is false as formalized may you prove its negation instead, naming the cause. Report what was proved.

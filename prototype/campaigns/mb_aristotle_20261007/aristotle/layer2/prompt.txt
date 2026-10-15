@@ -1,0 +1,15 @@
+New task: layer 2. Add the attached file CentreLayer2.lean to the project root, add "CentreLayer2" to the roots list in lakefile.toml, and fill EVERY sorry in it. It builds on CentreLayer1.lean, where layer 1 (completed by you) shows the Drinfeld centre of a spherical fusion realization is semisimple and rigid with finitely many simples, and constructs the two-sided adjoint induction functor.
+
+Targets:
+- fsEndLinear: linearity of the Ng–Schauenburg rotation E^{(n)}.
+- fsInd_unit, fsInd_one, fsInd_two_selfDual, fsInd_two_not_selfDual: indicator values.
+- twistMor_scalar: Schur's lemma for the twist.
+- ns_formula: Ng–Schauenburg Thm 4.1, together with finite order of the twists (Vafa / Anderson–Moore; or Ng–Schauenburg's FS-exponent argument: θ has finite order equal to the FS exponent). Expected route: modularity of the centre (Müger), Verlinde, and the trace formula ν_n(V) = (1/dim C) Tr(θ^n on I(V)) via the induction adjunction.
+
+Rules:
+- Do not change any statement or definition in CentreLayer2.lean or in any existing file. The definitions tpow, tpowSuccIso, fsRot, fsEnd, twistMor and fsInd pin the meaning.
+- No axioms, admit, opaque, implemented_by, native_decide or added hypotheses.
+- Add helper files freely. Everything must build with lake build.
+- If you run out of time, keep all completed work building so a "continue" can resume.
+
+The one exception: if ns_formula is false only because of the twist convention (it holds with θ k replaced by (θ k)⁻¹), state and prove that variant as ns_formula_inv in a new file, leave ns_formula with its sorry, and say so clearly. Likewise, prove the negation of any statement that is false as formalized, naming the cause.

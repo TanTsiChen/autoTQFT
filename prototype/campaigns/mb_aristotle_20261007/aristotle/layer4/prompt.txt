@@ -1,0 +1,19 @@
+New task: layer 4, the last two sorries in Gaps.lean: ds_lemma_4_3 and centreDataEven_exists. Use all earlier layers: centre, induction, indicators, twists, the NS formula, modularity, Vafa, and centreData_exists with its helpers.
+
+Resources are unlimited. Build all needed theory systematically in helper files, and do not stop at a report.
+
+centreDataEven_exists: extend the CentreData construction field by field.
+- k, hk: κ = N k, which is ds_lemma_4_3 applied to the realization (Categorifiable from E).
+- ν0: holds by the definition fsInd 0 = dimS.
+- z₁, hθ₁, mult₁: the unit of the centre, with twist 1 and F(𝟙) = 𝟙.
+- zV, hzV, hθV, multV: Ostrik (arXiv:1309.4822, Thms 2.5 and 2.13). I(𝟙) has θ = id, and it contains a simple summand V whose dimension character is the other root d' = κ − d. Under rank-one absorption and irrationality of dim X this forces F(V) = 𝟙 + kX: unit multiplicity one by adjunction, other K-summands excluded by positivity of the d_c.
+- ZK, θK, hθK, dimK, hK: the centre of the full integral fusion subcategory K (spanned by the simples other than X, closed under ⊗ by absorption, with the inherited spherical structure and positive integer dimensions d_c). Apply layers 1–2b to K, with its twists of order dividing M. Then sum NS Thm 4.1 inside K weighted by d_c (NS eq. (5.1)).
+
+ds_lemma_4_3 (Dong–Schopieray Lemma 4.3): N ∣ κ for a categorifiable rank-one extension with irrational FP dimension of X. Route: the canonical spherical structure (DS Lemma 4.1, Dong–Chen–Wang Thm 4.5) or a direct argument. Formal codegrees (Ostrik): the formal codegrees of R are dim C / (dim of the summands of I(𝟙)) and are algebraic integers. For the rank-one ring the characters are the FP character, the Galois-conjugate character and the characters of K extended by the absorption condition. The codegree dim C / f_χ for the conjugate pair forces N ∣ κ; see Dong–Schopieray, arXiv:2103.xxxx, §4. Note the ring-level analogue is false (near-group rings), so the categorical input (here the formal codegrees from the centre and induction) is necessary.
+
+Rules:
+- Do not change any statement or definition anywhere.
+- No axioms, admit, opaque, implemented_by, native_decide or added hypotheses.
+- Everything must build with lake build.
+- If you run out of time, keep completed work building so a "continue" resumes.
+- Prove the negation only if a statement is false as formalized, naming the cause.

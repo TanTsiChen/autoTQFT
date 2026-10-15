@@ -1,0 +1,12 @@
+Continue on budget_core_N_ge_five; same no-loophole rules (only propext, Classical.choice, Quot.sound; no sorry/axiom/admit/native_decide/opaque/implemented_by; no statement or definition changes; everything builds), unlimited resources. New consultant files in the project root: SPHERICAL_INDICATORS.tex (17 named lemmas with proofs, all spherical, no positivity) and ROUTE_codex7.md.
+
+1. Discharge the two hypotheses of no_trivial_branch_of_two (main task).
+   (a) hnondeg: the commutation pairing betaC of the strand actions on Hom(1, X³) should be identified with the Heisenberg bicharacter β, whose nondegeneracy is already proved (the characters β(−,h) enumerate Ĝ; see NearGroupHeisenberg and the character identity). Prove betaC = β (or a nondegenerate transform of it) for every pointed spherical realization with irrational d.
+   (b) hbranch: remove the trivial-character assumption. SPHERICAL_INDICATORS.tex proves the spherical rotation covariance R⁻¹ V_g R = U_g (lemma spherical_rotation_covariance) and the all-branch obstruction (theorem all_character_third_obstruction, using algebraic_three_heisenberg_normal_form, third_block_trace_norm, all_moment_galois_transport, and the centre moments / Cauchy prime-support theorem already in Lean). Formalize these, and prove an unconditional theorem: no pointed spherical realization with irrational d, κ = Nk, k > 0, N ≡ 2 (mod 3), 3 | k. Wire it into budget_core_N_ge_five as a proved subcase.
+   Then formalize the N ≡ 1 (mod 3) constraints (equal phase multiplicities when 3 | k; every block trace = 1 when 3 ∤ k) and second_moment_conductor_doubling (k ≥ 3 ⇒ 2f | M).
+
+2. Non-pointed instances via fiber functors (section on fiber_functor_central_type_support, invariant_alternating_twist_cocommutative, v4_alternating_form_invariant, small_group_central_type_supports, absorption_coend_dual_identification, five_rep_coend_obstructions). Note Rep(D4), Rep(Q8) and Rep(H8) share fusion rules, so state these as theorems with the hypothesis "K is tensor equivalent to Rep(G)" for G ∈ {S3, D4, Q8, A4, Dic3}, concluding that the coend algebra is commutative and hence (budget_core_of_coend_comm) no realization exists. Formalize as much of the fiber-functor classification as needed; if the full classification is too large, prove the cocommutativity of the twisted group algebra and the finite central-type support lemmas, and state precisely what remains.
+
+3. Calibration: Z/3 + 6 (N = 3) must remain outside every hypothesis used.
+
+Report honestly what remains; update BUDGET_STATUS.md.

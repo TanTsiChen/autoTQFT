@@ -1,0 +1,459 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\id}{\operatorname{id}}
+\title{Third and fourth rotations in the trivial-character near-group branch}
+\author{Research continuation, 15 October 2026}
+\date{}
+\begin{document}
+\maketitle
+
+\section{Scope and outcome}
+Write $\rho^2=\bigoplus_{g\in G}g\oplus Nk\rho$, $|G|=N$,
+$d^2=N+Nkd$, $\Delta=N^2k^2+4N$, and $D=N+d^2$.
+The uniform nonexistence assertion for $k\geq3$ remains open. No solution
+or counterexample candidate for the full spherical system was found.
+
+There is, however, an exact third-indicator obstruction in the entire
+\emph{trivial-character Izumi rotation branch}, allowing nonscalar $C$:
+\[
+ \boxed{3\mid k,\quad N\equiv2\pmod3
+        \quad\Longrightarrow\quad\text{no such category}.}
+\]
+For $3\mid k$, $N\equiv1\pmod3$, the three possible eigenvalues of $C$
+must have equal multiplicity. For $3\nmid k$, $N\equiv1\pmod3$, $C$ must
+be scalar, with its phase fixed by $\nu_3=k$.
+These statements use the centre moments as well as the rotation formula;
+they do not follow from the contracted cubic equation.
+
+The fourth-indicator spectrum supplies no further obstruction in the
+odd cyclic, scalar-$C$, positive-FS branch: all zero-block signatures
+give admissible fourth-root multiplicities for every $k\geq1$.
+This is an implication about necessary conditions, not an extension
+theorem for zero blocks.
+
+\paragraph{Formal boundary.}
+Izumi's $A,C,J,b$ normal form is established for C* near-group categories.
+Its equivalence to arbitrary spherical data has not been established
+here. The lemmas below also apply algebraically whenever their displayed
+normal-form hypotheses hold, but are not theorems about an arbitrary
+tuple of \texttt{NGDimSystem}. In the supplied Lean source that structure
+extends \texttt{NGMixedSystem2} by $d$, its irrationality and quadratic
+equation, and $P_{11}P'_{11}=d^{-2}$. It does not yet include all
+group-output pentagons or a construction of a pivotal category/centre.
+The categorical realizability and normal-form bridges must not be
+silently assumed. No new Lean verification is claimed.
+
+\section{Third rotation and the centre obstruction}
+Let $\beta$ be a nondegenerate symmetric bicharacter of $G$, let
+$a(-g)=a(g)$, and let
+\[
+ a(g)a(h)=\beta(g,h)a(g+h),\qquad
+ \frac1{\sqrt N}\sum_g a(g)=c^{-3}.
+\]
+The scalars $a(g),c$ have modulus one. Put $\omega=e^{2\pi i/3}$.
+In the trivial-character branch $A(g)=a(g)I$, and the eigenvalues of
+$C$ are $c,c\omega,c\omega^2$, with multiplicities $m_0,m_1,m_2$,
+whose sum is $k$. No scalar-$C$ assumption is made in this section.
+
+\begin{lemma}[\texttt{third\_rotation\_trace}]
+On each $N$-dimensional summand the third pivotal rotation is
+\[
+ R_{g,h}=\frac{c}{\sqrt N}a(g)\overline{\beta(g,h)},\qquad R^3=I.
+\]
+Consequently, with $\gamma=\tr R$,
+\[
+ \gamma=\frac{c}{\sqrt N}\sum_g a(g)^3,\qquad
+ \nu_3(\rho)=\gamma(m_0+m_1\omega+m_2\omega^2).
+\]
+If $3\nmid N$, $\gamma\in\{\pm1,\pm\omega,\pm\omega^2\}$;
+its sign is positive when $N\equiv1\pmod3$ and negative when
+$N\equiv2\pmod3$.
+\end{lemma}
+\begin{proof}
+These are the matrix entries of $j_1j_2$ in Izumi's Lemma ACJ, and
+$E^{(3)}_\rho$ is conjugate to $j_1j_2$, not to its inverse.
+The evenness of $a$ gives $\overline{\beta(g,g)}=a(g)^2$, proving
+the trace formula. The identity $R^3=I$ follows either from the
+Fourier quadratic-refinement identity or the covariant representation
+formula; it does not involve $b$.
+
+For $3\nmid N$, $\beta^3$ is nondegenerate. Expanding the squared
+absolute value of $\sum_g a(g)^3$ and translating one summation
+variable gives $N$ by character orthogonality. Thus $|\gamma|=1$.
+Since $R^3=I$, $\gamma\in\mathbb Z[\omega]$ and
+$\gamma\equiv N\pmod{1-\omega}$. The integer equation
+$x^2-xy+y^2=1$ shows that the only Eisenstein integers of absolute
+value one are the six displayed units. In
+$\mathbb Z[\omega]/(1-\omega)\simeq\mathbb F_3$, $\pm\omega^j$
+map to $\pm1$. This determines the sign.
+\end{proof}
+
+\begin{lemma}[\texttt{unit\_indicator\_from\_centre\_moments}]
+Let $M$ kill all centre twists, let $u$ be prime to $M$, and let
+$\sigma_u(\zeta_M)=\zeta_M^u$. Suppose $d\in\mathbb Q(\zeta_M)$.
+The centre indicator and integral-part moment identities imply
+\[
+ \nu_u(\rho)=
+ \begin{cases}0&\sigma_u(d)=d,\\ k&\sigma_u(d)=Nk-d.\end{cases}
+\]
+\end{lemma}
+\begin{proof}
+For each centre simple write $\dim Z=a_Z+b_Zd$ and its twist as
+$\theta_Z$. Set $A_j=\sum_Z a_Zb_Z\theta_Z^j$ and
+$B_j=\sum_Z b_Z^2\theta_Z^j$. The proved integral-part moments give
+$A_1=Nk$ and $A_u=Nk$, since $t_1=t_u=1$.
+The indicator formula is $D\nu_j=A_j+dB_j$.
+As $\nu_1(\rho)=0$, $B_1=-Nk/d$, and Galois transport gives
+$B_u=-Nk/\sigma_u(d)$. Therefore
+\[
+ D\nu_u=Nk\left(1-\frac d{\sigma_u(d)}\right).
+\]
+If the roots are exchanged, $d(Nk-d)=-N$ and the right hand side
+is $k(N+d^2)=kD$; otherwise it is zero.
+\end{proof}
+
+\paragraph{Number-theoretic inputs for $u=3$.}
+The Cauchy prime-support theorem for the centre places every prime
+dividing $M$ among those dividing $N(k^2N+4)$. Indeed the norm of
+$D$ in $\mathbb Q(d)$ is $N^2(k^2N+4)$.
+If $3\nmid N(k^2N+4)$, $\sigma_3$ is available, and its restriction
+to $\mathbb Q(\sqrt\Delta)$ multiplies $\sqrt\Delta$ by
+$(\Delta/3)$, the quadratic residue symbol at 3. This is the standard
+quadratic cyclotomic character formula: replacing $\Delta$ by its
+fundamental discriminant changes it by a rational square and does
+not change the symbol at the unramified prime 3.
+The use of these two theorems is explicit; the preceding algebraic
+lemma can instead be used with $3\nmid M$ and the action on $d$
+as direct hypotheses. The status file records the centre moments,
+\texttt{t\_unit}, \texttt{P\_unit}, and the Cauchy inputs, but the
+local Lean snapshot does not contain their complete dependency tree.
+
+\begin{theorem}[\texttt{trivial\_branch\_third\_inventory}]
+Under the preceding rotation and centre hypotheses, the following
+are necessary:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Arithmetic case & Centre value of $\nu_3$ & $C$ multiplicities, after rephasing $c$\\
+\midrule
+$N\equiv1\ (3),\ 3\mid k$ & $0$ & $(k/3,k/3,k/3)$\\
+$N\equiv1\ (3),\ 3\nmid k$ & $k$ & $(k,0,0)$\\
+$N\equiv2\ (3),\ 3\mid k$ & $k$ & impossible\\
+\bottomrule
+\end{tabular}
+\end{center}
+No conclusion from this argument is asserted when $3\mid N$, or
+when $N\equiv2\pmod3$ and $3\nmid k$.
+\end{theorem}
+\begin{proof}
+In the three displayed cases $\Delta\not\equiv0\pmod3$; it is
+respectively $1,2,2$. Apply the unit-indicator lemma.
+Rephase $c$ so that $\gamma=1$ in the first two cases and $\gamma=-1$
+in the last case. Since $\omega^2=-1-\omega$ and $1,\omega$ are
+linearly independent over $\mathbb Q$, the first case forces
+$m_0=m_1=m_2$. The second forces $m_1=m_2$ and $m_0-m_2=k$;
+subtracting $m_0+m_1+m_2=k$ gives $3m_2=0$.
+In the last case the equations would be
+$m_1=m_2$ and $m_2-m_0=k$. Together with the dimension equation
+they give $m_0=-k/3<0$, a contradiction.
+\end{proof}
+
+This excludes, for example, the entire trivial-character branch for
+$(N,k)=(8,3),(5,6),(8,6)$. It excludes the \emph{scalar} branch
+for $(10,3),(7,6)$, but permits equal three-phase multiplicities
+there. It imposes a phase condition for $(7,4),(10,4)$.
+These are branch statements; no inference about other character
+branches is made here. This particular argument does not decide
+$(5,4),(6,3),(6,4)$. The status file already records independent
+centre-moment exclusions of $(5,4)$ and $(6,3)$, so those two
+numerical rows below are negative controls. No newly excluded
+parameter pair beyond the existing frontier is being claimed.
+
+\section{Fourth rotation: an exact reduction and its limitation}
+In this section assume trivial characters, $C=cI$, positive FS sign,
+and a basis with $Je_r=e_r$. Define
+\[
+ B_g[(r,t),(s,u)]=b^{r,s}_{t,u}(g),\quad
+ Pe_r\otimes e_t=e_t\otimes e_r,\quad
+ \delta=\sum_r e_r\otimes e_r,\quad t=d^{-1}.
+\]
+Let $q=\sum_g\overline{\beta(g,g)}=\sum_g a(g)^2$.
+The $L$ block of the reverse associator, using the earlier scripts'
+convention, has entries
+\[
+ L_{(x,r),(y,s);(g,u),(z,t')}
+ =\begin{cases}
+ \beta(g,z)a(-y)b^{r,s}_{t',u}(g-y)&x=z-y,\\0&\text{otherwise}.
+ \end{cases}
+\]
+
+\begin{lemma}[\texttt{fourth\_trace\_zero\_block}]
+The fourth-indicator formula in these coordinates is
+\begin{align}
+ \nu_4&=qt+\sum_{i,j,A,B}
+       \overline{(J_2)_{A,i}}L_{A,i;j,B}(J_1)_{B,j}\label{fulltrace}\\
+ &=qt+\frac c{\sqrt N}\sum_{h,j,r,u}
+ a(h)^3a(j)^3\overline{\beta(h,j)}\,
+ b^{r,r}_{u,u}(j-h).\label{grouptrace}
+\end{align}
+If $N$ is odd and the Fourier equation (p1) holds, this reduces to
+\[
+ \boxed{\nu_4=q\bigl(t+\tr(PB_0)\bigr).}
+\]
+\end{lemma}
+\begin{proof}
+Equation \eqref{fulltrace} is Izumi's explicit fourth-indicator
+formula, substituting the coefficients of $j_1,j_2$ and $L$.
+Here $J_i$ denotes the coefficient matrix of the antilinear map
+$j_i$. In its nonzero terms, $i=(h,r)$, $A=(-j-h,r)$,
+$j=(j,u)$, $B=(-j,u)$. Their coefficient is
+$c\beta(h,-j-h)\beta(j,-j)a(h)a(j)/\sqrt N$,
+which is the coefficient in \eqref{grouptrace}.
+Put $v=j-h$. The coefficient without $c/\sqrt N$ is
+$a(v)a(2h+v)^2$. Multiplication by 2 is bijective on an odd-order
+group, so its sum over $h$ is $a(v)q$.
+
+For completeness, weighted Fourier inversion of (p1), followed by
+(p1) at zero, gives
+\[
+ \sum_v a(v)b^{r,r}_{u,u}(v)
+ =c^{-2}\sum_g b^{r,u}_{r,u}(g)
+ =\sqrt N c^{-1}b^{u,r}_{r,u}(0).
+\]
+In the first equality use
+$\sum_g\overline{a(g)}\beta(g,v)=\sqrt N c^3 a(v)$.
+Substitution proves the claim, including its normalization.
+\end{proof}
+
+For even $N$, keep \eqref{grouptrace}; replacing the sum
+$\sum_h a(2h+v)^2$ by $q$ would be incorrect.
+
+\begin{lemma}[\texttt{zero\_block\_signature}]
+Under (p1)--(p9), $B_0$ has eigenvalue $-t$ on $\mathbb C\delta$,
+eigenvalues $\pm N^{-1/2}$ on the symmetric traceless subspace,
+and $\pm iN^{-1/2}$ on the antisymmetric subspace. If their signed
+multiplicity differences are $S,A$, respectively, then
+\[
+ p=\frac{k(k+1)}2-1,\quad a_-=\frac{k(k-1)}2,\qquad
+ S\in\{-p,-p+2,\ldots,p\},\quad
+ A\in\{-a_-,-a_-+2,\ldots,a_-\},
+\]
+and, for odd $N$,
+\[
+ \nu_4=\frac q{\sqrt N}(S-iA).
+\]
+\end{lemma}
+\begin{proof}
+The derived (p11) gives $B_0^T=B_0$; (p7),(p8) give
+$\overline{B_0}=PB_0=B_0P$. Thus $B_0^*=PB_0$.
+The quadratic equation implies
+\[
+ B_0^2=N^{-1}P-t\delta\delta^T,
+ \qquad B_0\delta=-t\delta.
+\]
+On the two complementary subspaces the squared eigenvalues are
+$\pm1/N$. Their polynomials have distinct roots, so no
+diagonalizability assumption is needed. It follows that
+$\tr(PB_0)=-t+(S-iA)/\sqrt N$. Apply the preceding lemma.
+\end{proof}
+
+\begin{theorem}[\texttt{fourth\_signature\_feasible}]
+Let $G$ be cyclic of odd order $N\geq3$. Every pair $S,A$ in the
+preceding ranges is compatible with all of
+\[
+ (E^{(4)})^4=I,\quad
+ \dim E^{(4)}=\alpha=N+N^2k^2,\quad
+ \tr((E^{(4)})^2)=H=1+Nk,\quad
+ \tr E^{(4)}=\nu_4,
+\]
+for every integer $k\geq1$.
+\end{theorem}
+\begin{proof}
+The quadratic Gauss sum $q/\sqrt N$ is $\pm1$ when
+$N\equiv1\pmod4$ and $\pm i$ when $N\equiv3\pmod4$.
+Write $\nu_4=u+iv$ with $u,v\in\mathbb Z$ and define
+\[
+ M_1=\frac{\alpha+H+2u}{4},\quad
+ M_{-1}=\frac{\alpha+H-2u}{4},\quad
+ M_i=\frac{\alpha-H+2v}{4},\quad
+ M_{-i}=\frac{\alpha-H-2v}{4}.
+\]
+When $N\equiv1\pmod4$, $u\equiv p$ and $v\equiv a_-\pmod2$;
+when $N\equiv3\pmod4$ these congruences are exchanged. Substituting
+$\alpha,H,p,a_-$ shows all four numerators are divisible by 4.
+Also $|u|,|v|\leq p$ and
+\[
+ \alpha-H-2p=(N+1)((N-1)k^2-k+1)>0.
+\]
+Thus all $M$ are nonnegative integers and give the required diagonal
+order-four operator. The value of $H$ used here is also the
+categorical half-turn trace: $E^{(4)2}$ is rotation on two blocks
+$\rho^2$, so its trace is $\nu_2(\rho^2)=1+Nk$ for odd $G$ and
+positive FS sign.
+\end{proof}
+
+This proves compatibility even with the half-turn trace, which is
+stronger than merely being a sum of $\alpha$ fourth roots. It does
+not claim these abstract rotations arise from a common associator.
+
+\section{Exact calibration and Galois transport}
+The exact calculations use the $x=0$ gauge of Izumi's $\mathbb Z/3+6$
+solution, and the saved $\mathbb Z/3+3$ scalar solution. In the
+paper's and scripts' orientation of rotation the values are
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$(N,k)$ & $\nu_3$ & $\nu_4$ & $\alpha_4$ & $(M_1,M_{-1},M_i,M_{-i})$\\
+\midrule
+$(3,1)$ & $(3-i\sqrt3)/2$ & $0$ & 12 & $(4,4,2,2)$\\
+$(3,2)$ & $3-i\sqrt3$ & $1+2i$ & 39 & $(12,11,9,7)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Reversing the rotation orientation conjugates the indicators. For
+$k=2$ the zero-block spectrum is
+$(-1/d,-1/\sqrt3,-1/\sqrt3,-i/\sqrt3)$, hence $S=-2,A=-1$.
+The script verifies all 36 entries of $R_3^3=I$, the four explicit
+zero-block eigenvectors, and equality of the full $L$ contraction,
+the group sum and the reduced formula, in an exact number field.
+The fourth-rotation multiplicities are inferred from the exact
+traces and the categorical half-turn identity; a full $39\times39$
+rotation matrix was not independently constructed.
+
+There is a useful exact warning against an obstruction from the
+dimension field alone. Set $y=\sqrt{\sqrt3/24}$, so $y^4=1/192$.
+The coefficient field of this $b$ control is $K=\mathbb Q(i,y)$,
+of degree 8, and the automorphism
+\[
+ \sigma(i)=i,\quad \sigma(y)=iy,\quad
+ \sigma(\sqrt3)=-\sqrt3
+\]
+maps $d$ to $3-2\sqrt3$ and $\nu_3$ to $3+i\sqrt3$, while
+fixing $\nu_4=1+2i$. Crucially,
+\[
+ \sigma(\overline y)=iy\ne-i y=\overline{\sigma(y)}.
+\]
+Algebraic associator equations transport with their independent
+reverse coefficients; C* positivity and entrywise conjugation
+need not transport. The script verifies the automorphism using its
+image of a primitive element and that element's minimal polynomial.
+If one includes $\sqrt d$ to reconstruct normalized $F$ matrices,
+extend $\sigma$ to that algebraic extension. No statement that the
+entire $F$ matrix has degree-8 field of definition is being made.
+
+\section{Numerical diagnostics and reproducibility}
+The new scan used 56 starts: four each for two positive controls,
+and four for each of the three scalar $C$ phases for four targets.
+The objective was the unchanged
+$R=(\|p4\|_F^2+\|p5\|_F^2)^{1/2}$; Fourier, trace and reflection
+equations were imposed by the existing affine basis. The full
+cubic residual was evaluated independently, not optimized.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$(N,k)$ & best $R$ & diagonal part & off-diagonal part & maximum $|p10|$\\
+\midrule
+$(3,1)$ & $8.84\,10^{-17}$ & $8.84\,10^{-17}$ & $0$ & $4.88\,10^{-16}$\\
+$(3,2)$ & $2.05\,10^{-15}$ & $9.67\,10^{-16}$ & $1.81\,10^{-15}$ & $7.18\,10^{-16}$\\
+$(5,3)$ & $0.468387$ & $0.213076$ & $0.417115$ & $0.158044$\\
+$(5,4)$ & $0.519102$ & $0.179342$ & $0.487138$ & $0.152183$\\
+$(6,3)$ & $0.378057$ & $0.190369$ & $0.326629$ & $0.168133$\\
+$(6,4)$ & $0.461935$ & $0.179842$ & $0.425489$ & $0.147488$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $(5,3)$ row is an odd--odd control, outside the remaining formal
+core; it is also excluded in this branch by the third-indicator
+theorem. Among the 48 target starts, two hit the 250-evaluation
+limit. The others terminated locally, which provides no global
+lower bound. Only the standard cyclic bicharacter/refinement,
+positive FS sign and scalar $C$ were searched; mixed $C$, other
+groups and unrestricted spherical data were not searched.
+
+The target contractions called ``$\nu_4$'' in JSON are only
+diagnostics at approximate coefficients, not categorical
+indicators. Their failure to be Gaussian integers is expected
+when the quadratic equations fail. The separate constrained run
+fixes the allowed value $\nu_4=1$ by two real linear equations for
+$(5,4)$ and optimizes the remaining quadratic residual. Four
+additional starts give best $R=0.545016$, with diagonal part
+$0.164094$ and off-diagonal part $0.519727$, while the imposed
+indicator contraction agrees with 1 to $3\,10^{-15}$. None of
+these four starts reached the evaluation limit. Thus simply
+repairing the scalar indicator value did not resolve the observed
+quadratic conflict. Its scope and per-start results are in
+\texttt{results/indicator\_constrained\_n5\_k4.json}.
+
+All runs use this directory and the prescribed environment:
+\begin{verbatim}
+source <conda init script>
+conda activate <local-python-env>
+python nonlinear_indicators.py --exact
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  python nonlinear_indicators.py --search --starts 4 --max-nfev 250
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  python nonlinear_indicators.py --constrained --starts 4 --max-nfev 250
+python trivial_branch_exact.py
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+  python nonlinear_indicators.py --validate
+\end{verbatim}
+\texttt{results/nonlinear\_indicators\_exact.json} contains the exact
+checks, including 461370 fourth-signature audits and the finite
+integer audit of the third-indicator table. These audits supplement
+the uniform proofs above, rather than replacing them. Every
+numerical start is checkpointed in JSON/JSONL and the best
+coefficients in NPZ. The original all-ten-equation exact controls
+are retained and rerun after factoring out their coefficient
+constructor.
+The independent validation reconstructs the complete fusion-tree
+$F$ data for both saved controls and checks every pentagon,
+including mixed and group-output equations: 5346 and 89910
+matrix entries, respectively, with maximum error
+$1.88\,10^{-15}$. It also checks the specified reverse associator,
+and compares the even-order group-sum formula against the full
+$L$ contraction at arbitrary random $(N,k)=(6,3)$ coefficients
+(error $5.13\,10^{-15}$). These numerical checks are recorded in
+\texttt{results/nonlinear\_indicators\_validation.json}.
+
+\paragraph{Source references.}
+The local file \texttt{papers/Izumi\_1512.04288.tex}, lines
+1094--1140, supplies the definition of $E^{(n)}$, its period,
+and the third and fourth trace formulas; lines 2589--2604 contain
+the ACJ rotation matrices; the lemma labelled (p11) supplies the
+transpose symmetry used above. The formal centre inputs are
+recorded in the \texttt{UnitMoments.lean} and Cauchy discussions
+of \texttt{BUDGET\_STATUS.md}. The proofs here explicitly separate
+those established inputs from the unproved spherical normal-form
+bridge.
+
+\section{Remaining proof obligations}
+The named lemmas above are separate Lean targets, with their
+hypotheses as stated. The elementary arithmetic part of
+\texttt{trivial\_branch\_third\_inventory} is just comparison of
+the two coefficients of $1,\omega$, nonnegative multiplicities,
+and their sum. The larger missing links are:
+\begin{enumerate}
+\item Derive the rotation normal form, or an equally strong
+replacement, for arbitrary spherical recoupling data; for the
+currently weaker formal system, first provide the omitted
+group-output coherence and the required pivotal reconstruction.
+\item For $3\mid N$ and for $N\equiv2\ (3)$ with $3\nmid k$,
+the third moment is not a unit moment. Determine the actual centre
+twists or further half-braiding constraints instead of treating
+the pure-$\rho$ centre inventory as freely assignable.
+\item In the surviving scalar branch, obtain information not
+already forced by the zero-block quadratic spectrum. The fourth
+root multiplicities, even with the half-turn trace, do not give
+that information. Full $E_4^4=I$ as a matrix equation, higher
+rotations, or uncontracted mixed/cubic coherence could do so;
+none was proved to yield a uniform contradiction here.
+\end{enumerate}
+No assertion of emptiness of \texttt{NGDimSystem} follows from
+failed local minimization or from any of the relaxed signature
+constructions in this note.
+\end{document}

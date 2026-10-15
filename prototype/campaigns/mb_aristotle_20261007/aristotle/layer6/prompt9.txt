@@ -1,0 +1,16 @@
+Continue on budget_core; same no-loophole rules, unlimited resources. Your analysis says only integrality remains unused. So go exact and integral, pair by pair, then look for the uniform pattern.
+
+1. The a-part is determined by Z(K). For a rank-one extension, K is an integral spherical fusion category of dimension N with positive integer d_c. Use twist sharing, a_moments and a_sq_class_mass, plus the Ostrik pairing (a, b) ↔ (a, ka − b) under σ̂ with (2, k) summands. Since K is integral of dimension N, its simples, and hence its centre Z(K), come from a finite list for each small N:
+   - pointed Vec_G^ω, with Z(K) given by the twisted Drinfeld double D^ω(G) and explicit twists;
+   - group-theoretical categories;
+   - for N = 4, 5, 6, 7, 12: the integral fusion categories of that dimension (all group-theoretical for these N; e.g. N = 6 gives Vec_{Z6}^ω, Vec_{S3}^ω, Rep S3 and its Morita class; N = 12 gives the order-12 groups and their Morita classes).
+   Formalize the reduction: the multiset of (a_Z, twist) over simples with a_Z > 0 is determined by the twists and dimensions of Z(K). With integer b_Z it then becomes a finite integer program.
+
+2. For each surviving pair (4,7), (5,8), (6,4), (12,4) and (361,4), with each admissible K and ω:
+   - enumerate Z(K)'s twist/dimension data;
+   - solve exactly for integers b_Z ∈ [0, k a_Z] and pure-X multiplicities, satisfying the square moments for all m, the per-twist class masses, the counting identities, V-row integrality (vRow_norm_dvd), and the indicators ν_j(X) as sums of α_j roots of unity of order dividing j (fsInd_eq_sum_roots), so in ℤ[ζ_j] and not only bounded.
+   Where infeasible, produce a kernel-checkable certificate. Note that (361,4) has K of dimension 361 = 19², so K is pointed (groups of order p² are abelian; integral categories of dimension p² are pointed) and G ∈ {Z361, Z19²}.
+
+3. From the exact infeasibility proofs, extract the uniform mechanism for the k = 4 family, i.e. κ = 4N, and the Pell families, and prove budget_core uniformly. If some (K, ω, data) is integrally feasible, record it fully in BUDGET_STATUS.md as a counterexample candidate. Then test the remaining constraints the project can express: full S-matrix reconstruction, Verlinde integrality, and the Schur product property only if a pseudo-unitary hypothesis is available, which it is not in general. Record the candidate as a reportable open case.
+
+Keep everything building, keep the axiom standard, and record the frontier.

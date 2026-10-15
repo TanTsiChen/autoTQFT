@@ -1,0 +1,101 @@
+{
+  "label": "n5_k4_b1_a0_e1_q0000_c0000",
+  "branch": {
+    "n": 5,
+    "charges": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "roots": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "pairing": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "signs": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "epsilon": 1,
+    "bicharacter": 1,
+    "refinement": 0
+  },
+  "complex_dim": 122,
+  "seed": 90210,
+  "starts": [
+    {
+      "start": 0,
+      "inverse_quadratic_l2": 0.5556268597976813,
+      "coordinate_norm": 3.8763456921846626,
+      "nfev": 200,
+      "optimality": 3.9425312587859835e-06
+    },
+    {
+      "start": 1,
+      "inverse_quadratic_l2": 0.6852862334694975,
+      "coordinate_norm": 3.8241639354256676,
+      "nfev": 200,
+      "optimality": 5.344172849887406e-07
+    },
+    {
+      "start": 2,
+      "inverse_quadratic_l2": 0.560449557558139,
+      "coordinate_norm": 3.87357273864965,
+      "nfev": 200,
+      "optimality": 1.1631522413028294e-05
+    },
+    {
+      "start": 3,
+      "inverse_quadratic_l2": 0.5791936675496235,
+      "coordinate_norm": 3.8683914425017267,
+      "nfev": 92,
+      "optimality": 8.166600281764823e-08
+    },
+    {
+      "start": 4,
+      "inverse_quadratic_l2": 0.6205672288350927,
+      "coordinate_norm": 3.849832624001734,
+      "nfev": 145,
+      "optimality": 1.395810160927883e-07
+    },
+    {
+      "start": 5,
+      "inverse_quadratic_l2": 0.5672307388168067,
+      "coordinate_norm": 3.8720355358527567,
+      "nfev": 183,
+      "optimality": 6.303926533167067e-08
+    },
+    {
+      "start": 6,
+      "inverse_quadratic_l2": 0.4935800269867929,
+      "coordinate_norm": 3.896851816231457,
+      "nfev": 200,
+      "optimality": 6.938125763781633e-05
+    },
+    {
+      "start": 7,
+      "inverse_quadratic_l2": 0.5652838756911621,
+      "coordinate_norm": 3.8733434815280026,
+      "nfev": 78,
+      "optimality": 1.1788855828359125e-07
+    }
+  ],
+  "full_inverse_max": 0.08707353717247615,
+  "equation19_sample": {
+    "seed": 19,
+    "sample_count": 4096,
+    "max_abs": 0.10654145342832395,
+    "l2": 0.9868769298862852,
+    "rms": 0.015419952029473216
+  }
+}

@@ -1,0 +1,1 @@
+Optional pdflatex compilation stalled without producing a PDF in results and was interrupted. The report is provided as TeX source. Exact algebraic checks, numerical searches, and full-F validation completed independently.

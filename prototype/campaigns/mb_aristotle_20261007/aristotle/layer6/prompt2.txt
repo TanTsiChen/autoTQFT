@@ -1,0 +1,18 @@
+Continue on budget_core, the last sorry; the no-loophole rules are unchanged. Resources are unlimited. Do not stop at a report: formalize your research notes and push them to a proof (or a counterexample).
+
+1. Formalize note 2, the Galois action on the simples of Z(C). Use the modular centre (centre_modular, S and T matrices) and Galois symmetry of modular data (Coste–Gannon, Dong–Lin–Ng): for σ in Gal(ℚ(ζ_M)/ℚ) there is a permutation σ̂ of the simples with S_{σ̂(Z),W} = ε σ(S_{Z,W}) and T_{σ̂²Z} = σ²(T_Z). Derive the action on (a_Z, b_Z), including b_Z ≤ k a_Z when a_Z > 0.
+
+2. Formalize note 3, the étale algebra B = 1 ⊕ V ⊂ I(1). Show:
+   - the category of B-modules in Z(C) is Z_K(C);
+   - the local modules give Z(K), with twists of orders built from primes of N (by the Cauchy theorem);
+   - every simple with a_Z > 0 shares its twist with a simple of Z(K).
+
+3. Use all moments m (not only j ≤ 2), together with notes 1–3. Combine the square-moment equations Σ_Z w_Z θ_Z^m = P_m for every m with:
+   - the twist constraint from note 3, which says the a_Z > 0 part lives on twists of Z(K);
+   - the pure-X simples (a = 0);
+   - the integrality of w_Z = (b − ka/2)².
+   Look for a uniform contradiction for k ≥ 3, N ≥ 2, not both odd. Check the problematic families, such as (361, 4) and the equality cases (4, 4) and (16, 8), against the new constraints first. If one of them survives every constraint, investigate whether a genuine category exists (a counterexample).
+
+4. Alternatively, use associativity: a fusion category realizing R(K, κ) with k ≥ 3, via the Ostrik summand V (dim V = 1 + k x, F(V) = 1 + kX) and the algebra B. The tensor powers of X are controlled by X ⊗ X = Σ_c d_c c + κ X, and B-module categories by K-module categories. Compare with known classifications of such extensions (near-group / Izumi–Evans–Gannon, Larson, Schopieray).
+
+Keep everything building, and record progress in BUDGET_STATUS.md for "continue".

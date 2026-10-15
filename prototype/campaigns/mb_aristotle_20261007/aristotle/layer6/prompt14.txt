@@ -1,0 +1,19 @@
+Continue on budget_core_N_ge_five; same no-loophole rules, unlimited resources. NEW PRIORITY: the infinite families via a uniform structural argument; no more pair-by-pair certificates. Attached: ROUTE_codex1.md, a proof-route analysis by a consulting mathematician. Put it in the project root next to BUDGET_STATUS.md and read it fully. Execute it in this order:
+
+1. Formalize its eq. (1), the full induction Gram matrix, for every spherical realization:
+   Σ_Z [FZ:c][FZ:e] = [F I(c) : e] = A^K_{c,e} + d_c d_e, together with U^T b = κ d and b^T b = 2N + κ².
+   Use the existing induction (forget_induction_obj: F I(V) = ⊕ Sᵢᘁ ⊗ V ⊗ Sᵢ) and X c X = d_c X² = d_c Σ_e d_e e + κ d_c X. Add the unaggregated branching multiplicities [FZ:c] to the centre-data construction as proved properties (lemmas about the construction; existing structures unchanged).
+
+2. Formalize its (3)–(5) for abelian pointed K = Vec_G^ω:
+   - U^T U = N I + J;
+   - a_Z ≤ 2 FPdim Y (via B = 1 ⊕ V and Z(C)_B ≃ Z_K(C), or an arithmetic proof from (1) alone if possible);
+   - the uniform inventory: g + b_g X, g + (k − b_g) X, and g + h + kX for g ≠ h.
+   Then redo the moment problem with this exact inventory: the weights become explicit functions of the b_g, and the pure-X part is pinned by b^T b = 2N + κ². Find a uniform contradiction for every abelian pointed K with k ≥ 3 (all N), or identify exactly which (N, k, b) survive.
+
+3. Its step 5, eq. (8): the spherical analogue of Izumi's character identity d² χ_reg = N χ_A + N d χ_T, so that G is abelian and T ≅ k·reg for pointed K. That removes the non-abelian pointed cases (e.g. quaternion).
+
+4. The main research target, eq. (9): a duality-compatible reduced-pentagon bound dim Hom(X, X⊗X) ≤ 2N, i.e. dim E ≤ 2. It must allow k = 2 (Z/3 + 6 exists). Work it out from the four-X pentagon in a spherical fusion category with fusion bases (no C* adjoints; use dual bases and inverses). Look for the alternating / antisymmetrizer identity on E^{⊗3} that the route suggests. This is new mathematics: check every derivation, and formalize what you can prove.
+
+5. Counterexample programme, in parallel and to be reported honestly: the stretched Haagerup–Izumi test A = (Z/2)² × Z/19, H = (Z/2)², which would give (N, k) = (361, 4). Decide whether a central Tannakian lift of H can exist, using the HI manuscript (papers/HaagerupIzumi_2609.25185.tex, near line 2240) and the constraints proved in this project.
+
+Keep everything building, keep the axiom standard, and record progress and the exact frontier in BUDGET_STATUS.md.

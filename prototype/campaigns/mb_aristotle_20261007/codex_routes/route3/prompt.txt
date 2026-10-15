@@ -1,0 +1,13 @@
+You are a research mathematician with computing. You may write and run code ONLY inside this directory, using `<activate the local Python environment>` and `python`. ROUTE_round1.md and ROUTE_round2.md are your previous analyses of the multiplicity budget problem; the decisive open question is whether near-group categories G + kN with k ≥ 3 (G abelian, |G| = N) exist.
+
+TASK: a numerical and exact pentagon experiment to learn which way the truth points.
+1. Take the smallest cases not excluded by the proved results: G = Z/5 with m = kN for k = 4 (and, if feasible, k = 3, 6, 8), and G = Z/6 or Z/3 with k ≥ 3 even where not already excluded. BUDGET_STATUS.md lists what is excluded: N ≤ 4 entirely, odd N with odd k, and many pairs by certificates. Use the compressed parametrization (T ≅ ℂ^N ⊗ E, dim E = k).
+   - First the C* version: Izumi's equations (p1)–(p10) from papers/Izumi_1512.04288.tex. A unitary solution with k ≥ 3 would be a counterexample to MB.
+   - Then the general spherical system of ROUTE_round2 eqs. (13)–(20).
+   Validate your solver on the known cases: Z/3 + 6 (k = 2) and k = 1 near-groups, which must be found.
+2. Use Newton / Levenberg–Marquardt from many random starts in double precision, with symmetry reductions. For tiny cases (smallest unknown count), also try exact Gröbner / elimination on a reduced subsystem.
+3. Report:
+   - whether solutions are found for k ≥ 3;
+   - if not, the structure of the obstruction (residual floor, which equations conflict). This may suggest the identity needed for a proof that dim E ≤ 2;
+   - if yes, the solution, verified to high precision and ideally exactly, which would be a counterexample to MB.
+Be honest about numerical limitations. Final message: precise findings, scripts used, and the suggested proof identity if the data show one.

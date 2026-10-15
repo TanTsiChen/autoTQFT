@@ -1,0 +1,15 @@
+New task: layer 3. Fill the sorry of `centreData_exists` in Gaps.lean, using layers 1, 2 and 2b (CentreLayer1.lean, CentreLayer2.lean, CentreLayer2b.lean and all helper files; ns_formula, ns_trace, twist_root_of_unity and centre_modular are proved). Resources are unlimited: build all needed theory (Galois action on modular data of the modular centre, Cauchy theorem, NS Thm 5.5, Cor 8.2) systematically in helper files and do not stop at a report. Assemble `CentreData E X` field by field:
+- Z: the simples of the centre. θ: the twist scalars (twistMor). mult z i = finrank Hom(S i, F Z). ν: fsInd.
+- ns, ν_unit, ν1, ν2_selfdual and ν2_not_selfdual: from layer 2 (ns_formula and the fsInd value lemmas).
+- M, ζ, hζ, hθ: a common multiple M of the twist order from ns_formula and of s, with ζ = exp(2πi/M). Take M = lcm(order, s), or the order times s.
+- c, s, hcs, hs: the squarefree decomposition κ²+4N = c²s, which is elementary.
+- hM_cauchy, the Bruillard–Ng–Rowell–Wang Cauchy theorem, here in the form: every prime dividing the twist order (the FS exponent) divides the norm of the global dimension. For a rank-one extension this norm is N(κ²+4N): dim C = 2N + κ d, and its Galois conjugate is 2N + κ(κ − d). Primes of s divide κ²+4N.
+- mem_θ, mem_d, mem_ν: Ng–Schauenburg Thm 5.5. The twists, the indicators and the dimensions lie in ℚ(ζ_M), the FS-exponent cyclotomic field. Note that dim S X is a root of x² = N + κx, so it lies in ℚ(√(κ²+4N)) ⊆ ℚ(ζ_{4s}) ⊆ ℚ(ζ_M) once 4s ∣ M. If needed, take M divisible by 4s; the existing fields only require s ∣ M.
+- no_nontrivial_selfdual: Ng–Schauenburg Cor 8.2. In a spherical fusion category whose integral full subcategory K has odd dimension N, no nonunit simple of K is self-dual (via ν₂ and the formula ν₂ applied to K's own centre, or Frobenius–Schur/Cauchy parity arguments).
+
+Rules:
+- Do not change any statement or definition anywhere, including CentreData, Gaps.lean and the layer files.
+- No axioms, admit, opaque, implemented_by, native_decide or added hypotheses.
+- Add helper files freely. Everything must build with lake build.
+- If you run out of time, keep completed work building for a "continue".
+- Prove the negation of any statement that is false as formalized, naming the cause.

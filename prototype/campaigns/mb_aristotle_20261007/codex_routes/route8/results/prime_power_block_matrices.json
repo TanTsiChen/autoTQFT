@@ -1,0 +1,67 @@
+[
+  {
+    "N": 2,
+    "q": 3,
+    "block_dimension": 2,
+    "power_traces_by_valuation": [
+      -1
+    ],
+    "checks": [
+      "all cyclic Weyl commutators",
+      "all generator periods",
+      "rotation covariance",
+      "R^q=I",
+      "det R=1",
+      "all nonidentity power traces"
+    ]
+  },
+  {
+    "N": 3,
+    "q": 5,
+    "block_dimension": 9,
+    "power_traces_by_valuation": [
+      -1
+    ],
+    "checks": [
+      "all cyclic Weyl commutators",
+      "all generator periods",
+      "rotation covariance",
+      "R^q=I",
+      "det R=1",
+      "all nonidentity power traces"
+    ]
+  },
+  {
+    "N": 2,
+    "q": 9,
+    "block_dimension": 16,
+    "power_traces_by_valuation": [
+      1,
+      -2
+    ],
+    "checks": [
+      "all cyclic Weyl commutators",
+      "all generator periods",
+      "rotation covariance",
+      "R^q=I",
+      "det R=1",
+      "all nonidentity power traces"
+    ]
+  },
+  {
+    "N": 3,
+    "q": 7,
+    "block_dimension": 27,
+    "power_traces_by_valuation": [
+      -1
+    ],
+    "checks": [
+      "all cyclic Weyl commutators",
+      "all generator periods",
+      "rotation covariance",
+      "R^q=I",
+      "det R=1",
+      "all nonidentity power traces"
+    ]
+  }
+]

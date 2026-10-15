@@ -1,0 +1,18 @@
+{
+  "pid": 68683,
+  "command": [
+    "python",
+    "associator_cubic.py",
+    "--charge",
+    "1",
+    "--no-multiples",
+    "--timeout",
+    "120"
+  ],
+  "status": "sleeping",
+  "cpu_seconds": 93.167009792,
+  "rss_bytes": 35340288,
+  "categorical_or_exclusion_result": false,
+  "interrupt_requested": true,
+  "termination_from_separate_exec": "denied by sandbox"
+}

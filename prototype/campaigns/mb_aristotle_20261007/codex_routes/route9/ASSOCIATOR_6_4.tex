@@ -1,0 +1,361 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,geometry}
+\geometry{margin=1in}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\title{Exact associator constraints for the cyclic near-group parameters (6,4)}
+\author{}
+\date{October 2026}
+\begin{document}
+\maketitle
+
+\section{Checkpoint and scope}
+The cyclic spherical case $(N,k)=(6,4)$ is not settled by this checkpoint.
+No candidate associator has been found. The two dimension values are
+$d=12\pm5\sqrt6$ and, with $t=d^{-1}$, the dimension polynomial is
+$6t^2+24t-1=0$.
+
+The supplied \texttt{NGGroupOutSystem} is a necessary spherical system,
+with independent inverse coefficients and no positivity assumptions.
+The earlier \texttt{branches} routine enumerates covariant Izumi
+representations with a conjugate-index pairing. It does not by itself
+enumerate all spherical recoupling systems. In particular, the proved
+three-Heisenberg rotation decomposition alone does not impose that pairing.
+Any use of the reduced Fourier/reflection equations below is explicitly
+conditional on that presentation until its categorical bridge is proved.
+
+\section{Discrete inventory}
+Write $\zeta=\exp(2\pi i/72)$. The group-channel characters, which must
+not be confused with the multiplicity-space characters, are
+\[
+ \chi_h(g)=\beta_b(g,h)=\zeta^{12bgh},\qquad b\in\{1,5\}.
+\]
+Both values are nondegenerate symmetric bicharacters on $\mathbb Z/6$.
+The two even reference refinements are
+\[
+ a_{b,e}(g)=\zeta^{-6bg^2+36eg},\quad e=0,1,
+ \qquad \chi_r(g)=\zeta^{12q_rg},\quad q_r\in\{0,\ldots,5\}.
+\]
+Set $\gamma_r=6^{-1/2}\sum_g a_{b,e}(g)\chi_r(g)$. Exact cyclotomic
+arithmetic gives $\gamma_r=\zeta^{3j_r}$ for a unique
+$-11\le j_r\le12$. All three rotation choices are
+$c_r=\zeta^{-j_r+24\ell_r}$, $\ell_r=0,1,2$.
+Thus all coefficients, including $d_\pm=12\pm5\sqrt6$, lie in
+$K=\Q(\zeta)$, where $\Phi_{72}(z)=z^{24}-z^{12}+1$.
+This is a coefficient field; unknown tensor entries are allowed in its
+algebraic closure. Restricting all entries to $\Q(\sqrt6)$ would omit
+the necessary character and rotation phases.
+
+For the three-Heisenberg rotation algebra alone there are 18 simple
+six-dimensional modules for each $b$, labelled by $(q,\ell)$. Its
+24-dimensional modules are the multisets of four such labels:
+\[
+ \binom{18+4-1}{4}=5985\quad\hbox{per bicharacter},\qquad11970\quad\hbox{in total}.
+\]
+The file \texttt{rotation\_branches.csv} enumerates precisely these
+multisets, with reference refinement $e=0$. It deliberately does not
+infer an FS pairing from rotation covariance. FS and dimension signs
+are unfiltered annotations, not further classification claims.
+
+For the paired presentation, $q_{\bar r}=-q_r$, $c_{\bar r}=c_r$,
+$\epsilon_r\epsilon_{\bar r}=\epsilon$. At $\epsilon=+1$ a
+self-inverse character ($q=0$ or $3$) contributes a one-dimensional
+summand for each phase; other characters contribute paired summands.
+At $\epsilon=-1$ each self-inverse character also contributes in pairs.
+Signs on a pair may be chosen $(1,\epsilon)$.
+There are 273 positive-FS and 78 negative-FS paired phase branches for
+each fixed bicharacter and even reference refinement, hence 1404 entries
+if both bicharacters and both reference refinements are retained.
+The reference refinements introduce duplicates; these are not counts of
+inequivalent categories.
+
+The rational integrated system has 24 paired character/FS patterns.
+Ten are inconsistent by equalities alone, independently of the dimension
+root, rotation phases, and bicharacter. Each yields $t+2=0$ after a
+rational linear combination. The corresponding five unordered charge
+multisets are
+\[
+0015,\quad1155,\quad1245,\quad2244,\quad2334.
+\]
+This computation does not use nonnegativity. The other fourteen patterns
+pass this linear subsystem; this is not a pentagon solution.
+
+\begin{lemma}[Polynomial certificate for both dimension roots]
+Over any field of characteristic zero, if $h=t+2$, then
+\[
+ 6h^2-(6t^2+24t-1)=25.
+\]
+Consequently $h=0$ and $6t^2+24t-1=0$ are inconsistent.
+\end{lemma}
+\begin{proof}
+Expand the left side. No ordering or choice of embedding is used.
+\end{proof}
+
+\section{Minimal hypotheses for the integrated certificates}
+Write $i=(r,s,t,u)$ and set
+\[
+ P(i)=(s,\bar t,\bar r,u),\qquad
+ Q(i)=(t,\bar s,r,\bar u).
+\]
+We use the algebraic equations (A1),(A4),(A5),(A6),(A7) of
+\texttt{ROUTE\_round2.md}, together with their coefficient-dual equations.
+The coefficient-dual operation inverts root-of-unity coefficients,
+exchanges $b$ with $\check b$, and fixes the parameter $t=d^{-1}$.
+On phase coefficients it acts by $\zeta\mapsto\zeta^{-1}$, which fixes
+$\sqrt6$ and hence either chosen dimension root. It is a substitution
+on equations, not complex conjugation of the unknown coordinates of a solution.
+The reverse coefficients are independent coordinates subject to the
+displayed relations.
+
+\begin{lemma}[Bilinear integrated invariance]
+Let $F^\pm_{gh}=6^{-1/2}\beta(g,h)^{\pm1}$. Suppose for each index $i$
+and some nonzero $\lambda_i(g),\mu_i(g)$,
+\begin{align*}
+ (F^+b_i)(g)&=\lambda_i(g)b_{P(i)}(g),&
+ (F^-\check b_i)(g)&=\lambda_i(g)^{-1}\check b_{P(i)}(g),\\
+ \check b_i(g)&=\mu_i(g)b_{Q(i)}(-g),&
+ b_i(g)&=\mu_i(g)^{-1}\check b_{Q(i)}(-g).
+\end{align*}
+Then $v_i=\sum_g b_i(g)\check b_i(g)$ satisfies
+$v_i=v_{P(i)}=v_{Q(i)}$.
+\end{lemma}
+\begin{proof}
+Character orthogonality gives $(F^+)^T F^-=I$, so the first two equations
+and bilinear Parseval give $v_i=v_{P(i)}$. Multiplying the last two
+equations and replacing $g$ by $-g$ gives the other equality.
+No positivity, Cauchy--Schwarz inequality, (A8), or (A9) is used.
+\end{proof}
+
+The selection rule kills any orbit containing an index for which
+$q_r+q_s\ne q_t+q_u$ modulo 6. Sum the diagonal entries of (A4),(A5)
+over $g$. For each surviving orbit introduce one variable; the resulting
+rational matrix is
+\[
+ A v=\mathbf1-t\delta,\qquad
+ \delta_{4s+u}=\delta_{16+4s+u}=[s=u].
+\]
+Columns count occurrences in the two sums
+$\sum_{r,t}v_{rstu}$ and $\sum_{s,u}v_{rstu}$.
+Every matrix, orbit list, and certificate below is saved in
+\texttt{integrated\_patterns.json}. For every passing pattern that file
+instead contains rational vectors $v_0,v_1$ with
+$Av_0=\mathbf1$ and $Av_1=-\delta$.
+
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Ordered charges & $\epsilon=+1$ phases & $\epsilon=-1$ phases & Integrated result\\
+\midrule
+0000&15&6&passes\\
+0003&30&0&passes\\
+0015&18&9&excluded\\
+0024&18&9&passes\\
+0033&36&9&passes\\
+0153&27&0&passes\\
+0243&27&0&passes\\
+0333&30&0&passes\\
+1515&6&6&excluded\\
+1524&9&9&excluded\\
+1533&18&9&passes\\
+2424&6&6&excluded\\
+2433&18&9&excluded\\
+3333&15&6&passes\\
+\bottomrule
+\end{tabular}
+\end{center}
+Counts are per fixed $(b,e)$ and include all mixed rotation phases.
+Multiply by four for the deliberately redundant full inventory.
+There are 384 excluded and 1020 passing entries; both dimension roots
+are covered. ``Passes'' refers only to the stated subsystem.
+
+Here are the sparse rational left-null certificates. A pair $i:c$ means
+$y_i=c$, with omitted entries zero. Row indices start at zero. In all
+ten cases $y^TA=0$, $\sum y_i=2$, and $y^T\delta=-1$.
+\begin{center}\begin{tabular}{lll}
+\toprule
+Charges & FS sign & nonzero entries of $y$\\\midrule
+0015 & $+$ & $2:\tfrac12,6:\tfrac12,10:-1,11:2$\\
+0015 & $-$ & $2:\tfrac12,3:\tfrac12,10:-1,11:2$\\
+1515 & both & $0:-1,1:2,8:-1,9:2$\\
+1524 & both & $0:-1,1:2,8:2,9:-1$\\
+2424 & both & $0:-1,1:2,8:-1,9:2$\\
+2433 & $+$ & $0:-1,1:2,8:\tfrac12,12:\tfrac12$\\
+2433 & $-$ & $0:-1,1:2,8:\tfrac12,9:\tfrac12$\\
+\bottomrule\end{tabular}\end{center}
+Thus $0=y^TAv=2+t$, and the polynomial certificate above finishes each
+exclusion in the conditional presentation.
+All the displayed certificates use rows numbered below 16. Thus the
+exclusions need only diagonal (A4); (A5) was included when computing
+the passing-system witnesses.
+
+\section{Exact phase-dependent linear calculation}
+All 1404 paired entries pass the complete algebraic linear subsystem
+(A1)--(A3),(A6)--(A9) and its coefficient-dual equations.
+This statement holds for every $t$: the affine solution is $t b_0+H z$.
+It does not conflict with the integrated exclusions, which also use
+the diagonal quadratic equations (A4),(A5).
+
+The implementation uses powers of $\zeta_{72}$ to eliminate monomial
+relations, then computes exact kernels over $K$ using PARI.
+Every kernel product is checked to be zero. Trace consistency is checked
+by an exact particular solution and the kernel of the trace matrix.
+The record \texttt{linear\_exact.jsonl} gives the dimension and phase
+exponents of every entry. No floating-point rank decision is used.
+
+\section{Quadratic and cubic scope}
+For $b=1,e=0,\epsilon=+1$, all phase labels zero, the branches $0153$
+and $0243$ have respectively 27 and 29 affine complex coordinates.
+For each dimension root, the full (A4),(A5) polynomials have linear-span
+ranks 62 and 63. Exact moment functionals annihilating all these
+polynomials and taking $1$ to $1$ are saved in
+\texttt{quadratic\_exact.jsonl}. Therefore no constant linear combination
+of those polynomials is a nonzero constant. Their ideals might still
+be the unit ideal; this is not a solution of the quadratic equations.
+
+Four holomorphic starts on each of these branches and each dimension
+root failed to solve the quadratic equations. The best residual norms
+were $0.7889664,1.7923469$ for $0153$ and $0.6994678,1.6960091$ for
+$0243$, in positive/negative dimension order. These local numerical
+failures are not exclusion certificates.
+
+The cubic program forms (A10) with algebraic reverse coefficients and
+performs a bounded linear-span elimination. Its outputs distinguish
+exact truncated moment witnesses, exact unit certificates, and incomplete
+runs. Neither a truncated moment witness nor a failed bounded elimination
+is evidence that the full pentagons have a solution.
+For the positive-root $0153$ branch, all quadratics together with the
+first 128 entries at $h=\ell=0$ have an exact moment witness; their span
+has rank 84. Here the entries are in lexicographic order on
+$(r,u,v,w,p,x)$, and quadratic multiples were not included.
+The stronger attempt including all coordinate multiples of the quadratics
+was interrupted during cubic elimination after substantial coefficient
+growth; it produced no exclusion certificate. No assertion of full
+cubic consistency is made for any target branch.
+An additional full $h=\ell=0$ span attempt did not complete. Its legacy
+process (PID 68683) was sleeping at the final inspection, did not stop
+on interrupts, and could not be terminated from another sandboxed
+execution. This operational state is recorded in
+\texttt{elimination\_process.json}; no mathematical result is attributed
+to that process. Future runs use a separate parent process for the wall
+time limit, with no Python alarm handler inside PARI. The parent timeout
+and control-worker paths were checked successfully.
+
+\section{A uniform conditional character-support obstruction}
+\begin{proposition}[Balanced two-character obstruction]
+Let $N,m$ be positive integers, $k=2m$, and let $\chi$ be a character
+with $\chi^2\ne1$ and $\chi^4\ne1$. Suppose the multiplicity labels
+consist of $m$ copies of $\chi$ and $m$ of $\chi^{-1}$, with the
+involution exchanging the two sets. There is no solution to the
+bilinear integrated system above with dimension
+$d^2=Nk\,d+N$. This holds for both FS signs and both dimension roots.
+\end{proposition}
+\begin{proof}
+Write the two sets of labels as $+$ and $-$. Character selection permits
+exactly the six charge patterns
+\[
+ ++++,quad ----,quad +-+-,\quad +--+,\quad -++-,\quad -+-+.
+\]
+The two bijections $P,Q$ permute these six patterns transitively and
+give bijections of their summation domains; consequently the sum of $v_{rstu}$ in each pattern
+has the same value $S$. Summing the integrated (A4) equations over
+$(s,u)\in +\times-$ gives $S=m^2$. Summing over
+$(s,u)\in +\times+$ gives $2S=m^2-mt$. Hence $t=-m$.
+With $f=Nt^2+2mNt-1$,
+\[
+ N(t+m)^2-f=Nm^2+1\ne0.
+\]
+This contradicts $f=0$. The argument is entirely bilinear.
+\end{proof}
+This is a family theorem about the specified character presentation,
+not an exclusion for all near-group categories with parameters $(N,2m)$.
+It specializes to the repeated-pair $1515$ and $2424$ rows above.
+
+\section{Lemma statements for Lean and missing bridge}
+The existing \texttt{NearGroupIntegrated.lean} already proves the general
+rational left-null-vector criterion and the original four-equation
+certificate. The following specialization consumes the JSON matrices
+directly; its proof is summation followed by the displayed scalar
+polynomial certificate.
+\begin{verbatim}
+theorem z6_integrated_left_null_false
+    {m : Nat} (A : Fin 32 -> Fin m -> Rat)
+    (delta y : Fin 32 -> Rat)
+    (hyA : forall j, (Finset.univ.sum fun i => y i * A i j) = 0)
+    (hy1 : (Finset.univ.sum y) = 2)
+    (hyd : (Finset.univ.sum fun i => y i * delta i) = -1)
+    (d : Complex) (hd : d ^ 2 = 24 * d + 6)
+    (v : Fin m -> Complex)
+    (hv : forall i, (Finset.univ.sum fun j => (A i j : Complex) * v j)
+       = 1 - d⁻¹ * (delta i : Complex)) : False
+\end{verbatim}
+For the uniform support lemma the scalar conclusion has the following
+independent interface.
+\begin{verbatim}
+theorem balanced_two_charge_scalar_false
+    (N m : Nat) (hN : 0 < N) (hm : 0 < m) (t S : Complex)
+    (hcross : S = (m : Complex)^2)
+    (hsame : 2*S = (m : Complex)^2 - (m : Complex)*t)
+    (hdim : (N : Complex)*t^2 + 2*(m : Complex)*(N : Complex)*t - 1 = 0)
+    : False
+\end{verbatim}
+The finite Fourier lemma can be stated over any characteristic-zero
+field with invertible $N$: assume two Fourier matrices $F,H$ satisfy
+$F^T H=I$, and the two paired transformation equations in the lemma.
+Its conclusion is equality of the two coordinatewise bilinear sums.
+No ordered-field or conjugation hypothesis belongs in that interface.
+
+The missing categorical assertion is that every spherical realization
+admits the paired multiplicity basis and the dual-compatible (A1),(A7)
+relations used to form these orbits. The supplied rotation normal form
+does not prove this assertion. The larger \texttt{NGGroupOutSystem}
+uses independent inverse recoupling blocks and has no such orbit axiom.
+Moreover it contains only selected pentagons, so even a solution to that
+structure would still require all omitted pentagons and pivotal data.
+No Lean source theorem or definition was changed, and no new kernel
+verification is claimed here.
+To transfer the 384 exclusions it would suffice to prove the smaller
+bridge giving the paired basis and (A1),(A4),(A6),(A7), with their duals.
+Neither the full (A9) statement nor reconstruction from the reduced
+equations is required for these particular exclusions.
+
+\section{Calibration and reproduction}
+The same exact linear program retains the $\mathbb Z/3+6$ and
+$\mathbb Z/3+3$ branches and agrees with the independent existing
+reduction on their dimensions. All ten equations for the explicit
+$\mathbb Z/3+6$ control pass at 70 digits. The existing exact scalar
+Groebner test and full rank-two pentagons retain their dimension roots.
+The bounded degree-three calculation on $\mathbb Z/3+6$ includes every
+one of its 576 (A10) entries and has an exact moment witness, of rank
+126 as a polynomial linear span. These checks are recorded in
+\texttt{calibration.json} and \texttt{cubic\_n3\_k2\_b1\_a0\_e1\_q00\_c00.json}.
+Independent tensor-contraction checks also cover nontrivial characters,
+both FS signs, both bicharacters, and both refinements. The explicit
+$\mathbb Z/3+6$ control passes all ten equations exactly in its algebraic
+number field. The general fusion-tree verifier checks 89910 pentagon
+entries for that control, and 5346 entries for $\mathbb Z/3+3$ at each
+dimension root. Maximum errors are below $9.4\,10^{-15}$, and the
+specified reverse matrices, independently constructed from reverse
+coefficients, also pass both inverse products. These numerical full-tree
+checks supplement, and are not substituted for, the exact reduced checks.
+
+All runs use \texttt{<local-python-env>}. Reproduction commands from this directory:
+\begin{verbatim}
+<activate the local Python environment>
+python associator_exact.py --inventory
+python associator_linear.py --all
+python associator_quadratic.py
+python associator_cubic.py --control --all-groups
+python associator_cubic.py --charge 1 --no-multiples --cubic-limit 128
+python validate_associator.py
+python associator_ledger.py
+\end{verbatim}
+The exact branch data are in \texttt{results/associator\_6\_4/}.
+The requested per-branch table is \texttt{branch\_table.csv}; it has a
+separate row for each dimension root, 2808 rows in all. ``Excluded'' in
+that table always means excluded in the paired presentation. The broader
+rotation inventory retains its separate scope label.
+The unrestricted spherical case $(6,4)$ remains open. No tensor in this
+round passes the full pentagons, numerically or exactly.
+\end{document}

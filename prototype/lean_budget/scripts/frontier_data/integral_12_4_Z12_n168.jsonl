@@ -1,0 +1,2 @@
+{"N": 12, "k": 4, "K": "pointed (4,)#0 (3,)#0", "n": 168, "eps": 1, "nu2": 1, "ansatz": false, "status": "error TimeoutExpired(['/workspace/request-project/scripts/csearch/bnb', '200000000'], 1500)"}
+{"N": 12, "k": 4, "K": "pointed (4,)#0 (3,)#0", "n": 168, "eps": 1, "nu2": -1, "ansatz": false, "status": "error TimeoutExpired(['/workspace/request-project/scripts/csearch/bnb', '200000000'], 1500)"}

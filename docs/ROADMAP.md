@@ -1725,25 +1725,16 @@ R4/Z14 computations.
 ### MB-L — formal verification of the multiplicity budget
 
 The Lean track under `prototype/lean_budget/` (state in
-[STATUS](../STATUS.md#multiplicity-budget-conjecture-and-its-lean-formalization-2026-09-2829),
-plan in the report's [§11.5](reports/multiplicity-budget-conjecture-2026-09-28.md#115-ordered-lemma-plan))
-proceeds by uniform theorems, not per-ring case studies. Remaining
-boundaries, in order: (1) a human specialist's reading of the categorical
-reduction of the even-parity exclusions (§4.4); (2) the Galois-averaged
-coordinates of roots of unity in `ℚ(√s)` as certificate functionals uniform in
-the modulus, then the tail bound and per-ring certificate checks, so that a
-conditional even-parity exclusion (emptiness of `CentreDataEven`) is
-machine-checked (weak duality, the rational weights and the second-moment
-branch are already proved); (3) a Lean construction of the centre interfaces
-from a spherical realization, extending Mathlib's Drinfeld centre (object,
-monoidal structure, forgetful functor and braiding exist; simples, twists,
-indicators and the induced unit do not), with the divisibility `N ∣ κ` of
-Lemma 4.3 as a prerequisite or an explicit hypothesis of the `CentreDataEven`
-construction; (4) Dong–Schopieray Lemma 4.3 itself. Universal MB remains an open
-conjecture; no item here mints a categorical exclusion by itself.
-Frozen 2026-09-30: the twenty-seven-module state (report §11) is the recorded
-milestone of this track; the boundaries above remain open and are not
-scheduled unless a later decision reopens the track.
+[STATUS](../STATUS.md#multiplicity-budget-conjecture-and-its-lean-formalization-2026-09-28-to-2026-10-15))
+closed on 2026-10-15 by user decision. Everything is proved except the two
+cases of `budget_core_N_ge_five`. For pointed `K`, closing them is equivalent
+to the open nonexistence question for near-group categories `G + m` with
+`m > 2|G|`. Non-pointed `K` beyond `Rep(S3)`, `Rep(Q8)` and `Rep(Dic3)` is
+also open.
+
+Any reopening needs a named mathematical route, not more indicator rounds:
+indicators are exhausted, and the next step needs the cubic pentagon
+relations, starting at `(6, 4)`. Universal MB remains an open conjecture.
 
 ### P1-R — physical repository focus and usability
 

@@ -1,0 +1,495 @@
+{
+  "exact_prime_power_spectral_checks": 2501,
+  "negative_cases": [
+    [
+      2,
+      3,
+      3,
+      1
+    ],
+    [
+      2,
+      6,
+      3,
+      1
+    ],
+    [
+      2,
+      9,
+      3,
+      1
+    ],
+    [
+      2,
+      12,
+      3,
+      1
+    ],
+    [
+      5,
+      3,
+      3,
+      1
+    ],
+    [
+      5,
+      6,
+      3,
+      1
+    ],
+    [
+      5,
+      9,
+      3,
+      1
+    ],
+    [
+      5,
+      12,
+      3,
+      1
+    ],
+    [
+      8,
+      3,
+      3,
+      1
+    ],
+    [
+      8,
+      6,
+      3,
+      1
+    ],
+    [
+      8,
+      9,
+      3,
+      1
+    ],
+    [
+      8,
+      12,
+      3,
+      1
+    ],
+    [
+      11,
+      3,
+      3,
+      1
+    ],
+    [
+      11,
+      6,
+      3,
+      1
+    ],
+    [
+      11,
+      9,
+      3,
+      1
+    ],
+    [
+      11,
+      12,
+      3,
+      1
+    ],
+    [
+      14,
+      3,
+      3,
+      1
+    ],
+    [
+      14,
+      6,
+      3,
+      1
+    ],
+    [
+      14,
+      9,
+      3,
+      1
+    ],
+    [
+      14,
+      12,
+      3,
+      1
+    ],
+    [
+      17,
+      3,
+      3,
+      1
+    ],
+    [
+      17,
+      6,
+      3,
+      1
+    ],
+    [
+      17,
+      9,
+      3,
+      1
+    ],
+    [
+      17,
+      12,
+      3,
+      1
+    ],
+    [
+      20,
+      3,
+      3,
+      1
+    ],
+    [
+      20,
+      6,
+      3,
+      1
+    ],
+    [
+      20,
+      9,
+      3,
+      1
+    ],
+    [
+      20,
+      12,
+      3,
+      1
+    ],
+    [
+      23,
+      3,
+      3,
+      1
+    ],
+    [
+      23,
+      6,
+      3,
+      1
+    ],
+    [
+      23,
+      9,
+      3,
+      1
+    ],
+    [
+      23,
+      12,
+      3,
+      1
+    ],
+    [
+      26,
+      3,
+      3,
+      1
+    ],
+    [
+      26,
+      6,
+      3,
+      1
+    ],
+    [
+      26,
+      9,
+      3,
+      1
+    ],
+    [
+      26,
+      12,
+      3,
+      1
+    ],
+    [
+      29,
+      3,
+      3,
+      1
+    ],
+    [
+      29,
+      6,
+      3,
+      1
+    ],
+    [
+      29,
+      9,
+      3,
+      1
+    ],
+    [
+      29,
+      12,
+      3,
+      1
+    ]
+  ],
+  "scope": "finite audit of the uniform proof, not its replacement",
+  "controls": {
+    "3,1": [
+      {
+        "p": 5,
+        "a": 1,
+        "traces": [
+          0,
+          5
+        ],
+        "multiplicities_by_exponent_valuation": [
+          1,
+          1
+        ]
+      },
+      {
+        "p": 5,
+        "a": 2,
+        "traces": [
+          0,
+          -5,
+          31938720
+        ],
+        "multiplicities_by_exponent_valuation": [
+          1277549,
+          1277548,
+          1277548
+        ]
+      }
+    ],
+    "3,2": [
+      {
+        "p": 5,
+        "a": 1,
+        "traces": [
+          -2,
+          28
+        ],
+        "multiplicities_by_exponent_valuation": [
+          6,
+          4
+        ]
+      },
+      {
+        "p": 7,
+        "a": 1,
+        "traces": [
+          -2,
+          390
+        ],
+        "multiplicities_by_exponent_valuation": [
+          56,
+          54
+        ]
+      },
+      {
+        "p": 5,
+        "a": 2,
+        "traces": [
+          0,
+          -390,
+          7693439131560
+        ],
+        "multiplicities_by_exponent_valuation": [
+          307737565278,
+          307737565200,
+          307737565200
+        ]
+      }
+    ],
+    "2,1": [
+      {
+        "p": 5,
+        "a": 1,
+        "traces": [
+          -1,
+          4
+        ],
+        "multiplicities_by_exponent_valuation": [
+          1,
+          0
+        ]
+      },
+      {
+        "p": 7,
+        "a": 1,
+        "traces": [
+          1,
+          15
+        ],
+        "multiplicities_by_exponent_valuation": [
+          2,
+          3
+        ]
+      },
+      {
+        "p": 5,
+        "a": 2,
+        "traces": [
+          0,
+          -15,
+          2107560
+        ],
+        "multiplicities_by_exponent_valuation": [
+          84303,
+          84300,
+          84300
+        ]
+      }
+    ],
+    "4,1": [
+      {
+        "p": 3,
+        "a": 1,
+        "traces": [
+          1,
+          1
+        ],
+        "multiplicities_by_exponent_valuation": [
+          0,
+          1
+        ]
+      },
+      {
+        "p": 3,
+        "a": 2,
+        "traces": [
+          0,
+          6,
+          204
+        ],
+        "multiplicities_by_exponent_valuation": [
+          22,
+          24,
+          24
+        ]
+      },
+      {
+        "p": 5,
+        "a": 1,
+        "traces": [
+          1,
+          6
+        ],
+        "multiplicities_by_exponent_valuation": [
+          1,
+          2
+        ]
+      },
+      {
+        "p": 7,
+        "a": 1,
+        "traces": [
+          0,
+          35
+        ],
+        "multiplicities_by_exponent_valuation": [
+          5,
+          5
+        ]
+      },
+      {
+        "p": 5,
+        "a": 2,
+        "traces": [
+          0,
+          35,
+          271669860
+        ],
+        "multiplicities_by_exponent_valuation": [
+          10866793,
+          10866800,
+          10866800
+        ]
+      }
+    ],
+    "5,1": [
+      {
+        "p": 7,
+        "a": 1,
+        "traces": [
+          -1,
+          48
+        ],
+        "multiplicities_by_exponent_valuation": [
+          7,
+          6
+        ]
+      }
+    ],
+    "5,8": [
+      {
+        "p": 7,
+        "a": 1,
+        "traces": [
+          -8,
+          829464
+        ],
+        "multiplicities_by_exponent_valuation": [
+          118496,
+          118488
+        ]
+      }
+    ],
+    "6,4": [
+      {
+        "p": 7,
+        "a": 1,
+        "traces": [
+          -4,
+          38412
+        ],
+        "multiplicities_by_exponent_valuation": [
+          5488,
+          5484
+        ]
+      }
+    ]
+  },
+  "N6_k4_local": {
+    "necessary_modulus_divisor": 240,
+    "scope": "local conductor and E3,E4,E5,E6 spectra; no full inventory witness",
+    "nu3": "6",
+    "nu4": "4",
+    "nu5": "2",
+    "nu6": "12+I*sqrt(3)",
+    "E4_counts": [
+      154,
+      150,
+      139,
+      139
+    ],
+    "E5_Heisenberg_phase_counts": [
+      80,
+      78,
+      78,
+      78,
+      78
+    ],
+    "E6_positive_counts": [
+      57188,
+      57109,
+      57108
+    ],
+    "E6_negative_counts": [
+      56970,
+      56902,
+      56903
+    ]
+  }
+}

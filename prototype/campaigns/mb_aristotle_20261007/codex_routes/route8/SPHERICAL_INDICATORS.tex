@@ -1,0 +1,796 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,geometry}
+\geometry{margin=1in}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Spherical rotations and finite coend obstructions}
+\author{}
+\date{Round 7, October 2026}
+\begin{document}
+\maketitle
+
+The theorem \texttt{budget\_core\_N\_ge\_five} remains open.
+This record distinguishes proofs for spherical categories, finite algebraic
+lemmas with explicit hypotheses, and obligations not present in the supplied
+\texttt{NGDimSystem}. No new Lean verification is claimed.
+
+\section{The exact logical boundary}
+The supplied \texttt{NGDimSystem} contains invertible recoupling blocks,
+some mixed pentagons, nondegenerate rigidity pairings, and the irrational
+dimension relation. It does not contain all group-output pentagons or a
+construction of a pivotal category and its centre. Thus a theorem about
+actual spherical categories is not automatically an emptiness theorem for
+this structure.
+
+\begin{lemma}[\texttt{degree\_equations\_have\_tautological\_solutions}]
+Let $(d_c)_{c\in I}$ be any finite family of positive integers, let
+$N=\sum_c d_c^2$, and let $\kappa=Nk$ for a nonnegative integer $k$.
+Then $n_c=d_c$, $b_c=kd_c$, and $\sigma=\mathrm{id}$ satisfy
+\[
+ n_{\sigma(c)}=d_c,\qquad Nb_c=\kappa n_c,
+ \qquad\sum_c n_cb_c=\kappa.
+\]
+\end{lemma}
+\begin{proof}
+Substitution and $\sum_c d_c^2=N$.
+\end{proof}
+Consequently none of the five representation degree lists is excluded by
+these integer equations alone. The essential additional statement concerns
+the algebra of the particular absorption fiber functor.
+
+\section{The spherical third-rotation bridge}
+Put $T=\operatorname{Hom}(X,X^2)$, $\dim T=Nk$. The spherical
+Heisenberg construction supplies a nondegenerate symmetric bicharacter
+$\beta$ on $G$ and operators $V_g,U_g$ in the convention
+\[
+ U_gV_h=\beta(h,g)V_hU_g,\qquad
+ V_g e_x=\beta(g,x)e_x,\qquad U_g e_x=e_{x-g}.
+\]
+Let $R$ denote the actual pivotal third rotation, transferred from
+$\operatorname{Hom}(1,X^3)$ to $T$ by Frobenius reciprocity. Its trace is
+$\nu_3(X)$ and $R^3=1$ in a pivotal category. The specific
+compatibility is
+\begin{equation}\label{covariance}
+ \boxed{R^{-1}V_gR=U_g\quad(g\in G).}\tag{RotCov}
+\end{equation}
+This is an equality for the \emph{same} absorption operators and the
+\emph{same} pivotal structure. The following two-bend calculation proves
+it for spherical categories. It does not construct a pivotal structure
+from the weaker bare \texttt{NGDimSystem}.
+
+\begin{lemma}[\texttt{spherical\_rotation\_covariance}]
+Strictify a complex linear pivotal fusion category, let $X$ be simple
+and self-dual, and choose
+the right duality transported along an isomorphism $X\simeq X^*$:
+\[
+ \eta:1\longrightarrow X X,\qquad e:X X\longrightarrow1.
+\]
+These satisfy both snake identities; the loop is $\epsilon d$, not
+necessarily $d$, where $\epsilon$ is the self-duality sign. For an
+invertible $g$ and an isomorphism $f_g:gX\to X$, define the typed maps
+\begin{align*}
+ p_g&=(1_g\otimes e)(f_g^{-1}\otimes1_X):XX\longrightarrow g,\\
+ u_g&=(1_X\otimes p_g)(\eta\otimes1_X):X\longrightarrow Xg,\\
+ U_g(t)&=(1_X\otimes f_g)(u_g\otimes1_X)t,\\
+ V_g(t)&=(f_g\otimes1_X)(1_g\otimes t)f_g^{-1},\\
+ R_0(t)&=(e\otimes1_X\otimes1_X)(1_X\otimes t\otimes1_X)
+                                      (1_X\otimes\eta).
+\end{align*}
+Then $R_0 U_g=V_g R_0$. For the canonical pivotal rotation on $T$,
+$R=\epsilon R_0$ in this convention, hence $R^{-1}V_gR=U_g$.
+\end{lemma}
+\begin{proof}
+The snake identity gives the only mate-sliding identity needed:
+\begin{equation}\label{mate}
+ (e\otimes1_g)(1_X\otimes u_g)=p_g
+                              =(1_g\otimes e)(f_g^{-1}\otimes1_X).
+\end{equation}
+All terms here are maps $XX\to g$. Expand $R_0(U_gt)$ and commute
+operations on disjoint tensor factors. One obtains
+\begin{align*}
+ R_0(U_gt)
+ &=(f_g\otimes1_X)
+   \bigl(((e\otimes1_g)(1_X\otimes u_g))\otimes1_X\otimes1_X\bigr)
+       (1_X\otimes t\otimes1_X)(1_X\otimes\eta)\\
+ &=(f_g\otimes1_X)(1_g\otimes e\otimes1_X\otimes1_X)
+       (f_g^{-1}\otimes1_X\otimes1_X\otimes1_X)
+       (1_X\otimes t\otimes1_X)(1_X\otimes\eta)\\
+ &=(f_g\otimes1_X)(1_g\otimes R_0(t))f_g^{-1}=V_g(R_0t).
+\end{align*}
+The second equality is \eqref{mate}; the third is tensor functoriality.
+To identify the rotation, use the two Frobenius bijections
+\[
+ L:T^\vee\to T,\quad L(p)=(p\otimes1_X)(1_X\otimes\eta),\qquad
+ B:T\to T^\vee,\quad B(t)=(e\otimes1_X)(1_X\otimes t).
+\]
+Their composite is exactly $R_0$. Substitution in the pivotal definition
+of third rotation inserts the comparison of $X\simeq X^*$ with its
+pivotal dual. For a simple self-dual $X$ that comparison is the scalar
+$\epsilon$, giving $R=\epsilon LB$. This is also why using only an
+unoriented bend can give a wrong sign when $\epsilon=-1$.
+The scalar cancels from covariance; the canonical pivotal theorem gives
+$R^3=1$.
+
+In coordinates, take inclusions $t_i:X\to X^2$ and composition-dual
+projections $\widehat t_i:X^2\to X$ with
+$\widehat t_i t_j=\delta_{ij}1_X$. The coefficients of $L$ use
+$\widehat t_i$ and those of $B$ use $t_i$. Their matrix product computes
+$R_0$. There is no antilinear identification of $T$ and $T^\vee$ and no
+entrywise conjugation. The displayed proof works before any bases are chosen.
+\end{proof}
+
+The $u_g$ above is precisely the cup-normalized right absorption of the
+spherical Heisenberg construction: taking the mate of $f_g^{-1}$ gives
+$(1_X\otimes f_g)(u_g\otimes1_X)\eta=\eta$. Coherent left absorption
+gives coherent right absorption by these same mate bijections. The Weyl
+relation and nondegeneracy are the spherical absorption results of round 2.
+Symmetry of their bicharacter can also be checked without an adjoint:
+take the dual of the mixed left/right absorption commutation relation,
+use that $u_g$ is the mate of $f_g^{-1}$, and invert the two absorption
+isomorphisms. The relation with $g,h$ exchanged has the same scalar.
+Thus the lemma uses the established spherical Heisenberg data in its
+compatible normalization, not a new unitarity hypothesis.
+
+\begin{lemma}[\texttt{algebraic\_three\_heisenberg\_normal\_form}]
+Let $G$ be finite abelian of order $N$, $s\in\C$ with $s^2=N$, and
+$\beta:G\times G\to\C^\times$ a nondegenerate symmetric bicharacter.
+Let $V,U$ be representations on a complex vector space $T$ of dimension
+$Nk$, with $U_gV_h=\beta(h,g)V_hU_g$. Suppose $R^3=1$ and
+$R^{-1}V_gR=U_g$. Choose an even quadratic refinement $a_0$ of $\beta$.
+There is a decomposition into $k$ invariant $N$-dimensional blocks such
+that, on block $r$, for a character $\chi_r$ and a nonzero $c_r$,
+\begin{align*}
+ a_r(g)&=a_0(g)\chi_r(g),&
+ c_r^3\sum_g a_r(g)&=s,\\
+ R_r[g,h]&=\frac{c_r}{s}a_r(g)\beta(g,h)^{-1}.&&
+\end{align*}
+No pairing between $\chi$ and $\chi^{-1}$ is needed for this conclusion.
+\end{lemma}
+\begin{proof}
+Set $v_0=V$, $v_1=U$, $v_2=R^{-1}UR$. Conjugating the Weyl relation
+by $R$ gives all three relations
+$v_{i+1}(g)v_i(h)=\beta(h,g)v_i(h)v_{i+1}(g)$, with indices modulo 3.
+Let $\mathscr H$ be the universal unital complex algebra with these
+relations. It is spanned by the $3N^3$ ordered monomials
+$v_0(g)v_1(h)v_2(l)R^j$, $0\le j<3$. The given $T$ is a module
+over this universal algebra, which need not act faithfully on $T$.
+
+For any quadratic refinement $a$ define $A=\operatorname{diag}(a)$ and
+$\mathcal F[g,h]=s^{-1}\beta(g,h)^{-1}$. Character orthogonality gives
+$\mathcal F^{-1}[g,h]=s^{-1}\beta(g,h)$. Put $S_a=\sum_g a(g)$.
+Direct translation of a summation variable gives
+\[
+ \sum_h a(h)\beta(g,h)^{-1}=S_a a(g)^{-1},\qquad
+ \Big(\sum_g a(g)\Big)\Big(\sum_g a(g)^{-1}\Big)=N.
+\]
+In particular $S_a\ne0$. Matrix multiplication, with inverses throughout,
+gives
+\[
+ \mathcal F A\mathcal F=(S_a/s)A^{-1}\mathcal F^{-1}A^{-1},
+ \qquad (A\mathcal F)^3=(S_a/s)I.
+\]
+Thus $R=cA\mathcal F$, $c^3S_a=s$, defines a representation of the
+displayed algebra on $\C^G$. The diagonal and shift matrices generate
+$M_N(\C)$: the Fourier character projections give each coordinate
+projection, and shifts give every matrix unit. These representations are
+irreducible. Two equivalent ones have an intertwiner commuting with all
+these matrix units, hence scalar, and then their matrices $cA\mathcal F$
+coincide. Evaluating $a(0)=1$ shows that $c$ and then $a$ coincide.
+
+There are $N$ refinements, differing by a character, and three choices of
+$c$ for each. The semisimple quotient therefore has at least $3N$ distinct
+simple modules of dimension $N$. Its dimension is at least $3N^3$, whereas
+the entire algebra has dimension at most $3N^3$. Equality proves that the
+algebra is the product of these matrix algebras, with zero radical. This
+proves the claimed decomposition without an appeal to a $*$-algebra.
+An even refinement can be constructed on cyclic factors and extended
+using the off-diagonal bicharacter; it is only used to label the characters.
+\end{proof}
+
+\begin{lemma}[\texttt{third\_block\_trace\_norm}]
+In the preceding lemma set $r_3=|G[3]|$, $\omega^2+\omega+1=0$,
+$\omega\ne1$, and $\gamma_r=\tr R_r$. Write
+$\gamma_r=x_r+y_r\omega$ with $x_r,y_r\in\Z$. Then
+\[
+ \gamma_r=\frac{c_r}{s}\sum_g a_0(g)^3\chi_r(g),\qquad
+ x_r^2-x_ry_r+y_r^2=
+ \begin{cases}r_3&\chi_r|_{G[3]}=1,\\0&\text{otherwise}.\end{cases}
+\]
+If $3\nmid N$, then $\gamma_r$ is one of
+$\{1,\omega,\omega^2\}$ for $N\equiv1\pmod3$, and one of
+$\{-1,-\omega,-\omega^2\}$ for $N\equiv2\pmod3$.
+\end{lemma}
+\begin{proof}
+Evenness gives $\beta(g,g)^{-1}=a_0(g)^2$, proving the trace formula.
+Put $f(g)=a_0(g)^3\chi_r(g)$. Its polarization is $\beta^3$,
+whose radical is $G[3]$. Taking the trace of the \emph{inverse} matrix gives
+\[
+ \tr R_r^{-1}=\frac{c_r^{-1}}s\sum_g f(g)^{-1},\qquad
+ (\tr R_r)(\tr R_r^{-1})=\frac1N\sum_{g,h}f(g)f(h)^{-1}
+ =\sum_{t\in G[3]}f(t).
+\]
+Here $a_0(t)^3=1$ on $G[3]$, so the last sum is the character sum in
+the statement. As $R_r^3=1$, its eigenvalue multiplicities are integers
+$m_0,m_1,m_2\ge0$ summing to $N$. Therefore
+$x=m_0-m_2$, $y=m_1-m_2$, and
+$\tr R_r^{-1}=x+y\omega^2$. Their product is $x^2-xy+y^2$.
+When it is 1, the only integer solutions give the six Eisenstein units.
+The reduction $\omega\mapsto1$ modulo $1-\omega$ sends the trace to
+$N\pmod3$ and determines the sign. All of this uses inverse operators
+and integer arithmetic, never entrywise conjugation or a positive form.
+\end{proof}
+
+In particular, the round-6 exclusion extends to \emph{all character
+branches of spherical categories}, using the preceding covariance proof.
+Only the interpretation in terms of multiplicities of $C$ itself was
+special to the trivial-character branch.
+
+\section{Joint moments, the inventory, and Galois transport}
+Write $\kappa=Nk$, $d^2=N+\kappa d$, $\delta=2d-\kappa$,
+$D=N+d^2$, and $\Delta=\delta^2=\kappa^2+4N$.
+Let $M$ be the least common multiple of the centre twist orders and
+$L=\Q(\zeta_M)$. The centre formula gives $\nu_M(Y)=\dim Y$;
+since pivotal $M$-rotation has $M$th roots as eigenvalues, this places
+$d$ and $\delta$ in $L$. Applying the same statement to invertible
+objects shows that the exponent of $G$ divides $M$.
+For the pointed integral part put $t_j=|G[j]|$.
+For a centre simple $Z$, let $\dim Z=a_Z+b_Zd$ and write its twist
+as $\theta_Z$. The established centre identities give
+\begin{equation}\label{moment}
+ \sum_Za_Z^2\theta_Z^j=2Nt_j,\quad
+ \sum_Za_Zb_Z\theta_Z^j=\kappa t_j,\quad
+ B_j:=\sum_Zb_Z^2\theta_Z^j
+ =\delta\left(\nu_j-\frac{k t_j}{2}\right)+\frac{\kappa k t_j}{2}.
+\end{equation}
+The last equality follows directly from $D\nu_j=\kappa t_j+dB_j$.
+
+To use the inventory without guessing individual twists, denote the
+twists of the two singleton lifts by $\alpha_g^+,\alpha_g^-$, those of
+the pair lifts by $\eta_{gh}$, and those of pure-$X$ lifts by $\tau_p$.
+Then the three left sides in \eqref{moment} are exactly
+\begin{align*}
+ A^{(2)}_j&=\sum_g((\alpha_g^+)^j+(\alpha_g^-)^j)
+                 +4\sum_{g<h}\eta_{gh}^j,\\
+ A^{(1,1)}_j&=\sum_g\bigl(b_g(\alpha_g^+)^j+(k-b_g)(\alpha_g^-)^j\bigr)
+                 +2k\sum_{g<h}\eta_{gh}^j,\\
+ B_j&=\sum_g\bigl(b_g^2(\alpha_g^+)^j+(k-b_g)^2(\alpha_g^-)^j\bigr)
+                 +k^2\sum_{g<h}\eta_{gh}^j+\sum_p b_p^2\tau_p^j.
+\end{align*}
+The inventory alone does not determine these individual twists. In
+particular, one must not discard the last sum at $j=3,4,6$.
+
+\begin{lemma}[\texttt{all\_moment\_galois\_transport}]
+Let $u$ be prime to $M$, and let $\sigma_u(\zeta_M)=\zeta_M^u$.
+Put $\chi_\Delta(u)=\sigma_u(\delta)/\delta\in\{1,-1\}$. For every $j$,
+\begin{equation}\label{galois}
+ \boxed{\nu_{uj}=\chi_\Delta(u)\sigma_u(\nu_j)
+              +(1-\chi_\Delta(u))\frac{k t_j}{2}.}
+\end{equation}
+Indices on centre moments can be read modulo $M$.
+\end{lemma}
+\begin{proof}
+The integers $b_Z$ give $B_{uj}=\sigma_u(B_j)$. Also $t_{uj}=t_j$,
+since the exponent of $G$ divides $M$. Apply $\sigma_u$ to \eqref{moment}
+and cancel the nonzero $\delta$.
+\end{proof}
+This differs from the incorrect rule $\nu_{uj}=\sigma_u(\nu_j)$:
+the correction term is essential when the dimension roots are exchanged.
+
+\begin{theorem}[\texttt{all\_character\_third\_obstruction}]
+Assume (RotCov), the centre moments, and the Cauchy prime-support theorem.
+Let $k>0$ and let $p_j$ count the $N$-dimensional blocks with trace
+$\omega^j$ (if $N\equiv1$) or $-\omega^j$ (if $N\equiv2$), so
+$p_0+p_1+p_2=k$. Let $\epsilon=\nu_2(X)\in\{1,-1\}$.
+The following conclusions hold:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+case & $\nu_3$ & block counts & $\nu_6$\\
+\midrule
+$N\equiv1\ (3),\ 3\mid k$ & $0$ & $p_0=p_1=p_2=k/3$ & $\epsilon$\\
+$N\equiv1\ (3),\ 3\nmid k$ & $k$ & $(p_0,p_1,p_2)=(k,0,0)$ & $k t_2-\epsilon$\\
+$N\equiv2\ (3),\ 3\mid k$ & $k$ & impossible & $k t_2-\epsilon$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+\begin{proof}
+The prime support of $M$ is contained in that of $N(k^2N+4)$.
+In these three cases $3\nmid M$ and $\chi_\Delta(3)$ is respectively
+$+1,-1,-1$, by the quadratic cyclotomic character (the discriminant
+modulo 3 is respectively $1,2,2$). Apply \eqref{galois} at $j=1,2$,
+using $\nu_1=0$, $t_1=1$, and $\nu_2=\epsilon$.
+Comparison of the coefficients of $1,\omega$ gives the first two rows.
+In the last row, $-(p_0+p_1\omega+p_2\omega^2)=k$ forces
+$p_1=p_2$, $p_2-p_0=k$, and then $3p_0=-k$, impossible.
+\end{proof}
+
+\subsection{What can be said at the ramified third moment}
+Let $f$ be the positive fundamental discriminant of $\Q(\sqrt\Delta)$.
+For a quadratic field, $\chi_\Delta$ means its primitive character of
+conductor $f$, not the squarefree radicand with an unspecified 2-part.
+The following results use the explicit extra condition $v_3(M)=1$.
+It has not been established for a general near-group centre.
+
+\begin{lemma}[\texttt{ramified\_third\_sixth\_trace}]
+Assume $M=3m$, $3\nmid m$. Choose $u\equiv1\pmod m$,
+$u\equiv-1\pmod3$. Let $\iota$ be the field involution
+$\omega\mapsto\omega^2$. If $3\mid f$, then
+\[
+ \nu_3+\iota(\nu_3)=k t_3,\qquad
+ \nu_6+\iota(\nu_6)=k t_6.
+\]
+If $3\nmid f$, then $\nu_3,\nu_6$ are rational integers.
+\end{lemma}
+\begin{proof}
+The automorphism fixes $\zeta_M^3$ and $\zeta_M^6$, while acting as
+$\iota$ on the indicator fields $\Q(\zeta_3)=\Q(\zeta_6)$.
+Its quadratic character is $-1$ exactly when $3\mid f$, because its
+other prime components are trivial and the quadratic character at 3 is
+the nontrivial one modulo 3. Apply \eqref{galois}. In the other case the
+indicators are fixed by $\iota$ and are rational algebraic integers.
+\end{proof}
+
+\begin{proposition}[\texttt{ramified\_block\_restrictions}]
+Assume also (RotCov), $k>0$, and $3\mid f$.
+\begin{enumerate}
+\item If $t_3\ge9$, then $v_3(M)=1$ is impossible. Thus $9\mid M$.
+\item If $t_3=3$ and $v_3(M)=1$, every block has
+$\chi_r|_{G[3]}=1$ and trace $1-\omega$ or $2+\omega$.
+\item If $N\equiv2\pmod3$, $3\nmid k$, and $v_3(M)=1$, every block
+has trace $-\omega$ or $-\omega^2$; none has trace $-1$.
+\end{enumerate}
+If $3\nmid f$ in the last arithmetic case, $\nu_3$ is instead an integer
+of the form $-k+3p$, $0\le2p\le k$.
+\end{proposition}
+\begin{proof}
+Write a block trace as $x+y\omega$. Its trace under $1+\iota$ is
+$s_r=2x-y$, and $s_r^2+3y^2$ is either $4t_3$ or zero.
+The ramified identity requires $\sum_r s_r=kt_3$.
+If $t_3\ge9$, then $s_r\le2\sqrt{t_3}<t_3$ for every block, a
+contradiction. If $t_3=3$, the integer solutions of norm 3 have
+$s_r\le3$; equality is attained exactly at $(x,y)=(1,-1),(2,1)$.
+All blocks must attain equality. If $3\nmid N$ and $N\equiv2$, the
+three possible block traces have $s_r=-2,1,1$, proving the third assertion.
+In the unramified field case, rationality gives equal counts of
+$-\omega,-\omega^2$, hence $\nu_3=-k+3p$.
+\end{proof}
+These are additional necessary restrictions in the two residue families
+left by round 6. They do not exclude those families without a twist
+exponent bound. In particular, $3\mid\Delta$ does not imply $3\mid f$.
+
+\subsection{Second and fourth moments and the 2-part of the conductor}
+\begin{lemma}[\texttt{second\_moment\_conductor\_doubling}]
+Suppose $k\ge3$, $\epsilon=\pm1$, and the moment identities hold.
+Then $M$ is even and $f\mid M/2$, so $2f\mid M$.
+\end{lemma}
+\begin{proof}
+If $M$ is odd, 2 is a unit, and \eqref{galois} at $j=1$ would give
+$\nu_2\in\{0,k\}$, impossible. Since $k t_2\ge3$,
+$\epsilon-k t_2/2\ne0$. Solving \eqref{moment} at $j=2$ for $\delta$
+shows that $\delta\in\Q(\zeta_{M/2})$. The conductor of its quadratic
+field therefore divides $M/2$.
+\end{proof}
+At $\Z/3+6$, $k=2$, $t_2=1$, $\epsilon=1$, and the coefficient
+just cancelled is \emph{zero}. The control is a necessary exception.
+
+The fourth moment always says
+\[
+ B_4=\delta(\nu_4-k t_4/2)+\kappa k t_4/2,
+ \qquad \nu_4\in\Z[i].
+\]
+For any unit $u$ of $M$, \eqref{galois} gives the exact constraint on
+$\nu_{4u}$. If $4u\equiv4\pmod M$, $u\equiv1\pmod4$, and
+$\chi_\Delta(u)=-1$, this forces $2\nu_4=k t_4$; if
+$4u\equiv-4\pmod M$ with the same other hypotheses, it forces
+$\nu_4+\iota_4(\nu_4)=k t_4$, where $\iota_4(i)=-i$.
+These statements require the displayed congruences. They cannot be used
+with a merely hypothetical upper bound on the 2-part of $M$.
+
+\section{Fourth and sixth rotations as finite spectral constraints}
+No Izumi normal form is required in this section. For an endomorphism
+with roots of unity as eigenvalues, an inverse trace denotes the
+cyclotomic involution of its trace, not an adjoint operation on the category.
+
+\begin{lemma}[\texttt{block\_rotation\_traces}]
+For a spherical near-group category with $\kappa=Nk$ and
+$\epsilon=\nu_2(X)$, let $E_n$ act on $\operatorname{Hom}(1,X^n)$.
+Then
+\begin{align*}
+ \dim E_4&=N+\kappa^2,&\tr E_4^2&=t_2+\kappa\epsilon,\\
+ \dim E_6&=N^2+3N\kappa^2+\kappa^4=:L_6,\\
+ \tr E_6^2&=t_3+\kappa\nu_3,&
+ \tr E_6^3&=\kappa t_2+(N+\kappa^2)\epsilon=:H_6.
+\end{align*}
+Also $E_4^4=1$ and $E_6^6=1$.
+\end{lemma}
+\begin{proof}
+Rotating two adjacent strands is rotation of the block $X^2$, so
+$\tr E_6^2=\nu_3(X^2)$ and $\tr E_4^2=\nu_2(X^2)$.
+Similarly $\tr E_6^3=\nu_2(X^3)$. Additivity of pivotal indicators,
+$X^2=\sum_g g+\kappa X$, and
+$X^3=\kappa\sum_g g+(N+\kappa^2)X$ give the traces. Repeated
+multiplication in this fusion ring gives the displayed dimensions.
+\end{proof}
+
+\begin{lemma}[\texttt{fourth\_sixth\_spectral\_feasibility}]
+Put $\nu_4=u+iv$ with integers $u,v$, and $H_4=t_2+\kappa\epsilon$,
+$L_4=N+\kappa^2$. An order-four operator with these power traces exists
+if and only if the following four numbers are nonnegative integers:
+\[
+ \frac{L_4+H_4+2u}{4},\quad\frac{L_4+H_4-2u}{4},\quad
+ \frac{L_4-H_4+2v}{4},\quad\frac{L_4-H_4-2v}{4}.
+\]
+For order six write $\nu_3=a+b\omega$, $\nu_6=x+y\omega$ with integer
+coefficients, and put $U=t_3+\kappa a$, $V=\kappa b$. Define
+\begin{align*}
+ s_0&=(L_6+2U-V)/3,&s_1&=(L_6-U-V)/3,&s_2&=(L_6-U+2V)/3,\\
+ r_0&=(H_6+2x-y)/3,&r_1&=(H_6-x+2y)/3,&r_2&=(H_6-x-y)/3.
+\end{align*}
+An order-six operator with the required traces exists if and only if
+all $(s_j+r_j)/2,(s_j-r_j)/2$ are nonnegative integers. These are the
+multiplicities of $+\omega^j,-\omega^j$ respectively.
+\end{lemma}
+\begin{proof}
+Solve the integer linear equations for the eigenvalue multiplicities.
+For six, if $n_j^\pm$ are the multiplicities, then $s_j=n_j^++n_j^-$,
+$r_j=n_j^+-n_j^-$. Squaring $\omega^j$ changes its exponent to $2j$,
+while cubing $\pm\omega^j$ gives $\pm1$. The two trace equations and
+the dimension give the stated formulas. Conversely a diagonal matrix
+with these multiplicities has every required trace.
+\end{proof}
+These are spectral tests, not a simultaneous associator reconstruction.
+The round-6 zero-block expression for $\nu_4$ remains conditional on its
+stronger Fourier/reflection hypotheses. Those hypotheses have not been
+derived spherically here, and are unnecessary for the present spectral tests.
+For example, the finite tests admit $(N,k,t_2,t_3)=(5,8,1,1)$ with
+$(\nu_3,\nu_4,\nu_6)=(-8,1,1)$, and $(9,4,1,9)$ with
+$(\nu_3,\nu_4,\nu_6)=(0,1,3)$. In the second example the third-block
+trace zero is available from characters nontrivial on $G[3]$ for
+$G=(\Z/3)^2$. Both examples obey the rationality restriction at a
+third-prime local Galois action with $3\nmid f$. Exact nonnegative
+integer eigenvalue multiplicities are saved in the finite-check output.
+No solution of all centre moments or all associator equations at these
+parameters is asserted.
+
+\section{Exact calibration on $\Z/3+6$}
+In this section use $q=\sqrt3$, $y^4=1/192$, $q=24y^2$,
+$K=\Q(i,y)$, $d=3+2q$, $a=(1,\omega,\omega)$,
+$\omega=(-1+iq)/2$, and $c=(q-i)/2$. Start with the exact $x=0$
+control already verified against Izumi's polynomial equations in round 6.
+Rescale every inclusion $g\to X^2$ by $\sqrt d$ and its
+composition-dual projection by $1/\sqrt d$. The resulting complete
+associator and reverse associator have entries in $K$; the square root
+has disappeared from their entries. This assertion is about the new gauge,
+not the normalized gauge in the previous note.
+
+The exact check constructs both arrays and verifies $FM=MF=I$ in all
+$39\times39$ entries. The group-output associator gives the $6\times6$
+third rotation $R$. It verifies $R^3=I$ and (RotCov) entry by entry.
+For $n=2,3,4,6$, it re-associates a left comb to
+$(\text{first leaf})\otimes(\text{remaining left comb})$ and bends the
+first leaf to the end. In the FS-positive control this last bend has
+coefficient 1. The trace is evaluated by summing its diagonal entries,
+with all intermediate multiplicity labels retained.
+\[
+ \boxed{\nu_2=1,\quad\nu_3=3-i\sqrt3,\quad\nu_4=1+2i,\quad\nu_6=3.}
+\]
+The respective rotation dimensions are $1,6,39,1629$. In particular,
+$\nu_6$ was computed from the associator rather than guessed from the
+centre moments. As an orientation check, the computations reproduce
+both exact traces from round 6.
+
+The sixth-power traces inferred from the proved block-rotation identity
+are
+\[
+ (\tr E_6^j)_{j=0}^5=(1629,3,21-6i\sqrt3,45,21+6i\sqrt3,3).
+\]
+The corresponding multiplicities, in the order $+\omega^0,+\omega^1,
++\omega^2,-\omega^0,-\omega^1,-\omega^2$, are
+\[
+ (287,278,272,270,264,258).
+\]
+These multiplicities are inferred from the traces; no full exact
+$1629\times1629$ matrix power computation is claimed.
+
+Every automorphism of $K$ is $i\mapsto\varepsilon_i i$,
+$y\mapsto i^r y$, where $\varepsilon_i=\pm1$, $0\le r<4$.
+The script checks the primitive-element polynomial for all eight maps
+and checks (RotCov) and $R^3=I$ after each map. Their images are
+\[
+ d\mapsto3+2(-1)^r\sqrt3,\quad
+ \nu_3\mapsto3-\varepsilon_i(-1)^r i\sqrt3,\quad
+ \nu_4\mapsto1+2\varepsilon_i i,\quad \nu_6\mapsto3.
+\]
+All inverse and coherence identities transport algebraically with the
+independent reverse coefficients. A positive-real embedding of $y$ and
+its complex conjugate must not be reimposed after this transport.
+
+\subsection{A calibrated inventory moment witness, with a scope warning}
+The computed indicators force
+\[
+ B_1=6-4\sqrt3,\quad B_2=6,\quad B_3=18-12i,
+ \quad B_4=6+8i\sqrt3,\quad B_6=18.
+\]
+There is an exact inventory witness at modulus 12, with $b_g=0$ for
+each singleton pair, singleton twists $\omega^{g^2}$, and pair twists
+$\omega^{gh}$. Take 18 pure-$X$ objects of multiplicity 1, with twist
+exponent counts $4,2,8,4$ at exponents $3,6,7,10$ of $\zeta_{12}$.
+The total $b^2$ weights at exponents $0,\ldots,11$ are
+\[
+ (12,0,0,4,8,0,2,8,4,0,4,0).
+\]
+The script checks the two integral-part moments, the $b^2$ moment,
+and \eqref{galois} for all 12 exponents and all four units of 12.
+This is an explicit \emph{compatible moment witness}; it is not a
+computation of the actual centre's simple objects, twist exponent, or
+fusion rules. The present data alone do not establish those identifications.
+It checks that the claimed identities do not reject the known category.
+For example, the ramified relations give
+$\nu_3+\iota(\nu_3)=6$ and $\nu_6+\iota(\nu_6)=6$.
+The exception in the conductor-doubling lemma is also explicit:
+$\nu_2-k t_2/2=0$.
+The finite checks additionally audit the typed mate calculation with
+nonorthogonal rational matrices in both symmetric and skew dualities,
+including the sign $R_0^3=\epsilon I$, and verify 374 cyclotomic Gauss
+identities with nontrivial characters. These checks supplement the proofs.
+
+\section{Finite coend obstructions for the five representation categories}
+Here $D_4$ means the group of order 8 and $\mathrm{Dic}_3$ the
+dicyclic group of order 12. The conclusion concerns these tensor
+categories themselves, not every category with the same degree list,
+and not their entire Morita classes.
+
+\begin{lemma}[\texttt{fiber\_functor\_central\_type\_support}]
+A complex fiber functor on $\operatorname{Rep}(G)$ is represented,
+up to tensor isomorphism, by a pair $(H,[\psi])$, with $H\le G$ and
+$\C_\psi[H]$ a full matrix algebra. In particular $|H|$ is a square.
+For $H=1$ the reconstructed Hopf algebra is $\C G$. For abelian $H$
+one may use a twist
+\[
+ J=\sum_{\chi,\eta\in\widehat H}\alpha(\chi,\eta)e_\chi\otimes e_\eta,
+\]
+where $\alpha$ has nondegenerate alternating commutator; the Hopf
+algebra is $(\C G)^J$, up to a gauge change.
+\end{lemma}
+\begin{proof}
+Here is the finite algebra content of the usual fiber-functor
+reconstruction, to make clear what must be formalized. A fiber functor
+gives a semisimple $G$-Galois algebra $B$ with $B^G=\C$ and
+$\dim B=|G|$. It can be constructed as the value on $\C$ of the
+right adjoint, with multiplication from the tensorator. Conversely,
+$V\mapsto(B\otimes V)^G$ recovers its fiber functor; the Galois
+map $B\otimes B\to\operatorname{Fun}(G,B)$ supplies invertibility of
+the tensorator. This is finite Tannaka/Galois reconstruction, not an
+additional positivity assumption.
+
+The action on the matrix blocks of $B$ is transitive, since each orbit
+would give an invariant central idempotent. A stabilizer $H$ acts on
+one block $M_r(\C)$ by inner automorphisms, hence by a projective
+representation $V$ with cocycle $\psi$. The invariant algebra
+$\operatorname{End}_{\psi H}(V)$ is $\C$, so $V$ is irreducible.
+Counting dimensions gives $[G:H]r^2=|G|$, or $r^2=|H|$.
+Burnside's theorem then identifies $\C_\psi[H]$ with $M_r(\C)$.
+Conversely induce this projective matrix algebra from $H$ to $G$;
+the Galois map is invertible because $\C_\psi[H]=M_r(\C)$.
+These constructions recover one another. For abelian $H$, Fourier
+idempotents give the displayed twist construction; equivalently this
+is the same induced projective matrix algebra construction on the dual
+abelian group, identified by its nondegenerate pairing.
+\end{proof}
+
+\begin{lemma}[\texttt{invariant\_alternating\_twist\_cocommutative}]
+Let $H\lhd G$ be abelian and $J$ a twist as above. If the alternating
+commutator
+$r(\chi,\eta)=\alpha(\chi,\eta)/\alpha(\eta,\chi)$ is invariant
+under $G$, then $(\C G)^J$ is cocommutative.
+\end{lemma}
+\begin{proof}
+Normality permutes the idempotents $e_\chi$. Invariance says that
+$J_{21}J^{-1}$ commutes with every $g\otimes g$. With convention
+$\Delta^J(g)=J^{-1}(g\otimes g)J$,
+\[
+ (\Delta^J)^{\mathrm{op}}(g)=J_{21}^{-1}(g\otimes g)J_{21}
+                         =J^{-1}(g\otimes g)J.
+\]
+The elements $g$ are a basis. Gauge changes give isomorphic Hopf
+algebras and preserve cocommutativity. Invariance of the cocycle
+$\alpha$ itself is not required; that stronger assertion would be false
+for some convenient cocycle representatives.
+\end{proof}
+
+\begin{lemma}[\texttt{v4\_alternating\_form\_invariant}]
+On $V=(\Z/2)^2$, the unique nondegenerate alternating bicharacter is
+\[
+ r(x,y)=(-1)^{x_1y_2+x_2y_1}.
+\]
+It is preserved by all six elements of $\operatorname{GL}_2(\mathbf F_2)$.
+The cocycle $\alpha(x,y)=(-1)^{x_1y_2}$ has this commutator. Every
+nondegenerate cocycle on $V$ is cohomologous to it.
+\end{lemma}
+\begin{proof}
+An alternating form on a two-dimensional space is determined by its
+value on a basis; nondegeneracy makes that value nontrivial. The
+determinant of every invertible matrix over $\mathbf F_2$ is 1, so
+the form is invariant. The cocycle equation for the bilinear exponent
+is immediate. A cocycle with trivial commutator is a symmetric
+cocycle and is a coboundary over $\C^\times$; this follows by splitting
+the associated abelian extension using roots of scalars (or directly
+normalizing the two generators). Thus the commutator determines the
+cohomology class.
+\end{proof}
+
+\begin{lemma}[\texttt{small\_group\_central\_type\_supports}]
+For the groups in the first column the only possible central-type
+supports are as follows:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+$G$ & supports & simple degrees of $\operatorname{Rep}(G)$\\
+\midrule
+$S_3$ & $1$ & $1,1,2$\\
+$D_4$ & $1$, the two normal $V_4$ subgroups & $1,1,1,1,2$\\
+$Q_8$ & $1$ & $1,1,1,1,2$\\
+$A_4$ & $1$, its normal $V_4$ & $1,1,1,3$\\
+$\mathrm{Dic}_3$ & $1$ & $1,1,1,1,2,2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+A square dividing 6 is 1; a square dividing 8 or 12 is 1 or 4.
+A nontrivial cyclic subgroup cannot be central type: its twisted group
+algebra is generated by one element and hence commutative, so cannot
+be a full matrix algebra of dimension greater than 1.
+Every subgroup of order 4 in $Q_8$ is cyclic. In $\mathrm{Dic}_3$
+the unique involution also makes all order-four subgroups cyclic.
+For $D_4=\langle r,s:r^4=s^2=1,srs=r^{-1}\rangle$ the order-four
+subgroups are $\langle r\rangle$, $\langle r^2,s\rangle$,
+$\langle r^2,rs\rangle$; the latter two have index 2 and are normal.
+The only involutions in $A_4$ are its three double transpositions, so
+its only subgroup of order 4 is their normal Klein four group.
+\end{proof}
+
+\begin{lemma}[\texttt{absorption\_coend\_dual\_identification}]
+Let $\omega(c)=\operatorname{Hom}(X,cX)$ be the absorption fiber
+functor and $H$ its reconstructed finite-dimensional Hopf algebra.
+The concrete coend algebra $\mathcal A$ in the supplied source is
+isomorphic to $H^*$ as an algebra, up to taking the opposite algebra
+if the opposite convention for composition is used.
+\end{lemma}
+\begin{proof}
+The coefficient coend of $\omega$ is the direct sum
+$\bigoplus_c\omega(c)^*\otimes\omega(c)$. Rigidity, the chosen
+self-duality of $X$, and the duality-preserving tensorator identify
+the right absorption maps with $\omega(c)$; the left projections
+are composition-dual to $\omega(c)$. Explicitly this identification is
+\[
+ q_c(t)=(1_X\otimes1_c\otimes e)(1_X\otimes t\otimes1_X)
+             (\eta\otimes1_X),\qquad t:X\to cX.
+\]
+Snake cancellation gives $q_1(1_X)=1_X$ and, for $s:X\to e'X$,
+\[
+ q_{c e'}((1_c\otimes s)t)=(q_c(t)\otimes1_{e'})q_{e'}(s).
+\]
+Thus this is a monoidal identification of left and right absorption,
+with the right tensorator written in its correct composition order.
+Send a coefficient pair to
+\[
+ \Gamma_c(u,f)=(1_X\otimes f)(u\otimes1_X).
+\]
+Associators have been suppressed. Dinaturality and the coefficient
+multiplication formula are exactly \texttt{coendOp\_dinat} and
+\texttt{coendOp\_comp}. The tensorator identifies tensor products of
+the coefficient pairs in that formula. The identity coefficient maps
+to the identity, and \texttt{cbeta\_cbasis} proves injectivity on the
+simple coefficient summands. Their images span $\mathcal A$, so the
+map is an algebra isomorphism. The coefficient multiplication is dual
+to the tensor-product coproduct of $H=\operatorname{End}(\omega)$.
+This last packaging into a reconstructed Hopf algebra is an on-paper
+identification, not a new Lean theorem in this snapshot.
+\end{proof}
+
+\begin{theorem}[\texttt{five\_rep\_coend\_obstructions}]
+Let $\mathcal C$ be a spherical rank-one extension with irrational
+$d=\dim X$ and integral subcategory tensor equivalent to any of
+$\operatorname{Rep}(S_3)$, $\operatorname{Rep}(D_4)$,
+$\operatorname{Rep}(Q_8)$, $\operatorname{Rep}(A_4)$,
+$\operatorname{Rep}(\mathrm{Dic}_3)$. Then $\mathcal C$ does not exist.
+\end{theorem}
+\begin{proof}
+The support is trivial or a normal $V_4$. In both cases the reconstructed
+Hopf algebra is cocommutative, by the preceding finite lemmas. Its dual,
+hence $\mathcal A$, is commutative. Its Wedderburn degrees are all 1.
+Degree matching supplies $n_{\sigma(c)}=d_c$, whereas the last column
+of the table contains a degree 2 or 3. This is a contradiction.
+Neither the dimension sign nor the value of $k$ enters this final step.
+In Lean the last implication is already \texttt{coend\_comm\_pointed}.
+\end{proof}
+
+\section{Exact formalization targets and remaining work}
+Each named lemma above has all of its mathematical hypotheses displayed.
+For a finite Lean interface, the rotation assumptions can be packaged as
+matrices on $\operatorname{Fin}(Nk)$ with supplied inverses, homomorphism
+identities for $U,V$, the Weyl relation, $R^3=1$, and (RotCov).
+The conclusion is a change-of-basis equivalence to the displayed direct
+sum, followed by integer eigenvalue multiplicities. It should not be
+added as an unexplained field of \texttt{NGDimSystem} and then treated
+as proved for that structure.
+
+Useful smallest arithmetic targets, independent of category definitions,
+are the following. All variables in these statements are integers unless
+explicitly declared natural:
+\begin{enumerate}
+\item \texttt{negative\_third\_units\_not\_positive\_dimension}: if
+$k,p_0,p_1,p_2\in\mathbb N$, $k>0$, $p_0+p_1+p_2=k$,
+$p_1=p_2$, and $p_2-p_0=k$ as an integer equality, then False.
+\item \texttt{norm\_three\_maximal\_trace}: if
+$x^2-xy+y^2\in\{0,3\}$, then $2x-y\le3$; equality holds precisely
+at $(x,y)=(1,-1),(2,1)$.
+\item \texttt{large\_three\_radical\_incompatible}: if $r\ge9$,
+$k>0$, and for each $j<k$ the norm $x_j^2-x_jy_j+y_j^2$ is either
+0 or $r$, then $\sum_{j<k}(2x_j-y_j)\ne kr$.
+\item \texttt{sixth\_multiplicities}: for $L,H,U,V,x,y\in\Z$, the
+six rational expressions in the sixth-spectral lemma belong to
+$\mathbb N$ if and only if there exist six natural multiplicities
+with the given dimension and traces. This is a finite linear-system
+lemma over $\Q(\omega)$.
+\item \texttt{square\_support\_small\_order}: if $r,n\in\mathbb N$,
+$r>0$, $r^2\mid n$, and $n\in\{6,8,12\}$, then $r=1$ or $r=2$;
+if $n=6$, then $r=1$.
+\item \texttt{v4\_det\_invariant}: for $A\in\operatorname{GL}_2(\mathbf F_2)$
+and $x,y\in\mathbf F_2^2$, $(Ax)_1(Ay)_2+(Ax)_2(Ay)_1
+=x_1y_2+x_2y_1$.
+\item \texttt{commutative\_degree\_mismatch}: for finite types $I,J$,
+$\sigma:I\simeq J$, $n:J\to\mathbb N$, $d:I\to\mathbb N$, if
+$\forall j,n_j=1$, $\forall c,n_{\sigma c}=d_c$, and
+$\exists c,2\le d_c$, then False.
+\end{enumerate}
+The subgroup statements use the explicit presentations in the proof and
+are finite decisions. The remaining non-pointed formal work is the
+fiber-functor/Galois-algebra reconstruction interface, the invariant-twist
+lemma, and packaging the concrete coend identification. The finite
+integer equations alone cannot replace them.
+
+The open pointed work is: (i) formalize the displayed spherical
+mate calculation and algebraic normal-form argument; (ii) supply the
+missing coherence/reconstruction for a bare \texttt{NGDimSystem};
+(iii) control the twist exponent and pure-$X$ twists at the ramified
+third moment, or obtain stronger uncontracted coherence constraints.
+The cases $3\mid N$ and $N\equiv2\pmod3,3\nmid k$ remain open in
+general. Even the phase restrictions in the other residue classes are
+not a uniform bound $k\le2$. No new global exclusion is inferred from
+a numerical search, a feasible spectral model, or the control's moment
+witness.
+
+\paragraph{Reproduction and sources.}
+Use the requested environment and only the local directory:
+\begin{verbatim}
+source <conda init script>
+conda activate <local-python-env>
+python spherical_round7.py --control
+python spherical_round7.py --finite
+\end{verbatim}
+Results are saved incrementally in
+\texttt{results/spherical\_round7\_control.json} and
+\texttt{results/spherical\_round7\_finite.json}.
+The normal-form proof is the algebraic version of Izumi's Lemma
+\texttt{3nreps} (local source lines 2405--2500); (RotCov) is the
+preceding C$^*$ relation. The pivotal trace orientation is the remark
+at lines 1094--1140. The general moment inputs and their formal status
+are recorded under \texttt{UnitMoments} and \texttt{IntegralReduction}
+in \texttt{BUDGET\_STATUS.md}. This directory is a source snapshot
+without a Lean project manifest or its complete import dependency tree;
+no new kernel-checked theorem is claimed.
+
+\paragraph{Typesetting status.}
+The local MiKTeX executable did not produce output or a PDF during the
+bounded typesetting attempt and was interrupted. The TeX source is the
+deliverable; PDF compilation has not been verified in this environment.
+
+\end{document}

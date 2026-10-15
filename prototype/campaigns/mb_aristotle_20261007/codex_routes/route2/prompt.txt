@@ -1,0 +1,11 @@
+You are a research mathematician. Read-only: do not edit files; answer in your final message. ROUTE_round1.md is your own previous analysis of the multiplicity budget problem (context: BUDGET_STATUS.md, NOTES_section4_4.md, papers/, lean/).
+
+FOCUS: the open step (9) of ROUTE_round1.md, for the abelian pointed (near-group) case first. In a spherical (not necessarily unitary) fusion category with simples G ∪ {ρ}, G abelian of order N, gρ = ρg = ρ, ρ² = Σ g + kN ρ, k ≥ 3, d = dim ρ irrational: prove k ≤ 2 (i.e. dim E ≤ 2 in Izumi's compression T ≅ C^N ⊗ E), or show why no such argument exists.
+
+Concretely:
+1. Set up the associativity data in a spherical, non-C* way: fusion bases, dual bases, the F-matrices F^{ρρρ}_ρ and those with one or two group labels; the G-action on T = Hom(ρ, ρ²) and the Heisenberg/regular decomposition T ≅ C^N ⊗ E (prove this spherically: the character identity d² χ_reg = N χ_A + N d χ_T).
+2. Write the pentagon equations with four ρ's in the compressed variables. Izumi's (p1)–(p10) in papers/Izumi_1512.04288.tex, around line 3012, are the C* version; translate them, replacing adjoints by inverse/dual-basis data.
+3. Try to derive a rank bound on E: e.g. an identity forcing the cubic antisymmetrizer on E^{⊗3} to vanish, or a quadratic relation showing that some operator of rank ≤ 2 is invertible on E, or a trace identity bounding k using d irrational. Check every step against the existence of Z/3 + 6 (k = 2, Izumi) and the near-groups with k = 1.
+4. If you can complete a proof, write it fully with every lemma stated precisely, suitable for formalization in Lean 4 / Mathlib by an automated prover. If you cannot, give the strongest partial result you can rigorously prove from the pentagons (e.g. k ≤ some function of N, or k ≤ 2 under an extra hypothesis such as G cyclic of prime order, or N = 5 with k = 8 excluded), plus a precise statement of the remaining gap.
+5. Alternatively, if the pentagon analysis suggests solutions with k ≥ 3 (e.g. Z/5 + 40, or (Z/19)² + 4·361 via stretched HI), describe the solution ansatz precisely.
+Flag every unproved step. Rigor over breadth.

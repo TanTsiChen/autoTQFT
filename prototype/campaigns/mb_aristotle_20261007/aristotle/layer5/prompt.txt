@@ -1,0 +1,20 @@
+Continue: close ds_lemma_4_3, the last sorry in the project. Resources are unlimited: build the missing Etingof–Nikshych–Ostrik theory from scratch, however large it is. Do not stop at a report.
+
+You proved SphericalRealization.ds_lemma_4_3_spherical. The statement needs only a FusionRealization. Choose either route below and carry it through completely.
+
+Route A, the pivotalization (ENO "On fusion categories", Thm 2.6 and Prop. 8.23 / §2.3; EGNO Prop. 7.21.?):
+- Prove that every fusion category over ℂ admits a monoidal natural isomorphism a : id ≅ (−)^{****} (ENO Thm 2.6, via the Radford isomorphism / distinguished invertible object of the centre, or via squared norms).
+- Build the pivotalization C̃, whose objects are pairs (X, ψ : X ≅ Xᘁᘁ) with ψᘁᘁ ∘ ψ = a_X. It is a spherical fusion category, and the forgetful functor C̃ → C is a surjective tensor functor.
+- Make C̃ a SphericalRealization of its fusion ring R̃, which is R tensor ℤ[ℤ/2] twisted by a grading. Then transport the spherical result back to R. Note that R̃ need not be a rank-one extension, so instead rerun the formal-codegree argument of ds_lemma_4_3_spherical on C̃: the irreducible characters of R̃ restrict to characters of R, and formal codegrees are algebraic integers.
+
+Route B, the non-pivotal centre (Ostrik, "On formal codegrees of fusion categories", MRL 2009; ENO Thm 2.3 and Prop. 2.9 with squared norms |V|² = Tr(a_V ⊗ ...)):
+- Show that Z(C) is semisimple for any fusion category over ℂ, using global dimension ≠ 0 via squared norms.
+- Build the induction I ⊣ F ⊣ I, and the decomposition of I(1) whose summands give the formal codegrees f_χ = dim C / dim(χ-summand). These are algebraic integers for every fusion category.
+- Then reuse your codegree argument for N ∣ κ.
+
+Rules:
+- Do not change any statement or definition anywhere.
+- No axioms, admit, opaque, implemented_by, native_decide or added hypotheses.
+- Everything must build with lake build.
+- If you run out of time, keep completed work building so a "continue" resumes.
+- Prove the negation only if the statement is false as formalized, naming the cause.

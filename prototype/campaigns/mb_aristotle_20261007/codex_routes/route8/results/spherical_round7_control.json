@@ -1,0 +1,113 @@
+{
+  "scope": "Exact known Z/3+6 associator, dual-basis gauge; no general normal-form theorem",
+  "field_degree": 8,
+  "indicators": {
+    "2": "1",
+    "3": "3 - sqrt(3)*I",
+    "4": "1 + 2*I",
+    "6": "3"
+  },
+  "rotation_dimensions": {
+    "2": 1,
+    "3": 6,
+    "4": 39,
+    "6": 1629
+  },
+  "checks": [
+    "F M = M F = I, all 39 by 39 entries",
+    "R^3 = I",
+    "R^-1 V(g) R = U(g), all entries",
+    "nu2,nu3,nu4,nu6 from reassociation and pivotal bending",
+    "all eight field automorphisms preserve rotation covariance"
+  ],
+  "galois": [
+    {
+      "i_sign": 1,
+      "y_image": "i^0 y",
+      "d": "3 + 2*sqrt(3)",
+      "indicators": {
+        "2": "1",
+        "3": "3 - sqrt(3)*I",
+        "4": "1 + 2*I",
+        "6": "3"
+      }
+    },
+    {
+      "i_sign": 1,
+      "y_image": "i^1 y",
+      "d": "3 - 2*sqrt(3)",
+      "indicators": {
+        "2": "1",
+        "3": "3 + sqrt(3)*I",
+        "4": "1 + 2*I",
+        "6": "3"
+      }
+    },
+    {
+      "i_sign": 1,
+      "y_image": "i^2 y",
+      "d": "3 + 2*sqrt(3)",
+      "indicators": {
+        "2": "1",
+        "3": "3 - sqrt(3)*I",
+        "4": "1 + 2*I",
+        "6": "3"
+      }
+    },
+    {
+      "i_sign": 1,
+      "y_image": "i^3 y",
+      "d": "3 - 2*sqrt(3)",
+      "indicators": {
+        "2": "1",
+        "3": "3 + sqrt(3)*I",
+        "4": "1 + 2*I",
+        "6": "3"
+      }
+    },
+    {
+      "i_sign": -1,
+      "y_image": "i^0 y",
+      "d": "3 + 2*sqrt(3)",
+      "indicators": {
+        "2": "1",
+        "3": "3 + sqrt(3)*I",
+        "4": "1 - 2*I",
+        "6": "3"
+      }
+    },
+    {
+      "i_sign": -1,
+      "y_image": "i^1 y",
+      "d": "3 - 2*sqrt(3)",
+      "indicators": {
+        "2": "1",
+        "3": "3 - sqrt(3)*I",
+        "4": "1 - 2*I",
+        "6": "3"
+      }
+    },
+    {
+      "i_sign": -1,
+      "y_image": "i^2 y",
+      "d": "3 + 2*sqrt(3)",
+      "indicators": {
+        "2": "1",
+        "3": "3 + sqrt(3)*I",
+        "4": "1 - 2*I",
+        "6": "3"
+      }
+    },
+    {
+      "i_sign": -1,
+      "y_image": "i^3 y",
+      "d": "3 - 2*sqrt(3)",
+      "indicators": {
+        "2": "1",
+        "3": "3 - sqrt(3)*I",
+        "4": "1 - 2*I",
+        "6": "3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+You are a research mathematician with computing (code allowed only inside this directory: `<activate the local Python environment>`, `python`). Context: ROUTE_round1–4.md and ROUTE_round6.md (your earlier work), NONLINEAR_INDICATORS.tex (your last result), BUDGET_STATUS.md (formal state; read its top section), lean/ (formalized near-group systems up to NGDimSystem; coend semisimplicity and degree matching), papers/, scripts and results/.
+
+Formal state: the only open case is budget_core_N_ge_five. Pointed K: emptiness of NGDimSystem (complete spherical near-group recoupling data, d irrational, d² = N + kN d) for k ≥ 3, N ≥ 5, N and k not both odd. Non-pointed K: now reduced (in Lean) to a degree mismatch of the semisimple coend algebra A ≅ ∏ M_{n_j}(C), blocks indexed by simples c ≠ X with n = N_XX^c, multiplicities b_j with N b_j = κ n_j, Σ n_j b_j = κ; commutative A forces K pointed.
+
+Your round-6 result: in the all-trivial-character branch, Izumi rotation normal form + ν₃ + Galois unit moments exclude N ≡ 2 (mod 3), 3 | k, and constrain N ≡ 1 (mod 3). Gaps: (a) the normal form is proved only for C*; (b) other residues of N mod 3 and 3 ∤ k remain; (c) non-trivial-character branches.
+
+TASK (progress on the open case; rigor over breadth):
+1. Bridge: prove, for spherical (non-unitary) categories, exactly what your ν₃ argument uses from Izumi's normal form, using dual bases and inverses, never conjugates or positivity. If impossible, isolate the minimal extra hypothesis and test whether it holds on Z/3+6 and its Galois conjugates.
+2. Extend the obstruction to the remaining residues: combine ν₃ with ν₂, ν₄, ν₆ and the centre twists of the inventory (g + b_g X, g + (k − b_g) X, g + h + kX) and the Galois action on the field containing √(k²N² + 4N). Calibrate every claimed identity on Z/3+6 exactly.
+3. Non-pointed K: for K = Rep(S3), Rep(D4), Rep(Q8), Rep(A4), Rep(Dic3), give the shortest rigorous argument that the coend algebra data (n_{σ(c)} = N_XX^c, N b_j = κ n_j) is impossible, stated as finite lemmas suitable for Lean.
+For each result give exact lemma statements suitable for Lean. State clearly what remains open. Write your final message early with interim results and update it, so a rate-limit interruption does not lose everything.

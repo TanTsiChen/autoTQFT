@@ -1,0 +1,13 @@
+Continue on budget_core; same no-loophole rules, unlimited resources. Remaining LP-feasible pairs: (4,7), (5,8), (4,18), (6,4), (8,4), (12,4), (361,4); several have k = 4. New constraints to formalize and use:
+
+1. Non-unit moments through bounded indicators.
+   - Hom-count: in R(K, κ), with Y = Σ_{c∈K} d_c c, we have Y⊗X = N X, Y⊗Y = N Y and X⊗X = Y + κ X. So X^{⊗j} = α_j Y + β_j X, with α_1 = 0, β_1 = 1, α_{j+1} = β_j, β_{j+1} = N α_j + κ β_j, and dim Hom(1, X^{⊗j}) = α_j.
+   - Indicators: ν_j(X) lies in ℤ[ζ_M] and is an algebraic integer, and every Galois conjugate satisfies |σ(ν_j(X))| ≤ α_j (FS indicators are traces of an operator of finite order on Hom(1, X^{⊗j})). Also ν_{gu}(X) = σ_u(ν_g(X)) for u a unit. So ν_j(X) for all j is determined by the finitely many values at divisors g of M, each from a finite set of bounded algebraic integers.
+   - Combine with the full moment system P_j for all j (including non-units), the a-part fixed by Z(K) (a_moments, a_sq_class_mass), twist sharing, b ≤ ka, integrality of the weights and the Cauchy restriction on twist orders.
+   This is a finite integer/lattice feasibility problem for each pair. Decide it exactly for the seven pairs, and extract uniform arguments for the k = 4 family and the Pell families.
+
+2. T-compatibility of the Galois action (Dong–Lin–Ng, using the congruence property, which is provable from the modular centre plus Vafa and the indicator formula as in Ng–Schauenburg): θ_{σ̂²(Z)} = σ²(θ_Z). Use this on the pure-X simples (σ̂ preserves b): their twists come in σ̂-orbit structures. This constrains how pure-X mass can sit at primitive 8th roots and other low orders, which is the mechanism by which these pairs stay feasible.
+
+3. If some pair survives 1 and 2 exactly, write out its full surviving data in BUDGET_STATUS.md. Then consider whether it could be the modular data of Z(C) for a real category (rank, Verlinde integrality of the full S if reconstructible). A surviving pair is a counterexample candidate.
+
+Keep everything building, keep the axiom standard (no native_decide), and record the frontier.

@@ -1,0 +1,23 @@
+New task: the multiplicity budget theorem itself. Add the attached Budget.lean to the project root and to the lakefile roots. Fill budget_spherical_odd first, which is quick from existing results. Then fill budget_spherical, then budget_theorem (the full `Conjecture`).
+
+Requirement: NO LOOPHOLES. `#print axioms AutoTQFT.budget_theorem` must show only propext, Classical.choice and Quot.sound. So:
+- no sorry, admit, axiom, opaque, implemented_by or added hypotheses;
+- no native_decide anywhere in the dependency chain. If you use the EvenCert*.lean exclusions, first replace their native_decide checks by kernel-checked proofs: `decide`, `decide +kernel`, Nat/Int `rfl` computations, or a smarter argument with fewer checks;
+- no change to any existing statement or definition (Conjecture, MultiplicityBudget, Categorifiable, FusionRealization, SphericalStructure, FPDim, and so on).
+
+Resources are unlimited. This is an open research problem, so work as a research mathematician and build whatever theory is needed. Known reductions, all proved in the project:
+- a violator has a rank-one maximizer X with κ = N k, k ≥ 3, and irrational d_X;
+- Conjecture ↔ κ ≤ 2N (conjecture_iff_sharp');
+- every spherical realization has CentreData and CentreDataEven;
+- odd N and odd κ give κ = N (kappa_eq_N);
+- the square-moment problem (moments_at, mass, weak_duality, exists_branch, exists_t_two) with weight mass W = 2N + (N²−1)k²/2 excludes five (N, κ);
+- every fusion realization has a spherical realization over R on ι × Bool (nonempty_pivData).
+
+Suggested directions:
+(1) A uniform even-parity / even-k exclusion. Use dual certificates for the square-moment problem uniform in (N, k, s), or use the higher moments P_m for all m with the Galois action. Positivity of the weights together with |θ| = 1 may give a bound violated whenever k ≥ 3. Also cover odd N with even k, which kappa_eq_N does not cover.
+(2) Remove sphericity. Run the centre/indicator argument on the pivotalization C̃, whose ring lies over R on ι × Bool, and transport the contradiction back to R. Alternatively, show that the pivotalized ring inherits a rank-one maximizer with the same N and κ.
+(3) Other categorical constraints: Frobenius–Schur indicators of X, Galois symmetry of the modular data of Z(C), integrality of formal codegrees, the Ostrik summand V with F(V) = 1 + kX and dim V = 1 + k d, and the Cauchy theorem.
+
+If the conjecture is false, construct a Lean counterexample instead: a FusionRealization R, FPDim F and ¬ MultiplicityBudget R F, with the same no-loophole standard. Then prove `¬ Conjecture`.
+
+If you run out of time, keep all completed work building and record precisely what remains, so a "continue" resumes.

@@ -1,0 +1,14 @@
+Continue on budget_core_N_ge_five, the last sorry; same no-loophole rules, unlimited resources. Excellent progress on N ≤ 4. Next:
+
+A. Odd N with even k (e.g. (5,8), (361,4)). Here t_2 = 1 is forced, so the t_2 lever is gone. Use arithmetic levers that the exploratory search found effective but which are not yet in Lean:
+   - Formalize the indicator congruences ν_{p^b}(X) ≡ α_{p^b} (mod (1 − ζ_p)). These follow from fsInd_eq_sum_roots: ν is a sum of α roots of unity of p-power order, each ≡ 1 mod (1 − ζ_p). Formalize the forced-modulus (cyclotomic field) condition as well.
+   - The Cor 4.5 argument used σ_2 with M odd. For even κ the twist modulus M is even, but its odd part and the 2-part can be separated. Try the Galois element σ_u for a prime u ≡ 1 mod the odd part, or the 2-adic structure of the twists of Z(K) for odd N, where all of Z(K)'s twists have odd order (Cauchy, N odd). Twist sharing then puts every a > 0 simple at odd-order twists, so the even-order twist mass is carried only by pure-X simples. Combine this with the moment equations restricted to the 2-part to get a uniform contradiction.
+   Close (5,8) and (361,4), then all odd N, even k.
+
+B. Even N ≥ 6, pointed K with few involutions (cyclic Z_N, generalized quaternion), Pell-type families: combine the t_2 = T criterion with A's congruences and the 2-part analysis. N even means Z(K)'s twists can have even order, so redo the separation by twist order.
+
+C. Non-pointed K. Formalize your observation that Hom(X, − ⊗ X) is a fiber functor on K. Then K ≃ Rep(H), t_2 = Tr(S_H), and ν₂(c) is the Hopf indicator. Derive the possible t_2 values (Kashina–Sommerhäuser–Zhu: Tr(S) relates to the number of self-dual representations with their indicators) and rerun the t_2 criteria for non-pointed K uniformly.
+
+D. Wherever a uniform argument fails, isolate the exact surviving parameter set (pointed/non-pointed, (N, k) families) in BUDGET_STATUS.md, with any surviving integer data as counterexample candidates.
+
+Keep everything building and keep the axiom standard.

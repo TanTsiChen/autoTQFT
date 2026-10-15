@@ -1,0 +1,173 @@
+{
+  "controls": {
+    "scope": "exact Izumi C* controls; no general spherical normal form assumed",
+    "Z3_plus_6": {
+      "nu2": 1,
+      "nu3": "3 - sqrt(3)*I",
+      "nu4": "1 + 2*I",
+      "alpha3": 6,
+      "alpha4": 39,
+      "E3_eigenmultiplicities_1_zeta3_zeta3sq": [
+        4,
+        0,
+        2
+      ],
+      "E4_eigenmultiplicities_1_minus1_i_minusi": [
+        12,
+        11,
+        9,
+        7
+      ],
+      "E4_square_trace": 7,
+      "B0_spectrum": {
+        "-1/d": 1,
+        "-1/sqrt(3)": 2,
+        "-i/sqrt(3)": 1
+      },
+      "checked": [
+        "R3^3=I (36 exact entries)",
+        "nu4: full L contraction = group sum = zero-block trace",
+        "four explicit B0 eigenvectors"
+      ]
+    },
+    "Z3_plus_3": {
+      "nu2": 1,
+      "nu3": "3/2 - sqrt(3)*I/2",
+      "nu4": 0,
+      "alpha3": 3,
+      "alpha4": 12,
+      "E3_eigenmultiplicities_1_zeta3_zeta3sq": [
+        2,
+        0,
+        1
+      ],
+      "E4_eigenmultiplicities_1_minus1_i_minusi": [
+        4,
+        4,
+        2,
+        2
+      ],
+      "E4_square_trace": 4,
+      "checked": "nu4 full group sum vanishes identically in t,x"
+    },
+    "galois": {
+      "field_degree": 8,
+      "automorphism": "i -> i, y -> i*y, sqrt(3) -> -sqrt(3), y^4=1/192",
+      "dimension_image": "3 - 2*sqrt(3)",
+      "nu3_image": "3 + sqrt(3)*I",
+      "nu4_image": "1 + 2*I",
+      "conjugation_commutes": false,
+      "scope": "p1-p10 algebraic identities transport with formal reverse coefficients; C* positivity need not transport"
+    }
+  },
+  "fourth_multiplicities": {
+    "scope": "cyclic odd N>=3, positive FS sign, scalar C, all-trivial characters",
+    "theorem": "every allowed zero-block signature gives nonnegative integral fourth-rotation multiplicities for all k>=1",
+    "finite_audit": {
+      "odd_N": [
+        3,
+        31
+      ],
+      "k": [
+        1,
+        12
+      ],
+      "signatures_checked": 461370
+    },
+    "not_asserted": "an allowed zero block extends to b_g or to a category"
+  },
+  "third_centre": {
+    "hypotheses": [
+      "all characters trivial in the Izumi rotation normal form",
+      "centre indicator formula and a-b moments",
+      "Cauchy prime support and quadratic cyclotomic Galois action"
+    ],
+    "exclusion": "N=2 mod 3 and 3|k: no trivial-character solution",
+    "balanced_case": "N=1 mod 3 and 3|k: the three C phases each have multiplicity k/3",
+    "scalar_case": "N=1 mod 3 and 3 does not divide k: C scalar with nu3=k",
+    "finite_integer_audit_cases": 318,
+    "examples": [
+      {
+        "N": 5,
+        "k": 3,
+        "Delta": 245,
+        "forced_nu3": 3,
+        "allowed_C_multiplicities_up_to_phase": []
+      },
+      {
+        "N": 5,
+        "k": 6,
+        "Delta": 920,
+        "forced_nu3": 6,
+        "allowed_C_multiplicities_up_to_phase": []
+      },
+      {
+        "N": 7,
+        "k": 4,
+        "Delta": 812,
+        "forced_nu3": 4,
+        "allowed_C_multiplicities_up_to_phase": [
+          [
+            4,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "N": 7,
+        "k": 6,
+        "Delta": 1792,
+        "forced_nu3": 0,
+        "allowed_C_multiplicities_up_to_phase": [
+          [
+            2,
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "N": 8,
+        "k": 3,
+        "Delta": 608,
+        "forced_nu3": 3,
+        "allowed_C_multiplicities_up_to_phase": []
+      },
+      {
+        "N": 8,
+        "k": 6,
+        "Delta": 2336,
+        "forced_nu3": 6,
+        "allowed_C_multiplicities_up_to_phase": []
+      },
+      {
+        "N": 10,
+        "k": 3,
+        "Delta": 940,
+        "forced_nu3": 0,
+        "allowed_C_multiplicities_up_to_phase": [
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "N": 10,
+        "k": 4,
+        "Delta": 1640,
+        "forced_nu3": 4,
+        "allowed_C_multiplicities_up_to_phase": [
+          [
+            4,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "formal_status": "proved in NONLINEAR_INDICATORS.tex; not yet connected to NGDimSystem"
+  }
+}

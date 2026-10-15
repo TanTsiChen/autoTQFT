@@ -369,46 +369,61 @@ subsequent public matrix/report path repairs that actual agent-facing gap.
 The [full review](docs/reports/theory-search-campaign-review-2026-09-22.md)
 retains every session's disposition, contributions, failures and open questions.
 
-### Multiplicity budget conjecture and its Lean formalization (2026-09-28/29)
+### Multiplicity budget conjecture and its Lean formalization (2026-09-28 to 2026-10-15)
 
 The [multiplicity budget report](docs/reports/multiplicity-budget-conjecture-2026-09-28.md)
 states the conjecture MB (`M² + M ≤ D − r + 2` for categorifiable fusion rings),
 proves its ring-level classification (Theorem 3.9: a violator is a rank-one
 extension `R(K, M)` of an integral fusion ring with `M ≥ 3 FPdim K − rank K + 1`)
-and records the categorical exclusions. MB itself is open. The
+and records the categorical exclusions. The conjecture was first stated in the
+output of a gpt-6-astra research session on 2026-09-28. MB itself is open. The
 [campaign report](docs/reports/tqft-multiplicity-campaign-2026-09-27.md) keeps
 the session-by-session record.
 
 The formal track lives in `prototype/lean_budget/` (Lean 4, Mathlib
-v4.35.0-rc3, claim-scoped; see the report's
-[§11](docs/reports/multiplicity-budget-conjecture-2026-09-28.md#11-lean-formalization-plan)).
-Proved without `sorry` and audited to the three standard axioms: Theorem 3.9 in
-both directions, existence of the Frobenius–Perron dimension, a categorical
-witness `Categorifiable R := Nonempty (FusionRealization R)` on Mathlib's rigid
-linear monoidal API with relabelling, based-ring-isomorphism transport and
-closure under fusion subrings, a pivotal/spherical layer with the dimension
-character and rank-one absorption, Corollary 4.5 and Theorem 4.4 for spherical
-realizations conditional on an explicit Drinfeld-centre interface
-(`CentreData`), hence MB for a spherical realization whose rank-one
-maximizers all have odd parameters and available centre data, the even-parity
-square-moment problem conditional on `CentreDataEven` (moments and mass of
-the weights on the centre labels other than the unit and the induced-unit
-summand), the first-moment triangle bound, weak duality against rational
-certificate functionals, and Theorem 3.19 as an equivalence: the conjecture
-holds iff the sharp bound `κ ≤ 2N` holds for every categorifiable rank-one
-extension with irrational FP dimension, conditional on Dong–Schopieray
-Lemma 4.3 as a named hypothesis (the bound itself is not proved). Not formalized: the construction of the centre interfaces
-from a realization, Lemma 4.3 itself, and the Galois-averaged certificate
-functionals and tail bound of the even-parity exclusions (on paper, checked by
-exact rational arithmetic). Every interface field is classified as a literature input, a
-consequence, or an auxiliary convention; the conditional theorems assert
-nothing about the existence of those data. Development subagents (gpt-6-astra)
-wrote and reviewed packages; the main workflow re-verified each by
-recompilation, forbidden-token grep and `#print axioms`.
-The track was frozen at twenty-seven modules on 2026-09-30 and recorded as a
-showcase milestone of the formal-verification workflow (user decision);
-further Lean packages are not planned, and the unformalized items above stay
-listed as boundaries.
+v4.35.0-rc3, 226 claim-scoped modules). Between 2026-10-07 and 2026-10-15 the
+Aristotle automated prover (Harmonic) filled the open inputs against
+statements written by the main workflow. gpt-6-astra consultant runs supplied
+proof routes. The records, prompts and a case-study write-up are in
+`prototype/campaigns/mb_aristotle_20261007/`.
+
+After every round the main workflow rebuilt the tree locally and audited it
+with `#print axioms`. Every proved declaration depends only on `propext`,
+`Classical.choice` and `Quot.sound`, with no `native_decide`.
+
+`budget_theorem : Conjecture` is proved from `budget_core_N_ge_five`. That
+theorem keeps exactly two `sorry`s, the only ones in the tree:
+
+- pointed `K` outside the proved family `N ≡ 2 (mod 3), 3 ∣ k`
+  (`no_pointed_of_two`, spherical, every character branch);
+- non-pointed `K`.
+
+Proved along the way:
+
+- the Drinfeld-centre theory the argument needs (fusion centre, induction,
+  Frobenius–Schur indicators, Ng–Schauenburg, Müger modularity, Vafa);
+- Dong–Schopieray Lemma 4.3 for every fusion category, and the reduction to
+  spherical categories;
+- `nearGroupRing_budget_iff`, so for pointed `K` MB is equivalent to the
+  nonexistence of near-group categories `G + m` with `m > 2|G|`, an open
+  literature question;
+- the near-group recoupling systems up to `NGGroupOutSystem`;
+- coend-algebra semisimplicity and degree matching;
+- the exclusions `K ≃ Rep(S3)`, `Rep(Q8)` and `Rep(Dic3)`, as standalone
+  theorems that assume the equivalence.
+
+Not proved:
+
+- `Rep(D4)` and `Rep(A4)`;
+- the smallest open pointed case `(N, k) = (6, 4)`. Ten of its 24 character
+  branches are excluded in Lean from Izumi's integrated equations; ten survive
+  every linear identity. Ruling out the rest needs the quadratic and cubic
+  pentagon relations.
+
+Consultant analysis shows that Frobenius–Schur indicators at every unramified
+prime power exclude only the proved family. The track ended on 2026-10-15 by
+user decision. The status ledger is
+`prototype/lean_budget/BUDGET_STATUS.md`.
 
 ### Repository contraction and scientific evidence
 

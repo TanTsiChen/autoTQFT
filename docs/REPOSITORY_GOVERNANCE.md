@@ -276,6 +276,39 @@ same bounded scanner; rule changes and cache state do not change its maximum
 scope. Successful scans save the checked-delta cache for subsequent runs. Cache
 storage and reuse are optimizations, never scan-scope or scientific policy.
 
+### Bounded CI and gate work
+
+CI and automatic development gates are reviewed for correctness, scope and
+whole-run cost. Passing checks do not qualify a change that makes ordinary
+iteration repeat unnecessary work. This applies to theory, numerical and
+full-chain development alike.
+
+- Define each automatic job's trigger, validation subject, inputs and maximum
+  work independently of caching. A missing, invalid or incompatible cache may
+  repeat that declared work; it must not silently expand to accepted history,
+  unrelated domains or a research campaign. Missing inputs needed to determine
+  scope are setup errors. A generous timeout does not repair an excessive scope.
+- Give each trigger a distinct purpose. Avoid duplicate feature-push and PR
+  runs, cancel superseded checks only for that same PR, and retry the failed
+  job without repeating unrelated successful jobs. Expensive audits and
+  scientific qualifications require an explicit affected-domain, milestone or
+  incident scope. Adding a scientific test to a growing module must not silently
+  add its computation to every ordinary push.
+- Qualify material trigger, selection or cache changes with small adverse
+  controls and actual execution timings. Exercise the relevant cold-cache,
+  warm-cache, successive-update and retry paths; include a real hosted run when
+  changing CI behavior. Measure checkout, setup, self-tests, checks and cache
+  transfer, together with trigger frequency and aggregate runner time, not only
+  the optimized inner operation. Reuse evidence for unchanged paths and target
+  reruns; do not repeat this entire matrix after every edit.
+
+Record the scope, measurements and remaining limits in the existing PR or
+validation report. No additional scheduler, cost-management framework or
+per-edit gate is required. Preserve necessary assertions and affected scientific
+regressions/E2E checks when reducing routine work; cost control does not justify
+weaker scientific acceptance. Cache validity, execution availability and a
+scientific result remain separate claims.
+
 ## Project continuity and current state
 
 [Project Continuity](../PROJECT_CONTINUITY.md) preserves durable working

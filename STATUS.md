@@ -675,8 +675,8 @@ is independently reviewed and receives the merged #290 cutover at `9035dbb03`.
 The [numerical closeout](docs/reports/numerical-entry-closeout-2026-10-14.md)
 records current operations, original-job recovery and independent spectrum
 checks. Issues #139/#140/#146/#156 are closed at the qualified successor and
-retired-fresh-entry scope. This does not close broader research #148
-or release #136. Independently reviewed #286/#287/#288 are merged at
+retired-fresh-entry scope. Broader decision #148 subsequently closed at its
+received finite scope; release #136 remains separate. Independently reviewed #286/#287/#288 are merged at
 `f61f591c8`; separate full-chain #282/#289/#292 are merged at `4314e5dea`.
 The [subsequent decision receiving](docs/reports/fullchain-decision-receiving-2026-10-14.md)
 checks the real-agent #283 ED follow-up and paired #284 retained-MPS studies,
@@ -706,7 +706,7 @@ No inference correction, new policy or solver change is made. The result is
 merged separately as #291. The received #287/#288/#291 evidence closes
 finite operation-use #119 and role/help #147 after merged #294.
 Neither requires universal API perfection or a causal token-saving experiment. Quantitative selected-sector ED/MPS cost
-comparison and harder low-energy uncertainty remain #148 work, separate from #136.
+comparison received under #148 does not complete harder preparation #155 or #136.
 The [spectral/MES follow-through](docs/reports/numerical-followthrough-mes-receiving-2026-10-14.md)
 is independently received: the original incomplete capped-boson window now
 has an observed fixed-charge exterior separation of 0.06192249, and direct
@@ -715,8 +715,8 @@ Actual comparison and lattice-proposer consumers in merged #300 preserve
 the surviving two-cut evidence and withdrawn third-cut interpretations.
 This is retained-study continuation, not a fresh release or adoption of the
 experimental action helpers. Finite operation-use #119 and conditional
-delivery #154 are closed; broader #148/#155, physical T #293 and release #136
-remain open.
+delivery #154 are closed. Decision #148 is also closed at its received scope;
+difficult preparation #155, physical T #293 and release #136 remain open.
 
 The spectral/MES and physical-sector reuse deliveries #308/#309 are merged
 at `7df01255b`/`5b3f17306`; #297/#301 are closed at their qualified scopes.
@@ -732,6 +732,21 @@ actual agent distinguishes compact low-three evidence from thin density-order
 doublets, without transferring old-coupling modular observations.
 These are scoped decision/receiving qualifications, not new difficult MPS
 preparation. Full-chain #299 retains the remaining consumer scope.
+
+The [fixed-bond native continuation control](docs/reports/numerical-native-continuation-2026-10-15.md)
+now receives three one-sweep 48-site continuations and small complete-ED controls.
+An effective local-tolerance reset changes both runtime and finite observables;
+neither iteration-cap hits nor small state updates establish adequate accuracy.
+All saved states reopen consistently. A subsequent common-role agent chooses
+complete small ED and retained large-state measurements, exposes near-agreement
+between inaccurate states, and justifies a bounded finite-entanglement stop.
+Independent receiving checks eight eigenpairs, 34 small entropies, twenty large
+cuts and all ten text bindings. The nineteen-minute complete agent path includes
+about one minute of new numerical work; this is no whole-path efficiency claim.
+No solver/default changes or complete large-manifold qualification follow.
+#148 is closed at its received decision scope; preparation #155 and release
+#136 remain open. The separate #312/#313 deliveries are merged at
+`74a82cf8b`/`04a170e8a`.
 
 The [difficult ED/native-MPS MES qualification](docs/reports/numerical-difficult-mes-qualification-2026-10-12.md)
 in #274 closes #260 at its stated finite scope. It checks

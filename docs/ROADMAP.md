@@ -1093,21 +1093,30 @@ and its actual #300 consumers before selecting more work. The consequential
 partial window and the bounded #297 premise-use controls are complete;
 do not repeat their large solves or treat successful calls as a universal
 decision policy. Numerical #119, #147 and #154 are closed at their received scopes.
-The next scientific priority remains a useful uncertain-space or ED/MPS
-method decision under #148/#155, followed by a physically justified T route
-under #293. Independent TEE and general method transfer retain their separate
-roles. Release #136 still requires its integrated fresh qualification.
+The bounded decisions under #148 are received and the issue is closed.
+Difficult preparation #155 and a physically justified direct-T route #293
+remain scientific gaps. Independent TEE and general method transfer retain
+their separate roles. Release #136 still requires its integrated fresh qualification.
 
 The merged #308/#309 receiving closes #297/#301 at their bounded scopes;
 do not repeat the spectral recovery, candidate checks or sector-reuse solves.
 The [retained fermion decision](reports/numerical-manifold-decision-2026-10-15.md)
 and [changed-interaction receiving](reports/numerical-onsite-response-receiving-2026-10-15.md)
 add independently checked physical decisions. They do not qualify difficult
-native-MPS preparation or erase #148/#155. The next preparation control should
-distinguish a consequential local-solve limitation from finite bond error on
-the same Hamiltonian and retained ray before choosing more bond or new size.
-Keep native defaults, experiment settings and physical interpretation separate;
-this is a selected comparison, not a mandatory refinement stage.
+native-MPS preparation under #155. The
+[fixed-bond native continuation control](reports/numerical-native-continuation-2026-10-15.md)
+now isolates the effective local-tolerance reset on the same retained ray and
+checks small states against complete ED. Three saved large continuations and
+their measurements reopen consistently. This resolves a specific preparation
+diagnostic, not finite-bond error or complete-manifold adequacy. The subsequent
+general-role accuracy/measurement decision is complete: actual small ED exposes
+near-agreement of inaccurate states, retained-state measurements pass independent
+receiving, and the agent stops its finite-entanglement question without a new
+large solve. No state tolerance changes. Next assess a physically justified
+direct-T deformation and endpoint convention under #293, compared with further
+single-ray refinement. End that unit at a discriminating applicability result
+before a full loop; neither another unchanged mesh nor an automatic bond/sweep
+increase is justified by completion of this decision test.
 
 The next numerical units are ordered by the actual scientific gaps, not by
 the age or number of open issues:
@@ -1115,9 +1124,9 @@ the age or number of open issues:
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
 | 1 / delivery and finite issues | Merged #290 is received and #139/#140/#146/#156 are closed at their successor/retired-entry scope. The reviewed #286 -> #287 -> #288 stack is merged at `f61f591c8`; finite #119 and #154 are closed. #291 and #294 are merged; finite role/help #147 is closed. #282/#289/#292/#300 are merged. | Original reads and admitted jobs survive; no new compatibility layer, perpetual interface obligation or repeated large calculation. See the [entry closeout](reports/numerical-entry-closeout-2026-10-14.md). |
-| 2 / autonomous decisions | #148: reuse the completed fresh-preparation, retained-state and [larger conventional-control qualification](reports/numerical-large-method-decision-2026-10-14.md). Use the received lattice-family feedback to select a consequential low-energy ED/MPS alternative or uncertain-span refinement; compare its value with other useful research before launching it. Methods, state counts and stopping remain research decisions. | Check recorded alternative costs and scientific value, not a prescribed method switch. The 8 by 4 control starts with ED by instruction and qualifies subsequent unprescribed MPS use and physical interpretation, not autonomous initial-method selection, quantitative sector-cost reasoning or causal context savings. Keep complete-path cost and difficult uncertainty visible; no new policy manager. |
+| 2 / scientific capability | #148 is closed at its bounded decision scope. Use the independently received retained-state assessment to select a distinct physical T applicability question under #293 before returning to single-ray refinement. Keep #155's useful low-energy preparation, independent TEE and general method reuse as separate open duties. | Assess a physical deformation/endpoint and a discriminating control before a costly loop. Preserve existing positive finite S/relative-spin evidence and the difference between measurement accuracy and state accuracy. Record complete-path cost; no prescribed method switch, automatic precision ladder or new manager. |
 | 3 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remain shared-owner work. | Useful measured performance and state-preserving continuation through the existing thin execution boundary; no benchmark per job or estimate-based scientific refusal. |
-| 4 / release | #136: after focused gaps and actual consumer receiving, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies. | Review full trajectories, independently checked finite results, conventional controls and comparison/feedback. Long jobs do not serialize disjoint focused work; historical results retain their original scope. |
+| 4 / release | #136: after focused gaps and actual consumer receiving, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies plus selected set-2 cases 006/014/018, as recorded in the [nine-input campaign scope](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6201479698). | Review full trajectories, independently checked finite results, conventional controls and comparison/feedback. Long jobs do not serialize disjoint focused work; historical results retain their original scope. |
 
 Merged #290 and numerical receiving complete the fresh Study entry disposition.
 The [entry closeout](reports/numerical-entry-closeout-2026-10-14.md) and
@@ -1150,7 +1159,7 @@ anisotropic interacting positive qualifies a finite mixed-rotation route,
 not direct Dehn T or general-role adoption. Do not spend the next allocation
 on finer versions of the completed meshes. A new direct-T experiment needs
 a distinct physical deformation/closure argument and a discriminating control,
-compared with the selected #148/#155 preparation duty. Suitable S and
+compared with the still-open #155 preparation duty. Suitable S and
 conditional relative-spin evidence remain usable.
 
 Review existing trajectories and reuse valid scientific states before choosing

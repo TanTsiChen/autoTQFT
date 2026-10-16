@@ -326,13 +326,18 @@ original operational directory, so an interrupted client does not lose the
 reason for a refusal. A diagnostic alone does not prove an uncertain submission
 was rejected and never authorizes an automatic retry.
 
-If a scheduler query fails while the original directory remains readable,
+If the file owner remains reachable but a scheduler query fails while the
+original directory remains readable,
 `job` returns `observation_unavailable` together with any validated
 `command_exit`, execution observation and output tail. Those facts remain
 usable for reading and assessing the original result; they do not establish
 the current allocation state or resource release. An unavailable observation
 cannot authorize placement adjustment. Site observation also keeps the
 independent occupancy probe available when a PBS query fails.
+This is an observation edge case, not evidence that the scientific command
+failed. If transport to the file owner is unavailable, report that control
+failure and inspect the same originals after access returns; the fallback does
+not promise remote-file access during a connection outage.
 Each native query and occupancy probe owns its timeout. Remote file transport
 does not impose the same deadline again on their aggregate operation; that would
 discard the fallback reply and longer multi-query observations. Operator SSH

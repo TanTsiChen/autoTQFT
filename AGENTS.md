@@ -294,6 +294,12 @@ whole chain; do not accumulate local exceptions or compatibility wrappers. Check
 the affected whole path and analogous cases, without turning the repair into
 an unrelated all-repository audit or another permanent review mechanism.
 
+Track every identified issue in the remote repository under the
+[remote issue rule](docs/REPOSITORY_GOVERNANCE.md#remote-issue-tracking).
+Reuse an existing issue for the same problem; retain evidence, ownership,
+repair and affected-path validation there. Local reports and PR comments do
+not replace this obligation for any of the three development sessions.
+
 The three research systems need not have the same software shape. Framework
 and tools describe responsibilities, not mandatory software layers. Reusable
 source and scientific records do not imply a separate memory system. Research

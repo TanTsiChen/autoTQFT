@@ -164,7 +164,7 @@ class SubspaceParallelTransport(unittest.TestCase):
         reference = integrate.solve_ivp(derivative,[0,1],q0.ravel(),
             method='DOP853',rtol=2e-12,atol=2e-13).y[:,-1].reshape(6,2)
         endpoint = at(1)[0].conj().T
-        errors=[]
+        errors=[]; open_errors=[]
         for steps in (16,32,64):
             frames=[]
             for t in np.linspace(0,1,steps+1):
@@ -172,11 +172,20 @@ class SubspaceParallelTransport(unittest.TestCase):
                 _, v = linalg.eigh(u @ diagonal @ u.conj().T)
                 frames.append(v[:,:2])
             result=from_frames(frames,endpoint @ frames[-1])
+            opened=modular.subspace_parallel_transport(
+                (b.conj().T @ a for a,b in zip(frames,frames[1:])))
+            self.assertIsNone(opened['matrix'])
+            self.assertIsNone(opened['endpoint_overlap'])
+            open_errors.append(float(linalg.norm(frames[-1] @ opened['open_transport']
+                - reference @ (q0.conj().T @ frames[0]))))
             target=frames[0].conj().T @ endpoint @ reference @ (q0.conj().T @ frames[0])
             errors.append(float(np.linalg.norm(result['matrix']-target)))
         self.assertLess(errors[2],errors[1]/3.8)
         self.assertLess(errors[1],errors[0]/3.8)
         self.assertLess(errors[-1],5e-4)
+        self.assertLess(open_errors[2],open_errors[1]/3.8)
+        self.assertLess(open_errors[1],open_errors[0]/3.8)
+        self.assertLess(open_errors[-1],5e-4)
 
     def test_independent_frame_gauges_and_reversed_path(self):
         rng=np.random.default_rng(2)
@@ -190,7 +199,13 @@ class SubspaceParallelTransport(unittest.TestCase):
         actual=from_frames(changed,endpoint @ changed[-1])
         np.testing.assert_allclose(actual['matrix'],gauges[0].conj().T @ reference['matrix'] @ gauges[0],atol=1e-13)
         links=[b.conj().T @ a for a,b in zip(frames,frames[1:])]
-        reverse=modular.subspace_parallel_transport([x.conj().T for x in links[::-1]],endpoint_overlap=np.eye(3))
+        opened=modular.subspace_parallel_transport(iter(links))
+        gauged=modular.subspace_parallel_transport(
+            (b.conj().T @ a for a,b in zip(changed,changed[1:])))
+        np.testing.assert_allclose(gauged['open_transport'],
+            gauges[-1].conj().T @ opened['open_transport'] @ gauges[0],atol=1e-13)
+        reverse=modular.subspace_parallel_transport([x.conj().T for x in links[::-1]])
+        self.assertIsNone(reverse['matrix'])
         np.testing.assert_allclose(reverse['open_transport'],reference['open_transport'].conj().T,atol=1e-13)
 
     def test_endpoint_loss_is_not_polar_repaired(self):
@@ -237,6 +252,10 @@ class SubspaceParallelTransport(unittest.TestCase):
                     [np.array([[np.nan,0],[0,1]])],[np.eye(2,dtype=np.float32)]):
             with self.subTest(bad=bad), self.assertRaises((ValueError,linalg.LinAlgError)):
                 modular.subspace_parallel_transport(bad,endpoint_overlap=np.eye(2))
+        for bad in ([],[np.zeros((2,2))],[np.ones((2,2))],[np.eye(2),np.eye(3)],
+                    [np.array([[np.nan,0],[0,1]])],[np.eye(2,dtype=np.float32)]):
+            with self.subTest(open_path=bad), self.assertRaises((ValueError,linalg.LinAlgError)):
+                modular.subspace_parallel_transport(iter(bad))
         native=linalg.svd; drivers=[]
         def unreliable(a,**kwargs):
             drivers.append(kwargs['lapack_driver'])

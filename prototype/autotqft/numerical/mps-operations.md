@@ -199,7 +199,8 @@ For a justified Hamiltonian path, native inter-frame overlaps can also feed
 `modular.subspace_parallel_transport`. Those frames must be orthonormal in
 their actual native metric and expressed in matching physical coordinates. Keep MPS solve
 accuracy and any alignment truncation distinct from path-step refinement.
-Supply the actual endpoint identification; the small-matrix operation neither
+Open transport needs no endpoint identification. To obtain a closed operation,
+supply its actual endpoint identification; the small-matrix operation neither
 constructs that physical path nor certifies it as a modular transformation.
 
 Reconstruct a selected ray with `mps_mes.combine(result['frame'],

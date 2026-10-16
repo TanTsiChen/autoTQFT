@@ -106,7 +106,7 @@ just to complete an irrelevant requested window.
 | Explicit graded factor action and raw ED projection with direct subspace leakage | `vectors.permute`, `vectors.project` |
 | Phase-fixed two-cut representative, three-cut S and generators from an explicitly justified physical action | `modular.phase_fixed_overlap`, `modular.s_from_three_cuts`, `modular.from_action` |
 | Conditional relative-spin branches using retained three-cut phases and explicit attachment/vacuum hypotheses | `modular.spins_from_three_cuts` |
-| Discrete subspace parallel transport from chronological orthonormal-frame overlaps and an explicit raw endpoint overlap | `modular.subspace_parallel_transport` |
+| Open subspace parallel transport from chronological orthonormal-frame overlaps; a closed operation additionally needs an explicit raw endpoint overlap | `modular.subspace_parallel_transport` |
 
 ## Operation details on demand
 

@@ -1,0 +1,220 @@
+{
+  "M_bulk": 2,
+  "group": "A4",
+  "order": 12,
+  "p": 37,
+  "subgroups": [
+    {
+      "H": [
+        0
+      ],
+      "H_order": 1,
+      "M_bulk": 2,
+      "M_wall": 1,
+      "a": [
+        1,
+        1,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "algebra_dimension": 12,
+      "algebra_length": 6,
+      "checks": {
+        "F_dominant": true,
+        "F_hom": true,
+        "F_module": true,
+        "F_mult": true,
+        "F_unit": true,
+        "a_dual": true,
+        "a_unit": true,
+        "full_associativity": true
+      },
+      "rank_wall": 12,
+      "subgroup_index": 0,
+      "violation": false
+    },
+    {
+      "H": [
+        0,
+        3
+      ],
+      "H_order": 2,
+      "M_bulk": 2,
+      "M_wall": 1,
+      "a": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "algebra_dimension": 6,
+      "algebra_length": 4,
+      "checks": {
+        "F_dominant": true,
+        "F_hom": true,
+        "F_module": true,
+        "F_mult": true,
+        "F_unit": true,
+        "a_dual": true,
+        "a_unit": true,
+        "full_associativity": true
+      },
+      "rank_wall": 12,
+      "subgroup_index": 1,
+      "violation": false
+    },
+    {
+      "H": [
+        0,
+        1,
+        2
+      ],
+      "H_order": 3,
+      "M_bulk": 2,
+      "M_wall": 2,
+      "a": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "algebra_dimension": 4,
+      "algebra_length": 2,
+      "checks": {
+        "F_dominant": true,
+        "F_hom": true,
+        "F_module": true,
+        "F_mult": true,
+        "F_unit": true,
+        "a_dual": true,
+        "a_unit": true,
+        "full_associativity": true
+      },
+      "rank_wall": 12,
+      "subgroup_index": 2,
+      "violation": false
+    },
+    {
+      "H": [
+        0,
+        3,
+        8,
+        11
+      ],
+      "H_order": 4,
+      "M_bulk": 2,
+      "M_wall": 4,
+      "a": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "algebra_dimension": 3,
+      "algebra_length": 3,
+      "checks": {
+        "F_dominant": true,
+        "F_hom": true,
+        "F_module": true,
+        "F_mult": true,
+        "F_unit": true,
+        "a_dual": true,
+        "a_unit": true,
+        "full_associativity": true
+      },
+      "rank_wall": 18,
+      "subgroup_index": 3,
+      "violation": false
+    },
+    {
+      "H": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "H_order": 12,
+      "M_bulk": 2,
+      "M_wall": 2,
+      "a": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "algebra_dimension": 1,
+      "algebra_length": 1,
+      "checks": {
+        "F_dominant": true,
+        "F_hom": true,
+        "F_module": true,
+        "F_mult": true,
+        "F_unit": true,
+        "a_dual": true,
+        "a_unit": true,
+        "full_associativity": true
+      },
+      "rank_wall": 14,
+      "subgroup_index": 4,
+      "violation": false
+    }
+  ]
+}

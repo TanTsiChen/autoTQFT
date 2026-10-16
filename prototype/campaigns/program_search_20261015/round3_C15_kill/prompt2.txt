@@ -1,0 +1,11 @@
+CONTINUATION. Your previous run on this task stopped on an upstream rate limit (HTTP 429). First read prompt.txt, which is the task, then your own work in this directory: TODO.md, C15_PROOF_OR_KILL.tex, scripts/group_search.py, results/*.json and final_message.txt. Then continue; do not redo finished computations.
+
+State so far: the untwisted Fun(G/H) condensations in D(G) for G = S3, A4, S4, A5 and SL(2,3) gave no violation of C15. Your correction stands: the length of Fun(G/H) is the number of constituents of the permutation representation Ind_H^G(1), with multiplicity, not the index [G:H].
+
+Next steps, in priority order:
+1. Twisted algebras Fun(G/H, ψ) and the general group-theoretical module categories C(G, ω, H, ψ). In those, wall multiplicities come from projective representations and can be large while the length stays small. Also try larger groups whose permutation representations have few constituents but whose double-coset structure is rich: doubly transitive actions such as PSL(2,q) on the projective line, A_n and S_n on points, and AGL(1,q).
+2. Fiber-product and product amplification, modelled on inputs/EXAMPLE_A13_kill.tex.
+3. Non-group sources: conformal embeddings and quantum subgroups of higher rank.
+4. If there is no kill, a proof or a reduction (α-induction, or the free-module adjunction) and the literature check (Böckenhauer–Evans–Kawahigashi; Ostrik; Davydov–Müger–Nikshych–Ostrik).
+
+Write the final message early and keep it updated (under 3,500 characters). Keep the same honesty rules.

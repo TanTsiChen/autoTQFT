@@ -1,0 +1,60 @@
+{
+  "BRing_bulk": {
+    "unit_left": true,
+    "unit_right": true,
+    "assoc": true,
+    "dual_invol": true,
+    "frob_right": true,
+    "frob_left": true,
+    "nonnegative": true,
+    "dimension_identity": true
+  },
+  "BRing_wall": {
+    "unit_left": true,
+    "unit_right": true,
+    "assoc": true,
+    "dual_invol": true,
+    "frob_right": true,
+    "frob_left": true,
+    "nonnegative": true,
+    "dimension_identity": true
+  },
+  "CondData": {
+    "a_unit": true,
+    "a_dual": true,
+    "F_unit": true,
+    "F_mult": true,
+    "F_hom": true,
+    "F_module": true,
+    "F_dominant": true,
+    "unit_column": true
+  },
+  "bulk_rank": 92,
+  "wall_rank": 74,
+  "algebra_length": 2,
+  "algebra_dimension": 6,
+  "M_bulk": 13,
+  "M_wall": 40,
+  "wall_witness": [
+    73,
+    73,
+    72,
+    40
+  ],
+  "bulk_witness": [
+    54,
+    54,
+    54,
+    13
+  ],
+  "strict_violation": true,
+  "bulk_global_dimension": 518400,
+  "wall_global_dimension": 86400,
+  "input_sha256": {
+    "results/S6_bulk.json": "6e09699585e5676922fe2aafe7b055245c5eebb0e21ad00be09a9d2505680817",
+    "results/S6_point_stabilizer.json": "176929ea4d64167e812673a95568b056c36082016d8894cca88c63c2b1fe7762",
+    "results/S6_independent_certificate.json": "195fd75ec83c1c6bb0ee97be63ff3d160649599d012a06a17de029f5f0b6da7a",
+    "results/S6_integer_kill.json": "fa4a23f007455033c942068f5510fcd52eab006def841f8ff5ade0d2111c72c4"
+  },
+  "formal_Lean_verification": false
+}

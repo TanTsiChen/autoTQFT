@@ -1,0 +1,18 @@
+Fill the sorries in C15.lean. Rules: no changes to existing statements or definitions; no axioms, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound may appear in #print axioms; everything must build. Resources are unlimited. Note: write proofs that are robust across Mathlib versions (the user builds against Mathlib v4.35.0-rc3); avoid fragile simp calls on anonymous-function matrices.
+
+Part I (unit_column, lifted_hom_bound, c15_trivial) consists of elementary consequences of the data identities. Prove them.
+
+Part II is a genuinely OPEN research question: the algebra-length amplification cap C15 at the level of fusion-ring condensation data. C15_FLAGSHIP.tex describes the conjecture and its evidence: 15 exact boundary rings (E6, E8, G2_3, G2_4, SU(3)_5, and D-series cases), with equality for E6 and nine D-series cases. Decide it:
+- prove c15_ring_level from the CondData identities; or
+- if it is false at this level, prove not_c15_ring_level with an explicit small witness. A witness built from a genuine condensation would refute C15 itself; a witness that satisfies only these identities would show that C15 needs categorical input. Both outcomes are valuable.
+
+Useful structure:
+- unit_column gives U(A) = A.
+- F_module is the projection formula.
+- For a simple-current algebra (every summand invertible, multiplicity one) the cap is known.
+- Hint for a proof: Hom_{C_A}(m ⊗_A n, p) embeds in Hom_C(U m ⊗ U n, U p)-type spaces; the factor L(A) should come from U(m ⊗_A n) being a quotient of U m ⊗ U n by the A-action. Find the precise inequality.
+- Hint for a counterexample: a length-two algebra that is not a simple current, in a multiplicity-free C, whose module category has a multiplicity-3 coefficient.
+
+If the formalization is wrong (an identity stated incorrectly, or a missing standard identity that changes the answer), explain precisely in the summary and prove the strongest correct version as a NEW theorem.
+
+Write C15_STATUS.md describing what is proved, what remains, and any mathematical insight.

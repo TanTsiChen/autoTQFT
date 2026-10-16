@@ -1,0 +1,1 @@
+n 6 rank-classes 11 max multiplicity of D(S_n): 13 at class triple (6, 6, 6)

@@ -1,0 +1,437 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\newcommand{\C}{\mathcal C}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{C15: categorical constraints and finite-data proof audit}
+\author{}
+\date{16 October 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Verdict.} General C15 is neither proved nor refuted here.
+There is a correction to the proposed alpha-induction argument, an additional
+integer identity that excludes the supplied witness and passes all fifteen
+exact examples, and a proof of the restricted statement
+\[
+ \boxed{\ \#\Irr(\C_A)=2\quad\Longrightarrow\quad
+ M(\C_A)\leq M(\C).\ }
+\]
+The restricted proof uses the center identity, not the classification of
+rank-two fusion categories. No claim that the new identities imply general
+C15, or that they cannot imply it, is made. The exact unresolved implication
+is specified below.
+
+\section{Notation and what follows from the original data}
+Write $\B=\C_A$ for all right modules, $\D=\C_A^0$ for local modules,
+$N$ for the parent tensor and $P$ for the wall tensor. Units are $0$ when
+labels are chosen that way. Set
+\[
+ F_{i\mu}=[X_i\otimes A:m_\mu]=[U(m_\mu):X_i],\quad
+ a_i=F_{i0},\quad L=\sum_i a_i,\quad c=M(\C),\quad
+ \ell_\nu=\sum_iF_{i\nu}.
+\]
+These are precisely the conventions of \texttt{inputs/C15.lean}.
+The equality $a_i=F_{i0}$ follows from \texttt{F\_hom} with the second
+parent argument the unit and \texttt{F\_unit}.
+
+\begin{proposition}[Restriction and projection bounds]\label{prop:bounds}
+Every original \texttt{CondData} satisfies
+\begin{align}
+ F_{i\mu}^{\,2}&\leq Lc,\label{eq:square}\\
+ F_{i\mu}P_{\mu\nu}^{\rho}F_{k\rho}
+   &\leq\sum_j F_{j\nu}N_{ij}^{k},\label{eq:weighted}\\
+ P_{\mu\nu}^{\rho}&\leq c\ell_\nu.\label{eq:modulelength}
+\end{align}
+In particular $M(\B)\leq c\max_\nu\ell_\nu$.
+\end{proposition}
+\begin{proof}
+The first inequality is the single summand bound in
+$\sum_\eta F_{i\eta}^2=\sum_s a_sN_{is}^i\leq Lc$.
+The second is a single nonnegative summand of \texttt{F\_module}.
+For the third, dominance supplies $i,k$ with $F_{i\mu},F_{k\rho}\geq1$;
+bound each $N_{ij}^k$ by $c$. No categorical assumption beyond the
+original finite data has been used.
+\end{proof}
+
+Thus observation (a) is valid, and actually has the stronger square bound
+\eqref{eq:square}. It does not bound wall fusion coefficients. The supplied
+witness has all $F$ entries in $\{0,1\}$ and still has $P_{\rho\rho}^{\rho}=3$.
+The attempted replacement $\ell_\nu\leq L$ is false for actual condensations:
+in the E6 labeling in our fixtures,
+\[
+ U(m_2)=X_2\oplus X_4\oplus X_6\oplus X_8,\qquad L=2.
+\]
+Its restriction length is four and $P_{22}^2=2$. The square bound is even
+attained by E8: $\max F_{i\mu}=2$ and $Lc=4$.
+
+For reference, two stronger computable consequences of the same original
+data are the pointwise minima
+\begin{align}
+ P_{\mu\nu}^{\rho}
+ &\leq\min_{F_{i\mu}F_{k\rho}>0}
+ \left\lfloor\frac{\sum_j F_{j\nu}N_{ij}^{k}}
+ {F_{i\mu}F_{k\rho}}\right\rfloor=:B_{\rm pr}(\mu,\nu,\rho),\label{eq:bpr}\\
+ P_{\mu\nu}^{\rho}
+ &\leq\min_{F_{i\mu}F_{j\nu}F_{l\rho}>0}
+ \left\lfloor\frac{\sum_s a_s\sum_wN_{ij}^{w}N_{ls}^{w}}
+ {F_{i\mu}F_{j\nu}F_{l\rho}}\right\rfloor=:B_{\rm H}(\mu,\nu,\rho).
+ \label{eq:bh}
+\end{align}
+The second follows by taking the indicated summand in
+$\sum_{\alpha,\beta,\gamma}F_{i\alpha}F_{j\beta}
+P_{\alpha\beta}^{\gamma}F_{l\gamma}$, and applying \texttt{F\_mult}
+and \texttt{F\_hom}. Neither step excludes the witness; their maxima
+there are both three. These are proved bounds, not proposed extra axioms.
+
+\section{The alpha-induction codomain matters}
+The usual pair $\alpha_A^\pm$ takes values in ${}_A\C_A$, the fusion
+category of all $A$-bimodules. One fixes the free right action and uses
+the two braidings for the left action. Forgetting the left action gives
+the same right module $F(X)$ in both cases. See \cite{BEK,FFRS}.
+For commutative $A$, the two choices identify the right-module category
+with two generally different full tensor subcategories of the bimodule
+category; they do not give the two claimed distinguishable object
+matrices into the same right-module category.
+
+The type-I modular invariant is
+\[
+ Z_{ij}=\dim\Hom_{{}_A\C_A}(\alpha_A^+(X_i),\alpha_A^-(X_j))
+       =\sum_{t\in\Irr(\D)}b_{it}b_{jt},\qquad b_{it}=F_{i,j(t)},
+\]
+with the usual compatible labeling convention. It is not
+$\dim\Hom_\B(F(X_i),F(X_j))=(FF^t)_{ij}$.
+For the actual $SU(2)_4$ algebra $A=X_0\oplus X_4$,
+\[
+ F(X_1)=F(X_3)=m_1,\qquad (FF^t)_{11}=1,\qquad Z_{11}=0.
+\]
+Here $Z=|\chi_0+\chi_4|^2+2|\chi_2|^2$ and the local wall labels are
+$\{0,2,3\}$. The full matrices are saved in
+\texttt{results/alpha\_codomain\_control.json}.
+All fifteen fixtures have $FF^t\ne Z$.
+
+Consequently the statements in observation (b) cannot all be used with
+codomain $\C_A$. Two-sided generation belongs to the bimodule setting;
+one-sided free induction already dominates the right modules. Merely
+postulating a second copy of $F$ in the right-module setting adds nothing.
+The center equivalence in (b) is, however, correct and useful.
+
+\section{An additional integer identity from the center}\label{sec:center}
+Let $J\subseteq\Irr(\B)$ be the local simple modules. It contains the unit
+and is closed under duals and fusion. It indexes the simples of $\D$
+without multiplicities: locality is a property of a right module, and
+$\D\hookrightarrow\B$ is a full fusion subcategory.
+
+The standard braided equivalence \cite[\S3]{DMNO} is
+\[
+ \C\boxtimes\D^{\rm rev}\simeq Z(\B).
+\]
+Under the forgetful functor $V:Z(\B)\to\B$, the simple indexed by $(i,t)$
+has underlying object $F(X_i)\otimes_A m_t$. Accordingly define the integer
+matrices
+\begin{align}
+ H_{(i,t),\mu}&=\sum_s F_{is}P_{st}^{\mu},\quad t\in J,\label{eq:h}\\
+ Q_{\mu\nu}&=\sum_{q,r}P_{q\mu}^{r}P_{r q^*}^{\nu}.\label{eq:q}
+\end{align}
+Reindexing $t$ by its dual, if a different convention for the center
+equivalence is used, does not change the following identity.
+
+\begin{theorem}[Center Gram identity]\label{thm:gram}
+Every condensation in the question satisfies
+\begin{equation}\boxed{\quad H^tH=Q.\quad}\label{eq:gram}\end{equation}
+\end{theorem}
+\begin{proof}
+Let $I$ be the right adjoint of $V$. In a semisimple rigid category its
+underlying object is the semisimple coend
+\[
+ VI(m_\mu)\cong\bigoplus_{q\in\Irr(\B)}m_q\otimes m_\mu\otimes m_q^*.
+\]
+This is the usual center-adjoint formula; see \cite[\S9.2]{EGNO}.
+It can also be obtained by decomposing the coend over simple objects:
+the matrix blocks of an arbitrary object cancel by the coend relations,
+leaving one term for each simple. Left and right adjoints have the same
+object multiplicities here, so either convention gives this formula.
+By adjunction, the multiplicity of the center simple $(i,t)$ in
+$I(m_\mu)$ is $H_{(i,t),\mu}$. Forgetting the decomposition of $I(m_\mu)$
+therefore gives $\sum_{i,t}H_{(i,t),\mu}H_{(i,t),\nu}$ copies of $m_\nu$.
+Computing the same multiplicity in the displayed coend gives
+\eqref{eq:q}. This proves \eqref{eq:gram}.
+\end{proof}
+
+This proof does not require commutativity of the wall fusion ring.
+Unitarity supplies the familiar spherical setting, but no positivity of
+$6j$ symbols or unjustified entrywise positivity of a unitary matrix is
+being assumed. The individual multiplicities in \eqref{eq:gram} are
+nonnegative integers by semisimplicity.
+
+Taking the unit--unit entry gives the useful consequence
+\begin{equation}
+ \sum_{t\in J}\sum_i F_{it}^{\,2}=\#\Irr(\B),\qquad
+ \text{equivalently }\operatorname{tr}(bb^t)=\#\Irr(\B).
+ \label{eq:trace}
+\end{equation}
+Indeed $H_{(i,t),0}=F_{i,t^*}$ by rigidity and $Q_{00}=\#\Irr(\B)$.
+Only this entry and one more entry are needed for the rank-two result.
+
+\subsection*{Exact categorical facts being added}
+Beyond the original \texttt{CondData}, the full finite package consists of:
+\begin{enumerate}
+\item A subset $J$ containing the wall unit, closed under duals and under
+nonzero fusion coefficients. This follows from the full fusion inclusion
+$\C_A^0\subseteq\C_A$ \cite[\S3]{DMNO}.
+\item Centrality identities
+$\sum_sF_{is}P_{s\mu}^{\nu}=\sum_sF_{is}P_{\mu s}^{\nu}$ and
+$P_{t\mu}^{\nu}=P_{\mu t}^{\nu}$ for $t\in J$.
+The central lifts of $F(X_i)$ and the local modules give actual
+isomorphisms of these products. Centrality alone holds in the witness.
+\item Equations \eqref{eq:h}--\eqref{eq:gram}. Their categorical inputs are
+exactly the center equivalence, its compatibility with the two forgetful
+functors, and the center-adjoint formula, with the proof just given.
+\end{enumerate}
+The matrices $b_{it}=F_{it}$ for $t\in J$ and $Z=bb^t$ are derived data;
+adding them as independent fields is unnecessary. For the rank-two proof
+even items 1--2 can be reduced to just $0\in J$: all the nontrivial added
+arithmetic is in the $(0,0)$ and $(0,\rho)$ entries of item 3.
+This is not a list of sufficient hypotheses for general C15.
+
+\section{Witness exclusion, without a categorification classification}
+In the supplied witness write $\rho^2=1+3\rho$ and
+\[
+ F=\begin{pmatrix}1&0\\1&1\\0&1\\0&1\\0&1\\0&1\end{pmatrix}.
+\]
+There are exactly two possible subsets $J$ containing the unit:
+$\{1\}$ and $\{1,\rho\}$. Both are fusion closed. Direct integer calculation
+gives
+\[
+ Q=\begin{pmatrix}2&3\\3&11\end{pmatrix},\qquad
+ H^tH=\begin{cases}
+ \begin{pmatrix}2&1\\1&5\end{pmatrix}&J=\{1\},\\[3pt]
+ \begin{pmatrix}7&17\\17&58\end{pmatrix}&J=\{1,\rho\}.
+ \end{cases}
+\]
+Thus every possible local subset violates the added identity. More
+economically, \eqref{eq:trace} forces $J=\{1\}$ since the two restriction
+columns have squared norms two and five; the $(0,\rho)$ entry then says
+$1=3$, a contradiction. The trace identity alone would not exclude it.
+
+There is also an independent categorical dimension obstruction. For
+$d=(3+\sqrt{13})/2$, the parent dimensions are $1,1+d,d,d,d,d$,
+$\FPdim(A)=2+d$, and $\FPdim(\B)=2+3d$. Local modules would have
+\[
+ \FPdim(\D)=\frac{\FPdim(\C)}{\FPdim(A)^2}
+ =\frac{2+3d}{2+d}=\frac{13+2\sqrt{13}}9.
+\]
+Its irreducible polynomial is $9x^2-26x+13$; its field trace is $26/9$.
+It is not an algebraic integer, whereas the global FP dimension of every
+fusion category is one. The dimension formula is from \cite[\S3]{DMNO}.
+Positive FP dimensions by themselves do not detect the problem; this uses
+the existence of the local fusion category. This corroborates, but is not
+needed for, the integer certificate.
+
+\section{A proved restricted C15: no amplification for rank-two walls}
+\begin{theorem}\label{thm:rank2}
+Let $C,M,D$ satisfy the original \texttt{BRing}/\texttt{CondData} axioms,
+with $M$ of rank two. Suppose there exists a subset $J$ of its basis
+containing the unit for which \eqref{eq:gram} holds.
+Then $M.\mathrm{maxMult}\leq C.\mathrm{maxMult}$.
+In particular every actual rank-two condensation satisfies C15.
+\end{theorem}
+\begin{proof}
+Label the wall simples $1,\rho$. Rank-two rigidity forces $\rho^*=\rho$
+and $\rho^2=1+t\rho$, $t\in\mathbb N$. Thus its largest coefficient is
+$\max(1,t)$. Put $a_i=F_{i1}$ and $v_i=F_{i\rho}$. The parent unit $u$
+satisfies $a_u=1$, $v_u=0$.
+
+First suppose $J=\{1\}$. The center identity reads
+\[
+ \sum_i a_i^2=2,\qquad \sum_i a_iv_i=t,\qquad
+ \sum_i v_i^2=t^2+2.
+\]
+Since the entries are nonnegative integers and $a_u=1$, there is exactly
+one $x\ne u$ with $a_x=1$, and all other $a_i$ are zero.
+Consequently $v_x=t$. Apply \texttt{F\_hom} with $(i,j)=(x,x)$:
+\[
+ 1+t^2=\sum_\eta F_{x\eta}^2
+       =\sum_k a_kN_{xk}^{x}=1+N_{xx}^{x}.
+\]
+Hence $t^2=N_{xx}^{x}\leq c$, so $t\leq c$ (including $t=0$).
+Also $c\geq1$ by the parent unit axiom. This proves the claim in this case.
+Notice that the third center equation was not used.
+
+Now suppose $J=\{1,\rho\}$. Its $(1,1)$ entry gives
+\[
+ \sum_i a_i^2+\sum_i v_i^2=2.
+\]
+The first sum is at least one since $a_u=1$. The second is at least one
+by dominance for $\rho$. Both equal one. A nonnegative integer vector
+whose squared norm is one has ordinary length one. Thus
+$\ell_1=\ell_\rho=1$, and \eqref{eq:modulelength} gives
+$P_{\mu\nu}^{\eta}\leq c$ for every triple.
+Finally $L\geq a_u=1$, so $c\leq Lc$.
+\end{proof}
+
+For actual unitary rank-two fusion categories the conclusion is also
+consistent with Ostrik's classification \cite{RankTwo}, which allows only
+$t=0,1$. That classification is not an assumption or a step of this proof.
+The witness fails the first case exactly at $v_x=t$: it has $v_x=1$, $t=3$.
+The finite theorem does not merely postulate a bound on $t$.
+
+\section{Lean-ready interface and theorem statements}
+The file \texttt{C15Finite.lean} copies only the declarations of
+\texttt{BRing}, \texttt{maxMult}, \texttt{CondData}, and \texttt{len}
+from the input. No theorem containing an input \texttt{sorry} is imported.
+The extension uses the same names and argument order. In Lean notation,
+its main additional field is:
+\begin{verbatim}
+def centerH (D : CondData C M) (i : Fin n) (t mu : Fin m) :=
+  sum s, D.Fm i s * M.N s t mu
+
+structure CenterCondData (C : BRing n) (M : BRing m)
+    extends CondData C M where
+  localSimples : Finset (Fin m)
+  unit_mem : M.unit in localSimples
+  dual_mem : forall t, t in localSimples -> M.dual t in localSimples
+  fusion_closed : forall s t u, s in localSimples ->
+    t in localSimples -> M.N s t u != 0 -> u in localSimples
+  F_central : forall i mu nu,
+    (sum s, Fm i s * M.N s mu nu) =
+    (sum s, Fm i s * M.N mu s nu)
+  local_central : forall t, t in localSimples -> forall mu nu,
+    M.N t mu nu = M.N mu t nu
+  center_gram : forall mu nu,
+    (sum i, sum t in localSimples,
+      centerH toCondData i t mu * centerH toCondData i t nu) =
+    sum q, sum r, M.N q mu r * M.N r (M.dual q) nu
+
+-- PROVED ON PAPER: Theorem 4 (after relabeling the unit as 0).
+-- No categorical-realization predicate is hidden in the statement.
+CenterRankTwoStatement :=
+  forall (n : Nat) (C : BRing n) (M : BRing 2)
+    (D : CenterCondData C M), M.maxMult <= C.maxMult
+
+-- OPEN: this is a proposition to investigate, not an asserted theorem.
+CenterC15Statement :=
+  forall (n m : Nat) (C : BRing n) (M : BRing m)
+    (D : CenterCondData C M),
+    M.maxMult <= D.toCondData.len * C.maxMult
+\end{verbatim}
+Here the ASCII \texttt{sum}/\texttt{forall}/\texttt{in} notation in the
+display stands for the corresponding Lean symbols. The source file
+contains the actual elaborated definitions. The paper proof of the first
+statement reduces to finite sums over $\mathbb N$ and the two cases for
+\texttt{localSimples}; no analytical or categorical library is needed for
+that last step. The categorical bridge into the structure is exactly
+Section~\ref{sec:center}, not an unproved assumption that C15 holds.
+
+The universally valid weakened theorem is
+\begin{verbatim}
+forall (D : CondData C M) (mu nu rho : Fin m),
+  M.N mu nu rho <= C.maxMult * (sum i, D.Fm i nu)
+\end{verbatim}
+and its coefficient-weighted strengthening is \eqref{eq:weighted}.
+The finite package intentionally does not include false assertions such as
+$FF^t=Z$, $\ell_\nu\leq L$, or an inequality equivalent to C15 itself.
+
+\section{Exact tests and the remaining obstruction}
+The entries below are exact integer computations. $K$ is the old maximum
+lifted-Hom bound; the next two columns are maxima of
+\eqref{eq:bh} and \eqref{eq:bpr}. Every row passes \eqref{eq:gram},
+\eqref{eq:trace}, all original axioms, and the restriction square bound.
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Case & $M(\B)$ & $Lc$ & $\max\ell$ & $K$ & $\max B_{\rm H}$ & $\max B_{\rm pr}$\\
+\midrule
+$SU(2)_4$, D &1&2&2&2&2&2\\
+$SU(2)_{8,12,\ldots,40}$, D (9 rows)&2&2&2&2&2&2\\
+$SU(2)_{10}$, E6 &2&2&4&6&3&3\\
+$SU(2)_{28}$, E8 &3&4&12&24&7&5\\
+$G_2{}_3$ &3&4&5&11&11&7\\
+$G_2{}_4$ &2&6&6&28&28&12\\
+$SU(3)_5$, E5 &1&4&4&15&2&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+These tests validate the proposed extra identity on known cases. They
+do not establish that it forces C15 at arbitrary rank. Optimizing the
+elementary bounds does prove the desired numerical cap for E5, but still
+does not reach it in the other four exceptional cases. The direct boundary
+tensors, of course, obey C15 in all fifteen rows.
+
+For algebras supported on invertibles, C15 has the existing elementary
+proof: every $X_l\otimes X_s$ in the lifted-Hom bound is simple, so each
+$s$ contributes at most $c$. This covers all ten D rows, including fixed
+points. It fails as a proof for the witness because its nonunit algebra
+summand is not invertible, and is not a proof for E6 or E8 either.
+
+The remaining problem is a general implication from the center identities
+(or stronger associator/modular data) to the claimed coefficient cap.
+The factorization determines a Gram matrix; it does not identify individual
+wall fusion Hom spaces with single parent fusion channels. A step discarding
+the intermediate fusion label in the lifted-Hom sum has no justification
+here. An internal-Hom calculation recovers the projection identity and its
+weighted bound, hence does not repair that gap. Scalar FP-dimension
+positivity holds in the witness; the additional dimension obstruction above
+uses algebraic integrality, not positivity alone. These are specific failed
+routes, not evidence that a categorical counterexample exists.
+
+\section{Reproduction, provenance, and verification scope}
+All files in \texttt{inputs/} are unchanged. The input TeX contains the
+fifteen-row table but not its tensors. The original B2 evidence was also
+available locally; four JSON files were snapshotted into
+\texttt{results/fixtures/}. The source paths and SHA256 hashes are in
+\texttt{results/fixture\_provenance.json}. Subsequent checks use only those
+local copies. The $SU(2)$ parent tensors are generated independently from
+the truncated Clebsch--Gordan rule. The other parent and wall tensors are
+replayed fixtures; no new associators or categorical realizations are claimed.
+\begin{verbatim}
+<conda init script>
+conda activate <local-python-env>
+python scripts/check_c15.py
+python scripts/check_lean.py
+\end{verbatim}
+The first command checks associativity, both rigidity identities, duals,
+all condensation identities, centrality, local fusion closure, the entire
+center Gram identity, and the stated numerical bounds. Local labels are
+selected using exact rational twists: a simple right module is local
+exactly when its underlying twist is scalar. This follows because the
+twist of a local simple is a module endomorphism, and conversely a scalar
+twist is a module endomorphism; with $\theta_A=1$, balancing identifies
+this condition with locality. The known unitary condensates have
+$\theta_A=1$. No floating-point comparison decides a test.
+
+The second command uses a preinstalled Lean/Mathlib pair read only, writes
+its products here, and records exact compiler results in
+\texttt{results/lean\_check.json}. The completed compilation scope is
+reported there and in the final message; paper proofs and definitions of
+open propositions must not be mistaken for kernel-checked universal C15.
+
+\begin{thebibliography}{9}
+\bibitem{DMNO} A. Davydov, M. M\"uger, D. Nikshych, V. Ostrik,
+\emph{The Witt group of non-degenerate braided fusion categories},
+J. Reine Angew. Math. 677 (2013), 135--177,
+\href{https://arxiv.org/abs/1009.2117}{arXiv:1009.2117}, \S3.
+\bibitem{EGNO} P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik,
+\emph{Tensor Categories}, AMS Mathematical Surveys and Monographs 205
+(2015), especially the discussion of adjoints to the center forgetful
+functor in \S9.2.
+\bibitem{BEK} J. B\"ocken-hauer, D. E. Evans, Y. Kawahigashi,
+\emph{On $\alpha$-induction, chiral generators and modular invariants
+for subfactors}, Comm. Math. Phys. 208 (1999), 429--487,
+\href{https://arxiv.org/abs/math/9904109}{arXiv:math/9904109}.
+\bibitem{FFRS} J. Fr\"ohlich, J. Fuchs, I. Runkel, C. Schweigert,
+\emph{Correspondences of ribbon categories}, Adv. Math. 199 (2006),
+192--329, \href{https://arxiv.org/abs/math/0309465}{arXiv:math/0309465}.
+\bibitem{RankTwo} V. Ostrik, \emph{Fusion categories of rank 2},
+Math. Res. Lett. 10 (2003), 177--183,
+\href{https://arxiv.org/abs/math/0203255}{arXiv:math/0203255}.
+\end{thebibliography}
+\end{document}

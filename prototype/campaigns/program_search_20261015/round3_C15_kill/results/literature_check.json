@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-16",
+  "mathematical_conclusion": "C15 is false by the independently certified S6/S5 condensation. The conclusion does not depend on a novelty claim.",
+  "prior_record_read": "inputs/B2_results/literature.json",
+  "access": {
+    "shell_https": "curl to arxiv.org failed with DNS resolution unavailable",
+    "browser_connector": "unsupported Codex auth method: apikey",
+    "successful_fallback": "Native Chrome accessibility through cua_repl",
+    "limits": "Full-paper accessibility output was large and partly truncated; a later attempted targeted capture returned only the window header. Unseen sections are not counted as read."
+  },
+  "primary_text_inspected_this_continuation": [
+    {
+      "authors": "Alexei Davydov, Michael Mueger, Dmitri Nikshych, Victor Ostrik",
+      "title": "The Witt group of non-degenerate braided fusion categories",
+      "abstract_url": "https://arxiv.org/abs/1009.2117",
+      "text_url": "https://arxiv.org/html/1009.2117v2",
+      "scope": "Abstract, introduction, displayed preliminaries on fusion categories, Drinfeld centers, central functors (Definition 2.4), and separable algebras (Definition 2.5, Proposition 2.7); bibliography entries for Ostrik and related work. Not a complete section-3 or theorem-by-theorem audit.",
+      "finding": "Confirms the standard categorical framework. No claim that DMNO states C15. Our electric subgroup condensation is proved directly by its coset-idempotent fibers."
+    }
+  ],
+  "standard_references_not_reread_in_full": [
+    {
+      "authors": "Victor Ostrik",
+      "title": "Module categories, weak Hopf algebras and modular invariants",
+      "url": "https://arxiv.org/abs/math/0111139",
+      "citation": "Transformation Groups 8 (2003), 177-206",
+      "status": "Bibliography entry confirmed in DMNO; full text not reread in this continuation.",
+      "use": "Module categories and algebra-object realization. No length-cap theorem is attributed to it."
+    },
+    {
+      "authors": "Jens Boeckenhauer, David E. Evans, Yasuyuki Kawahigashi",
+      "title": "On alpha-induction, chiral generators and modular invariants for subfactors",
+      "url": "https://arxiv.org/abs/math/9904109",
+      "citation": "Communications in Mathematical Physics 208 (1999), 429-487",
+      "status": "Standard framework reference, not a newly completed primary-text audit.",
+      "use": "Distinguish mixed alpha+ / alpha- coupling Z from same-chirality pairings. These identities cannot prove a universally false cap."
+    },
+    {
+      "authors": "Jens Boeckenhauer, David E. Evans, Yasuyuki Kawahigashi",
+      "title": "Chiral structure of modular invariants for subfactors",
+      "url": "https://arxiv.org/abs/math/9907149",
+      "citation": "Communications in Mathematical Physics 210 (2000), 733-784",
+      "status": "Earlier input record reported metadata only; full text not reread in this continuation."
+    }
+  ],
+  "claims_not_made": [
+    "No exhaustive literature search or proof of novelty.",
+    "No claim that the S6 example has never appeared.",
+    "No completed Lean proof.",
+    "No universal theorem about arbitrary twisted omega or all projective cohomology classes."
+  ]
+}

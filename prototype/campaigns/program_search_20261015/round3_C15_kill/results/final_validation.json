@@ -1,0 +1,79 @@
+{
+  "report_environments_and_references_valid": true,
+  "python_syntax_valid": true,
+  "final_message_characters": 2036,
+  "final_message_limit": 3500,
+  "TODO_complete": true,
+  "certificate_hashes_match": true,
+  "twisted_cases_by_group": {
+    "S3": 6,
+    "A4": 14,
+    "S4": 40,
+    "A5": 21,
+    "SL2_3": 13
+  },
+  "point_stabilizer_cases": [
+    [
+      "A6",
+      2,
+      9,
+      14,
+      false
+    ],
+    [
+      "AGL1_11",
+      2,
+      9,
+      9,
+      false
+    ],
+    [
+      "AGL1_7",
+      2,
+      5,
+      5,
+      false
+    ],
+    [
+      "PSL2_11",
+      2,
+      7,
+      12,
+      false
+    ],
+    [
+      "PSL2_7",
+      2,
+      7,
+      7,
+      false
+    ],
+    [
+      "S5",
+      2,
+      5,
+      9,
+      false
+    ],
+    [
+      "S6",
+      2,
+      13,
+      40,
+      true
+    ]
+  ],
+  "PDF_build": {
+    "command": [
+      "pdflatex",
+      "-interaction=nonstopmode",
+      "-halt-on-error",
+      "-no-shell-escape",
+      "C15_PROOF_OR_KILL.tex"
+    ],
+    "compiled": false,
+    "timeout": true,
+    "timeout_seconds": 35
+  },
+  "Lean_verification_claimed": false
+}

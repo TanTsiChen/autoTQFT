@@ -1,0 +1,9 @@
+General C15 remains unresolved. I proved the restricted statement M(C_A) <= M(C) when the wall has rank two, directly from a new finite center identity.
+
+The proposed alpha-induction route needs correction: the standard alpha+ and alpha- functors take values in A-bimodules. Their underlying right modules coincide, and their mixed Hom formula for the modular invariant must not be used in C_A.
+
+C15_PROOF.tex records the proof and the remaining gap. The center-forgetful identity H^T H = Q passes all 15 exact boundary cases and fails for every possible local subcategory of the supplied witness. The checks use integer arithmetic, with prior B2 fixtures copied into results/fixtures and their provenance recorded.
+
+The existing module-length bound cannot be reduced to L(A) by a general restriction-length claim: E6 already has maximum restriction length 4 while L(A)=2. Even optimized elementary Hom bounds leave four exceptional cases above the C15 cap.
+
+Lean-ready statements and compiled finite checks are being completed; the general inequality is not being asserted as a theorem.

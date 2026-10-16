@@ -1,0 +1,498 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,longtable}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Vec}{\operatorname{Vec}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Fun}{\operatorname{Fun}}
+\newcommand{\Ind}{\operatorname{Ind}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cB}{\mathcal B}
+\title{C15 is false: a length-two condensation of $D(S_6)$}
+\author{Research record}
+\date{16 October 2026}
+\begin{document}
+\maketitle
+\paragraph{Verdict.}
+\textbf{C15 is false for an actual connected \'etale algebra in a unitary
+modular category.} It also fails for the precise finite fusion-data axioms
+in \texttt{inputs/C15.lean}. The counterexample is untwisted and requires
+neither a conjectural categorification nor a large-rank fiber product.
+The proof below includes independent exact certificates. This is a
+mathematical and computational proof, not a completed Lean verification.
+
+\section{The counterexample}
+Let $G=S_6$, let $H=\operatorname{Stab}_G(1)\cong S_5$, and set
+\[
+ \cC=Z(\Vec_G),\qquad A=\Fun(G/H),\qquad \mathcal W=\cC_A.
+\]
+Here $A$ is electric, supported at group degree $1$, with pointwise
+multiplication and the permutation action of $G$.
+
+\begin{theorem}\label{thm:kill}
+The category $\cC$ is unitary modular and $A$ is connected \'etale. As an
+object, $A=\mathbf1\oplus V_{\rm std}$, where $V_{\rm std}$ is the
+five-dimensional standard representation of $S_6$. Moreover,
+\[
+ L(A)=2,\quad \FPdim(A)=6,\quad
+ M(\cC)=13,\quad M(\mathcal W)=40.
+\]
+In particular $40>2\cdot13=26$, refuting C15.
+The respective ranks are $92$ and $74$.
+\end{theorem}
+
+Let $X$ be the wall simple supported on all 6-cycles and let $Y$ be the
+wall simple supported on 5-cycles containing the point $1$. Their
+$H$-stabilizers are trivial, their dimensions are $120$, and
+\begin{equation}\label{eq:witness}
+ [X\otimes_A X:Y]=40.
+\end{equation}
+It is enough for the refutation to establish this coefficient and
+$M(\cC)\leq13$. We also certify that both stated maxima are attained
+and that no larger wall coefficient occurs.
+
+\section{Realization and the wall model}
+For a finite group $G$ and $K\leq G$, write $\cB_K(G)$ for the category
+of $K$-equivariant, $G$-graded finite-dimensional Hilbert spaces, with
+convolution tensor product
+\[
+ (V\otimes W)_z=\bigoplus_{xy=z}V_x\otimes W_y.
+\]
+The action takes $V_x$ to $V_{txt^{-1}}$. Simple objects are pairs
+$([x]_K,\rho)$, $\rho\in\Irr C_K(x)$, of dimension
+$[K:C_K(x)]\rho(1)$. With $K=G$, the conjugation braiding makes this
+the untwisted Drinfeld double $Z(\Vec_G)$, a unitary modular category.
+
+\begin{lemma}\label{lem:fiber}
+There is a tensor equivalence
+\[
+ Z(\Vec_G)_{\Fun(G/H)}\simeq\cB_H(G).
+\]
+Under this equivalence the free-module functor is restriction of
+equivariance from $G$ to $H$.
+\end{lemma}
+\begin{proof}
+An $A$-module $M$ decomposes by the orthogonal coset idempotents:
+$M=\bigoplus_{uH}M\delta_{uH}$. Its fiber at $H$ is $G$-graded and
+$H$-equivariant. Conversely, equivariant induction of such a fiber,
+with $g$ carrying its degree $x$ part to degree $gxg^{-1}$, constructs
+an $A$-module. The two operations are inverse equivalences.
+
+Since $A$ has degree $1$, the braiding $c_{A,M}$ is the ordinary flip.
+Thus the left $A$-action used for the relative tensor product uses the
+same coset idempotents. The fiber of $M\otimes_A N$ at $H$ is precisely
+the convolution tensor product of the two fibers. Finally,
+$(V\otimes A)\delta_H\cong V$ with restricted equivariance.
+\end{proof}
+
+Pointwise multiplication of $A$ is commutative, and
+$\delta_{uH}\mapsto\delta_{uH}\otimes\delta_{uH}$ splits multiplication
+as an $A$-bimodule map, so $A$ is separable. Transitivity gives
+$\dim\Hom(\mathbf1,A)=1$. The six-point permutation representation is
+$\mathbf1\oplus V_{\rm std}$, proving the algebra assertions in
+Theorem~\ref{thm:kill}.
+
+For arbitrary $H$, the correct length is
+\begin{equation}\label{eq:length}
+ L(\Fun(G/H))=\sum_{\rho\in\Irr G}\dim(\rho^H),
+ \qquad \FPdim(\Fun(G/H))=[G:H].
+\end{equation}
+The index is not the length. A doubly transitive action gives length
+two, irrespective of its degree.
+
+\section{A coefficient of forty by hand}
+Put $z=(1\,2\,3\,4\,5)$ and $c=(1\,2\,3\,4\,5\,6)$.
+The groups $C_H(z)$ and $C_H(c)$ are trivial. All 6-cycles form one
+$H$-orbit of size $120$; 5-cycles containing $1$ form another orbit
+of that size. Consequently the multiplicity in \eqref{eq:witness} is
+\begin{equation}\label{eq:count40}
+ \#\{x\in S_6:x\text{ and }x^{-1}z\text{ are 6-cycles}\}=40.
+\end{equation}
+This count is independently enumerated, with all forty pairs saved in
+\texttt{results/S6\_independent\_certificate.json}.
+
+There is also a short character derivation. The usual class-product
+formula gives this number as
+\[
+ \frac{120^2}{720}\sum_{\lambda\vdash6}
+ \frac{\chi_\lambda(6)^2\chi_\lambda(5,1)}{\chi_\lambda(1)}.
+\]
+By Murnaghan--Nakayama, $\chi_\lambda(6)$ is zero off the six hooks
+$\lambda=(6-r,1^r)$, and is $(-1)^r$ on a hook. The hook characters
+are the exterior powers of $V_{\rm std}$. At a 5-cycle,
+\[
+ \sum_{r=0}^5\chi_{(6-r,1^r)}(5,1)t^r
+ =\det(1+t z\mid V_{\rm std})=1+t^5.
+\]
+Only the trivial and sign characters contribute, each by one.
+The answer is therefore $20(1+1)=40$.
+
+\section{A certified global bulk bound of thirteen}
+This section bounds \emph{all} fusion coefficients, not just selected
+ones. It uses absolute character values, so no cancellation or
+floating-point rounding is needed.
+
+For a simple equivariant bundle $i$, let $\chi_i(t,x)$ be the trace of
+$t$ on its degree-$x$ fiber when $tx=xt$, and zero otherwise. For a
+simple $k=([z]_K,\tau)$, ordinary character projection gives
+\begin{equation}\label{eq:fusion}
+ N_{ij}^{k}=\frac1{|C_K(z)|}\sum_{t\in C_K(z)}
+ \overline{\chi_\tau(t)}
+ \sum_{x\in C_G(t)}\chi_i(t,x)\chi_j(t,x^{-1}z).
+\end{equation}
+This follows by taking traces on the convolution fiber at $z$:
+non-fixed summands have zero trace.
+
+Define the conjugation-invariant envelope
+\[
+ E_x(t)=\max_{\rho\in\Irr C_K(x)}|\chi_\rho(t)|\quad(t\in C_K(x)).
+\]
+For $K$-orbits $P,Q,R$ and $z\in R$, set
+\begin{equation}\label{eq:envelope}
+ B(P,Q,R)=\left\lfloor\frac1{|C_K(z)|}
+ \sum_{t\in C_K(z)}E_z(t)
+ \sum_{\substack{x\in P,\ x^{-1}z\in Q\\xt=tx}}
+ E_x(t)E_{x^{-1}z}(t)\right\rfloor.
+\end{equation}
+Triangle inequality in \eqref{eq:fusion} proves
+$N_{ij}^k\leq B(P,Q,R)$ for any choices of the three charges.
+
+For $K=G=S_6$, exact integer evaluation of \eqref{eq:envelope} gives:
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Output cycle type&$|C_G(z)|$&$\max_{P,Q}B(P,Q,[z])$&Centralizer\\
+\midrule
+$1^6$&720&8&$S_6$\\
+$2\,1^4$&48&6&$C_2\times S_4$\\
+$3\,1^3$&18&7&$C_3\times S_3$\\
+$2^2\,1^2$&16&8&$D_8\times C_2$\\
+$4\,1^2$&8&6&$C_4\times C_2$\\
+$3\,2\,1$&6&8&$C_3\times C_2$\\
+$5\,1$&5&13&$C_5$\\
+$2^3$&48&6&$C_2\wr S_3\cong C_2\times S_4$\\
+$4\,2$&8&8&$C_4\times C_2$\\
+$3^2$&18&7&$C_3\wr S_2$\\
+$6$&6&8&$C_6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $D_8$ has order eight. The full $11\times11\times11$ table of
+bounds is supplied in \texttt{results/S6\_integer\_kill.json}.
+
+\subsection{Elementary envelopes and a standalone integer certificate}
+The script \texttt{scripts/s6\_integer\_kill.py} reads \emph{no search
+data or character-table files}. It enumerates $S_6$ and uses the
+following elementary descriptions to compute the preceding table.
+For an abelian centralizer the envelope is identically one.
+For $S_6$, in the cycle-type order displayed above, it is
+\[
+ (16,3,2,2,1,1,1,3,1,2,1).
+\]
+The script derives these values from the Murnaghan--Nakayama recursion
+by enumerating connected border strips without a $2\times2$ square.
+For $C_2\times S_4$ use the $S_4$ envelope: three on the identity,
+two on double transpositions, and one otherwise. For $C_3\times S_3$
+use two when the $S_3$ component is the identity and one otherwise.
+For $D_8\times C_2$, use two when the $D_8$ component is central and
+one otherwise. The isomorphism
+$C_2\wr S_3\cong C_2\times S_4$ is realized by the action of signed
+permutations on the four pairs of opposite vertices of a cube.
+For $C_3\wr S_2$, the envelope is two on the diagonal $C_3$ and one
+elsewhere: its two-dimensional characters on the base subgroup are
+$\zeta^{ia+jb}+\zeta^{ja+ib}$ with $i\ne j$.
+
+These rules completely specify \eqref{eq:envelope} using integers and
+permutations. All $11^3$ orbit triples are covered. Thus $M(\cC)\leq13$.
+
+\subsection{Attainment of the bulk bound}
+Let $T=([z]_G,\mathbf1)$ for a 5-cycle $z$. Its tensor-square
+multiplicity at $T$ is the number of $C_G(z)$-orbits on pairs of
+5-cycles with product $z$. Burnside's formula gives
+\[
+ N_{TT}^T=\frac{53+3+3+3+3}{5}=13.
+\]
+For the identity centralizer element the number is $53$.
+Indeed the only nonzero character values at $(5,1)$ occur with
+degrees $1,1,9,9,16$ and values $1,1,-1,-1,1$, respectively, so the
+class-product formula gives
+\[
+ \frac{144^2}{720}\left(2-\frac2{9}+\frac1{16}\right)=53.
+\]
+For each nonidentity element of $C_G(z)=\langle z\rangle$, the fixed
+pairs are $(z^a,z^{1-a})$ with $a=2,3,4$, giving three.
+This proves $M(\cC)=13$.
+
+\subsection{A separate characteristic-zero check of both maxima}
+The script \texttt{scripts/verify\_s6.py} has no imports from the search
+implementation. It reconstructs permutations and class-sum products.
+Search character rows are treated as untrusted proposals and lifted to
+$\mathbb Z[\zeta_{60}]$ using eigenvalue multiplicities of cyclic
+subgroups. It then verifies, in characteristic zero, every class-algebra
+homomorphism equation and every character orthonormality equation for
+twenty centralizer character tables needed by the bulk and wall.
+
+More explicitly, for a proposed degree-$d$ character with values $u_i$
+on classes of sizes $s_i$, and class-sum structure constants $c_{ij}^k$,
+the check is
+\[
+ s_i s_j u_i u_j=d\sum_k c_{ij}^k s_k u_k,
+ \qquad |J|^{-1}\sum_i s_i u_i\overline{v_i}=\delta_{u,v}.
+\]
+Also $u_0=d>0$, the number of rows equals the number of classes, and
+$\sum d^2=|J|$. The first equations identify all distinct unital
+characters of the semisimple center of $\mathbb C[J]$; orthonormality
+and positive degree fix exactly the ordinary irreducible-character
+normalization. Thus proposed modular data are not taken on trust.
+Arithmetic uses
+\[
+ \Phi_{60}(t)=t^{16}+t^{14}-t^{10}-t^8-t^6+t^2+1.
+\]
+
+All squared character moduli are certified to be squares of integers.
+The script independently computes \eqref{eq:envelope} for $K=G$ and
+$K=H$, giving upper bounds $13$ and $40$. The two explicit counts
+above attain them. In the wall, label an orbit by the length $\ell$
+of the cycle containing $1$ and the partition $\lambda$ of the remaining
+points. The nineteen per-output maxima are
+\begin{center}\small
+\begin{tabular}{ccr|ccr|ccr}
+\toprule
+$\ell$&$\lambda$&Bound&$\ell$&$\lambda$&Bound&$\ell$&$\lambda$&Bound\\
+\midrule
+1&$1^5$&6&1&$2\,1^3$&8&1&$3\,1^2$&10\\
+1&$2^2\,1$&14&1&$4\,1$&12&1&$3\,2$&8\\
+1&$5$&9&2&$1^4$&4&2&$2\,1^2$&10\\
+2&$3\,1$&12&2&$2^2$&10&2&$4$&10\\
+3&$1^3$&20&3&$2\,1$&20&3&$3$&12\\
+4&$1^2$&18&4&$2$&22&5&$1$&40\\
+6&$\varnothing$&40&&&&&&\\
+\bottomrule
+\end{tabular}
+\end{center}
+This completes Theorem~\ref{thm:kill}.
+
+\section{The precise failure of length control}
+Let $P_a=([(1\,2\,3\,4\,5\,6)]_G,\chi_a)$ for the six characters
+of $C_6$, and $Q_b=([z]_G,\eta_b)$ for the five characters of $C_5$.
+Restriction gives
+\[
+ F(P_a)=X,\qquad [F(Q_b):Y]=1\quad\hbox{for every }a,b.
+\]
+The other summand of $F(Q_b)$ is supported on 5-cycles fixing $1$.
+For every $a,a',b$,
+\[
+ [P_aP_{a'}:Q_b]=8:
+\]
+in \eqref{eq:fusion} at a 5-cycle, only $t=1$ contributes, since a
+nonidentity element of $C_5$ commutes with no 6-cycle. Its contribution
+is $40/5$. Hence the ring homomorphism identity gives
+\[
+ [X^2:Y]=\sum_{b=0}^4[P_aP_{a'}:Q_b]=5\cdot8=40.
+\]
+In particular $U(Y)=\bigoplus_{b=0}^4Q_b$ has length five, whereas
+$U(\mathbf1)=A$ has length two. Replacing lengths of these other
+adjoint images by $L(A)$ is not valid. The usual free-module adjunction
+and projection formula remain true in this counterexample.
+
+\section{Exact correspondence with \texttt{BRing} and \texttt{CondData}}
+Order permutations lexicographically on $\{0,1,\ldots,5\}$ in the
+data files. Enumerate conjugation orbits by their least element, with
+the identity first, and irreducible characters in the saved order.
+The files specify finite based rings
+\[
+ C:\texttt{BRing }92,\qquad W:\texttt{BRing }74.
+\]
+The sparse tuples $[i,j,k,v]$ in each \texttt{fusion} array mean
+$N_{ij}^k=v$; omitted entries are zero. Units have index zero, and
+the files give every dual index. The witnesses are
+\[
+ a_0=a_3=1,\quad a_i=0\ (i\ne0,3),\qquad
+ N^C_{54,54}{}^{54}=13,\quad N^W_{73,73}{}^{72}=40.
+\]
+The standard representation is bulk label $3$, $X$ is wall label $73$,
+and $Y$ is wall label $72$.
+
+Here is a coordinate-free specification of the saved matrix $F$.
+For $i=([g]_G,\rho)$ and $\mu=([x]_H,\sigma)$, set $F_{i\mu}=0$
+unless $x$ is conjugate to $g$ in $G$. If $x=tgt^{-1}$, put
+\begin{equation}\label{eq:F}
+ F_{i\mu}=\dim\Hom_{C_H(x)}\left(\sigma,
+       \Res_{C_H(x)}^{C_G(x)}({}^t\rho)\right).
+\end{equation}
+Take $a_i=F_{i0}$. Lemma~\ref{lem:fiber} proves categorical realization
+of this matrix; it is not just a nonnegative matrix satisfying identities.
+
+The tensor and adjunction identities imply exactly the fields in the
+supplied \texttt{CondData}:
+\begin{align*}
+ \sum_{\mu,\nu}F_{i\mu}F_{j\nu}N^W_{\mu\nu}{}^\rho
+   &=\sum_kN^C_{ij}{}^kF_{k\rho} &&(\texttt{F\_mult}),\\
+ \sum_\mu F_{i\mu}F_{j\mu}
+   &=\sum_k a_k N^C_{jk}{}^i &&(\texttt{F\_hom}),\\
+ \sum_{\nu,\rho}F_{i\nu}N^W_{\nu\mu}{}^\rho F_{k\rho}
+   &=\sum_jF_{j\mu}N^C_{ij}{}^k &&(\texttt{F\_module}).
+\end{align*}
+For the last identity use $U(F(V)\otimes M)\cong V\otimes U(M)$,
+the equivariant induction projection formula. Connectedness gives
+$a_0=1$; the permutation representation is self-dual; $F(1)=1$;
+and ordinary induction ensures every wall simple is in some $F(V)$.
+The two \texttt{BRing} instances have the required unit, associativity,
+involutive dual, and both Frobenius reciprocity identities.
+All these finite equalities are checked in the original exact search;
+the saved data have full associativity checks enabled.
+
+Thus the precise true replacement for the open theorem is the existence
+statement
+\begin{verbatim}
+Exists fun (C : BRing 92) =>
+  Exists fun (W : BRing 74) =>
+    Exists fun (D : CondData C W) =>
+      And (C.maxMult = 13) (And (W.maxMult = 40) (D.len = 2))
+\end{verbatim}
+which implies \texttt{not\_c15\_ring\_level}. No missing categorical
+axiom rescues the proposed statement: this example already comes from
+a unitary modular category and a connected \'etale algebra. The
+Part I lemmas in \texttt{inputs/C15.lean} are unaffected.
+
+\section{Products and the A13 comparison}
+For $k\geq1$, take $\cC^{\boxtimes k}$ and $A^{\boxtimes k}$.
+Connectedness and \'etaleness persist, and
+\[
+ L(A^{\boxtimes k})=2^k,\quad M(\cC^{\boxtimes k})=13^k,
+ \quad M((\cC^{\boxtimes k})_{A^{\boxtimes k}})=40^k.
+\]
+The ratio to C15's proposed upper bound is $(20/13)^k$, so violations
+amplify exponentially. This is an infinite family, without a claim of
+minimum rank.
+
+The particular index-two electric fiber products in the A13 example
+cannot yield a C15 violation: their algebra is $\mathbf1\oplus\chi$
+with $\chi$ invertible. More generally, if every summand of $A$ is
+invertible, the lifted-Hom estimate has at most $L(A)$ terms, each
+bounded by $M(\cC)$, proving C15 in that restricted case. In the
+present example the nontrivial algebra summand has dimension five.
+
+\section{Search scope and literature check}
+The continuation reused the completed 36 electric subgroup conjugacy
+classes in $S_3,A_4,S_4,A_5,SL(2,3)$; it did not rerun them. Seven
+new point-stabilizer cases were computed exactly, with complete fusion
+and \texttt{CondData} checks:
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$G$&$L(A)$&$M(\cC)$&$M(\cC_A)$\\
+\midrule
+$S_5$&2&5&9\\
+$A_6$&2&9&14\\
+$PSL(2,7)$&2&7&7\\
+$AGL(1,7)$&2&5&5\\
+$S_6$&2&13&40\\
+$PSL(2,11)$&2&7&12\\
+$AGL(1,11)$&2&9&9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A separate implementation computed 94 cases of
+$\mathcal C(G,1,H,\psi)$ for the five earlier groups, including 58
+nonzero representatives from $H^2(H,\mathbb F_2)$ and the 36 zero
+cocycles. Here $\psi=(-1)^\beta$, and the condensate is the appropriate
+\emph{Lagrangian full-center algebra}, of dimension $|G|$.
+These are not 94 inequivalent categories: some nonzero sign classes
+are coboundaries over $\mathbb C^\times$. Every saved case passed
+associativity, fusion, and branching identities and gave no violation.
+No nontrivial 3-cocycle $\omega$ or complete $\mathbb C^\times$-cohomology
+classification is claimed. In particular an electric commutative
+algebra in $\Rep(G)$ is a function algebra on a $G$-set; adding a
+2-cocycle is not an arbitrary new electric \'etale algebra with the
+same description. This distinction matters when interpreting twisted
+subgroup module categories. Further higher-rank conformal-embedding
+searches were unnecessary after the realized counterexample.
+
+\paragraph{Relevant established framework.}
+Ostrik's module-category construction \cite{Ostrik} and the
+Davydov--M\"uger--Nikshych--Ostrik treatment of connected \'etale
+algebras and central functors \cite{DMNO} are the appropriate general
+framework. The fiber argument above makes the particular construction
+self-contained. B\"ocken-hauer--Evans--Kawahigashi
+\cite{BEK,BEKchiral} provide the $\alpha$-induction and chiral-system
+framework; these identities cannot imply C15 as stated.
+One must distinguish the mixed pairing
+$Z_{\lambda\mu}=\langle\alpha^+_\lambda,\alpha^-_\mu\rangle$
+from same-chirality pairings. Merely writing
+$\langle\alpha^\pm_\lambda,\alpha^\pm_\mu\rangle=Z_{\lambda\mu}$
+is not a generally valid replacement for that definition.
+
+\paragraph{What was actually checked.}
+The earlier literature record was read, including its stated access
+limitations. In this continuation, primary DMNO HTML was accessed and
+its introduction and preliminary discussion of centers, central
+functors, and separable algebras were inspected. The full literature
+was not exhaustively audited. The standard Ostrik and BEK references
+serve as provenance, not a claim that their full texts were reread or
+that this $S_6$ example has never appeared. There is no novelty claim.
+The conclusion is the explicit refutation, independent of a priority
+or novelty determination. See \texttt{results/literature\_check.json}
+for the access record.
+
+\section{Files, exact arithmetic, and reproduction}
+The decisive data are \texttt{S6\_bulk.json} (all $92^3$ bulk
+coefficients in sparse form), \texttt{S6\_point\_stabilizer.json}
+(the complete wall ring and the $92\times74$ matrix $F$),
+\texttt{S6\_integer\_kill.json}, and
+\texttt{S6\_independent\_certificate.json}, all in \texttt{results/}.
+
+The discovery code uses the splitting prime $p=2161\equiv1\pmod{720}$.
+Class-algebra diagonalization and character projection are exact in
+$\mathbb F_p$. Since all simple dimensions are less than $p$, and
+$N_{ij}^k\leq\min(d_i,d_j,d_k)$ by dimension and Frobenius reciprocity,
+the residues lift uniquely to integer fusion coefficients.
+The separate characteristic-zero certificate eliminates dependence
+of the verdict on this modular recovery argument. The standalone
+integer certificate eliminates even dependence on the proposed
+character tables.
+
+Run the following in this directory:
+\begin{verbatim}
+<conda init script>
+conda activate <local-python-env>
+python scripts/s6_integer_kill.py
+python scripts/verify_s6.py
+python scripts/audit_s6_data.py
+\end{verbatim}
+The first command after activation proves the strict violation from
+scratch without any saved-data input. The second certifies both exact
+maxima using independent characteristic-zero character checks.
+The third audits the saved finite data against the precise Lean fields.
+To reproduce discovery in a separate copy without saved $S_6$ outputs,
+use \texttt{python scripts/targeted\_groups.py --groups S6 --full}.
+Existing completed outputs are skipped rather than recomputed.
+The local PDF build attempt timed out after 35 seconds before producing
+diagnostics; no successful PDF compilation is claimed. The TeX source
+is the report deliverable.
+
+\begin{thebibliography}{9}
+\bibitem{Ostrik} V.~Ostrik, \emph{Module categories, weak Hopf algebras
+and modular invariants}, Transform. Groups \textbf{8} (2003), 177--206,
+\href{https://arxiv.org/abs/math/0111139}{arXiv:math/0111139}.
+\bibitem{DMNO} A.~Davydov, M.~M\"uger, D.~Nikshych, V.~Ostrik,
+\emph{The Witt group of non-degenerate braided fusion categories},
+J. Reine Angew. Math. \textbf{677} (2013), 135--177,
+\href{https://arxiv.org/abs/1009.2117}{arXiv:1009.2117}.
+\bibitem{BEK} J.~B\"ockenhauer, D.~E.~Evans, Y.~Kawahigashi,
+\emph{On $\alpha$-induction, chiral generators and modular invariants
+for subfactors}, Comm. Math. Phys. \textbf{208} (1999), 429--487,
+\href{https://arxiv.org/abs/math/9904109}{arXiv:math/9904109}.
+\bibitem{BEKchiral} J.~B\"ockenhauer, D.~E.~Evans, Y.~Kawahigashi,
+\emph{Chiral structure of modular invariants for subfactors},
+Comm. Math. Phys. \textbf{210} (2000), 733--784,
+\href{https://arxiv.org/abs/math/9907149}{arXiv:math/9907149}.
+\end{thebibliography}
+\end{document}

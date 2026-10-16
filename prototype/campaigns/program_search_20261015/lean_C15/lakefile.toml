@@ -1,0 +1,11 @@
+name = "c15"
+defaultTargets = ["C15"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0-rc3"
+
+[[lean_lib]]
+name = "C15"
+roots = ["C15"]

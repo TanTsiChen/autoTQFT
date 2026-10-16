@@ -1,0 +1,12 @@
+{
+  "command": [
+    "pdflatex",
+    "-interaction=nonstopmode",
+    "-halt-on-error",
+    "-no-shell-escape",
+    "C15_PROOF_OR_KILL.tex"
+  ],
+  "compiled": false,
+  "timeout": true,
+  "timeout_seconds": 35
+}

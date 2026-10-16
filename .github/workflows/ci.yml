@@ -42,6 +42,7 @@ jobs:
       # PR caches remain in their own merge-ref scope. The payload binds the
       # stable source tip and exact main base, never an unverified base alone.
       - name: Restore checked main delta
+        id: privacy_cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ env.AUTOTQFT_PRIVACY_FRONTIER }}
@@ -51,6 +52,7 @@ jobs:
       - name: Scan changes relative to main
         run: ./scripts/privacy_scan.sh incremental
       - name: Save checked main delta
+        if: steps.privacy_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ env.AUTOTQFT_PRIVACY_FRONTIER }}

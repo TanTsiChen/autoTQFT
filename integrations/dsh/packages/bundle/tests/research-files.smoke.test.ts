@@ -87,6 +87,34 @@ it.each([['local', 'absolute'], ['local', 'relative'], ['pbs', 'absolute'], ['re
   } finally { rmSync(root, { recursive: true, force: true }) }
 }, 150000)
 
+it('retains a native pause without contacting an unavailable remote file owner', async () => {
+  const python = process.env.AUTOTQFT_PYTHON
+  if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
+  const checkout = resolve(import.meta.dirname, '../../../../..')
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'remote-owner-pause-')))
+  const science = join(root, 'science'), run = join(root, 'invocation'), calls = join(root, 'calls')
+  mkdirSync(science)
+  const config = join(root, 'grants.json')
+  writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [], python,
+    remote: { workspace: '/shared/example/science', read_paths: [], command: [python, '-B', '-c',
+      `from pathlib import Path; import sys; Path(${JSON.stringify(calls)}).open('a').write('x'); sys.stderr.write('Permission denied starting file owner'); sys.exit(255)`] } }))
+  try {
+    vi.stubEnv('AUTOTQFT_CHECKOUT', checkout)
+    vi.stubEnv('AUTOTQFT_FILE_CONFIG', config)
+    await expect(callFiles('job', {})).rejects.toThrow('Permission denied starting file owner')
+    const env = { ...process.env, AUTOTQFT_WORK: root, PYTHONDONTWRITEBYTECODE: '1',
+      AUTOTQFT_MOCK_FILES_RETURN: 'pause' }
+    await promisify(execFile)(process.execPath, [join(checkout, 'integrations/dsh/packages/bundle/lib/launch.js'),
+      '--program', 'research-files', '--file-config', config, '--run-root', run,
+      '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
+      '--dsh-patch', join(import.meta.dirname, 'fixtures/mock-files.patch.yml'), 'Preserve the next review.'],
+    { env, timeout: 120000 })
+    expect(JSON.parse(readFileSync(join(run, 'pending.json'), 'utf8')).reason).toContain('next review')
+    expect(existsSync(join(run, 'delivered.json'))).toBe(false)
+    expect(readFileSync(calls, 'utf8')).toBe('x')
+  } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
+}, 150000)
+
 it.each(['plain', 'pause', 'working'])('re-enters actual native file research after a %s return', async (mode) => {
   const python = process.env.AUTOTQFT_PYTHON
   if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')

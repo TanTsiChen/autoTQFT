@@ -13,7 +13,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
-from research_files import Files
+from research_files import Files, remote_call
 from research_files_test import linux_arguments_fixture
 from autotqft.execution import pbs
 
@@ -55,6 +55,87 @@ elif name == 'qdel':
     hostname = subprocess.check_output(['hostname', '-s'], text=True).strip()
     return dict(work_root=str(jobs), pbs_bin=str(binaries), compute_host=hostname,
                 login_hosts=['login.example.invalid'], walltime_seconds=600)
+
+
+def recovery_fixture(root):
+    """Two scheduler destinations; the admitted command really executes once.
+
+    The first destination has a queue-label mismatch, not memory pressure.
+    This is a controlled scheduler, not qualification of a live PBS site.
+    """
+    config = fixture(root)
+    root = Path(root)
+    actual = config['compute_host']
+    (root/'fixture-host').write_text(actual)
+    body = '''import fcntl,json,os,subprocess,sys
+from pathlib import Path
+root=Path(__file__).parent.parent
+name=Path(sys.argv[0]).name
+actual=(root/'fixture-host').read_text()
+waiting=root/'waiting-job.json'
+lock=(root/'scheduler.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX)
+with (root/'calls.jsonl').open('a') as f: f.write(json.dumps([name,*sys.argv[1:]])+'\\n')
+def start(saved):
+    saved['state']='R';waiting.write_text(json.dumps(saved))
+    job=Path(saved['directory'])
+    p=subprocess.Popen(['sh',str(job/'run.sh')],env={'PATH':os.defpath,'PBS_JOBID':'41.server.example.invalid'},
+      stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+    (job/'fixture-pid').write_text(str(p.pid))
+if name=='qsub':
+    job=Path(sys.argv[-1]).parent
+    request=json.loads((job/'request.json').read_text())
+    saved={'directory':str(job),'state':'Q','select':next(a[7:] for a in sys.argv if a.startswith('select='))}
+    waiting.write_text(json.dumps(saved))
+    if request['compute_host']==actual: start(saved)
+    if (root/'accepted-without-identity').exists(): sys.exit(1)
+    print('41.server.example.invalid')
+elif name=='qstat':
+    if '-Qf' in sys.argv:
+        print(json.dumps({'Queue':{'example':{'enabled':'True','started':'True',
+          'default_chunk':{'main_pool':'True'},'resources_max':{'ncpus':8,'mem':'60gb'}}}}))
+    elif '-Bf' in sys.argv: print(json.dumps({'Server':{'server.example.invalid':{'default_queue':'example'}}}))
+    elif waiting.exists() and sys.argv[-1]=='41.server.example.invalid':
+        saved=json.loads(waiting.read_text())
+        record={'job_state':saved['state'],
+          'qtime':'Mon Jan 01 00:00:00 2024','Hold_Types':'n','comment':'Not Running: Insufficient amount of resource: host',
+          'Resource_List':{'select':saved['select'],'ncpus':1,'mem':'64mb','walltime':'00:10:00'}}
+        record.update(saved.get('evidence',{}))
+        receipt=Path(saved['directory'])/'exit.json'
+        if receipt.exists(): record.update(job_state='F',Exit_status=json.loads(receipt.read_text())['exit_code'])
+        print(json.dumps({'Jobs':{'41.server.example.invalid':record}}))
+    else:
+        print('qstat: Unknown Job Id',file=sys.stderr);sys.exit(153)
+elif name=='qalter':
+    saved=json.loads(waiting.read_text())
+    if (root/'deny-adjustment').exists():
+        print('qalter: Unauthorized Request',file=sys.stderr);sys.exit(159)
+    if (root/'start-race').exists():
+        saved['state']='R';waiting.write_text(json.dumps(saved))
+    if saved['state'] not in ('Q','H','W'):
+        print('qalter: Cannot modify attribute while job is running',file=sys.stderr);sys.exit(150)
+    saved['select']=next(a[7:] for a in sys.argv if a.startswith('select='))
+    waiting.write_text(json.dumps(saved))
+    if not (root/'defer-adjusted').exists(): start(saved)
+elif name=='qdel':
+    saved=json.loads(waiting.read_text())
+    if (root/'start-race').exists():
+        (Path(saved['directory'])/'execution.json').write_text(json.dumps({'hostname':'unavailable.example.invalid'}))
+    if (root/'delayed-delete').exists():
+        saved['state']='E';waiting.write_text(json.dumps(saved))
+    else: waiting.unlink()
+elif name=='pbsnodes':
+    print(json.dumps({'nodes':{
+      'unavailable.example.invalid':{'state':'free','resources_available':{'host':'unavailable.example.invalid','ncpus':8,'mem':'60gb'}},
+      actual:{'state':'free','resources_available':{'host':actual,'ncpus':0,'mem':'60gb'}},
+      actual+'-main':{'state':'free','resources_available':{'host':actual,'main_pool':'True','ncpus':8,'mem':'@'+actual}},
+      'unrelated[0]':{'state':'offline','resources_available':{}}
+    }}))
+'''
+    for name in ('qsub', 'qstat', 'qdel', 'qalter', 'pbsnodes'):
+        path = root/'pbs-bin'/name
+        path.write_text('#!'+sys.executable+'\n'+body)
+        path.chmod(0o700)
+    return {**config, 'queue': 'example', 'compute_host': 'unavailable.example.invalid'}, actual
 
 
 class PBSFilesTest(unittest.TestCase):
@@ -116,7 +197,7 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(result['status'], 'completed', result)
         self.assertEqual(result['output_tail'].strip(), '1')
         self.assertTrue(result['assigned_host_confirmed'])
-        for key in ('job_id', 'directory', 'request', 'queue', 'execution_host', 'execution'):
+        for key in ('job_id', 'directory', 'request', 'execution'):
             self.assertNotIn(key, result)
         report = self.files.finish('assessment.md')
         shutil.rmtree(self.root/'pbs-jobs')
@@ -137,6 +218,7 @@ print(os.environ['OMP_NUM_THREADS'])
         again = Files(self.config).run('control', 'work.py', 64*1024**2, 1)
         self.assertEqual(again['command_exit'], result['command_exit'])
         self.assertEqual(len(self.submissions()), 1)
+
         self.assertEqual(len(self.files.job()['jobs']), 1)
 
     def test_first_submission_creates_the_pbs_operational_root(self):
@@ -210,6 +292,59 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(again['status'], 'completed')
         self.assertEqual(len(self.submissions()), 1)
 
+    def test_existing_single_host_command_reenters_with_explicit_default_grant(self):
+        self.files.write('work.py', 'print("retained command")\n')
+        submit = pbs.submit
+        def original_single_host(*args, **options):
+            options.pop('compute_hosts')
+            return submit(*args, **options)
+        with patch.object(pbs, 'submit', side_effect=original_single_host):
+            self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(self.wait('original')['status'], 'completed')
+        request = self.files.pool/'original/request.json'
+        original = request.read_bytes()
+        self.assertNotIn('compute_hosts', json.loads(original))
+        repeated = Files(self.config).run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(repeated['status'], 'completed')
+        self.assertEqual(request.read_bytes(), original)
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_completed_output_remains_available_through_scheduler_outage(self):
+        self.files.write('work.py', "from pathlib import Path\nPath('result.txt').open('x').write('original result')\nprint('result ready')\n")
+        self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(self.wait('original')['status'], 'completed')
+        path = self.root/'pbs-bin/qstat'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "qstat: cannot connect to server" >&2\nexit 150\n')
+        observed = Files(self.config).job('original')
+        self.assertEqual(observed['status'], 'observation_unavailable')
+        self.assertEqual(observed['command_exit']['exit_code'], 0)
+        self.assertIn('result ready', observed['output_tail'])
+        self.assertIn('cannot connect', observed['control_error']['message'])
+        self.assertEqual(Files(self.config).job()['jobs'], [observed])
+        self.assertEqual(Files(self.config).read('result.txt')['text'], 'original result')
+        delivered = Files(self.config).finish('result.txt')
+        self.assertEqual(Path(delivered['file']).read_text(), 'original result')
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_submission_diagnostic_survives_reentry_without_authorizing_retry(self):
+        self.files.write('work.py', 'print("must not execute")\n')
+        path = self.root/'pbs-bin/qsub'
+        path.write_text('#!'+sys.executable+'\nfrom pathlib import Path\nimport sys\n'
+            'root=Path(__file__).parent.parent\n'
+            '(root/"attempted").open("a").write("x")\n'
+            'print("qsub: Unknown queue synthetic_missing_queue",file=sys.stderr)\nsys.exit(150)\n')
+        failed = self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(failed['status'], 'observation_unavailable')
+        self.assertEqual(failed['control_operation'], 'submit')
+        self.assertEqual(failed['control_error']['exit_code'], 150)
+        self.assertIn('Unknown queue', failed['control_error']['message'])
+        for result in (Files(self.config).job('original'),
+                       Files(self.config).run('original', 'work.py', 64*1024**2, 1)):
+            self.assertEqual(result['status'], 'submission_unknown')
+            self.assertIn('Unknown queue', result['submission_diagnostic'])
+        self.assertEqual((self.root/'attempted').read_text(), 'x')
+        self.assertFalse((self.files.pool/'original/exit.json').exists())
+
     def test_other_workspace_and_changed_submission_are_not_reused(self):
         self.files.write('work.py', 'print("done")\n')
         self.files.run('control', 'work.py', 64*1024**2, 1)
@@ -230,24 +365,25 @@ print(os.environ['OMP_NUM_THREADS'])
         other_files = Files({**self.config, 'workspace': str(other)})
         other_files.write('original.py', 'print("OTHER_WORKSPACE")\n')
         for name, contender, script, threads, error in (
-                ('different-owner', other_files, 'original.py', 1, 'another research workspace'),
+                ('different-owner', other_files, 'original.py', 1, 'changed PBS command'),
                 ('different-command', self.files, 'changed.py', 1, 'changed PBS command'),
                 ('different-resources', self.files, 'original.py', 2, 'changed PBS command')):
             with self.subTest(name=name):
                 job = self.root/'pbs-jobs'/name
-                original_exists = Path.exists
+                original_run = pbs.Cluster.run
                 raced = False
-                def exists(path):
+                def read_before_creation(cluster, args, **options):
                     nonlocal raced
-                    observed = original_exists(path)
-                    if path == job and not observed and not raced:
+                    observed = original_run(cluster, args, **options)
+                    if (not raced and args[:2] == ['sh', '-c'] and args[2].startswith('if test -f')
+                            and str(job/'request.json') in args[2] and not observed.stdout.strip()):
                         raced = True
                         self.files.run(name, 'original.py', 64*1024**2, 1)
                         self.assertEqual(self.wait(name)['status'], 'completed')
                     return observed
                 # Publish the original between the contender's existence
                 # observation and next step; commands and PBS receipts are real.
-                with patch.object(Path, 'exists', exists):
+                with patch.object(pbs.Cluster, 'run', read_before_creation):
                     result = contender.run(name, script, 64*1024**2, threads)
                 self.assertTrue(raced)
                 self.assertEqual(result['status'], 'observation_unavailable', result)
@@ -283,8 +419,11 @@ print(os.environ['OMP_NUM_THREADS'])
     def test_linux_confinement_is_an_explicit_dependency_without_fallback(self):
         self.files.write('work.py', 'print("done")\n')
         with patch('research_files.sys.platform', 'linux'), patch('research_files.shutil.which', return_value=None):
+            # Absence must be observed at intake. An already selected launcher
+            # correctly survives later PATH changes on a qualified Linux host.
+            files = Files(self.config)
             with self.assertRaisesRegex(RuntimeError, 'qualified bubblewrap'):
-                self.files.run('control', 'work.py', 64*1024**2, 1)
+                files.run('control', 'work.py', 64*1024**2, 1)
         self.assertFalse((self.root/'calls.jsonl').exists())
 
     def test_linux_launch_receives_threads_but_pbs_requirements_stay_immutable(self):
@@ -310,6 +449,386 @@ with Path('observed.json').open('x') as output:
         for key in pbs.THREAD_ENV:
             self.assertEqual(observed[key], '2', key)
         self.assertEqual(len(self.submissions()), 1)
+
+
+class PBSRecoveryTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='autotqft-pbs-recovery-')
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.workspace = self.root/'science'; self.workspace.mkdir()
+        profile, actual = recovery_fixture(self.root)
+        self.config = dict(workspace=str(self.workspace), read_paths=[],
+            python=sys.executable, runtime_paths=[sys.prefix, sys.base_prefix],
+            environment={'PATH': os.defpath}, pbs=profile,
+            pbs_destinations={'alternate': dict(compute_host=actual)})
+        self.files = Files(self.config)
+        self.files.write('work.py', "from pathlib import Path\nPath('once.txt').open('x').write('original physical input')\n")
+
+    def run_job(self, name='original', **options):
+        return self.files.run(name, 'work.py', 64*1024**2, 1, **options)
+
+    def calls(self, name):
+        p = self.root/'calls.jsonl'
+        return [json.loads(line) for line in p.read_text().splitlines() if json.loads(line)[0] == name] if p.exists() else []
+
+    def wait(self):
+        deadline = time.monotonic()+15
+        while time.monotonic() < deadline:
+            result = Files(self.config).job('original')
+            if result['status'] in ('completed', 'failed'):
+                return result
+            time.sleep(.04)
+        self.fail('Disposable original command did not finish.')
+
+    def test_diagnosis_preserves_queue_defaults_and_individual_vnodes(self):
+        self.assertEqual(self.files.site()['destinations'], ['default', 'alternate'])
+        self.assertFalse(self.calls('qsub'))
+        first = self.files.site('default')
+        second = self.files.site('alternate')
+        self.assertEqual(first['queue_attributes']['default_chunk'], {'main_pool': 'True'})
+        self.assertEqual(len(first['vnodes']), 1)
+        self.assertNotIn('main_pool', next(iter(first['vnodes'].values()))['resources_available'])
+        self.assertEqual(len(second['vnodes']), 2)
+        self.assertEqual(second['physical_occupancy']['status'], 'unknown')
+        self.assertTrue(any(v['resources_available'].get('main_pool') == 'True' for v in second['vnodes'].values()))
+        waiting = self.run_job()
+        self.assertEqual(waiting['status'], 'waiting')
+        self.assertIn('Insufficient', waiting['comment'])
+        self.assertEqual(waiting['queued_at'], 'Mon Jan 01 00:00:00 2024')
+        self.assertEqual(waiting['destination'], 'default')
+
+    def test_adjust_reconnect_and_consume_original_science(self):
+        self.run_job()
+        original = (self.files.pool/'original/request.json').read_bytes()
+        identity = (self.files.pool/'original/job_id').read_bytes()
+        self.files.job('original', destination='alternate')
+        result = self.wait()
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertEqual(result['destination'], 'alternate')
+        self.assertEqual(result['submitted_destination'], 'default')
+        self.assertEqual((self.workspace/'once.txt').read_text(), 'original physical input')
+        self.assertEqual((self.files.pool/'original/request.json').read_bytes(), original)
+        self.assertEqual((self.files.pool/'original/job_id').read_bytes(), identity)
+        self.assertEqual(self.run_job()['status'], 'completed')
+        self.assertEqual(self.files.job('original', destination='alternate')['status'], 'completed')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertEqual(len(self.calls('qalter')), 1)
+        self.assertFalse(self.calls('qdel'))
+
+    def test_start_race_is_rejected_by_native_pbs_without_replacement(self):
+        self.run_job()
+        (self.root/'start-race').touch()
+        result = self.files.job('original', destination='alternate')
+        self.assertEqual(result['status'], 'running')
+        self.assertEqual(result['adjustment_error']['exit_code'], 150)
+        self.assertIn('while job is running', result['adjustment_error']['message'])
+        self.assertEqual(self.files.job('original')['status'], 'running')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertEqual(len(self.calls('qalter')), 1)
+        self.assertFalse(self.calls('qdel'))
+
+    def test_native_adjustment_refusal_preserves_reason_and_original_wait(self):
+        self.run_job()
+        (self.root/'deny-adjustment').touch()
+        result = self.files.job('original', destination='alternate')
+        self.assertEqual(result['status'], 'waiting')
+        self.assertEqual(result['destination'], 'default')
+        self.assertEqual(result['adjustment_error']['exit_code'], 159)
+        self.assertIn('Unauthorized Request', result['adjustment_error']['message'])
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertEqual(len(self.calls('qalter')), 1)
+        self.assertFalse(self.calls('qdel'))
+
+    def test_stop_and_adjust_are_separate_and_stop_remains_effective(self):
+        self.run_job()
+        with self.assertRaisesRegex(ValueError, 'separately'):
+            self.files.job('original', stop=True, destination='alternate')
+        with self.assertRaisesRegex(ValueError, 'Select one'):
+            self.files.job(destination='alternate')
+        (self.root/'delayed-delete').touch()
+        self.files.job('original', stop=True)
+        with self.assertRaisesRegex(ValueError, 'unstarted'):
+            self.files.job('original', destination='alternate')
+        self.assertFalse(self.calls('qalter'))
+
+    def test_native_execution_evidence_survives_missing_wrapper_receipts(self):
+        self.run_job()
+        path = self.root/'waiting-job.json'
+        saved = json.loads(path.read_text())
+        controls = [dict(job_state='F', Exit_status=271, exec_host='compute.example.invalid/0',
+                         resources_used={'cput': '00:00:10'}),
+                    dict(exec_host='compute.example.invalid/0'), dict(exec_vnode='(compute:ncpus=1)'),
+                    dict(stime='previous start'), dict(resources_used={'cput': '00:00:10'}),
+                    dict(resources_used={'walltime': '00:00:02'})]
+        for evidence in controls:
+            with self.subTest(evidence=evidence):
+                path.write_text(json.dumps({**saved, 'evidence': evidence}))
+                observed = self.files.job('original')
+                if 'exec_host' in evidence:
+                    self.assertEqual(observed['execution_host'], evidence['exec_host'])
+                with self.assertRaisesRegex(ValueError, 'unstarted'):
+                    self.files.job('original', destination='alternate')
+        self.assertFalse(self.calls('qalter'))
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_lost_adjustment_reply_and_concurrent_reentry_never_duplicate(self):
+        self.run_job()
+        original = pbs.Cluster.run
+        def lose_reply(cluster, args, **options):
+            result = original(cluster, args, **options)
+            if Path(args[0]).name == 'qalter':
+                raise subprocess.TimeoutExpired(['control'], 30)
+            return result
+        with patch.object(pbs.Cluster, 'run', lose_reply):
+            self.assertEqual(self.files.job('original', destination='alternate')['status'],
+                             'observation_unavailable')
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(lambda _: Files(self.config).job('original', destination='alternate'), range(2)))
+        self.assertEqual(self.wait()['status'], 'completed')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertEqual(len(self.calls('qalter')), 1)
+        self.assertEqual((self.workspace/'once.txt').read_text(), 'original physical input')
+
+    def test_simultaneous_first_adjustments_keep_one_execution(self):
+        self.run_job()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(lambda _: Files(self.config).job('original', destination='alternate'), range(2)))
+        self.assertEqual(self.wait()['status'], 'completed')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qdel'))
+
+    def test_uncertain_submission_is_not_adjusted_or_repeated(self):
+        (self.root/'accepted-without-identity').touch()
+        self.assertEqual(self.run_job()['status'], 'observation_unavailable')
+        self.assertEqual(self.files.job('original')['status'], 'submission_unknown')
+        with self.assertRaisesRegex(ValueError, 'unstarted'):
+            self.files.job('original', destination='alternate')
+        self.assertEqual(self.run_job()['status'], 'submission_unknown')
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_lost_reply_with_retained_identity_observes_original(self):
+        original = pbs.Cluster.run
+        def lose_reply(cluster, args, **options):
+            result = original(cluster, args, **options)
+            if 'qsub' in str(args): raise subprocess.TimeoutExpired(['control'], 30)
+            return result
+        with patch.object(pbs.Cluster, 'run', lose_reply):
+            self.assertEqual(self.run_job()['status'], 'observation_unavailable')
+        self.assertEqual(self.files.job('original')['status'], 'waiting')
+        self.assertEqual(self.run_job()['status'], 'waiting')
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_only_granted_compute_hosts_are_selectable(self):
+        for destination in ('ungranted', '../alternate', ['alternate']):
+            with self.subTest(destination=destination), self.assertRaisesRegex(ValueError, 'authorized'):
+                self.run_job(destination=destination)
+        self.assertFalse(self.calls('qsub'))
+        with self.assertRaisesRegex(ValueError, 'login host'):
+            Files({**self.config, 'pbs_destinations': {'alternate': {'compute_host': 'login.example.invalid'}}}).site('alternate')
+        with self.assertRaisesRegex(ValueError, 'login host'):
+            Files({**self.config, 'pbs_destinations': {'alternate': {'compute_host': 'login.example.invalid'}}}).run(
+                'invalid', 'work.py', 64*1024**2, 1)
+
+    def test_adjustment_cannot_expand_a_jobs_original_authorization(self):
+        files = Files({**self.config, 'pbs_destinations': {}})
+        files.run('original', 'work.py', 64*1024**2, 1)
+        with self.assertRaisesRegex(ValueError, 'did not authorize'):
+            self.files.job('original', destination='alternate')
+        self.assertFalse(self.calls('qalter'))
+
+    def test_adjustment_preserves_all_native_resource_constraints(self):
+        self.run_job()
+        path = self.root/'waiting-job.json'; saved = json.loads(path.read_text())
+        saved['select'] += ':site_label=qualified:custom_memory=128'
+        path.write_text(json.dumps(saved)); (self.root/'defer-adjusted').touch()
+        result = self.files.job('original', destination='alternate')
+        self.assertEqual(result['status'], 'waiting')
+        selection = result['resources']['select']
+        self.assertIn(':site_label=qualified:custom_memory=128', selection)
+        self.assertIn(':mem=65536kb:', selection)
+        self.assertIn(':ncpus=1:', selection)
+        self.assertEqual(result['requirements']['threads'], 1)
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_optional_occupancy_probe_is_owned_by_operator(self):
+        probe = self.root/'observe'
+        probe.write_text('#!'+sys.executable+'\nimport sys\nprint("Observed host:",sys.argv[1],"; no active computations")\n')
+        probe.chmod(0o700)
+        files = Files({**self.config, 'pbs_observer': str(probe)})
+        observed = files.site('alternate')['physical_occupancy']
+        self.assertEqual(observed['exit_code'], 0)
+        self.assertIn(self.config['pbs_destinations']['alternate']['compute_host'], observed['stdout'])
+        alias = self.workspace/'observe'; alias.symlink_to(probe)
+        with self.assertRaisesRegex(ValueError, 'separate'):
+            Files({**self.config, 'pbs_observer': str(alias)}).site('alternate')
+        with patch.object(pbs.Cluster, 'run', side_effect=subprocess.TimeoutExpired(['private-control'], 30)):
+            self.assertEqual(files.site('alternate')['status'], 'observation_unavailable')
+        self.assertFalse(self.calls('qsub'))
+
+    def test_retired_occupancy_probe_does_not_block_original_jobs_or_results(self):
+        probe = self.root/'retired-observer'
+        files = Files({**self.config, 'pbs_observer': str(probe)})
+        self.run_job()
+        self.assertIn('Path', files.read('work.py')['text'])
+        self.assertEqual(files.job('original')['status'], 'waiting')
+        self.assertEqual(files.site('alternate')['physical_occupancy']['status'], 'observation_unavailable')
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_site_failure_retains_native_cause_and_independent_occupancy(self):
+        probe = self.root/'observe'
+        probe.write_text('#!'+sys.executable+'\nprint("independent occupancy observation")\n')
+        probe.chmod(0o700)
+        path = self.root/'pbs-bin/qstat'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "qstat: Unknown queue synthetic_missing_queue" >&2\nexit 150\n')
+        observed = Files({**self.config, 'pbs_observer': str(probe)}).site('alternate')
+        self.assertEqual(observed['status'], 'observation_unavailable')
+        self.assertEqual(observed['control_operation'], 'site')
+        self.assertEqual(observed['control_error']['exit_code'], 150)
+        self.assertIn('Unknown queue', observed['control_error']['message'])
+        self.assertEqual(observed['physical_occupancy']['exit_code'], 0)
+        self.assertIn('independent occupancy', observed['physical_occupancy']['stdout'])
+        self.assertFalse(self.calls('qsub'))
+
+    def test_native_stop_refusal_keeps_reason_and_original_job(self):
+        self.run_job()
+        path = self.root/'pbs-bin/qdel'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "qdel: Unauthorized Request" >&2\nexit 159\n')
+        result = self.files.job('original', stop=True)
+        self.assertEqual(result['status'], 'observation_unavailable')
+        self.assertEqual(result['control_operation'], 'stop')
+        self.assertEqual(result['control_error']['exit_code'], 159)
+        self.assertIn('Unauthorized Request', result['control_error']['message'])
+        self.assertEqual(self.files.job('original')['status'], 'waiting')
+        self.assertFalse((self.files.pool/'original/stop.json').exists())
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_unavailable_scheduler_does_not_authorize_adjustment(self):
+        self.run_job()
+        path = self.root/'pbs-bin/qstat'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "qstat: cannot connect to server" >&2\nexit 150\n')
+        result = self.files.job('original', destination='alternate')
+        self.assertEqual(result['status'], 'observation_unavailable')
+        self.assertIn('cannot connect', result['control_error']['message'])
+        self.assertFalse(self.calls('qalter'))
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_occupancy_wrapper_runs_with_its_file_owner_despite_remote_pbs(self):
+        probe = self.root/'owner-observer'
+        probe.write_text('#!'+sys.executable+'\nprint("owner-local wrapper observation")\n')
+        probe.chmod(0o700)
+        files = Files({**self.config, 'pbs_observer': str(probe),
+                       'pbs': {**self.config['pbs'], 'ssh_hops': ['control.example.invalid']}})
+        original = pbs.Cluster.run
+        controls = []
+        def at_control_site(cluster, args, **options):
+            controls.append(args)
+            # Only transport is substituted. The probe must not be dispatched
+            # through this control host's filesystem or interpreter.
+            local = pbs.Cluster(**self.config['pbs'])
+            return original(local, args, **options)
+        with patch.object(pbs.Cluster, 'run', at_control_site):
+            result = files.site('alternate')
+        self.assertEqual(result['physical_occupancy']['exit_code'], 0)
+        self.assertIn('owner-local', result['physical_occupancy']['stdout'])
+        self.assertNotIn(str(probe), [args[0] for args in controls])
+
+    def test_server_defaults_remain_visible_with_explicit_or_default_queue(self):
+        original = pbs.Cluster.run
+        def inherited(cluster, args, **options):
+            result = original(cluster, args, **options)
+            if '-Bf' in args:
+                data = json.loads(result.stdout)
+                next(iter(data['Server'].values()))['default_chunk'] = {'main_pool': 'True'}
+                result.stdout = json.dumps(data)
+            elif '-Qf' in args:
+                data = json.loads(result.stdout)
+                next(iter(data['Queue'].values())).pop('default_chunk')
+                result.stdout = json.dumps(data)
+            return result
+        for queue in ('example', None):
+            with self.subTest(queue=queue), patch.object(pbs.Cluster, 'run', inherited):
+                files = Files({**self.config, 'pbs': {**self.config['pbs'], 'queue': queue}})
+                result = files.site('default')
+                self.assertEqual(result['server_attributes']['default_chunk'], {'main_pool': 'True'})
+                self.assertNotIn('default_chunk', result['queue_attributes'])
+
+    def test_server_qualified_queue_targets_the_same_server_for_every_observation(self):
+        for queue in ('example@server.example.invalid', '@server.example.invalid'):
+            with self.subTest(queue=queue):
+                before = len(self.calls('qstat'))
+                files = Files({**self.config, 'pbs': {**self.config['pbs'], 'queue': queue}})
+                result = files.site('default')
+                self.assertEqual(result['queue'], 'example@server.example.invalid')
+                calls = self.calls('qstat')[before:]
+                self.assertTrue(any('-Bf' in c and c[-1] == 'server.example.invalid' for c in calls))
+                self.assertTrue(any('-Qf' in c and c[-1] == 'example@server.example.invalid' for c in calls))
+                self.assertIn(['pbsnodes', '-s', 'server.example.invalid', '-av', '-F', 'json'], self.calls('pbsnodes'))
+
+    def test_default_queue_is_observed_without_changing_profile(self):
+        config = {**self.config, 'pbs': {**self.config['pbs'], 'queue': None}}
+        self.assertEqual(Files(config).site('default')['queue'], 'example')
+        self.assertIsNone(config['pbs']['queue'])
+
+    def test_repeated_waiting_observations_do_not_stop_or_resubmit(self):
+        self.run_job()
+        original = (self.files.pool/'original/request.json').read_bytes()
+        for _ in range(3):
+            self.assertEqual(Files(self.config).job('original')['status'], 'waiting')
+            self.files.site('default')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertFalse(self.calls('qdel'))
+        self.assertEqual((self.files.pool/'original/request.json').read_bytes(), original)
+
+    def test_adjustment_does_not_manufacture_unavailable_inputs(self):
+        self.files.write('missing.py', "from pathlib import Path\nPath('unavailable-state.bin').read_bytes()\n")
+        request = dict(script='missing.py', memory_bytes=64*1024**2, threads=1)
+        self.files.run('original', **request)
+        self.files.job('original', destination='alternate')
+        result = self.wait()
+        self.assertEqual(result['status'], 'failed', result)
+        self.assertIn('FileNotFoundError', result['output_tail'])
+        self.assertFalse((self.workspace/'unavailable-state.bin').exists())
+        self.assertFalse((self.workspace/'once.txt').exists())
+
+    def test_remote_owner_adjusts_original_and_keeps_scientific_files(self):
+        grants = self.root/'owner.json'; grants.write_text(json.dumps(self.config))
+        receive = self.root/'received'; receive.mkdir()
+        control = {'workspace': str(receive), 'remote': {
+            'workspace': str(self.workspace), 'read_paths': [],
+            'command': [sys.executable, '-B', str(Path(__file__).with_name('research_files.py')), str(grants)]}}
+        call = lambda operation, **arguments: remote_call(control, operation, arguments)
+        self.assertEqual(call('site')['destinations'], ['default', 'alternate'])
+        self.assertIn('queue_attributes', call('site', destination='default'))
+        request = dict(script='work.py', memory_bytes=64*1024**2, threads=1)
+        self.assertEqual(call('run', name='original', **request)['status'], 'waiting')
+        call('job', name='original', destination='alternate')
+        deadline = time.monotonic()+15
+        while time.monotonic() < deadline:
+            state = call('job', name='original')
+            if state['status'] in ('completed', 'failed'): break
+            time.sleep(.04)
+        self.assertEqual(state['status'], 'completed', state)
+        self.assertEqual((self.workspace/'once.txt').read_text(), 'original physical input')
+        self.assertEqual(list(receive.iterdir()), [])
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertEqual(len(self.calls('qalter')), 1)
+        # A subsequent controller must still receive the original result when
+        # PBS observation fails; command completion does not prove allocation release.
+        (self.root/'pbs-bin/qstat').write_text(
+            '#!/bin/sh\nprintf "%s\\n" "qstat: cannot connect to server" >&2\nexit 150\n')
+        outage = call('job', name='original')
+        self.assertEqual(outage['status'], 'observation_unavailable')
+        self.assertEqual(outage['command_exit']['exit_code'], 0)
+        self.assertIn('cannot connect', outage['control_error']['message'])
+        self.assertNotIn('exit_code', outage)
+        self.assertEqual(call('read', path='once.txt')['text'], 'original physical input')
+        call('write', path='report.md', text='Original result retained; scheduler observation unavailable.')
+        received = call('finish', report='report.md', files=['once.txt'])
+        self.assertEqual(Path(received['files']['once.txt']['file']).read_text(), 'original physical input')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertEqual(len(self.calls('qalter')), 1)
+        self.assertFalse(self.calls('qdel'))
 
 
 if __name__ == '__main__':

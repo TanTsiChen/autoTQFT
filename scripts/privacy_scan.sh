@@ -284,7 +284,7 @@ sub scan_handle {
     my $hop_text = $line;
     while (1) {
       if (!$ssh_hops) {
-        last unless $hop_text =~ /["']?(?:ssh_hops|login_hosts)["']?\s*[:=]\s*\[/g;
+        last unless $hop_text =~ /["']?(?:ssh_hops|login_hosts|compute_hosts)["']?\s*[:=]\s*\[/g;
         $ssh_hops = 1;
       }
       last unless $hop_text =~ /(["'])((?:\\.|(?!\1).)*?)\1|(\])/g;

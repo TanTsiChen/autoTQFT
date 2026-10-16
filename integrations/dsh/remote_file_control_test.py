@@ -78,7 +78,7 @@ class RemoteFileControlTest(unittest.TestCase):
             'read': {'path': 'owner-grants.json'},
             'write': {'path': 'new.txt', 'text': 'must not be written'},
             'run': {'name': 'must-not-submit', 'script': 'new.py', 'memory_bytes': 1, 'threads': 1},
-            'job': {}, 'pause': {'reason': 'must not start'},
+            'job': {},
             'finish': {'report': 'owner-grants.json'},
         }
         for operation, arguments in operations.items():
@@ -143,6 +143,35 @@ class RemoteFileControlTest(unittest.TestCase):
         self.assertIn('review_at', result)
         self.assertFalse(any(self.receive.iterdir()))
 
+    def test_transport_refusal_keeps_diagnostic_but_does_not_prevent_local_pause(self):
+        calls = self.root/'transport-calls'
+        self.config['remote']['command'] = [sys.executable, '-B', '-c',
+            'from pathlib import Path; import sys; '
+            f'Path({str(calls)!r}).open("a").write("x"); '
+            'sys.stderr.write("x"*5000+"Permission denied starting file owner\\n"); sys.exit(255)',
+            'operator-argv-must-not-be-exposed']
+        with self.assertRaises(RuntimeError) as caught:
+            self.call('job')
+        diagnostic = str(caught.exception)
+        self.assertIn('exit 255', diagnostic)
+        self.assertIn('Permission denied starting file owner', diagnostic)
+        self.assertNotIn('operator-argv-must-not-be-exposed', diagnostic)
+        self.assertLess(len(diagnostic), 4300)
+        self.config['review_interval_seconds'] = 43
+        now = time.time()
+        for delay in (None, 90):
+            arguments = {} if delay is None else {'review_after_seconds': delay}
+            result = self.call('pause', reason='Restore access, then inspect the original job.', **arguments)
+            self.assertAlmostEqual(result['review_at']-now, 43 if delay is None else delay, delta=2)
+        for arguments in ({'reason': ''}, {'reason': 'review', 'review_after_seconds': 0},
+                          {'reason': 'review', 'review_after_seconds': True},
+                          {'reason': 'review', 'review_after_seconds': float('inf')}):
+            with self.subTest(arguments=arguments), self.assertRaises(ValueError):
+                self.call('pause', **arguments)
+        self.assertEqual(calls.read_text(), 'x')
+        self.assertFalse(any(self.receive.iterdir()))
+        self.assertFalse(any(self.remote.iterdir()))
+
     def test_corruption_during_receiving_does_not_publish(self):
         source = self.remote/'report.md'; source.write_text('original')
         run = subprocess.run
@@ -178,11 +207,13 @@ class RemoteFileControlTest(unittest.TestCase):
         self.assertFalse(any(self.receive.iterdir()))
 
     def test_failed_control_does_not_expose_operator_command(self):
-        result = subprocess.CompletedProcess(['control'], 255, '', 'private endpoint diagnostic')
+        result = subprocess.CompletedProcess(['operator-argv-must-not-be-exposed'], 255, '',
+                                             'Permission denied starting file owner')
         with patch('research_files.subprocess.run', return_value=result):
             with self.assertRaisesRegex(RuntimeError, 'control unavailable') as caught:
                 self.call('job', name='existing-job')
-        self.assertNotIn('private endpoint', str(caught.exception))
+        self.assertIn('Permission denied starting file owner', str(caught.exception))
+        self.assertNotIn('operator-argv-must-not-be-exposed', str(caught.exception))
 
 
 if __name__ == '__main__':

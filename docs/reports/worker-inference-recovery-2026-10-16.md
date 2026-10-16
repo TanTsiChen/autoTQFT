@@ -126,3 +126,62 @@ This qualification establishes operational recovery and check-to-lattice
 receiving under a bounded real-agent task. It does not qualify unrestricted
 scientific search, large numerical campaigns or a new topological model.
 Independent review and publication remain separate from these local tests.
+
+## Recovery-source refinement after independent review
+
+Runtime source: `5b318144b5a373a80c1dbfd1c89e34aebe13a2ba`.
+
+Independent review reproduced a composition missing from the first controls:
+retained check work, followed by a retry that fails before Worker startup,
+followed by explicit reentry. The newest directory had incorrectly replaced
+the original recovery source, creating a fresh conversation and repeating work.
+
+The host now separates attempt numbering, retained context and product receipt.
+Every attempt consumes its ordinal. Startup-only directories do not supersede
+retained work. Worker commitments and native-file session events identify the
+context to validate, not permission to accept it. Missing or malformed committed
+state is not bypassed by selecting older work. Ordinary-file signal recording
+can precede session creation, so that case remains distinct from an actual
+native turn or tool handoff. A failed startup also cannot shorten a saved
+research pause. Product readers and the DSH adapter retain their own validation;
+the existing invocation supervisor retains exclusive ownership and finite
+retry semantics. No new schema, recovery database, scientific decision policy
+or command supervisor was introduced.
+
+On this source, all 126 focused Python tests and ten native DSH continuation
+tests passed, as did the TypeScript build, lifecycle check and 124 privacy
+controls. Controls cover initial lattice research, independent checks and
+feedback, successive startup failures, a new receiving caller, corrupted or
+missing checkpoints, delivery reuse, pause timing, and surviving original
+commands. The checker regression controls reproduced the old failure before the
+implementation changed.
+
+A new real `gpt-6-astra` / `max` run completed the same bounded exact-algebra
+question. After its first exact calculation, a controlled unfinished WebSocket
+1012 response ended inference. Two subsequent launches were deliberately failed
+before Worker startup. Explicit test reentries restored the original native
+session and calculation, then received the check report. The calculation count
+remained one, and all saved original ledger, transcript and manifest bytes were
+unchanged. Two native checker invocations and one fresh lattice-feedback
+invocation performed the research; the two startup failures were only attempts.
+
+The actual lattice proposer cited fourteen original sources and selected
+`stop / complete_episode`. It distinguished the deliberately false controls
+from the subject's successful finite algebra checks. The report retained
+`phase_assessment: not_assessed` and `qualification: required_separately`.
+The complete caller returned `research_episode_completed`. This qualifies
+bounded recovery and evidence receiving, not a new lattice model, a topological
+phase or unrestricted research effectiveness. No physical solver was launched
+by this live-agent control, and existing scientific campaigns were unchanged.
+
+Cold receiving checked all six bound files of the one retained calculation and
+all fourteen decision sources. The checker used standard-library rational
+arithmetic. The common development gate also passed; its two small numerical
+controls ran on the configured remote cluster against the frozen runtime source
+and both passed. No local physical numerical execution substituted for them.
+An earlier source-transfer timeout occurred before submission; the same owned
+destination was verified before the successful submission.
+
+This refinement remains subject to independent review of the updated PR head.
+Partially initialized or damaged retained contexts still require their owning
+adapter's validation; this change does not authorize bypassing that boundary.

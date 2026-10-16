@@ -80,6 +80,17 @@ C alone owns commands and resource occupation; neither reception nor invocation
 interruption cancels an accepted numerical command. See the
 [bounded receiving report](../reports/research-delivery-reception-2026-10-11.md).
 
+Attempt numbering, context recovery and scientific receipt are distinct. A
+startup-only attempt consumes its directory ordinal but does not supersede the
+previous retained research. The host selects the latest retained context using
+the existing Worker or native-session records; the original domain reader and
+native adapter still own validation. An independent commitment to a missing
+checkpoint is an operational failure, not permission to fall back to older work.
+Once the selected product is available, receive it from its actual producer
+without launching inference or requiring unrelated recovery material. This
+rule applies to initial lattice research, checks and feedback; retry counts and
+startup attempts never become additional scientific rounds.
+
 ## Existing foundations and the missing capability
 
 The [realization design](realization-protocol.md) owns scientific requirements,

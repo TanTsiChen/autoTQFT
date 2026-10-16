@@ -21,15 +21,20 @@ from autotqft.realization import proposal_check_program_test
 
 
 class NativeCheckRecoveryTest(unittest.TestCase):
-    def test_worker_error_recovers_through_the_host_and_delivers_original_check(self):
+    def check_recovery(self, startup_failures=0):
         fixture = proposal_check_program_test.CheckRoleTest()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
         host = research_host.Host({'python': sys.executable, 'runtime_paths': [],
             'read_paths': [], 'review_interval_seconds': .01})
-        native, calls, originals = host.launch_native, [], {}
+        native, calls, contexts, originals = host.launch_native, [], [], {}
         def launch(program, task, run, **options):
             calls.append(run)
+            contexts.append(options.get('resume'))
+            if 1 < len(calls) <= 1 + startup_failures:
+                run.mkdir(parents=True)
+                (run/'startup.log').write_text('Controlled failure before Worker startup.')
+                return 17
             execute = subprocess.run
             def selected(command, **kwargs):
                 command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
@@ -52,19 +57,42 @@ class NativeCheckRecoveryTest(unittest.TestCase):
                 self.assertEqual(options['resume'], calls[0])
             return code
         host.launch = launch
-        product, result = host.receive('proposal-check', fixture.root/'task', fixture.root/'receiving',
-            lambda run: research_loop._check_delivery(run, fixture.root/'task'))
+        def receive():
+            # Reentry must work for a different caller object as well.
+            nonlocal native
+            current = research_host.Host(host.runtime, launch=launch)
+            native = current.launch_native
+            return current.receive('proposal-check', fixture.root/'task', fixture.root/'receiving',
+                lambda run: research_loop._check_delivery(run, fixture.root/'task'))
+        for failed in range(startup_failures):
+            product, result = receive()
+            self.assertIsNone(product)
+            self.assertEqual(result['status'], 'stage_incomplete', result)
+            self.assertEqual(len(calls), failed + 2)
+        product, result = receive()
         self.assertEqual(result['status'], 'delivered', result)
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(result['host'], str(calls[1]))
+        self.assertEqual(len(calls), startup_failures + 2)
+        self.assertEqual(contexts, [None] + [calls[0]] * (startup_failures + 1))
+        self.assertEqual(result['host'], str(calls[-1]))
         self.assertEqual(product['report']['qualification'], 'required_separately')
         original = json.loads(originals['worker/ledger.json'])['proposal_check']
-        current = json.loads((calls[1]/'worker/ledger.json').read_bytes())['proposal_check']
+        current = json.loads((calls[-1]/'worker/ledger.json').read_bytes())['proposal_check']
         self.assertEqual(current['calculations'], original['calculations'])
         self.assertEqual(len(current['calculations']), 1)
         self.assertEqual(current['drafts']['notes.md'], 'Original unfinished reasoning.')
+        before = json.loads(originals['autotqft-dsh-run.json'])['body']['session']
+        after = json.loads((calls[-1]/'autotqft-dsh-run.json').read_bytes())['body']['session']
+        self.assertEqual(before['session_id'], after['session_id'])
+        self.assertTrue((calls[-1]/'session/session.jsonl').read_bytes().startswith(originals['session/session.jsonl']))
+        self.assertFalse((calls[-1]/'checks/calculations/0002').exists())
         for name, raw in originals.items():
             self.assertEqual((calls[0]/name).read_bytes(), raw)
+
+    def test_worker_error_recovers_through_the_host_and_delivers_original_check(self):
+        self.check_recovery()
+
+    def test_worker_context_survives_repeated_startup_failures_and_caller_reentry(self):
+        self.check_recovery(startup_failures=2)
 
 
 class NativeContinuationTest(unittest.TestCase):

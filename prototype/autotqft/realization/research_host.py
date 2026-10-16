@@ -67,6 +67,39 @@ def attempts(root, role):
                   key=lambda p: int(p.name.removeprefix(role + '-')))
 
 
+def next_attempt(root, role, previous):
+    """Allocate after every attempt, including those that never started work."""
+    ordinal = int(previous[-1].name.rsplit('-', 1)[1]) + 1 if previous else 1
+    return root / (role + '-%04d' % ordinal)
+
+
+def worker_context(previous):
+    """Locate retained Worker work, without accepting its checkpoint or product.
+
+    Startup-only directories do not replace earlier context. Include the host's
+    independent commitments so a missing checkpoint cannot masquerade as an
+    unstarted attempt. Its owning reader/launcher must validate the selection;
+    a failure there never authorizes fallback to older work or a fresh inquiry.
+    """
+    return next((run for run in reversed(previous)
+                 if any((run / name).exists() for name in (
+                     'worker/ledger.json', 'worker/owner.json', 'autotqft-dsh-run.json'))), None)
+
+
+def file_context(previous):
+    """A native turn or tool handoff commits context; a startup signal does not."""
+    for run in reversed(previous):
+        if (run / 'native-session.json').exists() or (run / 'pending.json').exists():
+            return run
+        terminal = run / 'turn.json'
+        # The signal observer is installed before session creation. Other
+        # terminal kinds come from native session events; their missing context
+        # must reach the adapter's validation, never start another conversation.
+        if terminal.exists() and json.loads(terminal.read_bytes()).get('kind') != 'interrupted':
+            return run
+    return None
+
+
 def retain_candidate(root, candidate):
     """Retain selected product locators; recovery needs no producer invocation."""
     reference = candidate['reference']
@@ -184,17 +217,16 @@ class Host:
         delivered = next((p / 'delivered.json' for p in reversed(previous)
                           if (p / 'delivered.json').is_file()), None)
         if delivered is None:
+            context = file_context(previous)
             handoff = next((p / 'pending.json' for p in reversed(previous)
                             if (p / 'pending.json').is_file()), None)
             pending = None if handoff is None else research_invocation.read_pause(handoff, self.review_seconds)
             # A pause can outlive a caller that exits before checkpointing.
             # Honor the latest committed time before launching another model.
-            if (pending is not None and handoff.parent == previous[-1]
+            if (pending is not None and handoff.parent == context
                     and 'attention_error' not in pending and pending['review_at'] > time.time()):
-                return {'status': 'research_pending', 'host': str(previous[-1]), 'stage': role, **pending}
-            ordinal = int(previous[-1].name.rsplit('-', 1)[1]) + 1 if previous else 1
-            run = hosts / (role + '-%04d' % ordinal)
-            context = next((p for p in reversed(previous) if (p / 'native-session.json').is_file()), None)
+                return {'status': 'research_pending', 'host': str(context), 'stage': role, **pending}
+            run = next_attempt(hosts, role, previous)
             if context is not None:
                 prompt = ('Continue the same research task with your retained conversation. '
                           'Inspect current original job output and act on the next unresolved question. '
@@ -244,17 +276,17 @@ class Host:
     def _worker_role(self, program, task, hosts, role, read, *, prompt=''):
         """One attempt, or receipt of its already committed scientific product."""
         previous = attempts(hosts, role)
-        if previous and (previous[-1] / 'worker/ledger.json').exists():
-            delivery = read(previous[-1])
+        context = worker_context(previous)
+        if context is not None:
+            delivery = read(context)
             if delivery is not None:
-                return delivery, {'status': 'delivered', 'host': str(previous[-1]),
+                return delivery, {'status': 'delivered', 'host': str(context),
                                   'delivery_available': True}
-        ordinal = int(previous[-1].name.rsplit('-', 1)[1]) + 1 if previous else 1
-        run = hosts / (role + '-%04d' % ordinal)
+        run = next_attempt(hosts, role, previous)
         return research_invocation.invoke(run,
             lambda: self.launch(program, task, run,
-                **({'resume': previous[-1]} if previous and (previous[-1] / 'worker/ledger.json').exists()
-                   else {'prompt': prompt})), lambda: read(run), self.review_seconds)
+                **({'resume': context} if context is not None else {'prompt': prompt})),
+            lambda: read(run), self.review_seconds)
 
     def receive(self, program, task, root, read, *, follow=True, retry_inference=False, prompt=''):
         """Receive one Worker role using the existing bounded invocation supervisor.

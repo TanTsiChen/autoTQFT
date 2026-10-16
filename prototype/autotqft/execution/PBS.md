@@ -310,7 +310,50 @@ directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost
 submission identity without submitting again or modifying the receipt.
 Only selected execution facts and scientific log tails enter the tool result;
-raw profiles, scheduler identities and native site diagnostics remain private.
+the native scheduler comment, queued time and holds are included so persistent
+waiting can be diagnosed. Profiles and scheduler identities are not needed by
+the research tools. Native site observations are private operational context;
+do not copy their host identities or unrelated job records into scientific
+reports or public handoffs.
+
+The optional private `pbs_destinations` grants name additional authorized
+physical hosts at this same PBS site:
+
+```json
+{"pbs_destinations": {"secondary": {"compute_host": "compute.example.invalid"}}}
+```
+
+The selected profile remains `default`. These grants change only the physical
+host, not the queue, runtime, file permissions or paths. The operator qualifies
+the same shared paths and confinement on each destination and keeps theory and
+numerical host grants disjoint. A follow-up needing node-local states must stay
+with their owner unless their availability elsewhere has been established;
+selecting another destination does not copy or relocate data.
+
+`research_site()` lists granted destinations. `research_site(destination=...)`
+reads the effective queue (including its default chunk) and every vnode for
+that physical host, with native resource assignments and indirect references
+intact. These observations do not decide admission. PBS `free` alone cannot
+establish physical idleness. An optional `pbs_observer` absolute executable,
+owned by the operator outside the writable workspace, receives the physical
+host as its sole argument and returns a short observation of actual load and
+competing processes. It runs at the configured control site and must respect
+that site's access rules. Without it, physical occupancy is explicitly unknown;
+a failed or retired probe is unavailable evidence, not an idle host. Probe
+availability is checked only when requesting that observation; it cannot block
+reading existing scientific files or inspecting original jobs. No scientific code or
+agent-supplied control command runs on a login node through this interface.
+
+Persistent queueing calls for diagnosis, not only longer review intervals.
+Research distinguishes temporary contention from incompatible queue/vnode
+configuration, then chooses an eligible, actually idle authorized destination
+or identifies the missing observation/operator action. To replace an unstarted
+job, explicitly stop the original, inspect confirmed release, and submit a new
+name with `destination` and `replaces` (the original job name). Pending deletion,
+uncertain submission and any observed execution cannot take this unstarted-job
+replacement route. The original request stays intact; repeating the replacement
+name observes that same command. C neither migrates jobs automatically nor
+selects a destination or alters scientific requests.
 
 Linux file execution requires a site-qualified `bubblewrap` command (default
 `bwrap`, overridable in private grants). Configuration intake resolves a relative
@@ -430,3 +473,19 @@ case. Original records exactly match local baselines and reopen independently
 of the producing computation. Separate placement controls observe distinct
 remote theory/numerical hosts and exclude login. This does not qualify remote
 Julia/matrix verification or an ED/DMRG runtime.
+
+The research-agent recovery control for [#322](https://github.com/TanTsiChen/autoTQFT/issues/322)
+uses the production file tools and ordinary host instructions, a controlled PBS
+queue-label mismatch, and an actual confined file-processing command. A real
+agent inspected the original wait, both authorized destinations and the supplied
+occupancy observations; confirmed explicit stop and release; submitted the
+unchanged script once on the alternative; inspected its output; and delivered
+the original report and result. Independent receiving verified the result bytes
+and unchanged command/resource request. There were two submissions total (the
+queued original and its replacement), one deletion and one executed command.
+No model-specific recovery recipe or expected scientific answer was supplied.
+Adverse controls cover unknown submission identity, delayed deletion, a startup
+race, unavailable inputs, unauthorized destinations and retired load probes.
+This qualifies the controlled recovery path, not universal autonomous cluster
+management. Real-site queue/vnode observations were also checked; live migration
+of an existing scientific job and ED/DMRG campaigns were not repeated.

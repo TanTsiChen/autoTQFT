@@ -11,6 +11,7 @@ import json
 import math
 import os
 from pathlib import Path, PurePosixPath
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,23 @@ class Files:
         if self.pbs is not None and 'pool' in config:
             raise ValueError('Select either a local pool or an explicit PBS profile.')
         self.pool = Path(config['pool'] if self.pbs is None else self.pbs['work_root']).resolve()
+        # All destinations share this file owner, runtime and PBS control site.
+        # Host selection is an explicit research action within operator grants.
+        destinations = config.get('pbs_destinations', {})
+        self.pbs_observer = config.get('pbs_observer')
+        if self.pbs is None and (destinations or self.pbs_observer):
+            raise ValueError('PBS destinations require a selected PBS profile.')
+        if self.pbs is not None:
+            if (not isinstance(destinations, dict) or 'default' in destinations or
+                    any(not isinstance(k, str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*', k)
+                        or not isinstance(v, dict) or set(v) != {'compute_host'}
+                        for k, v in destinations.items())):
+                raise ValueError('Use named authorized PBS hosts; default is the selected profile.')
+            self.pbs_hosts = {'default': self.pbs['compute_host'],
+                              **{k: v['compute_host'] for k, v in destinations.items()}}
+            if self.pbs_observer is not None:
+                if not isinstance(self.pbs_observer, str) or not Path(self.pbs_observer).is_absolute():
+                    raise ValueError('Select an absolute operator-owned host observation executable.')
         # Bind the operator's launcher before C or DSH changes cwd. A missing
         # selection stays absent; execution may not discover a workspace copy.
         launcher = config.get('bubblewrap', 'bwrap')
@@ -147,7 +165,7 @@ class Files:
                     'research-confinement', *command, '--', str(self.python), '-B', str(source)]
         return ['/usr/bin/sandbox-exec', '-p', self.profile(), str(self.python), '-B', str(source)]
 
-    def run(self, name, script, memory_bytes, threads):
+    def run(self, name, script, memory_bytes, threads, destination=None, replaces=None):
         source = self.path(script)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Submit a Python script in the research workspace.')
@@ -157,7 +175,10 @@ class Files:
                'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
         command = self.command(source, env)
         if self.pbs is not None:
-            return self.pbs_job(name, command=command, memory_bytes=memory_bytes, threads=threads, env=env)
+            return self.pbs_job(name, command=command, memory_bytes=memory_bytes, threads=threads,
+                                env=env, destination=destination, replaces=replaces)
+        if destination is not None or replaces is not None:
+            raise ValueError('Destination selection and unstarted-job replacement apply to PBS commands.')
         from autotqft.execution import local
         self.pool.resolve(strict=True)
         job = local.submit(self.pool, name,
@@ -200,7 +221,45 @@ class Files:
                 facts['output_tail'] = stream.read(16000).decode('utf-8', errors='replace')
         return facts
 
-    def pbs_job(self, name, *, stop=False, command=None, **requirements):
+    def site(self, destination=None):
+        """Discover authorized hosts or inspect one; never choose or submit work."""
+        if self.pbs is None:
+            return {'backend': 'local', 'destinations': [],
+                    'message': 'This research uses the local execution pool.'}
+        if destination is None:
+            return {'backend': 'pbs', 'destinations': list(self.pbs_hosts), 'default': 'default'}
+        from autotqft.execution import pbs
+        cluster = self.pbs_cluster(destination)
+        try:
+            facts = pbs.observe(cluster)
+        except (OSError, subprocess.SubprocessError) as error:
+            return {'destination': destination, 'status': 'observation_unavailable',
+                    'error_type': type(error).__name__}
+        result = {'destination': destination, **facts,
+                  'physical_occupancy': {'status': 'unknown',
+                     'message': 'PBS observations alone do not show non-PBS computations.'}}
+        if self.pbs_observer is not None:
+            # The operator owns this short read-only probe, including any site
+            # access restrictions. The agent cannot supply a control command.
+            try:
+                probe = operator_path(self.pbs_observer, self.workspace)
+                observed = cluster.run([str(probe), cluster.compute_host], check=False)
+                result['physical_occupancy'] = {
+                    'observed_at': time.time(), 'exit_code': observed.returncode,
+                    'stdout': observed.stdout[-16000:], 'stderr': observed.stderr[-4000:]}
+            except (OSError, subprocess.SubprocessError) as error:
+                result['physical_occupancy'] = {'status': 'observation_unavailable',
+                                              'error_type': type(error).__name__}
+        return result
+
+    def pbs_cluster(self, destination=None):
+        from autotqft.execution import pbs
+        key = 'default' if destination is None else destination
+        if not isinstance(key, str) or key not in self.pbs_hosts:
+            raise ValueError('Select a destination returned by site(); other hosts are not authorized.')
+        return pbs.Cluster(**dict(self.pbs, compute_host=self.pbs_hosts[key]))
+
+    def pbs_job(self, name, *, stop=False, command=None, destination=None, replaces=None, **requirements):
         """Use C's original job directory, not a second host job registry.
 
         The controller and compute allocation must see the same shared paths.
@@ -208,7 +267,7 @@ class Files:
         they do not authorize a replacement command or a scientific verdict.
         """
         from autotqft.execution import pbs
-        cluster = pbs.Cluster(**self.pbs)
+        cluster = self.pbs_cluster(destination)
         if name is None:
             if stop:
                 raise ValueError('Select a job before requesting termination.')
@@ -227,6 +286,15 @@ class Files:
         operation = 'inspect'
         try:
             if not present:
+                if replaces is not None:
+                    if replaces == name:
+                        raise ValueError('A replacement needs a new job name.')
+                    prior = self.pbs_job(replaces)
+                    if (prior['status'] not in ('stopped', 'finished', 'failed', 'completed')
+                            or not prior.get('stop_requested')
+                            or prior.get('assigned_host_confirmed') or 'command_exit' in prior):
+                        raise ValueError('Confirm the original unstarted job is stopped before replacing it. '
+                                         'Inspect running, completed or uncertain work instead of duplicating it.')
                 operation = 'submit'
                 # C exclusively creates the directory. Losing a concurrent
                 # creation is a control nonresult, never permission to reuse
@@ -258,6 +326,11 @@ class Files:
         result = {key: facts[key] for key in ('status', 'native_state', 'exit_code', 'stop_requested') if key in facts}
         result.update(name=name, script=request['command'][-1],
                       requirements={k: request[k] for k in ('memory_bytes', 'threads', 'walltime_seconds')})
+        result['destination'] = next((key for key, host in self.pbs_hosts.items()
+                                      if host == request['compute_host']), None)
+        for key in ('comment', 'queued_at', 'hold_types'):
+            if facts.get(key) is not None:
+                result[key] = facts[key]
         for key in ('resources', 'usage'):
             if key in facts:
                 result[key] = {k: v for k, v in facts[key].items()
@@ -266,7 +339,8 @@ class Files:
             result['assigned_host_confirmed'] = True
         if 'command_exit' in facts:
             result['command_exit'] = {k: facts['command_exit'][k] for k in ('exit_code', 'finished_at')}
-        # Logs are scientific command output; raw scheduler metadata stays with C.
+        # Necessary operational diagnostics are private runtime observations.
+        # Authentication, transport configuration and unrelated jobs stay out.
         output = job / 'output.log'
         if output.exists():
             with output.open('rb') as stream:
@@ -391,12 +465,10 @@ def remote_call(config, operation, arguments):
             'files': records, 'remote_originals': result}
 
 
-def read_config(path):
-    """Operator authority must not be replaceable from the writable workspace."""
+def operator_path(path, workspace):
+    """Resolve operator authority outside mutable research paths and aliases."""
     path = Path(path).absolute()
     resolved = path.resolve(strict=True)
-    config = json.loads(resolved.read_text())
-    workspace = Path(config['workspace']).resolve(strict=True)
     # Check both the target and the entries used to find it. A symlink inside
     # research can redirect a later call even if its current target is outside.
     pending, checked = [path, resolved], set()
@@ -412,6 +484,14 @@ def read_config(path):
         pending.extend(entry.parents)
         if entry.is_symlink():
             pending.append(entry.parent / entry.readlink())
+    return resolved
+
+
+def read_config(path):
+    """Operator authority must not be replaceable from the writable workspace."""
+    config = json.loads(Path(path).read_text())
+    workspace = Path(config['workspace']).resolve(strict=True)
+    operator_path(path, workspace)
     return config
 
 
@@ -420,7 +500,7 @@ def main():
     request = json.load(sys.stdin)
     config = read_config(sys.argv[1])
     operation = request['operation']
-    if operation not in {'read', 'write', 'run', 'job', 'pause', 'finish'}:
+    if operation not in {'read', 'write', 'run', 'job', 'site', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')
     if config.get('remote') is not None:
         return remote_call(config, operation, request['arguments'])

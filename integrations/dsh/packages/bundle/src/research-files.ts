@@ -61,6 +61,11 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
     name: string('Unique single job name.'), script: string('Existing Python script in the research workspace.'),
     memory_bytes: { type: 'integer', required: true, description: 'Estimated whole-command peak memory including runtime and outputs.' },
     threads: { type: 'integer', required: true, description: 'Requested CPU occupation and per-library thread setting before imports; aggregate enforcement is site-dependent.' },
+    destination: { type: 'string', description: 'Optional authorized PBS destination from research_site; omission uses the configured default. Check queue eligibility, actual occupancy and input availability before changing hosts.' },
+    replaces: { type: 'string', description: 'Original unstarted PBS job deliberately replaced by this new name. First stop it through research_job and confirm release. Running, completed or uncertain work must not be duplicated.' },
+  } },
+  { operation: 'site', description: 'List authorized PBS destinations, or inspect one destination\'s queue, individual vnodes and optional operator-supplied physical occupancy probe. These are dated observations, not a scheduling or scientific decision. PBS free alone does not establish physical idleness. Native diagnostics and site identities are private operational data, not scientific report content.', parameters: {
+    destination: { type: 'string', description: 'Destination from the returned list. Omit to discover choices; inspect selected choices to diagnose waiting and plan placement.' },
   } },
   { operation: 'job', description: 'Inspect a submitted command and its output tail, including after reconnecting. Process success is not scientific acceptance. Stop only when research or execution evidence justifies it.', parameters: {
     name: { type: 'string', description: 'Original job name. Omit to list this workspace\'s jobs, including after interruption.' }, stop: { type: 'boolean', description: 'Request termination of this job; default false.' },

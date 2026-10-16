@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shlex
 import subprocess
+import time
 
 
 THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
@@ -137,6 +138,31 @@ def load(path, name):
     """Read and validate only the selected private site profile."""
     document = json.loads(Path(path).read_text())
     return Cluster(**document['clusters'][name])
+
+
+def observe(cluster):
+    """Read native queue and all vnodes for the selected physical host.
+
+    These are observations, not an admission decision or proof of physical
+    idleness. In particular, queue default chunks and indirect vnode resources
+    must remain visible; an aggregate host's free state is insufficient.
+    """
+    nodes = json.loads(cluster.run([
+        cluster.pbs_command('pbsnodes'), '-av', '-F', 'json']).stdout)['nodes']
+    queue = cluster.queue
+    if queue is None:
+        server = json.loads(cluster.run([
+            cluster.pbs_command('qstat'), '-Bf', '-F', 'json']).stdout)['Server']
+        queues = {v.get('default_queue') for v in server.values()}
+        if len(queues) != 1 or None in queues:
+            raise ValueError('Inspect the native default queue before selecting a destination.')
+        queue = queues.pop()
+    queues = json.loads(cluster.run([
+        cluster.pbs_command('qstat'), '-Qf', '-F', 'json', queue]).stdout)['Queue']
+    return {'observed_at': time.time(), 'queue': queue, 'queue_attributes': queues[queue],
+            'vnodes': {name: node for name, node in nodes.items()
+                       if node.get('resources_available', {}).get('host', '').lower().split('.')[0]
+                       == _host(cluster.compute_host)}}
 
 
 def _script(directory, command, cwd, env, compute_host, launcher_python='python3'):
@@ -305,6 +331,7 @@ def inspect(cluster, directory):
             'F': 'finished', 'X': 'finished',
         }.get(state, 'unknown'), resources=record.get('Resource_List', {}),
                       usage=record.get('resources_used', {}), comment=record.get('comment'),
+                      queued_at=record.get('qtime'), hold_types=record.get('Hold_Types'),
                       exit_code=record.get('Exit_status'), queue=record.get('queue'),
                       execution_host=record.get('exec_host'))
         if result['status'] == 'finished' and result['exit_code'] is not None:

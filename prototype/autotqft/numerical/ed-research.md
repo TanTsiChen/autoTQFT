@@ -133,8 +133,9 @@ counterevidence.
 
 For a physically justified deforming-Hamiltonian route,
 `modular.subspace_parallel_transport` composes chronological overlaps of
-orthonormal frames with an explicit endpoint identification. Its help specifies the bra/ket
-order. Refine path steps separately from state accuracy and selected-space
+orthonormal frames. An open path returns transport between the two endpoint
+frames; a closed operation additionally requires its actual endpoint
+identification. Its help specifies the bra/ket order. Refine path steps separately from state accuracy and selected-space
 coverage; inspect the along-path spectrum and endpoint preservation. Before
 solving a full loop, check the represented Hamiltonians as well as marked
 cycles: a retraced Hamiltonian path with identity endpoint identification has

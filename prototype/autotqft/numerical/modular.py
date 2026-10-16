@@ -20,13 +20,16 @@ from scipy import linalg
 from autotqft.numerical.precision import double_array
 
 
-def subspace_parallel_transport(overlaps, *, endpoint_overlap):
-    """Discrete subspace parallel transport with explicit endpoint identification.
+def subspace_parallel_transport(overlaps, *, endpoint_overlap=None):
+    """Discrete subspace parallel transport, optionally closed by a physical map.
 
     Supply chronological links X[j] = Q[j+1].adjoint @ Q[j] along a sampled
-    parameter path and the raw closure C = Q[0].adjoint @ R @ Q[-1].
-    R identifies the final physical coordinates with the initial ones; it is
-    not inferred from lattice shape.
+    parameter path. The returned open_transport maps initial-frame coefficients
+    to final-frame coefficients; the endpoints may be different Hamiltonians.
+    Without endpoint_overlap, matrix and endpoint_overlap are None: an open
+    path does not supply a closed operation or require an invented closure.
+    For a closed operation, also supply C = Q[0].adjoint @ R @ Q[-1]. R identifies
+    final physical coordinates with initial ones; it is not inferred from shape.
     ED columns and native MPS overlaps can supply these same small arrays.
     The caller checks frame orthonormality and physical coordinate conventions.
 
@@ -37,7 +40,9 @@ def subspace_parallel_transport(overlaps, *, endpoint_overlap):
     is NOT replaced by its polar factor: endpoint loss remains in the result.
     No dynamical energy phase is accumulated and no final matrix is repaired.
 
-    Return C U[-1] ... U[0], with the original closure and link diagnostics.
+    Return U[-1] ... U[0] and link diagnostics; matrix is C times this transport
+    only when C was supplied. Under Q[j] -> Q[j] G[j], open_transport transforms
+    as G[-1].adjoint @ open_transport @ G[0].
     Under Q[j] -> Q[j] G[j], the matrix changes by G[0].adjoint @ M @ G[0].
     This computes a matrix for the selected subspaces, not automatically
     modular T. The Hamiltonian path, selected low-energy space, intervening gap,
@@ -45,14 +50,17 @@ def subspace_parallel_transport(overlaps, *, endpoint_overlap):
     own physical justification. Refine the path to assess discretization.
     See You--Cheng, arXiv:1502.03192, for physical lattice-shear extraction.
     """
-    closure = _matrix(endpoint_overlap)
-    q = len(closure)
-    transport = np.eye(q, dtype=np.complex128)
+    closure = None if endpoint_overlap is None else _matrix(endpoint_overlap)
+    q = None if closure is None else len(closure)
+    transport = None if q is None else np.eye(q, dtype=np.complex128)
     singular_values = []
     for number, overlap in enumerate(overlaps):
         overlap = _matrix(overlap)
-        if overlap.shape != closure.shape:
-            raise ValueError('All links and the endpoint overlap must have the same rank.')
+        if q is None:
+            q = len(overlap)
+            transport = np.eye(q, dtype=np.complex128)
+        if overlap.shape != (q, q):
+            raise ValueError('All links and any endpoint overlap must have the same rank.')
         try:
             u, singular, vh = linalg.svd(overlap, full_matrices=False, lapack_driver='gesdd')
         except linalg.LinAlgError:
@@ -64,7 +72,7 @@ def subspace_parallel_transport(overlaps, *, endpoint_overlap):
         transport = (u @ vh) @ transport
     if not singular_values:
         raise ValueError('Supply at least one chronological overlap link.')
-    return {'matrix': closure @ transport, 'open_transport': transport,
+    return {'matrix': None if closure is None else closure @ transport, 'open_transport': transport,
             'endpoint_overlap': closure, 'link_singular_values': np.asarray(singular_values),
             'scope': 'Discrete subspace parallel transport; no modular identification or physical acceptance.'}
 

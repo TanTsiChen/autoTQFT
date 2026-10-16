@@ -428,6 +428,12 @@ needed regressions and adverse controls; neither a common pass nor a slow-test
 label excuses affected-domain validation. Do not rerun every domain on each
 unrelated push or use research campaigns as a generic development gate.
 
+Review CI and development-gate changes for scope and whole-run cost as well as
+correctness. Follow the [bounded-work rule](docs/REPOSITORY_GOVERNANCE.md#bounded-ci-and-gate-work):
+cache failures must not widen the declared work, and relevant cold-cache,
+repeated-update and retry behavior needs measured qualification. Reuse unchanged
+validation; do not turn that review into another automatic test battery.
+
 Accept numerical scientific-core deliveries only with relevant real-agent E2E
 evidence, actual computation and affected consumer use, as specified in the
 [numerical receiving rule](docs/FULLCHAIN_PARALLEL_WORK.md#real-e2e-acceptance-of-numerical-scientific-deliveries).

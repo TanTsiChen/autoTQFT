@@ -1,0 +1,162 @@
+{
+  "date": "2026-10-16",
+  "external_attempts": [
+    {
+      "result": "Could not resolve host: arxiv.org",
+      "tool": "curl",
+      "url": "https://arxiv.org/abs/1208.1500"
+    },
+    {
+      "query": "fusion category number module categories bound dimension",
+      "result": "unsupported Codex auth method: apikey",
+      "tool": "cua_repl Chrome"
+    }
+  ],
+  "novelty": "UNESTABLISHED: no matching formula in inspected passages; no comprehensive effective-rank survey",
+  "sources": [
+    {
+      "arxiv": "1910.12059",
+      "grade": "LOCAL_PRIMARY_SOURCE_TARGETED_CHECK_NOT_EXHAUSTIVE",
+      "lines": 3164,
+      "path": "$AUTOTQFT_WORK/multiplicity-budget/aristotle/papers/x_1910.12059/Adv-Final-06292021.tex",
+      "searched_patterns": {
+        "7224": [
+          2878,
+          2896,
+          2912
+        ],
+        "Fibonacci": [],
+        "bound.{0,60}dimension": [
+          172,
+          178
+        ],
+        "dimension.{0,60}bound": [],
+        "exponential": [],
+        "extended.{0,4}Haagerup": [],
+        "rank[- ]?finit": []
+      },
+      "selected_passages_inspected": "Introduction, coefficient bounds, integral classification and dimension-7224 nonsimple table",
+      "sha256": "75d6bed9b7f919ad57cdfb3f779fd44dc8b4fe3c2f489d87fc9a8e6374bb9075",
+      "url": "https://arxiv.org/abs/1910.12059"
+    },
+    {
+      "arxiv": "2102.13239",
+      "grade": "LOCAL_PRIMARY_SOURCE_TARGETED_CHECK_NOT_EXHAUSTIVE",
+      "lines": 532,
+      "path": "$AUTOTQFT_WORK/multiplicity-budget/aristotle/papers/x_2102.13239/main.tex",
+      "searched_patterns": {
+        "7224": [],
+        "Fibonacci": [],
+        "bound.{0,60}dimension": [],
+        "dimension.{0,60}bound": [],
+        "exponential": [],
+        "extended.{0,4}Haagerup": [
+          383,
+          487,
+          492
+        ],
+        "rank[- ]?finit": []
+      },
+      "selected_passages_inspected": "Coefficient bound, positivity theorem, Section 5 Isaacs/Frobenius and extended-Haagerup remarks",
+      "sha256": "d1051d8aa6c7a755826264830bb6ddae3f72dc688586fbaa87e5f108511a4835",
+      "url": "https://arxiv.org/abs/2102.13239"
+    },
+    {
+      "arxiv": "1208.1500",
+      "grade": "LOCAL_PRIMARY_SOURCE_TARGETED_CHECK_NOT_EXHAUSTIVE",
+      "lines": 3975,
+      "path": "$AUTOTQFT_WORK/multiplicity-budget/aristotle/papers/EvansGannon_1208.1500.tex",
+      "searched_patterns": {
+        "7224": [],
+        "Fibonacci": [],
+        "bound.{0,60}dimension": [],
+        "dimension.{0,60}bound": [],
+        "exponential": [
+          3065
+        ],
+        "extended.{0,4}Haagerup": [
+          259,
+          438
+        ],
+        "rank[- ]?finit": []
+      },
+      "selected_passages_inspected": "Targeted near-group passages and searches",
+      "sha256": "986971181436f99f0a761d14d8bf77f7762c3d113f84c8145313074c813515d3",
+      "url": "https://arxiv.org/abs/1208.1500"
+    },
+    {
+      "arxiv": "1512.04288",
+      "grade": "LOCAL_PRIMARY_SOURCE_TARGETED_CHECK_NOT_EXHAUSTIVE",
+      "lines": 6973,
+      "path": "$AUTOTQFT_WORK/multiplicity-budget/aristotle/papers/Izumi_1512.04288.tex",
+      "searched_patterns": {
+        "7224": [],
+        "Fibonacci": [],
+        "bound.{0,60}dimension": [],
+        "dimension.{0,60}bound": [],
+        "exponential": [],
+        "extended.{0,4}Haagerup": [
+          163,
+          6757
+        ],
+        "rank[- ]?finit": []
+      },
+      "selected_passages_inspected": "Targeted near-group passages and searches",
+      "sha256": "1919e5b47f94a9a3911c2c874b6cb075398d0e4679ea90f410be696cb37dfa16",
+      "url": "https://arxiv.org/abs/1512.04288"
+    },
+    {
+      "arxiv": "1906.07397",
+      "grade": "LOCAL_PRIMARY_SOURCE_TARGETED_CHECK_NOT_EXHAUSTIVE",
+      "lines": 5685,
+      "path": "$AUTOTQFT_WORK/multiplicity-budget/aristotle/papers/GrossmanIzumi_1906.07397.tex",
+      "searched_patterns": {
+        "7224": [],
+        "Fibonacci": [],
+        "bound.{0,60}dimension": [],
+        "dimension.{0,60}bound": [],
+        "exponential": [],
+        "extended.{0,4}Haagerup": [
+          146,
+          5466
+        ],
+        "rank[- ]?finit": []
+      },
+      "selected_passages_inspected": "Introduction and exceptional-family discussion; searches",
+      "sha256": "c5887950aa2995038d82b52cdb4a52b3502392aa2a99e5b6d63dda3376f4a886",
+      "url": "https://arxiv.org/abs/1906.07397"
+    },
+    {
+      "arxiv": "2609.25185",
+      "grade": "LOCAL_PRIMARY_SOURCE_TARGETED_CHECK_NOT_EXHAUSTIVE",
+      "lines": 7812,
+      "path": "$AUTOTQFT_WORK/multiplicity-budget/aristotle/papers/HaagerupIzumi_2609.25185.tex",
+      "searched_patterns": {
+        "7224": [],
+        "Fibonacci": [],
+        "bound.{0,60}dimension": [],
+        "dimension.{0,60}bound": [],
+        "exponential": [
+          5638
+        ],
+        "extended.{0,4}Haagerup": [],
+        "rank[- ]?finit": []
+      },
+      "selected_passages_inspected": "Targeted rank/dimension/exponential searches; input exemplar supplies the existence context",
+      "sha256": "50662512d16baf0e26e36d1f32a784aa9fee0c55f4f45473e0133ad48d358f69",
+      "url": "https://arxiv.org/abs/2609.25185"
+    }
+  ],
+  "uninspected_context_references": [
+    "EGNO Tensor Categories",
+    "Ostrik ranks 2 and 3",
+    "Ostrik module-category classification",
+    "Bruillard et al. arXiv:1606.09270",
+    "Bruillard-Ng-Rowell-Wang arXiv:1310.7050"
+  ],
+  "unresolved": [
+    "full exceptional Morita zoo",
+    "smallest genuinely open violating ring",
+    "current status of the LPW dimension-7224 ring"
+  ]
+}

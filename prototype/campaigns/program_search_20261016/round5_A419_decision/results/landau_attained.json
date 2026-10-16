@@ -1,0 +1,86 @@
+[
+  {
+    "example": "C1",
+    "k": 1,
+    "order": 1,
+    "status": "MAXIMUM_FROM_CLASSIFICATION"
+  },
+  {
+    "example": "F_2:(1:1)",
+    "k": 2,
+    "order": 2,
+    "status": "MAXIMUM_FROM_CLASSIFICATION"
+  },
+  {
+    "example": "PSL(2,2)",
+    "k": 3,
+    "order": 6,
+    "status": "MAXIMUM_FROM_CLASSIFICATION"
+  },
+  {
+    "example": "PSL(2,3)",
+    "k": 4,
+    "order": 12,
+    "status": "MAXIMUM_FROM_CLASSIFICATION"
+  },
+  {
+    "example": "A5",
+    "k": 5,
+    "order": 60,
+    "status": "MAXIMUM_FROM_CLASSIFICATION"
+  },
+  {
+    "example": "PSL(2,7)",
+    "k": 6,
+    "order": 168,
+    "status": "MAXIMUM_FROM_CLASSIFICATION"
+  },
+  {
+    "example": "A6",
+    "k": 7,
+    "order": 360,
+    "status": "ATTAINED_LOWER_BOUND_ONLY"
+  },
+  {
+    "example": "M22 stabilizer (orbit 616)",
+    "k": 8,
+    "order": 720,
+    "status": "ATTAINED_LOWER_BOUND_ONLY"
+  },
+  {
+    "example": "A7",
+    "k": 9,
+    "order": 2520,
+    "status": "ATTAINED_LOWER_BOUND_ONLY"
+  },
+  {
+    "example": "PSL(3,4)",
+    "k": 10,
+    "order": 20160,
+    "status": "ATTAINED_LOWER_BOUND_ONLY"
+  },
+  {
+    "example": "Sz(8)",
+    "k": 11,
+    "order": 29120,
+    "status": "ATTAINED_LOWER_BOUND_ONLY"
+  },
+  {
+    "example": "M22",
+    "k": 12,
+    "order": 443520,
+    "status": "ATTAINED_LOWER_BOUND_ONLY"
+  },
+  {
+    "example": "PGL(2,11)",
+    "k": 13,
+    "order": 1320,
+    "status": "ATTAINED_LOWER_BOUND_ONLY"
+  },
+  {
+    "example": "PSU(3,5)",
+    "k": 14,
+    "order": 126000,
+    "status": "ATTAINED_LOWER_BOUND_ONLY"
+  }
+]

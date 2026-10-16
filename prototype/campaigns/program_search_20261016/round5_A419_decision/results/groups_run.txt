@@ -1,0 +1,4 @@
+M11 7920 10
+M22 443520 12
+M22 modules [('2^10:M22 (dual-shortened-Golay)', 43), ('2^10:M22 (shortened-Golay)', 47)]
+M22:2 21

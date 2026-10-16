@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-16",
+  "novelty_verdict": "NOT CERTIFIED; no new mathematics or flagship claimed",
+  "scope": "All 64 supplied card statements, both supplied refutations, and the flagship exemplar were read. Their reference lists were inspected. External source text could not be retrieved. References below are bibliographic knowledge or supplied citations, not freshly inspected full texts.",
+  "attempts": [
+    {"method": "curl HEAD", "url": "https://arxiv.org/abs/1708.02796", "result": "exit 6: Could not resolve host: arxiv.org"},
+    {"method": "curl HEAD", "url": "https://export.arxiv.org/abs/1708.02796", "result": "exit 6: Could not resolve host: export.arxiv.org"},
+    {"method": "browser", "url": "https://arxiv.org/abs/1708.02796", "result": "iab unavailable; Chrome returned unsupported Codex auth method: apikey"}
+  ],
+  "references": [
+    {"key": "MS", "title": "Modular categories are not determined by their modular data", "authors": "Michaël Mignard; Peter Schauenburg", "url": "https://arxiv.org/abs/1708.02796", "used_for": "Inequivalence of the inflated-twist C11:C5 centers despite equal S,T; S,T equality recomputed exactly here", "text_access": "not retrieved"},
+    {"key": "KMS", "title": "A Topological Invariant for Modular Fusion Categories", "authors": "Ajinkya Kulkarni; Michaël Mignard; Peter Schauenburg", "url": "https://arxiv.org/abs/1806.03158", "used_for": "Borromean tensor together with T distinguishes the pq Mignard-Schauenburg family; not a universal completeness theorem", "text_access": "not retrieved"},
+    {"key": "BSS", "title": "Interferometry of non-Abelian anyons", "authors": "Parsa Bonderson; Kirill Shtengel; Joost K. Slingerland", "url": "https://arxiv.org/abs/0707.4206", "used_for": "Normalized monodromy and two-path interferometer framework", "text_access": "not retrieved"},
+    {"key": "DPR", "title": "Quasi Hopf algebras, group cohomology and orbifold models", "authors": "Robbert Dijkgraaf; Vincent Pasquier; Philippe Roche", "used_for": "Twisted finite-group doubles and centralizer projective representations", "text_access": "not retrieved"},
+    {"key": "O", "title": "Module categories, weak Hopf algebras and modular invariants", "authors": "Viktor Ostrik", "url": "https://arxiv.org/abs/math/0111139", "used_for": "Module categories and group-subgroup-cocycle boundary constructions", "text_access": "citation present in supplied cards; original not retrieved"},
+    {"key": "D", "title": "Bogomolov multiplier, double class-preserving automorphisms, and modular invariants for orbifolds", "authors": "Alexei Davydov", "url": "https://arxiv.org/abs/1312.7466", "used_for": "Nearby established literature on cocycles invisible on commuting pairs. The higher-genus family here has an elementary proof; its novelty is not asserted", "text_access": "not retrieved"},
+    {"key": "LWW", "title": "Gapped Domain Walls, Gapped Boundaries, and Topological Degeneracy", "authors": "Tian Lan; Juven Wang; Xiao-Gang Wen", "url": "https://arxiv.org/abs/1408.6514", "used_for": "Boundary annulus interpretation", "text_access": "citation present in supplied cards; original not retrieved"},
+    {"key": "K", "title": "Anyon condensation and tensor categories", "authors": "Liang Kong", "url": "https://arxiv.org/abs/1307.8244", "used_for": "Etale condensation, local modules, and all wall sectors", "text_access": "citation present in supplied cards; original not retrieved"},
+    {"key": "EGNO", "title": "Tensor Categories", "authors": "Pavel Etingof; Shlomo Gelaki; Dmitri Nikshych; Viktor Ostrik", "year": 2015, "used_for": "Standard categorical constructions and equivariantization", "text_access": "citation present in supplied cards; original not retrieved"},
+    {"key": "LV", "title": "Theory and classification of interacting integer topological phases in two dimensions: A Chern-Simons approach", "authors": "Yuan-Ming Lu; Ashvin Vishwanath", "url": "https://arxiv.org/abs/1205.3156", "used_for": "Bosonic E8 invertible phase and the difference between an anyon category and absolute thermal Hall response", "text_access": "not retrieved"},
+    {"key": "H", "title": "Quantum Detection and Estimation Theory", "authors": "Carl W. Helstrom", "year": 1976, "used_for": "Optimal equal-prior binary discrimination of pure pointer states", "text_access": "not retrieved"}
+  ]
+}

@@ -1,0 +1,679 @@
+{
+  "all_level_tail": "D(SU2_k)<=(k+2)^3/8, k>=3; verify k=3 and use ratio < c.",
+  "near_group_thresholds": [
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 2,
+      "first_violating_multiplicity": 2,
+      "group_order": 1
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 2,
+      "first_violating_multiplicity": 4,
+      "group_order": 2
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 3,
+      "first_violating_multiplicity": 9,
+      "group_order": 3
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 4,
+      "first_violating_multiplicity": 16,
+      "group_order": 4
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 5,
+      "first_violating_multiplicity": 25,
+      "group_order": 5
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 8,
+      "first_violating_multiplicity": 48,
+      "group_order": 6
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 13,
+      "first_violating_multiplicity": 91,
+      "group_order": 7
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 22,
+      "first_violating_multiplicity": 176,
+      "group_order": 8
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 37,
+      "first_violating_multiplicity": 333,
+      "group_order": 9
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 62,
+      "first_violating_multiplicity": 620,
+      "group_order": 10
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 108,
+      "first_violating_multiplicity": 1188,
+      "group_order": 11
+    },
+    {
+      "categorical_existence": "NOT asserted",
+      "first_violating_multiple": 187,
+      "first_violating_multiplicity": 2244,
+      "group_order": 12
+    }
+  ],
+  "su2": [
+    {
+      "dimension_or_bound": "2",
+      "grade": "exact value",
+      "level": 1,
+      "rank": 2
+    },
+    {
+      "dimension_or_bound": "4",
+      "grade": "exact value",
+      "level": 2,
+      "rank": 3
+    },
+    {
+      "dimension_or_bound": "125/8",
+      "grade": "rational analytic upper bound",
+      "level": 3,
+      "rank": 4
+    },
+    {
+      "dimension_or_bound": "27",
+      "grade": "rational analytic upper bound",
+      "level": 4,
+      "rank": 5
+    },
+    {
+      "dimension_or_bound": "343/8",
+      "grade": "rational analytic upper bound",
+      "level": 5,
+      "rank": 6
+    },
+    {
+      "dimension_or_bound": "64",
+      "grade": "rational analytic upper bound",
+      "level": 6,
+      "rank": 7
+    },
+    {
+      "dimension_or_bound": "729/8",
+      "grade": "rational analytic upper bound",
+      "level": 7,
+      "rank": 8
+    },
+    {
+      "dimension_or_bound": "125",
+      "grade": "rational analytic upper bound",
+      "level": 8,
+      "rank": 9
+    },
+    {
+      "dimension_or_bound": "1331/8",
+      "grade": "rational analytic upper bound",
+      "level": 9,
+      "rank": 10
+    },
+    {
+      "dimension_or_bound": "216",
+      "grade": "rational analytic upper bound",
+      "level": 10,
+      "rank": 11
+    },
+    {
+      "dimension_or_bound": "2197/8",
+      "grade": "rational analytic upper bound",
+      "level": 11,
+      "rank": 12
+    },
+    {
+      "dimension_or_bound": "343",
+      "grade": "rational analytic upper bound",
+      "level": 12,
+      "rank": 13
+    },
+    {
+      "dimension_or_bound": "3375/8",
+      "grade": "rational analytic upper bound",
+      "level": 13,
+      "rank": 14
+    },
+    {
+      "dimension_or_bound": "512",
+      "grade": "rational analytic upper bound",
+      "level": 14,
+      "rank": 15
+    },
+    {
+      "dimension_or_bound": "4913/8",
+      "grade": "rational analytic upper bound",
+      "level": 15,
+      "rank": 16
+    },
+    {
+      "dimension_or_bound": "729",
+      "grade": "rational analytic upper bound",
+      "level": 16,
+      "rank": 17
+    },
+    {
+      "dimension_or_bound": "6859/8",
+      "grade": "rational analytic upper bound",
+      "level": 17,
+      "rank": 18
+    },
+    {
+      "dimension_or_bound": "1000",
+      "grade": "rational analytic upper bound",
+      "level": 18,
+      "rank": 19
+    },
+    {
+      "dimension_or_bound": "9261/8",
+      "grade": "rational analytic upper bound",
+      "level": 19,
+      "rank": 20
+    },
+    {
+      "dimension_or_bound": "1331",
+      "grade": "rational analytic upper bound",
+      "level": 20,
+      "rank": 21
+    },
+    {
+      "dimension_or_bound": "12167/8",
+      "grade": "rational analytic upper bound",
+      "level": 21,
+      "rank": 22
+    },
+    {
+      "dimension_or_bound": "1728",
+      "grade": "rational analytic upper bound",
+      "level": 22,
+      "rank": 23
+    },
+    {
+      "dimension_or_bound": "15625/8",
+      "grade": "rational analytic upper bound",
+      "level": 23,
+      "rank": 24
+    },
+    {
+      "dimension_or_bound": "2197",
+      "grade": "rational analytic upper bound",
+      "level": 24,
+      "rank": 25
+    },
+    {
+      "dimension_or_bound": "19683/8",
+      "grade": "rational analytic upper bound",
+      "level": 25,
+      "rank": 26
+    },
+    {
+      "dimension_or_bound": "2744",
+      "grade": "rational analytic upper bound",
+      "level": 26,
+      "rank": 27
+    },
+    {
+      "dimension_or_bound": "24389/8",
+      "grade": "rational analytic upper bound",
+      "level": 27,
+      "rank": 28
+    },
+    {
+      "dimension_or_bound": "3375",
+      "grade": "rational analytic upper bound",
+      "level": 28,
+      "rank": 29
+    },
+    {
+      "dimension_or_bound": "29791/8",
+      "grade": "rational analytic upper bound",
+      "level": 29,
+      "rank": 30
+    },
+    {
+      "dimension_or_bound": "4096",
+      "grade": "rational analytic upper bound",
+      "level": 30,
+      "rank": 31
+    },
+    {
+      "dimension_or_bound": "35937/8",
+      "grade": "rational analytic upper bound",
+      "level": 31,
+      "rank": 32
+    },
+    {
+      "dimension_or_bound": "4913",
+      "grade": "rational analytic upper bound",
+      "level": 32,
+      "rank": 33
+    },
+    {
+      "dimension_or_bound": "42875/8",
+      "grade": "rational analytic upper bound",
+      "level": 33,
+      "rank": 34
+    },
+    {
+      "dimension_or_bound": "5832",
+      "grade": "rational analytic upper bound",
+      "level": 34,
+      "rank": 35
+    },
+    {
+      "dimension_or_bound": "50653/8",
+      "grade": "rational analytic upper bound",
+      "level": 35,
+      "rank": 36
+    },
+    {
+      "dimension_or_bound": "6859",
+      "grade": "rational analytic upper bound",
+      "level": 36,
+      "rank": 37
+    },
+    {
+      "dimension_or_bound": "59319/8",
+      "grade": "rational analytic upper bound",
+      "level": 37,
+      "rank": 38
+    },
+    {
+      "dimension_or_bound": "8000",
+      "grade": "rational analytic upper bound",
+      "level": 38,
+      "rank": 39
+    },
+    {
+      "dimension_or_bound": "68921/8",
+      "grade": "rational analytic upper bound",
+      "level": 39,
+      "rank": 40
+    },
+    {
+      "dimension_or_bound": "9261",
+      "grade": "rational analytic upper bound",
+      "level": 40,
+      "rank": 41
+    },
+    {
+      "dimension_or_bound": "79507/8",
+      "grade": "rational analytic upper bound",
+      "level": 41,
+      "rank": 42
+    },
+    {
+      "dimension_or_bound": "10648",
+      "grade": "rational analytic upper bound",
+      "level": 42,
+      "rank": 43
+    },
+    {
+      "dimension_or_bound": "91125/8",
+      "grade": "rational analytic upper bound",
+      "level": 43,
+      "rank": 44
+    },
+    {
+      "dimension_or_bound": "12167",
+      "grade": "rational analytic upper bound",
+      "level": 44,
+      "rank": 45
+    },
+    {
+      "dimension_or_bound": "103823/8",
+      "grade": "rational analytic upper bound",
+      "level": 45,
+      "rank": 46
+    },
+    {
+      "dimension_or_bound": "13824",
+      "grade": "rational analytic upper bound",
+      "level": 46,
+      "rank": 47
+    },
+    {
+      "dimension_or_bound": "117649/8",
+      "grade": "rational analytic upper bound",
+      "level": 47,
+      "rank": 48
+    },
+    {
+      "dimension_or_bound": "15625",
+      "grade": "rational analytic upper bound",
+      "level": 48,
+      "rank": 49
+    },
+    {
+      "dimension_or_bound": "132651/8",
+      "grade": "rational analytic upper bound",
+      "level": 49,
+      "rank": 50
+    },
+    {
+      "dimension_or_bound": "17576",
+      "grade": "rational analytic upper bound",
+      "level": 50,
+      "rank": 51
+    },
+    {
+      "dimension_or_bound": "148877/8",
+      "grade": "rational analytic upper bound",
+      "level": 51,
+      "rank": 52
+    },
+    {
+      "dimension_or_bound": "19683",
+      "grade": "rational analytic upper bound",
+      "level": 52,
+      "rank": 53
+    },
+    {
+      "dimension_or_bound": "166375/8",
+      "grade": "rational analytic upper bound",
+      "level": 53,
+      "rank": 54
+    },
+    {
+      "dimension_or_bound": "21952",
+      "grade": "rational analytic upper bound",
+      "level": 54,
+      "rank": 55
+    },
+    {
+      "dimension_or_bound": "185193/8",
+      "grade": "rational analytic upper bound",
+      "level": 55,
+      "rank": 56
+    },
+    {
+      "dimension_or_bound": "24389",
+      "grade": "rational analytic upper bound",
+      "level": 56,
+      "rank": 57
+    },
+    {
+      "dimension_or_bound": "205379/8",
+      "grade": "rational analytic upper bound",
+      "level": 57,
+      "rank": 58
+    },
+    {
+      "dimension_or_bound": "27000",
+      "grade": "rational analytic upper bound",
+      "level": 58,
+      "rank": 59
+    },
+    {
+      "dimension_or_bound": "226981/8",
+      "grade": "rational analytic upper bound",
+      "level": 59,
+      "rank": 60
+    },
+    {
+      "dimension_or_bound": "29791",
+      "grade": "rational analytic upper bound",
+      "level": 60,
+      "rank": 61
+    },
+    {
+      "dimension_or_bound": "250047/8",
+      "grade": "rational analytic upper bound",
+      "level": 61,
+      "rank": 62
+    },
+    {
+      "dimension_or_bound": "32768",
+      "grade": "rational analytic upper bound",
+      "level": 62,
+      "rank": 63
+    },
+    {
+      "dimension_or_bound": "274625/8",
+      "grade": "rational analytic upper bound",
+      "level": 63,
+      "rank": 64
+    },
+    {
+      "dimension_or_bound": "35937",
+      "grade": "rational analytic upper bound",
+      "level": 64,
+      "rank": 65
+    },
+    {
+      "dimension_or_bound": "300763/8",
+      "grade": "rational analytic upper bound",
+      "level": 65,
+      "rank": 66
+    },
+    {
+      "dimension_or_bound": "39304",
+      "grade": "rational analytic upper bound",
+      "level": 66,
+      "rank": 67
+    },
+    {
+      "dimension_or_bound": "328509/8",
+      "grade": "rational analytic upper bound",
+      "level": 67,
+      "rank": 68
+    },
+    {
+      "dimension_or_bound": "42875",
+      "grade": "rational analytic upper bound",
+      "level": 68,
+      "rank": 69
+    },
+    {
+      "dimension_or_bound": "357911/8",
+      "grade": "rational analytic upper bound",
+      "level": 69,
+      "rank": 70
+    },
+    {
+      "dimension_or_bound": "46656",
+      "grade": "rational analytic upper bound",
+      "level": 70,
+      "rank": 71
+    },
+    {
+      "dimension_or_bound": "389017/8",
+      "grade": "rational analytic upper bound",
+      "level": 71,
+      "rank": 72
+    },
+    {
+      "dimension_or_bound": "50653",
+      "grade": "rational analytic upper bound",
+      "level": 72,
+      "rank": 73
+    },
+    {
+      "dimension_or_bound": "421875/8",
+      "grade": "rational analytic upper bound",
+      "level": 73,
+      "rank": 74
+    },
+    {
+      "dimension_or_bound": "54872",
+      "grade": "rational analytic upper bound",
+      "level": 74,
+      "rank": 75
+    },
+    {
+      "dimension_or_bound": "456533/8",
+      "grade": "rational analytic upper bound",
+      "level": 75,
+      "rank": 76
+    },
+    {
+      "dimension_or_bound": "59319",
+      "grade": "rational analytic upper bound",
+      "level": 76,
+      "rank": 77
+    },
+    {
+      "dimension_or_bound": "493039/8",
+      "grade": "rational analytic upper bound",
+      "level": 77,
+      "rank": 78
+    },
+    {
+      "dimension_or_bound": "64000",
+      "grade": "rational analytic upper bound",
+      "level": 78,
+      "rank": 79
+    },
+    {
+      "dimension_or_bound": "531441/8",
+      "grade": "rational analytic upper bound",
+      "level": 79,
+      "rank": 80
+    },
+    {
+      "dimension_or_bound": "68921",
+      "grade": "rational analytic upper bound",
+      "level": 80,
+      "rank": 81
+    },
+    {
+      "dimension_or_bound": "571787/8",
+      "grade": "rational analytic upper bound",
+      "level": 81,
+      "rank": 82
+    },
+    {
+      "dimension_or_bound": "74088",
+      "grade": "rational analytic upper bound",
+      "level": 82,
+      "rank": 83
+    },
+    {
+      "dimension_or_bound": "614125/8",
+      "grade": "rational analytic upper bound",
+      "level": 83,
+      "rank": 84
+    },
+    {
+      "dimension_or_bound": "79507",
+      "grade": "rational analytic upper bound",
+      "level": 84,
+      "rank": 85
+    },
+    {
+      "dimension_or_bound": "658503/8",
+      "grade": "rational analytic upper bound",
+      "level": 85,
+      "rank": 86
+    },
+    {
+      "dimension_or_bound": "85184",
+      "grade": "rational analytic upper bound",
+      "level": 86,
+      "rank": 87
+    },
+    {
+      "dimension_or_bound": "704969/8",
+      "grade": "rational analytic upper bound",
+      "level": 87,
+      "rank": 88
+    },
+    {
+      "dimension_or_bound": "91125",
+      "grade": "rational analytic upper bound",
+      "level": 88,
+      "rank": 89
+    },
+    {
+      "dimension_or_bound": "753571/8",
+      "grade": "rational analytic upper bound",
+      "level": 89,
+      "rank": 90
+    },
+    {
+      "dimension_or_bound": "97336",
+      "grade": "rational analytic upper bound",
+      "level": 90,
+      "rank": 91
+    },
+    {
+      "dimension_or_bound": "804357/8",
+      "grade": "rational analytic upper bound",
+      "level": 91,
+      "rank": 92
+    },
+    {
+      "dimension_or_bound": "103823",
+      "grade": "rational analytic upper bound",
+      "level": 92,
+      "rank": 93
+    },
+    {
+      "dimension_or_bound": "857375/8",
+      "grade": "rational analytic upper bound",
+      "level": 93,
+      "rank": 94
+    },
+    {
+      "dimension_or_bound": "110592",
+      "grade": "rational analytic upper bound",
+      "level": 94,
+      "rank": 95
+    },
+    {
+      "dimension_or_bound": "912673/8",
+      "grade": "rational analytic upper bound",
+      "level": 95,
+      "rank": 96
+    },
+    {
+      "dimension_or_bound": "117649",
+      "grade": "rational analytic upper bound",
+      "level": 96,
+      "rank": 97
+    },
+    {
+      "dimension_or_bound": "970299/8",
+      "grade": "rational analytic upper bound",
+      "level": 97,
+      "rank": 98
+    },
+    {
+      "dimension_or_bound": "125000",
+      "grade": "rational analytic upper bound",
+      "level": 98,
+      "rank": 99
+    },
+    {
+      "dimension_or_bound": "1030301/8",
+      "grade": "rational analytic upper bound",
+      "level": 99,
+      "rank": 100
+    },
+    {
+      "dimension_or_bound": "132651",
+      "grade": "rational analytic upper bound",
+      "level": 100,
+      "rank": 101
+    }
+  ]
+}

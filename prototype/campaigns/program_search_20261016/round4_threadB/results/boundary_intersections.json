@@ -1,0 +1,60 @@
+{
+  "A": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "B": [
+    0,
+    1,
+    16,
+    17,
+    32,
+    33,
+    48,
+    49
+  ],
+  "C": [
+    0,
+    1,
+    20,
+    21,
+    34,
+    35,
+    54,
+    55
+  ],
+  "D": [
+    0,
+    2,
+    8,
+    10,
+    32,
+    34,
+    40,
+    42
+  ],
+  "k_fold_products": {
+    "diagonal_annulus": "8^k",
+    "off_diagonal_annulus": "2^k",
+    "triple_counts": [
+      "2^k",
+      "1"
+    ]
+  },
+  "observable": "Number of bulk simple charges absorbable at all three boundaries; not asserted to be a junction Hilbert-space dimension.",
+  "pairwise_counts_both": [
+    2,
+    2,
+    2
+  ],
+  "triple_counts": [
+    2,
+    1
+  ]
+}

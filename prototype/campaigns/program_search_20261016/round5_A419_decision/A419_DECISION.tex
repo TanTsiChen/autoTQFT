@@ -1,0 +1,366 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,geometry}
+\geometry{margin=0.85in}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Vec}{\operatorname{Vec}}
+\newcommand{\rk}{\operatorname{rk}}
+\newtheorem{proposition}{Proposition}
+\title{A419: independent decision audit}
+\author{}\date{16 October 2026}
+\begin{document}\maketitle
+\noindent\textbf{Decision.} No categorical counterexample was found. A419 survives the completed tests and is proved in substantial cases, but is not proved generally. Write
+\[
+c=(5+\sqrt5)/2,\qquad \FPdim(\mathcal C)\le c^{\rk(\mathcal C)-1}.
+\]
+Here $D=\FPdim(\mathcal C)$ and $r=\rk(\mathcal C)$. The exact threshold is $\log c=1.28593078127665\ldots$, slightly below the prompt's $1.2861$. Define $a(G)=\log|G|/(k(G)-1)$ and $R(\mathcal C)=D/c^{r-1}$. All certified comparisons use the exact base.
+
+The report distinguishes proofs, reproduced computations, literature facts, and unresolved checks. Classification inputs are not re-proved. In particular, the rank-four maximum and the radical-free group theorem are supplied as verified by the main workflow; their primary sources were inaccessible here. Conclusions using them are expressly conditional on those supplied facts. Inputs remain unchanged.
+
+\section{Immediate distinctions}
+For $\Rep(G)$ the required bound is $|G|\le c^{k(G)-1}$. For $\Vec_G^\omega$, rank and dimension both equal $|G|$, so the claim follows immediately from $n\le c^{n-1}$ and does not require a bound on conjugacy classes. An unbounded ratio $\log|G|/(k(G)-1)$ would refute the conjecture; a finite search cannot bound its supremum.
+
+\section{Independent audit of the supplied flagship}
+No numerical error was found in the independently rechecked gauntlet or ring control. This statement is narrower than verifying every cited theorem: remaining source gaps are listed below.
+
+The new group code constructs the laws independently and counts by Burnside:
+\[
+ k(G)=\#\{(a,b):ab=ba\}/|G|,\qquad
+ \rk Z(\Vec_G)=\#\{(a,b,x):[a,b]=[a,x]=[b,x]=1\}/|G|.
+\]
+For an $H$-set $S$, equivariant vector bundles have rank
+$|H|^{-1}\sum_{ab=ba}|S^a\cap S^b|$. Taking $S=G$ or $G/L$ gives the electric and magnetic ranks. This is independent of the input's stabilizer-class orbit algorithm.
+
+\begin{longtable}{p{0.28\textwidth}p{0.64\textwidth}}
+\toprule Claim & Audit result and scope\\\midrule\endhead
+128 groups, 1481 electric walls, 455 magnetic walls & Every recorded order, class number, class-size multiset, double rank, wall rank and dimension reproduced. Multiplication associativity was checked. Presentations include duplicates; this is not a SmallGroups census.\\
+261 order/divisor certificates & A separate coin-change dynamic program reproduces all class-equation lower bounds. Electric/twisted-double and untwisted-magnetic inequalities pass exactly in $\mathbb Q(\sqrt5)$.\\
+Symmetric doubles & Direct generating-product expansion reproduces ranks $1,4,8,21,39,92,170$, $r(D(S_{20}))=408201$, and $p(20)=627$. The prefix through 151 and the subset-partition tail proof are valid.\\
+Named doubles & Reproduced $(r,D)=(22,3600)$ for $A_5$, $(42,576)$ for $\mathrm{SL}_2(3)$ and $(32,28224)$ for $\mathrm{PSL}_2(7)$.\\
+Dihedral/dicyclic/affine & Displayed class, double and cyclic-subgroup wall formulas agree with the explicit models; the stated ratio inductions prove the all-parameter bounds.\\
+Twists & Each type-III and type-I $C_2^3$ cocycle passes all 4096 equations. Type-III radicals are $8,2,\ldots,2$, giving $1^8,2^{14}$, rank 22 and dimension 64. Cyclic twists use $H^2(C_n,\mathbb C^\times)=0$; 210 instances do not constitute 210 independent theorems.\\
+Sequential chains & All four named untwisted rows reproduced: $(21,14,9;18,12)$, $(22,14,9;18,12)$, $(42,22,16;30,20)$ and $(44,25,9;34,15)$. The double-semion product chain has ranks/dimensions $64,16,4$ and walls $32,8$.\\
+Five fiber families & All commuting-pair/triple sector coefficients and saved power evaluations reproduced. Tail cutoffs $1,1,1,3,1$ follow from the stated exponent increments, which are monotone.\\
+$S_6/S_5$ witness & Wall rank 74, dimension 86400 and multiplicity 40 independently reproduced. All $92^3=778688$ bulk fusion coefficients computed exactly; their maximum is 13.\\
+115 multiplicity-free rings & Raw tensors were absent from the decision inputs but found in the read-only round-A directory. Copied with hashes, independently checked for unit, duality, associativity and rational Collatz dimension bounds. They are ring evidence only.\\
+Scalar table and thresholds & All displayed dimensions pass exactly. The first violating near-group multiples $2,2,3,4,5,8,13,22$ are correct. The all-level $\mathrm{SU}(2)$, TY, $m=n$, and $m=n-1$ proofs are valid.\\
+\bottomrule\end{longtable}
+
+The universal wall bounds correctly count $\Rep(H)$ in the identity orbit and at least one projective irreducible in each other orbit. This remains valid for twisted doubles/electric walls. The magnetic statement is correctly limited to untwisted or compatible descended cocycles. The formulas need no assumption that arbitrary twisted magnetic algebras exist.
+
+For fiber powers, if $t=k(H)$ and $q=|Q|$, the step estimate
+\[
+ \left\lceil t^{k+1}/q\right\rceil-\left\lceil t^k/q\right\rceil
+ \ge(t-1)\left\lfloor t^k/q\right\rfloor
+\]
+justifies the infinite tail. The identity $(64^k+7\cdot52^k)/2$ is reproduced for the old A13 family; its new bound follows from $r-1\ge10k$ and $3^{10k}\ge4\cdot400^k$. Fresh commutator counts reproduce every saved genus-two sector and the sign change at power 25. That old failure is a control for a different inequality, not evidence against A419. All six saved symmetric-double degree spectra and all pointed-boundary arithmetic records were also independently reproduced.
+
+The bulk multiplicity computation constructs all eleven centralizer character tables of $S_6$ by cyclic wreath-product induction and Murnaghan--Nakayama, checking exact orthogonality. Swapping simultaneous conjugacy orbits of commuting pairs gives the double's $S$-matrix. Character arithmetic takes place in $\mathbb Z[\zeta_{60}]$; the resulting $720S$ lies in $\mathbb Z[\sqrt5]$. Exact Verlinde evaluation certifies all 778688 nonnegative integer coefficients, with checked integer-overflow bounds. There is a unique ordered triple attaining 13: $N_{XX}^{X}=13$, where $X$ has five-cycle flux and trivial centralizer character, so $d_X=144$. The full tensor and scaled $S$-matrix are retained under \texttt{results/s6\_double\_fusion*}.
+
+The no-polynomial statements are mathematically correct. The symmetric-double generating function has logarithm bounded by $\zeta(2)\zeta(3)/z^2$ at $x=e^{-z}$, because $\sum_{a\ge1}ae^{-au}\le u^{-2}$. Thus $\log r(D(S_n))=O(n^{2/3})$, whereas $\log(n!)^2\sim2n\log n$. For pointed boundaries the $q$-binomial identity
+\[
+\sum_{j=0}^n{n\brack j}_p p^{j(j-1)/2}=\prod_{j=0}^{n-1}(1+p^j)
+\]
+has quadratic logarithm in $n$, ruling out a polynomial bound in $p^{2n}$. Boundaries here are counted as module-category equivalence classes, not modulo bulk automorphisms.
+
+\paragraph{Ring-level violation.}
+An independent reconstruction inverts the exact character-evaluation matrix of $\mathrm{PSL}_2(7)$ instead of using the input's weighted inner-product formula. The rank-seven extension has
+\[
+(d_i)=(1,3,3,6,7,8,84),\qquad
+X^2=\sum_Yd_Y Y+82X,\quad YX=d_YX.
+\]
+Every associativity/dimension identity, all seven character homomorphisms and all 343 Schur sums were checked. Formal codegrees are $(7224,172,8,3,4,7,7)$, and all claimed divisibilities hold. Yet
+$7224>c^6=1125+500\sqrt5$. LPW's nonsimple integral-ring table contains exactly this example. Its current categorification status was not established here; it is not a counterexample category. The rank-two negative control $X^2=1+2X$ is also correct and is excluded by Ostrik.
+
+\paragraph{Corrections and unverified claims.}
+The prompt's logarithmic threshold is slightly inaccurate; the exact value is given at the start. Izumi--Xu $2221$ and $2D2$ are different examples. Pointed categories need no group-class estimate. The input's ``rank four is the first rank not discharged in this report'' was a coverage limitation, not a claim of nonclassification; the supplied newer maximum now discharges it conditionally. Grossman--Izumi arXiv:1906.07397 concerns \emph{potential} modular data and cannot alone certify every exceptional realization. Specific Haagerup and Extended Haagerup Morita-class sources replace that broad citation here. No false categorical realization was asserted by the input.
+
+Some original-source claims (EGNO, Ostrik's module-category paper, and the 16-fold-way paper) remain literature inputs without a fresh primary-text audit. The standard product/fermion rank arguments in the input are consistent, but no claim is made to have reconstructed all of those categories. The bibliographic ledger and limitations are saved separately.
+
+\section{Finite groups: exact search and proved reductions}
+
+\begin{proposition}
+A419 holds for representation categories of all finite $p$-groups and all finite nilpotent groups. Central extensions preserve the group inequality.
+\end{proposition}
+\begin{proof}
+For $|P|=p^n$, remove the identity from the class equation. The remaining $k(P)-1$ summands are powers of $p$ totaling $p^n-1$. Carrying in base $p$ can only decrease their number, giving
+\[
+ k(P)-1\ge n(p-1),\qquad
+ a(P)\le\frac{\log p}{p-1}\le\log2<\log c.
+\]
+Nilpotent groups are products of Sylow groups; orders and class numbers multiply and the product argument applies. If $1\to Z\to E\to Q\to1$ is central with $|Z|=z$, the identity fiber contributes $z$ singleton classes and each nonidentity quotient class contributes at least one. Thus
+\[
+ k(E)\ge k(Q)+z-1,\quad |E|=z|Q|\le c^{z-1}c^{k(Q)-1}\le c^{k(E)-1}.
+\]
+\end{proof}
+Consequently all central covers of $M_{22}$ pass, including $2.M_{22}$ and $3.M_{22}$, of orders 887040 and 1330560. Their exact class numbers were not retrieved; bounds $k\ge13,14$ suffice. Stronger Kov\'acs--Leedham-Green estimates are unnecessary for this conclusion.
+
+\begin{proposition}[Conditional on the supplied radical-free theorem]
+The workflow's stated theorem $k(G)>\log_3|G|$ for groups with trivial solvable radical implies A419 for every such group, in particular all sporadic simple groups, their automorphism groups, and all almost simple groups.
+\end{proposition}
+\begin{proof}
+For $k\ge7$, $|G|<3^k\le c^{k-1}$: the initial comparison is $3^7=2187<c^6$, and $3/c<1$ propagates it. For $k\le6$, the complete list in Dong--Schopieray Figure 8 has only $1,A_5,\mathrm{PSL}_2(7)$ with trivial solvable radical; all pass directly. A normal solvable subgroup of an almost simple group centralizes its nonabelian simple socle, hence is trivial.
+\end{proof}
+The primary statement and reference for the radical-free theorem were not independently retrieved. This is a consequence of an explicitly supplied verified premise. The shift from $k$ to $k-1$ is essential; $|G|<3^k$ must not be silently replaced by $|G|\le3^{k-1}$.
+
+\paragraph{Exact new group computations.}
+The supplied $M_{22}$ generators were re-enumerated by a different permutation-orbit implementation. Its 6-subset orbits yield the 77 hexads of $S(3,6,22)$, with each triple in exactly one hexad. Complements span a binary $[22,10,8]$ code of weight enumerator $1+330x^8+616x^{12}+77x^{16}$. A design automorphism outside $M_{22}$ gives $M_{22}:2$. For each of the dual ten-dimensional binary modules the exact little-group formula is
+\[
+ k(V\rtimes H)=\sum_{\lambda\in H\backslash\widehat V}k(H_\lambda).
+\]
+Schreier stabilizers and their conjugacy classes were computed, not inferred from floating character tables. The two split extensions have 43 and 47 classes; the module needs to be specified when writing $2^{10}:M_{22}$.
+
+\begin{longtable}{lrrr}
+\toprule
+Group & Order & $k$ & $a(G)$ \\
+\midrule\endhead
+M11 & 7920 & 10 & 0.997460721 \\
+M12 & 95040 & 15 & 0.818718081 \\
+M22 & 443520 & 12 & 1.182045289 \\
+M22:2 & 887040 & 21 & 0.684782268 \\
+2\textasciicircum{}10:M22 (dual-shortened-Golay) & 454164480 & 43 & 0.474618333 \\
+2\textasciicircum{}10:M22 (shortened-Golay) & 454164480 & 47 & 0.433347174 \\
+PSL(3,4) & 20160 & 10 & 1.101272858 \\
+Sz(8) & 29120 & 11 & 1.027918050 \\
+PSU(3,5) & 126000 & 14 & 0.903387476 \\
+M22 stabilizer (orbit 616) & 720 & 8 & 0.939893030 \\
+\bottomrule
+\end{longtable}
+
+
+The nontrivial orbit sizes on $\widehat V$ are $(330,616,77)$ with stabilizer class numbers $(11,8,12)$, or $(22,770,231)$ with $(10,13,12)$; the zero orbit adds $k(M_{22})=12$. Every recorded group passes. The largest computed group ratio is
+\[
+ a(M_{22})=1.1820452886857837\ldots<\log c.
+\]
+It is not asserted to be the supremum over all finite groups.
+
+The Lie-type scan constructs projective actions for $\mathrm{PSL}_2(q)$ and $\mathrm{PGL}_2(q)$ at small prime powers through 49, field extensions, $\mathrm{PSL}_3(q)$ for $q=2,3,4,5$, $\mathrm{PSU}_3(q)$ for $q=3,4,5$, and $\mathrm{Sz}(8)$. Expected orders are independently checked against generated closures. Rank-one formula records through $q=1024$ use $k(\mathrm{PSL}_2(q))=q+1$ for even $q$ and $(q+5)/2$ for odd $q$, with analogous $\mathrm{SL}_2,\mathrm{PGL}_2$ formulas. This is not a complete Lie-type catalog; the conditional almost-simple proposition is broader.
+
+Split affine semilinear groups $(\mathbb F_q,+)\rtimes(C_m\rtimes C_{f/d})$, $q=p^f\le64$, $m\mid q-1$, $d\mid f$, were counted exactly. Frobenius groups through $q=1024$ use $|G|=qm$, $k(G)=m+(q-1)/m$, proved by Clifford theory for a cyclic fixed-point-free complement. Extraspecial groups use $|G|=p^{2m+1}$, $k(G)=p^{2m}+p-1$. Every record passes; these families do not exhaust solvable groups.
+
+\paragraph{Sporadics and covers.}
+The full ATLAS/character-table library could not be retrieved. A reference-only checklist of all 26 sporadic orders and class counts follows, populated from recalled standard reference values. Except for computed $M_{11},M_{12},M_{22}$, these values still require checking against ATLAS and are not evidence certified by this audit. Grade C means computed; U means unverified reference value. A question mark means the automorphism class number was not obtained. Unknown cover class counts are also left missing, not guessed. The conditional radical-free proposition and central-cover proposition establish the relevant inequalities without those exact counts. Arbitrary noncentral extensions are not covered; the two specified $2^{10}:M_{22}$ split extensions are computed exceptions to that coverage gap.
+\begin{longtable}{lrrrcc}
+\toprule
+Group & Order & $k$ & $a(G)$ & $k(\mathrm{Aut})$ & Grade \\
+\midrule\endhead
+M11 & $7920$ & 10 & 0.997461 & 10 & C \\
+M12 & $95040$ & 15 & 0.818718 & ? & C \\
+M22 & $443520$ & 12 & 1.182045 & 21 & C \\
+M23 & $10200960$ & 17 & 1.008625 & 17 & U \\
+M24 & $244823040$ & 26 & 0.772642 & 26 & U \\
+J1 & $175560$ & 15 & 0.862553 & 15 & U \\
+J2 & $604800$ & 21 & 0.665633 & ? & U \\
+J3 & $50232960$ & 21 & 0.886609 & ? & U \\
+J4 & $86775571046077562880$ & 62 & 0.752621 & 62 & U \\
+HS & $44352000$ & 24 & 0.765551 & ? & U \\
+McL & $898128000$ & 24 & 0.896340 & ? & U \\
+He & $4030387200$ & 33 & 0.691160 & ? & U \\
+Ru & $145926144000$ & 36 & 0.734468 & 36 & U \\
+Suz & $448345497600$ & 43 & 0.638782 & ? & U \\
+ON & $460815505920$ & 30 & 0.926078 & ? & U \\
+Co3 & $495766656000$ & 42 & 0.656814 & 42 & U \\
+Co2 & $42305421312000$ & 60 & 0.531796 & 60 & U \\
+Co1 & $4157774752065344000$ & 101 & 0.428715 & 101 & U \\
+Fi22 & $64561751654400$ & 65 & 0.496854 & ? & U \\
+Fi23 & $4089470473293004800$ & 98 & 0.441804 & 98 & U \\
+Fi24' & $1255205709190661721292800$ & 108 & 0.518592 & ? & U \\
+HN & $273030912000000$ & 54 & 0.627181 & ? & U \\
+Ly & $51765179004000000$ & 53 & 0.740106 & 53 & U \\
+Th & $90745943887872000$ & 48 & 0.830784 & 48 & U \\
+B & $4154781481226426191177580544000000$ & 184 & 0.423003 & 184 & U \\
+M & $808017424794512875886459904961710757005754368000000000$ & 194 & 0.643142 & 194 & U \\
+\bottomrule
+\end{longtable}
+
+
+\paragraph{Landau's problem.}
+The locally inspected classification gives largest orders $1,2,6,12,60,168$ for $k=1,\ldots,6$. The primary Vera-L\'opez--Sangroniz tables for $7\le k\le14$ were inaccessible. Attained orders are therefore listed as lower bounds on the extremal function, not claimed maxima. The order-720, eight-class stabilizer found above already exceeds $\mathrm{PSL}_2(11)$ of order 660: sampling only simple groups misses this candidate.
+\begin{longtable}{rrll}
+\toprule
+$k$ & Attained order & Example & Status \\
+\midrule\endhead
+1 & 1 & C1 & maximum \\
+2 & 2 & F\_2:(1:1) & maximum \\
+3 & 6 & PSL(2,2) & maximum \\
+4 & 12 & PSL(2,3) & maximum \\
+5 & 60 & A5 & maximum \\
+6 & 168 & PSL(2,7) & maximum \\
+7 & 360 & A6 & lower bound only \\
+8 & 720 & M22 stabilizer (orbit 616) & lower bound only \\
+9 & 2520 & A7 & lower bound only \\
+10 & 20160 & PSL(3,4) & lower bound only \\
+11 & 29120 & Sz(8) & lower bound only \\
+12 & 443520 & M22 & lower bound only \\
+13 & 1320 & PGL(2,11) & lower bound only \\
+14 & 126000 & PSU(3,5) & lower bound only \\
+\bottomrule
+\end{longtable}
+
+
+Let $A=\sup_{G\ne1}a(G)$. Finiteness of $A$ is equivalent, up to constants and finitely many small orders, to a uniform logarithmic lower bound for $k(G)$. The workflow reports this as open. The quoted lower bound $k(G)\gg_\epsilon\log|G|/(\log\log|G|)^{3+\epsilon}$ does not bound $A$ by a constant. No general upper bound on $A$, or claim that $A\le\log c$, is established here. The sharper exact constant in A419 would be a substantial new group-theoretic assertion.
+
+\section{Non-group categories and Morita risks}
+
+\paragraph{Exceptional categories.}
+The published Haagerup Morita class has ranks $4,6,6$ and dimension $(39+9\sqrt{13})/2$. The six listed Asaeda--Haagerup categories have ranks $6,9,9,8,8,8$ and dimension $136+32\sqrt{17}$. The first three dimension vectors are read in Grossman--Snyder Tables 1--3; the last three have four invertibles and four objects of dimension $4+\sqrt{17}$, by Grossman--Izumi--Snyder Lemma 3.4. All pass; these existence and classification results are literature inputs.
+
+The complete Extended Haagerup Morita class has ranks $6,8,8,8$. The independent computation starts with the fusion matrix from Section 2.1 of the primary paper,
+\[
+M=\begin{pmatrix}0&1&0&0&0&0\\1&1&1&0&0&0\\0&1&1&1&0&0\\0&0&1&1&1&1\\0&0&0&1&2&1\\0&0&0&1&1&0\end{pmatrix}.
+\]
+Its largest eigenvalue $t$ satisfies $t^3-5t^2+4t+5=0$. The positive eigenvector normalized at the unit gives
+\[
+D_{EH}=125t^2-200t-180=570.2468188157948\ldots,\qquad R(EH_1)=0.919813245274\ldots<1.
+\]
+The script saves exact dimension polynomials and rational root-isolation certificates, not merely rounded eigenvalues. All four Morita partners pass. The $2D2$ category has rank 4 and $D=20+8\sqrt5$ from $\rho^2=1+2\rho+2\alpha\rho$. Izumi--Xu $2221$ is instead $C_3+3$; these are distinct examples.
+
+The generalized Haagerup categories for $C_4$ and $C_2^2$ have rank 8 and $D=40+16\sqrt5$. The self-dual $4442$ subfactor even part is the $C_3$-equivariantization of the latter (Grossman--Izumi, arXiv:1501.07679, Section 7), with $D=120+48\sqrt5$. The action fixes $1,\rho$ and cycles each of the other two three-element orbits; all cyclic stabilizer cocycles are trivial. Thus its rank is $3+1+3+1=8$, and it passes. This supplies a non-group equivariantization test with its rank actually computed.
+
+For standard Haagerup--Izumi rules, $d^2=1+nd$, rank is $2n$, and $D=n(1+d^2)<n^3+3n$. The odd cyclic Q-system-type classification in Gannon--Schopieray--Yadav has subgroup duals of rank $2n$ and a $Q$-dual of rank $n+1$. Since $n^3+3n<c^n$ for $n\ge3$ (check $n=3$, then the consecutive ratio is less than $(4/3)^3<c$), these entire Morita classes pass under the precise hypotheses of that source. This does not classify all quadratic categories or assert existence for every $n$.
+
+\paragraph{Near-groups.}
+For $n$ invertibles, multiplicity $m$ and one noninvertible,
+\[
+ d=(m+\sqrt{m^2+4n})/2,\quad r=n+1,\quad D=n+d^2.
+\]
+The all-parameter proofs for $m=0,n-1,n$ are given below. Evans--Gannon Table 2 supplies concrete $m=n$ examples through $n=13$; $C_3+6$ is also realized and passes. A419 imposes exactly
+\[
+ m\le\frac{c^n-2n}{\sqrt{c^n-n}}.
+\]
+The input's first violating multiples for $n=1,\ldots,8$ are correct. Current existence of every $G+k|G|$ was not cataloged; a numerically violating ring is not a realized category. In particular no current categorification claim is made for $C_6+48$ or the dimension-7224 control.
+
+\paragraph{Quantum groups.}
+The scan covers all simple Lie types: classical Lie ranks through 12 and $G_2,F_4,E_6,E_7,E_8$, at levels at most 40 and categorical rank at most 120. Positive roots are generated by reflections, rank by highest-coroot marks, and global dimension by
+\[
+D(\mathfrak g,k)=\frac{|P/Q^\vee|(k+h^\vee)^\ell}
+{\prod_{\alpha>0}(2\sin(\pi(\rho,\alpha)/(k+h^\vee)))^2}.
+\]
+Long roots have squared length 2. Machin's identity gives rational bounds on $\pi$; alternating Taylor sums give rational lower sine bounds and thus rigorous upper bounds on $D$. For small ranks a separate sum of squared Weyl dimensions cross-checks the formula. Rank-one/two equality cases use Ostrik's theorem. Root-lattice neutral subcategories are included when parent rank is at most 50.
+
+$E_{8,2}$ has rank 3 and dimension 4; $G_{2,1}$ and $F_{4,1}$ are Fibonacci. All scanned cases pass. Every full WZW category of rank at most 10 is covered: above classical Lie rank 12 only $B_n$ level 1 (rank 3, dimension 4) and $D_n$ level 1 (rank 4, dimension 4) can remain. This assertion does not exhaust quantum subgroups, quotients, or Morita partners. The independent all-level $\mathrm{SU}(2)$ proof is given below.
+
+\paragraph{Observed rank-by-rank records.}
+The following are the largest dimensions among the certified examples assembled here, including computed group stabilizers, exceptional categories, WZW categories and scanned neutral subcategories. Only ranks at most four have classification-based global maxima in this report. Ranks 5--10 are \emph{attained records in this search}, not asserted universal maxima.
+\begin{longtable}{rlrr}
+\toprule
+$r$ & Largest checked example & $D$ (approx.) & $D/c^{r-1}$ \\
+\midrule\endhead
+1 & Vec & 1.000000000 & 1.000000000 \\
+2 & Fibonacci & 3.618033989 & 1.000000000 \\
+3 & C2+2 & 9.464101615 & 0.722993029 \\
+4 & C3+6 & 44.784609691 & 0.945607409 \\
+5 & Rep(A5) & 60.000000000 & 0.350155281 \\
+6 & Extended Haagerup EH1 & 570.246818816 & 0.919813245 \\
+7 & Rep(A6) & 360.000000000 & 0.160496899 \\
+8 & Rep(M22 stabilizer (orbit 616)) & 720.000000000 & 0.088720504 \\
+9 & Rep(A7) & 2520.000000000 & 0.085826105 \\
+10 & Rep(PSL(3,4)) & 20160.000000000 & 0.189774015 \\
+\bottomrule
+\end{longtable}
+
+
+\paragraph{Operations and limitations.}
+Deligne products preserve the bound. Crossed products by group actions also preserve it, since both rank and dimension gain $|G|$. Equivariantization instead has dimension $|G|D$ and rank
+\[
+\sum_{X\in G\backslash\operatorname{Irr}(\mathcal C)}k_{\alpha_X}(G_X),
+\]
+which can be much smaller than $|G|r$. No general preservation assertion follows. The two binary $M_{22}$ module calculations directly test this issue.
+
+For connected \'etale $A$ in a nondegenerate braided category,
+$\FPdim(\mathcal C_A)=D/\FPdim(A)$ and $\FPdim(\mathcal C_A^0)=D/\FPdim(A)^2$. These formulas do not control the child rank sufficiently. Morita duality preserves dimension but can lower rank dramatically: $\Vec_G$ and $\Rep(G)$ already illustrate the risk. The explicit group walls and the specified published exotic Morita classes are checked. Arbitrary condensation children, arbitrary module duals, all quadratic categories and all higher-multiplicity near-groups remain unresolved.
+
+\section{Proved cases and precise consequences}
+
+\begin{proposition}
+A419 holds at ranks 1--3. Accepting the supplied rank-four maximum, it holds at rank 4 as well.
+\end{proposition}
+\begin{proof}
+Rank one is $\Vec$. Ostrik's rank-two theorem allows only pointed and Fibonacci fusion rules, of dimensions 2 and $c$. A unitary category is pivotal, so Ostrik's rank-three classification applies. The possible FP dimensions are
+\[
+ 3,\quad4,\quad6,\quad6+2\sqrt3,\quad\frac7{4\sin^2(\pi/7)}.
+\]
+The last is at most $343/36<10<c^2$ by the chord bound $\sin(\pi/7)\ge3/7$; the others also pass. The largest actual rank-three dimension is $6+2\sqrt3$ (the sine value is rigorously bounded more sharply by the quantum script). For rank four the supplied classification gives
+\[
+ D\le24+12\sqrt3<25+10\sqrt5=c^3.
+\]
+Indeed $12\sqrt3<1+10\sqrt5$ follows by squaring positive quantities. The source arXiv:2609.33272 was not independently retrieved: this step uses the workflow's supplied theorem.
+\end{proof}
+
+\begin{proposition}
+All pointed categories satisfy A419. Deligne products of categories satisfying A419 satisfy it too.
+\end{proposition}
+\begin{proof}
+Pointed rank and dimension both equal $n$, and $n\le2^{n-1}\le c^{n-1}$. Products multiply both rank and dimension, while $r_1+r_2-2\le r_1r_2-1$.
+\end{proof}
+
+For every $\mathrm{SU}(2)_k$,
+\[
+ D=\frac{k+2}{2\sin^2(\pi/(k+2))}\le\frac{(k+2)^3}{8}.
+\]
+Levels 1 and 2 pass exactly. At $k=3$ the upper bound passes, and successive upper bounds have ratio at most $(6/5)^3<c$. This proves every level. Tambara--Yamagami categories have $D=2n\le c^n$. Near-groups with $m=n-1$ have $D=n(n+1)\le c^n$ by ratio induction. For $m=n$, $D<n^2+3n$; check $n=2$ and use the decreasing consecutive ratio, at most $9/5<c$. The case $n=1$ is Fibonacci. These statements do not assert existence at every parameter.
+
+\begin{proposition}
+A419 implies rank-finiteness for unitary fusion categories and the explicit group bound
+\[
+ k(G)\ge\left\lceil1+\frac{\log|G|}{\log c}\right\rceil.
+\]
+\end{proposition}
+\begin{proof}
+The standard based-ring estimate $N_{XY}^Z\le\min(d_X,d_Y,d_Z)$ gives
+$N_{XY}^Z\le K_r=\lfloor c^{(r-1)/2}\rfloor$. There are at most $(K_r+1)^{r^3}$ labeled nonnegative tensors, before imposing unit, duality and associativity. Ocneanu rigidity supplies finitely many equivalence classes of categorifications of each tensor. Applying the proposed inequality to $\Rep(G)$ gives the second assertion.
+\end{proof}
+For completeness, the coefficient estimate follows from $\|N_X\|_2=d_X$: since $N_X^*=N_{X^*}$ and products are nonnegative combinations of fusion matrices with their common positive dimension eigenvector, $\rho(N_X^*N_X)=d_X^2$. Each entry is bounded by the operator norm; Frobenius reciprocity supplies the other two dimensions. BNRW Lemma 3.14 gives this argument. The assertion does not bound the number of associators explicitly or give a uniform pentagon-solving runtime. Rank-finiteness alone gives some finite function of rank, not the particular exponential in A419.
+
+\paragraph{Integral categories.}
+An arbitrary integral category is not a representation category of a finite group, nor is a group class equation automatically available. The dimension-7224 ring defeats a proposed argument from integrality, formal-codegree divisibility and the stated Schur positivity tests alone. No general integral-category proof is obtained.
+
+An existing weaker theorem is Etingof's appendix to Ostrik's rank-two paper, Theorem 3.1: a semisimple Hopf algebra with $r$ irreducible representations has dimension at most $d(r)$, the largest denominator in a positive integer solution of $\sum_{i=1}^r1/x_i=1$. A crude explicit bound is
+\[
+ d(r)\le r^{2^{r-1}}.
+\]
+Order the denominators. At step $j$, the remaining positive rational has denominator dividing $\prod_{i<j}x_i$, so $x_j\le(r-j+1)\prod_{i<j}x_i$. Induction gives $x_j\le r^{2^{j-1}}$. This bound is far weaker than A419. Integral modular categories admit a similar Egyptian-fraction bound using $D/d_i^2\in\mathbb Z$; arbitrary integral fusion categories do not automatically have that property.
+
+\section{Literature, novelty, and reproducibility}
+Cached primary sources confirm Ostrik's rank-two theorem, rank-three Theorem 1.1, LPW's dimension-7224 ring, and BNRW's modular rank-finiteness. BNRW \emph{Question 4.6} asks: ``Is there an explicit upper bound on $\FPdim(\mathcal C)$ solely in terms of the rank?'' Its context is modular categories. The question of a rank-dimension bound thus predates A419, but that paper does not supply the Fibonacci exponential.
+
+Other directly relevant results found locally are Etingof's semisimple Hopf bound; Dong--Schopieray's premodular classification through rank 6; Shen's 2026 WZW dimension envelope; and the subsequent Dijkgraaf--Witten envelope paper. Shen's $D$ denotes total quantum dimension, so $D^2$ corresponds to the global FP dimension used here. The WZW paper states an asymptotic envelope proportional to $(\log R)^2$ for $\log D_{\rm global}$; that family theorem is not equivalent to A419 and was not fully refereed here.
+
+Jones--Morrison--Nikshych--Rowell's \emph{Rank-finiteness for $G$-crossed braided fusion categories}, Transform. Groups 26 (2021), 915--927, is referenced in the cached literature, but its primary text was not retrieved. General rank-finiteness and the optimal 2026 group-class lower-bound literature were treated as the workflow's supplied context, not freshly verified global literature conclusions. No equivalent exponential formula was found in inspected passages. \textbf{Novelty remains unestablished.}
+
+\paragraph{Access and scope.}
+External shell retrieval of the GAP character-table library failed at DNS resolution; browser retrieval failed with an authentication error. No local GAP or character-table library was available. ATLAS cover tables, the primary $k\le14$ classification tables, the rank-four paper and a complete current near-group census were not accessed. Reference-only sporadic transcriptions are explicitly distinguished from computed data; unknown values are left missing. These retrieval failures are not negative mathematical evidence.
+
+All source copies and hashes are under \texttt{results/sources/} and \texttt{results/literature\_audit.json}. Original inputs and external source files were read only. New code and outputs are confined to this directory. Every Python execution used
+\begin{quote}\ttfamily
+<conda init script> \&\& conda activate <local-python-env>
+\end{quote}
+followed by \texttt{python}. Entry points and reproduction instructions are in \texttt{README.md}. No numerical near-equality is used to certify a kill.
+
+The unresolved parts of the requested hunt are exact sporadic cover/automorphism counts beyond computed cases, arbitrary noncentral extensions, the complete Landau maxima at $k=7,\ldots,14$, a current census of all higher near-groups/quadratic categories, arbitrary integral categories and arbitrary condensation/Morita duals. The rank-5--10 record table is not a universal classification. No global maximizer of $a(G)$ is identified.
+
+\begin{thebibliography}{99}
+\bibitem{O2} V. Ostrik, \emph{Fusion categories of rank 2}, arXiv:math/0203255; appendix by P. Etingof, Theorem 3.1.
+\bibitem{O3} V. Ostrik, \emph{Pivotal fusion categories of rank 3}, arXiv:1309.4822, Theorem 1.1.
+\bibitem{R4} Rank-four pivotal maximum, arXiv:2609.33272. Statement supplied by the workflow; primary text unavailable here.
+\bibitem{LPW} Z. Liu, S. Palcoux, J. Wu, \emph{Fusion Bialgebras and Fourier Analysis: Analytic Obstructions to Unitary Categorification}, arXiv:1910.12059, Adv. Math. 390 (2021), 107905.
+\bibitem{ENO} P. Etingof, D. Nikshych, V. Ostrik, \emph{On a necessary condition for unitary categorification of fusion rings}, arXiv:2102.13239; and \emph{On fusion categories}, arXiv:math/0203060.
+\bibitem{BNRW} P. Bruillard, S.-H. Ng, E. Rowell, Z. Wang, \emph{Rank-finiteness for modular categories}, arXiv:1310.7050, Theorem 3.1, Lemma 3.14, Question 4.6.
+\bibitem{EG} D. Evans, T. Gannon, \emph{Near-group fusion categories and their doubles}, arXiv:1208.1500.
+\bibitem{Izumi} M. Izumi, \emph{A Cuntz algebra approach to the classification of near-group categories}, arXiv:1512.04288.
+\bibitem{GI} P. Grossman, M. Izumi, \emph{Infinite families of potential modular data related to quadratic categories}, arXiv:1906.07397.
+\bibitem{GID} P. Grossman, M. Izumi, \emph{Drinfeld centers of fusion categories arising from generalized Haagerup subfactors}, arXiv:1501.07679v2, Section 7.
+\bibitem{GSY} T. Gannon, A. Schopieray, H. Yadav, \emph{On Haagerup--Izumi fusion categories}, arXiv:2609.25185.
+\bibitem{GS} P. Grossman, N. Snyder, \emph{Quantum subgroups of the Haagerup fusion categories}, arXiv:1102.2631, Theorem 1.5.
+\bibitem{AH} P. Grossman, N. Snyder, \emph{The Brauer--Picard group of the Asaeda--Haagerup fusion categories}, arXiv:1202.4396, Tables 1--3.
+\bibitem{GIS} P. Grossman, M. Izumi, N. Snyder, \emph{The Asaeda--Haagerup fusion categories}, arXiv:1501.07324, Lemma 3.4.
+\bibitem{EH} P. Grossman, S. Morrison, D. Penneys, E. Peters, N. Snyder, \emph{The Extended Haagerup fusion categories}, arXiv:1810.06076, Theorem 1.1 and Sections 2.1--2.4.
+\bibitem{EIP} C. Edie-Michell, M. Izumi, D. Penneys, \emph{Classification of $\mathbb Z/2\mathbb Z$-quadratic unitary fusion categories}, arXiv:2108.01564, Theorem 3.1.
+\bibitem{DS} J. Dong, A. Schopieray, \emph{Near-integral fusion}, arXiv:2407.15955, Figure 8.
+\bibitem{VLS} A. Vera-L\'opez, J. Sangroniz, \emph{The finite groups with thirteen and fourteen conjugacy classes}, Math. Nachr. 280 (2007), 676--694. Bibliographic reference verified via Dong--Schopieray; tables unavailable.
+\bibitem{Shen} C. Shen, \emph{Maximal Total Quantum Dimension at Bounded Rank in WZW Modular Tensor Categories}, arXiv:2608.20333v2; related DW envelope paper arXiv:2609.26914.
+\end{thebibliography}
+
+
+\noindent\textbf{Verdict: SURVIVES, with proved cases and the exact evidence above. No categorical counterexample, general proof, global extremizer, or novelty certificate is claimed.}
+\end{document}

@@ -1,0 +1,87 @@
+
+Running run_groups.py
+25 C16 16 256
+50 C2xC2xC2xC4 32 1024
+75 C9xC5 45 2025
+100 C59 59 3481
+125 Dih(25) 50 316
+150 C3:C12[2] 36 288
+175 C6:C4[5] 24 128
+200 C9:C3[7] 27 105
+225 C13:C3[3] 39 65
+250 C18:C3[13] 54 420
+275 C29:C2[28] 58 424
+279 S2 2 4
+280 S3 6 8
+281 S4 24 21
+282 S5 120 39
+283 S6 720 92
+286 SL(2,3) 24 42
+287 PSL(2,7) 168 32
+operations S3 subgroups 6 normals 3
+operations S4 subgroups 30 normals 4
+operations A4 subgroups 10 normals 3
+operations A5 subgroups 59 normals 2
+operations SL(2,3) subgroups 15 normals 4
+operations Dih(4) subgroups 10 normals 6
+operations Dih(6) subgroups 16 normals 7
+operations Dih(20) subgroups 48 normals 9
+operations Dic(2) subgroups 6 normals 6
+operations AGL(1,5) subgroups 14 normals 4
+operations AGL(1,7) subgroups 26 normals 5
+operations AGL(1,8) subgroups 25 normals 3
+
+Running mechanisms.py
+S,T and Borromean checks complete
+twisted cyclic checks complete
+measurement, entropy and wall checks complete
+
+Running high_power.py
+shared-parity fiber-product control complete
+boundary genus and high-power checks complete
+
+Running audit.py
+{
+  "status": "passed",
+  "independent_formula_checks": {
+    "global_dimension_and_character_norm": 298,
+    "dihedral_closed_form": 28,
+    "dicyclic_closed_form": 14,
+    "independent_symmetric_hook_formula": 5,
+    "affine_closed_form": 11
+  },
+  "cards": {
+    "D01": "REFUTED",
+    "D02": "REFUTED",
+    "D03": "TRIVIAL",
+    "D04": "REFUTED",
+    "D05": "REFUTED",
+    "D06": "REFUTED",
+    "D07": "REFUTED",
+    "D08": "REFUTED",
+    "D09": "REFUTED",
+    "D10": "KNOWN",
+    "D11": "REFUTED",
+    "D12": "KNOWN",
+    "D13": "REFUTED",
+    "D14": "REFUTED",
+    "D15": "REFUTED",
+    "D16": "REFUTED"
+  },
+  "verdict_counts": {
+    "REFUTED": 13,
+    "TRIVIAL": 1,
+    "KNOWN": 2
+  },
+  "input_files_unchanged": 19,
+  "group_presentations": 298,
+  "group_presentations_order_at_most_60": 290,
+  "distinct_group_isomorphism_classes": "not computed; only abelian subcorpus exhaustive",
+  "twisted_cyclic_doubles": 209,
+  "magnetic_subgroup_tests": 576,
+  "restriction_trivial_but_descent_impossible": 30,
+  "wall_records": 269,
+  "sequential_records": 1247,
+  "survivor_gauntlet": "none; no PASS certificate issued",
+  "literature_novelty": "not certified; external retrieval failed"
+}

@@ -1,0 +1,13 @@
+{
+  "free_orbit_sizes": [
+    120,
+    120
+  ],
+  "parent_dimension": 518400,
+  "parent_max_multiplicity": "13 cited from supplied kill, not recomputed by this script",
+  "parent_rank": 92,
+  "rank_bound_pass": true,
+  "selected_multiplicity": 40,
+  "wall_dimension": 86400,
+  "wall_rank": 74
+}

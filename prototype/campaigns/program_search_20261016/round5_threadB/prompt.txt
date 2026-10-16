@@ -1,0 +1,41 @@
+You are a research mathematician and mathematical physicist. This is round 5, thread B, of a two-thread search for a flagship TQFT conjecture.
+
+Inputs, all read-only, are in inputs/:
+- EXEMPLAR_budget_conjecture.html: the calibre wanted.
+- lessons/: the refutations of A13 and C15 and all earlier cards.
+- tools/: exact group-double code.
+- rings/.
+- CARDS.md, FLAGSHIP.tex and final_message.md: YOUR PREVIOUS ROUND (round 4, thread B). It drew 16 cards on physical probes; 13 were refuted and none qualified. Its lesson: physical probes (interferometry, entanglement, thermal response) do not determine a TQFT. Twisted doubles and D(D8) versus D(Q8) collide.
+
+Meanwhile, thread A found A419: FPdim(C) ≤ ((5+√5)/2)^(rank−1) for every unitary fusion category. It is being decided separately, so do not work on it.
+
+THREAD B FOCUS (round 5): PHYSICAL MECHANISMS, from a different angle. The probes-determine-TQFT direction is exhausted, so do not redraw any card from round 4 or the lessons. Turn round 4's negative result into a positive program: what DOES a physical process force? Directions to explore, as examples rather than a menu:
+- Laws of the form "physical operation O applied to theory T yields only theories with property P", counted or bounded sharply. Operations to consider:
+  - condensation sequences;
+  - gauging of non-invertible symmetries;
+  - measurement followed by feedforward;
+  - decoherence to mixed-state order;
+  - stacking with invertible phases;
+  - anyon-permutation defects.
+- Conservation laws or monotones along physical processes: quantities that never increase or decrease under condensation, gauging or measurement, and that are NOT the global dimension (whose drop is known) and NOT the rank or fixed-genus degeneracies (A13's lesson). Candidates include entropy-type, arithmetic (conductor, Galois orbit size, higher central charges) and Witt-type invariants with a sharp inequality.
+- Rigidity statements: "a theory reachable from T by k operations must satisfy an explicit finite condition", with k-dependence that is testable.
+- The physical meaning of A419, as a cross-check: does a bound on dimension by rank have a physical interpretation, for example in terms of anyon-counting entropy versus ground-state degeneracy? Treat this as one card only.
+
+METHOD: card drawing, at least 15 new cards. Each card has a GUESS, the smallest CASE, one exact test, and a verdict.
+
+The GROUP-DOUBLE GAUNTLET is mandatory before any SURVIVES verdict:
+- D(G) for |G| ≤ 60;
+- twisted doubles;
+- Fun(G/H) and C[N] condensations;
+- (Vec_G)^H walls, including doubly transitive actions;
+- products and fiber products to high power, with the asymptotics derived symbolically.
+
+Use the <local-python-env> environment (<conda init script> && conda activate <local-python-env>). Check the literature for novelty.
+
+Deliverables, written in this directory:
+- CARDS.md.
+- FLAGSHIP.tex, if anything qualifies. It must include the statement, evidence, the gauntlet table, the open problem it connects to, the smallest open case, the literature and non-claims.
+- Scripts, and results/.
+- The final message, under 4,000 characters. Write it early and update it, since rate limits happen.
+
+Honesty rules: a failed search is unresolved; if nothing qualifies, say so; do not inflate.

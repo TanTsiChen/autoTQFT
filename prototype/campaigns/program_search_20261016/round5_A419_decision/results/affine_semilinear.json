@@ -1,0 +1,2660 @@
+{
+  "maximum": {
+    "candidate_pass": true,
+    "classes": 3,
+    "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+    "field_polynomial": [
+      0,
+      1
+    ],
+    "log_ratio": 0.8958797346140275,
+    "name": "F_3:(2:1)",
+    "order": 6
+  },
+  "rows": [
+    {
+      "candidate_pass": true,
+      "classes": 2,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.6931471805599453,
+      "name": "F_2:(1:1)",
+      "order": 2
+    },
+    {
+      "candidate_pass": true,
+      "classes": 3,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.5493061443340549,
+      "name": "F_3:(1:1)",
+      "order": 3
+    },
+    {
+      "candidate_pass": true,
+      "classes": 3,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.8958797346140275,
+      "name": "F_3:(2:1)",
+      "order": 6
+    },
+    {
+      "candidate_pass": true,
+      "classes": 5,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.5198603854199589,
+      "name": "F_4:(1:2)",
+      "order": 8
+    },
+    {
+      "candidate_pass": true,
+      "classes": 4,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.46209812037329684,
+      "name": "F_4:(1:1)",
+      "order": 4
+    },
+    {
+      "candidate_pass": true,
+      "classes": 5,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.7945134575869864,
+      "name": "F_4:(3:2)",
+      "order": 24
+    },
+    {
+      "candidate_pass": true,
+      "classes": 4,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.8283022165960001,
+      "name": "F_4:(3:1)",
+      "order": 12
+    },
+    {
+      "candidate_pass": true,
+      "classes": 5,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.40235947810852507,
+      "name": "F_5:(1:1)",
+      "order": 5
+    },
+    {
+      "candidate_pass": true,
+      "classes": 4,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.7675283643313486,
+      "name": "F_5:(2:1)",
+      "order": 10
+    },
+    {
+      "candidate_pass": true,
+      "classes": 5,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.7489330683884977,
+      "name": "F_5:(4:1)",
+      "order": 20
+    },
+    {
+      "candidate_pass": true,
+      "classes": 7,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.32431835817588556,
+      "name": "F_7:(1:1)",
+      "order": 7
+    },
+    {
+      "candidate_pass": true,
+      "classes": 5,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.6597643324038146,
+      "name": "F_7:(2:1)",
+      "order": 14
+    },
+    {
+      "candidate_pass": true,
+      "classes": 5,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.7611306094308558,
+      "name": "F_7:(3:1)",
+      "order": 21
+    },
+    {
+      "candidate_pass": true,
+      "classes": 7,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.6229449363805614,
+      "name": "F_7:(6:1)",
+      "order": 42
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.45400769004970654,
+      "name": "F_8:(1:3)",
+      "order": 24
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.29706307738283366,
+      "name": "F_8:(1:1)",
+      "order": 8
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.7319948542004655,
+      "name": "F_8:(7:3)",
+      "order": 168
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.5750502415335929,
+      "name": "F_8:(7:1)",
+      "order": 56
+    },
+    {
+      "candidate_pass": true,
+      "classes": 9,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.36129646973702056,
+      "name": "F_9:(1:2)",
+      "order": 18
+    },
+    {
+      "candidate_pass": true,
+      "classes": 9,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.27465307216702745,
+      "name": "F_9:(1:1)",
+      "order": 9
+    },
+    {
+      "candidate_pass": true,
+      "classes": 9,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.44793986730701374,
+      "name": "F_9:(2:2)",
+      "order": 36
+    },
+    {
+      "candidate_pass": true,
+      "classes": 6,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.5780743515792329,
+      "name": "F_9:(2:1)",
+      "order": 18
+    },
+    {
+      "candidate_pass": true,
+      "classes": 9,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.5345832648770069,
+      "name": "F_9:(4:2)",
+      "order": 72
+    },
+    {
+      "candidate_pass": true,
+      "classes": 6,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.716703787691222,
+      "name": "F_9:(4:1)",
+      "order": 36
+    },
+    {
+      "candidate_pass": true,
+      "classes": 9,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.6212266624470001,
+      "name": "F_9:(8:2)",
+      "order": 144
+    },
+    {
+      "candidate_pass": true,
+      "classes": 9,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.5345832648770069,
+      "name": "F_9:(8:1)",
+      "order": 72
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.23978952727983707,
+      "name": "F_11:(1:1)",
+      "order": 11
+    },
+    {
+      "candidate_pass": true,
+      "classes": 7,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.515173742226386,
+      "name": "F_11:(2:1)",
+      "order": 22
+    },
+    {
+      "candidate_pass": true,
+      "classes": 7,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.6678888642054118,
+      "name": "F_11:(5:1)",
+      "order": 55
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.47004803657924166,
+      "name": "F_11:(10:1)",
+      "order": 110
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.2137457797884614,
+      "name": "F_13:(1:1)",
+      "order": 13
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.46544236257449745,
+      "name": "F_13:(2:1)",
+      "order": 26
+    },
+    {
+      "candidate_pass": true,
+      "classes": 7,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.6105936076882744,
+      "name": "F_13:(3:1)",
+      "order": 39
+    },
+    {
+      "candidate_pass": true,
+      "classes": 7,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.6585406197635713,
+      "name": "F_13:(4:1)",
+      "order": 52
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.6223869752413702,
+      "name": "F_13:(6:1)",
+      "order": 78
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.4208213339374614,
+      "name": "F_13:(12:1)",
+      "order": 156
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.34657359027997264,
+      "name": "F_16:(1:4)",
+      "order": 64
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.2665950694461328,
+      "name": "F_16:(1:2)",
+      "order": 32
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.18483924814931874,
+      "name": "F_16:(1:1)",
+      "order": 16
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.5257495372027782,
+      "name": "F_16:(3:4)",
+      "order": 192
+    },
+    {
+      "candidate_pass": true,
+      "classes": 10,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.5071497990519818,
+      "name": "F_16:(3:2)",
+      "order": 96
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.5530287158439845,
+      "name": "F_16:(3:1)",
+      "order": 48
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.5768320995793772,
+      "name": "F_16:(5:4)",
+      "order": 320
+    },
+    {
+      "candidate_pass": true,
+      "classes": 10,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.5639082016926474,
+      "name": "F_16:(5:2)",
+      "order": 160
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.6260038049534116,
+      "name": "F_16:(5:1)",
+      "order": 80
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.5722444403718235,
+      "name": "F_16:(15:4)",
+      "order": 960
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.47490662337707207,
+      "name": "F_16:(15:2)",
+      "order": 480
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3653759282227994,
+      "name": "F_16:(15:1)",
+      "order": 240
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.1770758340035135,
+      "name": "F_17:(1:1)",
+      "order": 17
+    },
+    {
+      "candidate_pass": true,
+      "classes": 10,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.3918178360684624,
+      "name": "F_17:(2:1)",
+      "order": 34
+    },
+    {
+      "candidate_pass": true,
+      "classes": 8,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.6027868150251582,
+      "name": "F_17:(4:1)",
+      "order": 68
+    },
+    {
+      "candidate_pass": true,
+      "classes": 10,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.5458505428595614,
+      "name": "F_17:(8:1)",
+      "order": 136
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.35036262914349986,
+      "name": "F_17:(16:1)",
+      "order": 272
+    },
+    {
+      "candidate_pass": true,
+      "classes": 19,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.16357994328702447,
+      "name": "F_19:(1:1)",
+      "order": 19
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.3637586159726386,
+      "name": "F_19:(2:1)",
+      "order": 38
+    },
+    {
+      "candidate_pass": true,
+      "classes": 9,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.5053814084793188,
+      "name": "F_19:(3:1)",
+      "order": 57
+    },
+    {
+      "candidate_pass": true,
+      "classes": 9,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.592024806049312,
+      "name": "F_19:(6:1)",
+      "order": 114
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.514166355650266,
+      "name": "F_19:(9:1)",
+      "order": 171
+    },
+    {
+      "candidate_pass": true,
+      "classes": 19,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.3241561520590336,
+      "name": "F_19:(18:1)",
+      "order": 342
+    },
+    {
+      "candidate_pass": true,
+      "classes": 23,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.1425224643604159,
+      "name": "F_23:(1:1)",
+      "order": 23
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.3190534497074246,
+      "name": "F_23:(2:1)",
+      "order": 46
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.46111579072729336,
+      "name": "F_23:(11:1)",
+      "order": 253
+    },
+    {
+      "candidate_pass": true,
+      "classes": 23,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.28302439405852114,
+      "name": "F_23:(22:1)",
+      "order": 506
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.20589594765411295,
+      "name": "F_25:(1:2)",
+      "order": 50
+    },
+    {
+      "candidate_pass": true,
+      "classes": 25,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.13411982603617503,
+      "name": "F_25:(1:1)",
+      "order": 25
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.30701134573253946,
+      "name": "F_25:(2:2)",
+      "order": 100
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.30092484657139584,
+      "name": "F_25:(2:1)",
+      "order": 50
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.41755294117468794,
+      "name": "F_25:(3:2)",
+      "order": 150
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.431748811353631,
+      "name": "F_25:(3:1)",
+      "order": 75
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.40756287434984895,
+      "name": "F_25:(4:2)",
+      "order": 200
+    },
+    {
+      "candidate_pass": true,
+      "classes": 10,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.511685576220899,
+      "name": "F_25:(4:1)",
+      "order": 100
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.438752498050477,
+      "name": "F_25:(6:2)",
+      "order": 300
+    },
+    {
+      "candidate_pass": true,
+      "classes": 10,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.5567372548995839,
+      "name": "F_25:(6:1)",
+      "order": 150
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.49928871225899846,
+      "name": "F_25:(8:2)",
+      "order": 400
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.5298317366548037,
+      "name": "F_25:(8:1)",
+      "order": 200
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.42646197701440974,
+      "name": "F_25:(12:2)",
+      "order": 600
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.438752498050477,
+      "name": "F_25:(12:1)",
+      "order": 300
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.3731619387250575,
+      "name": "F_25:(24:2)",
+      "order": 1200
+    },
+    {
+      "candidate_pass": true,
+      "classes": 25,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        1,
+        1
+      ],
+      "log_ratio": 0.2665387356340061,
+      "name": "F_25:(24:1)",
+      "order": 600
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "log_ratio": 0.27465307216702745,
+      "name": "F_27:(1:3)",
+      "order": 81
+    },
+    {
+      "candidate_pass": true,
+      "classes": 27,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "log_ratio": 0.12676295638478188,
+      "name": "F_27:(1:1)",
+      "order": 27
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "log_ratio": 0.4239663612693653,
+      "name": "F_27:(2:3)",
+      "order": 162
+    },
+    {
+      "candidate_pass": true,
+      "classes": 15,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "log_ratio": 0.2849274318974482,
+      "name": "F_27:(2:1)",
+      "order": 54
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "log_ratio": 0.5799498760111647,
+      "name": "F_27:(13:3)",
+      "order": 1053
+    },
+    {
+      "candidate_pass": true,
+      "classes": 15,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "log_ratio": 0.41862758739041894,
+      "name": "F_27:(13:1)",
+      "order": 351
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "log_ratio": 0.47828410579337005,
+      "name": "F_27:(26:3)",
+      "order": 2106
+    },
+    {
+      "candidate_pass": true,
+      "classes": 27,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "log_ratio": 0.25207436169330044,
+      "name": "F_27:(26:1)",
+      "order": 702
+    },
+    {
+      "candidate_pass": true,
+      "classes": 29,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.12026056535665978,
+      "name": "F_29:(1:1)",
+      "order": 29
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.2706962007030946,
+      "name": "F_29:(2:1)",
+      "order": 58
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.47535901911063644,
+      "name": "F_29:(4:1)",
+      "order": 116
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.5313205979041787,
+      "name": "F_29:(7:1)",
+      "order": 203
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.4004235439734488,
+      "name": "F_29:(14:1)",
+      "order": 406
+    },
+    {
+      "candidate_pass": true,
+      "classes": 29,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.2392678692914885,
+      "name": "F_29:(28:1)",
+      "order": 812
+    },
+    {
+      "candidate_pass": true,
+      "classes": 31,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.11446624014950488,
+      "name": "F_31:(1:1)",
+      "order": 31
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.25794589906531823,
+      "name": "F_31:(2:1)",
+      "order": 62
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.37771662442943804,
+      "name": "F_31:(3:1)",
+      "order": 93
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.5043425116919247,
+      "name": "F_31:(5:1)",
+      "order": 155
+    },
+    {
+      "candidate_pass": true,
+      "classes": 11,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.5225746673713202,
+      "name": "F_31:(6:1)",
+      "order": 186
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.47804769145659937,
+      "name": "F_31:(10:1)",
+      "order": 310
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.38387733784920974,
+      "name": "F_31:(15:1)",
+      "order": 465
+    },
+    {
+      "candidate_pass": true,
+      "classes": 31,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.22783948620491004,
+      "name": "F_31:(30:1)",
+      "order": 930
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.33834492101558844,
+      "name": "F_32:(1:5)",
+      "order": 160
+    },
+    {
+      "candidate_pass": true,
+      "classes": 32,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.11179793234837827,
+      "name": "F_32:(1:1)",
+      "order": 32
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.5672774013145983,
+      "name": "F_32:(31:5)",
+      "order": 4960
+    },
+    {
+      "candidate_pass": true,
+      "classes": 32,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.2225717131382217,
+      "name": "F_32:(31:1)",
+      "order": 992
+    },
+    {
+      "candidate_pass": true,
+      "classes": 37,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.10030327535122846,
+      "name": "F_37:(1:1)",
+      "order": 37
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.22652974174758791,
+      "name": "F_37:(2:1)",
+      "order": 74
+    },
+    {
+      "candidate_pass": true,
+      "classes": 15,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.3363950143794524,
+      "name": "F_37:(3:1)",
+      "order": 111
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.4164343561470096,
+      "name": "F_37:(4:1)",
+      "order": 148
+    },
+    {
+      "candidate_pass": true,
+      "classes": 12,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.4911524892611163,
+      "name": "F_37:(6:1)",
+      "order": 222
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.484011874165037,
+      "name": "F_37:(9:1)",
+      "order": 333
+    },
+    {
+      "candidate_pass": true,
+      "classes": 15,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.4354160401737303,
+      "name": "F_37:(12:1)",
+      "order": 444
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.34217314055475734,
+      "name": "F_37:(18:1)",
+      "order": 666
+    },
+    {
+      "candidate_pass": true,
+      "classes": 37,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.19984546808612041,
+      "name": "F_37:(36:1)",
+      "order": 1332
+    },
+    {
+      "candidate_pass": true,
+      "classes": 41,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.0928393016676077,
+      "name": "F_41:(1:1)",
+      "order": 41
+    },
+    {
+      "candidate_pass": true,
+      "classes": 22,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.20984377367925017,
+      "name": "F_41:(2:1)",
+      "order": 82
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.39229741752493835,
+      "name": "F_41:(4:1)",
+      "order": 164
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.4435841649282007,
+      "name": "F_41:(5:1)",
+      "order": 205
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.48275113403201203,
+      "name": "F_41:(8:1)",
+      "order": 328
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.46278131997679645,
+      "name": "F_41:(10:1)",
+      "order": 410
+    },
+    {
+      "candidate_pass": true,
+      "classes": 22,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.31949068286944277,
+      "name": "F_41:(20:1)",
+      "order": 820
+    },
+    {
+      "candidate_pass": true,
+      "classes": 41,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.1850612880204561,
+      "name": "F_41:(40:1)",
+      "order": 1640
+    },
+    {
+      "candidate_pass": true,
+      "classes": 43,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.08955238370698958,
+      "name": "F_43:(1:1)",
+      "order": 43
+    },
+    {
+      "candidate_pass": true,
+      "classes": 23,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.2024703316478867,
+      "name": "F_43:(2:1)",
+      "order": 86
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.3037382752726045,
+      "name": "F_43:(3:1)",
+      "order": 129
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.46274663207680145,
+      "name": "F_43:(6:1)",
+      "order": 258
+    },
+    {
+      "candidate_pass": true,
+      "classes": 13,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.47559252206240626,
+      "name": "F_43:(7:1)",
+      "order": 301
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.4000160903318013,
+      "name": "F_43:(14:1)",
+      "order": 602
+    },
+    {
+      "candidate_pass": true,
+      "classes": 23,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.30935102515531754,
+      "name": "F_43:(21:1)",
+      "order": 903
+    },
+    {
+      "candidate_pass": true,
+      "classes": 43,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.1785445174756412,
+      "name": "F_43:(42:1)",
+      "order": 1806
+    },
+    {
+      "candidate_pass": true,
+      "classes": 47,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.0836988609067404,
+      "name": "F_47:(1:1)",
+      "order": 47
+    },
+    {
+      "candidate_pass": true,
+      "classes": 25,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.18930394926125016,
+      "name": "F_47:(2:1)",
+      "order": 94
+    },
+    {
+      "candidate_pass": true,
+      "classes": 25,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.29106840906830034,
+      "name": "F_47:(23:1)",
+      "order": 1081
+    },
+    {
+      "candidate_pass": true,
+      "classes": 47,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.16693019561302508,
+      "name": "F_47:(46:1)",
+      "order": 2162
+    },
+    {
+      "candidate_pass": true,
+      "classes": 35,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.13485198466678153,
+      "name": "F_49:(1:2)",
+      "order": 98
+    },
+    {
+      "candidate_pass": true,
+      "classes": 49,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.08107958954397139,
+      "name": "F_49:(1:1)",
+      "order": 49
+    },
+    {
+      "candidate_pass": true,
+      "classes": 25,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.21992144413460488,
+      "name": "F_49:(2:2)",
+      "order": 196
+    },
+    {
+      "candidate_pass": true,
+      "classes": 26,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.18339869914682289,
+      "name": "F_49:(2:1)",
+      "order": 98
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.3552237354586676,
+      "name": "F_49:(3:2)",
+      "order": 294
+    },
+    {
+      "candidate_pass": true,
+      "classes": 19,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.27724625482104087,
+      "name": "F_49:(3:1)",
+      "order": 147
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.3142769389363401,
+      "name": "F_49:(4:2)",
+      "order": 392
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.3518743106153678,
+      "name": "F_49:(4:1)",
+      "order": 196
+    },
+    {
+      "candidate_pass": true,
+      "classes": 19,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.3542626082165904,
+      "name": "F_49:(6:2)",
+      "order": 588
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.437198443641437,
+      "name": "F_49:(6:1)",
+      "order": 294
+    },
+    {
+      "candidate_pass": true,
+      "classes": 19,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.37024494557502263,
+      "name": "F_49:(8:2)",
+      "order": 784
+    },
+    {
+      "candidate_pass": true,
+      "classes": 14,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.45932783383003556,
+      "name": "F_49:(8:1)",
+      "order": 392
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.37209863833992485,
+      "name": "F_49:(12:2)",
+      "order": 1176
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.42511512985990846,
+      "name": "F_49:(12:1)",
+      "order": 588
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.45984726255689706,
+      "name": "F_49:(16:2)",
+      "order": 1568
+    },
+    {
+      "candidate_pass": true,
+      "classes": 19,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.37024494557502263,
+      "name": "F_49:(16:1)",
+      "order": 784
+    },
+    {
+      "candidate_pass": true,
+      "classes": 25,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.3234592212091049,
+      "name": "F_49:(24:2)",
+      "order": 2352
+    },
+    {
+      "candidate_pass": true,
+      "classes": 26,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.2827949651383429,
+      "name": "F_49:(24:1)",
+      "order": 1176
+    },
+    {
+      "candidate_pass": true,
+      "classes": 35,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.24871083792877832,
+      "name": "F_49:(48:2)",
+      "order": 4704
+    },
+    {
+      "candidate_pass": true,
+      "classes": 49,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        1
+      ],
+      "log_ratio": 0.16172961060455246,
+      "name": "F_49:(48:1)",
+      "order": 2352
+    },
+    {
+      "candidate_pass": true,
+      "classes": 53,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.07635176756831004,
+      "name": "F_53:(1:1)",
+      "order": 53
+    },
+    {
+      "candidate_pass": true,
+      "classes": 28,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.17271996644859508,
+      "name": "F_53:(2:1)",
+      "order": 106
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.33478664216700077,
+      "name": "F_53:(4:1)",
+      "order": 212
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.40845257943835367,
+      "name": "F_53:(13:1)",
+      "order": 689
+    },
+    {
+      "candidate_pass": true,
+      "classes": 28,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.26771809079902237,
+      "name": "F_53:(26:1)",
+      "order": 1378
+    },
+    {
+      "candidate_pass": true,
+      "classes": 53,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.15233722369487596,
+      "name": "F_53:(52:1)",
+      "order": 2756
+    },
+    {
+      "candidate_pass": true,
+      "classes": 59,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.07030236972251241,
+      "name": "F_59:(1:1)",
+      "order": 59
+    },
+    {
+      "candidate_pass": true,
+      "classes": 31,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.15902282081552216,
+      "name": "F_59:(2:1)",
+      "order": 118
+    },
+    {
+      "candidate_pass": true,
+      "classes": 31,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.2481611091297398,
+      "name": "F_59:(29:1)",
+      "order": 1711
+    },
+    {
+      "candidate_pass": true,
+      "classes": 59,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.1403100078353817,
+      "name": "F_59:(58:1)",
+      "order": 3422
+    },
+    {
+      "candidate_pass": true,
+      "classes": 61,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.06851456440288853,
+      "name": "F_61:(1:1)",
+      "order": 61
+    },
+    {
+      "candidate_pass": true,
+      "classes": 32,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.15496842079784698,
+      "name": "F_61:(2:1)",
+      "order": 122
+    },
+    {
+      "candidate_pass": true,
+      "classes": 23,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.2367948251291555,
+      "name": "F_61:(3:1)",
+      "order": 183
+    },
+    {
+      "candidate_pass": true,
+      "classes": 19,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.30539823473851124,
+      "name": "F_61:(4:1)",
+      "order": 244
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.35751948603796324,
+      "name": "F_61:(5:1)",
+      "order": 305
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.3935088888934244,
+      "name": "F_61:(6:1)",
+      "order": 366
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.4275639304778238,
+      "name": "F_61:(10:1)",
+      "order": 610
+    },
+    {
+      "candidate_pass": true,
+      "classes": 17,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.41223628212258195,
+      "name": "F_61:(12:1)",
+      "order": 732
+    },
+    {
+      "candidate_pass": true,
+      "classes": 19,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.37882911473752895,
+      "name": "F_61:(15:1)",
+      "order": 915
+    },
+    {
+      "candidate_pass": true,
+      "classes": 23,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.3230275517148774,
+      "name": "F_61:(20:1)",
+      "order": 1220
+    },
+    {
+      "candidate_pass": true,
+      "classes": 32,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.24232487889791826,
+      "name": "F_61:(30:1)",
+      "order": 1830
+    },
+    {
+      "candidate_pass": true,
+      "classes": 61,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        0,
+        1
+      ],
+      "log_ratio": 0.13675364043992352,
+      "name": "F_61:(60:1)",
+      "order": 3660
+    },
+    {
+      "candidate_pass": true,
+      "classes": 28,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.22039416861436026,
+      "name": "F_64:(1:6)",
+      "order": 384
+    },
+    {
+      "candidate_pass": true,
+      "classes": 32,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.16959662490412197,
+      "name": "F_64:(1:3)",
+      "order": 192
+    },
+    {
+      "candidate_pass": true,
+      "classes": 44,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.1128379131144097,
+      "name": "F_64:(1:2)",
+      "order": 128
+    },
+    {
+      "candidate_pass": true,
+      "classes": 64,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.06601401719618526,
+      "name": "F_64:(1:1)",
+      "order": 64
+    },
+    {
+      "candidate_pass": true,
+      "classes": 24,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3064893409241668,
+      "name": "F_64:(3:6)",
+      "order": 1152
+    },
+    {
+      "candidate_pass": true,
+      "classes": 24,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.2763525069867779,
+      "name": "F_64:(3:3)",
+      "order": 576
+    },
+    {
+      "candidate_pass": true,
+      "classes": 24,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.25872358924294464,
+      "name": "F_64:(3:2)",
+      "order": 384
+    },
+    {
+      "candidate_pass": true,
+      "classes": 24,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.22858675530555572,
+      "name": "F_64:(3:1)",
+      "order": 192
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.41560803692858106,
+      "name": "F_64:(7:6)",
+      "order": 2688
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.480227034738873,
+      "name": "F_64:(7:3)",
+      "order": 1344
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.35778633752499633,
+      "name": "F_64:(7:2)",
+      "order": 896
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.40698621549433234,
+      "name": "F_64:(7:1)",
+      "order": 448
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.42883511210126035,
+      "name": "F_64:(9:6)",
+      "order": 3456
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.4969813299576,
+      "name": "F_64:(9:3)",
+      "order": 1728
+    },
+    {
+      "candidate_pass": true,
+      "classes": 20,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3710134126976756,
+      "name": "F_64:(9:2)",
+      "order": 1152
+    },
+    {
+      "candidate_pass": true,
+      "classes": 16,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.42374051071305946,
+      "name": "F_64:(9:1)",
+      "order": 576
+    },
+    {
+      "candidate_pass": true,
+      "classes": 24,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3910941300135282,
+      "name": "F_64:(21:6)",
+      "order": 8064
+    },
+    {
+      "candidate_pass": true,
+      "classes": 24,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3609572960761393,
+      "name": "F_64:(21:3)",
+      "order": 4032
+    },
+    {
+      "candidate_pass": true,
+      "classes": 24,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3433283783323061,
+      "name": "F_64:(21:2)",
+      "order": 2688
+    },
+    {
+      "candidate_pass": true,
+      "classes": 24,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3131915443949172,
+      "name": "F_64:(21:1)",
+      "order": 1344
+    },
+    {
+      "candidate_pass": true,
+      "classes": 28,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3738436029251578,
+      "name": "F_64:(63:6)",
+      "order": 24192
+    },
+    {
+      "candidate_pass": true,
+      "classes": 32,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.3032461322070747,
+      "name": "F_64:(63:3)",
+      "order": 12096
+    },
+    {
+      "candidate_pass": true,
+      "classes": 44,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.20918988349560813,
+      "name": "F_64:(63:2)",
+      "order": 8064
+    },
+    {
+      "candidate_pass": true,
+      "classes": 64,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "field_polynomial": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "log_ratio": 0.13177806047224133,
+      "name": "F_64:(63:1)",
+      "order": 4032
+    }
+  ]
+}

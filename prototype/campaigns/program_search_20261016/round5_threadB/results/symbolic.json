@@ -1,0 +1,137 @@
+{
+  "high_power_controls": [
+    {
+      "k": 1,
+      "A4_chain_lengths": [
+        2,
+        3
+      ],
+      "cost": "12",
+      "EM_defect_dimension_squared": "2",
+      "EM_permutation_order": 2,
+      "dihedral_shared_parity_parent_N": 20,
+      "child_N": 10,
+      "electric_cost": 2
+    },
+    {
+      "k": 2,
+      "A4_chain_lengths": [
+        4,
+        6
+      ],
+      "cost": "144",
+      "EM_defect_dimension_squared": "4",
+      "EM_permutation_order": 2,
+      "dihedral_shared_parity_parent_N": 20,
+      "child_N": 10,
+      "electric_cost": 2
+    },
+    {
+      "k": 3,
+      "A4_chain_lengths": [
+        6,
+        9
+      ],
+      "cost": "1728",
+      "EM_defect_dimension_squared": "8",
+      "EM_permutation_order": 2,
+      "dihedral_shared_parity_parent_N": 20,
+      "child_N": 10,
+      "electric_cost": 2
+    },
+    {
+      "k": 5,
+      "A4_chain_lengths": [
+        10,
+        15
+      ],
+      "cost": "248832",
+      "EM_defect_dimension_squared": "32",
+      "EM_permutation_order": 2,
+      "dihedral_shared_parity_parent_N": 20,
+      "child_N": 10,
+      "electric_cost": 2
+    },
+    {
+      "k": 10,
+      "A4_chain_lengths": [
+        20,
+        30
+      ],
+      "cost": "61917364224",
+      "EM_defect_dimension_squared": "1024",
+      "EM_permutation_order": 2,
+      "dihedral_shared_parity_parent_N": 20,
+      "child_N": 10,
+      "electric_cost": 2
+    },
+    {
+      "k": 25,
+      "A4_chain_lengths": [
+        50,
+        75
+      ],
+      "cost": "953962166440690129601298432",
+      "EM_defect_dimension_squared": "33554432",
+      "EM_permutation_order": 2,
+      "dihedral_shared_parity_parent_N": 20,
+      "child_N": 10,
+      "electric_cost": 2
+    },
+    {
+      "k": 100,
+      "A4_chain_lengths": [
+        200,
+        300
+      ],
+      "cost": "828179745220145502584084235957368498016122811853894435464201864103254919330121223037770283296858019385573376",
+      "EM_defect_dimension_squared": "1267650600228229401496703205376",
+      "EM_permutation_order": 2,
+      "dihedral_shared_parity_parent_N": 20,
+      "child_N": 10,
+      "electric_cost": 2
+    },
+    {
+      "k": 1000,
+      "A4_chain_lengths": [
+        2000,
+        3000
+      ],
+      "cost": "151791008917230196677247156866538521959544559582693695271473033403921064048921603364399500904620475395050503171731001136320009293256130358778327926043116312387122983708799660440956982321378813558667920006534432363672481308846689138864193052799326359127652518020579426714467173077598247127067844595877050639138903109466566927220183839574730419500585318517030222965035497770637709842792291839452561853063601489330288576265113029418340377321749228403929685072857859299265384962468406429488841710177135198202464470288179691559158038375716987501700781189361714888857960330986071687967560154797319303186034952727828396525113400343723663935527822341843570958699722952068094081056227323884130825294614422724551591268271259202391398770616420322544804721099678240930588156578566335064269943879024542896570648335555764510955533106742100977254361036226168195530315814192656420186359083932203335535864049655999109307925787659355811941329081508204306895426902090570277222355892718991046129529960704106358716208000305166229340929343627905607311714631743441688247527228733794417499122906091749376",
+      "EM_defect_dimension_squared": "10715086071862673209484250490600018105614048117055336074437503883703510511249361224931983788156958581275946729175531468251871452856923140435984577574698574803934567774824230985421074605062371141877954182153046474983581941267398767559165543946077062914571196477686542167660429831652624386837205668069376",
+      "EM_permutation_order": 2,
+      "dihedral_shared_parity_parent_N": 20,
+      "child_N": 10,
+      "electric_cost": 2
+    }
+  ],
+  "independent_small_fiber_check": {
+    "base": "Dih(20)",
+    "powers": [
+      1,
+      2,
+      3
+    ],
+    "exponents": [
+      20,
+      20,
+      20
+    ]
+  },
+  "shared_parity_family": {
+    "base": "Dih(20), order 40",
+    "parent_N_all_k": 20,
+    "child_N_all_k": 10,
+    "algebra_cost_all_k": 2,
+    "reason": "subgroup of L^k with surjection onto L"
+  },
+  "all_k_formulas": {
+    "reachable_outputs_at_k_distinct_coordinates": "binomial(n,k)",
+    "fixed_k_reachable_asymptotic": "n^k/k! * (1+O(1/n))",
+    "chain_length_difference": "k",
+    "order_two_defect_dimension": "2^(k/2)",
+    "dephasing_tensor_Choi_negativity": "((1+lambda)^k-1)/2",
+    "Deligne_product_conductor": "lcm(N_1,...,N_k)",
+    "fiber_product_pulled_back_cocycle_conductor": "divides lcm(N_1,...,N_k)"
+  }
+}

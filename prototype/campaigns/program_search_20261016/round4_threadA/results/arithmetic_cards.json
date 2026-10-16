@@ -1,0 +1,2455 @@
+{
+  "cyclic_boundary_twists": [
+    {
+      "boundaries": 1,
+      "order": 1,
+      "twist": 0,
+      "untwisted_boundaries": 1
+    },
+    {
+      "boundaries": 2,
+      "order": 2,
+      "twist": 0,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 2,
+      "twist": 1,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 2,
+      "order": 3,
+      "twist": 0,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 3,
+      "twist": 1,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 3,
+      "twist": 2,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 3,
+      "order": 4,
+      "twist": 0,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 1,
+      "order": 4,
+      "twist": 1,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 2,
+      "order": 4,
+      "twist": 2,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 1,
+      "order": 4,
+      "twist": 3,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 2,
+      "order": 5,
+      "twist": 0,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 5,
+      "twist": 1,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 5,
+      "twist": 2,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 5,
+      "twist": 3,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 5,
+      "twist": 4,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 4,
+      "order": 6,
+      "twist": 0,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 6,
+      "twist": 1,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 6,
+      "twist": 2,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 6,
+      "twist": 3,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 6,
+      "twist": 4,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 6,
+      "twist": 5,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 7,
+      "twist": 0,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 7,
+      "twist": 1,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 7,
+      "twist": 2,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 7,
+      "twist": 3,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 7,
+      "twist": 4,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 7,
+      "twist": 5,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 7,
+      "twist": 6,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 4,
+      "order": 8,
+      "twist": 0,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 8,
+      "twist": 1,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 8,
+      "twist": 2,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 8,
+      "twist": 3,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 3,
+      "order": 8,
+      "twist": 4,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 8,
+      "twist": 5,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 8,
+      "twist": 6,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 8,
+      "twist": 7,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 3,
+      "order": 9,
+      "twist": 0,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 1,
+      "order": 9,
+      "twist": 1,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 1,
+      "order": 9,
+      "twist": 2,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 2,
+      "order": 9,
+      "twist": 3,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 1,
+      "order": 9,
+      "twist": 4,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 1,
+      "order": 9,
+      "twist": 5,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 2,
+      "order": 9,
+      "twist": 6,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 1,
+      "order": 9,
+      "twist": 7,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 1,
+      "order": 9,
+      "twist": 8,
+      "untwisted_boundaries": 3
+    },
+    {
+      "boundaries": 4,
+      "order": 10,
+      "twist": 0,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 10,
+      "twist": 1,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 10,
+      "twist": 2,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 10,
+      "twist": 3,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 10,
+      "twist": 4,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 10,
+      "twist": 5,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 10,
+      "twist": 6,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 10,
+      "twist": 7,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 10,
+      "twist": 8,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 10,
+      "twist": 9,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 11,
+      "twist": 0,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 1,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 2,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 3,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 4,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 5,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 6,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 7,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 8,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 9,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 11,
+      "twist": 10,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 6,
+      "order": 12,
+      "twist": 0,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 12,
+      "twist": 1,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 12,
+      "twist": 2,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 12,
+      "twist": 3,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 3,
+      "order": 12,
+      "twist": 4,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 12,
+      "twist": 5,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 4,
+      "order": 12,
+      "twist": 6,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 12,
+      "twist": 7,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 3,
+      "order": 12,
+      "twist": 8,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 12,
+      "twist": 9,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 12,
+      "twist": 10,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 12,
+      "twist": 11,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 13,
+      "twist": 0,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 1,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 2,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 3,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 4,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 5,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 6,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 7,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 8,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 9,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 10,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 11,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 13,
+      "twist": 12,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 4,
+      "order": 14,
+      "twist": 0,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 14,
+      "twist": 1,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 14,
+      "twist": 2,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 14,
+      "twist": 3,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 14,
+      "twist": 4,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 14,
+      "twist": 5,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 14,
+      "twist": 6,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 14,
+      "twist": 7,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 14,
+      "twist": 8,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 14,
+      "twist": 9,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 14,
+      "twist": 10,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 14,
+      "twist": 11,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 14,
+      "twist": 12,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 14,
+      "twist": 13,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 4,
+      "order": 15,
+      "twist": 0,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 15,
+      "twist": 1,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 15,
+      "twist": 2,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 15,
+      "twist": 3,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 15,
+      "twist": 4,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 15,
+      "twist": 5,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 15,
+      "twist": 6,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 15,
+      "twist": 7,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 15,
+      "twist": 8,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 15,
+      "twist": 9,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 15,
+      "twist": 10,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 15,
+      "twist": 11,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 2,
+      "order": 15,
+      "twist": 12,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 15,
+      "twist": 13,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 1,
+      "order": 15,
+      "twist": 14,
+      "untwisted_boundaries": 4
+    },
+    {
+      "boundaries": 5,
+      "order": 16,
+      "twist": 0,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 1,
+      "order": 16,
+      "twist": 1,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 2,
+      "order": 16,
+      "twist": 2,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 1,
+      "order": 16,
+      "twist": 3,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 3,
+      "order": 16,
+      "twist": 4,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 1,
+      "order": 16,
+      "twist": 5,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 2,
+      "order": 16,
+      "twist": 6,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 1,
+      "order": 16,
+      "twist": 7,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 4,
+      "order": 16,
+      "twist": 8,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 1,
+      "order": 16,
+      "twist": 9,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 2,
+      "order": 16,
+      "twist": 10,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 1,
+      "order": 16,
+      "twist": 11,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 3,
+      "order": 16,
+      "twist": 12,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 1,
+      "order": 16,
+      "twist": 13,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 2,
+      "order": 16,
+      "twist": 14,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 1,
+      "order": 16,
+      "twist": 15,
+      "untwisted_boundaries": 5
+    },
+    {
+      "boundaries": 2,
+      "order": 17,
+      "twist": 0,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 1,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 2,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 3,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 4,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 5,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 6,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 7,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 8,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 9,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 10,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 11,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 12,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 13,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 14,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 15,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 17,
+      "twist": 16,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 6,
+      "order": 18,
+      "twist": 0,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 18,
+      "twist": 1,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 18,
+      "twist": 2,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 18,
+      "twist": 3,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 18,
+      "twist": 4,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 18,
+      "twist": 5,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 4,
+      "order": 18,
+      "twist": 6,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 18,
+      "twist": 7,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 18,
+      "twist": 8,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 3,
+      "order": 18,
+      "twist": 9,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 18,
+      "twist": 10,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 18,
+      "twist": 11,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 4,
+      "order": 18,
+      "twist": 12,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 18,
+      "twist": 13,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 18,
+      "twist": 14,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 18,
+      "twist": 15,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 18,
+      "twist": 16,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 18,
+      "twist": 17,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 19,
+      "twist": 0,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 1,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 2,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 3,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 4,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 5,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 6,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 7,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 8,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 9,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 10,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 11,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 12,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 13,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 14,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 15,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 16,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 17,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 1,
+      "order": 19,
+      "twist": 18,
+      "untwisted_boundaries": 2
+    },
+    {
+      "boundaries": 6,
+      "order": 20,
+      "twist": 0,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 20,
+      "twist": 1,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 20,
+      "twist": 2,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 20,
+      "twist": 3,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 3,
+      "order": 20,
+      "twist": 4,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 20,
+      "twist": 5,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 20,
+      "twist": 6,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 20,
+      "twist": 7,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 3,
+      "order": 20,
+      "twist": 8,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 20,
+      "twist": 9,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 4,
+      "order": 20,
+      "twist": 10,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 20,
+      "twist": 11,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 3,
+      "order": 20,
+      "twist": 12,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 20,
+      "twist": 13,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 20,
+      "twist": 14,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 20,
+      "twist": 15,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 3,
+      "order": 20,
+      "twist": 16,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 20,
+      "twist": 17,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 2,
+      "order": 20,
+      "twist": 18,
+      "untwisted_boundaries": 6
+    },
+    {
+      "boundaries": 1,
+      "order": 20,
+      "twist": 19,
+      "untwisted_boundaries": 6
+    }
+  ],
+  "minimal_extension_counterexample": {
+    "extension_dimensions": [
+      4,
+      4
+    ],
+    "extension_ranks": [
+      3,
+      4
+    ],
+    "input": "sVec",
+    "input_rank": 2
+  },
+  "representation_profiles": [
+    {
+      "category": "Rep(S3)",
+      "dimension": 6,
+      "dimensions": [
+        1,
+        2,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 2,
+      "largest_gap": 2,
+      "noninvertible_gcd": 2,
+      "square_divisibility_failures": [
+        2
+      ]
+    },
+    {
+      "category": "Rep(A4)",
+      "dimension": 12,
+      "dimensions": [
+        1,
+        1,
+        1,
+        3
+      ],
+      "invertibles": 3,
+      "largest": 3,
+      "largest_gap": 3,
+      "noninvertible_gcd": 3,
+      "square_divisibility_failures": [
+        3
+      ]
+    },
+    {
+      "category": "Rep(S4)",
+      "dimension": 24,
+      "dimensions": [
+        1,
+        3,
+        2,
+        3,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 3,
+      "largest_gap": 15,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        3,
+        3
+      ]
+    },
+    {
+      "category": "Rep(A5)",
+      "dimension": 60,
+      "dimensions": [
+        1,
+        3,
+        3,
+        4,
+        5
+      ],
+      "invertibles": 1,
+      "largest": 5,
+      "largest_gap": 35,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        3,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "category": "Rep(SL(2,3))",
+      "dimension": 24,
+      "dimensions": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3
+      ],
+      "invertibles": 3,
+      "largest": 3,
+      "largest_gap": 15,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        3
+      ]
+    },
+    {
+      "category": "Rep(PSL(2,7))",
+      "dimension": 168,
+      "dimensions": [
+        1,
+        3,
+        3,
+        6,
+        7,
+        8
+      ],
+      "invertibles": 1,
+      "largest": 8,
+      "largest_gap": 104,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        3,
+        3,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,3))",
+      "dimension": 6,
+      "dimensions": [
+        1,
+        1,
+        2
+      ],
+      "invertibles": 2,
+      "largest": 2,
+      "largest_gap": 2,
+      "noninvertible_gcd": 2,
+      "square_divisibility_failures": [
+        2
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,4))",
+      "dimension": 12,
+      "dimensions": [
+        1,
+        1,
+        1,
+        3
+      ],
+      "invertibles": 3,
+      "largest": 3,
+      "largest_gap": 3,
+      "noninvertible_gcd": 3,
+      "square_divisibility_failures": [
+        3
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,5))",
+      "dimension": 20,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        4
+      ],
+      "invertibles": 4,
+      "largest": 4,
+      "largest_gap": 4,
+      "noninvertible_gcd": 4,
+      "square_divisibility_failures": [
+        4
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,7))",
+      "dimension": 42,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        6
+      ],
+      "invertibles": 6,
+      "largest": 6,
+      "largest_gap": 6,
+      "noninvertible_gcd": 6,
+      "square_divisibility_failures": [
+        6
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,8))",
+      "dimension": 56,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        7
+      ],
+      "invertibles": 7,
+      "largest": 7,
+      "largest_gap": 7,
+      "noninvertible_gcd": 7,
+      "square_divisibility_failures": [
+        7
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,9))",
+      "dimension": 72,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        8
+      ],
+      "invertibles": 8,
+      "largest": 8,
+      "largest_gap": 8,
+      "noninvertible_gcd": 8,
+      "square_divisibility_failures": [
+        8
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,11))",
+      "dimension": 110,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        10
+      ],
+      "invertibles": 10,
+      "largest": 10,
+      "largest_gap": 10,
+      "noninvertible_gcd": 10,
+      "square_divisibility_failures": [
+        10
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,13))",
+      "dimension": 156,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        12
+      ],
+      "invertibles": 12,
+      "largest": 12,
+      "largest_gap": 12,
+      "noninvertible_gcd": 12,
+      "square_divisibility_failures": [
+        12
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,16))",
+      "dimension": 240,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        15
+      ],
+      "invertibles": 15,
+      "largest": 15,
+      "largest_gap": 15,
+      "noninvertible_gcd": 15,
+      "square_divisibility_failures": [
+        15
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,17))",
+      "dimension": 272,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        16
+      ],
+      "invertibles": 16,
+      "largest": 16,
+      "largest_gap": 16,
+      "noninvertible_gcd": 16,
+      "square_divisibility_failures": [
+        16
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,19))",
+      "dimension": 342,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        18
+      ],
+      "invertibles": 18,
+      "largest": 18,
+      "largest_gap": 18,
+      "noninvertible_gcd": 18,
+      "square_divisibility_failures": [
+        18
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,23))",
+      "dimension": 506,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        22
+      ],
+      "invertibles": 22,
+      "largest": 22,
+      "largest_gap": 22,
+      "noninvertible_gcd": 22,
+      "square_divisibility_failures": [
+        22
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,25))",
+      "dimension": 600,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        24
+      ],
+      "invertibles": 24,
+      "largest": 24,
+      "largest_gap": 24,
+      "noninvertible_gcd": 24,
+      "square_divisibility_failures": [
+        24
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,27))",
+      "dimension": 702,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        26
+      ],
+      "invertibles": 26,
+      "largest": 26,
+      "largest_gap": 26,
+      "noninvertible_gcd": 26,
+      "square_divisibility_failures": [
+        26
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,29))",
+      "dimension": 812,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        28
+      ],
+      "invertibles": 28,
+      "largest": 28,
+      "largest_gap": 28,
+      "noninvertible_gcd": 28,
+      "square_divisibility_failures": [
+        28
+      ]
+    },
+    {
+      "category": "Rep(AGL(1,31))",
+      "dimension": 930,
+      "dimensions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        30
+      ],
+      "invertibles": 30,
+      "largest": 30,
+      "largest_gap": 30,
+      "noninvertible_gcd": 30,
+      "square_divisibility_failures": [
+        30
+      ]
+    },
+    {
+      "category": "Rep(S2)",
+      "dimension": 2,
+      "dimensions": [
+        1,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 1,
+      "largest_gap": 1,
+      "noninvertible_gcd": null,
+      "square_divisibility_failures": []
+    },
+    {
+      "category": "Rep(S5)",
+      "dimension": 120,
+      "dimensions": [
+        1,
+        4,
+        5,
+        6,
+        5,
+        4,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 6,
+      "largest_gap": 84,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        4,
+        5,
+        6,
+        5,
+        4
+      ]
+    },
+    {
+      "category": "Rep(S6)",
+      "dimension": 720,
+      "dimensions": [
+        1,
+        5,
+        9,
+        10,
+        5,
+        16,
+        10,
+        5,
+        9,
+        5,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 16,
+      "largest_gap": 464,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        5,
+        9,
+        10,
+        5,
+        16,
+        10,
+        5,
+        9,
+        5
+      ]
+    },
+    {
+      "category": "Rep(S7)",
+      "dimension": 5040,
+      "dimensions": [
+        1,
+        6,
+        14,
+        15,
+        14,
+        35,
+        20,
+        21,
+        21,
+        35,
+        15,
+        14,
+        14,
+        6,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 35,
+      "largest_gap": 3815,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        14,
+        15,
+        14,
+        35,
+        20,
+        21,
+        21,
+        35,
+        15,
+        14,
+        14
+      ]
+    },
+    {
+      "category": "Rep(S8)",
+      "dimension": 40320,
+      "dimensions": [
+        1,
+        7,
+        20,
+        21,
+        28,
+        64,
+        35,
+        14,
+        70,
+        56,
+        90,
+        35,
+        42,
+        56,
+        70,
+        64,
+        21,
+        14,
+        28,
+        20,
+        7,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 90,
+      "largest_gap": 32220,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        7,
+        20,
+        21,
+        28,
+        64,
+        35,
+        14,
+        70,
+        56,
+        90,
+        35,
+        42,
+        56,
+        70,
+        64,
+        21,
+        14,
+        28,
+        20,
+        7
+      ]
+    },
+    {
+      "category": "Rep(S9)",
+      "dimension": 362880,
+      "dimensions": [
+        1,
+        8,
+        27,
+        28,
+        48,
+        105,
+        56,
+        42,
+        162,
+        120,
+        189,
+        70,
+        84,
+        168,
+        216,
+        216,
+        189,
+        56,
+        42,
+        168,
+        120,
+        84,
+        162,
+        105,
+        28,
+        42,
+        48,
+        27,
+        8,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 216,
+      "largest_gap": 316224,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        27,
+        28,
+        48,
+        105,
+        56,
+        42,
+        162,
+        120,
+        189,
+        70,
+        84,
+        168,
+        216,
+        216,
+        189,
+        56,
+        42,
+        168,
+        120,
+        84,
+        162,
+        105,
+        28,
+        42,
+        48,
+        27
+      ]
+    },
+    {
+      "category": "Rep(S10)",
+      "dimension": 3628800,
+      "dimensions": [
+        1,
+        9,
+        35,
+        36,
+        75,
+        160,
+        84,
+        90,
+        315,
+        225,
+        350,
+        126,
+        42,
+        288,
+        450,
+        567,
+        525,
+        448,
+        126,
+        252,
+        300,
+        210,
+        768,
+        525,
+        300,
+        567,
+        350,
+        84,
+        210,
+        252,
+        450,
+        225,
+        288,
+        315,
+        160,
+        36,
+        42,
+        90,
+        75,
+        35,
+        9,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 768,
+      "largest_gap": 3038976,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        35,
+        75,
+        160,
+        84,
+        315,
+        225,
+        350,
+        126,
+        42,
+        288,
+        450,
+        567,
+        525,
+        448,
+        126,
+        252,
+        300,
+        210,
+        768,
+        525,
+        300,
+        567,
+        350,
+        84,
+        210,
+        252,
+        450,
+        225,
+        288,
+        315,
+        160,
+        42,
+        75,
+        35
+      ]
+    },
+    {
+      "category": "Rep(S11)",
+      "dimension": 39916800,
+      "dimensions": [
+        1,
+        10,
+        44,
+        45,
+        110,
+        231,
+        120,
+        165,
+        550,
+        385,
+        594,
+        210,
+        132,
+        693,
+        990,
+        1232,
+        1100,
+        924,
+        252,
+        330,
+        990,
+        1155,
+        660,
+        2310,
+        1540,
+        825,
+        1540,
+        924,
+        210,
+        462,
+        1320,
+        825,
+        1188,
+        1320,
+        2310,
+        1100,
+        1155,
+        1232,
+        594,
+        120,
+        462,
+        660,
+        990,
+        990,
+        385,
+        330,
+        693,
+        550,
+        231,
+        45,
+        132,
+        165,
+        110,
+        44,
+        10,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 2310,
+      "largest_gap": 34580700,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        44,
+        110,
+        231,
+        165,
+        550,
+        385,
+        594,
+        210,
+        132,
+        693,
+        990,
+        1232,
+        1100,
+        924,
+        252,
+        330,
+        990,
+        1155,
+        660,
+        2310,
+        1540,
+        825,
+        1540,
+        924,
+        210,
+        462,
+        1320,
+        825,
+        1188,
+        1320,
+        2310,
+        1100,
+        1155,
+        1232,
+        594,
+        462,
+        660,
+        990,
+        990,
+        385,
+        330,
+        693,
+        550,
+        231,
+        132,
+        165,
+        110,
+        44
+      ]
+    },
+    {
+      "category": "Rep(S12)",
+      "dimension": 479001600,
+      "dimensions": [
+        1,
+        11,
+        54,
+        55,
+        154,
+        320,
+        165,
+        275,
+        891,
+        616,
+        945,
+        330,
+        297,
+        1408,
+        1925,
+        2376,
+        2079,
+        1728,
+        462,
+        132,
+        1155,
+        2673,
+        3080,
+        1650,
+        5632,
+        3696,
+        1925,
+        3564,
+        2100,
+        462,
+        1320,
+        1485,
+        2112,
+        5775,
+        3520,
+        4158,
+        4455,
+        7700,
+        3564,
+        3520,
+        3696,
+        1728,
+        330,
+        462,
+        2970,
+        2640,
+        4455,
+        1925,
+        2970,
+        4158,
+        5775,
+        5632,
+        2079,
+        1485,
+        3080,
+        2376,
+        945,
+        165,
+        462,
+        2112,
+        1650,
+        1320,
+        2673,
+        1925,
+        616,
+        1155,
+        1408,
+        891,
+        320,
+        55,
+        132,
+        297,
+        275,
+        154,
+        54,
+        11,
+        1
+      ],
+      "invertibles": 2,
+      "largest": 7700,
+      "largest_gap": 419711600,
+      "noninvertible_gcd": 1,
+      "square_divisibility_failures": [
+        11,
+        54,
+        55,
+        154,
+        320,
+        165,
+        275,
+        891,
+        616,
+        945,
+        330,
+        297,
+        1408,
+        1925,
+        2376,
+        2079,
+        1728,
+        462,
+        132,
+        1155,
+        2673,
+        3080,
+        1650,
+        5632,
+        3696,
+        1925,
+        3564,
+        2100,
+        462,
+        1320,
+        1485,
+        2112,
+        5775,
+        3520,
+        4158,
+        4455,
+        7700,
+        3564,
+        3520,
+        3696,
+        1728,
+        330,
+        462,
+        2970,
+        2640,
+        4455,
+        1925,
+        2970,
+        4158,
+        5775,
+        5632,
+        2079,
+        1485,
+        3080,
+        2376,
+        945,
+        165,
+        462,
+        2112,
+        1650,
+        1320,
+        2673,
+        1925,
+        616,
+        1155,
+        1408,
+        891,
+        320,
+        55,
+        132,
+        297,
+        275,
+        154,
+        54,
+        11
+      ]
+    }
+  ],
+  "subgroup_bound_counterexample": {
+    "boundaries": 6,
+    "group": "C2^2",
+    "subgroups": 5
+  },
+  "submultiplicativity_counterexample": {
+    "one_layer": 2,
+    "two_layers": 6
+  }
+}

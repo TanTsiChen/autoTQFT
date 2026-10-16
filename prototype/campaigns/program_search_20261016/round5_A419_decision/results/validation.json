@@ -1,0 +1,19 @@
+{
+  "S6_double_fusion_coefficients": 778688,
+  "affine_semilinear_cases": 200,
+  "computed_or_formula_group_rows": 3154,
+  "final_message_characters": 2607,
+  "input_manifest_hashes_checked": 28,
+  "latex": "Standalone source; static validation of environments and citation keys; not compiled to PDF",
+  "parsed_json_files": 34,
+  "python": "<local-python>",
+  "quantum_cases": 275,
+  "remaining_gaps": [
+    "primary citations listed in literature_audit.json",
+    "Landau maxima k=7..14",
+    "uncomputed sporadic cover and automorphism class numbers",
+    "unrestricted integral/quadratic/Morita and condensation cases"
+  ],
+  "status": "PASS",
+  "sympy": "1.14.0"
+}

@@ -1,0 +1,2 @@
+All 11 centralizer character tables pass exact orthogonality
+Certified D(S6) maximum: 13 over 778688 coefficients

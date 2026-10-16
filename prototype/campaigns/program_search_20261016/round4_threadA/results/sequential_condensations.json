@@ -1,0 +1,109 @@
+{
+  "twisted": {
+    "H": "span(e0,e1)",
+    "N": "span(e1)",
+    "algebra_dimensions": [
+      2,
+      2
+    ],
+    "grade": "explicit product construction with omega inflated from the quotient",
+    "group": "C2^3",
+    "omega_exponent": "a0*b0*c0 mod 2",
+    "phase_dimensions": [
+      64,
+      16,
+      4
+    ],
+    "phase_ranks": [
+      64,
+      16,
+      4
+    ],
+    "wall_dimensions": [
+      32,
+      8
+    ],
+    "wall_ranks": [
+      32,
+      8
+    ]
+  },
+  "untwisted": [
+    {
+      "H_order": 12,
+      "N_order": 4,
+      "dimensions": [
+        576,
+        144,
+        9
+      ],
+      "electric_algebra_dimension": 2,
+      "electric_wall_rank": 18,
+      "final_double_rank": 9,
+      "group": "S4",
+      "intermediate_double_rank": 14,
+      "magnetic_algebra_dimension": 4,
+      "magnetic_wall_rank": 12,
+      "order": 24,
+      "parent_double_rank": 21,
+      "quotient_order": 3
+    },
+    {
+      "H_order": 12,
+      "N_order": 4,
+      "dimensions": [
+        3600,
+        144,
+        9
+      ],
+      "electric_algebra_dimension": 5,
+      "electric_wall_rank": 18,
+      "final_double_rank": 9,
+      "group": "A5",
+      "intermediate_double_rank": 14,
+      "magnetic_algebra_dimension": 4,
+      "magnetic_wall_rank": 12,
+      "order": 60,
+      "parent_double_rank": 22,
+      "quotient_order": 3
+    },
+    {
+      "H_order": 8,
+      "N_order": 2,
+      "dimensions": [
+        576,
+        64,
+        16
+      ],
+      "electric_algebra_dimension": 3,
+      "electric_wall_rank": 30,
+      "final_double_rank": 16,
+      "group": "SL(2,3)",
+      "intermediate_double_rank": 22,
+      "magnetic_algebra_dimension": 2,
+      "magnetic_wall_rank": 20,
+      "order": 24,
+      "parent_double_rank": 42,
+      "quotient_order": 4
+    },
+    {
+      "H_order": 21,
+      "N_order": 7,
+      "dimensions": [
+        1764,
+        441,
+        9
+      ],
+      "electric_algebra_dimension": 2,
+      "electric_wall_rank": 34,
+      "final_double_rank": 9,
+      "group": "AGL(1,7)",
+      "intermediate_double_rank": 25,
+      "magnetic_algebra_dimension": 7,
+      "magnetic_wall_rank": 15,
+      "order": 42,
+      "parent_double_rank": 44,
+      "quotient_order": 3
+    }
+  ]
+}

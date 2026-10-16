@@ -1,0 +1,146 @@
+[
+  {
+    "candidate_pass": true,
+    "class_sizes": [
+      1,
+      12,
+      12,
+      15,
+      20
+    ],
+    "classes": 5,
+    "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+    "log_ratio": 1.023586140555525,
+    "name": "A5",
+    "order": 60
+  },
+  {
+    "candidate_pass": true,
+    "class_sizes": [
+      1,
+      40,
+      40,
+      45,
+      72,
+      72,
+      90
+    ],
+    "classes": 7,
+    "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+    "log_ratio": 0.9810173385750259,
+    "name": "A6",
+    "order": 360
+  },
+  {
+    "candidate_pass": true,
+    "class_sizes": [
+      1,
+      70,
+      105,
+      210,
+      280,
+      360,
+      360,
+      504,
+      630
+    ],
+    "classes": 9,
+    "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+    "log_ratio": 0.9790017725631837,
+    "name": "A7",
+    "order": 2520
+  },
+  {
+    "candidate_pass": true,
+    "class_sizes": [
+      1,
+      105,
+      112,
+      210,
+      1120,
+      1260,
+      1344,
+      1344,
+      1344,
+      1680,
+      2520,
+      2880,
+      2880,
+      3360
+    ],
+    "classes": 14,
+    "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+    "log_ratio": 0.7624196709373312,
+    "name": "A8",
+    "order": 20160
+  },
+  {
+    "candidate_pass": true,
+    "class_sizes": [
+      1,
+      396,
+      495,
+      1760,
+      2640,
+      2970,
+      2970,
+      7920,
+      8640,
+      8640,
+      9504,
+      9504,
+      11880,
+      11880,
+      15840
+    ],
+    "classes": 15,
+    "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+    "generators": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        0,
+        11
+      ],
+      [
+        0,
+        1,
+        6,
+        9,
+        5,
+        3,
+        10,
+        2,
+        8,
+        4,
+        7,
+        11
+      ],
+      [
+        11,
+        10,
+        5,
+        7,
+        8,
+        2,
+        9,
+        3,
+        4,
+        6,
+        1,
+        0
+      ]
+    ],
+    "log_ratio": 0.8187180810426051,
+    "name": "M12",
+    "order": 95040
+  }
+]

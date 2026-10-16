@@ -1,0 +1,191 @@
+ROUND 5 THREAD B: PROOFS AND SCOPE OF THE ARITHMETIC GAUNTLET
+
+Conventions. N(C) is the order of the ribbon twist with theta_1=1, not the
+order of a framing-normalized T matrix. FSexp(F) is the Frobenius-Schur
+exponent of a unitary fusion category. All algebras called condensable are
+connected etale; D=C_A^0 denotes local modules, and W=C_A all wall modules.
+
+1. The unqualified candidate (E01)
+
+For a=FPdim(A) an integer, the proposed divisibility is
+
+    N(C) divides a^3 N(D).
+
+This is NOT proved in general and is NOT declared SURVIVES. For a sequence
+with integer costs a_1,...,a_k, the proposal would imply
+N(C_0) | (product a_i)^3 N(C_k), simply by composing divisibilities. This
+conditional statement is not evidence for the one-step proposal.
+
+The power 2 is false already in SU(2)_4. More generally, in SU(2)_(4m),
+theta_j=exp(2 pi i j(j+2)/(8(2m+1))). The bosonic simple-current algebra
+0+(4m) has a=2; local objects come from even labels j=2l, with exponent
+l(l+1)/(2(2m+1)). Since l(l+1) is even, all child twists have order dividing
+2m+1; l=1 realizes that order. The parent twist order is 8(2m+1): j=1
+supplies 3/(8(2m+1)), and j=2 supplies 1/(2m+1), whose denominator lcm is
+8(2m+1). Fixed-point splitting does not change a twist. Thus
+
+    N(parent)/N(child)=8=a^3, for every m>=1.
+
+These examples show that an integer power smaller than 3 cannot work.
+They do not prove that a^3 is the best cost function for odd a.
+
+2. All finite groups: untwisted electric and magnetic operations
+
+Let H<=G have index a. For each prime p choose a Sylow p-subgroup P of G
+containing a Sylow p-subgroup K of H. Then [P:K]=p^v_p(a). For x in P, its
+orbit on P/K has length a power p^s with s<=v_p(a). Hence x^(p^s) belongs to
+K, and ord(x) divides p^v_p(a) exp(H). Taking maximal p-parts proves
+
+    exp(G) | [G:H] exp(H).
+
+If F is normal in H, the order of any h divides |F| ord(hF); hence
+exp(H) | |F| exp(H/F). Thus every untwisted subgroup/quotient routine obeys
+exp(G) | [G:H]|F| exp(H/F). This proves the relevant bound for ALL groups
+of order <=60, and all larger groups, without a SmallGroups enumeration.
+
+3. All twists: an index-square bound for restriction
+
+For a normalized finite-group 3-cocycle omega, use the standard exponent
+formula
+
+    N(Z(Vec_G^omega)) = lcm_(g in G) ord(g) ord([omega|<g>]).
+
+On C_r with cocycle coefficient u mod r this term is r^2/gcd(r,u).
+Equivalently the order of the class is read from product_(j=0)^(r-1)
+omega(g,g^j,g). The scripts evaluate this product independently for the
+nonabelian inflated family and for type-III elementary-abelian cocycles.
+
+The p-part of the displayed lcm can be computed using p-elements only:
+restriction to the p-primary subgroup of a cyclic group retains the
+p-primary part of its H^3 class. Use P,K,x as in section 2. Put ord(x)=p^r
+and <x> intersect K=<x^(p^s)> with s<=v_p(a). Restriction
+H^3(C_(p^r),U(1)) -> H^3(C_(p^(r-s)),U(1)) reduces u modulo p^(r-s).
+The exponent valuation is
+
+    f(r,u)=r+max(0,r-v_p(u)), with v_p(0)=infinity.
+
+Consequently f(r,u)-f(r-s,u)<=2s. Take the maximal p-parts to obtain
+
+    N(G,omega) | [G:H]^2 N(H,omega|H).
+
+This is an all-group, all-cocycle argument, not a claim that the script
+enumerates all cohomology groups or constructs all twisted modular data.
+
+4. Admissible magnetic quotients and all etale algebras in doubles
+
+If F normal in H and [omega|H]=inflation([eta]) from Q=H/F, an element h
+of order r maps to an element of order s with r/s dividing |F|. The order
+of the inflated cyclic cohomology class divides the order downstairs.
+The exponent formula therefore gives
+
+    N(H,omega|H) | |F| N(Q,eta).
+
+Restriction-triviality on F alone is NOT the hypothesis. The mixed
+obstruction in the supplied round-4 D09 is respected.
+
+The standard classification of connected etale algebras in group-theoretical
+centers describes one by H<=G, F normal in H and compatible cochains, with
+a=[G:H]|F| and local category Z(Vec_(H/F)^eta). Compatibility supplies the
+inflation equality above, up to a coboundary. Using that classification:
+
+    N(G,omega) | [G:H]^2 |F| N(H/F,eta) | a^2 N(H/F,eta).
+
+Thus the stronger quadratic bound holds for every condensation from a
+twisted group double. Classification and exponent formula are standard
+categorical inputs; their general proofs and F-symbol realizations have
+not been reimplemented. The classification reference is Davydov--Simmons,
+On Lagrangian algebras in group-theoretical braided fusion categories.
+Its full text could not be retrieved this round; publication/novelty
+checking of the GENERAL E01 claim remains incomplete.
+
+5. Walls, including doubly transitive actions (E17)
+
+The standard center equivalence is
+
+    Z(W) ~= C tensor D^rev.
+
+Since every child twist is a parent twist, N(D) divides N(C). Since
+FSexp(W)=N(Z(W)), it follows exactly that
+
+    FSexp(W)=lcm(N(C),N(D))=N(C).
+
+This proves conservation of the exponent on the FULL wall, including
+confined sectors. It does not assign a braiding or a twist matrix to W.
+For W=(Vec_G)^H the formula specializes to exp(G); in the twisted case it
+is N(G,omega). For G=S_n, H=S_(n-1), Fun(G/H)=1+V_standard has length 2,
+but dimension n. At n=5 the local conductor drops from 60 to 12 and the
+wall FS exponent remains 60. Thus algebra length is not the cost used
+in E01. For prime n=p, the drop is p; no constant bound using length 2
+can replace the dimension cost. No wall fusion multiplicity is bounded.
+
+The SU(2)_4 wall is a TY(C3) category. Its indicators are checked separately
+using the quadratic-sum formula, for both bicharacters and both signs of
+tau. The noninvertible object's first indicator equal to sqrt(3), with
+the invertible indicators also equal to their dimensions, occurs at n=24.
+The child has conductor 3. The confined wall sectors retain the factor 8.
+
+6. Products and fiber products to arbitrary power
+
+Deligne products have conductor lcm, NOT product. If Ni | ai^3 Mi, then at
+each prime
+max_i v_p(Ni) <= max_i(3v_p(ai)+v_p(Mi))
+                <= 3 sum_i v_p(ai) + max_i v_p(Mi).
+Thus the E01 divisibility is closed under independent products. Identical
+powers keep the conductor fixed; raising ranks or dimensions does not
+make new conductor evidence.
+
+Let pi:L->Q be onto, H=ker pi, and
+G_k={(g_1,...,g_k):pi(g_1)=...=pi(g_k)}. Inclusion in L^k and the surjective
+coordinate projection imply exp(G_k)=exp(L) for EVERY k>=1. H^k has exponent
+exp(H), and [G_k:H^k]=|Q|, independent of k. For the supplied A13 base
+L=Dih(20) of order 40, rotation parity gives N(parent)=20, N(child)=10,
+a=2 for all k. There is no adverse large-k sector sum for this invariant.
+
+For twists pulled back from factors, the fiber group is a subgroup of the
+product and the cocycle is the restriction of the product cocycle. The
+cyclic formula gives N(fiber,restricted product omega) dividing the lcm of
+the factor conductors. In the common-base/common-quotient family this is
+bounded by N(L,omega), while the child product conductor is N(H,omega|H).
+The same index-square bound remains uniform in k. This does NOT cover
+arbitrary cocycles on a fiber product by assuming they are pulled back;
+those are instead covered by the general subgroup proof in section 3.
+
+7. Other symbolic stress families
+
+E04. In A4 the maximal subgroup chains have orders 12>3>1 and 12>4>2>1.
+Refining one coordinate at a time in A4^k gives saturated chains of lengths
+2k and 3k, with equal total cost 12^k. Saturation persists: an intermediate
+subgroup contains the unchanged direct factors, and hence projects to an
+intermediate subgroup in the changed coordinate. The length gap is k.
+
+E05. Take G_n=product_(j=1)^n C_(2^j). Condense the electric order-two
+character on coordinate j. The child group replaces exponent j by j-1
+(discarding exponent 0). The multiplicities of cyclic factors determine
+j, so all n outputs are inequivalent even as fusion categories of doubles.
+For a subset S of k distinct coordinates, each cost-two step is still
+available. If s_j is its indicator, the final multiplicity at exponent j
+is c_j=1-s_j+s_(j+1), where s_(n+1)=0. Recovering s_n,s_(n-1),... from c
+proves injectivity. Thus there are at least binomial(n,k) inequivalent
+outputs at cost 2^k. For fixed k this is n^k/k! (1+O(1/n)); no function
+of k and the per-step cost alone bounds the output count across sources.
+
+E07. On k toric-code layers let sigma simultaneously exchange e_i,m_i.
+It has order 2. The image of 1-sigma on F2^(2k) has size 2^k. In the
+anomaly-free diagonal restriction of the product defect theory, all
+sigma-defects have d^2=2^k and there are 2^k species. Their sector dimension
+is 4^k. The quantum dimension 2^(k/2) is unbounded at fixed symmetry order.
+
+E14. In an L by L periodic square toric-code lattice, F=L^2 plaquette
+checks have one relation, product B_p=1. From the all-X-plus edge product
+state the F-1 independent outcomes are uniform, so vacuum postselection
+has probability 2^-(L^2-1), with area-decay rate log 2. Global classical
+feedforward and Pauli strings correct every allowed syndrome. No bounded
+classical communication time or short-range feedforward is assumed.
+
+E15. A single logical qubit dephasing semigroup multiplies off-diagonal
+matrix entries by lambda=exp(-t). Its normalized Choi partial transpose
+has eigenvalues 1/2,1/2,lambda/2,-lambda/2. It is not entanglement-breaking
+at any finite t, despite its commutative fixed algebra and gap 1. At k
+independent copies, the trace norm of the Choi partial transpose is
+(1+lambda)^k, and negativity is ((1+lambda)^k-1)/2. This is a channel
+statement, not a claimed mixed-state TQFT phase classification.

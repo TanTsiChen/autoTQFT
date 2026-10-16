@@ -1,0 +1,65 @@
+You are a research mathematician working in fusion categories and finite group theory. You have computing: write code only in this directory, and use the <local-python-env> environment (`<conda init script> && conda activate <local-python-env>`, then `python`; sympy is available). Web search is allowed for the literature.
+
+This is the DECIDE round for flagship candidate A419. Inputs, all read-only, are in inputs/:
+- CARDS.md, FLAGSHIP.tex and final_message.md from the round that proposed it;
+- A_scripts/ and A_results/, its code and data;
+- tools/;
+- classcount.py, the main workflow's independent conjugacy-class counter.
+
+CONJECTURE A419. Every unitary fusion category C satisfies
+
+  FPdim(C) ≤ ((5+√5)/2)^(rank(C) − 1),
+
+where FPdim(C) = Σ_i FPdim(X_i)² and rank(C) is the number of simple objects.
+
+Facts the main workflow has verified:
+- Rank 1 is an equality. Fibonacci is an equality at rank 2, which forces the base.
+- The sharp maximum for pivotal categories of rank 4 is 24 + 12√3 ≈ 44.78 (arXiv:2609.33272), attained by Z3+6. The bound gives 47.36.
+- For Rep(G) the conjecture reads |G| ≤ 3.618^(k(G)−1), where k(G) is the number of conjugacy classes. Independent counts give these ratios ln|G|/(k−1), against the threshold ln 3.618 = 1.2861:
+  - A5: 1.02;
+  - A6: 0.98;
+  - A7: 0.98;
+  - M11: 1.00;
+  - M22 (k = 12, |G| = 443520): 1.182, the closest so far.
+
+Literature found so far:
+- A bound of the form C·log|G| on k(G) is open (Brauer's Problem 3).
+- The best proved lower bound is log|G| / (log log|G|)^(3+ε) (Baumeister–Maróti–Tong-Viet, Keller, Pyber).
+- Bertram's question k(G) > log₃|G| is proved when the solvable radical is trivial.
+- Rank-finiteness for general fusion categories is open; it is known for the modular, braided and G-crossed cases (BNRW, JMNR).
+
+TASKS. Rigor over breadth. Write the final message early and update it often, since rate limits happen.
+
+1. VERIFY every claim in FLAGSHIP.tex independently: the gauntlet tables, the ring-level violation, and the citations. Report any error.
+
+2. KILL HUNT among groups with few classes for their order, the most dangerous family. Compute or look up k(G) and |G| exactly (from the ATLAS, character-table literature, or your own computation) and tabulate the ratio ln|G|/(k−1) for:
+   - all sporadic groups and their automorphism groups, extensions and covers (M22 is close at 1.182: try 2.M22, 3.M22, M22:2, 2^10:M22, and others);
+   - simple groups of Lie type of small rank over small fields, and their extensions;
+   - the groups attaining the maximum order for each class number k (Landau's problem; the Vera-López classification of groups with few classes, k ≤ 14);
+   - solvable groups with few classes, such as affine semilinear groups and Frobenius groups;
+   - p-groups (Kovács–Leedham-Green and others).
+
+   Any group with ln|G|/(k−1) > 1.2861 kills A419 through C = Rep(G). Identify the maximizers. Also think about whether the supremum of ln|G|/(k−1) over all finite groups is known or bounded. If the supremum is provably at most 1.286, A419 holds for all Rep(G) and Vec_G^ω.
+
+3. KILL HUNT among non-group categories:
+   - exotic subfactor categories: Haagerup, extended Haagerup, Asaeda–Haagerup, the Izumi–Xu 2D2 type, quadratic categories, near-groups G+|G| and G+(|G|−1), and all known G+k|G|;
+   - quantum groups at low level (all simple Lie types; E8 level 2; G2 and F4 at low level);
+   - Deligne products and equivariantizations, where FPdim multiplies but rank grows multiplicatively too;
+   - condensation children, and module or dual categories (Morita equivalence preserves FPdim but can change the rank; a low-rank Morita partner of a large category is the main risk).
+
+   Find the categories with the largest FPdim relative to 3.618^(r−1) at each rank r ≤ 10.
+
+4. PROOFS:
+   - Rank ≤ 4: use Ostrik's rank-2 and rank-3 pivotal classifications and the rank-4 paper.
+   - Pointed categories (rank = |G| = FPdim).
+   - Integral categories via k(G)-type arguments.
+   - What the conjecture implies, made precise: rank-finiteness for unitary fusion categories, and the explicit group-theory bound.
+
+5. NOVELTY: search the literature for any bound of the form FPdim ≤ f(rank) for fusion categories, and for any statement equivalent to A419.
+
+Deliverables, written in this directory:
+- A419_DECISION.tex, ending in a verdict: KILLED (give the counterexample) / SURVIVES (with the evidence) / PROVED-IN-CASES.
+- Scripts, and results/.
+- The final message, under 3,500 characters.
+
+Honesty rules: a failed search is unresolved; distinguish proved, computed and literature-sourced facts; do not inflate.

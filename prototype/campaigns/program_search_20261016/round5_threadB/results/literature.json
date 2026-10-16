@@ -1,0 +1,59 @@
+{
+  "status": "NOVELTY_NOT_CERTIFIED",
+  "fresh_full_texts_read": [],
+  "material_inspected": [
+    "All four supplied card ledgers: 80 formulations",
+    "A13_genus_ratio_REFUTED.md",
+    "C15_amplification_REFUTED.md",
+    "EXEMPLAR_budget_conjecture.html",
+    "Previous FLAGSHIP.tex and final_message.md",
+    "Supplied tools and ring-catalog evidence-grade documentation"
+  ],
+  "access_log": "literature_access.json",
+  "claims": [
+    {
+      "cards": ["E01"],
+      "references": ["Ng-Schauenburg, Frobenius-Schur indicators and exponents of spherical categories", "Davydov-Simmons, On Lagrangian algebras in group-theoretical braided fusion categories", "Kirillov-Ostrik, ADE classification"],
+      "scope": "General cubic relative-conductor law not located or excluded. Current sharp exponent-versus-dimension bounds not verified. The Lagrangian implication is not represented as a verified reduction to a currently open problem.",
+      "novelty": "UNRESOLVED"
+    },
+    {
+      "cards": ["E02", "E06", "E11", "E13", "E17"],
+      "references": ["Kong, Anyon condensation and tensor categories", "DMNO, The Witt group of non-degenerate braided fusion categories", "Davydov-Simmons", "Ng-Schauenburg", "EGNO, Tensor Categories"],
+      "scope": "Standard dimension normalization, local-module braiding, etale-algebra classification in group centers, Morita-invariant centers, and FS exponent as center twist order. E06 and E17 are structural corollaries; no claim of locating their exact wording.",
+      "novelty": "NO_NEWNESS_CLAIM"
+    },
+    {
+      "cards": ["E03", "E04", "E05", "E12"],
+      "references": ["EGNO, Tensor Categories", "Kong, Anyon condensation and tensor categories"],
+      "scope": "Standard realized electric algebras and pointed Tannakian algebras; subgroup enumeration and torsion counts provide exact counterexamples to the stated guesses.",
+      "novelty": "COUNTEREXAMPLE_PRIORITY_NOT_CLAIMED"
+    },
+    {
+      "cards": ["E07", "E08"],
+      "references": ["Barkeshli-Bonderson-Cheng-Wang, Symmetry fractionalization, defects, and gauging of topological phases, arXiv:1410.4540"],
+      "scope": "Anomaly-free electric-magnetic defects of toric code and an Ising x reverse Ising gauging. Existence is cited, not reconstructed by a G-crossed pentagon solver.",
+      "novelty": "KNOWN_CONSTRUCTIONS"
+    },
+    {
+      "cards": ["E09", "E10", "E14", "E15"],
+      "references": ["Gottesman, The Heisenberg representation of quantum computers", "Kitaev, Fault-tolerant quantum computation by anyons", "Horodecki-Shor-Ruskai, Entanglement Breaking Channels"],
+      "scope": "Character orthogonality, stabilizer closure, syndrome correction, and Choi-state tests. These are specified logical channels and preparations, not intrinsic mixed-state TQFT classification claims.",
+      "novelty": "NO_NEWNESS_CLAIM"
+    },
+    {
+      "cards": ["E16"],
+      "references": ["User-provided A419 statement"],
+      "scope": "Conditional physical restatement only. Does not decide A419 or independently check its novelty.",
+      "novelty": "NOT_A_NEW_CONJECTURE"
+    },
+    {
+      "cards": ["E17"],
+      "references": ["Shimizu, Frobenius-Schur indicators in Tambara-Yamagami categories, J. Algebra 332 (2011), 543-564"],
+      "scope": "Quadratic-sum indicator formula evaluated exactly for all four TY(C3) sign/bicharacter choices. Formula is a cited input; the minimal period is independently computed.",
+      "novelty": "NO_NEWNESS_CLAIM"
+    }
+  ],
+  "unverified_bibliography_note": "Reference titles, URLs and theorem attributions are standard bibliographic anchors, not newly validated full-text metadata. In particular, no precise theorem number or claim about the best current universal exponent bound is asserted.",
+  "flagship_qualification": false
+}

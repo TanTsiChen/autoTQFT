@@ -1,0 +1,26 @@
+[
+  {
+    "source": "DMNO",
+    "url": "https://arxiv.org/abs/1009.2117",
+    "error": "HTTPSConnectionPool(host='arxiv.org', port=443): Max retries exceeded with url: /abs/1009.2117 (Caused by NameResolutionError(\"HTTPSConnection(host='arxiv.org', port=443): Failed to resolve 'arxiv.org' ([Errno 8] nodename nor servname provided, or not known)\"))",
+    "read_full_text": false
+  },
+  {
+    "source": "Davydov-Simmons",
+    "url": "https://arxiv.org/abs/1603.04650",
+    "error": "HTTPSConnectionPool(host='arxiv.org', port=443): Max retries exceeded with url: /abs/1603.04650 (Caused by NameResolutionError(\"HTTPSConnection(host='arxiv.org', port=443): Failed to resolve 'arxiv.org' ([Errno 8] nodename nor servname provided, or not known)\"))",
+    "read_full_text": false
+  },
+  {
+    "source": "FS-exponent search",
+    "url": "https://www.google.com/search?q=%22Frobenius-Schur+exponent%22+%22dimension%22+bound",
+    "error": "HTTPSConnectionPool(host='www.google.com', port=443): Max retries exceeded with url: /search?q=%22Frobenius-Schur+exponent%22+%22dimension%22+bound (Caused by NameResolutionError(\"HTTPSConnection(host='www.google.com', port=443): Failed to resolve 'www.google.com' ([Errno 8] nodename nor servname provided, or not known)\"))",
+    "read_full_text": false
+  },
+  {
+    "source": "Chrome browser attempt",
+    "url": "https://arxiv.org/abs/1009.2117",
+    "error": "unsupported Codex auth method: apikey",
+    "read_full_text": false
+  }
+]

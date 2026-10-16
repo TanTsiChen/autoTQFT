@@ -1,0 +1,36 @@
+{
+  "chains": 4,
+  "families": [
+    {
+      "group": "D_order_40",
+      "pair_patterns": 4,
+      "tail": 1,
+      "triple_patterns": 8
+    },
+    {
+      "group": "A4",
+      "pair_patterns": 9,
+      "tail": 1,
+      "triple_patterns": 27
+    },
+    {
+      "group": "SL(2,3)",
+      "pair_patterns": 9,
+      "tail": 1,
+      "triple_patterns": 27
+    },
+    {
+      "group": "S4",
+      "pair_patterns": 18,
+      "tail": 3,
+      "triple_patterns": 48
+    },
+    {
+      "group": "AGL(1,7)",
+      "pair_patterns": 36,
+      "tail": 1,
+      "triple_patterns": 216
+    }
+  ],
+  "method": "Independent explicit laws and Burnside formula"
+}

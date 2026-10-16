@@ -1,0 +1,14 @@
+{
+  "AGL(1,q)_double_dimensions": "1^(q-1), (q-1)^(q+1), q^((q-1)*(q-2)); merge coincident dimensions",
+  "AGL(1,q)_double_rank": "q^2-q+2",
+  "Dic(m)_double_dimensions": "1^8, 2^(2*(m^2-1)), m^8; merge coincident dimensions",
+  "Dic(m)_double_rank": "2*m^2+14",
+  "Dih(m)_double_rank": {
+    "m_even": "m^2/2+14",
+    "m_odd": "(m^2+7)/2"
+  },
+  "abelian_double": "rank=|G|^2, all dimensions 1",
+  "noise_fixed_algebra": "(1/|G|)*sum_h |C_G(h)|^2; contains M_{k(G)}",
+  "scope": "Closed forms from class/centralizer structure; compared to exact CRT recovery.",
+  "wall_VecG_H": "sum_over_H_conjugacy_orbits k(C_H(g)); dimensions |orbit|*chi(1)"
+}

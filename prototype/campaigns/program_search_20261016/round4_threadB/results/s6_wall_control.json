@@ -1,0 +1,9 @@
+{
+  "M_bulk_13": "from input refutation, not recomputed here",
+  "coefficient": 40,
+  "six_cycle_count": 120,
+  "stabilizer_orders": [
+    1,
+    1
+  ]
+}

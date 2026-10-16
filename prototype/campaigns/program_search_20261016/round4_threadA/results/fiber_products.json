@@ -1,0 +1,474 @@
+{
+  "A13_family_exact_formula": [
+    {
+      "base3_pass": true,
+      "dimension": "1600",
+      "k": 1,
+      "order": "40",
+      "rank": "214",
+      "sufficient_exponent": 10
+    },
+    {
+      "base3_pass": true,
+      "dimension": "640000",
+      "k": 2,
+      "order": "800",
+      "rank": "11512",
+      "sufficient_exponent": 20
+    },
+    {
+      "base3_pass": true,
+      "dimension": "256000000",
+      "k": 3,
+      "order": "16000",
+      "rank": "623200",
+      "sufficient_exponent": 30
+    },
+    {
+      "base3_pass": true,
+      "dimension": "419430400000000000000000000",
+      "k": 10,
+      "order": "20480000000000",
+      "rank": "1082403623125123072",
+      "sufficient_exponent": 100
+    },
+    {
+      "base3_pass": true,
+      "dimension": "450359962737049600000000000000000000000000000000000000000000000000",
+      "k": 25,
+      "order": "671088640000000000000000000000000",
+      "rank": "741430686177316618246239313814245860205133824",
+      "sufficient_exponent": 250
+    },
+    {
+      "base3_pass": true,
+      "dimension": "50706024009129176059868128215040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "k": 50,
+      "order": "225179981368524800000000000000000000000000000000000000000000000000",
+      "rank": "1018738908264676276344988366653439175019705999446886733257922382835505291208034170146127872",
+      "sufficient_exponent": 500
+    },
+    {
+      "base3_pass": true,
+      "dimension": "642775217703596110216784836936465041008881197513117134120550400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "k": 100,
+      "order": "25353012004564588029934064107520000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "rank": "2074757798384979179230276811723392626163481664402809266370764453070810652008316655313688109481836460060866214038497131657557567644251164286293773277331284126779455819577666782101504",
+      "sufficient_exponent": 1000
+    }
+  ],
+  "asymptotic": "log dimension is O(k), log rank is Omega(k); log of the proposed RHS is exponential in k.",
+  "formula_source": "Read-only A13 refutation; rank formula independently replayed separately.",
+  "generic_bounds": [
+    {
+      "comment": "Every fiber power is C2.",
+      "kernel_order": 1
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 2,
+      "kernel_order": 2
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 3,
+      "kernel_order": 3
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 3,
+      "kernel_order": 4
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 5,
+      "kernel_order": 5
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 3,
+      "kernel_order": 6
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 7,
+      "kernel_order": 7
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 4,
+      "kernel_order": 8
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 5,
+      "kernel_order": 9
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 4,
+      "kernel_order": 10
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 11,
+      "kernel_order": 11
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 4,
+      "kernel_order": 12
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 13,
+      "kernel_order": 13
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 5,
+      "kernel_order": 14
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 5,
+      "kernel_order": 15
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 5,
+      "kernel_order": 16
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 17,
+      "kernel_order": 17
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 4,
+      "kernel_order": 18
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 19,
+      "kernel_order": 19
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 4,
+      "kernel_order": 20
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 5,
+      "kernel_order": 21
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 7,
+      "kernel_order": 22
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 23,
+      "kernel_order": 23
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 4,
+      "kernel_order": 24
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 9,
+      "kernel_order": 25
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 8,
+      "kernel_order": 26
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 7,
+      "kernel_order": 27
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 5,
+      "kernel_order": 28
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 29,
+      "kernel_order": 29
+    },
+    {
+      "checked_k": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "generic_tail": "exponential class lower bound; see FLAGSHIP.tex",
+      "kernel_classes_lower": 5,
+      "kernel_order": 30
+    }
+  ]
+}

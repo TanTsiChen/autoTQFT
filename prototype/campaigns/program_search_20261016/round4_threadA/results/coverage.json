@@ -1,0 +1,10 @@
+{
+  "all_orders_through_60": "covered by exact class-equation lower-bound certificates",
+  "arbitrary_omega_through_60": "double/electric rank lower bound, not explicit cocycles",
+  "electric_wall_tests": 1481,
+  "explicit_groups": 128,
+  "full_smallgroups_database_used": false,
+  "magnetic_wall_tests": 455,
+  "twisted_magnetic_condensations": "only untwisted or compatible descent; arbitrary twists not asserted",
+  "warning": "Passing this corpus does not establish novelty, rank finiteness, or categorification."
+}

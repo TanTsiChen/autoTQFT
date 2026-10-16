@@ -1,0 +1,21 @@
+{
+  "S6_bulk_maximum_13": "Certified separately by scripts/s6_double.py; see results/s6_double_fusion.json",
+  "S6_wall_multiplicity": 40,
+  "S6_wall_rank": 74,
+  "cocycle_equations_per_type": 4096,
+  "cyclic_twists": 210,
+  "spectrum": {
+    "1": 8,
+    "2": 14
+  },
+  "typeIII_radicals": [
+    8,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+  ]
+}

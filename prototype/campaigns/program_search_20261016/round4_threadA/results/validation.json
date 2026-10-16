@@ -1,0 +1,18 @@
+{
+  "broken_links": [],
+  "candidate_survivors": 1,
+  "cards": 19,
+  "environment": "<local-python>",
+  "latex_static_checks": "balanced environments, resolved labels and citations",
+  "literature_novelty": "UNESTABLISHED",
+  "order_divisor_pairs": 261,
+  "parsed_json_files": 23,
+  "pdf_build": "MiKTeX engine produced no output and was interrupted; no PDF claimed",
+  "qualified_flagships": 0,
+  "verdicts": {
+    "KNOWN": 4,
+    "REFUTED": 12,
+    "SURVIVES": 1,
+    "TRIVIAL": 2
+  }
+}

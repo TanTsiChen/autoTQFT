@@ -1,0 +1,205 @@
+{
+  "code_basis": [
+    4190331,
+    44174,
+    1060436,
+    695812,
+    75714,
+    194689,
+    16137,
+    395077,
+    24210,
+    7526
+  ],
+  "code_weight_distribution": {
+    "0": 1,
+    "8": 330,
+    "12": 616,
+    "16": 77
+  },
+  "explanation": "Split extensions only; both dual 10-dimensional binary modules tested.",
+  "rows": [
+    {
+      "candidate_pass": true,
+      "classes": 43,
+      "evidence": "EXACT_COMPUTED_LITTLE_GROUPS",
+      "log_ratio": 0.47461833288435895,
+      "name": "2^10:M22 (dual-shortened-Golay)",
+      "orbits_on_dual": [
+        {
+          "class_sizes": [
+            1,
+            1155,
+            12320,
+            13860,
+            27720,
+            36960,
+            40320,
+            40320,
+            55440,
+            63360,
+            63360,
+            88704
+          ],
+          "orbit": 1,
+          "representative": 0,
+          "stabilizer_classes": 12,
+          "stabilizer_order": 443520
+        },
+        {
+          "class_sizes": [
+            1,
+            7,
+            42,
+            42,
+            84,
+            168,
+            168,
+            192,
+            192,
+            224,
+            224
+          ],
+          "orbit": 330,
+          "representative": 7526,
+          "stabilizer_classes": 11,
+          "stabilizer_order": 1344
+        },
+        {
+          "class_sizes": [
+            1,
+            45,
+            80,
+            90,
+            90,
+            90,
+            144,
+            180
+          ],
+          "orbit": 616,
+          "representative": 31997,
+          "stabilizer_classes": 8,
+          "stabilizer_order": 720
+        },
+        {
+          "class_sizes": [
+            1,
+            15,
+            160,
+            180,
+            180,
+            360,
+            480,
+            640,
+            720,
+            720,
+            1152,
+            1152
+          ],
+          "orbit": 77,
+          "representative": 511997,
+          "stabilizer_classes": 12,
+          "stabilizer_order": 5760
+        }
+      ],
+      "order": 454164480
+    },
+    {
+      "candidate_pass": true,
+      "classes": 47,
+      "evidence": "EXACT_COMPUTED_LITTLE_GROUPS",
+      "log_ratio": 0.43334717350311036,
+      "name": "2^10:M22 (shortened-Golay)",
+      "orbits_on_dual": [
+        {
+          "class_sizes": [
+            1,
+            1155,
+            12320,
+            13860,
+            27720,
+            36960,
+            40320,
+            40320,
+            55440,
+            63360,
+            63360,
+            88704
+          ],
+          "orbit": 1,
+          "representative": 0,
+          "stabilizer_classes": 12,
+          "stabilizer_order": 443520
+        },
+        {
+          "class_sizes": [
+            1,
+            315,
+            1260,
+            1260,
+            1260,
+            2240,
+            2880,
+            2880,
+            4032,
+            4032
+          ],
+          "orbit": 22,
+          "representative": 1,
+          "stabilizer_classes": 10,
+          "stabilizer_order": 20160
+        },
+        {
+          "class_sizes": [
+            1,
+            6,
+            9,
+            16,
+            36,
+            36,
+            48,
+            64,
+            72,
+            72,
+            72,
+            72,
+            72
+          ],
+          "orbit": 770,
+          "representative": 2,
+          "stabilizer_classes": 13,
+          "stabilizer_order": 576
+        },
+        {
+          "class_sizes": [
+            1,
+            15,
+            40,
+            60,
+            60,
+            120,
+            120,
+            240,
+            240,
+            320,
+            320,
+            384
+          ],
+          "orbit": 231,
+          "representative": 4,
+          "stabilizer_classes": 12,
+          "stabilizer_order": 1920
+        }
+      ],
+      "order": 454164480
+    }
+  ],
+  "six_subset_orbits": [
+    77,
+    1232,
+    1232,
+    7392,
+    9240,
+    55440
+  ]
+}

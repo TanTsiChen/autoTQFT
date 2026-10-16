@@ -1,0 +1,775 @@
+{
+  "electric_records": 1481,
+  "groups": [
+    {
+      "classes": 1,
+      "double_rank": 1,
+      "name": "C1",
+      "order": 1
+    },
+    {
+      "classes": 2,
+      "double_rank": 4,
+      "name": "C2",
+      "order": 2
+    },
+    {
+      "classes": 3,
+      "double_rank": 9,
+      "name": "C3",
+      "order": 3
+    },
+    {
+      "classes": 4,
+      "double_rank": 16,
+      "name": "C4",
+      "order": 4
+    },
+    {
+      "classes": 5,
+      "double_rank": 25,
+      "name": "C5",
+      "order": 5
+    },
+    {
+      "classes": 6,
+      "double_rank": 36,
+      "name": "C6",
+      "order": 6
+    },
+    {
+      "classes": 7,
+      "double_rank": 49,
+      "name": "C7",
+      "order": 7
+    },
+    {
+      "classes": 8,
+      "double_rank": 64,
+      "name": "C8",
+      "order": 8
+    },
+    {
+      "classes": 9,
+      "double_rank": 81,
+      "name": "C9",
+      "order": 9
+    },
+    {
+      "classes": 10,
+      "double_rank": 100,
+      "name": "C10",
+      "order": 10
+    },
+    {
+      "classes": 11,
+      "double_rank": 121,
+      "name": "C11",
+      "order": 11
+    },
+    {
+      "classes": 12,
+      "double_rank": 144,
+      "name": "C12",
+      "order": 12
+    },
+    {
+      "classes": 13,
+      "double_rank": 169,
+      "name": "C13",
+      "order": 13
+    },
+    {
+      "classes": 14,
+      "double_rank": 196,
+      "name": "C14",
+      "order": 14
+    },
+    {
+      "classes": 15,
+      "double_rank": 225,
+      "name": "C15",
+      "order": 15
+    },
+    {
+      "classes": 16,
+      "double_rank": 256,
+      "name": "C16",
+      "order": 16
+    },
+    {
+      "classes": 17,
+      "double_rank": 289,
+      "name": "C17",
+      "order": 17
+    },
+    {
+      "classes": 18,
+      "double_rank": 324,
+      "name": "C18",
+      "order": 18
+    },
+    {
+      "classes": 19,
+      "double_rank": 361,
+      "name": "C19",
+      "order": 19
+    },
+    {
+      "classes": 20,
+      "double_rank": 400,
+      "name": "C20",
+      "order": 20
+    },
+    {
+      "classes": 21,
+      "double_rank": 441,
+      "name": "C21",
+      "order": 21
+    },
+    {
+      "classes": 22,
+      "double_rank": 484,
+      "name": "C22",
+      "order": 22
+    },
+    {
+      "classes": 23,
+      "double_rank": 529,
+      "name": "C23",
+      "order": 23
+    },
+    {
+      "classes": 24,
+      "double_rank": 576,
+      "name": "C24",
+      "order": 24
+    },
+    {
+      "classes": 25,
+      "double_rank": 625,
+      "name": "C25",
+      "order": 25
+    },
+    {
+      "classes": 26,
+      "double_rank": 676,
+      "name": "C26",
+      "order": 26
+    },
+    {
+      "classes": 27,
+      "double_rank": 729,
+      "name": "C27",
+      "order": 27
+    },
+    {
+      "classes": 28,
+      "double_rank": 784,
+      "name": "C28",
+      "order": 28
+    },
+    {
+      "classes": 29,
+      "double_rank": 841,
+      "name": "C29",
+      "order": 29
+    },
+    {
+      "classes": 30,
+      "double_rank": 900,
+      "name": "C30",
+      "order": 30
+    },
+    {
+      "classes": 31,
+      "double_rank": 961,
+      "name": "C31",
+      "order": 31
+    },
+    {
+      "classes": 32,
+      "double_rank": 1024,
+      "name": "C32",
+      "order": 32
+    },
+    {
+      "classes": 33,
+      "double_rank": 1089,
+      "name": "C33",
+      "order": 33
+    },
+    {
+      "classes": 34,
+      "double_rank": 1156,
+      "name": "C34",
+      "order": 34
+    },
+    {
+      "classes": 35,
+      "double_rank": 1225,
+      "name": "C35",
+      "order": 35
+    },
+    {
+      "classes": 36,
+      "double_rank": 1296,
+      "name": "C36",
+      "order": 36
+    },
+    {
+      "classes": 37,
+      "double_rank": 1369,
+      "name": "C37",
+      "order": 37
+    },
+    {
+      "classes": 38,
+      "double_rank": 1444,
+      "name": "C38",
+      "order": 38
+    },
+    {
+      "classes": 39,
+      "double_rank": 1521,
+      "name": "C39",
+      "order": 39
+    },
+    {
+      "classes": 40,
+      "double_rank": 1600,
+      "name": "C40",
+      "order": 40
+    },
+    {
+      "classes": 41,
+      "double_rank": 1681,
+      "name": "C41",
+      "order": 41
+    },
+    {
+      "classes": 42,
+      "double_rank": 1764,
+      "name": "C42",
+      "order": 42
+    },
+    {
+      "classes": 43,
+      "double_rank": 1849,
+      "name": "C43",
+      "order": 43
+    },
+    {
+      "classes": 44,
+      "double_rank": 1936,
+      "name": "C44",
+      "order": 44
+    },
+    {
+      "classes": 45,
+      "double_rank": 2025,
+      "name": "C45",
+      "order": 45
+    },
+    {
+      "classes": 46,
+      "double_rank": 2116,
+      "name": "C46",
+      "order": 46
+    },
+    {
+      "classes": 47,
+      "double_rank": 2209,
+      "name": "C47",
+      "order": 47
+    },
+    {
+      "classes": 48,
+      "double_rank": 2304,
+      "name": "C48",
+      "order": 48
+    },
+    {
+      "classes": 49,
+      "double_rank": 2401,
+      "name": "C49",
+      "order": 49
+    },
+    {
+      "classes": 50,
+      "double_rank": 2500,
+      "name": "C50",
+      "order": 50
+    },
+    {
+      "classes": 51,
+      "double_rank": 2601,
+      "name": "C51",
+      "order": 51
+    },
+    {
+      "classes": 52,
+      "double_rank": 2704,
+      "name": "C52",
+      "order": 52
+    },
+    {
+      "classes": 53,
+      "double_rank": 2809,
+      "name": "C53",
+      "order": 53
+    },
+    {
+      "classes": 54,
+      "double_rank": 2916,
+      "name": "C54",
+      "order": 54
+    },
+    {
+      "classes": 55,
+      "double_rank": 3025,
+      "name": "C55",
+      "order": 55
+    },
+    {
+      "classes": 56,
+      "double_rank": 3136,
+      "name": "C56",
+      "order": 56
+    },
+    {
+      "classes": 57,
+      "double_rank": 3249,
+      "name": "C57",
+      "order": 57
+    },
+    {
+      "classes": 58,
+      "double_rank": 3364,
+      "name": "C58",
+      "order": 58
+    },
+    {
+      "classes": 59,
+      "double_rank": 3481,
+      "name": "C59",
+      "order": 59
+    },
+    {
+      "classes": 60,
+      "double_rank": 3600,
+      "name": "C60",
+      "order": 60
+    },
+    {
+      "classes": 4,
+      "double_rank": 16,
+      "name": "D_order_4",
+      "order": 4
+    },
+    {
+      "classes": 3,
+      "double_rank": 8,
+      "name": "D_order_6",
+      "order": 6
+    },
+    {
+      "classes": 5,
+      "double_rank": 22,
+      "name": "D_order_8",
+      "order": 8
+    },
+    {
+      "classes": 4,
+      "double_rank": 16,
+      "name": "D_order_10",
+      "order": 10
+    },
+    {
+      "classes": 6,
+      "double_rank": 32,
+      "name": "D_order_12",
+      "order": 12
+    },
+    {
+      "classes": 5,
+      "double_rank": 28,
+      "name": "D_order_14",
+      "order": 14
+    },
+    {
+      "classes": 7,
+      "double_rank": 46,
+      "name": "D_order_16",
+      "order": 16
+    },
+    {
+      "classes": 6,
+      "double_rank": 44,
+      "name": "D_order_18",
+      "order": 18
+    },
+    {
+      "classes": 8,
+      "double_rank": 64,
+      "name": "D_order_20",
+      "order": 20
+    },
+    {
+      "classes": 7,
+      "double_rank": 64,
+      "name": "D_order_22",
+      "order": 22
+    },
+    {
+      "classes": 9,
+      "double_rank": 86,
+      "name": "D_order_24",
+      "order": 24
+    },
+    {
+      "classes": 8,
+      "double_rank": 88,
+      "name": "D_order_26",
+      "order": 26
+    },
+    {
+      "classes": 10,
+      "double_rank": 112,
+      "name": "D_order_28",
+      "order": 28
+    },
+    {
+      "classes": 9,
+      "double_rank": 116,
+      "name": "D_order_30",
+      "order": 30
+    },
+    {
+      "classes": 11,
+      "double_rank": 142,
+      "name": "D_order_32",
+      "order": 32
+    },
+    {
+      "classes": 10,
+      "double_rank": 148,
+      "name": "D_order_34",
+      "order": 34
+    },
+    {
+      "classes": 12,
+      "double_rank": 176,
+      "name": "D_order_36",
+      "order": 36
+    },
+    {
+      "classes": 11,
+      "double_rank": 184,
+      "name": "D_order_38",
+      "order": 38
+    },
+    {
+      "classes": 13,
+      "double_rank": 214,
+      "name": "D_order_40",
+      "order": 40
+    },
+    {
+      "classes": 12,
+      "double_rank": 224,
+      "name": "D_order_42",
+      "order": 42
+    },
+    {
+      "classes": 14,
+      "double_rank": 256,
+      "name": "D_order_44",
+      "order": 44
+    },
+    {
+      "classes": 13,
+      "double_rank": 268,
+      "name": "D_order_46",
+      "order": 46
+    },
+    {
+      "classes": 15,
+      "double_rank": 302,
+      "name": "D_order_48",
+      "order": 48
+    },
+    {
+      "classes": 14,
+      "double_rank": 316,
+      "name": "D_order_50",
+      "order": 50
+    },
+    {
+      "classes": 16,
+      "double_rank": 352,
+      "name": "D_order_52",
+      "order": 52
+    },
+    {
+      "classes": 15,
+      "double_rank": 368,
+      "name": "D_order_54",
+      "order": 54
+    },
+    {
+      "classes": 17,
+      "double_rank": 406,
+      "name": "D_order_56",
+      "order": 56
+    },
+    {
+      "classes": 16,
+      "double_rank": 424,
+      "name": "D_order_58",
+      "order": 58
+    },
+    {
+      "classes": 18,
+      "double_rank": 464,
+      "name": "D_order_60",
+      "order": 60
+    },
+    {
+      "classes": 5,
+      "double_rank": 22,
+      "name": "Dic2_order_8",
+      "order": 8
+    },
+    {
+      "classes": 6,
+      "double_rank": 32,
+      "name": "Dic3_order_12",
+      "order": 12
+    },
+    {
+      "classes": 7,
+      "double_rank": 46,
+      "name": "Dic4_order_16",
+      "order": 16
+    },
+    {
+      "classes": 8,
+      "double_rank": 64,
+      "name": "Dic5_order_20",
+      "order": 20
+    },
+    {
+      "classes": 9,
+      "double_rank": 86,
+      "name": "Dic6_order_24",
+      "order": 24
+    },
+    {
+      "classes": 10,
+      "double_rank": 112,
+      "name": "Dic7_order_28",
+      "order": 28
+    },
+    {
+      "classes": 11,
+      "double_rank": 142,
+      "name": "Dic8_order_32",
+      "order": 32
+    },
+    {
+      "classes": 12,
+      "double_rank": 176,
+      "name": "Dic9_order_36",
+      "order": 36
+    },
+    {
+      "classes": 13,
+      "double_rank": 214,
+      "name": "Dic10_order_40",
+      "order": 40
+    },
+    {
+      "classes": 14,
+      "double_rank": 256,
+      "name": "Dic11_order_44",
+      "order": 44
+    },
+    {
+      "classes": 15,
+      "double_rank": 302,
+      "name": "Dic12_order_48",
+      "order": 48
+    },
+    {
+      "classes": 16,
+      "double_rank": 352,
+      "name": "Dic13_order_52",
+      "order": 52
+    },
+    {
+      "classes": 17,
+      "double_rank": 406,
+      "name": "Dic14_order_56",
+      "order": 56
+    },
+    {
+      "classes": 18,
+      "double_rank": 464,
+      "name": "Dic15_order_60",
+      "order": 60
+    },
+    {
+      "classes": 2,
+      "double_rank": 4,
+      "name": "S2",
+      "order": 2
+    },
+    {
+      "classes": 3,
+      "double_rank": 8,
+      "name": "S3",
+      "order": 6
+    },
+    {
+      "classes": 5,
+      "double_rank": 21,
+      "name": "S4",
+      "order": 24
+    },
+    {
+      "classes": 7,
+      "double_rank": 39,
+      "name": "S5",
+      "order": 120
+    },
+    {
+      "classes": 11,
+      "double_rank": 92,
+      "name": "S6",
+      "order": 720
+    },
+    {
+      "classes": 5,
+      "double_rank": 22,
+      "name": "A5",
+      "order": 60
+    },
+    {
+      "classes": 7,
+      "double_rank": 42,
+      "name": "SL(2,3)",
+      "order": 24
+    },
+    {
+      "classes": 6,
+      "double_rank": 32,
+      "name": "PSL(2,7)",
+      "order": 168
+    },
+    {
+      "classes": 4,
+      "double_rank": 14,
+      "name": "AGL(1,4)",
+      "order": 12
+    },
+    {
+      "classes": 8,
+      "double_rank": 58,
+      "name": "AGL(1,8)",
+      "order": 56
+    },
+    {
+      "classes": 3,
+      "double_rank": 8,
+      "name": "AGL(1,3)",
+      "order": 6
+    },
+    {
+      "classes": 5,
+      "double_rank": 22,
+      "name": "AGL(1,5)",
+      "order": 20
+    },
+    {
+      "classes": 7,
+      "double_rank": 44,
+      "name": "AGL(1,7)",
+      "order": 42
+    },
+    {
+      "classes": 11,
+      "double_rank": 112,
+      "name": "AGL(1,11)",
+      "order": 110
+    },
+    {
+      "classes": 13,
+      "double_rank": 158,
+      "name": "AGL(1,13)",
+      "order": 156
+    },
+    {
+      "classes": 4,
+      "double_rank": 16,
+      "name": "C2xC2",
+      "order": 4
+    },
+    {
+      "classes": 8,
+      "double_rank": 64,
+      "name": "C2xC2xC2",
+      "order": 8
+    },
+    {
+      "classes": 16,
+      "double_rank": 256,
+      "name": "C2xC2xC2xC2",
+      "order": 16
+    },
+    {
+      "classes": 32,
+      "double_rank": 1024,
+      "name": "C2xC2xC2xC2xC2",
+      "order": 32
+    },
+    {
+      "classes": 9,
+      "double_rank": 81,
+      "name": "C3xC3",
+      "order": 9
+    },
+    {
+      "classes": 27,
+      "double_rank": 729,
+      "name": "C3xC3xC3",
+      "order": 27
+    },
+    {
+      "classes": 8,
+      "double_rank": 64,
+      "name": "C4xC2",
+      "order": 8
+    },
+    {
+      "classes": 16,
+      "double_rank": 256,
+      "name": "C4xC4",
+      "order": 16
+    },
+    {
+      "classes": 16,
+      "double_rank": 256,
+      "name": "C4xC2xC2",
+      "order": 16
+    },
+    {
+      "classes": 25,
+      "double_rank": 625,
+      "name": "C5xC5",
+      "order": 25
+    }
+  ],
+  "magnetic_records": 455,
+  "method": "Independent group laws and Burnside commuting-triple counts"
+}

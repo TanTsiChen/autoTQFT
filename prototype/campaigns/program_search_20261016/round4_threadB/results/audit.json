@@ -1,0 +1,44 @@
+{
+  "cards": {
+    "D01": "REFUTED",
+    "D02": "REFUTED",
+    "D03": "TRIVIAL",
+    "D04": "REFUTED",
+    "D05": "REFUTED",
+    "D06": "REFUTED",
+    "D07": "REFUTED",
+    "D08": "REFUTED",
+    "D09": "REFUTED",
+    "D10": "KNOWN",
+    "D11": "REFUTED",
+    "D12": "KNOWN",
+    "D13": "REFUTED",
+    "D14": "REFUTED",
+    "D15": "REFUTED",
+    "D16": "REFUTED"
+  },
+  "distinct_group_isomorphism_classes": "not computed; only abelian subcorpus exhaustive",
+  "group_presentations": 298,
+  "group_presentations_order_at_most_60": 290,
+  "independent_formula_checks": {
+    "affine_closed_form": 11,
+    "dicyclic_closed_form": 14,
+    "dihedral_closed_form": 28,
+    "global_dimension_and_character_norm": 298,
+    "independent_symmetric_hook_formula": 5
+  },
+  "input_files_unchanged": 19,
+  "literature_novelty": "not certified; external retrieval failed",
+  "magnetic_subgroup_tests": 576,
+  "restriction_trivial_but_descent_impossible": 30,
+  "sequential_records": 1247,
+  "status": "passed",
+  "survivor_gauntlet": "none; no PASS certificate issued",
+  "twisted_cyclic_doubles": 209,
+  "verdict_counts": {
+    "KNOWN": 2,
+    "REFUTED": 13,
+    "TRIVIAL": 1
+  },
+  "wall_records": 269
+}

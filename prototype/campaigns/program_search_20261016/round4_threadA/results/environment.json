@@ -1,0 +1,7 @@
+{
+  "arithmetic": "integers, rational, exact algebraic",
+  "numpy": "2.3.5",
+  "python": "<local-python>",
+  "sympy": "1.14.0",
+  "version": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]"
+}

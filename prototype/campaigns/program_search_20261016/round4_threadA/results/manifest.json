@@ -1,0 +1,141 @@
+{
+  "files": [
+    {
+      "bytes": 7822,
+      "path": "results/a13_independent_replay.json",
+      "sha256": "0557dc3e13572ab15b6c235f58ce39a9c057d25ad3fe812c6fd9d0d964b6516d"
+    },
+    {
+      "bytes": 86653,
+      "path": "results/all_orders_through_60_bounds.json",
+      "sha256": "daead0e3c9eb7ad790c455842e7197ab3a4dc5ecc73212a97dcc9202d5753586"
+    },
+    {
+      "bytes": 39850,
+      "path": "results/arithmetic_cards.json",
+      "sha256": "beba9bd849e8e15d410acaa946508fdaf2ab6a74dacb278bed2ab515fb64249b"
+    },
+    {
+      "bytes": 520,
+      "path": "results/coverage.json",
+      "sha256": "031b589bc067d61cb809b5ee6411cacaebe1946e7f8bddd185b8f516a389a2f3"
+    },
+    {
+      "bytes": 659805,
+      "path": "results/electric_walls.json",
+      "sha256": "80a2a03bdff1f1aeb4cf5dd7eca12f6b1bc9aff28c29ec590b50da24125ce796"
+    },
+    {
+      "bytes": 239,
+      "path": "results/environment.json",
+      "sha256": "4def9693e740b0ac7adfa8cc933e6afb446b08b1e6273875e562c0f6b8b918b3"
+    },
+    {
+      "bytes": 93876,
+      "path": "results/fiber_patterns.json",
+      "sha256": "ece1b9d66b777c454a32ce6dba9312ea7dcc74cd316e80fbe5a18023261694dc"
+    },
+    {
+      "bytes": 9734,
+      "path": "results/fiber_products.json",
+      "sha256": "6b929539e640315b0c17b20985f1952ffcf1c6cb85dec597e930bcb743e9f633"
+    },
+    {
+      "bytes": 43875,
+      "path": "results/groups.json",
+      "sha256": "b8e08b27c7ee67aba2eba410ac85a95f8e98d249ac9c6d9442349b79e965c1f2"
+    },
+    {
+      "bytes": 5647,
+      "path": "results/literature.json",
+      "sha256": "13c734e9ccfbfbc52ce7934e50413c0ee8b2cdd05d2c03f60c967fad585c4a37"
+    },
+    {
+      "bytes": 144828,
+      "path": "results/magnetic_walls.json",
+      "sha256": "ca2eebdd91da700ca4d86f3d34ec34c9d0733217b735df414347abb4ec727a9f"
+    },
+    {
+      "bytes": 65911,
+      "path": "results/minimal_extension_ranks.json",
+      "sha256": "9a1595f036b396de6ca35206a0e7f02ded0c00d94a09cc5fa852e4b93704cd23"
+    },
+    {
+      "bytes": 33509,
+      "path": "results/pointed_boundaries.json",
+      "sha256": "5118d83d70fe2803c7e8c21d04f3b5b17abc4c31e03693aafaf3ab1571eb3907"
+    },
+    {
+      "bytes": 15524,
+      "path": "results/quantum_and_neargroup_checks.json",
+      "sha256": "2b60ba3caa285d2c2c22cd7b0b542bbb0564612a6d1eb2fcb9b3a710831fc39a"
+    },
+    {
+      "bytes": 20799,
+      "path": "results/ring_canon.json",
+      "sha256": "c66a7b84703eeaae78f75f36778f202aee3342f2212c6d51a5772984a5321c75"
+    },
+    {
+      "bytes": 2885,
+      "path": "results/s4_center_multiplicity.json",
+      "sha256": "22c36f33253b1103b9a95a3a87fa78fee0a637c74655fb41e8e6c7b497357bbd"
+    },
+    {
+      "bytes": 295,
+      "path": "results/s6_wall_replay.json",
+      "sha256": "d8aaadc91ea921d20f18afdab642e128bdda712e92fb66d3197f8fced17dc7ad"
+    },
+    {
+      "bytes": 38324,
+      "path": "results/schur_frobenius_ring.json",
+      "sha256": "ce3bb06a3bd6946b1442a165a993f90538a1b71ebc6f2c627ce7d5cfb403e0cd"
+    },
+    {
+      "bytes": 2226,
+      "path": "results/sequential_condensations.json",
+      "sha256": "36eef2c8817ec8d0006d7b43fe76f5a7389389c2b1899207cd182c95849d0ff6"
+    },
+    {
+      "bytes": 2506,
+      "path": "results/small_categories.json",
+      "sha256": "6d96f2877bea8f5b7c4597beca9c721e16ace0e7396893ec44cba3399a5ee4bb"
+    },
+    {
+      "bytes": 511,
+      "path": "results/symmetric_double_dimensions.json",
+      "sha256": "c7dbe33b1ed6925c094f94185a3faccd6eab05bb439ffb308f194e0333cd3810"
+    },
+    {
+      "bytes": 9753,
+      "path": "results/symmetric_families.json",
+      "sha256": "1366c09d7594d4553948254fce5d28e1123732e0dc58b1c1608626ffbfd0c343"
+    },
+    {
+      "bytes": 29427,
+      "path": "results/twisted_doubles.json",
+      "sha256": "e41f91deffeaa8eca5e6c658a9a611f9ba6d07de3125c6fa51f7cf6ae82ee782"
+    }
+  ],
+  "scripts": [
+    {
+      "path": "scripts/audit_records.py",
+      "sha256": "a0ddb741c485206cc78ba9506f5939e220b0c9f82ea6251e12312929052b0ffd"
+    },
+    {
+      "path": "scripts/deeper_checks.py",
+      "sha256": "f2fdc23e49943ba7ef9bd964b387148b86518fa9faafd29289b9ae120640902a"
+    },
+    {
+      "path": "scripts/exact_groups.py",
+      "sha256": "9cb4940c65529d6616a7d8f549a22df3bf56637083e926a1907f9d3ec8670536"
+    },
+    {
+      "path": "scripts/schur_ring.py",
+      "sha256": "254e8aebbcf69375da60a6cec760177052d1edfc177727822082fa31076e056f"
+    },
+    {
+      "path": "scripts/search.py",
+      "sha256": "ba8bb2f97e66d609609b10bab96917ee0b0311216848eae05807ba4925ae7033"
+    }
+  ]
+}

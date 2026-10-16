@@ -1,0 +1,30 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,geometry}
+\geometry{margin=0.85in}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Vec}{\operatorname{Vec}}
+\newcommand{\rk}{\operatorname{rk}}
+\newtheorem{proposition}{Proposition}
+\title{A419: independent decision audit}
+\author{}\date{16 October 2026}
+\begin{document}\maketitle
+\noindent\textbf{Decision.} No categorical counterexample was found. A419 survives the completed tests and is proved in substantial cases, but is not proved generally. Write
+\[
+c=(5+\sqrt5)/2,\qquad \FPdim(\mathcal C)\le c^{\rk(\mathcal C)-1}.
+\]
+Here $D=\FPdim(\mathcal C)$ and $r=\rk(\mathcal C)$. The exact threshold is $\log c=1.28593078127665\ldots$, slightly below the prompt's $1.2861$. Define $a(G)=\log|G|/(k(G)-1)$ and $R(\mathcal C)=D/c^{r-1}$. All certified comparisons use the exact base.
+
+The report distinguishes proofs, reproduced computations, literature facts, and unresolved checks. Classification inputs are not re-proved. In particular, the rank-four maximum and the radical-free group theorem are supplied as verified by the main workflow; their primary sources were inaccessible here. Conclusions using them are expressly conditional on those supplied facts. Inputs remain unchanged.
+
+\section{Immediate distinctions}
+For $\Rep(G)$ the required bound is $|G|\le c^{k(G)-1}$. For $\Vec_G^\omega$, rank and dimension both equal $|G|$, so the claim follows immediately from $n\le c^{n-1}$ and does not require a bound on conjugacy classes. An unbounded ratio $\log|G|/(k(G)-1)$ would refute the conjecture; a finite search cannot bound its supremum.
+
+\input{sections/audit.tex}
+\input{sections/groups.tex}
+\input{sections/categories.tex}
+\input{sections/proofs.tex}
+\input{sections/literature.tex}
+
+\noindent\textbf{Verdict: SURVIVES, with proved cases and the exact evidence above. No categorical counterexample, general proof, global extremizer, or novelty certificate is claimed.}
+\end{document}

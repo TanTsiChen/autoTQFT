@@ -1,0 +1,7 @@
+{
+  "status": "not compiled",
+  "command": "pdflatex -interaction=nonstopmode -halt-on-error -output-directory=results FLAGSHIP.tex",
+  "environment": "<local-python-env>",
+  "engine": "/Applications/MiKTeX Console.app/Contents/bin/miktex-pdftex",
+  "outcome": "Engine produced no output or artifact and was interrupted; exit 130. TeX source is delivered; no PDF compilation success is claimed."
+}

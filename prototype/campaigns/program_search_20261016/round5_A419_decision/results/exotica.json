@@ -1,0 +1,447 @@
+{
+  "distinction": "Izumi--Xu 2221 is C3+3; it is different from 2D2.",
+  "extended_haagerup": {
+    "fusion_matrix": [
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    ],
+    "generating_dimension_polynomial": "t**3 - 5*t**2 + 4*t + 5",
+    "global_dimension_polynomial": "125*t**2 - 200*t - 180",
+    "root_interval": [
+      "1345593723341224412/398434379432749049",
+      "1055373290358604457/312499229685613416"
+    ],
+    "simple_dimension_polynomials": [
+      "1",
+      "t",
+      "t**2 - t - 1",
+      "3*t**2 - 5*t - 4",
+      "4*t**2 - 7*t - 6",
+      "2*t**2 - 3*t - 4"
+    ]
+  },
+  "rows": [
+    {
+      "candidate_pass": true,
+      "dimension": "1",
+      "dimension_float": 1.0,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Vec",
+      "rank": 1,
+      "ratio": 1.0,
+      "scope": "realized category; existence is a literature input",
+      "source": "rank-one classification"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "sqrt(5)/2 + 5/2",
+      "dimension_float": 3.618033988749895,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Fibonacci",
+      "rank": 2,
+      "ratio": 1.0,
+      "scope": "realized category; existence is a literature input",
+      "source": "Ostrik rank two"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "sqrt(5)/2 + 5/2",
+      "dimension_float": 3.618033988749895,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C1+1",
+      "rank": 2,
+      "ratio": 1.0,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "2*sqrt(3) + 6",
+      "dimension_float": 9.464101615137755,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C2+2",
+      "rank": 3,
+      "ratio": 0.7229930287999692,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "3*sqrt(21)/2 + 21/2",
+      "dimension_float": 17.37386354243376,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C3+3",
+      "rank": 4,
+      "ratio": 0.36684151547177685,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "8*sqrt(2) + 16",
+      "dimension_float": 27.31370849898476,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C4+4",
+      "rank": 5,
+      "ratio": 0.15940065457724628,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "15*sqrt(5)/2 + 45/2",
+      "dimension_float": 39.270509831248425,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C5+5",
+      "rank": 6,
+      "ratio": 0.06334368540005048,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "6*sqrt(15) + 30",
+      "dimension_float": 53.237900077244504,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C6+6",
+      "rank": 7,
+      "ratio": 0.023734771895683786,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "7*sqrt(77)/2 + 77/2",
+      "dimension_float": 69.21237535587242,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C7+7",
+      "rank": 8,
+      "ratio": 0.008528551130249081,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "16*sqrt(6) + 48",
+      "dimension_float": 87.19183588453085,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C8+8",
+      "rank": 9,
+      "ratio": 0.0029695776286430197,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "27*sqrt(13)/2 + 117/2",
+      "dimension_float": 107.17494221876386,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C9+9",
+      "rank": 10,
+      "ratio": 0.001008879915436559,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "10*sqrt(35) + 70",
+      "dimension_float": 129.16079783099616,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C10+10",
+      "rank": 11,
+      "ratio": 0.0003360503057141244,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "11*sqrt(165)/2 + 165/2",
+      "dimension_float": 153.14877918265822,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C11+11",
+      "rank": 12,
+      "ratio": 0.00011013224002381104,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "48*sqrt(3) + 96",
+      "dimension_float": 179.1384387633061,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C12+12",
+      "rank": 13,
+      "ratio": 3.560549893789361e-05,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "13*sqrt(221)/2 + 221/2",
+      "dimension_float": 207.1294468575703,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C13+13",
+      "rank": 14,
+      "ratio": 1.137882698303152e-05,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "12*sqrt(3) + 24",
+      "dimension_float": 44.78460969082653,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C3+6",
+      "rank": 4,
+      "ratio": 0.9456074090065891,
+      "scope": "realized category; existence is a literature input",
+      "source": "Izumi near-group; rank-four maximum supplied by user"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "9*sqrt(13)/2 + 39/2",
+      "dimension_float": 35.72498073958795,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup H1",
+      "rank": 4,
+      "ratio": 0.7543173136304405,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Snyder arXiv:1102.2631, Theorem 1.5"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "9*sqrt(13)/2 + 39/2",
+      "dimension_float": 35.72498073958795,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup H2",
+      "rank": 6,
+      "ratio": 0.05762471510086279,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Snyder arXiv:1102.2631, Theorem 1.5"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "9*sqrt(13)/2 + 39/2",
+      "dimension_float": 35.72498073958795,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup H3",
+      "rank": 6,
+      "ratio": 0.05762471510086279,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Snyder arXiv:1102.2631, Theorem 1.5"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "8*sqrt(5) + 20",
+      "dimension_float": 37.88854381999832,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "2D2",
+      "rank": 4,
+      "ratio": 0.8,
+      "scope": "realized category; existence is a literature input",
+      "source": "Edie-Michell--Izumi--Penneys arXiv:2108.01564, Theorem 3.1, m=2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "16*sqrt(5) + 40",
+      "dimension_float": 75.77708763999664,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup--Izumi C4",
+      "rank": 8,
+      "ratio": 0.00933747416002019,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Izumi arXiv:1501.07679, introduction and Section 7"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "16*sqrt(5) + 40",
+      "dimension_float": 75.77708763999664,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup--Izumi C2 x C2",
+      "rank": 8,
+      "ratio": 0.00933747416002019,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Izumi arXiv:1501.07679, introduction and Section 7"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "48*sqrt(5) + 120",
+      "dimension_float": 227.3312629199899,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "4442 even part",
+      "rank": 8,
+      "ratio": 0.028012422480060566,
+      "scope": "Z3 action fixes 1 and rho and cycles each remaining three-element orbit; cyclic stabilizers have trivial H2, so rank = 3+1+3+1 = 8. Self-dual subfactor.",
+      "source": "Grossman--Izumi arXiv:1501.07679, Section 7"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH1",
+      "rank": 6,
+      "ratio": 0.4321886287493869,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH2",
+      "rank": 9,
+      "ratio": 0.009125473510993458,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH3",
+      "rank": 9,
+      "ratio": 0.009125473510993458,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH4",
+      "rank": 8,
+      "ratio": 0.03301627332621117,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH5",
+      "rank": 8,
+      "ratio": 0.03301627332621117,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH6",
+      "rank": 8,
+      "ratio": 0.03301627332621117,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH1",
+      "rank": 6,
+      "ratio": 0.9198132452740546,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH2",
+      "rank": 8,
+      "ratio": 0.07026747927846906,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH3",
+      "rank": 8,
+      "ratio": 0.07026747927846906,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH4",
+      "rank": 8,
+      "ratio": 0.07026747927846906,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    }
+  ],
+  "unresolved": "No claim to enumerate every quadratic category or all higher-multiplicity near-group realizations."
+}

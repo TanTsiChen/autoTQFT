@@ -1,0 +1,3 @@
+Fiber formulas and chains checked
+Twists and S6 witness checked
+Multiplicity-free tensors checked

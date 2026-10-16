@@ -1,0 +1,3192 @@
+{
+  "all_rows": [
+    {
+      "candidate_pass": true,
+      "dimension": "1",
+      "dimension_float": 1.0,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Vec",
+      "rank": 1,
+      "ratio": 1.0,
+      "scope": "realized category; existence is a literature input",
+      "source": "rank-one classification"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "sqrt(5)/2 + 5/2",
+      "dimension_float": 3.618033988749895,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Fibonacci",
+      "rank": 2,
+      "ratio": 1.0,
+      "scope": "realized category; existence is a literature input",
+      "source": "Ostrik rank two"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "sqrt(5)/2 + 5/2",
+      "dimension_float": 3.618033988749895,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C1+1",
+      "rank": 2,
+      "ratio": 1.0,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "2*sqrt(3) + 6",
+      "dimension_float": 9.464101615137755,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C2+2",
+      "rank": 3,
+      "ratio": 0.7229930287999692,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "3*sqrt(21)/2 + 21/2",
+      "dimension_float": 17.37386354243376,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C3+3",
+      "rank": 4,
+      "ratio": 0.36684151547177685,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "8*sqrt(2) + 16",
+      "dimension_float": 27.31370849898476,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C4+4",
+      "rank": 5,
+      "ratio": 0.15940065457724628,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "15*sqrt(5)/2 + 45/2",
+      "dimension_float": 39.270509831248425,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C5+5",
+      "rank": 6,
+      "ratio": 0.06334368540005048,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "6*sqrt(15) + 30",
+      "dimension_float": 53.237900077244504,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C6+6",
+      "rank": 7,
+      "ratio": 0.023734771895683786,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "7*sqrt(77)/2 + 77/2",
+      "dimension_float": 69.21237535587242,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C7+7",
+      "rank": 8,
+      "ratio": 0.008528551130249081,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "16*sqrt(6) + 48",
+      "dimension_float": 87.19183588453085,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C8+8",
+      "rank": 9,
+      "ratio": 0.0029695776286430197,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "27*sqrt(13)/2 + 117/2",
+      "dimension_float": 107.17494221876386,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C9+9",
+      "rank": 10,
+      "ratio": 0.001008879915436559,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "10*sqrt(35) + 70",
+      "dimension_float": 129.16079783099616,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C10+10",
+      "rank": 11,
+      "ratio": 0.0003360503057141244,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "11*sqrt(165)/2 + 165/2",
+      "dimension_float": 153.14877918265822,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C11+11",
+      "rank": 12,
+      "ratio": 0.00011013224002381104,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "48*sqrt(3) + 96",
+      "dimension_float": 179.1384387633061,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C12+12",
+      "rank": 13,
+      "ratio": 3.560549893789361e-05,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "13*sqrt(221)/2 + 221/2",
+      "dimension_float": 207.1294468575703,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C13+13",
+      "rank": 14,
+      "ratio": 1.137882698303152e-05,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "12*sqrt(3) + 24",
+      "dimension_float": 44.78460969082653,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C3+6",
+      "rank": 4,
+      "ratio": 0.9456074090065891,
+      "scope": "realized category; existence is a literature input",
+      "source": "Izumi near-group; rank-four maximum supplied by user"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "9*sqrt(13)/2 + 39/2",
+      "dimension_float": 35.72498073958795,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup H1",
+      "rank": 4,
+      "ratio": 0.7543173136304405,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Snyder arXiv:1102.2631, Theorem 1.5"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "9*sqrt(13)/2 + 39/2",
+      "dimension_float": 35.72498073958795,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup H2",
+      "rank": 6,
+      "ratio": 0.05762471510086279,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Snyder arXiv:1102.2631, Theorem 1.5"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "9*sqrt(13)/2 + 39/2",
+      "dimension_float": 35.72498073958795,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup H3",
+      "rank": 6,
+      "ratio": 0.05762471510086279,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Snyder arXiv:1102.2631, Theorem 1.5"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "8*sqrt(5) + 20",
+      "dimension_float": 37.88854381999832,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "2D2",
+      "rank": 4,
+      "ratio": 0.8,
+      "scope": "realized category; existence is a literature input",
+      "source": "Edie-Michell--Izumi--Penneys arXiv:2108.01564, Theorem 3.1, m=2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "16*sqrt(5) + 40",
+      "dimension_float": 75.77708763999664,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup--Izumi C4",
+      "rank": 8,
+      "ratio": 0.00933747416002019,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Izumi arXiv:1501.07679, introduction and Section 7"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "16*sqrt(5) + 40",
+      "dimension_float": 75.77708763999664,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Haagerup--Izumi C2 x C2",
+      "rank": 8,
+      "ratio": 0.00933747416002019,
+      "scope": "realized category; existence is a literature input",
+      "source": "Grossman--Izumi arXiv:1501.07679, introduction and Section 7"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "48*sqrt(5) + 120",
+      "dimension_float": 227.3312629199899,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "4442 even part",
+      "rank": 8,
+      "ratio": 0.028012422480060566,
+      "scope": "Z3 action fixes 1 and rho and cycles each remaining three-element orbit; cyclic stabilizers have trivial H2, so rank = 3+1+3+1 = 8. Self-dual subfactor.",
+      "source": "Grossman--Izumi arXiv:1501.07679, Section 7"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH1",
+      "rank": 6,
+      "ratio": 0.4321886287493869,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH2",
+      "rank": 9,
+      "ratio": 0.009125473510993458,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH3",
+      "rank": 9,
+      "ratio": 0.009125473510993458,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH4",
+      "rank": 8,
+      "ratio": 0.03301627332621117,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH5",
+      "rank": 8,
+      "ratio": 0.03301627332621117,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "32*sqrt(17) + 136",
+      "dimension_float": 267.93938001976517,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Asaeda--Haagerup AH6",
+      "rank": 8,
+      "ratio": 0.03301627332621117,
+      "scope": "AH1--3 dimensions read explicitly; AH4--6 dimensions read in Lemma 3.4; completeness uses later classification, not independently re-proved",
+      "source": "Grossman--Snyder arXiv:1202.4396 Tables 1--3; Grossman--Izumi--Snyder arXiv:1501.07324 Lemma 3.4"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH1",
+      "rank": 6,
+      "ratio": 0.9198132452740546,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH2",
+      "rank": 8,
+      "ratio": 0.07026747927846906,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH3",
+      "rank": 8,
+      "ratio": 0.07026747927846906,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH4",
+      "rank": 8,
+      "ratio": 0.07026747927846906,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_1",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_2",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "7.236067977499789696409173668731276235440618359611525724270897245410521",
+      "dimension_float": 7.23606797749979,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_3",
+      "rank": 4,
+      "ratio": 0.15278640450004205
+    },
+    {
+      "dimension": "12.0",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_4",
+      "rank": 5,
+      "ratio": 0.0700310562001514
+    },
+    {
+      "dimension": "18.59179388647954474914444835006369868972187449569864544313864520557256",
+      "dimension_float": 18.591793886479543,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_5",
+      "rank": 6,
+      "ratio": 0.029988730679290573
+    },
+    {
+      "dimension": "27.31370849898476039041350979367758462855737500301558458541343790392586",
+      "dimension_float": 27.31370849898476,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_6",
+      "rank": 7,
+      "ratio": 0.012177126443905313
+    },
+    {
+      "dimension": "38.46884476685863703107802313456177772646448709613831854733198336899652",
+      "dimension_float": 38.46884476685864,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_7",
+      "rank": 8,
+      "ratio": 0.004740243458324421
+    },
+    {
+      "dimension": "52.36067977499789696409173668731276235440618359611525724270897245410521",
+      "dimension_float": 52.3606797749979,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_8",
+      "rank": 9,
+      "ratio": 0.0017832988800269187
+    },
+    {
+      "dimension": "69.29288063023195902562183322502405534688003665711087379249318882761695",
+      "dimension_float": 69.29288063023196,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A1_9",
+      "rank": 10,
+      "ratio": 0.0006522811592273916
+    },
+    {
+      "dimension": "3.0",
+      "dimension_float": 3.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A2_1",
+      "rank": 3,
+      "ratio": 0.22917960675006308
+    },
+    {
+      "dimension": "10.85410196624968454461376050309691435316092753941728858640634586811578",
+      "dimension_float": 10.854101966249685,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A2_2",
+      "rank": 6,
+      "ratio": 0.01750776405003785
+    },
+    {
+      "dimension": "36.0",
+      "dimension_float": 36.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A2_3",
+      "rank": 10,
+      "ratio": 0.00033888216969206247
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A3_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "24.0",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A3_2",
+      "rank": 10,
+      "ratio": 0.00022592144646137497
+    },
+    {
+      "dimension": "5.0",
+      "dimension_float": 5.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A4_1",
+      "rank": 5,
+      "ratio": 0.02917960675006309
+    },
+    {
+      "dimension": "6.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A5_1",
+      "rank": 6,
+      "ratio": 0.009678053940055519
+    },
+    {
+      "dimension": "7.0",
+      "dimension_float": 7.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A6_1",
+      "rank": 7,
+      "ratio": 0.003120773040047108
+    },
+    {
+      "dimension": "8.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A7_1",
+      "rank": 8,
+      "ratio": 0.0009857833760390322
+    },
+    {
+      "dimension": "9.0",
+      "dimension_float": 9.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A8_1",
+      "rank": 9,
+      "ratio": 0.0003065218020317979
+    },
+    {
+      "dimension": "9.999999999999999999999999999999999999999999999999999999999999999999998",
+      "dimension_float": 10.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "A9_1",
+      "rank": 10,
+      "ratio": 9.41339360255729e-05
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B2_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "20.0",
+      "dimension_float": 20.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B2_2",
+      "rank": 6,
+      "ratio": 0.032260179800185064
+    },
+    {
+      "dimension": "89.5692193816530550446587121961409368066273260914491350733393675068464",
+      "dimension_float": 89.56921938165306,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B2_3",
+      "rank": 10,
+      "ratio": 0.0008431503167133033
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B3_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "28.0",
+      "dimension_float": 28.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B3_2",
+      "rank": 7,
+      "ratio": 0.012483092160188431
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B4_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "36.0",
+      "dimension_float": 36.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B4_2",
+      "rank": 8,
+      "ratio": 0.004436025192175645
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B5_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "44.0",
+      "dimension_float": 44.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B5_2",
+      "rank": 9,
+      "ratio": 0.0014985510321554563
+    },
+    {
+      "dimension": "4.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B6_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "52.0",
+      "dimension_float": 52.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B6_2",
+      "rank": 10,
+      "ratio": 0.0004894964673329791
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B7_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B8_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "4.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B9_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "4.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B10_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "3.999999999999999999999999999999999999999999999999999999999999999999998",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B11_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "4.000000000000000000000000000000000000000000000000000000000000000000002",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "B12_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C2_1",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "20.0",
+      "dimension_float": 20.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C2_2",
+      "rank": 6,
+      "ratio": 0.032260179800185064
+    },
+    {
+      "dimension": "89.5692193816530550446587121961409368066273260914491350733393675068464",
+      "dimension_float": 89.56921938165306,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C2_3",
+      "rank": 10,
+      "ratio": 0.0008431503167133033
+    },
+    {
+      "dimension": "7.236067977499789696409173668731276235440618359611525724270897245410521",
+      "dimension_float": 7.23606797749979,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C3_1",
+      "rank": 4,
+      "ratio": 0.15278640450004205
+    },
+    {
+      "dimension": "89.5692193816530550446587121961409368066273260914491350733393675068464",
+      "dimension_float": 89.56921938165306,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C3_2",
+      "rank": 10,
+      "ratio": 0.0008431503167133033
+    },
+    {
+      "dimension": "12.0",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C4_1",
+      "rank": 5,
+      "ratio": 0.0700310562001514
+    },
+    {
+      "dimension": "18.59179388647954474914444835006369868972187449569864544313864520557256",
+      "dimension_float": 18.591793886479543,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C5_1",
+      "rank": 6,
+      "ratio": 0.029988730679290573
+    },
+    {
+      "dimension": "27.31370849898476039041350979367758462855737500301558458541343790392586",
+      "dimension_float": 27.31370849898476,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C6_1",
+      "rank": 7,
+      "ratio": 0.012177126443905313
+    },
+    {
+      "dimension": "38.46884476685863703107802313456177772646448709613831854733198336899652",
+      "dimension_float": 38.46884476685864,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C7_1",
+      "rank": 8,
+      "ratio": 0.004740243458324421
+    },
+    {
+      "dimension": "52.36067977499789696409173668731276235440618359611525724270897245410522",
+      "dimension_float": 52.3606797749979,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C8_1",
+      "rank": 9,
+      "ratio": 0.0017832988800269187
+    },
+    {
+      "dimension": "69.29288063023195902562183322502405534688003665711087379249318882761694",
+      "dimension_float": 69.29288063023196,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "C9_1",
+      "rank": 10,
+      "ratio": 0.0006522811592273916
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D4_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D5_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "3.999999999999999999999999999999999999999999999999999999999999999999999",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D6_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "4.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D7_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "4.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D8_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "4.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D9_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "3.999999999999999999999999999999999999999999999999999999999999999999999",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D10_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D11_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "D12_1",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "3.61803398874989484820458683436563811772030917980576286213544862270526",
+      "dimension_float": 3.618033988749895,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "G2_1",
+      "rank": 2,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "19.23442238342931851553901156728088886323224354806915927366599168449826",
+      "dimension_float": 19.23442238342932,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "G2_2",
+      "rank": 4,
+      "ratio": 0.40612640010254525
+    },
+    {
+      "dimension": "100.6170447970363200691744955341440891343367940560637049773760423010221",
+      "dimension_float": 100.61704479703631,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "G2_3",
+      "rank": 6,
+      "ratio": 0.16229619780578333
+    },
+    {
+      "dimension": "475.1510153071850974269392711717655736287309581430403323295384864560922",
+      "dimension_float": 475.1510153071851,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "G2_4",
+      "rank": 9,
+      "ratio": 0.01618268282768853
+    },
+    {
+      "dimension": "3.618033988749894848204586834365638117720309179805762862135448622705261",
+      "dimension_float": 3.618033988749895,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "F4_1",
+      "rank": 2,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "34.64644031511597951281091661251202767344001832855543689624659441380848",
+      "dimension_float": 34.64644031511598,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "F4_2",
+      "rank": 5,
+      "ratio": 0.20219390073692323
+    },
+    {
+      "dimension": "475.1510153071850974269392711717655736287309581430403323295384864560923",
+      "dimension_float": 475.1510153071851,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "F4_3",
+      "rank": 9,
+      "ratio": 0.01618268282768853
+    },
+    {
+      "dimension": "3.0",
+      "dimension_float": 3.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "E6_1",
+      "rank": 3,
+      "ratio": 0.22917960675006308
+    },
+    {
+      "dimension": "27.88769082971931712371667252509554803458281174354796816470796780835884",
+      "dimension_float": 27.88769082971932,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "E6_2",
+      "rank": 9,
+      "ratio": 0.0009497983608479123
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "E7_1",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "14.47213595499957939281834733746255247088123671922305144854179449082105",
+      "dimension_float": 14.47213595499958,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "E7_2",
+      "rank": 6,
+      "ratio": 0.023343685400050468
+    },
+    {
+      "dimension": "0.9999999999999999999999999999999999999999999999999999999999999999999998",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "E8_1",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "4.0",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "E8_2",
+      "rank": 3,
+      "ratio": 0.3055728090000841
+    },
+    {
+      "dimension": "34.64644031511597951281091661251202767344001832855543689624659441380847",
+      "dimension_float": 34.64644031511598,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "E8_3",
+      "rank": 5,
+      "ratio": 0.20219390073692323
+    },
+    {
+      "dimension": "499.2100642043229502293060781011398439737676426542196457012225409565239",
+      "dimension_float": 499.210064204323,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER",
+      "name": "E8_4",
+      "rank": 10,
+      "ratio": 0.004699260824713188
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A1_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A1_2)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "3.618033988749894848204586834365638117720309179805762862135448622705261",
+      "dimension_float": 3.618033988749895,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A1_3)",
+      "rank": 2,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "6.0",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_4)",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "9.295896943239772374572224175031849344860937247849322721569322602786279",
+      "dimension_float": 9.295896943239772,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_5)",
+      "rank": 3,
+      "ratio": 0.7101433352802681
+    },
+    {
+      "dimension": "13.65685424949238019520675489683879231427868750150779229270671895196293",
+      "dimension_float": 13.65685424949238,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_6)",
+      "rank": 4,
+      "ratio": 0.2883584930447292
+    },
+    {
+      "dimension": "19.23442238342931851553901156728088886323224354806915927366599168449826",
+      "dimension_float": 19.23442238342932,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_7)",
+      "rank": 4,
+      "ratio": 0.40612640010254525
+    },
+    {
+      "dimension": "26.1803398874989484820458683436563811772030917980576286213544862270526",
+      "dimension_float": 26.18033988749895,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_8)",
+      "rank": 5,
+      "ratio": 0.15278640450004205
+    },
+    {
+      "dimension": "34.64644031511597951281091661251202767344001832855543689624659441380848",
+      "dimension_float": 34.64644031511598,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_9)",
+      "rank": 5,
+      "ratio": 0.20219390073692323
+    },
+    {
+      "dimension": "44.7846096908265275223293560980704684033136630457245675366696837534232",
+      "dimension_float": 44.78460969082653,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_10)",
+      "rank": 6,
+      "ratio": 0.07223797804535871
+    },
+    {
+      "dimension": "56.74676504868587361434914053743100822252794167719284651255905149094067",
+      "dimension_float": 56.74676504868587,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_11)",
+      "rank": 6,
+      "ratio": 0.09153304217747318
+    },
+    {
+      "dimension": "70.68484275331227438931100169832717613034942900479125915173513214429601",
+      "dimension_float": 70.68484275331227,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_12)",
+      "rank": 7,
+      "ratio": 0.03151305022921516
+    },
+    {
+      "dimension": "86.75079175129219600292082959564750131201644804720454958838532355117135",
+      "dimension_float": 86.7507917512922,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_13)",
+      "rank": 7,
+      "ratio": 0.03867564744288196
+    },
+    {
+      "dimension": "105.0965694763527214226351724228873888927722610472560411672923770793581",
+      "dimension_float": 105.09656947635273,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_14)",
+      "rank": 8,
+      "ratio": 0.012950306383564961
+    },
+    {
+      "dimension": "125.8741392618740348498029275800719963165587942943415668049644748338419",
+      "dimension_float": 125.87413926187403,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_15)",
+      "rank": 8,
+      "ratio": 0.015510579244697184
+    },
+    {
+      "dimension": "149.2354686488686129191820033873756660970969541219356824332462699668615",
+      "dimension_float": 149.23546864886862,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_16)",
+      "rank": 9,
+      "ratio": 0.005082658308590121
+    },
+    {
+      "dimension": "175.3325282465599370776780446715982583324514818842303829476541980218707",
+      "dimension_float": 175.33252824655995,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_17)",
+      "rank": 9,
+      "ratio": 0.005971471390325184
+    },
+    {
+      "dimension": "204.3172909453070048642468582305390069251743554280163719240932956929138",
+      "dimension_float": 204.317290945307,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_18)",
+      "rank": 10,
+      "ratio": 0.0019233190794763896
+    },
+    {
+      "dimension": "236.3417313606646083726943871174607465859141894053033688039855857196202",
+      "dimension_float": 236.3417313606646,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A1_19)",
+      "rank": 10,
+      "ratio": 0.002224777742007794
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A2_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "3.618033988749894848204586834365638117720309179805762862135448622705261",
+      "dimension_float": 3.618033988749895,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A2_2)",
+      "rank": 2,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "12.0",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A2_3)",
+      "rank": 4,
+      "ratio": 0.2533747416002019
+    },
+    {
+      "dimension": "35.34242137665613719465550084916358806517471450239562957586756607214801",
+      "dimension_float": 35.342421376656134,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A2_4)",
+      "rank": 5,
+      "ratio": 0.20625559147316985
+    },
+    {
+      "dimension": "93.25483399593904156165403917471033851422950001206233834165375161570344",
+      "dimension_float": 93.25483399593904,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A2_5)",
+      "rank": 7,
+      "ratio": 0.04157531025551358
+    },
+    {
+      "dimension": "223.8532029733029193787730050810634991456454311829035236498694049502923",
+      "dimension_float": 223.85320297330293,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A2_6)",
+      "rank": 10,
+      "ratio": 0.0021072183087808482
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A3_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "6.000000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A3_2)",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "35.34242137665613719465550084916358806517471450239562957586756607214801",
+      "dimension_float": 35.342421376656134,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A3_3)",
+      "rank": 5,
+      "ratio": 0.20625559147316985
+    },
+    {
+      "dimension": "186.5096679918780831233080783494206770284590000241246766833075032314069",
+      "dimension_float": 186.50966799187808,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A3_4)",
+      "rank": 10,
+      "ratio": 0.0017556889154898294
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A4_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "9.29589694323977237457222417503184934486093724784932272156932260278628",
+      "dimension_float": 9.295896943239772,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A4_2)",
+      "rank": 3,
+      "ratio": 0.7101433352802681
+    },
+    {
+      "dimension": "93.25483399593904156165403917471033851422950001206233834165375161570344",
+      "dimension_float": 93.25483399593904,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A4_3)",
+      "rank": 7,
+      "ratio": 0.04157531025551358
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A5_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "13.65685424949238019520675489683879231427868750150779229270671895196293",
+      "dimension_float": 13.65685424949238,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A5_2)",
+      "rank": 4,
+      "ratio": 0.2883584930447292
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A6_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "19.23442238342931851553901156728088886323224354806915927366599168449826",
+      "dimension_float": 19.23442238342932,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A6_2)",
+      "rank": 4,
+      "ratio": 0.40612640010254525
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A7_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "26.18033988749894848204586834365638117720309179805762862135448622705261",
+      "dimension_float": 26.18033988749895,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A7_2)",
+      "rank": 5,
+      "ratio": 0.15278640450004205
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A8_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "34.64644031511597951281091661251202767344001832855543689624659441380848",
+      "dimension_float": 34.64644031511598,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(A8_2)",
+      "rank": 5,
+      "ratio": 0.20219390073692323
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A9_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A10_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A11_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(A12_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B2_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "10.0",
+      "dimension_float": 10.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B2_2)",
+      "rank": 4,
+      "ratio": 0.21114561800016823
+    },
+    {
+      "dimension": "44.7846096908265275223293560980704684033136630457245675366696837534232",
+      "dimension_float": 44.78460969082653,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B2_3)",
+      "rank": 6,
+      "ratio": 0.07223797804535871
+    },
+    {
+      "dimension": "172.8273999586690876333221401487730669584025504746817772537056485833039",
+      "dimension_float": 172.82739995866908,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B2_4)",
+      "rank": 9,
+      "ratio": 0.005886151786200168
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B3_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "14.0",
+      "dimension_float": 14.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B3_2)",
+      "rank": 5,
+      "ratio": 0.08170289890017665
+    },
+    {
+      "dimension": "105.0965694763527214226351724228873888927722610472560411672923770793581",
+      "dimension_float": 105.09656947635273,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B3_3)",
+      "rank": 8,
+      "ratio": 0.012950306383564961
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B4_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "18.0",
+      "dimension_float": 18.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B4_2)",
+      "rank": 6,
+      "ratio": 0.029034161820166556
+    },
+    {
+      "dimension": "204.3172909453070048642468582305390069251743554280163719240932956929138",
+      "dimension_float": 204.317290945307,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B4_3)",
+      "rank": 10,
+      "ratio": 0.0019233190794763896
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B5_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "22.0",
+      "dimension_float": 22.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B5_2)",
+      "rank": 7,
+      "ratio": 0.009808143840148054
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B6_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "26.0",
+      "dimension_float": 26.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B6_2)",
+      "rank": 8,
+      "ratio": 0.003203795972126855
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B7_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "30.00000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 30.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B7_2)",
+      "rank": 9,
+      "ratio": 0.0010217393401059929
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B8_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "34.0",
+      "dimension_float": 34.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(B8_2)",
+      "rank": 10,
+      "ratio": 0.0003200553824869479
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B9_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B10_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B11_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(B12_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "2.0",
+      "dimension_float": 2.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(C2_1)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "10.0",
+      "dimension_float": 10.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C2_2)",
+      "rank": 4,
+      "ratio": 0.21114561800016823
+    },
+    {
+      "dimension": "44.7846096908265275223293560980704684033136630457245675366696837534232",
+      "dimension_float": 44.78460969082653,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C2_3)",
+      "rank": 6,
+      "ratio": 0.07223797804535871
+    },
+    {
+      "dimension": "172.8273999586690876333221401487730669584025504746817772537056485833039",
+      "dimension_float": 172.82739995866908,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C2_4)",
+      "rank": 9,
+      "ratio": 0.005886151786200168
+    },
+    {
+      "dimension": "3.618033988749894848204586834365638117720309179805762862135448622705261",
+      "dimension_float": 3.618033988749895,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(C3_1)",
+      "rank": 2,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "44.7846096908265275223293560980704684033136630457245675366696837534232",
+      "dimension_float": 44.78460969082653,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C3_2)",
+      "rank": 6,
+      "ratio": 0.07223797804535871
+    },
+    {
+      "dimension": "537.4787420264981951144880135866174090427954320383300732138810571543681",
+      "dimension_float": 537.4787420264981,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C3_3)",
+      "rank": 10,
+      "ratio": 0.005059498951702778
+    },
+    {
+      "dimension": "6.0",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C4_1)",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "172.8273999586690876333221401487730669584025504746817772537056485833039",
+      "dimension_float": 172.82739995866908,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C4_2)",
+      "rank": 9,
+      "ratio": 0.005886151786200168
+    },
+    {
+      "dimension": "9.295896943239772374572224175031849344860937247849322721569322602786279",
+      "dimension_float": 9.295896943239772,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C5_1)",
+      "rank": 3,
+      "ratio": 0.7101433352802681
+    },
+    {
+      "dimension": "13.65685424949238019520675489683879231427868750150779229270671895196293",
+      "dimension_float": 13.65685424949238,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C6_1)",
+      "rank": 4,
+      "ratio": 0.2883584930447292
+    },
+    {
+      "dimension": "19.23442238342931851553901156728088886323224354806915927366599168449826",
+      "dimension_float": 19.23442238342932,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C7_1)",
+      "rank": 4,
+      "ratio": 0.40612640010254525
+    },
+    {
+      "dimension": "26.1803398874989484820458683436563811772030917980576286213544862270526",
+      "dimension_float": 26.18033988749895,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C8_1)",
+      "rank": 5,
+      "ratio": 0.15278640450004205
+    },
+    {
+      "dimension": "34.64644031511597951281091661251202767344001832855543689624659441380848",
+      "dimension_float": 34.64644031511598,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C9_1)",
+      "rank": 5,
+      "ratio": 0.20219390073692323
+    },
+    {
+      "dimension": "44.7846096908265275223293560980704684033136630457245675366696837534232",
+      "dimension_float": 44.78460969082653,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C10_1)",
+      "rank": 6,
+      "ratio": 0.07223797804535871
+    },
+    {
+      "dimension": "56.74676504868587361434914053743100822252794167719284651255905149094067",
+      "dimension_float": 56.74676504868587,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C11_1)",
+      "rank": 6,
+      "ratio": 0.09153304217747318
+    },
+    {
+      "dimension": "70.68484275331227438931100169832717613034942900479125915173513214429602",
+      "dimension_float": 70.68484275331227,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(C12_1)",
+      "rank": 7,
+      "ratio": 0.03151305022921516
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D4_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "8.0",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D4_2)",
+      "rank": 5,
+      "ratio": 0.04668737080010094
+    },
+    {
+      "dimension": "74.61773432443430645959100169368783304854847706096784121662313498343076",
+      "dimension_float": 74.61773432443431,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D4_3)",
+      "rank": 6,
+      "ratio": 0.12035907627943457
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D5_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "10.0",
+      "dimension_float": 10.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D5_2)",
+      "rank": 4,
+      "ratio": 0.21114561800016823
+    },
+    {
+      "dimension": "135.7789127164476293559922899406807669769043976767110288429498043852364",
+      "dimension_float": 135.77891271644762,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D5_3)",
+      "rank": 7,
+      "ratio": 0.06053359574462845
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D6_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "12.0",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D6_2)",
+      "rank": 6,
+      "ratio": 0.019356107880111037
+    },
+    {
+      "dimension": "223.6891444762122069745825176250868859430869261856071897706185441812748",
+      "dimension_float": 223.68914447621222,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D6_3)",
+      "rank": 8,
+      "ratio": 0.027563630003130415
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D7_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "14.0",
+      "dimension_float": 14.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D7_2)",
+      "rank": 5,
+      "ratio": 0.08170289890017665
+    },
+    {
+      "dimension": "343.2117411291533490075452961746030476494382503704607181702983598125288",
+      "dimension_float": 343.2117411291533,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D7_3)",
+      "rank": 9,
+      "ratio": 0.011689097929931
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D8_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "16.0",
+      "dimension_float": 16.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D8_2)",
+      "rank": 7,
+      "ratio": 0.007133195520107675
+    },
+    {
+      "dimension": "499.210064204322950229306078101139843973767642654219645701222540956524",
+      "dimension_float": 499.210064204323,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D8_3)",
+      "rank": 10,
+      "ratio": 0.004699260824713188
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D9_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "18.0",
+      "dimension_float": 18.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D9_2)",
+      "rank": 6,
+      "ratio": 0.029034161820166556
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D10_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "20.00000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 20.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D10_2)",
+      "rank": 8,
+      "ratio": 0.0024644584400975804
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D11_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "22.0",
+      "dimension_float": 22.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D11_2)",
+      "rank": 7,
+      "ratio": 0.009808143840148054
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(D12_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "24.00000000000000000000000000000000000000000000000000000000000000000001",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(D12_2)",
+      "rank": 9,
+      "ratio": 0.0008173914720847943
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(E6_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "9.295896943239772374572224175031849344860937247849322721569322602786279",
+      "dimension_float": 9.295896943239772,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(E6_2)",
+      "rank": 3,
+      "ratio": 0.7101433352802681
+    },
+    {
+      "dimension": "142.0820393249936908922752100619382870632185507883457717281269173623156",
+      "dimension_float": 142.0820393249937,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(E6_3)",
+      "rank": 8,
+      "ratio": 0.017507764050037854
+    },
+    {
+      "dimension": "1.0",
+      "dimension_float": 1.0,
+      "evidence": "OSTRIK_RANK_AT_MOST_TWO",
+      "name": "Ad(E7_1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "7.236067977499789696409173668731276235440618359611525724270897245410523",
+      "dimension_float": 7.23606797749979,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(E7_2)",
+      "rank": 4,
+      "ratio": 0.15278640450004205
+    },
+    {
+      "dimension": "100.6170447970363200691744955341440891343367940560637049773760423010221",
+      "dimension_float": 100.61704479703631,
+      "evidence": "EXACT_RATIONAL_SINE_UPPER_DIVIDED_BY_GRADING_ORDER",
+      "name": "Ad(E7_3)",
+      "rank": 6,
+      "ratio": 0.16229619780578333
+    },
+    {
+      "dimension": "7920",
+      "dimension_float": 7920.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(M11)",
+      "rank": 10,
+      "ratio": 0.07455407733225373
+    },
+    {
+      "dimension": "60",
+      "dimension_float": 60.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(A5)",
+      "rank": 5,
+      "ratio": 0.35015528100075705
+    },
+    {
+      "dimension": "360",
+      "dimension_float": 360.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(A6)",
+      "rank": 7,
+      "ratio": 0.1604968992024227
+    },
+    {
+      "dimension": "2520",
+      "dimension_float": 2520.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(A7)",
+      "rank": 9,
+      "ratio": 0.08582610456890341
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PSL(2,2))",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "12",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PSL(2,3))",
+      "rank": 4,
+      "ratio": 0.2533747416002019
+    },
+    {
+      "dimension": "24",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PGL(2,3))",
+      "rank": 5,
+      "ratio": 0.1400621124003028
+    },
+    {
+      "dimension": "60",
+      "dimension_float": 60.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PSL(2,4))",
+      "rank": 5,
+      "ratio": 0.35015528100075705
+    },
+    {
+      "dimension": "120",
+      "dimension_float": 120.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(PSL(2,4):2 field)",
+      "rank": 7,
+      "ratio": 0.05349896640080756
+    },
+    {
+      "dimension": "60",
+      "dimension_float": 60.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PSL(2,5))",
+      "rank": 5,
+      "ratio": 0.35015528100075705
+    },
+    {
+      "dimension": "120",
+      "dimension_float": 120.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PGL(2,5))",
+      "rank": 7,
+      "ratio": 0.05349896640080756
+    },
+    {
+      "dimension": "168",
+      "dimension_float": 168.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(PSL(2,7))",
+      "rank": 6,
+      "ratio": 0.27098551032155455
+    },
+    {
+      "dimension": "336",
+      "dimension_float": 336.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PGL(2,7))",
+      "rank": 9,
+      "ratio": 0.011443480609187122
+    },
+    {
+      "dimension": "504",
+      "dimension_float": 504.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PSL(2,8))",
+      "rank": 9,
+      "ratio": 0.01716522091378068
+    },
+    {
+      "dimension": "360",
+      "dimension_float": 360.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PSL(2,9))",
+      "rank": 7,
+      "ratio": 0.1604968992024227
+    },
+    {
+      "dimension": "660",
+      "dimension_float": 660.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PSL(2,11))",
+      "rank": 8,
+      "ratio": 0.08132712852322016
+    },
+    {
+      "dimension": "1092",
+      "dimension_float": 1092.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PSL(2,13))",
+      "rank": 9,
+      "ratio": 0.037191311979858144
+    },
+    {
+      "dimension": "168",
+      "dimension_float": 168.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(PSL(3,2))",
+      "rank": 6,
+      "ratio": 0.27098551032155455
+    },
+    {
+      "dimension": "20160",
+      "dimension_float": 20160.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(PSL(3,4))",
+      "rank": 10,
+      "ratio": 0.18977401502755498
+    },
+    {
+      "dimension": "2",
+      "dimension_float": 2.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_2:(1:1))",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "3",
+      "dimension_float": 3.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_3:(1:1))",
+      "rank": 3,
+      "ratio": 0.22917960675006308
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_3:(2:1))",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_4:(1:2))",
+      "rank": 5,
+      "ratio": 0.04668737080010094
+    },
+    {
+      "dimension": "4",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_4:(1:1))",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "24",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_4:(3:2))",
+      "rank": 5,
+      "ratio": 0.1400621124003028
+    },
+    {
+      "dimension": "12",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_4:(3:1))",
+      "rank": 4,
+      "ratio": 0.2533747416002019
+    },
+    {
+      "dimension": "5",
+      "dimension_float": 5.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_5:(1:1))",
+      "rank": 5,
+      "ratio": 0.02917960675006309
+    },
+    {
+      "dimension": "10",
+      "dimension_float": 10.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_5:(2:1))",
+      "rank": 4,
+      "ratio": 0.21114561800016823
+    },
+    {
+      "dimension": "20",
+      "dimension_float": 20.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_5:(4:1))",
+      "rank": 5,
+      "ratio": 0.11671842700025235
+    },
+    {
+      "dimension": "7",
+      "dimension_float": 7.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_7:(1:1))",
+      "rank": 7,
+      "ratio": 0.003120773040047108
+    },
+    {
+      "dimension": "14",
+      "dimension_float": 14.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_7:(2:1))",
+      "rank": 5,
+      "ratio": 0.08170289890017665
+    },
+    {
+      "dimension": "21",
+      "dimension_float": 21.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_7:(3:1))",
+      "rank": 5,
+      "ratio": 0.12255434835026496
+    },
+    {
+      "dimension": "42",
+      "dimension_float": 42.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_7:(6:1))",
+      "rank": 7,
+      "ratio": 0.018724638240282646
+    },
+    {
+      "dimension": "24",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_8:(1:3))",
+      "rank": 8,
+      "ratio": 0.0029573501281170964
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_8:(1:1))",
+      "rank": 8,
+      "ratio": 0.0009857833760390322
+    },
+    {
+      "dimension": "168",
+      "dimension_float": 168.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_8:(7:3))",
+      "rank": 8,
+      "ratio": 0.020701450896819677
+    },
+    {
+      "dimension": "56",
+      "dimension_float": 56.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_8:(7:1))",
+      "rank": 8,
+      "ratio": 0.006900483632273226
+    },
+    {
+      "dimension": "18",
+      "dimension_float": 18.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_9:(1:2))",
+      "rank": 9,
+      "ratio": 0.0006130436040635958
+    },
+    {
+      "dimension": "9",
+      "dimension_float": 9.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_9:(1:1))",
+      "rank": 9,
+      "ratio": 0.0003065218020317979
+    },
+    {
+      "dimension": "36",
+      "dimension_float": 36.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_9:(2:2))",
+      "rank": 9,
+      "ratio": 0.0012260872081271915
+    },
+    {
+      "dimension": "18",
+      "dimension_float": 18.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_9:(2:1))",
+      "rank": 6,
+      "ratio": 0.029034161820166556
+    },
+    {
+      "dimension": "72",
+      "dimension_float": 72.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_9:(4:2))",
+      "rank": 9,
+      "ratio": 0.002452174416254383
+    },
+    {
+      "dimension": "36",
+      "dimension_float": 36.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_9:(4:1))",
+      "rank": 6,
+      "ratio": 0.05806832364033311
+    },
+    {
+      "dimension": "144",
+      "dimension_float": 144.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_9:(8:2))",
+      "rank": 9,
+      "ratio": 0.004904348832508766
+    },
+    {
+      "dimension": "72",
+      "dimension_float": 72.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_9:(8:1))",
+      "rank": 9,
+      "ratio": 0.002452174416254383
+    },
+    {
+      "dimension": "22",
+      "dimension_float": 22.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_11:(2:1))",
+      "rank": 7,
+      "ratio": 0.009808143840148054
+    },
+    {
+      "dimension": "55",
+      "dimension_float": 55.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_11:(5:1))",
+      "rank": 7,
+      "ratio": 0.024520359600370134
+    },
+    {
+      "dimension": "26",
+      "dimension_float": 26.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_13:(2:1))",
+      "rank": 8,
+      "ratio": 0.003203795972126855
+    },
+    {
+      "dimension": "39",
+      "dimension_float": 39.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_13:(3:1))",
+      "rank": 7,
+      "ratio": 0.01738716408026246
+    },
+    {
+      "dimension": "52",
+      "dimension_float": 52.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_13:(4:1))",
+      "rank": 7,
+      "ratio": 0.023182885440349944
+    },
+    {
+      "dimension": "78",
+      "dimension_float": 78.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_13:(6:1))",
+      "rank": 8,
+      "ratio": 0.009611387916380564
+    },
+    {
+      "dimension": "96",
+      "dimension_float": 96.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_16:(3:2))",
+      "rank": 10,
+      "ratio": 0.0009036857858454999
+    },
+    {
+      "dimension": "48",
+      "dimension_float": 48.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_16:(3:1))",
+      "rank": 8,
+      "ratio": 0.005914700256234193
+    },
+    {
+      "dimension": "160",
+      "dimension_float": 160.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_16:(5:2))",
+      "rank": 10,
+      "ratio": 0.0015061429764091664
+    },
+    {
+      "dimension": "80",
+      "dimension_float": 80.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_16:(5:1))",
+      "rank": 8,
+      "ratio": 0.009857833760390322
+    },
+    {
+      "dimension": "34",
+      "dimension_float": 34.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_17:(2:1))",
+      "rank": 10,
+      "ratio": 0.0003200553824869479
+    },
+    {
+      "dimension": "68",
+      "dimension_float": 68.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_17:(4:1))",
+      "rank": 8,
+      "ratio": 0.008379158696331773
+    },
+    {
+      "dimension": "136",
+      "dimension_float": 136.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_17:(8:1))",
+      "rank": 10,
+      "ratio": 0.0012802215299477916
+    },
+    {
+      "dimension": "57",
+      "dimension_float": 57.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_19:(3:1))",
+      "rank": 9,
+      "ratio": 0.0019413047462013865
+    },
+    {
+      "dimension": "114",
+      "dimension_float": 114.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_19:(6:1))",
+      "rank": 9,
+      "ratio": 0.003882609492402773
+    },
+    {
+      "dimension": "100",
+      "dimension_float": 100.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_25:(4:1))",
+      "rank": 10,
+      "ratio": 0.000941339360255729
+    },
+    {
+      "dimension": "150",
+      "dimension_float": 150.0,
+      "evidence": "EXACT_AFFINE_SEMILINEAR_ACTION",
+      "name": "Rep(F_25:(6:1))",
+      "rank": 10,
+      "ratio": 0.0014120090403835935
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(SL(2,2))",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PGL(2,2))",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "2",
+      "dimension_float": 2.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(2:1))",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "24",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(SL(2,3))",
+      "rank": 7,
+      "ratio": 0.010699793280161513
+    },
+    {
+      "dimension": "3",
+      "dimension_float": 3.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(3:1))",
+      "rank": 3,
+      "ratio": 0.22917960675006308
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(3:2))",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "60",
+      "dimension_float": 60.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(SL(2,4))",
+      "rank": 5,
+      "ratio": 0.35015528100075705
+    },
+    {
+      "dimension": "60",
+      "dimension_float": 60.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PGL(2,4))",
+      "rank": 5,
+      "ratio": 0.35015528100075705
+    },
+    {
+      "dimension": "4",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(4:1))",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "12",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(4:3))",
+      "rank": 4,
+      "ratio": 0.2533747416002019
+    },
+    {
+      "dimension": "120",
+      "dimension_float": 120.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(SL(2,5))",
+      "rank": 9,
+      "ratio": 0.0040869573604239715
+    },
+    {
+      "dimension": "5",
+      "dimension_float": 5.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(5:1))",
+      "rank": 5,
+      "ratio": 0.02917960675006309
+    },
+    {
+      "dimension": "10",
+      "dimension_float": 10.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(5:2))",
+      "rank": 4,
+      "ratio": 0.21114561800016823
+    },
+    {
+      "dimension": "20",
+      "dimension_float": 20.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(5:4))",
+      "rank": 5,
+      "ratio": 0.11671842700025235
+    },
+    {
+      "dimension": "7",
+      "dimension_float": 7.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(7:1))",
+      "rank": 7,
+      "ratio": 0.003120773040047108
+    },
+    {
+      "dimension": "14",
+      "dimension_float": 14.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(7:2))",
+      "rank": 5,
+      "ratio": 0.08170289890017665
+    },
+    {
+      "dimension": "21",
+      "dimension_float": 21.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(7:3))",
+      "rank": 5,
+      "ratio": 0.12255434835026496
+    },
+    {
+      "dimension": "42",
+      "dimension_float": 42.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(7:6))",
+      "rank": 7,
+      "ratio": 0.018724638240282646
+    },
+    {
+      "dimension": "504",
+      "dimension_float": 504.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(SL(2,8))",
+      "rank": 9,
+      "ratio": 0.01716522091378068
+    },
+    {
+      "dimension": "504",
+      "dimension_float": 504.0,
+      "evidence": "EXACT_STANDARD_RANK_ONE_CLASS_FORMULA",
+      "name": "Rep(PGL(2,8))",
+      "rank": 9,
+      "ratio": 0.01716522091378068
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(8:1))",
+      "rank": 8,
+      "ratio": 0.0009857833760390322
+    },
+    {
+      "dimension": "56",
+      "dimension_float": 56.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(8:7))",
+      "rank": 8,
+      "ratio": 0.006900483632273226
+    },
+    {
+      "dimension": "9",
+      "dimension_float": 9.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(9:1))",
+      "rank": 9,
+      "ratio": 0.0003065218020317979
+    },
+    {
+      "dimension": "18",
+      "dimension_float": 18.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(9:2))",
+      "rank": 6,
+      "ratio": 0.029034161820166556
+    },
+    {
+      "dimension": "36",
+      "dimension_float": 36.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(9:4))",
+      "rank": 6,
+      "ratio": 0.05806832364033311
+    },
+    {
+      "dimension": "72",
+      "dimension_float": 72.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(9:8))",
+      "rank": 9,
+      "ratio": 0.002452174416254383
+    },
+    {
+      "dimension": "22",
+      "dimension_float": 22.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(11:2))",
+      "rank": 7,
+      "ratio": 0.009808143840148054
+    },
+    {
+      "dimension": "55",
+      "dimension_float": 55.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(11:5))",
+      "rank": 7,
+      "ratio": 0.024520359600370134
+    },
+    {
+      "dimension": "26",
+      "dimension_float": 26.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(13:2))",
+      "rank": 8,
+      "ratio": 0.003203795972126855
+    },
+    {
+      "dimension": "39",
+      "dimension_float": 39.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(13:3))",
+      "rank": 7,
+      "ratio": 0.01738716408026246
+    },
+    {
+      "dimension": "52",
+      "dimension_float": 52.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(13:4))",
+      "rank": 7,
+      "ratio": 0.023182885440349944
+    },
+    {
+      "dimension": "78",
+      "dimension_float": 78.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(13:6))",
+      "rank": 8,
+      "ratio": 0.009611387916380564
+    },
+    {
+      "dimension": "48",
+      "dimension_float": 48.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(16:3))",
+      "rank": 8,
+      "ratio": 0.005914700256234193
+    },
+    {
+      "dimension": "80",
+      "dimension_float": 80.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(16:5))",
+      "rank": 8,
+      "ratio": 0.009857833760390322
+    },
+    {
+      "dimension": "34",
+      "dimension_float": 34.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(17:2))",
+      "rank": 10,
+      "ratio": 0.0003200553824869479
+    },
+    {
+      "dimension": "68",
+      "dimension_float": 68.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(17:4))",
+      "rank": 8,
+      "ratio": 0.008379158696331773
+    },
+    {
+      "dimension": "136",
+      "dimension_float": 136.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(17:8))",
+      "rank": 10,
+      "ratio": 0.0012802215299477916
+    },
+    {
+      "dimension": "57",
+      "dimension_float": 57.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(19:3))",
+      "rank": 9,
+      "ratio": 0.0019413047462013865
+    },
+    {
+      "dimension": "114",
+      "dimension_float": 114.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(19:6))",
+      "rank": 9,
+      "ratio": 0.003882609492402773
+    },
+    {
+      "dimension": "100",
+      "dimension_float": 100.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(25:4))",
+      "rank": 10,
+      "ratio": 0.000941339360255729
+    },
+    {
+      "dimension": "150",
+      "dimension_float": 150.0,
+      "evidence": "EXACT_FROBENIUS_FORMULA",
+      "name": "Rep(Frob(25:6))",
+      "rank": 10,
+      "ratio": 0.0014120090403835935
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_EXTRASPECIAL_CLASS_FORMULA",
+      "name": "Rep(extraspecial(2^3))",
+      "rank": 5,
+      "ratio": 0.04668737080010094
+    },
+    {
+      "dimension": "1",
+      "dimension_float": 1.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C1)",
+      "rank": 1,
+      "ratio": 1.0
+    },
+    {
+      "dimension": "2",
+      "dimension_float": 2.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C2)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "3",
+      "dimension_float": 3.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C3)",
+      "rank": 3,
+      "ratio": 0.22917960675006308
+    },
+    {
+      "dimension": "4",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C4)",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "5",
+      "dimension_float": 5.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C5)",
+      "rank": 5,
+      "ratio": 0.02917960675006309
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C6)",
+      "rank": 6,
+      "ratio": 0.009678053940055519
+    },
+    {
+      "dimension": "7",
+      "dimension_float": 7.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C7)",
+      "rank": 7,
+      "ratio": 0.003120773040047108
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C8)",
+      "rank": 8,
+      "ratio": 0.0009857833760390322
+    },
+    {
+      "dimension": "9",
+      "dimension_float": 9.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C9)",
+      "rank": 9,
+      "ratio": 0.0003065218020317979
+    },
+    {
+      "dimension": "10",
+      "dimension_float": 10.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C10)",
+      "rank": 10,
+      "ratio": 9.41339360255729e-05
+    },
+    {
+      "dimension": "4",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_4)",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_6)",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_8)",
+      "rank": 5,
+      "ratio": 0.04668737080010094
+    },
+    {
+      "dimension": "10",
+      "dimension_float": 10.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_10)",
+      "rank": 4,
+      "ratio": 0.21114561800016823
+    },
+    {
+      "dimension": "12",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_12)",
+      "rank": 6,
+      "ratio": 0.019356107880111037
+    },
+    {
+      "dimension": "14",
+      "dimension_float": 14.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_14)",
+      "rank": 5,
+      "ratio": 0.08170289890017665
+    },
+    {
+      "dimension": "16",
+      "dimension_float": 16.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_16)",
+      "rank": 7,
+      "ratio": 0.007133195520107675
+    },
+    {
+      "dimension": "18",
+      "dimension_float": 18.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_18)",
+      "rank": 6,
+      "ratio": 0.029034161820166556
+    },
+    {
+      "dimension": "20",
+      "dimension_float": 20.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_20)",
+      "rank": 8,
+      "ratio": 0.0024644584400975804
+    },
+    {
+      "dimension": "22",
+      "dimension_float": 22.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_22)",
+      "rank": 7,
+      "ratio": 0.009808143840148054
+    },
+    {
+      "dimension": "24",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_24)",
+      "rank": 9,
+      "ratio": 0.0008173914720847943
+    },
+    {
+      "dimension": "26",
+      "dimension_float": 26.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_26)",
+      "rank": 8,
+      "ratio": 0.003203795972126855
+    },
+    {
+      "dimension": "28",
+      "dimension_float": 28.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_28)",
+      "rank": 10,
+      "ratio": 0.00026357502087160414
+    },
+    {
+      "dimension": "30",
+      "dimension_float": 30.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_30)",
+      "rank": 9,
+      "ratio": 0.0010217393401059929
+    },
+    {
+      "dimension": "34",
+      "dimension_float": 34.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(D_order_34)",
+      "rank": 10,
+      "ratio": 0.0003200553824869479
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(Dic2_order_8)",
+      "rank": 5,
+      "ratio": 0.04668737080010094
+    },
+    {
+      "dimension": "12",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(Dic3_order_12)",
+      "rank": 6,
+      "ratio": 0.019356107880111037
+    },
+    {
+      "dimension": "16",
+      "dimension_float": 16.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(Dic4_order_16)",
+      "rank": 7,
+      "ratio": 0.007133195520107675
+    },
+    {
+      "dimension": "20",
+      "dimension_float": 20.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(Dic5_order_20)",
+      "rank": 8,
+      "ratio": 0.0024644584400975804
+    },
+    {
+      "dimension": "24",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(Dic6_order_24)",
+      "rank": 9,
+      "ratio": 0.0008173914720847943
+    },
+    {
+      "dimension": "28",
+      "dimension_float": 28.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(Dic7_order_28)",
+      "rank": 10,
+      "ratio": 0.00026357502087160414
+    },
+    {
+      "dimension": "2",
+      "dimension_float": 2.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(S2)",
+      "rank": 2,
+      "ratio": 0.552786404500042
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(S3)",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "24",
+      "dimension_float": 24.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(S4)",
+      "rank": 5,
+      "ratio": 0.1400621124003028
+    },
+    {
+      "dimension": "120",
+      "dimension_float": 120.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(S5)",
+      "rank": 7,
+      "ratio": 0.05349896640080756
+    },
+    {
+      "dimension": "12",
+      "dimension_float": 12.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(AGL(1,4))",
+      "rank": 4,
+      "ratio": 0.2533747416002019
+    },
+    {
+      "dimension": "56",
+      "dimension_float": 56.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(AGL(1,8))",
+      "rank": 8,
+      "ratio": 0.006900483632273226
+    },
+    {
+      "dimension": "6",
+      "dimension_float": 6.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(AGL(1,3))",
+      "rank": 3,
+      "ratio": 0.45835921350012615
+    },
+    {
+      "dimension": "20",
+      "dimension_float": 20.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(AGL(1,5))",
+      "rank": 5,
+      "ratio": 0.11671842700025235
+    },
+    {
+      "dimension": "42",
+      "dimension_float": 42.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(AGL(1,7))",
+      "rank": 7,
+      "ratio": 0.018724638240282646
+    },
+    {
+      "dimension": "4",
+      "dimension_float": 4.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C2xC2)",
+      "rank": 4,
+      "ratio": 0.0844582472000673
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C2xC2xC2)",
+      "rank": 8,
+      "ratio": 0.0009857833760390322
+    },
+    {
+      "dimension": "9",
+      "dimension_float": 9.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C3xC3)",
+      "rank": 9,
+      "ratio": 0.0003065218020317979
+    },
+    {
+      "dimension": "8",
+      "dimension_float": 8.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(C4xC2)",
+      "rank": 8,
+      "ratio": 0.0009857833760390322
+    },
+    {
+      "dimension": "720",
+      "dimension_float": 720.0,
+      "evidence": "EXACT_SCHREIER_STABILIZER",
+      "name": "Rep(M22 stabilizer (orbit 616))",
+      "rank": 8,
+      "ratio": 0.0887205038435129
+    },
+    {
+      "dimension": "20160",
+      "dimension_float": 20160.0,
+      "evidence": "EXACT_SCHREIER_STABILIZER",
+      "name": "Rep(M22 stabilizer (orbit 22))",
+      "rank": 10,
+      "ratio": 0.18977401502755498
+    },
+    {
+      "dimension": "(sqrt(5)/2 + 5/2)(sqrt(5)/2 + 5/2)",
+      "dimension_float": 13.090169943749475,
+      "evidence": "PRODUCT_OF_CERTIFIED_PASSING_FACTORS",
+      "name": "Fibonacci x Fibonacci",
+      "rank": 4,
+      "ratio": 0.276393202250021
+    },
+    {
+      "dimension": "(sqrt(5)/2 + 5/2)(2*sqrt(3) + 6)",
+      "dimension_float": 34.241441316551175,
+      "evidence": "PRODUCT_OF_CERTIFIED_PASSING_FACTORS",
+      "name": "Fibonacci x C2+2",
+      "rank": 6,
+      "ratio": 0.05523175267447132
+    },
+    {
+      "dimension": "(sqrt(5)/2 + 5/2)(12*sqrt(3) + 24)",
+      "dimension_float": 162.0322400343083,
+      "evidence": "PRODUCT_OF_CERTIFIED_PASSING_FACTORS",
+      "name": "Fibonacci x C3+6",
+      "rank": 8,
+      "ratio": 0.019966086076023407
+    },
+    {
+      "dimension": "(2*sqrt(3) + 6)(2*sqrt(3) + 6)",
+      "dimension_float": 89.56921938165307,
+      "evidence": "PRODUCT_OF_CERTIFIED_PASSING_FACTORS",
+      "name": "C2+2 x C2+2",
+      "rank": 9,
+      "ratio": 0.003050546503493971
+    },
+    {
+      "dimension": "(sqrt(5)/2 + 5/2)(60)",
+      "dimension_float": 217.0820393249937,
+      "evidence": "PRODUCT_OF_CERTIFIED_PASSING_FACTORS",
+      "name": "Fibonacci x Rep(A5)",
+      "rank": 10,
+      "ratio": 0.0020434786802119857
+    }
+  ],
+  "maxima": [
+    {
+      "candidate_pass": true,
+      "dimension": "1",
+      "dimension_float": 1.0,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Vec",
+      "rank": 1,
+      "ratio": 1.0,
+      "scope": "realized category; existence is a literature input",
+      "source": "rank-one classification"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "sqrt(5)/2 + 5/2",
+      "dimension_float": 3.618033988749895,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "Fibonacci",
+      "rank": 2,
+      "ratio": 1.0,
+      "scope": "realized category; existence is a literature input",
+      "source": "Ostrik rank two"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "2*sqrt(3) + 6",
+      "dimension_float": 9.464101615137755,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C2+2",
+      "rank": 3,
+      "ratio": 0.7229930287999692,
+      "scope": "realized category; existence is a literature input",
+      "source": "Evans--Gannon Proposition 6 and Table 2"
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "12*sqrt(3) + 24",
+      "dimension_float": 44.78460969082653,
+      "evidence": "EXACT_SCALAR_FROM_LITERATURE_RULES",
+      "name": "C3+6",
+      "rank": 4,
+      "ratio": 0.9456074090065891,
+      "scope": "realized category; existence is a literature input",
+      "source": "Izumi near-group; rank-four maximum supplied by user"
+    },
+    {
+      "dimension": "60",
+      "dimension_float": 60.0,
+      "evidence": "EXACT_GAUNTLET_BURNSIDE",
+      "name": "Rep(A5)",
+      "rank": 5,
+      "ratio": 0.35015528100075705
+    },
+    {
+      "candidate_pass": true,
+      "dimension": "125*t**2 - 200*t - 180, t is the largest root of t**3 - 5*t**2 + 4*t + 5",
+      "dimension_float": 570.2468188157948,
+      "dimension_interval": [
+        "90526656662787085397591989806503588220/158749954713959838389582881410404401",
+        "55687891356988062831233671965360053645/97655768554101769254178284199189056"
+      ],
+      "evidence": "EXACT_ROOT_ISOLATION_FROM_FUSION_MATRIX",
+      "name": "Extended Haagerup EH1",
+      "rank": 6,
+      "ratio": 0.9198132452740546,
+      "source": "Grossman--Morrison--Penneys--Peters--Snyder arXiv:1810.06076, Sections 2.1--2.4; full Morita class in Theorem 1.1"
+    },
+    {
+      "dimension": "360",
+      "dimension_float": 360.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(A6)",
+      "rank": 7,
+      "ratio": 0.1604968992024227
+    },
+    {
+      "dimension": "720",
+      "dimension_float": 720.0,
+      "evidence": "EXACT_SCHREIER_STABILIZER",
+      "name": "Rep(M22 stabilizer (orbit 616))",
+      "rank": 8,
+      "ratio": 0.0887205038435129
+    },
+    {
+      "dimension": "2520",
+      "dimension_float": 2520.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(A7)",
+      "rank": 9,
+      "ratio": 0.08582610456890341
+    },
+    {
+      "dimension": "20160",
+      "dimension_float": 20160.0,
+      "evidence": "EXACT_COMPUTED_PERMUTATION_ORBITS",
+      "name": "Rep(PSL(3,4))",
+      "rank": 10,
+      "ratio": 0.18977401502755498
+    }
+  ],
+  "scope": "Observed records; global maxima only for ranks <=4, with rank-four theorem supplied by user."
+}

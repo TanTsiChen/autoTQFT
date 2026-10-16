@@ -1,0 +1,3467 @@
+[
+  {
+    "centralizer_rank": 2,
+    "extension_rank": 4,
+    "fixed": 0,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 3
+  },
+  {
+    "centralizer_rank": 2,
+    "extension_rank": 3,
+    "fixed": 1,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 4
+  },
+  {
+    "centralizer_rank": 4,
+    "extension_rank": 8,
+    "fixed": 0,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 6
+  },
+  {
+    "centralizer_rank": 4,
+    "extension_rank": 7,
+    "fixed": 1,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 7
+  },
+  {
+    "centralizer_rank": 4,
+    "extension_rank": 6,
+    "fixed": 2,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 8
+  },
+  {
+    "centralizer_rank": 6,
+    "extension_rank": 12,
+    "fixed": 0,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 9
+  },
+  {
+    "centralizer_rank": 6,
+    "extension_rank": 11,
+    "fixed": 1,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 10
+  },
+  {
+    "centralizer_rank": 6,
+    "extension_rank": 10,
+    "fixed": 2,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 11
+  },
+  {
+    "centralizer_rank": 6,
+    "extension_rank": 9,
+    "fixed": 3,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 12
+  },
+  {
+    "centralizer_rank": 8,
+    "extension_rank": 16,
+    "fixed": 0,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 12
+  },
+  {
+    "centralizer_rank": 8,
+    "extension_rank": 15,
+    "fixed": 1,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 13
+  },
+  {
+    "centralizer_rank": 8,
+    "extension_rank": 14,
+    "fixed": 2,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 14
+  },
+  {
+    "centralizer_rank": 8,
+    "extension_rank": 13,
+    "fixed": 3,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 15
+  },
+  {
+    "centralizer_rank": 8,
+    "extension_rank": 12,
+    "fixed": 4,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 16
+  },
+  {
+    "centralizer_rank": 10,
+    "extension_rank": 20,
+    "fixed": 0,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 15
+  },
+  {
+    "centralizer_rank": 10,
+    "extension_rank": 19,
+    "fixed": 1,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 16
+  },
+  {
+    "centralizer_rank": 10,
+    "extension_rank": 18,
+    "fixed": 2,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 17
+  },
+  {
+    "centralizer_rank": 10,
+    "extension_rank": 17,
+    "fixed": 3,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 18
+  },
+  {
+    "centralizer_rank": 10,
+    "extension_rank": 16,
+    "fixed": 4,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 19
+  },
+  {
+    "centralizer_rank": 10,
+    "extension_rank": 15,
+    "fixed": 5,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 20
+  },
+  {
+    "centralizer_rank": 12,
+    "extension_rank": 24,
+    "fixed": 0,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 18
+  },
+  {
+    "centralizer_rank": 12,
+    "extension_rank": 23,
+    "fixed": 1,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 19
+  },
+  {
+    "centralizer_rank": 12,
+    "extension_rank": 22,
+    "fixed": 2,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 20
+  },
+  {
+    "centralizer_rank": 12,
+    "extension_rank": 21,
+    "fixed": 3,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 21
+  },
+  {
+    "centralizer_rank": 12,
+    "extension_rank": 20,
+    "fixed": 4,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 22
+  },
+  {
+    "centralizer_rank": 12,
+    "extension_rank": 19,
+    "fixed": 5,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 23
+  },
+  {
+    "centralizer_rank": 12,
+    "extension_rank": 18,
+    "fixed": 6,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 24
+  },
+  {
+    "centralizer_rank": 14,
+    "extension_rank": 28,
+    "fixed": 0,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 21
+  },
+  {
+    "centralizer_rank": 14,
+    "extension_rank": 27,
+    "fixed": 1,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 22
+  },
+  {
+    "centralizer_rank": 14,
+    "extension_rank": 26,
+    "fixed": 2,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 23
+  },
+  {
+    "centralizer_rank": 14,
+    "extension_rank": 25,
+    "fixed": 3,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 24
+  },
+  {
+    "centralizer_rank": 14,
+    "extension_rank": 24,
+    "fixed": 4,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 25
+  },
+  {
+    "centralizer_rank": 14,
+    "extension_rank": 23,
+    "fixed": 5,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 26
+  },
+  {
+    "centralizer_rank": 14,
+    "extension_rank": 22,
+    "fixed": 6,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 27
+  },
+  {
+    "centralizer_rank": 14,
+    "extension_rank": 21,
+    "fixed": 7,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 28
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 32,
+    "fixed": 0,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 24
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 31,
+    "fixed": 1,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 25
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 30,
+    "fixed": 2,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 26
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 29,
+    "fixed": 3,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 27
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 28,
+    "fixed": 4,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 28
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 27,
+    "fixed": 5,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 29
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 26,
+    "fixed": 6,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 30
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 25,
+    "fixed": 7,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 31
+  },
+  {
+    "centralizer_rank": 16,
+    "extension_rank": 24,
+    "fixed": 8,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 32
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 36,
+    "fixed": 0,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 27
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 35,
+    "fixed": 1,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 28
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 34,
+    "fixed": 2,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 29
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 33,
+    "fixed": 3,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 30
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 32,
+    "fixed": 4,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 31
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 31,
+    "fixed": 5,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 32
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 30,
+    "fixed": 6,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 33
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 29,
+    "fixed": 7,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 34
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 28,
+    "fixed": 8,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 35
+  },
+  {
+    "centralizer_rank": 18,
+    "extension_rank": 27,
+    "fixed": 9,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 36
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 40,
+    "fixed": 0,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 30
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 39,
+    "fixed": 1,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 31
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 38,
+    "fixed": 2,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 32
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 37,
+    "fixed": 3,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 33
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 36,
+    "fixed": 4,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 34
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 35,
+    "fixed": 5,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 35
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 34,
+    "fixed": 6,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 36
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 33,
+    "fixed": 7,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 37
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 32,
+    "fixed": 8,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 38
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 31,
+    "fixed": 9,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 39
+  },
+  {
+    "centralizer_rank": 20,
+    "extension_rank": 30,
+    "fixed": 10,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 40
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 44,
+    "fixed": 0,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 33
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 43,
+    "fixed": 1,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 34
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 42,
+    "fixed": 2,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 35
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 41,
+    "fixed": 3,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 36
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 40,
+    "fixed": 4,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 37
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 39,
+    "fixed": 5,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 38
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 38,
+    "fixed": 6,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 39
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 37,
+    "fixed": 7,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 40
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 36,
+    "fixed": 8,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 41
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 35,
+    "fixed": 9,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 42
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 34,
+    "fixed": 10,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 43
+  },
+  {
+    "centralizer_rank": 22,
+    "extension_rank": 33,
+    "fixed": 11,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 44
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 48,
+    "fixed": 0,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 36
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 47,
+    "fixed": 1,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 37
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 46,
+    "fixed": 2,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 38
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 45,
+    "fixed": 3,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 39
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 44,
+    "fixed": 4,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 40
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 43,
+    "fixed": 5,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 41
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 42,
+    "fixed": 6,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 42
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 41,
+    "fixed": 7,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 43
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 40,
+    "fixed": 8,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 44
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 39,
+    "fixed": 9,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 45
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 38,
+    "fixed": 10,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 46
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 37,
+    "fixed": 11,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 47
+  },
+  {
+    "centralizer_rank": 24,
+    "extension_rank": 36,
+    "fixed": 12,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 48
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 52,
+    "fixed": 0,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 39
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 51,
+    "fixed": 1,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 40
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 50,
+    "fixed": 2,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 41
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 49,
+    "fixed": 3,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 42
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 48,
+    "fixed": 4,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 43
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 47,
+    "fixed": 5,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 44
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 46,
+    "fixed": 6,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 45
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 45,
+    "fixed": 7,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 46
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 44,
+    "fixed": 8,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 47
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 43,
+    "fixed": 9,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 48
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 42,
+    "fixed": 10,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 49
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 41,
+    "fixed": 11,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 50
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 40,
+    "fixed": 12,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 51
+  },
+  {
+    "centralizer_rank": 26,
+    "extension_rank": 39,
+    "fixed": 13,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 52
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 56,
+    "fixed": 0,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 42
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 55,
+    "fixed": 1,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 43
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 54,
+    "fixed": 2,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 44
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 53,
+    "fixed": 3,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 45
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 52,
+    "fixed": 4,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 46
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 51,
+    "fixed": 5,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 47
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 50,
+    "fixed": 6,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 48
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 49,
+    "fixed": 7,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 49
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 48,
+    "fixed": 8,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 50
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 47,
+    "fixed": 9,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 51
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 46,
+    "fixed": 10,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 52
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 45,
+    "fixed": 11,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 53
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 44,
+    "fixed": 12,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 54
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 43,
+    "fixed": 13,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 55
+  },
+  {
+    "centralizer_rank": 28,
+    "extension_rank": 42,
+    "fixed": 14,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 56
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 60,
+    "fixed": 0,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 45
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 59,
+    "fixed": 1,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 46
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 58,
+    "fixed": 2,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 47
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 57,
+    "fixed": 3,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 48
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 56,
+    "fixed": 4,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 49
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 55,
+    "fixed": 5,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 50
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 54,
+    "fixed": 6,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 51
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 53,
+    "fixed": 7,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 52
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 52,
+    "fixed": 8,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 53
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 51,
+    "fixed": 9,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 54
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 50,
+    "fixed": 10,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 55
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 49,
+    "fixed": 11,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 56
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 48,
+    "fixed": 12,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 57
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 47,
+    "fixed": 13,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 58
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 46,
+    "fixed": 14,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 59
+  },
+  {
+    "centralizer_rank": 30,
+    "extension_rank": 45,
+    "fixed": 15,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 60
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 64,
+    "fixed": 0,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 48
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 63,
+    "fixed": 1,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 49
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 62,
+    "fixed": 2,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 50
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 61,
+    "fixed": 3,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 51
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 60,
+    "fixed": 4,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 52
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 59,
+    "fixed": 5,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 53
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 58,
+    "fixed": 6,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 54
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 57,
+    "fixed": 7,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 55
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 56,
+    "fixed": 8,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 56
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 55,
+    "fixed": 9,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 57
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 54,
+    "fixed": 10,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 58
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 53,
+    "fixed": 11,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 59
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 52,
+    "fixed": 12,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 60
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 51,
+    "fixed": 13,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 61
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 50,
+    "fixed": 14,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 62
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 49,
+    "fixed": 15,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 63
+  },
+  {
+    "centralizer_rank": 32,
+    "extension_rank": 48,
+    "fixed": 16,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 64
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 68,
+    "fixed": 0,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 51
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 67,
+    "fixed": 1,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 52
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 66,
+    "fixed": 2,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 53
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 65,
+    "fixed": 3,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 54
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 64,
+    "fixed": 4,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 55
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 63,
+    "fixed": 5,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 56
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 62,
+    "fixed": 6,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 57
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 61,
+    "fixed": 7,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 58
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 60,
+    "fixed": 8,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 59
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 59,
+    "fixed": 9,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 60
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 58,
+    "fixed": 10,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 61
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 57,
+    "fixed": 11,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 62
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 56,
+    "fixed": 12,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 63
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 55,
+    "fixed": 13,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 64
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 54,
+    "fixed": 14,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 65
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 53,
+    "fixed": 15,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 66
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 52,
+    "fixed": 16,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 67
+  },
+  {
+    "centralizer_rank": 34,
+    "extension_rank": 51,
+    "fixed": 17,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 68
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 72,
+    "fixed": 0,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 54
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 71,
+    "fixed": 1,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 55
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 70,
+    "fixed": 2,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 56
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 69,
+    "fixed": 3,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 57
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 68,
+    "fixed": 4,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 58
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 67,
+    "fixed": 5,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 59
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 66,
+    "fixed": 6,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 60
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 65,
+    "fixed": 7,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 61
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 64,
+    "fixed": 8,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 62
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 63,
+    "fixed": 9,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 63
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 62,
+    "fixed": 10,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 64
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 61,
+    "fixed": 11,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 65
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 60,
+    "fixed": 12,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 66
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 59,
+    "fixed": 13,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 67
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 58,
+    "fixed": 14,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 68
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 57,
+    "fixed": 15,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 69
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 56,
+    "fixed": 16,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 70
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 55,
+    "fixed": 17,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 71
+  },
+  {
+    "centralizer_rank": 36,
+    "extension_rank": 54,
+    "fixed": 18,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 72
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 76,
+    "fixed": 0,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 57
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 75,
+    "fixed": 1,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 58
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 74,
+    "fixed": 2,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 59
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 73,
+    "fixed": 3,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 60
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 72,
+    "fixed": 4,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 61
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 71,
+    "fixed": 5,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 62
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 70,
+    "fixed": 6,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 63
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 69,
+    "fixed": 7,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 64
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 68,
+    "fixed": 8,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 65
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 67,
+    "fixed": 9,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 66
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 66,
+    "fixed": 10,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 67
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 65,
+    "fixed": 11,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 68
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 64,
+    "fixed": 12,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 69
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 63,
+    "fixed": 13,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 70
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 62,
+    "fixed": 14,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 71
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 61,
+    "fixed": 15,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 72
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 60,
+    "fixed": 16,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 73
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 59,
+    "fixed": 17,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 74
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 58,
+    "fixed": 18,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 75
+  },
+  {
+    "centralizer_rank": 38,
+    "extension_rank": 57,
+    "fixed": 19,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 76
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 80,
+    "fixed": 0,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 60
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 79,
+    "fixed": 1,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 61
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 78,
+    "fixed": 2,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 62
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 77,
+    "fixed": 3,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 63
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 76,
+    "fixed": 4,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 64
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 75,
+    "fixed": 5,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 65
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 74,
+    "fixed": 6,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 66
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 73,
+    "fixed": 7,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 67
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 72,
+    "fixed": 8,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 68
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 71,
+    "fixed": 9,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 69
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 70,
+    "fixed": 10,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 70
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 69,
+    "fixed": 11,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 71
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 68,
+    "fixed": 12,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 72
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 67,
+    "fixed": 13,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 73
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 66,
+    "fixed": 14,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 74
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 65,
+    "fixed": 15,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 75
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 64,
+    "fixed": 16,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 76
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 63,
+    "fixed": 17,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 77
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 62,
+    "fixed": 18,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 78
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 61,
+    "fixed": 19,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 79
+  },
+  {
+    "centralizer_rank": 40,
+    "extension_rank": 60,
+    "fixed": 20,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 80
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 84,
+    "fixed": 0,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 63
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 83,
+    "fixed": 1,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 64
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 82,
+    "fixed": 2,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 65
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 81,
+    "fixed": 3,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 66
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 80,
+    "fixed": 4,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 67
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 79,
+    "fixed": 5,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 68
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 78,
+    "fixed": 6,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 69
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 77,
+    "fixed": 7,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 70
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 76,
+    "fixed": 8,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 71
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 75,
+    "fixed": 9,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 72
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 74,
+    "fixed": 10,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 73
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 73,
+    "fixed": 11,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 74
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 72,
+    "fixed": 12,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 75
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 71,
+    "fixed": 13,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 76
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 70,
+    "fixed": 14,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 77
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 69,
+    "fixed": 15,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 78
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 68,
+    "fixed": 16,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 79
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 67,
+    "fixed": 17,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 80
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 66,
+    "fixed": 18,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 81
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 65,
+    "fixed": 19,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 82
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 64,
+    "fixed": 20,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 83
+  },
+  {
+    "centralizer_rank": 42,
+    "extension_rank": 63,
+    "fixed": 21,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 84
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 88,
+    "fixed": 0,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 66
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 87,
+    "fixed": 1,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 67
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 86,
+    "fixed": 2,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 68
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 85,
+    "fixed": 3,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 69
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 84,
+    "fixed": 4,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 70
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 83,
+    "fixed": 5,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 71
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 82,
+    "fixed": 6,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 72
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 81,
+    "fixed": 7,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 73
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 80,
+    "fixed": 8,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 74
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 79,
+    "fixed": 9,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 75
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 78,
+    "fixed": 10,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 76
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 77,
+    "fixed": 11,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 77
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 76,
+    "fixed": 12,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 78
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 75,
+    "fixed": 13,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 79
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 74,
+    "fixed": 14,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 80
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 73,
+    "fixed": 15,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 81
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 72,
+    "fixed": 16,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 82
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 71,
+    "fixed": 17,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 83
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 70,
+    "fixed": 18,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 84
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 69,
+    "fixed": 19,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 85
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 68,
+    "fixed": 20,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 86
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 67,
+    "fixed": 21,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 87
+  },
+  {
+    "centralizer_rank": 44,
+    "extension_rank": 66,
+    "fixed": 22,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 88
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 92,
+    "fixed": 0,
+    "free_odd_pairs": 23,
+    "ising_switch_rank": 69
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 91,
+    "fixed": 1,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 70
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 90,
+    "fixed": 2,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 71
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 89,
+    "fixed": 3,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 72
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 88,
+    "fixed": 4,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 73
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 87,
+    "fixed": 5,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 74
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 86,
+    "fixed": 6,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 75
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 85,
+    "fixed": 7,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 76
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 84,
+    "fixed": 8,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 77
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 83,
+    "fixed": 9,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 78
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 82,
+    "fixed": 10,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 79
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 81,
+    "fixed": 11,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 80
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 80,
+    "fixed": 12,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 81
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 79,
+    "fixed": 13,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 82
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 78,
+    "fixed": 14,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 83
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 77,
+    "fixed": 15,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 84
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 76,
+    "fixed": 16,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 85
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 75,
+    "fixed": 17,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 86
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 74,
+    "fixed": 18,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 87
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 73,
+    "fixed": 19,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 88
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 72,
+    "fixed": 20,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 89
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 71,
+    "fixed": 21,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 90
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 70,
+    "fixed": 22,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 91
+  },
+  {
+    "centralizer_rank": 46,
+    "extension_rank": 69,
+    "fixed": 23,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 92
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 96,
+    "fixed": 0,
+    "free_odd_pairs": 24,
+    "ising_switch_rank": 72
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 95,
+    "fixed": 1,
+    "free_odd_pairs": 23,
+    "ising_switch_rank": 73
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 94,
+    "fixed": 2,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 74
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 93,
+    "fixed": 3,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 75
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 92,
+    "fixed": 4,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 76
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 91,
+    "fixed": 5,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 77
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 90,
+    "fixed": 6,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 78
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 89,
+    "fixed": 7,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 79
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 88,
+    "fixed": 8,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 80
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 87,
+    "fixed": 9,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 81
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 86,
+    "fixed": 10,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 82
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 85,
+    "fixed": 11,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 83
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 84,
+    "fixed": 12,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 84
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 83,
+    "fixed": 13,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 85
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 82,
+    "fixed": 14,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 86
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 81,
+    "fixed": 15,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 87
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 80,
+    "fixed": 16,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 88
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 79,
+    "fixed": 17,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 89
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 78,
+    "fixed": 18,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 90
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 77,
+    "fixed": 19,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 91
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 76,
+    "fixed": 20,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 92
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 75,
+    "fixed": 21,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 93
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 74,
+    "fixed": 22,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 94
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 73,
+    "fixed": 23,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 95
+  },
+  {
+    "centralizer_rank": 48,
+    "extension_rank": 72,
+    "fixed": 24,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 96
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 100,
+    "fixed": 0,
+    "free_odd_pairs": 25,
+    "ising_switch_rank": 75
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 99,
+    "fixed": 1,
+    "free_odd_pairs": 24,
+    "ising_switch_rank": 76
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 98,
+    "fixed": 2,
+    "free_odd_pairs": 23,
+    "ising_switch_rank": 77
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 97,
+    "fixed": 3,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 78
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 96,
+    "fixed": 4,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 79
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 95,
+    "fixed": 5,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 80
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 94,
+    "fixed": 6,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 81
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 93,
+    "fixed": 7,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 82
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 92,
+    "fixed": 8,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 83
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 91,
+    "fixed": 9,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 84
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 90,
+    "fixed": 10,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 85
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 89,
+    "fixed": 11,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 86
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 88,
+    "fixed": 12,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 87
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 87,
+    "fixed": 13,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 88
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 86,
+    "fixed": 14,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 89
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 85,
+    "fixed": 15,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 90
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 84,
+    "fixed": 16,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 91
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 83,
+    "fixed": 17,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 92
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 82,
+    "fixed": 18,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 93
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 81,
+    "fixed": 19,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 94
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 80,
+    "fixed": 20,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 95
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 79,
+    "fixed": 21,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 96
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 78,
+    "fixed": 22,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 97
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 77,
+    "fixed": 23,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 98
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 76,
+    "fixed": 24,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 99
+  },
+  {
+    "centralizer_rank": 50,
+    "extension_rank": 75,
+    "fixed": 25,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 100
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 104,
+    "fixed": 0,
+    "free_odd_pairs": 26,
+    "ising_switch_rank": 78
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 103,
+    "fixed": 1,
+    "free_odd_pairs": 25,
+    "ising_switch_rank": 79
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 102,
+    "fixed": 2,
+    "free_odd_pairs": 24,
+    "ising_switch_rank": 80
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 101,
+    "fixed": 3,
+    "free_odd_pairs": 23,
+    "ising_switch_rank": 81
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 100,
+    "fixed": 4,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 82
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 99,
+    "fixed": 5,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 83
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 98,
+    "fixed": 6,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 84
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 97,
+    "fixed": 7,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 85
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 96,
+    "fixed": 8,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 86
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 95,
+    "fixed": 9,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 87
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 94,
+    "fixed": 10,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 88
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 93,
+    "fixed": 11,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 89
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 92,
+    "fixed": 12,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 90
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 91,
+    "fixed": 13,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 91
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 90,
+    "fixed": 14,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 92
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 89,
+    "fixed": 15,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 93
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 88,
+    "fixed": 16,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 94
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 87,
+    "fixed": 17,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 95
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 86,
+    "fixed": 18,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 96
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 85,
+    "fixed": 19,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 97
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 84,
+    "fixed": 20,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 98
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 83,
+    "fixed": 21,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 99
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 82,
+    "fixed": 22,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 100
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 81,
+    "fixed": 23,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 101
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 80,
+    "fixed": 24,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 102
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 79,
+    "fixed": 25,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 103
+  },
+  {
+    "centralizer_rank": 52,
+    "extension_rank": 78,
+    "fixed": 26,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 104
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 108,
+    "fixed": 0,
+    "free_odd_pairs": 27,
+    "ising_switch_rank": 81
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 107,
+    "fixed": 1,
+    "free_odd_pairs": 26,
+    "ising_switch_rank": 82
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 106,
+    "fixed": 2,
+    "free_odd_pairs": 25,
+    "ising_switch_rank": 83
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 105,
+    "fixed": 3,
+    "free_odd_pairs": 24,
+    "ising_switch_rank": 84
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 104,
+    "fixed": 4,
+    "free_odd_pairs": 23,
+    "ising_switch_rank": 85
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 103,
+    "fixed": 5,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 86
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 102,
+    "fixed": 6,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 87
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 101,
+    "fixed": 7,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 88
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 100,
+    "fixed": 8,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 89
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 99,
+    "fixed": 9,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 90
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 98,
+    "fixed": 10,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 91
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 97,
+    "fixed": 11,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 92
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 96,
+    "fixed": 12,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 93
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 95,
+    "fixed": 13,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 94
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 94,
+    "fixed": 14,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 95
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 93,
+    "fixed": 15,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 96
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 92,
+    "fixed": 16,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 97
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 91,
+    "fixed": 17,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 98
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 90,
+    "fixed": 18,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 99
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 89,
+    "fixed": 19,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 100
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 88,
+    "fixed": 20,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 101
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 87,
+    "fixed": 21,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 102
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 86,
+    "fixed": 22,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 103
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 85,
+    "fixed": 23,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 104
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 84,
+    "fixed": 24,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 105
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 83,
+    "fixed": 25,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 106
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 82,
+    "fixed": 26,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 107
+  },
+  {
+    "centralizer_rank": 54,
+    "extension_rank": 81,
+    "fixed": 27,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 108
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 112,
+    "fixed": 0,
+    "free_odd_pairs": 28,
+    "ising_switch_rank": 84
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 111,
+    "fixed": 1,
+    "free_odd_pairs": 27,
+    "ising_switch_rank": 85
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 110,
+    "fixed": 2,
+    "free_odd_pairs": 26,
+    "ising_switch_rank": 86
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 109,
+    "fixed": 3,
+    "free_odd_pairs": 25,
+    "ising_switch_rank": 87
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 108,
+    "fixed": 4,
+    "free_odd_pairs": 24,
+    "ising_switch_rank": 88
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 107,
+    "fixed": 5,
+    "free_odd_pairs": 23,
+    "ising_switch_rank": 89
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 106,
+    "fixed": 6,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 90
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 105,
+    "fixed": 7,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 91
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 104,
+    "fixed": 8,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 92
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 103,
+    "fixed": 9,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 93
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 102,
+    "fixed": 10,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 94
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 101,
+    "fixed": 11,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 95
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 100,
+    "fixed": 12,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 96
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 99,
+    "fixed": 13,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 97
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 98,
+    "fixed": 14,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 98
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 97,
+    "fixed": 15,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 99
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 96,
+    "fixed": 16,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 100
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 95,
+    "fixed": 17,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 101
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 94,
+    "fixed": 18,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 102
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 93,
+    "fixed": 19,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 103
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 92,
+    "fixed": 20,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 104
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 91,
+    "fixed": 21,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 105
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 90,
+    "fixed": 22,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 106
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 89,
+    "fixed": 23,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 107
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 88,
+    "fixed": 24,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 108
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 87,
+    "fixed": 25,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 109
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 86,
+    "fixed": 26,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 110
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 85,
+    "fixed": 27,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 111
+  },
+  {
+    "centralizer_rank": 56,
+    "extension_rank": 84,
+    "fixed": 28,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 112
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 116,
+    "fixed": 0,
+    "free_odd_pairs": 29,
+    "ising_switch_rank": 87
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 115,
+    "fixed": 1,
+    "free_odd_pairs": 28,
+    "ising_switch_rank": 88
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 114,
+    "fixed": 2,
+    "free_odd_pairs": 27,
+    "ising_switch_rank": 89
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 113,
+    "fixed": 3,
+    "free_odd_pairs": 26,
+    "ising_switch_rank": 90
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 112,
+    "fixed": 4,
+    "free_odd_pairs": 25,
+    "ising_switch_rank": 91
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 111,
+    "fixed": 5,
+    "free_odd_pairs": 24,
+    "ising_switch_rank": 92
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 110,
+    "fixed": 6,
+    "free_odd_pairs": 23,
+    "ising_switch_rank": 93
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 109,
+    "fixed": 7,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 94
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 108,
+    "fixed": 8,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 95
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 107,
+    "fixed": 9,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 96
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 106,
+    "fixed": 10,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 97
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 105,
+    "fixed": 11,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 98
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 104,
+    "fixed": 12,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 99
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 103,
+    "fixed": 13,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 100
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 102,
+    "fixed": 14,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 101
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 101,
+    "fixed": 15,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 102
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 100,
+    "fixed": 16,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 103
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 99,
+    "fixed": 17,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 104
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 98,
+    "fixed": 18,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 105
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 97,
+    "fixed": 19,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 106
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 96,
+    "fixed": 20,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 107
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 95,
+    "fixed": 21,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 108
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 94,
+    "fixed": 22,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 109
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 93,
+    "fixed": 23,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 110
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 92,
+    "fixed": 24,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 111
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 91,
+    "fixed": 25,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 112
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 90,
+    "fixed": 26,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 113
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 89,
+    "fixed": 27,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 114
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 88,
+    "fixed": 28,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 115
+  },
+  {
+    "centralizer_rank": 58,
+    "extension_rank": 87,
+    "fixed": 29,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 116
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 120,
+    "fixed": 0,
+    "free_odd_pairs": 30,
+    "ising_switch_rank": 90
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 119,
+    "fixed": 1,
+    "free_odd_pairs": 29,
+    "ising_switch_rank": 91
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 118,
+    "fixed": 2,
+    "free_odd_pairs": 28,
+    "ising_switch_rank": 92
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 117,
+    "fixed": 3,
+    "free_odd_pairs": 27,
+    "ising_switch_rank": 93
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 116,
+    "fixed": 4,
+    "free_odd_pairs": 26,
+    "ising_switch_rank": 94
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 115,
+    "fixed": 5,
+    "free_odd_pairs": 25,
+    "ising_switch_rank": 95
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 114,
+    "fixed": 6,
+    "free_odd_pairs": 24,
+    "ising_switch_rank": 96
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 113,
+    "fixed": 7,
+    "free_odd_pairs": 23,
+    "ising_switch_rank": 97
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 112,
+    "fixed": 8,
+    "free_odd_pairs": 22,
+    "ising_switch_rank": 98
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 111,
+    "fixed": 9,
+    "free_odd_pairs": 21,
+    "ising_switch_rank": 99
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 110,
+    "fixed": 10,
+    "free_odd_pairs": 20,
+    "ising_switch_rank": 100
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 109,
+    "fixed": 11,
+    "free_odd_pairs": 19,
+    "ising_switch_rank": 101
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 108,
+    "fixed": 12,
+    "free_odd_pairs": 18,
+    "ising_switch_rank": 102
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 107,
+    "fixed": 13,
+    "free_odd_pairs": 17,
+    "ising_switch_rank": 103
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 106,
+    "fixed": 14,
+    "free_odd_pairs": 16,
+    "ising_switch_rank": 104
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 105,
+    "fixed": 15,
+    "free_odd_pairs": 15,
+    "ising_switch_rank": 105
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 104,
+    "fixed": 16,
+    "free_odd_pairs": 14,
+    "ising_switch_rank": 106
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 103,
+    "fixed": 17,
+    "free_odd_pairs": 13,
+    "ising_switch_rank": 107
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 102,
+    "fixed": 18,
+    "free_odd_pairs": 12,
+    "ising_switch_rank": 108
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 101,
+    "fixed": 19,
+    "free_odd_pairs": 11,
+    "ising_switch_rank": 109
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 100,
+    "fixed": 20,
+    "free_odd_pairs": 10,
+    "ising_switch_rank": 110
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 99,
+    "fixed": 21,
+    "free_odd_pairs": 9,
+    "ising_switch_rank": 111
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 98,
+    "fixed": 22,
+    "free_odd_pairs": 8,
+    "ising_switch_rank": 112
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 97,
+    "fixed": 23,
+    "free_odd_pairs": 7,
+    "ising_switch_rank": 113
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 96,
+    "fixed": 24,
+    "free_odd_pairs": 6,
+    "ising_switch_rank": 114
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 95,
+    "fixed": 25,
+    "free_odd_pairs": 5,
+    "ising_switch_rank": 115
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 94,
+    "fixed": 26,
+    "free_odd_pairs": 4,
+    "ising_switch_rank": 116
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 93,
+    "fixed": 27,
+    "free_odd_pairs": 3,
+    "ising_switch_rank": 117
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 92,
+    "fixed": 28,
+    "free_odd_pairs": 2,
+    "ising_switch_rank": 118
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 91,
+    "fixed": 29,
+    "free_odd_pairs": 1,
+    "ising_switch_rank": 119
+  },
+  {
+    "centralizer_rank": 60,
+    "extension_rank": 90,
+    "fixed": 30,
+    "free_odd_pairs": 0,
+    "ising_switch_rank": 120
+  }
+]

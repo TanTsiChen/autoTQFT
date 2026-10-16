@@ -1,0 +1,95 @@
+{
+  "categories": [
+    {
+      "dimension": "1",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "0",
+      "name": "Vec",
+      "rank": 1
+    },
+    {
+      "dimension": "sqrt(5)/2 + 5/2",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "0",
+      "name": "Fibonacci",
+      "rank": 2
+    },
+    {
+      "dimension": "4",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "7/2 + 5*sqrt(5)/2",
+      "name": "Ising",
+      "rank": 3
+    },
+    {
+      "dimension": "6",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "3/2 + 5*sqrt(5)/2",
+      "name": "Rep(S3)",
+      "rank": 3
+    },
+    {
+      "dimension": "2*sqrt(3) + 6",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "-2*sqrt(3) + 3/2 + 5*sqrt(5)/2",
+      "name": "near-group C2+2",
+      "rank": 3
+    },
+    {
+      "dimension": "3*sqrt(21)/2 + 21/2",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "-3*sqrt(21)/2 + 29/2 + 10*sqrt(5)",
+      "name": "near-group C3+3",
+      "rank": 4
+    },
+    {
+      "dimension": "12*sqrt(3) + 24",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "-12*sqrt(3) + 1 + 10*sqrt(5)",
+      "name": "near-group C3+6",
+      "rank": 4
+    },
+    {
+      "dimension": "9*sqrt(13)/2 + 39/2",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "-9*sqrt(13)/2 + 11/2 + 10*sqrt(5)",
+      "name": "Haagerup rank 4 Morita partner",
+      "rank": 4
+    },
+    {
+      "dimension": "9*sqrt(13)/2 + 39/2",
+      "evidence": "exact scalar; existence cited, no associator replay",
+      "margin": "-9*sqrt(13)/2 + 293 + 275*sqrt(5)/2",
+      "name": "Haagerup-Izumi C3",
+      "rank": 6
+    }
+  ],
+  "conjugate_witness": {
+    "category": "SU(2)_8",
+    "comparison": "1-sqrt(5)<-1",
+    "dimension": "1+sqrt(5)",
+    "label": 4,
+    "other_conjugate": "1-sqrt(5)"
+  },
+  "ising": {
+    "dimension": 4,
+    "twist_exponents": [
+      "0",
+      "1/2",
+      "1/16"
+    ],
+    "twist_order": 16
+  },
+  "near_group_divisibility": {
+    "group_order": 3,
+    "multiplicity": 6,
+    "quotient": 2,
+    "remainder": 1
+  },
+  "rank2_ring_counterexample": {
+    "categorification": "excluded by Ostrik rank-two classification",
+    "dimension": "2*sqrt(2) + 4",
+    "rank": 2,
+    "rule": "X^2=1+2X"
+  }
+}

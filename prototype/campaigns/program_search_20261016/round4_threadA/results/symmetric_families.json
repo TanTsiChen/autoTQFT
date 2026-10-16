@@ -1,0 +1,369 @@
+{
+  "exact_prefix_through": 151,
+  "first_center_square_failure": 20,
+  "first_cubic_failure": 7,
+  "generating_function": "sum rank(D(S_n))*t^n = product_(j>=1) (1-t^j)^(-sigma_1(j))",
+  "rows": [
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": true,
+      "double_rank": 1,
+      "n": 1,
+      "order": "1",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 1
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": true,
+      "double_rank": 4,
+      "n": 2,
+      "order": "2",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 2
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": true,
+      "double_rank": 8,
+      "n": 3,
+      "order": "6",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 3
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": true,
+      "double_rank": 21,
+      "n": 4,
+      "order": "24",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 5
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": true,
+      "double_rank": 39,
+      "n": 5,
+      "order": "120",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 7
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": true,
+      "double_rank": 92,
+      "n": 6,
+      "order": "720",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 11
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 170,
+      "n": 7,
+      "order": "5040",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 15
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 360,
+      "n": 8,
+      "order": "40320",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 22
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 667,
+      "n": 9,
+      "order": "362880",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 30
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 1316,
+      "n": 10,
+      "order": "3628800",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 42
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 2393,
+      "n": 11,
+      "order": "39916800",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 56
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 4541,
+      "n": 12,
+      "order": "479001600",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 77
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 8100,
+      "n": 13,
+      "order": "6227020800",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 101
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 14824,
+      "n": 14,
+      "order": "87178291200",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 135
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 26071,
+      "n": 15,
+      "order": "1307674368000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 176
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 46422,
+      "n": 16,
+      "order": "20922789888000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 231
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 80314,
+      "n": 17,
+      "order": "355687428096000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 297
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 139978,
+      "n": 18,
+      "order": "6402373705728000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 385
+    },
+    {
+      "center_square_bound_holds": true,
+      "cubic_bound_holds": false,
+      "double_rank": 238641,
+      "n": 19,
+      "order": "121645100408832000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 490
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 408201,
+      "n": 20,
+      "order": "2432902008176640000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 627
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 686799,
+      "n": 21,
+      "order": "51090942171709440000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 792
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 1156062,
+      "n": 22,
+      "order": "1124000727777607680000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 1002
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 1920992,
+      "n": 23,
+      "order": "25852016738884976640000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 1255
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 3189144,
+      "n": 24,
+      "order": "620448401733239439360000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 1575
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 5238848,
+      "n": 25,
+      "order": "15511210043330985984000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 1958
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 8589850,
+      "n": 26,
+      "order": "403291461126605635584000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 2436
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 13963467,
+      "n": 27,
+      "order": "10888869450418352160768000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 3010
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 22641585,
+      "n": 28,
+      "order": "304888344611713860501504000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 3718
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 36447544,
+      "n": 29,
+      "order": "8841761993739701954543616000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 4565
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 58507590,
+      "n": 30,
+      "order": "265252859812191058636308480000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 5604
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 93334008,
+      "n": 31,
+      "order": "8222838654177922817725562880000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 6842
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 148449417,
+      "n": 32,
+      "order": "263130836933693530167218012160000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 8349
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 234829969,
+      "n": 33,
+      "order": "8683317618811886495518194401280000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 10143
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 370345918,
+      "n": 34,
+      "order": "295232799039604140847618609643520000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 12310
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 581258657,
+      "n": 35,
+      "order": "10333147966386144929666651337523200000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 14883
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 909531523,
+      "n": 36,
+      "order": "371993326789901217467999448150835200000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 17977
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 1417055567,
+      "n": 37,
+      "order": "13763753091226345046315979581580902400000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 21637
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 2201226370,
+      "n": 38,
+      "order": "523022617466601111760007224100074291200000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 26015
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 3405971022,
+      "n": 39,
+      "order": "20397882081197443358640281739902897356800000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 31185
+    },
+    {
+      "center_square_bound_holds": false,
+      "cubic_bound_holds": false,
+      "double_rank": 5254820379,
+      "n": 40,
+      "order": "815915283247897734345611269596115894272000000000",
+      "proposed_rank_bound_holds": true,
+      "rep_rank": 37338
+    }
+  ],
+  "tail_proof": "For n>=152, p(n)>=2^m, m(m+3)/2<=n<(m+1)(m+4)/2. 2^m-2>=2 n^2 for m>=16 (base and induction); (n!)^2<=2^(2 n^2)."
+}

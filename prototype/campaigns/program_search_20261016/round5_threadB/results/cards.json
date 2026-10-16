@@ -1,0 +1,87 @@
+[
+  {
+    "card": "E01",
+    "title": "Cubic arithmetic cost of condensation \u2014 UNRESOLVED",
+    "verdict": "UNRESOLVED"
+  },
+  {
+    "card": "E02",
+    "title": "Quantum-dimension fields cannot grow \u2014 TRIVIAL",
+    "verdict": "TRIVIAL"
+  },
+  {
+    "card": "E03",
+    "title": "Primitive condensations have prime-power cost \u2014 REFUTED",
+    "verdict": "REFUTED"
+  },
+  {
+    "card": "E04",
+    "title": "Jordan\u2013H\u00f6lder length for condensation chains \u2014 REFUTED",
+    "verdict": "REFUTED"
+  },
+  {
+    "card": "E05",
+    "title": "Cost and step count bound the number of reachable phases \u2014 REFUTED",
+    "verdict": "REFUTED"
+  },
+  {
+    "card": "E06",
+    "title": "Finite braid images descend to local modules \u2014 KNOWN",
+    "verdict": "KNOWN"
+  },
+  {
+    "card": "E07",
+    "title": "Symmetry order bounds defect quantum dimensions \u2014 REFUTED",
+    "verdict": "REFUTED"
+  },
+  {
+    "card": "E08",
+    "title": "Gauging preserves integral quantum dimensions \u2014 REFUTED",
+    "verdict": "REFUTED"
+  },
+  {
+    "card": "E09",
+    "title": "Transverse complete dephasings erase a logical register \u2014 TRIVIAL",
+    "verdict": "TRIVIAL"
+  },
+  {
+    "card": "E10",
+    "title": "Pauli measurement and Clifford feedforward cannot supply magic \u2014 KNOWN",
+    "verdict": "KNOWN"
+  },
+  {
+    "card": "E11",
+    "title": "Condensation stays inside finite-group gauge theories \u2014 KNOWN",
+    "verdict": "KNOWN"
+  },
+  {
+    "card": "E12",
+    "title": "Abelian condensation depth equals gauge-group derived length \u2014 REFUTED",
+    "verdict": "REFUTED"
+  },
+  {
+    "card": "E13",
+    "title": "Morita gauging conserves the exponent \u2014 KNOWN",
+    "verdict": "KNOWN"
+  },
+  {
+    "card": "E14",
+    "title": "Gauge-group size bounds vacuum postselection overhead \u2014 REFUTED",
+    "verdict": "REFUTED"
+  },
+  {
+    "card": "E15",
+    "title": "A decoherence gap forces finite-time classicalization \u2014 REFUTED",
+    "verdict": "REFUTED"
+  },
+  {
+    "card": "E16",
+    "title": "A419 as an anyon-counting constraint \u2014 TRIVIAL, CONDITIONAL",
+    "verdict": "TRIVIAL"
+  },
+  {
+    "card": "E17",
+    "title": "Confined wall sectors retain the parent exponent \u2014 KNOWN",
+    "verdict": "KNOWN"
+  }
+]

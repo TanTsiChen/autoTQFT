@@ -1,0 +1,277 @@
+{
+  "D02": {
+    "D8_twists": [
+      {
+        "count": 8,
+        "dimension": 1,
+        "twist_exponent": "0"
+      },
+      {
+        "count": 6,
+        "dimension": 2,
+        "twist_exponent": "0"
+      },
+      {
+        "count": 6,
+        "dimension": 2,
+        "twist_exponent": "1/2"
+      },
+      {
+        "count": 1,
+        "dimension": 2,
+        "twist_exponent": "1/4"
+      },
+      {
+        "count": 1,
+        "dimension": 2,
+        "twist_exponent": "3/4"
+      }
+    ],
+    "Plancherel_probabilities": {
+      "1/16": 14,
+      "1/64": 8
+    },
+    "Q8_twists": [
+      {
+        "count": 8,
+        "dimension": 1,
+        "twist_exponent": "0"
+      },
+      {
+        "count": 4,
+        "dimension": 2,
+        "twist_exponent": "0"
+      },
+      {
+        "count": 4,
+        "dimension": 2,
+        "twist_exponent": "1/2"
+      },
+      {
+        "count": 3,
+        "dimension": 2,
+        "twist_exponent": "1/4"
+      },
+      {
+        "count": 3,
+        "dimension": 2,
+        "twist_exponent": "3/4"
+      }
+    ],
+    "Z_g": "8*64^(g-1)+14*16^(g-1)",
+    "dimension_histogram": {
+      "1": 8,
+      "2": 14
+    }
+  },
+  "D03": {
+    "identity_uses": "p_b=d_b^2/Dim(C), M_ab=sqrt(Dim(C))*S_ab/(d_a*d_b); S S*=I",
+    "weighted_fringe_Gram": "delta_ac/(d_a*d_c)"
+  },
+  "D04": {
+    "Fibonacci_M_tau_tau": "-3/2 + sqrt(5)/2",
+    "all_finite_histories": "At each nontrivial Ramsey probe, the two conditional distributions have common support.",
+    "shared_plus_probability": "-1/4 + sqrt(5)/4"
+  },
+  "D05": {
+    "category": "U(1)_12, q(a)=exp(pi*i*a^2/12)",
+    "comparison": "(97+56 sqrt(3))/256 > 3/4",
+    "minimum_shots_asymptotic": "log(4/3)*n^2/pi^2 + O(1)",
+    "rank": 12,
+    "shots": 4,
+    "squared_pointer_overlap_power": "7*sqrt(3)/32 + 97/256"
+  },
+  "D06": {
+    "A": "Fun(S3/C3)",
+    "H2_child": "log(9)",
+    "H2_parent": "log(108/19)",
+    "child": "D(C3)",
+    "collision_child": "1/9",
+    "collision_parent": "19/108",
+    "parent": "D(S3)"
+  },
+  "D07": {
+    "conjugacy_classes": 3,
+    "fixed_operator_algebra_dimension": 11,
+    "group": "S3",
+    "noiseless_block": "M_3(C) on the three invariant class sums"
+  },
+  "D08": {
+    "K": [
+      [
+        "3/8",
+        "3/8",
+        "1/4"
+      ],
+      [
+        "3/8",
+        "3/8",
+        "1/4"
+      ],
+      [
+        "1/4",
+        "1/4",
+        "1/2"
+      ]
+    ],
+    "eigenvalues": [
+      "1",
+      "1/4",
+      "0"
+    ],
+    "states": [
+      {
+        "rounds": 0,
+        "success_probability": "1",
+        "unnormalized_state": [
+          "1",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "rounds": 1,
+        "success_probability": "11/16",
+        "unnormalized_state": [
+          "3/4",
+          "3/4",
+          "1/2"
+        ]
+      },
+      {
+        "rounds": 2,
+        "success_probability": "171/256",
+        "unnormalized_state": [
+          "11/16",
+          "11/16",
+          "5/8"
+        ]
+      },
+      {
+        "rounds": 3,
+        "success_probability": "2731/4096",
+        "unnormalized_state": [
+          "43/64",
+          "43/64",
+          "21/32"
+        ]
+      },
+      {
+        "rounds": 10,
+        "success_probability": "733007751851/1099511627776",
+        "unnormalized_state": [
+          "699051/1048576",
+          "699051/1048576",
+          "349525/524288"
+        ]
+      }
+    ]
+  },
+  "D14": {
+    "E8_Cartan": [
+      [
+        2,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        -1,
+        2,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        -1,
+        2,
+        -1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        -1,
+        2,
+        -1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        -1,
+        2,
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        -1,
+        2,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    ],
+    "anyon_rank": 1,
+    "determinant": 1,
+    "leading_principal_minors": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      1
+    ],
+    "signature": 8,
+    "thermal_c_shift": 8
+  },
+  "D15": {
+    "category": "Vec_C2",
+    "input_module_ranks": [
+      1,
+      1
+    ],
+    "output_rank": 2,
+    "relative_product": "Vec tensor_{Vec_C2} Vec = Rep(C2)"
+  }
+}

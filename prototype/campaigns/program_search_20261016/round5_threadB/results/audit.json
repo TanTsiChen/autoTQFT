@@ -1,0 +1,17 @@
+{
+  "python": "<local-python>",
+  "conda_environment": "<local-python-env>",
+  "input_files": 22,
+  "input_hashes_unchanged": true,
+  "cards": 17,
+  "verdict_counts": {
+    "UNRESOLVED": 1,
+    "TRIVIAL": 3,
+    "REFUTED": 8,
+    "KNOWN": 5
+  },
+  "final_message_characters": 1889,
+  "arithmetic": "integer, rational, exact symbolic algebra, GF(2), finite permutations",
+  "N_only_ring_catalog_used_as_categories": false,
+  "all_nonabelian_smallgroups_enumerated": false
+}

@@ -1,0 +1,181 @@
+{
+  "external_attempts": [
+    {
+      "error": "Could not resolve host",
+      "method": "curl",
+      "url": "https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/"
+    },
+    {
+      "error": "Could not resolve host",
+      "method": "curl",
+      "url": "https://arxiv.org/abs/2609.33272"
+    },
+    {
+      "error": "unsupported Codex auth method: apikey",
+      "method": "browser",
+      "query": "finite groups number conjugacy classes 14 Vera Lopez"
+    }
+  ],
+  "novelty": "UNESTABLISHED; related rank-dimension questions and weaker/family bounds found; no equivalent formula identified in selected cached passages.",
+  "sources": [
+    {
+      "arxiv": "math/0203255",
+      "copied_path": "results/sources/math_0203255.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/math_0203255.txt",
+      "sha256": "62ddff0e02eb922d24b76c176606aff7488142fadcaee5015f031e9fe8a13f55"
+    },
+    {
+      "arxiv": "1309.4822",
+      "copied_path": "results/sources/1309.4822.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1309.4822.txt",
+      "sha256": "d5632ac1de084b4040d59d82b2d8d3f2742868055de8fe5d9b8c7b2649e52082"
+    },
+    {
+      "arxiv": "1310.7050",
+      "copied_path": "results/sources/1310.7050.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1310.7050.txt",
+      "sha256": "fdd7de3efa8ea00d428cc294dcf705f7228a6292388706a4e6f77896677e2094"
+    },
+    {
+      "arxiv": "math/0203060",
+      "copied_path": "results/sources/math_0203060.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/math_0203060.txt",
+      "sha256": "b3570c025b6f064408eb4f37aa16a25f6c9df125308925912962abc034a87bdc"
+    },
+    {
+      "arxiv": "1910.12059",
+      "copied_path": "results/sources/1910.12059.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1910.12059.txt",
+      "sha256": "4090963cc02144ff6b7d637cce0784f5bac654a18b71f8bf4954893e45a98fbd"
+    },
+    {
+      "arxiv": "2102.13239",
+      "copied_path": "results/sources/2102.13239.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/2102.13239.txt",
+      "sha256": "30b3986ef197a2fb038b342dd9cb0a923350ede9e4965822432767856f38ed2f"
+    },
+    {
+      "arxiv": "1208.1500",
+      "copied_path": "results/sources/1208.1500.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1208.1500.txt",
+      "sha256": "9e3bf8e8437819405fea0d414ae7dfa06dbf9638cedb377aa604e0b4eab1645a"
+    },
+    {
+      "arxiv": "1512.04288",
+      "copied_path": "results/sources/1512.04288.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1512.04288.txt",
+      "sha256": "be9a6b70148ab9cb206ca8dcfce460d1156fa23af8671f0ab5763c99a3c96d3c"
+    },
+    {
+      "arxiv": "1906.07397",
+      "copied_path": "results/sources/1906.07397.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1906.07397.txt",
+      "sha256": "9ad7865d6b9d48d8456b59232d084b0cad021119a1216c212cb6c080bafebeae"
+    },
+    {
+      "arxiv": "2609.25185",
+      "copied_path": "results/sources/2609.25185.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/2609.25185.txt",
+      "sha256": "1318cc9bb2edf705d5bc37534377c3f9373eba25fb1f10f8714d59e06d0ba208"
+    },
+    {
+      "arxiv": "1102.2631",
+      "copied_path": "results/sources/1102.2631.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1102.2631.txt",
+      "sha256": "a7a8f2250d502de0cf070b41a224fef075e1ae99a64d2b52598d0f3189f5ba00"
+    },
+    {
+      "arxiv": "1202.4396",
+      "copied_path": "results/sources/1202.4396.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1202.4396.txt",
+      "sha256": "4048bd2e456a99a64b581e8efcbdbb4ec06006c34166c98eea9554e17e43eaa7"
+    },
+    {
+      "arxiv": "1501.07324",
+      "copied_path": "results/sources/1501.07324.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1501.07324.txt",
+      "sha256": "ad0201c0d0840574909c443af8b630f89ce78aeea6347adcf3a673b411758610"
+    },
+    {
+      "arxiv": "1810.06076",
+      "copied_path": "results/sources/1810.06076.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1810.06076.txt",
+      "sha256": "9cc74649816aed81aa780776b7e47218c76337a76445da40aed9e4c3147d2e86"
+    },
+    {
+      "arxiv": "2108.01564",
+      "copied_path": "results/sources/2108.01564.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/2108.01564.txt",
+      "sha256": "a68d35945cb277f585c00bfe41e4f768d393f760093f7b78e80682c6130ef297"
+    },
+    {
+      "arxiv": "2407.15955",
+      "copied_path": "results/sources/2407.15955.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/2407.15955.txt",
+      "sha256": "a1d57c0d277188f464703b97d85e552730782c20a9f35d0e2880a2c7ae61d4d7"
+    },
+    {
+      "arxiv": "2608.20333",
+      "copied_path": "results/sources/2608.20333.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/2608.20333.txt",
+      "sha256": "85c3164423868cc796015ad768933d39fcd6655c860be445aa589af80ac05d6d"
+    },
+    {
+      "arxiv": "2609.26914",
+      "copied_path": "results/sources/2609.26914.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/2609.26914.txt",
+      "sha256": "e51d682af8e442322f11431b2dcdf2167607a6f05c8476a26f8b9a03e39e39a7"
+    },
+    {
+      "arxiv": "1501.07679",
+      "copied_path": "results/sources/1501.07679.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/1501.07679.txt",
+      "sha256": "c74fc461d79149c893aa5a13d6b7e3f21bef11824a28b7e2b2628df0423a92b1"
+    },
+    {
+      "arxiv": "2305.09108",
+      "copied_path": "results/sources/2305.09108.txt",
+      "grade": "CACHED_PRIMARY_SOURCE_SELECTED_PASSAGES_INSPECTED",
+      "original_path": "$AUTOTQFT_WORK/multiplicity-budget/scratch/lit/2305.09108.txt",
+      "sha256": "5a63b77bf5801a4631d6a536f437126b0b8c509939cd79d08871e5d434542640"
+    }
+  ],
+  "unavailable": [
+    "arXiv:2609.33272 rank-four source",
+    "primary radical-free class-bound theorem",
+    "ATLAS tables and sporadic cover tables",
+    "Vera-Lopez--Sangroniz k=7..14 classification tables",
+    "JMNR primary text",
+    "EGNO book",
+    "Ostrik math/0111139 primary text",
+    "Bruillard et al. 1606.09270 primary text"
+  ],
+  "verified_citation_findings": [
+    "Ostrik rank two main theorem; Etingof appendix Theorem 3.1",
+    "Ostrik rank three Theorem 1.1",
+    "BNRW Theorem 3.1, Lemma 3.14, Question 4.6",
+    "LPW nonsimple dimension-7224 table",
+    "GI title explicitly concerns potential modular data",
+    "Haagerup Theorem 1.5; EH full Morita class and Sections 2.1--2.4",
+    "Near-integral fusion Figure 8 supplies the complete k<=6 group list"
+  ]
+}

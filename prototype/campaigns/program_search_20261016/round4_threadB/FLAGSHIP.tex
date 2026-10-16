@@ -1,0 +1,385 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,array}
+\usepackage[margin=1in]{geometry}
+\title{Round 4, Thread B: Physical Mechanisms and Routines}
+\author{Thread B research ledger}
+\date{16 October 2026}
+\begin{document}
+\maketitle
+\newtheorem{proposition}{Proposition}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\Vec}{\mathrm{Vec}}
+\newcommand{\Rep}{\mathrm{Rep}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\D}{\mathcal D}
+
+\begin{abstract}
+No flagship is certified. Sixteen distinct cards produced thirteen
+counterexamples, two known statements, and one elementary modular-data
+identity. The search for a conjecture of the multiplicity budget's calibre
+remains unresolved. This report preserves the two strongest eliminated
+leads, an exact boundary-genus test family, and the actual gauntlet coverage.
+There are no SURVIVES verdicts. In particular, the incomplete enumeration of
+nonabelian small groups and the failed external literature retrieval cannot
+be hidden behind a provisional pass.
+\end{abstract}
+
+\section{Conventions and provenance}
+The input ledger's 64 formulations, the shared-parity fiber-product
+refutation of A13, the $S_6$ wall-multiplicity refutation of C15, and the
+budget exemplar were read before drawing D01--D16. Neither old conjecture
+is counted as a new card. The weakly-integral/Witt problem is not redrawn.
+
+For a unitary modular category $\mathcal C$, write
+$D=\sum_a d_a^2$ for global dimension, $p_a=d_a^2/D$, and $S$ for the
+unitary normalized modular matrix. Write $D^\omega(G)=Z(\Vec_G^\omega)$,
+with $D(G)$ denoting the untwisted case. Boundaries are compared with the
+bulk fixed. Background group holonomies are labelled, not summed over or
+identified by an arbitrary bulk autoequivalence.
+
+The new draws concern information available to interferometers, exact
+versus asymptotic readout, postselected gauge operations, magnetic descent,
+multi-boundary absorption, and boundary surface responses. Their full
+statements and per-card evidence are in \texttt{CARDS.md}. The present
+report develops the best retained calculations, without upgrading them to
+new conjectures.
+
+\section{Eliminated lead I: a uniform genus bound for boundary tomography}
+\subsection{The false statement and a precise diagnostic}
+Card D16 guessed that an absolute integer $g_0$ suffices to distinguish
+every pair of inequivalent finite-gauge boundaries by all background-resolved
+closed-surface responses of genus at most $g_0$.
+
+An indecomposable module category over $\Vec_G$ is specified by subgroup
+and cocycle data $(H,\psi)$; take $H=G$. A unitary two-cocycle
+$\psi\in Z^2(G,U(1))$ supplies a rank-one module category and a Lagrangian
+full-center algebra in $Z(\Vec_G)$ \cite{ostrik,egno}. Its response to a flat
+background $\phi:\pi_1(\Sigma_g)\to G$ is
+\[
+ R_\psi(\Sigma_g,\phi)
+ =\left\langle \phi^*[\psi],[\Sigma_g]\right\rangle\in U(1).
+\]
+For two such boundaries define
+\[
+ h(\psi,\psi')=\min\{g\geq1:\exists\phi,
+ R_\psi(\Sigma_g,\phi)\ne R_{\psi'}(\Sigma_g,\phi)\},
+\]
+with value $\infty$ if the set is empty. This is a statement about boundary
+background responses, not the completeness of unlabelled bulk RT partition
+functions, nor a bound on arbitrary punctured or junction experiments.
+
+\subsection{An exact family with first detecting genus $m$}
+Let $p$ be an odd prime, $m\geq2$, $V=\Fp^{2m}$, and
+\[
+ U=\Lambda^2V,\qquad
+ \Omega=\sum_{i=1}^{m}e_{2i-1}\wedge e_{2i},\qquad
+ W=U/\langle\Omega\rangle.
+\]
+Let $\pi:U\to W$ be the quotient. Define a finite group
+\[
+ G_{p,m}=V\times W,\qquad
+ (v,z)(w,y)=(v+w,z+y+\tfrac12\pi(v\wedge w)),
+ \qquad |G_{p,m}|=p^{2m^2+m-1}.
+\]
+Here and below $1/2$ is the inverse of $2$ in $\Fp$. Associativity follows
+from bilinearity. Define $\ell:U\to\Fp$ by extracting the coefficient of
+$e_1\wedge e_2$, so $\ell(\Omega)=1$. With $\zeta_p=e^{2\pi i/p}$, put
+\[
+ \psi_t((v,z),(w,y))
+ =\zeta_p^{\,t\ell(v\wedge w)/2},\qquad t\in\Fp.
+\]
+The exponent is evaluated in $\Fp$ before taking the root of unity.
+Bilinearity verifies the normalized cocycle equation exactly. In
+particular these are actual unitary module-category data, not fusion-ring
+or modular-data witnesses awaiting categorification.
+
+\begin{proposition}
+For $s\ne t$, the indicated boundaries satisfy $h(\psi_s,\psi_t)=m$.
+Their full-center Lagrangian algebras have the same underlying bulk object.
+\end{proposition}
+\begin{proof}
+The commutator in $G_{p,m}$ is $(0,\pi(v\wedge w))$.
+Thus a genus-$g$ flat background, with projected handle holonomies
+$(v_i,w_i)$, obeys
+\[
+ Q=\sum_{i=1}^g v_i\wedge w_i=c\Omega
+\]
+for some $c\in\Fp$. Lift to the central extension $V\times U$ with the
+same half-wedge multiplication. The product of lifted commutators is
+$c\Omega$, so the boundary response is $\zeta_p^{tc}$.
+
+Regard a bivector as a skew-symmetric matrix. Each decomposable term has
+rank at most two, whence $\rk Q\leq2g$. A nonzero multiple of $\Omega$ has
+rank $2m$. For $g<m$ this forces $c=0$: every response is $1$, for every
+allowed background. For $g=m$ choose $(v_i,w_i)=(e_{2i-1},e_{2i})$ and zero
+central coordinates. Their projected commutators sum to zero, and
+$Q=\Omega$. The responses $\zeta_p^t$ separate all $p$ cocycle classes.
+
+If two elements commute, their decomposable wedge lies in
+$\langle\Omega\rangle$. Since $m\geq2$, the same rank argument makes that
+wedge zero. Hence
+$\psi_t(g,h)/\psi_t(h,g)=1$ for all commuting pairs. In the full-center
+formula for $(G,\psi_t)$ the centralizer character at each flux is therefore
+trivial. All these algebras have underlying object
+\[
+ L=\bigoplus_{[g]\subset G}([g],\mathbf1),\qquad \dim L=|G|.
+\]
+Their multiplication structures are inequivalent: the genus-$m$ responses
+already prove distinct cohomology classes. The subgroup/cocycle
+classification with the bulk fixed gives distinct module categories.
+\end{proof}
+
+For every proposed $g_0\geq1$, choose $m=g_0+1$. This refutes the uniform
+bound. Arbitrarily many disconnected experiments of lower genus still
+have response $1$; this observation does not address more general junction
+measurements.
+
+\subsection{Evidence and attempted counterexamples}
+\begin{center}
+\begin{tabular}{rrrrl}
+\toprule
+$p$ & $m$ & $|G|$ & first genus & exact verification \\
+\midrule
+3 & 2 & 19683 & 2 & all 6561 vector pairs; 321 commuting \\
+3 & 3 & 3486784401 & 3 & rank-six obstruction; explicit three handles \\
+5 & 2 & 1953125 & 2 & all 390625 vector pairs; 3745 commuting \\
+3 & 4 & $3^{35}$ & 4 & rank-eight obstruction; explicit four handles \\
+7 & 3 & $7^{20}$ & 3 & rank-six obstruction; explicit three handles \\
+\bottomrule
+\end{tabular}
+\end{center}
+The pair enumerations are over $V$, not over all elements of the much larger
+group. Central coordinates do not enter commutators or the displayed
+cocycle. The all-genus lower bound is the proof, not a numerical search.
+Data are in \texttt{results/boundary\_genus.json}.
+
+Attempts to kill the retained equality $h=m$ must find a smaller-genus flat
+background, contradict the rank inequality, or show the response is not
+the stated cocycle pairing. These steps are explicit above. Its real audit
+limitations concern scope and novelty: it is not a claim that genus $m$
+distinguishes every possible boundary, and the literature was not accessible
+for a priority check.
+
+\subsection{Products and shared-quotient fibers: all $k$}
+On $G_{p,m}^k$, take the $p^k$ cocycles labelled by
+$\boldsymbol t=(t_1,\ldots,t_k)$. A response is
+$\zeta_p^{\sum_i t_i c_i}$. Restriction to an individual factor proves
+that all $p^k$ classes are distinct, with first distinguishing genus $m$.
+
+Now take the fiber product over the common abelianization $V$:
+\[
+ F_k=\{(g_1,\ldots,g_k):\overline g_1=\cdots=\overline g_k\in V\},
+ \qquad |F_k|=p^{2m+k(\binom{2m}{2}-1)}.
+\]
+All pulled-back cocycles see the same $V$ coordinates. Their product is
+pointwise $\psi_{\sum_i t_i}$. There are exactly $p$ distinct classes in
+this selected family and a kernel of $p^{k-1}$ formal labels. A diagonal
+copy of $G_{p,m}$ proves these $p$ classes remain distinct. First detection
+is still at genus $m$. These are identities for arbitrarily large $k$.
+The count is not the full $H^2(F_k,U(1))$ or Bogomolov multiplier.
+
+\subsection{Consequences, literature, and smallest open case}
+The hoped-for uniform reconstruction theorem is false, so it has no
+``smallest open case.'' The family shows that a genus-independent boundary
+tomography protocol of this specific kind cannot work. It belongs near
+the established literature on cocycles invisible on commuting pairs and
+Bogomolov multipliers \cite{davydov}. No claim of novelty, new category,
+or reduction of a verified pre-existing open classification problem is
+made. A general physical reconstruction problem remains motivating, but
+that is insufficient to meet the flagship consequence requirement.
+
+\section{Eliminated lead II: a restriction-only magnetic routine}
+Card D09 proposed the following operational criterion: if $N\triangleleft G$
+and $[\omega|_N]=0$, then $D^\omega(G)$ has a dimension-$|N|$ magnetic
+condensate supported once on each $N$ flux, allowing electric dressing,
+which realizes quotient gauge theory. The point of the proposal was a
+cheap anomaly test. It fails already for $G=C_4$, $N=C_2$, $[\omega]=2$.
+
+For $D^k(C_n)$ use labels $(a,b)$, $0\leq a,b<n$, with
+\[
+ q_k(a,b)=\exp 2\pi i\left(\frac{ka^2}{n^2}+\frac{ab}{n}\right),
+\]
+\[
+ (a,b)(a',b')=\left(a+a'\bmod n,
+ b+b'+2k\left\lfloor\frac{a+a'}n\right\rfloor\bmod n\right).
+\]
+These are metric-group data for the twisted cyclic double \cite{dpr}.
+At $n=4,k=2$, all possible lifts of the nontrivial $N$ flux are
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+lift & twist & square \\
+\midrule
+$(2,0)$ & $-1$ & $(0,0)$ \\
+$(2,1)$ & $1$ & $(0,2)$ \\
+$(2,2)$ & $-1$ & $(0,0)$ \\
+$(2,3)$ & $1$ & $(0,2)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+None is both order two and bosonic. A connected dimension-two algebra in
+this pointed category would be $1\oplus x$ for an isotropic order-two
+subgroup, so the required magnetic algebra does not exist. Yet the cocycle
+restriction is $2\bmod2=0$. Quotient inflation in degree three sends
+$j\in H^3(C_2,U(1))$ to $4j\bmod4$, not to $2$.
+
+The corpus tests all 209 twisted cyclic doubles with $2\leq n\leq20$,
+giving 576 subgroup tests; 30 have trivial restriction but no required lift.
+For every subgroup order $m\mid n$, it enumerates the electric dressings
+of flux $n/m$, checking both twist and order. Existence agrees in this
+window with the quotient-inflation criterion
+$k\in\{m^2j\bmod n:0\leq j<n/m\}$. This is not a new all-group
+criterion; no nonabelian twisted condensation classification is claimed.
+
+The untwisted adapted repair, D10, is already known: electric $H$ followed
+by magnetic $H\cap N$, and magnetic $N$ followed by electric $HN/N$, both
+give $D(H/(H\cap N))$, with total cost
+\[
+ [G:H]|H\cap N|=|N|[G:HN].
+\]
+It follows from standard condensation constructions \cite{kong,egno} and
+the second isomorphism theorem. The 1247 exact subgroup-pair checks verify
+the bookkeeping, not a novel categorical theorem. The original restriction
+criterion has no smallest open case; the displayed realized counterexample
+settles it negatively. Mixed cohomological obstructions are the concrete
+kill mechanism.
+
+\section{Interferometric cross-check and other cards}
+For the Mignard--Schauenburg pair, all 2401 $S$ entries and 49 twists agree
+under a recorded label permutation, but a Borromean braid trace is
+\[
+ 55s\quad\hbox{versus}\quad55(-1-s),\qquad
+ s=\zeta_{11}+\zeta_{11}^3+\zeta_{11}^4+\zeta_{11}^5+\zeta_{11}^9.
+\]
+Exact reduction modulo $1+z+\cdots+z^{10}$ distinguishes them. Categorical
+inequivalence of equal-modular-data centers is the known result
+\cite{ms}; completeness of $(B,T)$ in this restricted $pq$ family is
+also known \cite{kms}. The calculation here rejects the specified
+permutation, not all permutations independently of that theorem.
+
+The finite-readout proposal fails for Fibonacci by support inclusion of
+path-pointer states. The logarithmic-shot bound fails in pointed rank 12:
+four independent pointers for adjacent $U(1)_{12}$ charges have squared
+overlap $(97+56\sqrt3)/256>3/4$, implying error $>1/4$ even for optimal
+collective readout. The exact independent-shot requirement in even rank $n$
+scales as $\log(4/3)n^2/\pi^2$, rather than logarithmically. These are
+applications of established interferometry and binary detection theory
+\cite{bss,helstrom}, not new flagship laws.
+
+\section{Gauntlet: coverage, closed forms, and limitations}
+There are no survivors for which a pass table can honestly be issued.
+This is the complete coverage table for the corpus used to eliminate the
+cards. The 298 entries are group \emph{presentations}, with repeated
+isomorphism types. Only the abelian subcorpus is exhaustive through order 60.
+
+\begin{longtable}{p{.29\textwidth}p{.16\textwidth}p{.46\textwidth}}
+\toprule
+Family & coverage & checked quantities and limitation \\
+\midrule
+\endhead
+Abelian, order $\leq60$ & 102 types & Prime-power partitions; ranks, dimensions, conjugation noise. \\
+Dihedral/dicyclic & 28/14 & $\mathrm{Dih}(m)$, $3\leq m\leq30$; $\mathrm{Dic}(m)$, $2\leq m\leq15$. \\
+Split metacyclic & 134 & Nontrivial cyclic actions in the stated size window; not all groups. \\
+Symmetric/alternating & $S_2$--$S_6$, $A_4,A_5$ & Exact centralizer degrees and double spectra. \\
+Matrix groups & $SL(2,3)$, $PSL(2,7)$ & Exact centralizer degrees and spectra. \\
+Affine groups & 11 fields & $q=2,3,4,5,7,8,9,11,13,16,17$. \\
+All groups $\leq60$ & NOT exhausted & GAP/SmallGroups unavailable. No general pass inferred. \\
+Twisted cyclic & 209 & $2\leq n\leq20$; twists and magnetic lifts; not all nonabelian cocycles. \\
+Twisted nonabelian & $C_{11}:C_5$ & $u=1,4$: full $S,T$ equality and selected Borromean traces. \\
+Electric/magnetic & 1247 pairs & All subgroups and normal subgroups of 12 named groups; adapted routines. \\
+$(\Vec_G)^H$ walls & 269 records & Ranks and dimensions; natural doubly transitive $S_n/S_{n-1}$, $n\leq6$. \\
+$S_6$ control & 40 & Six-cycle factorization and free stabilizers; bulk maximum 13 cited, not recomputed. \\
+Independent products & arbitrary $k$ & Exact multiplicative observables in D06,D11,D16; shot asymptotics in D05. \\
+Shared-parity fibers & arbitrary $k$ & Exact old A13 kill; first negative at $k=25$. \\
+Shared-$V$ fibers & arbitrary $k$ & D16 selected class count $p$, kernel $p^{k-1}$, first genus $m$. \\
+\bottomrule
+\end{longtable}
+
+For arbitrary finite groups the corpus uses
+\[
+ \mathrm{Irr}(D(G))=\{([g],\chi):\chi\in\mathrm{Irr}(C_G(g))\},
+ \quad d_{([g],\chi)}=|[g]|\chi(1).
+\]
+For a wall $(\Vec_G)^H$, use $H$-conjugacy orbits and stabilizers $C_H(g)$,
+with dimensions $|H\cdot g|\chi(1)$. This yields ranks and dimensions, not
+complete fusion coefficients. In the doubled dihedral family,
+\[
+ \rk D(\mathrm{Dih}(m))=
+ \begin{cases}(m^2+7)/2&m\ \text{odd},\\m^2/2+14&m\ \text{even},\end{cases}
+ \quad \rk D(\mathrm{Dic}(m))=2m^2+14,
+\]
+and $\rk D(AGL(1,q))=q^2-q+2$. These closed forms are independently
+compared against the exact character-degree recovery. Symmetric-group
+degrees are checked against the hook-length formula.
+
+Character degrees are recovered over $\mathbb Q$ from a generic central
+class matrix. If an irreducible factor has degree $f$, its rational CRT
+idempotent has identity coefficient $f d^2/|G|$ in $\mathbb Q[G]$, giving
+$d^2$ exactly. No floating eigenvectors or rounded character tables enter
+these results. All associativity triples are checked for tables of order
+at most 60; larger groups use standard group constructions.
+
+The supplied fiber-product failure was independently replayed by exact
+parity-resolved hom counts in the order-40 dihedral group. The recovered
+all-$k$ expression is
+\[
+ \Delta_k=2^{8k-1}\left(15\,1600^k+16\,1252^k-7\,1651^k\right),
+ \quad
+ \frac{\Delta_k}{2^{8k-1}1651^k}\longrightarrow-7.
+\]
+This is a control from the earlier search, not a seventeenth card or a new
+claim. It prevents small-power optimism from replacing asymptotic analysis.
+
+\section{What is and is not delivered}
+The scripts and machine-readable results are a reproducible exact corpus;
+the sixteen card verdicts are final for their stated guesses. The search
+itself is unresolved: no new surviving statement with a verified
+open-problem consequence was found. In particular:
+\begin{itemize}
+\item no claimed survivor passes an unperformed all-small-groups enumeration;
+\item ring arithmetic, modular-data equalities, and existence of actual
+categories via standard group constructions are distinguished;
+\item the genus family counts only specified fixed-bulk boundary cocycles;
+\item entropy-only probes do not include coherent phase-sensitive data;
+\item the $E_8$ thermal counterexample concerns an absolute response beyond
+the anyon category, not a failure of categorical central charge modulo eight;
+\item no current universal $(S,T,B)$ completeness status or new classification
+reduction is asserted without a successful literature check.
+\end{itemize}
+
+\section{Literature access and reproducibility}
+The novelty check is limited. Both arXiv endpoints failed DNS retrieval;
+the available browser failed under its authentication method. The supplied
+records and reference lists were inspected. The references below are
+bibliographic anchors, not freshly inspected full texts. In particular,
+Davydov's paper is a nearby reference, not an assertion that it contains
+the exact higher-genus formula above. No novel-priority claim is made.
+Access attempts are recorded in \texttt{results/literature.json}.
+
+Activate \texttt{<local-python-env>} as specified by the user, then run
+\texttt{python scripts/reproduce.py}. The final audit checks independent
+group formulas, card counts, and hashes of every input file. Detailed
+commands and data descriptions are in \texttt{README.md}. No input is edited.
+
+\begin{thebibliography}{99}
+\bibitem{ms} M. Mignard and P. Schauenburg, \emph{Modular categories are not
+determined by their modular data}, \href{https://arxiv.org/abs/1708.02796}{arXiv:1708.02796}.
+\bibitem{kms} A. Kulkarni, M. Mignard and P. Schauenburg, \emph{A Topological
+Invariant for Modular Fusion Categories}, \href{https://arxiv.org/abs/1806.03158}{arXiv:1806.03158}.
+\bibitem{bss} P. Bonderson, K. Shtengel and J. K. Slingerland,
+\emph{Interferometry of non-Abelian anyons}, \href{https://arxiv.org/abs/0707.4206}{arXiv:0707.4206}.
+\bibitem{dpr} R. Dijkgraaf, V. Pasquier and P. Roche, \emph{Quasi Hopf
+algebras, group cohomology and orbifold models} (1990).
+\bibitem{ostrik} V. Ostrik, \emph{Module categories, weak Hopf algebras and
+modular invariants}, \href{https://arxiv.org/abs/math/0111139}{arXiv:math/0111139}.
+\bibitem{davydov} A. Davydov, \emph{Bogomolov multiplier, double class-preserving
+automorphisms, and modular invariants for orbifolds},
+\href{https://arxiv.org/abs/1312.7466}{arXiv:1312.7466}.
+\bibitem{kong} L. Kong, \emph{Anyon condensation and tensor categories},
+\href{https://arxiv.org/abs/1307.8244}{arXiv:1307.8244}.
+\bibitem{egno} P. Etingof, S. Gelaki, D. Nikshych and V. Ostrik,
+\emph{Tensor Categories}, AMS (2015).
+\bibitem{helstrom} C. W. Helstrom, \emph{Quantum Detection and Estimation
+Theory} (1976).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,4657 @@
+[
+  {
+    "all_k_tail_starts": 1,
+    "commuting_pair_pattern_counts": [
+      {
+        "count": 160,
+        "pattern": [
+          0,
+          0
+        ]
+      },
+      {
+        "count": 120,
+        "pattern": [
+          0,
+          1
+        ]
+      },
+      {
+        "count": 120,
+        "pattern": [
+          1,
+          0
+        ]
+      },
+      {
+        "count": 120,
+        "pattern": [
+          1,
+          1
+        ]
+      }
+    ],
+    "commuting_triple_pattern_counts": [
+      {
+        "count": 1280,
+        "pattern": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 1040,
+        "pattern": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 1040,
+        "pattern": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 1040,
+        "pattern": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 1040,
+        "pattern": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 1040,
+        "pattern": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 1040,
+        "pattern": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 1040,
+        "pattern": [
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "group": "D_order_40",
+    "kernel_classes": 8,
+    "kernel_order": 20,
+    "proof": "k(G_k)>=ceil(k(H)^k/|Q|)+k(Q)-1; the exponent increments dominate 2 log_3 |H| from the recorded cutoff.",
+    "quotient_classes": 2,
+    "quotient_order": 2,
+    "rows": [
+      {
+        "classes": "13",
+        "double_rank": "214",
+        "electric_kernel_wall_rank_lower": "20",
+        "k": 1,
+        "magnetic_kernel_wall_rank_lower": "14",
+        "order": "40",
+        "pass_bound": true
+      },
+      {
+        "classes": "86",
+        "double_rank": "11512",
+        "electric_kernel_wall_rank_lower": "149",
+        "k": 2,
+        "magnetic_kernel_wall_rank_lower": "87",
+        "order": "800",
+        "pass_bound": true
+      },
+      {
+        "classes": "580",
+        "double_rank": "623200",
+        "electric_kernel_wall_rank_lower": "1091",
+        "k": 3,
+        "magnetic_kernel_wall_rank_lower": "581",
+        "order": "16000",
+        "pass_bound": true
+      },
+      {
+        "classes": "3992",
+        "double_rank": "33979264",
+        "electric_kernel_wall_rank_lower": "8087",
+        "k": 4,
+        "magnetic_kernel_wall_rank_lower": "3993",
+        "order": "320000",
+        "pass_bound": true
+      },
+      {
+        "classes": "28048",
+        "double_rank": "1867585024",
+        "electric_kernel_wall_rank_lower": "60815",
+        "k": 5,
+        "magnetic_kernel_wall_rank_lower": "28049",
+        "order": "6400000",
+        "pass_bound": true
+      },
+      {
+        "classes": "201056",
+        "double_rank": "103556872192",
+        "electric_kernel_wall_rank_lower": "463199",
+        "k": 6,
+        "magnetic_kernel_wall_rank_lower": "201057",
+        "order": "128000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "1468480",
+        "double_rank": "5797274214400",
+        "electric_kernel_wall_rank_lower": "3565631",
+        "k": 7,
+        "magnetic_kernel_wall_rank_lower": "1468481",
+        "order": "2560000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "10908032",
+        "double_rank": "327846538215424",
+        "electric_kernel_wall_rank_lower": "27685247",
+        "k": 8,
+        "magnetic_kernel_wall_rank_lower": "10908033",
+        "order": "51200000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "82225408",
+        "double_rank": "18736869847465984",
+        "electric_kernel_wall_rank_lower": "216443135",
+        "k": 9,
+        "magnetic_kernel_wall_rank_lower": "82225409",
+        "order": "1024000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "627570176",
+        "double_rank": "1082403623125123072",
+        "electric_kernel_wall_rank_lower": "1701311999",
+        "k": 10,
+        "magnetic_kernel_wall_rank_lower": "627570177",
+        "order": "20480000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "4839162880",
+        "double_rank": "63202517430147481600",
+        "electric_kernel_wall_rank_lower": "13429097471",
+        "k": 11,
+        "magnetic_kernel_wall_rank_lower": "4839162881",
+        "order": "409600000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "37624911872",
+        "double_rank": "3729252764136698281984",
+        "electric_kernel_wall_rank_lower": "106344388607",
+        "k": 12,
+        "magnetic_kernel_wall_rank_lower": "37624911873",
+        "order": "8192000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "294468947968",
+        "double_rank": "222255342632326181945344",
+        "electric_kernel_wall_rank_lower": "844224761855",
+        "k": 13,
+        "magnetic_kernel_wall_rank_lower": "294468947969",
+        "order": "163840000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "2316569501696",
+        "double_rank": "13370666546302905223217152",
+        "electric_kernel_wall_rank_lower": "6714616012799",
+        "k": 14,
+        "magnetic_kernel_wall_rank_lower": "2316569501697",
+        "order": "3276800000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "18297463521280",
+        "double_rank": "811331539090755472379084800",
+        "electric_kernel_wall_rank_lower": "53481835610111",
+        "k": 15,
+        "magnetic_kernel_wall_rank_lower": "18297463521281",
+        "order": "65536000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "144969153216512",
+        "double_rank": "49616880268431566213107154944",
+        "electric_kernel_wall_rank_lower": "426444129927167",
+        "k": 16,
+        "magnetic_kernel_wall_rank_lower": "144969153216513",
+        "order": "1310720000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "1151289896009728",
+        "double_rank": "3055446749044027468642835759104",
+        "electric_kernel_wall_rank_lower": "3403089709694975",
+        "k": 17,
+        "magnetic_kernel_wall_rank_lower": "1151289896009729",
+        "order": "26214400000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "9159539189743616",
+        "double_rank": "189306845355766934005348336402432",
+        "electric_kernel_wall_rank_lower": "27173937699225599",
+        "k": 18,
+        "magnetic_kernel_wall_rank_lower": "9159539189743617",
+        "order": "524288000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "72971633647943680",
+        "double_rank": "11791067280450440928977049616384000",
+        "electric_kernel_wall_rank_lower": "217086821723799551",
+        "k": 19,
+        "magnetic_kernel_wall_rank_lower": "72971633647943681",
+        "order": "10485760000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "581944989963517952",
+        "double_rank": "737750623188258791391538491953250304",
+        "electric_kernel_wall_rank_lower": "1734866494570364927",
+        "k": 20,
+        "magnetic_kernel_wall_rank_lower": "581944989963517953",
+        "order": "209715200000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "4644591444387954688",
+        "double_rank": "46338400380498952389782843943251083264",
+        "electric_kernel_wall_rank_lower": "13867963481242730495",
+        "k": 21,
+        "magnetic_kernel_wall_rank_lower": "4644591444387954689",
+        "order": "4194304000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "37090920703182503936",
+        "double_rank": "2920020370167353219463769796196708646912",
+        "electric_kernel_wall_rank_lower": "110877896998020710399",
+        "k": 22,
+        "magnetic_kernel_wall_rank_lower": "37090920703182503937",
+        "order": "83886080000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "296332500513933230080",
+        "double_rank": "184508166473112459904599991715678597939200",
+        "electric_kernel_wall_rank_lower": "886628310872638881791",
+        "k": 23,
+        "magnetic_kernel_wall_rank_lower": "296332500513933230081",
+        "order": "1677721600000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "2368290813442305032192",
+        "double_rank": "11685119518964093834558173157276070984024064",
+        "electric_kernel_wall_rank_lower": "7090657296311950245887",
+        "k": 24,
+        "magnetic_kernel_wall_rank_lower": "2368290813442305032193",
+        "order": "33554432000000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "18932111363523475406848",
+        "double_rank": "741430686177316618246239313814245860205133824",
+        "electric_kernel_wall_rank_lower": "56711043226480637116415",
+        "k": 25,
+        "magnetic_kernel_wall_rank_lower": "18932111363523475406849",
+        "order": "671088640000000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "151371600044098014150656",
+        "double_rank": "47117881837456223435154160135037755548963438592",
+        "electric_kernel_wall_rank_lower": "453603054947755307827199",
+        "k": 26,
+        "magnetic_kernel_wall_rank_lower": "151371600044098014150657",
+        "order": "13421772800000000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "1210461055168245378580480",
+        "double_rank": "2998192969546812212954398139290569420917073510400",
+        "electric_kernel_wall_rank_lower": "3628312694397503727992831",
+        "k": 27,
+        "magnetic_kernel_wall_rank_lower": "1210461055168245378580481",
+        "order": "268435456000000000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "9680617970238730620895232",
+        "double_rank": "190982073712375905110517139228300402359430203572224",
+        "electric_kernel_wall_rank_lower": "29023431084072797416194047",
+        "k": 28,
+        "magnetic_kernel_wall_rank_lower": "9680617970238730620895233",
+        "order": "5368709120000000000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "77426520935266450520670208",
+        "double_rank": "12175934347983813948107751142923831640881882971766784",
+        "electric_kernel_wall_rank_lower": "232169025845938984883060735",
+        "k": 29,
+        "magnetic_kernel_wall_rank_lower": "77426520935266450520670209",
+        "order": "107374182400000000000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "619301630522271237486411776",
+        "double_rank": "776820043051335405772698093227380731290114707236585472",
+        "electric_kernel_wall_rank_lower": "1857241669807651512385535999",
+        "k": 30,
+        "magnetic_kernel_wall_rank_lower": "619301630522271237486411777",
+        "order": "2147483648000000000000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "713625058774896137675233949434148252995813376",
+        "double_rank": "1018738908264676276344988366653439175019705999446886733257922382835505291208034170146127872",
+        "electric_kernel_wall_rank_lower": "2140872751480856018733519918883643389378559999",
+        "k": 50,
+        "magnetic_kernel_wall_rank_lower": "713625058774896137675233949434148252995813377",
+        "order": "225179981368524800000000000000000000000000000000000000000000000000",
+        "pass_bound": true
+      },
+      {
+        "classes": "1018517988168223021069472950563834115926471283563773840883779656984505257831222598803914752",
+        "double_rank": "2074757798384979179230276811723392626163481664402809266370764453070810652008316655313688109481836460060866214038497131657557567644251164286293773277331284126779455819577666782101504",
+        "electric_kernel_wall_rank_lower": "3055553964502709107337918638973212276977939677229710091519920106338886557594559304987312127",
+        "k": 100,
+        "magnetic_kernel_wall_rank_lower": "1018517988168223021069472950563834115926471283563773840883779656984505257831222598803914753",
+        "order": "25353012004564588029934064107520000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "pass_bound": true
+      }
+    ]
+  },
+  {
+    "all_k_tail_starts": 1,
+    "commuting_pair_pattern_counts": [
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          2
+        ]
+      }
+    ],
+    "commuting_triple_pattern_counts": [
+      {
+        "count": 64,
+        "pattern": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "group": "A4",
+    "kernel_classes": 4,
+    "kernel_order": 4,
+    "proof": "k(G_k)>=ceil(k(H)^k/|Q|)+k(Q)-1; the exponent increments dominate 2 log_3 |H| from the recorded cutoff.",
+    "quotient_classes": 3,
+    "quotient_order": 3,
+    "rows": [
+      {
+        "classes": "4",
+        "double_rank": "14",
+        "electric_kernel_wall_rank_lower": "7",
+        "k": 1,
+        "magnetic_kernel_wall_rank_lower": "6",
+        "order": "12",
+        "pass_bound": true
+      },
+      {
+        "classes": "8",
+        "double_rank": "94",
+        "electric_kernel_wall_rank_lower": "23",
+        "k": 2,
+        "magnetic_kernel_wall_rank_lower": "10",
+        "order": "48",
+        "pass_bound": true
+      },
+      {
+        "classes": "24",
+        "double_rank": "1374",
+        "electric_kernel_wall_rank_lower": "87",
+        "k": 3,
+        "magnetic_kernel_wall_rank_lower": "26",
+        "order": "192",
+        "pass_bound": true
+      },
+      {
+        "classes": "88",
+        "double_rank": "21854",
+        "electric_kernel_wall_rank_lower": "343",
+        "k": 4,
+        "magnetic_kernel_wall_rank_lower": "90",
+        "order": "768",
+        "pass_bound": true
+      },
+      {
+        "classes": "344",
+        "double_rank": "349534",
+        "electric_kernel_wall_rank_lower": "1367",
+        "k": 5,
+        "magnetic_kernel_wall_rank_lower": "346",
+        "order": "3072",
+        "pass_bound": true
+      },
+      {
+        "classes": "1368",
+        "double_rank": "5592414",
+        "electric_kernel_wall_rank_lower": "5463",
+        "k": 6,
+        "magnetic_kernel_wall_rank_lower": "1370",
+        "order": "12288",
+        "pass_bound": true
+      },
+      {
+        "classes": "5464",
+        "double_rank": "89478494",
+        "electric_kernel_wall_rank_lower": "21847",
+        "k": 7,
+        "magnetic_kernel_wall_rank_lower": "5466",
+        "order": "49152",
+        "pass_bound": true
+      },
+      {
+        "classes": "21848",
+        "double_rank": "1431655774",
+        "electric_kernel_wall_rank_lower": "87383",
+        "k": 8,
+        "magnetic_kernel_wall_rank_lower": "21850",
+        "order": "196608",
+        "pass_bound": true
+      },
+      {
+        "classes": "87384",
+        "double_rank": "22906492254",
+        "electric_kernel_wall_rank_lower": "349527",
+        "k": 9,
+        "magnetic_kernel_wall_rank_lower": "87386",
+        "order": "786432",
+        "pass_bound": true
+      },
+      {
+        "classes": "349528",
+        "double_rank": "366503875934",
+        "electric_kernel_wall_rank_lower": "1398103",
+        "k": 10,
+        "magnetic_kernel_wall_rank_lower": "349530",
+        "order": "3145728",
+        "pass_bound": true
+      },
+      {
+        "classes": "1398104",
+        "double_rank": "5864062014814",
+        "electric_kernel_wall_rank_lower": "5592407",
+        "k": 11,
+        "magnetic_kernel_wall_rank_lower": "1398106",
+        "order": "12582912",
+        "pass_bound": true
+      },
+      {
+        "classes": "5592408",
+        "double_rank": "93824992236894",
+        "electric_kernel_wall_rank_lower": "22369623",
+        "k": 12,
+        "magnetic_kernel_wall_rank_lower": "5592410",
+        "order": "50331648",
+        "pass_bound": true
+      },
+      {
+        "classes": "22369624",
+        "double_rank": "1501199875790174",
+        "electric_kernel_wall_rank_lower": "89478487",
+        "k": 13,
+        "magnetic_kernel_wall_rank_lower": "22369626",
+        "order": "201326592",
+        "pass_bound": true
+      },
+      {
+        "classes": "89478488",
+        "double_rank": "24019198012642654",
+        "electric_kernel_wall_rank_lower": "357913943",
+        "k": 14,
+        "magnetic_kernel_wall_rank_lower": "89478490",
+        "order": "805306368",
+        "pass_bound": true
+      },
+      {
+        "classes": "357913944",
+        "double_rank": "384307168202282334",
+        "electric_kernel_wall_rank_lower": "1431655767",
+        "k": 15,
+        "magnetic_kernel_wall_rank_lower": "357913946",
+        "order": "3221225472",
+        "pass_bound": true
+      },
+      {
+        "classes": "1431655768",
+        "double_rank": "6148914691236517214",
+        "electric_kernel_wall_rank_lower": "5726623063",
+        "k": 16,
+        "magnetic_kernel_wall_rank_lower": "1431655770",
+        "order": "12884901888",
+        "pass_bound": true
+      },
+      {
+        "classes": "5726623064",
+        "double_rank": "98382635059784275294",
+        "electric_kernel_wall_rank_lower": "22906492247",
+        "k": 17,
+        "magnetic_kernel_wall_rank_lower": "5726623066",
+        "order": "51539607552",
+        "pass_bound": true
+      },
+      {
+        "classes": "22906492248",
+        "double_rank": "1574122160956548404574",
+        "electric_kernel_wall_rank_lower": "91625968983",
+        "k": 18,
+        "magnetic_kernel_wall_rank_lower": "22906492250",
+        "order": "206158430208",
+        "pass_bound": true
+      },
+      {
+        "classes": "91625968984",
+        "double_rank": "25185954575304774473054",
+        "electric_kernel_wall_rank_lower": "366503875927",
+        "k": 19,
+        "magnetic_kernel_wall_rank_lower": "91625968986",
+        "order": "824633720832",
+        "pass_bound": true
+      },
+      {
+        "classes": "366503875928",
+        "double_rank": "402975273204876391568734",
+        "electric_kernel_wall_rank_lower": "1466015503703",
+        "k": 20,
+        "magnetic_kernel_wall_rank_lower": "366503875930",
+        "order": "3298534883328",
+        "pass_bound": true
+      },
+      {
+        "classes": "1466015503704",
+        "double_rank": "6447604371278022265099614",
+        "electric_kernel_wall_rank_lower": "5864062014807",
+        "k": 21,
+        "magnetic_kernel_wall_rank_lower": "1466015503706",
+        "order": "13194139533312",
+        "pass_bound": true
+      },
+      {
+        "classes": "5864062014808",
+        "double_rank": "103161669940448356241593694",
+        "electric_kernel_wall_rank_lower": "23456248059223",
+        "k": 22,
+        "magnetic_kernel_wall_rank_lower": "5864062014810",
+        "order": "52776558133248",
+        "pass_bound": true
+      },
+      {
+        "classes": "23456248059224",
+        "double_rank": "1650586719047173699865498974",
+        "electric_kernel_wall_rank_lower": "93824992236887",
+        "k": 23,
+        "magnetic_kernel_wall_rank_lower": "23456248059226",
+        "order": "211106232532992",
+        "pass_bound": true
+      },
+      {
+        "classes": "93824992236888",
+        "double_rank": "26409387504754779197847983454",
+        "electric_kernel_wall_rank_lower": "375299968947543",
+        "k": 24,
+        "magnetic_kernel_wall_rank_lower": "93824992236890",
+        "order": "844424930131968",
+        "pass_bound": true
+      },
+      {
+        "classes": "375299968947544",
+        "double_rank": "422550200076076467165567735134",
+        "electric_kernel_wall_rank_lower": "1501199875790167",
+        "k": 25,
+        "magnetic_kernel_wall_rank_lower": "375299968947546",
+        "order": "3377699720527872",
+        "pass_bound": true
+      },
+      {
+        "classes": "1501199875790168",
+        "double_rank": "6760803201217223474649083762014",
+        "electric_kernel_wall_rank_lower": "6004799503160663",
+        "k": 26,
+        "magnetic_kernel_wall_rank_lower": "1501199875790170",
+        "order": "13510798882111488",
+        "pass_bound": true
+      },
+      {
+        "classes": "6004799503160664",
+        "double_rank": "108172851219475575594385340192094",
+        "electric_kernel_wall_rank_lower": "24019198012642647",
+        "k": 27,
+        "magnetic_kernel_wall_rank_lower": "6004799503160666",
+        "order": "54043195528445952",
+        "pass_bound": true
+      },
+      {
+        "classes": "24019198012642648",
+        "double_rank": "1730765619511609209510165443073374",
+        "electric_kernel_wall_rank_lower": "96076792050570583",
+        "k": 28,
+        "magnetic_kernel_wall_rank_lower": "24019198012642650",
+        "order": "216172782113783808",
+        "pass_bound": true
+      },
+      {
+        "classes": "96076792050570584",
+        "double_rank": "27692249912185747352162647089173854",
+        "electric_kernel_wall_rank_lower": "384307168202282327",
+        "k": 29,
+        "magnetic_kernel_wall_rank_lower": "96076792050570586",
+        "order": "864691128455135232",
+        "pass_bound": true
+      },
+      {
+        "classes": "384307168202282328",
+        "double_rank": "443075998594971957634602353426781534",
+        "electric_kernel_wall_rank_lower": "1537228672809129303",
+        "k": 30,
+        "magnetic_kernel_wall_rank_lower": "384307168202282330",
+        "order": "3458764513820540928",
+        "pass_bound": true
+      },
+      {
+        "classes": "422550200076076467165567735128",
+        "double_rank": "535646014752996758513987364113720867507400997927597611767134",
+        "electric_kernel_wall_rank_lower": "1690200800304305868662270940503",
+        "k": 50,
+        "magnetic_kernel_wall_rank_lower": "422550200076076467165567735130",
+        "order": "3802951800684688204490109616128",
+        "pass_bound": true
+      },
+      {
+        "classes": "535646014752996758513987364113720867507400997927597611767128",
+        "double_rank": "860749959362302863218639724001003958109901930943074504276886452180215874005613731543215117760045943811967723990915831134",
+        "electric_kernel_wall_rank_lower": "2142584059011987034055949456454883470029603991710390447068503",
+        "k": 100,
+        "magnetic_kernel_wall_rank_lower": "535646014752996758513987364113720867507400997927597611767130",
+        "order": "4820814132776970826625886277023487807566608981348378505904128",
+        "pass_bound": true
+      }
+    ]
+  },
+  {
+    "all_k_tail_starts": 1,
+    "commuting_pair_pattern_counts": [
+      {
+        "count": 40,
+        "pattern": [
+          0,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          1
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          2
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          1,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          1,
+          1
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          1,
+          2
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          2,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          2,
+          1
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          2,
+          2
+        ]
+      }
+    ],
+    "commuting_triple_pattern_counts": [
+      {
+        "count": 176,
+        "pattern": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          0,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 32,
+        "pattern": [
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "group": "SL(2,3)",
+    "kernel_classes": 5,
+    "kernel_order": 8,
+    "proof": "k(G_k)>=ceil(k(H)^k/|Q|)+k(Q)-1; the exponent increments dominate 2 log_3 |H| from the recorded cutoff.",
+    "quotient_classes": 3,
+    "quotient_order": 3,
+    "rows": [
+      {
+        "classes": "7",
+        "double_rank": "42",
+        "electric_kernel_wall_rank_lower": "11",
+        "k": 1,
+        "magnetic_kernel_wall_rank_lower": "9",
+        "order": "24",
+        "pass_bound": true
+      },
+      {
+        "classes": "19",
+        "double_rank": "300",
+        "electric_kernel_wall_rank_lower": "43",
+        "k": 2,
+        "magnetic_kernel_wall_rank_lower": "21",
+        "order": "192",
+        "pass_bound": true
+      },
+      {
+        "classes": "63",
+        "double_rank": "4104",
+        "electric_kernel_wall_rank_lower": "187",
+        "k": 3,
+        "magnetic_kernel_wall_rank_lower": "65",
+        "order": "1536",
+        "pass_bound": true
+      },
+      {
+        "classes": "251",
+        "double_rank": "80304",
+        "electric_kernel_wall_rank_lower": "875",
+        "k": 4,
+        "magnetic_kernel_wall_rank_lower": "253",
+        "order": "12288",
+        "pass_bound": true
+      },
+      {
+        "classes": "1127",
+        "double_rank": "1726752",
+        "electric_kernel_wall_rank_lower": "4251",
+        "k": 5,
+        "magnetic_kernel_wall_rank_lower": "1129",
+        "order": "98304",
+        "pass_bound": true
+      },
+      {
+        "classes": "5379",
+        "double_rank": "37828800",
+        "electric_kernel_wall_rank_lower": "21003",
+        "k": 6,
+        "magnetic_kernel_wall_rank_lower": "5381",
+        "order": "786432",
+        "pass_bound": true
+      },
+      {
+        "classes": "26383",
+        "double_rank": "831594624",
+        "electric_kernel_wall_rank_lower": "104507",
+        "k": 7,
+        "magnetic_kernel_wall_rank_lower": "26385",
+        "order": "6291456",
+        "pass_bound": true
+      },
+      {
+        "classes": "130891",
+        "double_rank": "18292525824",
+        "electric_kernel_wall_rank_lower": "521515",
+        "k": 8,
+        "magnetic_kernel_wall_rank_lower": "130893",
+        "order": "50331648",
+        "pass_bound": true
+      },
+      {
+        "classes": "652407",
+        "double_rank": "402425344512",
+        "electric_kernel_wall_rank_lower": "2605531",
+        "k": 9,
+        "magnetic_kernel_wall_rank_lower": "652409",
+        "order": "402653184",
+        "pass_bound": true
+      },
+      {
+        "classes": "3257939",
+        "double_rank": "8853316684800",
+        "electric_kernel_wall_rank_lower": "13023563",
+        "k": 10,
+        "magnetic_kernel_wall_rank_lower": "3257941",
+        "order": "3221225472",
+        "pass_bound": true
+      },
+      {
+        "classes": "16281503",
+        "double_rank": "194772803487744",
+        "electric_kernel_wall_rank_lower": "65109627",
+        "k": 11,
+        "magnetic_kernel_wall_rank_lower": "16281505",
+        "order": "25769803776",
+        "pass_bound": true
+      },
+      {
+        "classes": "81391131",
+        "double_rank": "4285001022418944",
+        "electric_kernel_wall_rank_lower": "325531755",
+        "k": 12,
+        "magnetic_kernel_wall_rank_lower": "81391133",
+        "order": "206158430208",
+        "pass_bound": true
+      },
+      {
+        "classes": "406922887",
+        "double_rank": "94270019875971072",
+        "electric_kernel_wall_rank_lower": "1627626011",
+        "k": 13,
+        "magnetic_kernel_wall_rank_lower": "406922889",
+        "order": "1649267441664",
+        "pass_bound": true
+      },
+      {
+        "classes": "2034548899",
+        "double_rank": "2073940426802380800",
+        "electric_kernel_wall_rank_lower": "8138064523",
+        "k": 14,
+        "magnetic_kernel_wall_rank_lower": "2034548901",
+        "order": "13194139533312",
+        "pass_bound": true
+      },
+      {
+        "classes": "10172613423",
+        "double_rank": "45626689347776446464",
+        "electric_kernel_wall_rank_lower": "40690191547",
+        "k": 15,
+        "magnetic_kernel_wall_rank_lower": "10172613425",
+        "order": "105553116266496",
+        "pass_bound": true
+      },
+      {
+        "classes": "50862804971",
+        "double_rank": "1003787165483578097664",
+        "electric_kernel_wall_rank_lower": "203450695595",
+        "k": 16,
+        "magnetic_kernel_wall_rank_lower": "50862804973",
+        "order": "844424930131968",
+        "pass_bound": true
+      },
+      {
+        "classes": "254313500567",
+        "double_rank": "22083317639968703250432",
+        "electric_kernel_wall_rank_lower": "1017252953691",
+        "k": 17,
+        "magnetic_kernel_wall_rank_lower": "254313500569",
+        "order": "6755399441055744",
+        "pass_bound": true
+      },
+      {
+        "classes": "1271566454259",
+        "double_rank": "485832988076631411916800",
+        "electric_kernel_wall_rank_lower": "5086263719883",
+        "k": 18,
+        "magnetic_kernel_wall_rank_lower": "1271566454261",
+        "order": "54043195528445952",
+        "pass_bound": true
+      },
+      {
+        "classes": "6357830174143",
+        "double_rank": "10688325737675170823798784",
+        "electric_kernel_wall_rank_lower": "25431316502267",
+        "k": 19,
+        "magnetic_kernel_wall_rank_lower": "6357830174145",
+        "order": "432345564227567616",
+        "pass_bound": true
+      },
+      {
+        "classes": "31789146676411",
+        "double_rank": "235143166228810877170089984",
+        "electric_kernel_wall_rank_lower": "127156578317035",
+        "k": 20,
+        "magnetic_kernel_wall_rank_lower": "31789146676413",
+        "order": "3458764513820540928",
+        "pass_bound": true
+      },
+      {
+        "classes": "158945724993447",
+        "double_rank": "5173149657033667773928046592",
+        "electric_kernel_wall_rank_lower": "635782883196571",
+        "k": 21,
+        "magnetic_kernel_wall_rank_lower": "158945724993449",
+        "order": "27670116110564327424",
+        "pass_bound": true
+      },
+      {
+        "classes": "794728608190019",
+        "double_rank": "113809292454740004931161292800",
+        "electric_kernel_wall_rank_lower": "3178914399205643",
+        "k": 22,
+        "magnetic_kernel_wall_rank_lower": "794728608190021",
+        "order": "221360928884514619392",
+        "pass_bound": true
+      },
+      {
+        "classes": "3973643007395663",
+        "double_rank": "2503804434004277364104525512704",
+        "electric_kernel_wall_rank_lower": "15894571962473787",
+        "k": 23,
+        "magnetic_kernel_wall_rank_lower": "3973643007395665",
+        "order": "1770887431076116955136",
+        "pass_bound": true
+      },
+      {
+        "classes": "19868214969869451",
+        "double_rank": "55083697548094091032775469563904",
+        "electric_kernel_wall_rank_lower": "79472859745260075",
+        "k": 24,
+        "magnetic_kernel_wall_rank_lower": "19868214969869453",
+        "order": "14167099448608935641088",
+        "pass_bound": true
+      },
+      {
+        "classes": "99341074715129527",
+        "double_rank": "1211841346058069958810963963543552",
+        "electric_kernel_wall_rank_lower": "397364298592082651",
+        "k": 25,
+        "magnetic_kernel_wall_rank_lower": "99341074715129529",
+        "order": "113336795588871485128704",
+        "pass_bound": true
+      },
+      {
+        "classes": "496705373307212179",
+        "double_rank": "26660509613277538918200821730508800",
+        "electric_kernel_wall_rank_lower": "1986821492691977803",
+        "k": 26,
+        "magnetic_kernel_wall_rank_lower": "496705373307212181",
+        "order": "906694364710971881029632",
+        "pass_bound": true
+      },
+      {
+        "classes": "2483526865999189983",
+        "double_rank": "586531211492105855497856536201396224",
+        "electric_kernel_wall_rank_lower": "9934107462923018107",
+        "k": 27,
+        "magnetic_kernel_wall_rank_lower": "2483526865999189985",
+        "order": "7253554917687775048237056",
+        "pass_bound": true
+      },
+      {
+        "classes": "12417634328922208091",
+        "double_rank": "12903686652826328818142597628951527424",
+        "electric_kernel_wall_rank_lower": "49670537313541348715",
+        "k": 28,
+        "magnetic_kernel_wall_rank_lower": "12417634328922208093",
+        "order": "58028439341502200385896448",
+        "pass_bound": true
+      },
+      {
+        "classes": "62088171642463556807",
+        "double_rank": "283881106362179233987896163167016845312",
+        "electric_kernel_wall_rank_lower": "248352686565559259931",
+        "k": 29,
+        "magnetic_kernel_wall_rank_lower": "62088171642463556809",
+        "order": "464227514732017603087171584",
+        "pass_bound": true
+      },
+      {
+        "classes": "310440858208022816739",
+        "double_rank": "6245384339967943147688751650994703564800",
+        "electric_kernel_wall_rank_lower": "1241763432823501332363",
+        "k": 30,
+        "magnetic_kernel_wall_rank_lower": "310440858208022816741",
+        "order": "3713820117856140824697372672",
+        "pass_bound": true
+      },
+      {
+        "classes": "29605947323337507747632577567335539",
+        "double_rank": "4405678344047504539346548086166905305752892035366857791016586444800",
+        "electric_kernel_wall_rank_lower": "118423789293350030981523111014601163",
+        "k": 50,
+        "magnetic_kernel_wall_rank_lower": "29605947323337507747632577567335541",
+        "order": "4281743078117879643174857908348485409148239872",
+        "pass_bound": true
+      },
+      {
+        "classes": "2629536350736706018039095217609287432247401851964018627638254310761211",
+        "double_rank": "58230005013627485329451466930056666965720962286526384117568157299958054489632210067167042977907492818936320715896473441701325264912384",
+        "electric_kernel_wall_rank_lower": "10518145402946824072156380870437149728979466203054248675341043617401835",
+        "k": 100,
+        "magnetic_kernel_wall_rank_lower": "2629536350736706018039095217609287432247401851964018627638254310761213",
+        "order": "6111107929003458258805337065228134483154405180997808751908421348063143899290010118550192128",
+        "pass_bound": true
+      }
+    ]
+  },
+  {
+    "all_k_tail_starts": 3,
+    "commuting_pair_pattern_counts": [
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          0
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          0,
+          1
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          0,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          4
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          0,
+          5
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          1,
+          0
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          1,
+          1
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          2,
+          0
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          2,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          4
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          4
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          5,
+          0
+        ]
+      },
+      {
+        "count": 8,
+        "pattern": [
+          5,
+          5
+        ]
+      }
+    ],
+    "commuting_triple_pattern_counts": [
+      {
+        "count": 64,
+        "pattern": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          0,
+          5
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          0,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          5,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          0,
+          5,
+          5
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          2,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          2,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          3,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 4,
+        "pattern": [
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          5,
+          0,
+          5
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          5,
+          5,
+          0
+        ]
+      },
+      {
+        "count": 16,
+        "pattern": [
+          5,
+          5,
+          5
+        ]
+      }
+    ],
+    "group": "S4",
+    "kernel_classes": 4,
+    "kernel_order": 4,
+    "proof": "k(G_k)>=ceil(k(H)^k/|Q|)+k(Q)-1; the exponent increments dominate 2 log_3 |H| from the recorded cutoff.",
+    "quotient_classes": 3,
+    "quotient_order": 6,
+    "rows": [
+      {
+        "classes": "5",
+        "double_rank": "21",
+        "electric_kernel_wall_rank_lower": "8",
+        "k": 1,
+        "magnetic_kernel_wall_rank_lower": "7",
+        "order": "24",
+        "pass_bound": true
+      },
+      {
+        "classes": "10",
+        "double_rank": "103",
+        "electric_kernel_wall_rank_lower": "25",
+        "k": 2,
+        "magnetic_kernel_wall_rank_lower": "12",
+        "order": "96",
+        "pass_bound": true
+      },
+      {
+        "classes": "24",
+        "double_rank": "911",
+        "electric_kernel_wall_rank_lower": "87",
+        "k": 3,
+        "magnetic_kernel_wall_rank_lower": "26",
+        "order": "384",
+        "pass_bound": true
+      },
+      {
+        "classes": "68",
+        "double_rank": "11823",
+        "electric_kernel_wall_rank_lower": "323",
+        "k": 4,
+        "magnetic_kernel_wall_rank_lower": "70",
+        "order": "1536",
+        "pass_bound": true
+      },
+      {
+        "classes": "220",
+        "double_rank": "178351",
+        "electric_kernel_wall_rank_lower": "1243",
+        "k": 5,
+        "magnetic_kernel_wall_rank_lower": "222",
+        "order": "6144",
+        "pass_bound": true
+      },
+      {
+        "classes": "780",
+        "double_rank": "2810543",
+        "electric_kernel_wall_rank_lower": "4875",
+        "k": 6,
+        "magnetic_kernel_wall_rank_lower": "782",
+        "order": "24576",
+        "pass_bound": true
+      },
+      {
+        "classes": "2924",
+        "double_rank": "44796591",
+        "electric_kernel_wall_rank_lower": "19307",
+        "k": 7,
+        "magnetic_kernel_wall_rank_lower": "2926",
+        "order": "98304",
+        "pass_bound": true
+      },
+      {
+        "classes": "11308",
+        "double_rank": "716057263",
+        "electric_kernel_wall_rank_lower": "76843",
+        "k": 8,
+        "magnetic_kernel_wall_rank_lower": "11310",
+        "order": "393216",
+        "pass_bound": true
+      },
+      {
+        "classes": "44460",
+        "double_rank": "11454163631",
+        "electric_kernel_wall_rank_lower": "306603",
+        "k": 9,
+        "magnetic_kernel_wall_rank_lower": "44462",
+        "order": "1572864",
+        "pass_bound": true
+      },
+      {
+        "classes": "176300",
+        "double_rank": "183255607983",
+        "electric_kernel_wall_rank_lower": "1224875",
+        "k": 10,
+        "magnetic_kernel_wall_rank_lower": "176302",
+        "order": "6291456",
+        "pass_bound": true
+      },
+      {
+        "classes": "702124",
+        "double_rank": "2932045687471",
+        "electric_kernel_wall_rank_lower": "4896427",
+        "k": 11,
+        "magnetic_kernel_wall_rank_lower": "702126",
+        "order": "25165824",
+        "pass_bound": true
+      },
+      {
+        "classes": "2802348",
+        "double_rank": "46912554838703",
+        "electric_kernel_wall_rank_lower": "19579563",
+        "k": 12,
+        "magnetic_kernel_wall_rank_lower": "2802350",
+        "order": "100663296",
+        "pass_bound": true
+      },
+      {
+        "classes": "11197100",
+        "double_rank": "750600172776111",
+        "electric_kernel_wall_rank_lower": "78305963",
+        "k": 13,
+        "magnetic_kernel_wall_rank_lower": "11197102",
+        "order": "402653184",
+        "pass_bound": true
+      },
+      {
+        "classes": "44763820",
+        "double_rank": "12009599945845423",
+        "electric_kernel_wall_rank_lower": "313199275",
+        "k": 14,
+        "magnetic_kernel_wall_rank_lower": "44763822",
+        "order": "1610612736",
+        "pass_bound": true
+      },
+      {
+        "classes": "179006124",
+        "double_rank": "192153587859237551",
+        "electric_kernel_wall_rank_lower": "1252747947",
+        "k": 15,
+        "magnetic_kernel_wall_rank_lower": "179006126",
+        "order": "6442450944",
+        "pass_bound": true
+      },
+      {
+        "classes": "715926188",
+        "double_rank": "3074457360650644143",
+        "electric_kernel_wall_rank_lower": "5010893483",
+        "k": 16,
+        "magnetic_kernel_wall_rank_lower": "715926190",
+        "order": "25769803776",
+        "pass_bound": true
+      },
+      {
+        "classes": "2863508140",
+        "double_rank": "49191317590021679791",
+        "electric_kernel_wall_rank_lower": "20043377323",
+        "k": 17,
+        "magnetic_kernel_wall_rank_lower": "2863508142",
+        "order": "103079215104",
+        "pass_bound": true
+      },
+      {
+        "classes": "11453639340",
+        "double_rank": "787061080718792370863",
+        "electric_kernel_wall_rank_lower": "80173116075",
+        "k": 18,
+        "magnetic_kernel_wall_rank_lower": "11453639342",
+        "order": "412316860416",
+        "pass_bound": true
+      },
+      {
+        "classes": "45813770924",
+        "double_rank": "12592977288614459910831",
+        "electric_kernel_wall_rank_lower": "320691677867",
+        "k": 19,
+        "magnetic_kernel_wall_rank_lower": "45813770926",
+        "order": "1649267441664",
+        "pass_bound": true
+      },
+      {
+        "classes": "183253510828",
+        "double_rank": "201487636606286486481583",
+        "electric_kernel_wall_rank_lower": "1282765138603",
+        "k": 20,
+        "magnetic_kernel_wall_rank_lower": "183253510830",
+        "order": "6597069766656",
+        "pass_bound": true
+      },
+      {
+        "classes": "733010897580",
+        "double_rank": "3223802185654404295338671",
+        "electric_kernel_wall_rank_lower": "5131057408683",
+        "k": 21,
+        "magnetic_kernel_wall_rank_lower": "733010897582",
+        "order": "26388279066624",
+        "pass_bound": true
+      },
+      {
+        "classes": "2932037298860",
+        "double_rank": "51580834970285750771952303",
+        "electric_kernel_wall_rank_lower": "20524223343275",
+        "k": 22,
+        "magnetic_kernel_wall_rank_lower": "2932037298862",
+        "order": "105553116266496",
+        "pass_bound": true
+      },
+      {
+        "classes": "11728136612524",
+        "double_rank": "825293359523833140537371311",
+        "electric_kernel_wall_rank_lower": "82096880790187",
+        "k": 23,
+        "magnetic_kernel_wall_rank_lower": "11728136612526",
+        "order": "422212465065984",
+        "pass_bound": true
+      },
+      {
+        "classes": "46912521284268",
+        "double_rank": "13204693752378374761342479023",
+        "electric_kernel_wall_rank_lower": "328387497994923",
+        "k": 24,
+        "magnetic_kernel_wall_rank_lower": "46912521284270",
+        "order": "1688849860263936",
+        "pass_bound": true
+      },
+      {
+        "classes": "187650034805420",
+        "double_rank": "211275100038042174232457816751",
+        "electric_kernel_wall_rank_lower": "1313549941648043",
+        "k": 25,
+        "magnetic_kernel_wall_rank_lower": "187650034805422",
+        "order": "6755399441055744",
+        "pass_bound": true
+      },
+      {
+        "classes": "750600038558380",
+        "double_rank": "3380401600608627499923237677743",
+        "electric_kernel_wall_rank_lower": "5254199665928875",
+        "k": 26,
+        "magnetic_kernel_wall_rank_lower": "750600038558382",
+        "order": "27021597764222976",
+        "pass_bound": true
+      },
+      {
+        "classes": "3002399952906924",
+        "double_rank": "54086425609737850847587453282991",
+        "electric_kernel_wall_rank_lower": "21016798462388907",
+        "k": 27,
+        "magnetic_kernel_wall_rank_lower": "3002399952906926",
+        "order": "108086391056891904",
+        "pass_bound": true
+      },
+      {
+        "classes": "12009599408974508",
+        "double_rank": "865382809755804856956661854284463",
+        "electric_kernel_wall_rank_lower": "84067193446902443",
+        "k": 28,
+        "magnetic_kernel_wall_rank_lower": "12009599408974510",
+        "order": "432345564227567616",
+        "pass_bound": true
+      },
+      {
+        "classes": "48038396830591660",
+        "double_rank": "13846124956092874684887640075578031",
+        "electric_kernel_wall_rank_lower": "336268772982303403",
+        "k": 29,
+        "magnetic_kernel_wall_rank_lower": "48038396830591662",
+        "order": "1729382256910270464",
+        "pass_bound": true
+      },
+      {
+        "classes": "192153585711753900",
+        "double_rank": "221537999297485982852526442837355183",
+        "electric_kernel_wall_rank_lower": "1345075090318600875",
+        "k": 30,
+        "magnetic_kernel_wall_rank_lower": "192153585711753902",
+        "order": "6917529027641081856",
+        "pass_bound": true
+      },
+      {
+        "classes": "211275100038039922432644131500",
+        "double_rank": "267823007376498379256993682061297210854499301869037267102383",
+        "electric_kernel_wall_rank_lower": "1478925700266269323929347336875",
+        "k": 50,
+        "magnetic_kernel_wall_rank_lower": "211275100038039922432644131502",
+        "order": "7605903601369376408980219232256",
+        "pass_bound": true
+      },
+      {
+        "classes": "267823007376498379256993682058761909654042843066043860691628",
+        "double_rank": "430374979681151431609319862000501979054950965471537252138448850373262843468771262638930752949131799616462101770381470383",
+        "electric_kernel_wall_rank_lower": "1874761051635488654798955774399924512176245836848836695993003",
+        "k": 100,
+        "magnetic_kernel_wall_rank_lower": "267823007376498379256993682058761909654042843066043860691630",
+        "order": "9641628265553941653251772554046975615133217962696757011808256",
+        "pass_bound": true
+      }
+    ]
+  },
+  {
+    "all_k_tail_starts": 1,
+    "commuting_pair_pattern_counts": [
+      {
+        "count": 49,
+        "pattern": [
+          0,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          5
+        ]
+      }
+    ],
+    "commuting_triple_pattern_counts": [
+      {
+        "count": 343,
+        "pattern": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          0,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          1,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          1,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          1,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          2,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          2,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          2,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          3,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          3,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          3,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          4,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          4,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          4,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          5,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          5,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          5,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          5,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          5,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          0,
+          5,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          0,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          1,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          1,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          1,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          2,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          3,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          3,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          3,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          4,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          4,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          4,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          5,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          5,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          5,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          5,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          5,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          1,
+          5,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          0,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          1,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          1,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          1,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          2,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          2,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          2,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          3,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          3,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          3,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          4,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          4,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          4,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          5,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          5,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          5,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          5,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          5,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          2,
+          5,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          0,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          1,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          1,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          1,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          2,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          2,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          2,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          3,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          3,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          3,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          4,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          4,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          5,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          5,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          5,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          5,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          5,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          3,
+          5,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          0,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          1,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          1,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          1,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          2,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          2,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          2,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          3,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          3,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          3,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          4,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          4,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          4,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          5,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          5,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          5,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          5,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          5,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          4,
+          5,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          0,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          0,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          0,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          0,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          0,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          1,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          1,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          1,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          1,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          1,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          1,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          2,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          2,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          2,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          2,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          2,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          2,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          3,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          3,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          3,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          3,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          3,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          3,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          4,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          4,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          4,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          4,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          4,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          4,
+          5
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          5,
+          0
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          5,
+          1
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          5,
+          2
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          5,
+          3
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          5,
+          4
+        ]
+      },
+      {
+        "count": 7,
+        "pattern": [
+          5,
+          5,
+          5
+        ]
+      }
+    ],
+    "group": "AGL(1,7)",
+    "kernel_classes": 7,
+    "kernel_order": 7,
+    "proof": "k(G_k)>=ceil(k(H)^k/|Q|)+k(Q)-1; the exponent increments dominate 2 log_3 |H| from the recorded cutoff.",
+    "quotient_classes": 6,
+    "quotient_order": 6,
+    "rows": [
+      {
+        "classes": "7",
+        "double_rank": "44",
+        "electric_kernel_wall_rank_lower": "13",
+        "k": 1,
+        "magnetic_kernel_wall_rank_lower": "12",
+        "order": "42",
+        "pass_bound": true
+      },
+      {
+        "classes": "14",
+        "double_rank": "436",
+        "electric_kernel_wall_rank_lower": "62",
+        "k": 2,
+        "magnetic_kernel_wall_rank_lower": "19",
+        "order": "294",
+        "pass_bound": true
+      },
+      {
+        "classes": "63",
+        "double_rank": "19644",
+        "electric_kernel_wall_rank_lower": "405",
+        "k": 3,
+        "magnetic_kernel_wall_rank_lower": "68",
+        "order": "2058",
+        "pass_bound": true
+      },
+      {
+        "classes": "406",
+        "double_rank": "960836",
+        "electric_kernel_wall_rank_lower": "2806",
+        "k": 4,
+        "magnetic_kernel_wall_rank_lower": "411",
+        "order": "14406",
+        "pass_bound": true
+      },
+      {
+        "classes": "2807",
+        "double_rank": "47079244",
+        "electric_kernel_wall_rank_lower": "19613",
+        "k": 5,
+        "magnetic_kernel_wall_rank_lower": "2812",
+        "order": "100842",
+        "pass_bound": true
+      },
+      {
+        "classes": "19614",
+        "double_rank": "2306881236",
+        "electric_kernel_wall_rank_lower": "137262",
+        "k": 6,
+        "magnetic_kernel_wall_rank_lower": "19619",
+        "order": "705894",
+        "pass_bound": true
+      },
+      {
+        "classes": "137263",
+        "double_rank": "113037178844",
+        "electric_kernel_wall_rank_lower": "960805",
+        "k": 7,
+        "magnetic_kernel_wall_rank_lower": "137268",
+        "order": "4941258",
+        "pass_bound": true
+      },
+      {
+        "classes": "960806",
+        "double_rank": "5538821761636",
+        "electric_kernel_wall_rank_lower": "6725606",
+        "k": 8,
+        "magnetic_kernel_wall_rank_lower": "960811",
+        "order": "34588806",
+        "pass_bound": true
+      },
+      {
+        "classes": "6725607",
+        "double_rank": "271402266318444",
+        "electric_kernel_wall_rank_lower": "47079213",
+        "k": 9,
+        "magnetic_kernel_wall_rank_lower": "6725612",
+        "order": "242121642",
+        "pass_bound": true
+      },
+      {
+        "classes": "47079214",
+        "double_rank": "13298711049602036",
+        "electric_kernel_wall_rank_lower": "329554462",
+        "k": 10,
+        "magnetic_kernel_wall_rank_lower": "47079219",
+        "order": "1694851494",
+        "pass_bound": true
+      },
+      {
+        "classes": "329554463",
+        "double_rank": "651636841430498044",
+        "electric_kernel_wall_rank_lower": "2306881205",
+        "k": 11,
+        "magnetic_kernel_wall_rank_lower": "329554468",
+        "order": "11863960458",
+        "pass_bound": true
+      },
+      {
+        "classes": "2306881206",
+        "double_rank": "31930205230094402436",
+        "electric_kernel_wall_rank_lower": "16148168406",
+        "k": 12,
+        "magnetic_kernel_wall_rank_lower": "2306881211",
+        "order": "83047723206",
+        "pass_bound": true
+      },
+      {
+        "classes": "16148168407",
+        "double_rank": "1564580056274625717644",
+        "electric_kernel_wall_rank_lower": "113037178813",
+        "k": 13,
+        "magnetic_kernel_wall_rank_lower": "16148168412",
+        "order": "581334062442",
+        "pass_bound": true
+      },
+      {
+        "classes": "113037178814",
+        "double_rank": "76664422757456660162836",
+        "electric_kernel_wall_rank_lower": "791260251662",
+        "k": 14,
+        "magnetic_kernel_wall_rank_lower": "113037178819",
+        "order": "4069338437094",
+        "pass_bound": true
+      },
+      {
+        "classes": "791260251663",
+        "double_rank": "3756556715115376347977244",
+        "electric_kernel_wall_rank_lower": "5538821761605",
+        "k": 15,
+        "magnetic_kernel_wall_rank_lower": "791260251668",
+        "order": "28485369059658",
+        "pass_bound": true
+      },
+      {
+        "classes": "5538821761606",
+        "double_rank": "184071279040653441050883236",
+        "electric_kernel_wall_rank_lower": "38771752331206",
+        "k": 16,
+        "magnetic_kernel_wall_rank_lower": "5538821761611",
+        "order": "199397583417606",
+        "pass_bound": true
+      },
+      {
+        "classes": "38771752331207",
+        "double_rank": "9019492672992018611493276844",
+        "electric_kernel_wall_rank_lower": "271402266318413",
+        "k": 17,
+        "magnetic_kernel_wall_rank_lower": "38771752331212",
+        "order": "1395783083923242",
+        "pass_bound": true
+      },
+      {
+        "classes": "271402266318414",
+        "double_rank": "441955140976608911963170563636",
+        "electric_kernel_wall_rank_lower": "1899815864228862",
+        "k": 18,
+        "magnetic_kernel_wall_rank_lower": "271402266318419",
+        "order": "9770481587462694",
+        "pass_bound": true
+      },
+      {
+        "classes": "1899815864228863",
+        "double_rank": "21655801907853836686195357616444",
+        "electric_kernel_wall_rank_lower": "13298711049602005",
+        "k": 19,
+        "magnetic_kernel_wall_rank_lower": "1899815864228868",
+        "order": "68393371112238858",
+        "pass_bound": true
+      },
+      {
+        "classes": "13298711049602006",
+        "double_rank": "1061134293484837997623572523204036",
+        "electric_kernel_wall_rank_lower": "93090977347214006",
+        "k": 20,
+        "magnetic_kernel_wall_rank_lower": "13298711049602011",
+        "order": "478753597785672006",
+        "pass_bound": true
+      },
+      {
+        "classes": "93090977347214007",
+        "double_rank": "51995580380757061883555053636996044",
+        "electric_kernel_wall_rank_lower": "651636841430498013",
+        "k": 21,
+        "magnetic_kernel_wall_rank_lower": "93090977347214012",
+        "order": "3351275184499704042",
+        "pass_bound": true
+      },
+      {
+        "classes": "651636841430498014",
+        "double_rank": "2547783438657096032294197628212804436",
+        "electric_kernel_wall_rank_lower": "4561457890013486062",
+        "k": 22,
+        "magnetic_kernel_wall_rank_lower": "651636841430498019",
+        "order": "23458926291497928294",
+        "pass_bound": true
+      },
+      {
+        "classes": "4561457890013486063",
+        "double_rank": "124841388494197705582415683782427415644",
+        "electric_kernel_wall_rank_lower": "31930205230094402405",
+        "k": 23,
+        "magnetic_kernel_wall_rank_lower": "4561457890013486068",
+        "order": "164212484040485498058",
+        "pass_bound": true
+      },
+      {
+        "classes": "31930205230094402406",
+        "double_rank": "6117228036215687573538368505338943364836",
+        "electric_kernel_wall_rank_lower": "223511436610660816806",
+        "k": 24,
+        "magnetic_kernel_wall_rank_lower": "31930205230094402411",
+        "order": "1149487388283398486406",
+        "pass_bound": true
+      },
+      {
+        "classes": "223511436610660816807",
+        "double_rank": "299744173774568691103380056761608224875244",
+        "electric_kernel_wall_rank_lower": "1564580056274625717613",
+        "k": 25,
+        "magnetic_kernel_wall_rank_lower": "223511436610660816812",
+        "order": "8046411717983789404842",
+        "pass_bound": true
+      },
+      {
+        "classes": "1564580056274625717614",
+        "double_rank": "14687464514953865864065622781318803018885236",
+        "electric_kernel_wall_rank_lower": "10952060393922380023262",
+        "k": 26,
+        "magnetic_kernel_wall_rank_lower": "1564580056274625717619",
+        "order": "56324882025886525833894",
+        "pass_bound": true
+      },
+      {
+        "classes": "10952060393922380023263",
+        "double_rank": "719685761232739427339215516284621347925374844",
+        "electric_kernel_wall_rank_lower": "76664422757456660162805",
+        "k": 27,
+        "magnetic_kernel_wall_rank_lower": "10952060393922380023268",
+        "order": "394274174181205680837258",
+        "pass_bound": true
+      },
+      {
+        "classes": "76664422757456660162806",
+        "double_rank": "35264602300404231939621560297946446048343365636",
+        "electric_kernel_wall_rank_lower": "536650959302196621139606",
+        "k": 28,
+        "magnetic_kernel_wall_rank_lower": "76664422757456660162811",
+        "order": "2759919219268439765860806",
+        "pass_bound": true
+      },
+      {
+        "classes": "536650959302196621139607",
+        "double_rank": "1727965512719807365041456454599375856368824914444",
+        "electric_kernel_wall_rank_lower": "3756556715115376347977213",
+        "k": 29,
+        "magnetic_kernel_wall_rank_lower": "536650959302196621139612",
+        "order": "19319434534879078361025642",
+        "pass_bound": true
+      },
+      {
+        "classes": "3756556715115376347977214",
+        "double_rank": "84670310123270560887031366275369416962072420806036",
+        "electric_kernel_wall_rank_lower": "26295897005807634435840462",
+        "k": 30,
+        "magnetic_kernel_wall_rank_lower": "3756556715115376347977219",
+        "order": "135236041744153548527179494",
+        "pass_bound": true
+      },
+      {
+        "classes": "299744173774568691103380056761608224875214",
+        "double_rank": "539079418270792998557441294850036135142867199817437566822315888565281909939488010036",
+        "electric_kernel_wall_rank_lower": "2098209216421980837723660397331257574126462",
+        "k": 50,
+        "magnetic_kernel_wall_rank_lower": "299744173774568691103380056761608224875219",
+        "order": "10790790255884472879721682043417896095507494",
+        "pass_bound": true
+      },
+      {
+        "classes": "539079418270792998557441294850036135142867199817437566822315888565281909939488010006",
+        "double_rank": "1743639715219059529169816601969468943303198091695038943325023347339187627904043708629063769151560675048844208042091052362343863390613931864691792377889969422439576020036",
+        "electric_kernel_wall_rank_lower": "3773555927895550989902089063950252946000070398722062967756211219956973369576416070006",
+        "k": 100,
+        "magnetic_kernel_wall_rank_lower": "539079418270792998557441294850036135142867199817437566822315888565281909939488010011",
+        "order": "19406859057748547948067886614601300865143219193427752405603371988350148757821568360006",
+        "pass_bound": true
+      }
+    ]
+  }
+]

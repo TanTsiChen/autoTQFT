@@ -1,0 +1,593 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,geometry,array}
+\geometry{margin=0.9in}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\Vec}{\operatorname{Vec}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Z}{\mathcal Z}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Provisional conjecture}
+\title{Thread A, round 4: an exponential size candidate\\
+and the obstructions encountered in screening it}
+\author{}
+\date{16 October 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.}
+Nineteen cards were drawn: twelve refuted, four known or direct
+corollaries, two trivial at fusion-ring level, and one provisional
+survivor. \emph{No certified-new flagship is claimed.}
+The survivor passes the group-double gauntlet specified below, including
+symbolic all-power fiber-product tests. The unresolved qualification gaps
+are a sufficiently broad novelty check, coverage of the exceptional Morita
+zoo, and identification of a smallest genuinely open violating ring.
+Passing exact arithmetic is not a categorification theorem.
+
+\section{The best surviving statement: card A419}
+
+Let $\mathcal C$ be a unitary fusion category over $\mathbb C$, with simple
+isomorphism classes $\Irr(\mathcal C)$, rank
+$r=|\Irr(\mathcal C)|$, positive Frobenius--Perron dimensions $d_X$,
+and global Frobenius--Perron dimension
+$D=\FPdim(\mathcal C)=\sum_Xd_X^2$.
+Set
+\[
+ c=\frac{5+\sqrt5}{2}.
+\]
+
+\begin{conjecture}[Fibonacci exponential rank--dimension bound]
+For every unitary fusion category,
+\begin{equation}\label{candidate}
+                 \boxed{\quad D\leq c^{\,r-1}.\quad}
+\end{equation}
+\end{conjecture}
+
+This includes nonbraided fusion categories and the fusion categories of
+wall sectors, not just modular categories. It does not include arbitrary
+multifusion categories. Unitarity is part of the proposal; extension to
+all fusion categories is not asserted.
+
+\paragraph{Provenance.}
+The question was drawn as a quantitative version of rank finiteness.
+The base is the smallest possible for an inequality of this form:
+Fibonacci has rank two and global dimension $c$. No constant was enlarged
+to rescue a failed test. The neighboring polynomial proposals were killed
+by symmetric-group doubles (Section~\ref{polynomial}).
+No matching formula was found in the selected local primary sources.
+Those sources are not a comprehensive survey of effective rank bounds,
+so this is a proposal, not an originality certificate.
+
+\paragraph{What a proof would imply.}
+The standard fusion-ring estimate
+$N_{XY}^Z\leq \min(d_X,d_Y,d_Z)$ \cite{LPW,ENO}
+would give
+\[
+ N_{XY}^Z\leq K_r:=\left\lfloor c^{(r-1)/2}\right\rfloor .
+\]
+There would be at most $(K_r+1)^{r^3}$ labeled nonnegative tensors to
+screen before imposing the unit, duality and associativity equations.
+Ocneanu rigidity then gives finitely many categorifications of each
+fusion ring \cite{EGNO}. Thus (\ref{candidate}) would prove rank
+finiteness for unitary fusion categories, and supply an explicit
+dimension and fusion-coefficient bound in the modular case, where rank
+finiteness is already known \cite{BNRW}.
+It would not by itself give an explicit count of associators, a uniform
+pentagon-solving runtime, or a classification.
+
+\paragraph{Near-group shadow.}
+For a near-group category with $n$ invertibles and fusion
+$X^2=\sum_{g\in G}g+mX$, one has
+\[
+ d=\frac{m+\sqrt{m^2+4n}}2,\qquad r=n+1,\qquad D=n+d^2.
+\]
+Consequently (\ref{candidate}) would imply the sharp numerical cutoff
+\begin{equation}\label{ng}
+ m\leq \frac{c^n-2n}{\sqrt{c^n-n}}.
+\end{equation}
+For $m=kn$, the first violating $k$ for $n=1,\ldots,8$ is
+\[
+ 2,\ 2,\ 3,\ 4,\ 5,\ 8,\ 13,\ 22.
+\]
+These are exact arithmetic thresholds, \emph{not} assertions that the
+corresponding rings are open or categorifiable.
+The supplied multiplicity-budget exemplar's unresolved $(n,k)=(6,4)$
+does not violate (\ref{candidate}); this candidate does not settle that
+entire near-group problem.
+
+\paragraph{Smallest open case: unresolved.}
+Ranks two and three can be checked against their standard pivotal/unitary
+classifications \cite{O2,O3}; rank four is the first rank not discharged
+in this report. We have not isolated the smallest currently open
+categorification problem whose realization would violate the inequality.
+In the $n=6$ near-group family, $m=48$ is the first numerical danger, but
+its current literature status is not certified here. The integral
+rank-seven ring below is another concrete test target, without a claim
+that its categorification is still open in 2026.
+This gap is one reason not to certify a flagship.
+
+\section{Why the proposal is not a fusion-ring theorem}
+
+The rank-two based ring $X^2=1+2X$ has $d_X=1+\sqrt2$ and
+$D=4+2\sqrt2>c$. It is excluded by the rank-two categorification theorem
+\cite{O2}, so it is not a categorical refutation.
+
+A stronger negative control is the nonsimple integral ring of dimension
+$7224$ listed in \cite{LPW}. Start with
+$K=K_0(\Rep(\operatorname{PSL}(2,7)))$, of dimension $168$, and adjoin a
+self-dual basis element $X$ with
+\[
+ YX=XY=d_YX,\qquad
+ X^2=\sum_{Y\in\Irr(K)}d_Y Y+82X,\qquad d_X=84.
+\]
+Its seven simple dimensions are $(1,3,3,6,7,8,84)$.
+The script reconstructs $K$ from the exact character table and checks
+every based-ring associativity and dimension identity.
+The ring has formal codegrees
+\[
+ (7224,172,8,3,4,7,7),
+\]
+all dividing $7224$, and every simple dimension divides $7224$.
+Its seven characters are checked as ring homomorphisms. All $7^3=343$
+Schur sums
+\[
+ \sum_Y\frac{\chi_1(Y)\chi_2(Y)\chi_3(Y)}{d_Y}
+\]
+are nonnegative. Nevertheless
+\[
+        c^6=1125+500\sqrt5<2244<7224=D.
+\]
+Thus ordinary Frobenius divisibility, these formal-codegree constraints,
+and the three-character Schur positivity criterion do not imply
+(\ref{candidate}). This is card A418's ring-level refutation, not a
+counterexample category.
+
+\section{Exact evidence}
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+Realized category & Rank & Global dimension\\
+\midrule
+$\Vec$ & 1 & $1=c^0$\\
+Fibonacci & 2 & $(5+\sqrt5)/2=c$\\
+Ising & 3 & $4$\\
+$\Rep(S_3)$ & 3 & $6$\\
+Near-group $C_2+2$ & 3 & $6+2\sqrt3$\\
+Near-group $C_3+3$ & 4 & $(21+3\sqrt{21})/2$\\
+Near-group $C_3+6$ & 4 & $24+12\sqrt3$\\
+Haagerup rank-four Morita partner & 4 & $(39+9\sqrt{13})/2$\\
+Haagerup--Izumi $C_3$ category & 6 & $(39+9\sqrt{13})/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example the close rank-four comparison is
+$24+12\sqrt3<25+10\sqrt5=c^3$.
+Existence of these examples is a cited input \cite{EG,Izumi,GI}, not a
+fresh associator construction. Scalar comparisons are exact.
+The Haagerup Morita partner is a cited scalar control, not a complete
+reconstruction of its fusion tensor.
+The remaining unitary rank-three case $\mathrm{SO}(3)_5$ has
+$D=7/(4\sin^2(\pi/7))\leq343/36<10<c^2$; the sine bound is the
+chord inequality on $[0,\pi/6]$. The pointed rank-three category has
+$D=3$. Together with the displayed cases these cover the standard
+rank-three classification.
+
+For every $\mathrm{SU}(2)_k$,
+\[
+ D=\frac{k+2}{2\sin^2(\pi/(k+2))}
+       \leq \frac{(k+2)^3}{8}.
+\]
+The first two levels are checked separately. For $k\geq3$, check the
+initial upper bound and use the successive ratio at most
+$(6/5)^3<c$. This proves the candidate for all levels; 100 scalar
+records are saved. For every Tambara--Yamagami example of group order
+$n$, $r=n+1$ and $D=2n\leq c^n$.
+For any realized near-group example with $m=n$, the inequality
+$D<n^2+3n$ and an elementary ratio induction give the candidate for
+$n\geq2$; $n=1$ is Fibonacci. For $m=n-1$, $D=n(n+1)$ also suffices.
+These conditional family checks do not claim existence for every
+near-group parameter.
+
+The 115 supplied multiplicity-free based rings are checked for unit,
+duality and all associativity identities. Their candidate-bound checks
+use exact algebraic dimensions in ranks one and two, rational Collatz
+bounds in ranks three and four, and integer row-sum bounds thereafter.
+They all pass. \emph{They are not counted as categorical evidence.}
+
+\section{Mandatory group-double gauntlet}
+
+\small
+\begin{longtable}{p{0.23\textwidth}p{0.58\textwidth}p{0.09\textwidth}}
+\toprule
+Family & Scope and certificate & Result\\
+\midrule
+\endhead
+Every order $1$--$60$ &
+Integer class-equation certificates for all 261 order/divisor pairs;
+all doubles and electric walls, all untwisted magnetic walls.
+Not a SmallGroups enumeration. & Pass\\
+Explicit groups &
+128 presentations, including isomorphic duplicates, with complete
+multiplication-table associativity checks. & Pass\\
+$D(S_n)$ &
+Ranks $1,4,8,21,39,92$ for $n=1,\ldots,6$; exact centralizer-degree
+spectra. An independent partition argument covers every $n$. & Pass\\
+Other required names &
+$D(A_5)$: $(r,D)=(22,3600)$;
+$D(\mathrm{SL}(2,3))$: $(42,576)$;
+$D(\mathrm{PSL}(2,7))$: $(32,28224)$. & Pass\\
+Dihedral/dicyclic &
+All relevant parameters through order 60 explicitly; formulas below
+cover all parameters and their cyclic-subgroup walls. & Pass\\
+$\mathrm{AGL}(1,q)$ &
+Explicit $q=3,4,5,7,8,11,13$; all prime powers by closed formulas,
+including the doubly transitive point-stabilizer wall. & Pass\\
+Twisted doubles &
+Every $\omega$ through order 60 by projective-rank lower bounds;
+210 cyclic twists with $n\leq20$; a verified type-III $C_2^3$ cocycle. & Pass\\
+Electric walls &
+1481 explicit $(\Vec_G)^H$ records; all order-$\leq60$ cases certified
+arithmetically; all symmetric point-stabilizer and affine cases. & Pass\\
+Magnetic walls &
+455 explicit normal subgroups; all untwisted order-$\leq60$ cases
+covered by the quotient-rank certificate. & Pass\\
+Sequential condensations &
+Four nonabelian chains in the next table; a compatible twisted chain
+$\mathrm{DS}\boxtimes\mathrm{TC}^2\to
+\mathrm{DS}\boxtimes\mathrm{TC}\to\mathrm{DS}$. & Pass\\
+Prior $S_6/S_5$ kill &
+Wall rank $74$, dimension $86400$; its coefficient $40$ is replayed
+by exact free-orbit factorization counts. & Pass\\
+Products &
+All powers and mixed products by the rank-exponent identity below. & Pass\\
+Fiber products &
+Five quotient families of orders $2,3,6$; exact pair/triple sector counts,
+finite prefixes and rigorous all-power tails. & Pass\\
+Arbitrary twisted magnetic algebras &
+No claim of existence without compatible cocycle data. Only the stated
+compatible twisted construction is explicitly tested. & Limited\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection{Coverage of all groups through order 60 without a group list}
+
+Let $b(N)$ be the minimum number of proper positive divisors of $N$
+whose sum is $N-1$, plus one; put $b(1)=1$. Repetition of divisors is
+allowed. A dynamic program computes this minimum exactly.
+The class equation proves $k(G)\geq b(|G|)$, since every conjugacy
+class of a nonidentity element has size a proper divisor of $|G|$.
+No classification of groups with few conjugacy classes is assumed.
+
+Write $N=|G|$, $h=|H|$. The identity orbit of the conjugation action
+of $H$ on $G$ contributes $k(H)$ simples to $(\Vec_G)^H$.
+Every other orbit contributes at least one. Hence
+\begin{equation}\label{wall-lower}
+ \rk((\Vec_G)^H)\geq b(h)+
+       \max\left\{b(N)-1,\left\lceil\frac{N-1}{h}\right\rceil\right\}.
+\end{equation}
+The global dimension of this wall category is $Nh$.
+The same lower bound applies to the electric wall in $D^\omega(G)$:
+nonidentity stabilizers can have projective irreducibles, but contribute
+at least one, while the identity sector is $\Rep(H)$.
+Taking $H=G$ covers twisted doubles.
+
+For every $1\leq N\leq60$ and every divisor $h$ of $N$, exact arithmetic
+verifies $Nh\leq c^{\,r_{\rm lower}-1}$.
+Usually the smaller base $3$ suffices. The few conservative exceptions
+at order $42$ are handled by exact arithmetic in $\mathbb Q(\sqrt5)$.
+Thus this is a universal certificate over the stated order range,
+not a claim that 128 presentations exhaust all groups there.
+
+For $L\triangleleft G$, $Q=G/L$, the untwisted magnetic wall is
+$(\Vec_Q)^G$, of dimension $N|Q|$. Its identity coset contributes
+$k(G)$ and the other quotient conjugacy classes contribute at least one:
+\[
+             \rk((\Vec_Q)^G)\geq b(N)+b(|Q|)-1.
+\]
+Again all 261 order/divisor pairs pass. Restriction to $H\leq G$
+followed by a normal quotient of $H$ stays inside this certificate.
+
+\subsection{Named sequential checks}
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$G\supset H\triangleright L$ & Double ranks along chain &
+Electric wall rank & Magnetic wall rank\\
+\midrule
+$S_4\supset A_4\triangleright V_4$ & $21,14,9$ & 18 & 12\\
+$A_5\supset A_4\triangleright V_4$ & $22,14,9$ & 18 & 12\\
+$\mathrm{SL}(2,3)\supset Q_8\triangleright C_2$ & $42,22,16$ & 30 & 20\\
+$\mathrm{AGL}(1,7)\supset C_7\rtimes C_3\triangleright C_7$
+ & $44,25,9$ & 34 & 15\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These condense $\operatorname{Fun}(G/H)$ and then $\mathbb C[L]$.
+The twisted example uses
+$G=C_2^3$, $\omega(a,b,c)=(-1)^{a_0b_0c_0}$,
+$H=\langle e_0,e_1\rangle$, and $L=\langle e_1\rangle$.
+The cocycle inflates from $H/L$ and its equation is checked exhaustively.
+Phase ranks and dimensions are $(64,16,4)$, with wall ranks and
+dimensions $(32,8)$.
+
+\subsection{Parametric families}
+
+For any $G$,
+\[
+ \rk D^\omega(G)\geq2k(G)-1.
+\]
+Thus $|G|\leq3^{k(G)-1}$ is already sufficient for every twisted double
+of that group to pass (\ref{candidate}).
+For a conjugation wall one also has
+$r\geq k(G)+k(H)-1$; passing the representation-category bound for
+both $G$ and $H$ suffices.
+
+For the dihedral group of order $2m$,
+\[
+ k(G)=
+ \begin{cases}(m+3)/2&m\text{ odd},\\m/2+3&m\text{ even},\end{cases}
+\qquad
+ \rk D(G)=
+ \begin{cases}(m^2+7)/2&m\text{ odd},\\m^2/2+14&m\text{ even}.
+ \end{cases}
+\]
+For the dicyclic group of order $4m$, $k(G)=m+3$ and
+$\rk D(G)=2m^2+14$. Elementary inductions prove
+$|G|\leq3^{k(G)-1}$ in both families.
+Cyclic rotation-subgroup electric walls have ranks
+$m^2+\gcd(2,m)^2$ and $4m^2+4$, respectively, and pass.
+The corresponding magnetic quotient is $C_2$.
+
+For $G=\mathrm{AGL}(1,q)$, $q$ a prime power,
+\[
+ |G|=q(q-1),\quad k(G)=q,\quad \rk D(G)=q(q-1)+2.
+\]
+The point stabilizer $H=\mathbb F_q^\times$ gives an electric wall of
+rank $q(q-1)$ and dimension $q(q-1)^2$. The magnetic translation
+subgroup gives the same rank and dimension. The inequality
+$q(q-1)\leq3^{q-1}$ proves the all-parameter double tests.
+
+For $S_n$, $k(S_n)=p(n)$. The code checks the sufficient inequality
+$(n!)^2\leq3^{2p(n)-2}$ through $n=151$. To certify the infinite tail,
+choose $m$ with $m(m+3)/2\leq n<(m+1)(m+4)/2$.
+Subsets of the distinct parts $2,\ldots,m+1$, padded with ones,
+give $p(n)\geq2^m$. For $m\geq16$,
+$2^m-2\geq2n^2$; the endpoint inequality is checked at $m=16$ and
+preserved by doubling versus the degree-four endpoint polynomial.
+Since $(n!)^2\leq2^{2n^2}$, the desired tail follows.
+This also covers all $S_n/S_{n-1}$ walls by the preceding rank lower bound.
+
+For cyclic groups every centralizer projective representation is
+one-dimensional, so all twists have rank and dimension $n^2$.
+For the explicitly checked type-III cocycle
+$(-1)^{a_0b_1c_2}$ on $C_2^3$, the slant commutator radicals have size
+8 at zero flux and 2 otherwise. The spectrum is $1^8,2^{14}$, of
+rank 22 and dimension 64. All $8^4$ cocycle equations are checked.
+
+\subsection{Products and fiber products: no small-power extrapolation}
+
+For ordinary products, $r$ and $D$ multiply. If the two factors obey
+(\ref{candidate}), then
+\[
+ D_1D_2\leq c^{r_1+r_2-2}\leq c^{r_1r_2-1},
+\]
+because $(r_1-1)(r_2-1)\geq0$. This proves closure for arbitrary powers.
+
+Fix $L\twoheadrightarrow Q$ with kernel $H$, and form
+$G_k=L\times_Q\cdots\times_Q L$ ($k$ factors).
+Write $q=|Q|$, $h=|H|$, $t=k(H)$, and $u=k(Q)$.
+Then
+\[
+ |G_k|=q h^k,\qquad
+ k(G_k)\geq\left\lceil\frac{t^k}{q}\right\rceil+u-1.
+\]
+Indeed $Q$ acts on the $t^k$ conjugacy classes of $H^k$ with orbit
+size at most $q$, and each nonidentity quotient class supplies at least
+one further class. For $t>1$, the lower bound is exponential in $k$,
+whereas $\log |G_k|$ is linear. If $H=1$, the fiber power is just $Q$.
+
+This asymptotic alone is not the test. We also compute exact
+commuting-pair and commuting-triple sector counts in the small group $L$.
+For each quotient label pattern $s$, let $A_s$ and $B_s$ be these counts.
+Then for every positive integer $k$,
+\[
+ k(G_k)=\frac{\sum_s A_s^k}{q h^k},\qquad
+ \rk D(G_k)=\frac{\sum_s B_s^k}{q h^k}.
+\]
+The saved finite certificates determine these identities for all $k$.
+Exact evaluations are recorded for $k=1,\ldots,30,50,100$.
+The class lower bound supplies a rigorous tail: once
+\[
+ 3^{\,2(\lceil t^k/q\rceil+u-2)}\geq q^2h^{2k}
+ \quad\hbox{and}\quad
+ 3^{\,2(t-1)\lfloor t^k/q\rfloor}\geq h^2,
+\]
+the inequalities persist at every larger $k$. The same squared comparison
+also proves the representation-category bound. Hence the electric kernel
+wall, full magnetic boundary, and magnetic kernel wall pass as well,
+using the rank lower bounds above. Local children $D(H^k)$ pass by products.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+$L\to Q$ & $h$ & $q$ & Tail starts at $k$\\
+\midrule
+Dihedral order 40, parity quotient &20&2&1\\
+$A_4\to C_3$ &4&3&1\\
+$\mathrm{SL}(2,3)\to C_3$ &8&3&1\\
+$S_4\to S_3$ &4&6&3\\
+$\mathrm{AGL}(1,7)\to C_6$ &7&6&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $S_4\to S_3$, the prefix $k=1,2$ is covered by the exact sector
+formulas, not extrapolation. Arbitrary quotients of arbitrary finite
+groups are not claimed to have been enumerated.
+
+The earlier A13 kill is independently recovered. For its parity fiber
+family,
+\[
+ |G_k|=2\cdot20^k,\qquad
+ \rk D(G_k)=\frac{64^k+7\cdot52^k}{2}.
+\]
+Fresh integer hom-counts reproduce the genus-ratio failure at $k=25$.
+For the present proposal, the rank minus one is at least $10k$ and
+$3^{10k}\geq4\cdot400^k=D(D(G_k))$, so every power passes.
+The earlier $S_6/S_5$ wall coefficient $40$ is also independently
+replayed. The bulk maximum $13$ is cited from the supplied refutation,
+not recomputed with the floating-point script.
+
+\section{Two useful no-go outcomes of the failed cards}\label{polynomial}
+
+Cards A405--A406 show why polynomial rank-size guesses are hazardous.
+The centralizer of a permutation of cycle multiplicities $m_j$ is
+$\prod_j C_j\wr S_{m_j}$, giving
+\[
+ \sum_{n\geq0}\rk D(S_n)x^n
+   =\prod_{j\geq1}(1-x^j)^{-\sigma_1(j)}.
+\]
+This yields $r(D(S_7))=170$ and $r(D(S_{20}))=408201$, killing,
+respectively, the cubic dimension and center-rank square guesses.
+For completeness, with $x=e^{-z}$,
+\[
+ \log\prod_j(1-x^j)^{-\sigma_1(j)}
+ =\sum_{a,b,s\geq1}\frac{a}{s}e^{-absz}
+ \leq\frac{\zeta(2)\zeta(3)}{z^2}.
+\]
+Here $\sum_{a\geq1}a e^{-au}=1/(4\sinh^2(u/2))\leq u^{-2}$.
+Coefficient bounds at $z=n^{-1/3}$ imply
+$\log r(D(S_n))=O(n^{2/3})$. Thus
+$(n!)^2/r(D(S_n))^a\to\infty$ for each fixed $a$.
+No polynomial-in-rank dimension bound can be universal even for
+untwisted group doubles.
+
+For boundary counts, the pointed category
+$D(C_p^n)$ has
+\[
+ B=\sum_{j=0}^n {n\brack j}_p\,p^{j(j-1)/2}
+       =\prod_{j=0}^{n-1}(1+p^j).
+\]
+This counts subgroups and their $H^2$ multiplication classes, without
+quotienting by bulk automorphisms. At $p=2$,
+$D=4^n$ and $\log_2B=n(n-1)/2+O(1)$.
+Consequently no universal polynomial-in-global-dimension boundary bound
+exists. These no-go statements are direct consequences of standard
+group/pointed formulas, not claimed as novel theorems.
+
+\section{Counterexample attempts, literature, and non-claims}
+
+\paragraph{Attempts.}
+The code probes exact group multiplication tables, stabilizer characters
+through class numbers, full small symmetric-double dimension spectra,
+electric and magnetic walls, compatible sequential condensation,
+nontrivial 3-cocycles, Deligne products, and common-quotient fiber powers.
+The $S_6$ wall and A13 fiber examples are used as positive controls for
+detecting the old failures. They pass the new, much looser exponential
+size inequality. This is evidence of coverage, not thousands of
+independent chances to disprove it: many gauntlet rows are consequences
+of the same class-number lower bound.
+
+\paragraph{Likely failure mode.}
+The bound is tight at Fibonacci and relatively close at $C_3+6$.
+The most useful next attack is a low-rank exceptional Morita partner,
+or a large-level near-group realization. Exceptional categories can
+have large global dimension without many simples; no full census of
+those partners was available here. The finite-group specialization
+$|G|\leq c^{k(G)-1}$ is another independent way to kill it.
+A failure need not be a new category: an existing but unchecked
+exceptional category could suffice.
+
+\paragraph{Literature check.}
+Network retrieval failed: the shell could not resolve arxiv.org and
+the browser tool returned an unsupported authentication method.
+Six local primary TeX sources were then searched: \cite{LPW,ENO,EG,Izumi,GI,GSY}.
+Relevant sections of \cite{LPW,ENO} were read, including the explicit
+rank-seven ring and the extended-Haagerup failures of Isaacs-type
+strengthenings. Near-group and exceptional-family passages in the other
+sources were checked selectively. The 64 previous cards and both
+group-theoretical refutations were read.
+Search terms, source hashes, inspected sections and retrieval failures
+are saved in \texttt{results/literature.json}.
+No matching exponential formula was found in this limited inspection.
+The original rank-finiteness paper and a comprehensive exceptional
+category literature survey were not retrieved. \emph{Novelty remains
+unestablished.}
+
+\paragraph{Non-claims.}
+We do not assert that all fusion rings satisfying these numerical
+conditions categorify, that the modular-data constraints suffice, or
+that the rank-seven control is a category. We do not assert existence of
+arbitrary twisted magnetic condensations. We do not claim a complete
+database of groups, categories, Morita partners, or near-group solutions.
+We do not call A419 a new theorem or a certified-new flagship.
+The search for the requested flagship calibre remains unresolved.
+
+\section{Reproducibility}
+
+All tests were run with Python in the requested \texttt{<local-python-env>}
+environment. Inputs were not modified. The four entry points are
+\begin{quote}\ttfamily
+python scripts/search.py\\
+python scripts/deeper\_checks.py\\
+python scripts/schur\_ring.py\\
+python scripts/audit\_records.py
+\end{quote}
+The first builds the main corpus; the second checks sector formulas,
+sequential walls and old failure controls; the third reconstructs the
+Schur-positive integral ring; the fourth writes arithmetic witnesses,
+literature provenance and validates the ledger/artifacts.
+The group generator uses explicit finite laws and integer multiplication,
+not approximate eigenvectors. The supplied numerical centralizer-character
+script is not used as an exact oracle.
+See \texttt{README.md}, the machine-readable coverage record, and
+the hashes in \texttt{results/manifest.json}.
+
+\begin{thebibliography}{99}
+\bibitem{LPW} Z.~Liu, S.~Palcoux, J.~Wu,
+\emph{Fusion Bialgebras and Fourier Analysis: Analytic Obstructions to
+Unitary Categorification}, Adv. Math. 390 (2021), 107905,
+\href{https://arxiv.org/abs/1910.12059}{arXiv:1910.12059}.
+\bibitem{ENO} P.~Etingof, D.~Nikshych, V.~Ostrik,
+\emph{On a necessary condition for unitary categorification of fusion rings},
+\href{https://arxiv.org/abs/2102.13239}{arXiv:2102.13239}.
+\bibitem{EGNO} P.~Etingof, S.~Gelaki, D.~Nikshych, V.~Ostrik,
+\emph{Tensor Categories}, AMS. Standard results cited; book not reread.
+\bibitem{BNRW} P.~Bruillard, S.-H.~Ng, E.~Rowell, Z.~Wang,
+\emph{Rank-finiteness for modular categories},
+\href{https://arxiv.org/abs/1310.7050}{arXiv:1310.7050}.
+Context citation; original text not retrieved.
+\bibitem{EG} D.~Evans, T.~Gannon,
+\emph{Near-group fusion categories and their doubles},
+\href{https://arxiv.org/abs/1208.1500}{arXiv:1208.1500}.
+\bibitem{Izumi} M.~Izumi,
+\href{https://arxiv.org/abs/1512.04288}{arXiv:1512.04288}.
+Local near-group source inspected selectively.
+\bibitem{GI} P.~Grossman, M.~Izumi,
+\href{https://arxiv.org/abs/1906.07397}{arXiv:1906.07397}.
+Local primary source searched and selected passages inspected.
+\bibitem{GSY} T.~Gannon, A.~Schopieray, H.~Yadav,
+\emph{On Haagerup--Izumi fusion categories},
+\href{https://arxiv.org/abs/2609.25185}{arXiv:2609.25185}.
+Local primary source searched.
+\bibitem{O2} V.~Ostrik, \emph{Fusion categories of rank 2},
+Math. Res. Lett. 10 (2003), 177--183. Standard classification cited.
+\bibitem{O3} V.~Ostrik, \emph{Pivotal fusion categories of rank 3},
+Mosc. Math. J. 15 (2015), 373--396. Standard classification cited.
+\bibitem{Omod} V.~Ostrik,
+\emph{Module categories, weak Hopf algebras and modular invariants},
+\href{https://arxiv.org/abs/math/0111139}{arXiv:math/0111139}.
+\bibitem{16W} P.~Bruillard et al.,
+\emph{Fermionic modular categories and the 16-fold way},
+\href{https://arxiv.org/abs/1606.09270}{arXiv:1606.09270}.
+Standard construction cited; original text not retrieved.
+\end{thebibliography}
+\end{document}

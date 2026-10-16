@@ -1,0 +1,1 @@
+Rank-7 ring: exact associativity, Frobenius quotients, formal codegrees, 343 nonnegative Schur triples; violates the candidate bound.

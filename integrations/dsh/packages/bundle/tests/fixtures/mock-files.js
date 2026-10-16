@@ -21,8 +21,20 @@ class FileMock extends LlmAdapter {
     const priorCalls = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-call'))
     const working = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'working'
     const resumed = working && priorCalls.some(call => call.name === 'research_pause')
+    const timeoutControl = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'pbs-timeout'
+    const timeoutRequested = results.some(r => r.file?.endsWith('request-scheduler-timeout'))
+    const observed = results.find(r => r.status === 'observation_unavailable')
+    if (timeoutControl && timeoutRequested && priorCalls.at(-1)?.name === 'research_job') {
+      if (observed?.control_error?.error_type !== 'TimeoutExpired' ||
+          observed.command_exit?.exit_code !== 0 || !observed.output_tail?.includes('COMPLETED_CONTROL'))
+        throw new Error('The remote scheduler timeout lost the original command evidence')
+    }
     let operation, args
-    if (working && !resumed && this.step === 2) {
+    if (timeoutControl && completed && !timeoutRequested) {
+      operation = 'write'; args = { path: 'request-scheduler-timeout', text: 'Scripted scheduler fixture only.' }
+    } else if (timeoutControl && timeoutRequested && !observed) {
+      operation = 'job'; args = { name: 'control' }
+    } else if (working && !resumed && this.step === 2) {
       operation = 'pause'; args = { reason: 'The original control was submitted; inspect that job after review.', review_after_seconds: .08 }
     } else if (resumed && this.step === 0) {
       if (!priorCalls.some(call => call.name === 'research_run') || !priorCalls.some(call => call.name === 'research_write'))

@@ -36,7 +36,7 @@ it('refuses remote operator configuration writable by research before admitting 
   } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
 })
 
-it.each([['local', 'absolute'], ['local', 'relative'], ['pbs', 'absolute'], ['remote', 'absolute']])('delivers an original report using %s / %s grants without a producer dependency', async (backend, form) => {
+it.each([['local', 'absolute'], ['local', 'relative'], ['pbs', 'absolute'], ['remote', 'absolute'], ['remote-pbs', 'absolute']])('delivers an original report using %s / %s grants without a producer dependency', async (backend, form) => {
   const python = process.env.AUTOTQFT_PYTHON
   if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
   const checkout = resolve(import.meta.dirname, '../../../../..')
@@ -47,16 +47,35 @@ it.each([['local', 'absolute'], ['local', 'relative'], ['pbs', 'absolute'], ['re
   const env = { ...process.env, AUTOTQFT_PYTHON: python, AUTOTQFT_WORK: root,
     PYTHONPATH: join(checkout, 'prototype'), PYTHONDONTWRITEBYTECODE: '1' }
   const paths = JSON.parse(execFileSync(python, ['-B', '-c', 'import sys,json;print(json.dumps([sys.prefix,sys.base_prefix]))'], { env, encoding: 'utf8' })) as string[]
-  const execution = backend !== 'pbs' ? { pool } : { pbs: JSON.parse(execFileSync(python,
+  const usesPBS = backend === 'pbs' || backend === 'remote-pbs'
+  const isRemote = backend === 'remote' || backend === 'remote-pbs'
+  const execution = !usesPBS ? { pool } : { pbs: JSON.parse(execFileSync(python,
     ['-B', '-c', 'import json,sys;from research_pbs_test import fixture;print(json.dumps(fixture(sys.argv[1])))', root],
     { env: { ...env, PYTHONPATH: `${join(checkout, 'prototype')}:${join(checkout, 'integrations/dsh')}` }, encoding: 'utf8' })) }
-  if (backend !== 'pbs') execFileSync(python, ['-B', '-c', 'import sys;from autotqft.execution.local import configure;configure(sys.argv[1],memory_bytes=536870912,threads=2)', pool], { env })
+  if (!usesPBS) execFileSync(python, ['-B', '-c', 'import sys;from autotqft.execution.local import configure;configure(sys.argv[1],memory_bytes=536870912,threads=2)', pool], { env })
+  if (backend === 'remote-pbs') {
+    // The original confined command completes normally before the scripted
+    // caller arms one stalled query. Test already retained evidence, not a
+    // command that might finish after the observation has read its receipts.
+    writeFileSync(join(root, 'pbs-bin/qstat'), `#!${python}
+import json, sys, time
+from pathlib import Path
+root = Path(__file__).parent.parent
+with (root/'calls.jsonl').open('a') as out: out.write(json.dumps(['qstat', *sys.argv[1:]])+'\\n')
+marker = root/'stalled-once'
+if (root/'science/request-scheduler-timeout').exists() and not marker.exists():
+    marker.touch()
+    time.sleep(31)
+print('qstat: Unknown Job Id', file=sys.stderr)
+sys.exit(153)
+`)
+  }
   const config = join(root, 'grants.json')
   const location = (path: string) => form === 'relative' ? relative(root, path) : path
   writeFileSync(config, JSON.stringify({ workspace: location(science), read_paths: [location(input)],
     runtime_paths: paths.map(location), ...execution, ...(backend === 'local' ? { pool: location(pool) } : {}), python: location(python),
     environment: { PYTHONPATH: '', PATH: '/usr/bin:/bin' } }))
-  if (backend === 'remote') {
+  if (isRemote) {
     const owner = join(root, 'owner-grants.json'), receive = join(root, 'received')
     writeFileSync(owner, readFileSync(config)); mkdirSync(receive)
     writeFileSync(config, JSON.stringify({ workspace: receive, read_paths: [], runtime_paths: [], python,
@@ -69,22 +88,57 @@ it.each([['local', 'absolute'], ['local', 'relative'], ['pbs', 'absolute'], ['re
       '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
       '--dsh-patch', join(import.meta.dirname, 'fixtures/mock-files.patch.yml'), 'Exercise ordinary file delivery.'],
     { cwd: root, env: { ...env, AUTOTQFT_MOCK_FILES_INPUT: input,
+      ...(backend === 'remote-pbs' ? { AUTOTQFT_MOCK_FILES_CONTEXT: 'pbs-timeout' } : {}),
       AUTOTQFT_COMPARISON_TASK: '/unexposed/target' }, timeout: 120000 })
     expect(result.stderr).toContain('exiting disposed host after shutdown grace')
     expect(existsSync(join(run, 'worker'))).toBe(false)
     expect(existsSync(join(run, 'numerical'))).toBe(false)
     const receipt = JSON.parse(readFileSync(join(run, 'delivered.json'), 'utf8'))
-    if (backend === 'remote') {
+    if (isRemote) {
       expect(receipt.file.startsWith(join(root, 'received') + '/')).toBe(true)
       expect(receipt.remote_originals.file.startsWith(science + '/')).toBe(true)
       expect(readFileSync(receipt.file)).toEqual(readFileSync(receipt.remote_originals.file))
       expect(existsSync(join(root, 'received/observation.txt'))).toBe(false)
     }
-    rmSync(run, { recursive: true }); rmSync(backend === 'pbs' ? join(root, 'pbs-jobs') : pool, { recursive: true })
+    if (backend === 'remote-pbs') {
+      const calls = readFileSync(join(root, 'calls.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line) as string[])
+      expect(calls.filter(args => args[0] === 'qsub')).toHaveLength(1)
+      expect(calls.filter(args => ['qdel', 'qalter'].includes(args[0]))).toHaveLength(0)
+      expect(existsSync(join(root, 'stalled-once'))).toBe(true)
+    }
+    rmSync(run, { recursive: true }); rmSync(usesPBS ? join(root, 'pbs-jobs') : pool, { recursive: true })
     expect(readFileSync(receipt.file, 'utf8')).toContain('Scripted integration control only')
     expect(readFileSync(join(science, 'observation.txt'), 'utf8')).toContain('authentication absent')
     expect(readFileSync(input, 'utf8')).toBe('selected original')
   } finally { rmSync(root, { recursive: true, force: true }) }
+}, 150000)
+
+it('retains a native pause without contacting an unavailable remote file owner', async () => {
+  const python = process.env.AUTOTQFT_PYTHON
+  if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
+  const checkout = resolve(import.meta.dirname, '../../../../..')
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'remote-owner-pause-')))
+  const science = join(root, 'science'), run = join(root, 'invocation'), calls = join(root, 'calls')
+  mkdirSync(science)
+  const config = join(root, 'grants.json')
+  writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [], python,
+    remote: { workspace: '/shared/example/science', read_paths: [], command: [python, '-B', '-c',
+      `from pathlib import Path; import sys; Path(${JSON.stringify(calls)}).open('a').write('x'); sys.stderr.write('Permission denied starting file owner'); sys.exit(255)`] } }))
+  try {
+    vi.stubEnv('AUTOTQFT_CHECKOUT', checkout)
+    vi.stubEnv('AUTOTQFT_FILE_CONFIG', config)
+    await expect(callFiles('job', {})).rejects.toThrow('Permission denied starting file owner')
+    const env = { ...process.env, AUTOTQFT_WORK: root, PYTHONDONTWRITEBYTECODE: '1',
+      AUTOTQFT_MOCK_FILES_RETURN: 'pause' }
+    await promisify(execFile)(process.execPath, [join(checkout, 'integrations/dsh/packages/bundle/lib/launch.js'),
+      '--program', 'research-files', '--file-config', config, '--run-root', run,
+      '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
+      '--dsh-patch', join(import.meta.dirname, 'fixtures/mock-files.patch.yml'), 'Preserve the next review.'],
+    { env, timeout: 120000 })
+    expect(JSON.parse(readFileSync(join(run, 'pending.json'), 'utf8')).reason).toContain('next review')
+    expect(existsSync(join(run, 'delivered.json'))).toBe(false)
+    expect(readFileSync(calls, 'utf8')).toBe('x')
+  } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
 }, 150000)
 
 it.each(['plain', 'pause', 'working'])('re-enters actual native file research after a %s return', async (mode) => {

@@ -37,7 +37,7 @@ describe('ordinary file research host', () => {
       expect(JSON.parse(readFileSync(accepted.configFile, 'utf8')).remote).toEqual(remote)
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
-  it('freezes only the selected PBS destination without a local pool', () => {
+  it('freezes authorized PBS destinations and observations without a local pool', () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'research-pbs-grants-')))
     try {
       const science = join(root, 'science'); mkdirSync(science)
@@ -46,11 +46,14 @@ describe('ordinary file research host', () => {
         compute_host: 'compute.example.invalid', login_hosts: ['login.example.invalid'],
         ssh_hops: [], walltime_seconds: 3600 }
       writeFileSync(config, JSON.stringify({ workspace: science, read_paths: [], runtime_paths: [],
-        python: '/runtime/python', pbs: selected }))
+        python: '/runtime/python', pbs: selected,
+        pbs_destinations: { secondary: { compute_host: 'secondary.example.invalid' } }, pbs_observer: '/control/observe' }))
       const accepted = prepareFileGrants(config, join(root, 'run'), join(root, 'home'))
       writeFileSync(config, '{}')
       const frozen = JSON.parse(readFileSync(accepted.configFile, 'utf8'))
       expect(frozen.pbs).toEqual(selected)
+      expect(frozen.pbs_destinations).toEqual({ secondary: { compute_host: 'secondary.example.invalid' } })
+      expect(frozen.pbs_observer).toBe('/control/observe')
       expect(frozen.pool).toBeUndefined()
       const home = join(root, 'home'); mkdirSync(home)
       writeFileSync(join(root, 'run', 'launch.json'), JSON.stringify({

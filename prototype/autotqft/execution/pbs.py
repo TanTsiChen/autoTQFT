@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 import re
 import shlex
 import subprocess
+import time
 
 
 THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
@@ -139,7 +140,37 @@ def load(path, name):
     return Cluster(**document['clusters'][name])
 
 
-def _script(directory, command, cwd, env, compute_host, launcher_python='python3'):
+def observe(cluster):
+    """Read native queue and all vnodes for the selected physical host.
+
+    These are observations, not an admission decision or proof of physical
+    idleness. In particular, queue default chunks and indirect vnode resources
+    must remain visible; an aggregate host's free state is insufficient.
+    """
+    queue, _, server = (cluster.queue or '').partition('@')
+    servers = json.loads(cluster.run([
+        cluster.pbs_command('qstat'), '-Bf', '-F', 'json',
+        *([server] if server else [])]).stdout)['Server']
+    if len(servers) != 1:
+        raise ValueError('Select one PBS server before observing its queue.')
+    server_name, attributes = next(iter(servers.items()))
+    queue = queue or attributes.get('default_queue')
+    if not queue:
+        raise ValueError('The selected server has no default queue; select a queue explicitly.')
+    destination = queue + ('@'+server if server else '')
+    queues = json.loads(cluster.run([
+        cluster.pbs_command('qstat'), '-Qf', '-F', 'json', destination]).stdout)['Queue']
+    nodes = json.loads(cluster.run([
+        cluster.pbs_command('pbsnodes'), *(['-s', server] if server else []),
+        '-av', '-F', 'json']).stdout)['nodes']
+    return {'observed_at': time.time(), 'queue': destination, 'queue_attributes': queues[queue],
+            'server': server_name, 'server_attributes': attributes,
+            'vnodes': {name: node for name, node in nodes.items()
+                       if node.get('resources_available', {}).get('host', '').lower().split('.')[0]
+                       == _host(cluster.compute_host)}}
+
+
+def _script(directory, command, cwd, env, compute_hosts, launcher_python='python3'):
     q = shlex.quote
     launch = shlex.join([launcher_python, '-I', '-S', '-c', _EXEC_COMMAND,
                          json.dumps([list(command), env])])
@@ -157,8 +188,10 @@ def _script(directory, command, cwd, env, compute_host, launcher_python='python3
         'exec > '+q(directory+'/output.log')+' 2>&1',
         'test -n "${PBS_JOBID:-}" || { echo "PBS allocation required" >&2; exit 125; }',
         'actual_host=$(hostname -s) || exit',
-        'test "$(printf %s "$actual_host" | tr \'[:upper:]\' \'[:lower:]\')" = '+q(_host(compute_host))+
-        ' || { echo "Unexpected execution host; command not started" >&2; exit 125; }',
+        'case "$(printf %s "$actual_host" | tr \'[:upper:]\' \'[:lower:]\')" in',
+        '  '+'|'.join(q(_host(host)) for host in compute_hosts)+') ;;',
+        '  *) echo "Unexpected execution host; command not started" >&2; exit 125 ;;',
+        'esac',
         'printf \'{"hostname":"%s"}\\n\' "$actual_host" > '+q(directory+'/execution.json'),
         'cd -- '+q(cwd)+' || exit',
         # The launcher replaces this child; it owns no queue, waiter or retry.
@@ -168,7 +201,7 @@ def _script(directory, command, cwd, env, compute_host, launcher_python='python3
 
 
 def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
-                    walltime_seconds=None):
+                    walltime_seconds=None, compute_hosts=None):
     """Resolve a command's effective requirements without filesystem or control I/O.
 
     Submission and callers comparing a retained request use this same value.
@@ -189,31 +222,64 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
         raise ValueError('Set walltime_seconds in the site profile or this request; '
                          'do not silently inherit an unknown scheduler deadline.')
     _duration(seconds)
-    return dict(command=list(command), cwd=cwd, memory_bytes=memory_bytes,
-                threads=threads, env=overrides, walltime_seconds=seconds,
-                compute_host=cluster.compute_host)
+    request = dict(command=list(command), cwd=cwd, memory_bytes=memory_bytes,
+                   threads=threads, env=overrides, walltime_seconds=seconds,
+                   compute_host=cluster.compute_host)
+    if compute_hosts is not None:
+        if not isinstance(compute_hosts, (list, tuple)) or not compute_hosts:
+            raise ValueError('Declare a nonempty list of authorized compute hosts.')
+        hosts = sorted({_host(host) for host in compute_hosts})
+        if set(hosts) & {_host(host) for host in cluster.login_hosts}:
+            raise ValueError('A login host cannot be an authorized compute host.')
+        if _host(cluster.compute_host) not in hosts:
+            raise ValueError('The selected host must be among the authorized compute hosts.')
+        request['compute_hosts'] = hosts
+    return request
 
 
-def same_command(cluster, retained, command, **requirements):
-    """Compare the original request with effective requirements, without I/O.
+def _effective_request(request):
+    """Compare host permissions by meaning without rewriting original records."""
+    return dict(request, compute_host=_host(request['compute_host']),
+                compute_hosts=sorted({_host(host) for host in
+                    request.get('compute_hosts', [request['compute_host']])}))
 
-    Request defaults and equivalence belong to this backend, not its host.
-    This does not change a retained request or authorize resubmission.
+
+def control_error(error):
+    """Bounded private diagnostics, never the control argv or its environment.
+
+    A native error explains an unsuccessful observation/action; it does not
+    establish whether an uncertain submission or adjustment was accepted.
     """
-    return retained == _command_request(cluster, command, **requirements)
+    result = {'error_type': type(error).__name__}
+    if isinstance(error, subprocess.CalledProcessError):
+        result['exit_code'] = error.returncode
+    detail = getattr(error, 'stderr', None)
+    if isinstance(detail, bytes):
+        detail = detail.decode('utf-8', errors='replace')
+    if detail:
+        result['message'] = detail[-4000:]
+    elif isinstance(error, subprocess.TimeoutExpired):
+        result['message'] = 'Control observation or action timed out; its outcome may be unknown.'
+    elif isinstance(error, OSError) and error.strerror:
+        result['message'] = error.strerror
+    return result
 
 
 def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
-           walltime_seconds=None):
-    """Submit a fresh foreground command; return its compute-side job directory.
+           walltime_seconds=None, compute_hosts=None):
+    """Submit a named foreground command or return its unchanged original.
 
     Inputs/runtime must already be available on eligible compute nodes. Reuse a
-    job directory through inspect(), not another submit(). An existing directory
-    is never overwritten or resubmitted, including after a lost SSH response.
+    job directory through inspect(). Repeating the same named request returns
+    that directory without submitting again. A different request needs a new
+    name; an incomplete submission is never overwritten or resubmitted.
     Scientific outputs belong outside this small operational directory.
     memory_bytes already includes the caller's complete requirement/allowance.
     Only scheduler-unit rounding is added here. Native PBS memory enforcement
     remains a site policy; this adapter does not infer numerical feasibility.
+    compute_hosts optionally grants destinations for later native queued-job
+    placement changes. The launch script enforces that fixed authorization;
+    PBS owns the current selected host. Omission authorizes only compute_host.
     threads requests ncpus/ompthreads and sets supported library thread variables,
     including MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and NUMBA_NUM_THREADS. Aggregate CPU
     enforcement is site-dependent;
@@ -222,10 +288,16 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,63}', name):
         raise ValueError('Use an ordinary PBS name of at most 64 characters.')
     request = _command_request(cluster, command, cwd=cwd, memory_bytes=memory_bytes,
-                              threads=threads, env=env, walltime_seconds=walltime_seconds)
+                              threads=threads, env=env, walltime_seconds=walltime_seconds,
+                              compute_hosts=compute_hosts)
     cwd, overrides = request['cwd'], request['env']
     duration = _duration(request['walltime_seconds'])
     directory = str(PurePosixPath(cluster.work_root)/name)
+    retained = _read(cluster, directory, 'request.json')
+    if retained:
+        if _effective_request(json.loads(retained)) != _effective_request(request):
+            raise ValueError('Use a new name for a changed PBS command or requirement.')
+        return directory
     args = [cluster.pbs_command('qsub'), '-f', '-N', name, '-S', '/bin/sh',
             '-C', '', '-m', 'n', '-r', 'n', '-j', 'oe', '-k', 'oe',
             '-l', f'select=1:ncpus={threads}:mpiprocs=1:ompthreads={threads}:'
@@ -242,9 +314,11 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
         'mkdir -- '+q(directory),
         'printf %s '+q(json.dumps(request, sort_keys=True))+' > '+q(directory+'/request.json.tmp'),
         'mv -- '+q(directory+'/request.json.tmp')+' '+q(directory+'/request.json'),
-        'printf %s '+q(_script(directory, command, cwd, overrides, cluster.compute_host,
+        'printf %s '+q(_script(directory, command, cwd, overrides,
+                              request.get('compute_hosts', [cluster.compute_host]),
                               cluster.launcher_python))+' > '+q(directory+'/run.sh'),
-        shlex.join(args)+' > '+q(directory+'/job_id.tmp'),
+        shlex.join(args)+' > '+q(directory+'/job_id.tmp')+' 2> '+q(directory+'/submission.err')+
+        ' || { code=$?; cat -- '+q(directory+'/submission.err')+' >&2; exit "$code"; }',
         'mv -- '+q(directory+'/job_id.tmp')+' '+q(directory+'/job_id'),
         'cat -- '+q(directory+'/job_id'),
     ])
@@ -271,7 +345,8 @@ def inspect(cluster, directory):
     if not raw_request:
         raise FileNotFoundError('No PBS command request in this directory.')
     result = dict(directory=directory, request=json.loads(raw_request),
-                  log=directory+'/output.log')
+                  log=directory+'/output.log', status='unknown', native_state=None,
+                  requested_host=None)
     identifier = _read(cluster, directory, 'job_id')
     receipt = _read(cluster, directory, 'exit.json')
     # A lost qsub response can leave the accepted command without job_id.
@@ -280,23 +355,47 @@ def inspect(cluster, directory):
     if not identifier and receipt:
         identifier = json.loads(receipt)['job_id']
     if not identifier:
-        return dict(result, status='submission_unknown', job_id=None,
-                    message='Check the PBS queue before replacing this submission.')
+        result.update(status='submission_unknown', job_id=None,
+                    message='Inspect the original directory and PBS queue; '
+                            'an uncertain submission must not be submitted again.')
+        diagnostic = _read(cluster, directory, 'submission.err')
+        if diagnostic:
+            result['submission_diagnostic'] = diagnostic[-4000:]
+        return result
     _job_id(identifier)
     result['job_id'] = identifier
+    # Retained execution facts remain useful if the scheduler query fails.
+    # Check their identities before returning any partial observation.
+    if receipt:
+        completion = json.loads(receipt)
+        if completion['job_id'] != identifier:
+            raise ValueError('Completion receipt belongs to a different PBS job.')
+        result['command_exit'] = completion
+    stopped = _read(cluster, directory, 'stop.json')
+    if stopped:
+        if json.loads(stopped)['job_id'] != identifier:
+            raise ValueError('Stop record belongs to a different PBS job.')
+        result['stop_requested'] = True
+    execution = _read(cluster, directory, 'execution.json')
+    if execution:
+        result['execution'] = json.loads(execution)
     record = None
     # Some PBS sites return an empty document for -x when history is disabled,
     # including for live jobs. Query live status first, then optional history.
-    for history in ([], ['-x']):
-        native = cluster.run([cluster.pbs_command('qstat'), *history,
-                              '-f', '-F', 'json', identifier], check=False)
-        if (native.returncode and not any(message in native.stderr.lower() for message
-                in ('unknown job', 'job has finished', 'not configured to maintain job history'))):
-            native.check_returncode()
-        if native.stdout.strip():
-            record = json.loads(native.stdout).get('Jobs', {}).get(identifier)
-        if record is not None:
-            break
+    try:
+        for history in ([], ['-x']):
+            native = cluster.run([cluster.pbs_command('qstat'), *history,
+                                  '-f', '-F', 'json', identifier], check=False)
+            if (native.returncode and not any(message in native.stderr.lower() for message
+                    in ('unknown job', 'job has finished', 'not configured to maintain job history'))):
+                native.check_returncode()
+            if native.stdout.strip():
+                record = json.loads(native.stdout).get('Jobs', {}).get(identifier)
+            if record is not None:
+                break
+    except (OSError, subprocess.SubprocessError) as error:
+        return dict(result, status='observation_unavailable', control_operation='inspect',
+                    control_error=control_error(error))
     if record is not None:
         state = record['job_state']
         result.update(native_state=state, status={
@@ -305,31 +404,62 @@ def inspect(cluster, directory):
             'F': 'finished', 'X': 'finished',
         }.get(state, 'unknown'), resources=record.get('Resource_List', {}),
                       usage=record.get('resources_used', {}), comment=record.get('comment'),
+                      queued_at=record.get('qtime'), hold_types=record.get('Hold_Types'),
                       exit_code=record.get('Exit_status'), queue=record.get('queue'),
-                      execution_host=record.get('exec_host'))
+                      execution_host=record.get('exec_host'),
+                      execution_vnode=record.get('exec_vnode'), started_at=record.get('stime'))
         if result['status'] == 'finished' and result['exit_code'] is not None:
             result['status'] = 'completed' if result['exit_code'] == 0 else 'failed'
-    else:
-        result.update(status='unknown', native_state=None)
-    if receipt:
-        completion = json.loads(receipt)
-        if completion['job_id'] != identifier:
-            raise ValueError('Completion receipt belongs to a different PBS job.')
-        result['command_exit'] = completion
-        if record is None:
+    if record is None:
+        if receipt:
             result.update(status='completed' if completion['exit_code'] == 0 else 'failed',
                           exit_code=completion['exit_code'])
-    stopped = _read(cluster, directory, 'stop.json')
-    if stopped:
-        if json.loads(stopped)['job_id'] != identifier:
-            raise ValueError('Stop record belongs to a different PBS job.')
-        result['stop_requested'] = True
-        if record is None and not receipt:
+        elif stopped:
             result['status'] = 'stopped'
-    execution = _read(cluster, directory, 'execution.json')
-    if execution:
-        result['execution'] = json.loads(execution)
+    selection = result.get('resources', {}).get('select', '')
+    match = re.search(r'(?:^|:)host=([^:+]+)(?=:|$)', selection)
+    result['requested_host'] = match.group(1) if match else None
     return result
+
+
+def retarget(cluster, directory):
+    """Change one unstarted job's host through qalter, retaining its PBS ID.
+
+    The original request and launch authorization stay intact. Native select
+    retains its other resources, including site-added constraints. PBS rejects
+    a placement edit if the job starts between this observation and qalter.
+    A lost reply requires inspecting this same job, never another submission.
+    """
+    facts = inspect(cluster, directory)
+    request = facts['request']
+    authorized = request.get('compute_hosts', [request['compute_host']])
+    if _host(cluster.compute_host) not in {_host(host) for host in authorized}:
+        raise ValueError('This job did not authorize that compute host at submission.')
+    if facts['status'] == 'observation_unavailable':
+        return facts  # No placement mutation without a current native observation.
+    if facts.get('requested_host') and _host(facts['requested_host']) == _host(cluster.compute_host):
+        return facts  # An already-applied adjustment is an observation, even after start.
+    used = facts.get('usage', {})
+    if (facts.get('native_state') not in ('Q', 'H', 'W') or facts.get('stop_requested')
+            or any(facts.get(key) for key in (
+                'execution', 'command_exit', 'execution_host', 'execution_vnode', 'started_at'))
+            or any(str(used.get(key, '0')).strip('0:.') for key in ('cput', 'walltime'))):
+        raise ValueError('Only a confirmed unstarted queued job can change placement; '
+                         'inspect original execution evidence before deciding further work.')
+    selection = facts.get('resources', {}).get('select', '')
+    parts = selection.split(':')
+    if (parts[0] != '1' or '+' in selection
+            or sum(part.startswith('host=') for part in parts) != 1):
+        raise ValueError('Expected the original single-host PBS selection; inspect native resources.')
+    updated = ':'.join('host='+cluster.compute_host if part.startswith('host=') else part
+                       for part in parts)
+    response = cluster.run([cluster.pbs_command('qalter'), '-l', 'select='+updated,
+                            facts['job_id']], check=False)
+    observed = inspect(cluster, directory)
+    if response.returncode:
+        observed['adjustment_error'] = {'exit_code': response.returncode,
+                                        'message': response.stderr[-4000:]}
+    return observed
 
 
 def tail(cluster, directory, *, lines=80):

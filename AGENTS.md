@@ -632,7 +632,10 @@ agreement, fixed sources, validation and independent review of the actual head.
 
 Do not persist credentials, personal paths, private endpoints, raw conversation
 content, or unnecessary host/process details. Run the privacy self-test and
-scan, and inspect outgoing content and filenames for local configuration that
+scan only changes relative to main. This is the repository-wide development
+policy: cache absence, changed scanner rules and retries must never trigger a
+full-tree or full-history scan. Retain incremental caches within that boundary;
+main pushes use the previous main tip. Inspect outgoing content and filenames for local configuration that
 the scanner cannot recognize. If sensitive content enters history, a later
 deletion commit is not remediation; repair the affected history and rotate
 credentials where needed.

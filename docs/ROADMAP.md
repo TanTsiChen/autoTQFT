@@ -1155,11 +1155,16 @@ separate difficult Read--Rezayi cut study, does not establish that coverage:
 The completed [local seam tests](reports/numerical-direct-t-paths-2026-10-14.md)
 and [covariant rotation control](reports/numerical-covariant-action-2026-10-15.md)
 separate numerical transport convergence from physical applicability. The
-anisotropic interacting positive qualifies a finite mixed-rotation route,
-not direct Dehn T or general-role adoption. Do not spend the next allocation
-on finer versions of the completed meshes. A new direct-T experiment needs
-a distinct physical deformation/closure argument and a discriminating control,
-compared with the still-open #155 preparation duty. Suitable S and
+anisotropic interacting positive qualifies a finite mixed-rotation route.
+Its [general-role adoption](reports/numerical-covariant-adoption-2026-10-15.md)
+now independently chooses cuts, measures MES/modular information and gives a
+scoped positive interpretation; receiving verifies the actual rays and actions.
+The family and candidate site map are supplied, so this does not qualify direct
+Dehn T, autonomous family discovery or fresh ground-state preparation.
+Do not spend the next allocation on finer versions of the completed meshes.
+A new direct-T experiment needs a distinct physical deformation/closure
+argument and a discriminating control, compared with the selected #155
+preparation duty. Suitable S and
 conditional relative-spin evidence remain usable.
 
 Review existing trajectories and reuse valid scientific states before choosing

@@ -337,6 +337,7 @@ prototype/based_ring_exact_structure.py,claim-scoped
 prototype/based_ring_exact_structure_anyonwiki_integration_test.py,claim-scoped
 prototype/based_ring_exact_structure_independent.py,claim-scoped
 prototype/based_ring_exact_structure_test.py,claim-scoped
+prototype/campaigns/program_search_20261015/lean_A13/A13.lean,claim-scoped
 prototype/campaigns/program_search_20261015/round1_threadA/scripts/audit_results.py,claim-scoped
 prototype/campaigns/program_search_20261015/round1_threadA/scripts/build_corpus.py,claim-scoped
 prototype/campaigns/program_search_20261015/round1_threadA/scripts/certify_genera.py,claim-scoped
@@ -362,6 +363,9 @@ prototype/campaigns/program_search_20261015/round2_A13_decision/scripts/fusion_a
 prototype/campaigns/program_search_20261015/round2_A13_decision/scripts/groups.py,claim-scoped
 prototype/campaigns/program_search_20261015/round2_A13_decision/scripts/spectra.py,claim-scoped
 prototype/campaigns/program_search_20261015/round2_A13_decision/scripts/theory_checks.py,claim-scoped
+prototype/campaigns/program_search_20261015/round3_A13_kill/independent_check/verify_kill.py,claim-scoped
+prototype/campaigns/program_search_20261015/round3_A13_kill/scripts/fiber_double.py,claim-scoped
+prototype/campaigns/program_search_20261015/round3_A13_kill/scripts/verify_certificate.py,claim-scoped
 prototype/category_l0_rank4_a1_level7_even_proposal_test.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped

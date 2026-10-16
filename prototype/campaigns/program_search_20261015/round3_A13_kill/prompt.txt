@@ -1,0 +1,50 @@
+You are a research mathematician working in modular tensor categories and anyon condensation. You have computing: write code only in this directory, and use the <local-python-env> environment (`<conda init script> && conda activate <local-python-env>`, then `python`). Sympy and exact cyclotomic arithmetic are available.
+
+Inputs, all read-only in inputs/:
+- A13_DECISION.tex: the previous round's analysis.
+- A2_scripts/ and A2_results/: its exact code and data.
+- A13.lean: the Lean formalization that the Aristotle prover is working on in parallel.
+
+THE QUESTION. A13 (the genus growth-ratio law) says the following. Let C be a unitary modular category, A a connected étale algebra, and D = C_A^0. Put x_i = dim C / d_i² and y_α = dim D / e_α². Then for every t ≥ 0,
+
+  Δ_t = Σ_{i,α} (x_i − y_α)(x_i y_α)^t ≥ 0.
+
+What is known:
+- No realized counterexample has been found among 122 records, with exact all-genus certificates.
+- Dimension bookkeeping alone does NOT imply A13.
+- A realized fusion-level analogue fails (Δ_0 = −24300).
+
+The decisive open question is the MODULAR-DATA level, Part II of A13.lean. Do two unitary modular data (S_C, T_C) and (S_D, T_D) with a nonnegative integer branching matrix b imply Δ_t ≥ 0? The branching matrix satisfies:
+- b_{iα} = [Res α : i];
+- b_{0α} = δ_{0α};
+- S_C b = b S_D;
+- θ_i = θ_α wherever b_{iα} > 0.
+
+YOUR TASK: decide that question, or make decisive progress on it. Rigor over breadth.
+
+1. PROOF ATTEMPT. Use the intertwining. Some facts to exploit:
+   - S_C b = b S_D intertwines the Verlinde algebras.
+   - The matrices H_C = Σ N_i N_{i*} and H_D have spectra x and y, and Z_g = Tr H^{g−1}.
+   - b^T b is the modular invariant Z restricted to the local part.
+   - The column α of b has squared norm Σ_i b_{iα}², which relates to dim Hom(α, α ⊗ ...).
+
+   Look for an operator inequality, a majorization, or a positivity/trace argument, for example comparing Tr(H_C^t) Tr(H_D^{t+1}) through b.
+
+   Test every candidate lemma against the bookkeeping and fusion-level counterexamples in A13_DECISION.tex; a valid proof must fail on them. A full proof is the best outcome. Partial proofs are also valuable: for example a proof when b has a special form, when D is pointed, or for t = 0 (g = 1), which is the inequality Z_2(C) rank(D) ≥ rank(C) Z_2(D).
+
+2. KILL ATTEMPT at the modular-data level. Search for (S_C, T_C, S_D, T_D, b) satisfying all the axioms but with Δ_t < 0. Sources to try:
+   - known modular data and their type-I modular invariants and branching rules;
+   - data from conformal embeddings and orbifolds;
+   - Galois conjugates (which preserve Z_g; see the note);
+   - "fake" invariants of the Schellekens–Gannon type, and the known exotic modular invariants that are not realized by any condensation.
+
+   A modular-data counterexample that is NOT realized by an actual condensation would show the inequality needs F/R data. One that IS realized would kill A13.
+
+3. THE g = 1 CASE deserves special attention. Z_1 = rank and Z_2 = Σ_i dim C / d_i². Decide whether rank(C)·Z_2(D) ≤ Z_2(C)·rank(D) holds for every condensation, and why.
+
+Deliverables, written in this directory:
+- A13_PROOF_OR_KILL.tex: full proofs or the counterexample, with lemma statements precise enough to state in Lean (match the definitions in inputs/A13.lean: mom, cross, UModData, Branching).
+- Scripts, and results/ with exact data.
+- The final message (under 3,500 characters). Write it early and keep it updated so that an interruption does not lose everything.
+
+Honesty rules: a failed search is unresolved; distinguish modular-data-level results from category-level results; do not inflate.

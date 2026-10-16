@@ -1,0 +1,16 @@
+Fill the sorries in A13.lean. Rules: no changes to existing statements or definitions; no axioms, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound may appear in #print axioms; everything must build. Resources are unlimited.
+
+Part I (moment identity, log-convexity, the separated and constant-child cases, eventual positivity, the ratio form, product and composition closure, the SO(N)_2 metaplectic family, and the bookkeeping counterexample) consists of facts with paper proofs in A13_DECISION.tex. Prove all of them.
+
+Part II is a genuinely OPEN research question: the genus growth-ratio law A13 for modular branching data, i.e. two unitary modular data and a nonnegative integer branching matrix b with S_C b = b S_D, b_{0a} = δ_{0a}, and twists matched on the support of b. Try hard to prove a13_modular_branching. If you find that it is false at this level, prove not_a13_modular_branching with an explicit witness instead; that would be an important result. Exactly one of the two can hold, so leave the other as sorry.
+
+Useful structure:
+- Δ_t = Σ_{i,α} (x_i − y_α)(x_i y_α)^t.
+- If b_{iα} > 0 then x_i ≥ y_α.
+- The vacuum row of S_C b = b S_D gives Σ_i b_{iα} d_i = a·e_α, where a = dim A and dim C = a² dim D.
+- Z_g(C) = Tr H^{g−1} with H = Σ_i N_i N_{i*}, whose eigenvalues are 1/S_{0j}².
+- Intertwining S also intertwines the Verlinde algebras.
+
+Known insufficient inputs (from A13_DECISION.tex): dimension bookkeeping alone, and a realized fusion-level analogue (TY(Z9) ⊠ Vec_Z15 equivariantized, Δ_0 = −24300). Any proof must therefore use the S-matrix intertwining or the twists. If you find that the statement of Part II is mis-formalized (normalization, or a missing standard axiom of unitary modular data that makes it vacuously easy or impossible), explain precisely in the summary, and prove the strongest correct version you can as a NEW theorem without editing the existing statements.
+
+Write a status file A13_STATUS.md describing what is proved, what remains, and any mathematical insight about Part II (for example, which hypothesis does the work).

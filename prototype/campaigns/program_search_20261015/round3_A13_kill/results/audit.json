@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "python": "3.11.14",
+  "executable": "<local-python>",
+  "exact_seed_sector_records": 40,
+  "prefix_records": 25,
+  "symbolic_infinite_family_identities": true,
+  "direct_fiber_square": {
+    "group_order": 800,
+    "method": "Direct conjugacy classes and centralizer commutator counts",
+    "group_class_number": 86,
+    "distinct_centralizers": 13,
+    "rank_double": 11512,
+    "Z2_double": 540872704
+  },
+  "prior_controls": {
+    "bookkeeping_cross_0": -7056,
+    "fusion_cross_0": -24300
+  },
+  "input_files_hashed": 35,
+  "document": {
+    "balanced_environments": true,
+    "balanced_braces": true,
+    "references_resolve": true,
+    "response_characters": 1009,
+    "pdf_compilation": "not claimed",
+    "lean_verification": "not claimed"
+  }
+}

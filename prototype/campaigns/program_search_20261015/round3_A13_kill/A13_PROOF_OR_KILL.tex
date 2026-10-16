@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,array}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\mom}{\operatorname{mom}}
+\newcommand{\cross}{\operatorname{cross}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Vec}{\mathrm{Vec}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Dih}{\operatorname{Dih}}
+\title{A13 is false: an index-two condensation of finite-group doubles}
+\author{Round A3: exact construction and proof}
+\date{16 October 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Verdict.}
+\textbf{A13 fails at $t=0$ ($g=1$), for an actual condensation.}
+Thus \texttt{a13\_modular\_branching} in \texttt{inputs/A13.lean} is false
+and its stated negation is true. The counterexample uses ordinary
+untwisted finite-group doubles and a connected \'etale algebra of
+dimension two. It satisfies both the modular-data and category-level
+assumptions. No fake invariant or conjectural realization is used.
+This is a mathematical proof; no completed Lean verification is claimed.
+
+\section{The counterexample}
+Our convention is that $\Dih(C_N)$ has order $2N$. Let
+\[
+ L=\langle r,s\mid r^{20}=s^2=1,\ srs=r^{-1}\rangle,\qquad
+ \pi:L\to C_2,\quad\pi(r)=1,\quad\pi(s)=0,
+\]
+and $H=\ker\pi=\langle r^2,s\rangle\cong\Dih(C_{10})$.
+For $k\geq1$ put
+\[
+ G_k=\{(g_1,\ldots,g_k)\in L^k:\pi(g_1)=\cdots=\pi(g_k)\},
+ \qquad K_k=H^k.
+\]
+Then $|G_k|=2\cdot20^k$ and $K_k$ is normal of index two. Define
+\[
+ \mathcal C_k=Z(\Vec_{G_k}),\quad
+ A_k=\operatorname{Fun}(G_k/K_k),\quad
+ \mathcal D_k=(\mathcal C_k)^0_{A_k}\simeq Z(\Vec_{K_k}).
+\]
+The function algebra lies in the electric subcategory $\Rep(G_k)$.
+
+\begin{theorem}[Realized counterexample]\label{thm:kill}
+These categories are unitary modular, $A_k$ is connected \'etale of
+dimension two, and
+\begin{align*}
+ Z_1(\mathcal C_k)&=(64^k+7\cdot52^k)/2,& Z_1(\mathcal D_k)&=64^k,\\
+ Z_2(\mathcal C_k)&=(8128^k+15\cdot6400^k+16\cdot5008^k)/2,&
+ Z_2(\mathcal D_k)&=8128^k.
+\end{align*}
+For $k=25$, in the exact conventions of \texttt{mom} and \texttt{cross},
+\begin{equation}\label{eq:crossfactor}
+ \Delta_0=2^{199}\bigl(15\cdot1600^{25}+16\cdot1252^{25}
+                                  -7\cdot1651^{25}\bigr)<0.
+\end{equation}
+Hence the genus-one inequality, the modular-data law, and A13 itself
+are all false.
+\end{theorem}
+
+The positive integer $7\cdot1651^{25}-15\cdot1600^{25}-16\cdot1252^{25}$
+has the decimal expansion
+\begin{center}\small\ttfamily
+38468147850889330359761143161411092025593796882210722783183206816976480097667845.
+\end{center}
+The factored certificate \eqref{eq:crossfactor} is preferable to the much
+longer decimal expansion of $\Delta_0$, which is stored in the JSON result.
+The groups and ranks are large but specified by finite exact formulas.
+There is no claim of minimal rank: 25 is only the first failing exponent
+for this particular fixed seed.
+
+\section{Explicit modular data and branching}
+This gives a finite exact specification of the matrices, without storing
+arrays whose ranks have dozens of digits, and checks precisely the
+\texttt{UModData} and \texttt{Branching} assumptions.
+
+\subsection{Finite-group modular data}
+For a finite group $F$, labels are pairs $i=([g],\rho)$, with one
+representative per conjugacy class and $\rho\in\Irr C_F(g)$. Set
+\begin{equation}\label{eq:doubledata}
+ d_i=[F:C_F(g)]\rho(1),\qquad \theta_i=\chi_\rho(g)/\rho(1),
+\end{equation}
+\begin{equation}\label{eq:S}
+ S_{([g],\rho),([h],\sigma)}=
+ \frac{\displaystyle\sum_{\substack{x\in F\\[g,xhx^{-1}]=1}}
+ \overline{\chi_\rho(xhx^{-1})}\,
+ \overline{\chi_\sigma(x^{-1}gx)}}{|C_F(g)|\,|C_F(h)|}.
+\end{equation}
+The unit is $([1],\mathbf1)$, and
+\[
+ S_{0i}=d_i/|F|,\quad S_{00}=1/|F|,\quad
+ \dim Z(\Vec_F)=|F|^2,\quad p=1.
+\]
+Thus the Lean spectrum is $|F|^2/d_i^2$. These formulas specify algebraic
+entries, effectively and exactly.
+
+To check the modular linear algebra, let $V_F$ consist of functions on
+commuting pairs invariant under simultaneous conjugation, with
+\[
+ \langle u,v\rangle=|F|^{-1}\sum_{gh=hg}\overline{u(g,h)}v(g,h).
+\]
+The characters of irreducible $F$-equivariant bundles on $F$ form an
+orthonormal basis, indexed as above. The maps
+\[
+ (Su)(g,h)=u(h,g^{-1}),\qquad (Tu)(g,h)=u(g,gh)
+\]
+have matrices \eqref{eq:S} and \eqref{eq:doubledata}. These permutations
+of commuting pairs prove unitarity, $S^2=C$ (duality), $C^2=1$, and
+$(ST)^3=S^2$. The character sum gives $S^T=S$; $T$ has unit-modulus
+entries and $\theta_0=1$.
+
+The underlying category is the unitary category of $F$-equivariant,
+$F$-graded finite-dimensional Hilbert spaces, with convolution tensor
+product and the conjugation braiding: the untwisted Drinfeld double.
+Its tensor multiplicities are nonnegative integers. Diagonalizing this
+convolution in the displayed character basis gives
+\[
+ N_{ij}^{\ k}=\sum_l S_{il}S_{jl}\overline{S_{kl}}/S_{0l}.
+\]
+More explicitly, for fixed $h$ the functions $y\mapsto u_i(y,h^{-1})$
+are class functions on $C_F(h)$. Convolution acts on its irreducible
+character $\chi_\sigma$ with scalar
+\[
+ \frac1{\sigma(1)}\sum_{y\in C_F(h)}
+     u_i(y,h^{-1})\overline{\chi_\sigma(y)}
+ =\frac{S_{i,([h],\sigma)}}{S_{0,([h],\sigma)}}.
+\]
+Their products are the characters of the tensor products of the bundles.
+Unitarity of $S$ now gives the displayed Verlinde formula.
+This is the Verlinde axiom, in addition to the modular group relations.
+All $d_i$ are positive integers, so $S_{0i}\geq S_{00}>0$ is real.
+Duality fixes the unit. Reindex the finite label set by
+$\operatorname{Fin}(\rk Z(\Vec_F))$ to obtain precisely \texttt{UModData}.
+
+\subsection{The branching matrix for a subgroup}
+For $K\leq F$, set $b_{([g]_F,\rho),([h]_K,\sigma)}=0$ when $g,h$
+are not conjugate in $F$. Otherwise choose $x$ with $h=xgx^{-1}$ and put
+\begin{equation}\label{eq:branching}
+ b_{([g]_F,\rho),([h]_K,\sigma)}=
+ \dim\Hom_{C_K(h)}\left(\sigma,
+       \operatorname{Res}^{C_F(h)}_{C_K(h)}({}^x\rho)\right).
+\end{equation}
+This is a nonnegative integer independent of the choices. Taking
+$F=G_{25}$, $K=K_{25}$ specifies the counterexample's branching matrix.
+
+Here is a direct check of the intertwiners. Induction of bundle characters
+is the map
+\begin{equation}\label{eq:induce}
+ (Iu)(g,h)=\frac1{|K|}
+ \sum_{\substack{x\in F\\x^{-1}gx,\ x^{-1}hx\in K}}
+        u(x^{-1}gx,x^{-1}hx),\qquad [g,h]=1.
+\end{equation}
+Its matrix is \eqref{eq:branching}, by ordinary character induction and
+Frobenius reciprocity. Substitution gives $S_FI=IS_K$ and $T_FI=IT_K$:
+subgroup membership is preserved under swapping, inversion, and replacing
+$h$ by $gh$. Therefore
+\[
+ S_Fb=bS_K,\qquad b_{i\alpha}>0\ \Longrightarrow\ \theta_i=\theta_\alpha.
+\]
+The parent unit has flux 1 and trivial character; its restriction is
+trivial. Formula \eqref{eq:branching} consequently gives
+$b_{0\alpha}=\delta_{0\alpha}$. These are exactly the required fields
+of \texttt{Branching}, with the orientation in the question.
+
+\subsection{Actual condensation}
+The algebra $A=\operatorname{Fun}(F/K)$ has degree 1, pointwise
+multiplication, and left translation action. It is commutative and
+separable; $\Hom(\mathbf1,A)$ is one-dimensional because the action on
+$F/K$ is transitive. Its dimension is $[F:K]$ and its twist is 1.
+
+An $A$-module decomposes into idempotent fibers at the cosets. Locality
+says that a degree-$g$ vector over $xK$ can be nonzero only if $g$ fixes
+$xK$, equivalently $x^{-1}gx\in K$. Thus the fiber over $K$ is a
+$K$-equivariant bundle graded by $K$. Induction gives the inverse
+construction. Tensor products and braidings restrict to those of
+$Z(\Vec_K)$, proving
+\[
+ Z(\Vec_F)^0_{\operatorname{Fun}(F/K)}\simeq Z(\Vec_K).
+\]
+Forgetting the algebra action is exactly \eqref{eq:induce}. This proves
+realization, not merely existence of a modular intertwiner.
+
+\section{Surface counts and fiber products}
+Put $\Gamma_g=\pi_1(\Sigma_g)\times\mathbb Z$, with presentation
+\[
+ \langle a_1,b_1,\ldots,a_g,b_g,z\mid
+ \prod_{j=1}^g[a_j,b_j]=1,\ [z,a_j]=[z,b_j]=1\rangle.
+\]
+\begin{lemma}[Group-double moments]\label{lem:count}
+For every finite group $F$ and integer $g\geq1$,
+\[
+ \mom(Z(\Vec_F).\mathrm{spec},g-1)
+ =Z_g(Z(\Vec_F))=|\Hom(\Gamma_g,F)|/|F|.
+\]
+\end{lemma}
+\begin{proof}
+The orientable surface character formula is
+\[
+ |\Hom(\pi_1\Sigma_g,J)|
+ =|J|^{2g-1}\sum_{\rho\in\Irr J}\rho(1)^{2-2g}.
+\]
+Indeed, the central element $W=\sum_{a,b\in J}aba^{-1}b^{-1}$ acts in
+an irreducible representation of dimension $d$ as $|J|^2/d^2$ times
+the identity, by Schur orthogonality. The coefficient of 1 in $W^g$ is
+the regular trace divided by $|J|$, namely the displayed formula.
+Fixing the image $z\in F$ of the central generator forces all surface
+generators into $C_F(z)$. Sum the formula over $z$ and group by classes:
+\[
+ |\Hom(\Gamma_g,F)|/|F|
+ =\sum_{[z]}\sum_{\rho\in\Irr C_F(z)}
+       (|C_F(z)|/\rho(1))^{2g-2}.
+\]
+This is the moment given by \eqref{eq:doubledata}.
+\end{proof}
+
+\begin{lemma}[Fiber-product identity]\label{lem:fiber}
+For a finitely generated group $\Gamma$ and $\phi\in\Hom(\Gamma,C_2)$,
+let $h_\Gamma(\phi)=|\{f\in\Hom(\Gamma,L):\pi f=\phi\}|$. Then
+\[
+ |\Hom(\Gamma,G_k)|=\sum_\phi h_\Gamma(\phi)^k.
+\]
+In particular,
+\begin{equation}\label{eq:power}
+ Z_g(\mathcal C_k)=\frac12\sum_\phi
+       (h_{\Gamma_g}(\phi)/20)^k,\qquad
+ Z_g(\mathcal D_k)=(h_{\Gamma_g}(0)/20)^k.
+\end{equation}
+\end{lemma}
+\begin{proof}
+A homomorphism to $G_k\leq L^k$ is exactly a tuple of $k$ homomorphisms
+to $L$ with the same composite to $C_2$. Divide this bijective count by
+$|G_k|=2\cdot20^k$ and apply Lemma~\ref{lem:count}. For $K_k=H^k$ use
+the zero composite and divide by $20^k$.
+\end{proof}
+
+\section{The complete calculation in the group of order forty}
+The small counts in \eqref{eq:power} admit the following hand calculation.
+The script independently enumerates them from the multiplication table.
+For $(a,b)=r^a s^b$, $a\in\mathbb Z/20$, $b\in\{0,1\}$,
+\[
+ (a,b)(c,d)=(a+(-1)^b c,b+d),\qquad
+ \pi(a,b)=a\bmod2,\qquad [(a,b),(c,d)]=r^{2(ad-bc)}.
+\]
+The last column below counts parity-zero and parity-one elements in the
+centralizer of the possible image of $z$.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Image of $z$&Count&$\pi(z)$&Centralizer&Parity counts\\
+\midrule
+$1,r^{10}$&2&0&$L$&$(20,20)$\\
+Noncentral even rotations&8&0&$C_{20}$&$(10,10)$\\
+Odd rotations&10&1&$C_{20}$&$(10,10)$\\
+Even reflections&10&0&$C_2\times C_2$&$(4,0)$\\
+Odd reflections&10&1&$C_2\times C_2$&$(2,2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only the first row needs a commutator calculation. Fix the parities
+$(p,q)$ of $(a,b),(c,d)$, and record the exponent $j\in\mathbb Z/10$
+in their commutator $r^{2j}$. The distributions are
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Prescribed parities&$j=0$&Each other even $j$ (four)&Each odd $j$ (five)\\
+\midrule
+$(p,q)=(0,0)$: $U$&160&60&0\\
+$(p,q)\ne(0,0)$: $V$&120&20&40\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed, $b=d=0$ gives 100 pairs with zero commutator, while each other
+choice of $(b,d)$ gives 20 pairs at each of five allowed values of $j$.
+Consequently
+\begin{align*}
+ (U*U)(0)&=160^2+4\cdot60^2=40000,\\
+ (U*V)(0)&=160\cdot120+4\cdot60\cdot20=24000,\\
+ (V*V)(0)&=120^2+4\cdot20^2+5\cdot40^2=24000.
+\end{align*}
+For genus one, a quotient homomorphism is a triple of bits. Its counts are
+\begin{align*}
+ h_{\Gamma_1}(0)&=2\cdot160+8\cdot10^2+10\cdot4^2=1280,\\
+ h_{\Gamma_1}(\phi)&=2\cdot120+8\cdot10^2=1040
+        &&(\phi(z)=0,\ \phi\ne0),\\
+ h_{\Gamma_1}(\phi)&=10\cdot10^2+10\cdot2^2=1040
+        &&(\phi(z)=1).
+\end{align*}
+Thus $h/20$ equals 64 once and 52 seven times.
+
+For genus two there are five quotient bits, with counts
+\begin{align*}
+ h_{\Gamma_2}(0)&=2\cdot40000+8\cdot10^4+10\cdot4^4=162560,\\
+ h_{\Gamma_2}(\phi)&=2\cdot24000+8\cdot10^4=128000
+        &&(\phi(z)=0,\ \phi\ne0),\\
+ h_{\Gamma_2}(\phi)&=10\cdot10^4+10\cdot2^4=100160
+        &&(\phi(z)=1).
+\end{align*}
+The three cases have multiplicities $1,15,16$. After division by 20
+they give $8128,6400,5008$. Equation~\eqref{eq:power} proves the four
+moment formulas in Theorem~\ref{thm:kill}. Their cross-product is
+\[
+ \Delta_0(k)=\tfrac12\bigl[15(64\cdot6400)^k+
+                  16(64\cdot5008)^k-7(52\cdot8128)^k\bigr].
+\]
+The bases are $256\cdot1600$, $256\cdot1252$, and $256\cdot1651$.
+The exact positive integer after the theorem proves the strict sign for
+$k=25$, completing its proof.
+
+\section{The amplification mechanism and an infinite family}
+This is not an independent Deligne product of condensations. The
+coordinates are required to have the same quotient value, so the sum
+over quotient homomorphisms in \eqref{eq:power} is outside the $k$th
+power. The resulting sector weights defeat the proposed normalized trace
+inequality.
+
+Replace the rotation order 20 of $L$ by $2n$, for even $n\geq6$.
+The same calculation, with $|H|=2n$, gives
+\[
+ m=(n^2+28)/2,\quad f=(n^2+4)/2,\quad Q=(n^4+60n^2+256)/2,
+\]
+\[
+ F=(n^4+28n^2)/2,\qquad R=(n^4+16)/2.
+\]
+The parent and child ranks are $(m^k+7f^k)/2,m^k$, and their second
+moments are $(Q^k+15F^k+16R^k)/2,Q^k$. For $u=n^2$,
+\[
+ fQ-mF=2(u-4)(u-32)>0,\qquad
+ fQ-mR=9u^2+120u+144>0.
+\]
+Therefore
+\[
+ \Delta_0(k)=\frac{(fQ)^k}{2}
+ \left[15\left(\frac{mF}{fQ}\right)^k+
+       16\left(\frac{mR}{fQ}\right)^k-7\right]<0
+\]
+for every sufficiently large $k$. The failure is systematic even for
+connected \'etale algebras of dimension two.
+
+\paragraph{Proof attempts and previous controls.}
+The support inequality $b_{i\alpha}>0\Rightarrow x_i\geq y_\alpha$,
+the Gram-matrix identities, and the handle-operator spectra remain valid.
+No positivity or majorization lemma under just these assumptions can
+prove A13: the present example satisfies them and violates the target.
+
+The earlier values $-7056$ and $-24300$ were dimension-bookkeeping and
+fusion-level controls, not modular examples. This proof constructs
+different data with full modular intertwiners and an actual local-module
+category. The verifier reproduces those two numerical controls, but the
+counterexample theorem does not infer modular realization from either one.
+No candidate universal positivity lemma is used in the proof.
+Galois conjugation is unnecessary.
+Eventual positivity for each fixed condensation is also unaffected:
+this failure occurs at $t=0$ and the global dimensions still have ratio four.
+
+\section{Precise Lean correspondence}
+Let $n_C=(64^{25}+7\cdot52^{25})/2$ and $n_D=64^{25}$ be natural
+numbers. The numerator defining $n_C$ is even. Reindex the double labels
+by $\operatorname{Fin}n_C$ and $\operatorname{Fin}n_D$.
+Equations~\eqref{eq:doubledata}--\eqref{eq:branching} define
+\[
+ C:\texttt{UModData }n_C,\quad D:\texttt{UModData }n_D,
+ \quad B:\texttt{Branching }C\ D.
+\]
+The four lemmas needed at the numerical end are the following equalities
+in $\mathbb R$, with natural constants cast to real numbers:
+\begin{align*}
+ \mom(C.\mathrm{spec},0)&=(64^{25}+7\cdot52^{25})/2,\\
+ \mom(D.\mathrm{spec},0)&=64^{25},\\
+ \mom(C.\mathrm{spec},1)&=(8128^{25}+15\cdot6400^{25}+16\cdot5008^{25})/2,\\
+ \mom(D.\mathrm{spec},1)&=8128^{25}.
+\end{align*}
+Unfold \texttt{cross} at $t=0$ and use the exact integer inequality.
+This supplies witnesses for \texttt{not\_a13\_modular\_branching} with
+exactly its stated types and axioms. No normalization repair is required.
+A full Lean implementation still needs the finite-group modular-data
+construction and counting lemmas. The Python certificate is not a
+proof-assistant formalization.
+
+\section{Artifacts and reproduction}
+All supplied inputs remain read-only. Run in this directory:
+\begin{verbatim}
+<conda init script>
+conda activate <local-python-env>
+python scripts/fiber_double.py
+python scripts/verify_certificate.py
+\end{verbatim}
+The first script builds the order-forty multiplication table, checks
+associativity and the quotient map, and counts all eight genus-one and
+all 32 genus-two quotient sectors by exact centralizer commutator
+convolution. It independently checks seed moments against dihedral-double
+dimensions. The JSON certificate stores all 40 sector counts, the large
+moments, cross-product, normalized positive margin, and exponent prefix.
+The second script checks the closed counting tables, symbolic family
+identities, stored arithmetic, and input hashes. It also enumerates the
+actual order-800 group $G_2$, finds all its conjugacy classes, and counts
+commutators in every centralizer, without using the fiber-power formula
+or any assumed character degrees. This independent calculation gives
+$Z_1(Z(\Vec_{G_2}))=11512$ and $Z_2(Z(\Vec_{G_2}))=540872704$, agreeing
+with the predicted $k=2$ values. Its full centralizer histograms are in
+\texttt{results/fiber\_square\_check.json}; the audit passes in
+\texttt{<local-python-env>}. No floating-point sign
+test or unenumerated search assumption is used. The large modular
+matrices are certified by the uniform mathematical construction, not by
+claiming to have expanded them. Static TeX structure and references pass;
+PDF compilation is not claimed. The short response draft is maintained
+in \texttt{FINAL\_RESPONSE.txt}.
+\end{document}

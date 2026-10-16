@@ -494,8 +494,10 @@ elif name=='qdel': (root/'cancelled').touch()
                             process.wait(timeout=5)
 
     def test_existing_directory_never_resubmits(self):
-        job=self.submit(code='from pathlib import Path; Path("science").write_text("retained")')
-        with self.assertRaises(subprocess.CalledProcessError): self.submit()
+        code='from pathlib import Path; Path("science").open("x").write("retained")'
+        job=self.submit(code=code)
+        self.assertEqual(self.submit(code=code), job)
+        with self.assertRaisesRegex(ValueError, 'changed PBS command'): self.submit()
         self.assertEqual(sum(x[0]=='qsub' for x in self.calls()),1)
         self.assertEqual((self.root/'science').read_text(),'retained')
         self.assertEqual(pbs.inspect(self.cluster,job)['status'],'completed')
@@ -511,7 +513,7 @@ elif name=='qdel': (root/'cancelled').touch()
             with self.assertRaises(subprocess.TimeoutExpired): self.submit()
         job=str(self.root/'jobs/probe')
         self.assertEqual(pbs.inspect(self.cluster,job)['status'],'completed')
-        with self.assertRaises(subprocess.CalledProcessError): self.submit()
+        self.assertEqual(self.submit(), job)
         self.assertEqual(sum(x[0]=='qsub' for x in self.calls()),1)
 
     def test_command_completion_does_not_hide_scheduler_cleanup(self):

@@ -77,7 +77,9 @@ Submission includes the native `select=...:host=...` constraint. Research select
 an idle authorized host before submission as described below. PBS can still
 queue an accepted request if availability changes; it is never replaced with a
 login or other owner's host. Before the scientific command starts, the foreground script requires a
-PBS allocation and checks the actual hostname. It retains that observation for
+PBS allocation and checks the actual hostname against the submission's authorized
+compute hosts. Without an explicit `compute_hosts` argument, only the selected
+profile host is authorized. It retains that observation for
 inspection even on sites without completed-job history. Site routing changes
 that violate the assignment therefore cannot silently start science elsewhere.
 Hostnames use the PBS physical host identity; short and qualified forms of the
@@ -227,14 +229,17 @@ the original for recovery. PBS resource release and data retirement are separate
 do not keep an idle compute allocation merely to preserve files, and do not
 delete the only useful state merely because a command ended.
 
-Each submission needs a fresh name/directory. It retains the command request,
+Each new command needs a fresh name/directory. Repeating an unchanged named
+submission returns its existing directory without another `qsub`; changed
+commands or requirements are rejected under that name. It retains the command request,
 script, PBS ID, live output log and a small command-exit receipt. The receipt
 is useful on sites without job history and claims only a process exit. Scientific
 outputs live outside that directory and remain readable after its retirement.
 Calls may use a fresh client process: reconnect by passing the same profile and
 returned directory to `inspect`, not by resubmitting. If submission loses its
-response, inspect the expected directory and the native queue before replacing
-the command. A repeated name cannot overwrite or launch a second job.
+response, inspect the expected directory and the native queue. Uncertainty does
+not authorize another submission. A repeated name cannot overwrite or launch a
+second job.
 
 Explicit environment overrides apply only to the scientific child command.
 The wrapper retains its own utility search path and the scheduler's original
@@ -299,9 +304,9 @@ The host retains the original grants outside writable research files. Its
 `run` submits an ordinary confined command; `job` uses this workspace's original
 C directories for inspection and explicit stop. Repeating the same name and
 command observes that submission only when the effective requirements still
-match, including the profile's selected compute host and walltime. Different
-commands or requirements need a new name; inspect and explicitly stop an old
-job before replacing its calculation. `job()` reads the original request and
+match, including the initially selected compute host and walltime. Different
+commands or requirements need a new name. Placement adjustment uses the original
+job as described below; it does not create a new command. `job()` reads the original request and
 remains available after these profile values change. PBS submission owns
 creation of a fresh operational work root on the granted shared filesystem;
 the preconfigured-pool requirement belongs only to local execution.
@@ -310,8 +315,11 @@ directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost
 submission identity without submitting again or modifying the receipt.
 Only selected execution facts and scientific log tails enter the tool result;
-the native scheduler comment, queued time and holds are included so persistent
-waiting can be diagnosed. Profiles and scheduler identities are not needed by
+the native scheduler comment, queued time, holds, resources (including `select`)
+and execution evidence are included so persistent waiting can be diagnosed.
+`submitted_destination` describes the original request; `destination` comes
+from the native selection or actual execution observation and is unknown when
+neither is available. Profiles and scheduler identities are not needed by
 the research tools. Native site observations are private operational context;
 do not copy their host identities or unrelated job records into scientific
 reports or public handoffs.
@@ -331,14 +339,20 @@ with their owner unless their availability elsewhere has been established;
 selecting another destination does not copy or relocate data.
 
 `research_site()` lists granted destinations. `research_site(destination=...)`
-reads the effective queue (including its default chunk) and every vnode for
-that physical host, with native resource assignments and indirect references
-intact. These observations do not decide admission. PBS `free` alone cannot
+reads the selected server and queue attributes, including their default chunks,
+and every vnode for that physical host. Queue defaults take precedence over
+server defaults; the raw observations retain both, without reproducing PBS's
+scheduler. Server-qualified queue names direct all three queries to that server.
+Native resource assignments and indirect references remain intact. These
+observations do not decide admission. PBS `free` alone cannot
 establish physical idleness. An optional `pbs_observer` absolute executable,
 owned by the operator outside the writable workspace, receives the physical
 host as its sole argument and returns a short observation of actual load and
-competing processes. It runs at the configured control site and must respect
-that site's access rules. Without it, physical occupancy is explicitly unknown;
+competing processes. Its path is resolved and executed on the file-owner host,
+where the grants and `Files` tools run, independently of `pbs.ssh_hops`. For a
+remote observation source, the operator supplies a local wrapper that uses the
+site-permitted transport. No local check is applied to a remote executable path.
+Without it, physical occupancy is explicitly unknown;
 a failed or retired probe is unavailable evidence, not an idle host. Probe
 availability is checked only when requesting that observation; it cannot block
 reading existing scientific files or inspecting original jobs. No scientific code or
@@ -347,13 +361,32 @@ agent-supplied control command runs on a login node through this interface.
 Persistent queueing calls for diagnosis, not only longer review intervals.
 Research distinguishes temporary contention from incompatible queue/vnode
 configuration, then chooses an eligible, actually idle authorized destination
-or identifies the missing observation/operator action. To replace an unstarted
-job, explicitly stop the original, inspect confirmed release, and submit a new
-name with `destination` and `replaces` (the original job name). Pending deletion,
-uncertain submission and any observed execution cannot take this unstarted-job
-replacement route. The original request stays intact; repeating the replacement
-name observes that same command. C neither migrates jobs automatically nor
-selects a destination or alters scientific requests.
+or identifies the missing observation/operator action. Use
+`research_job(name=original, destination=selected)` to adjust an unstarted queued
+job. C calls native `qalter -l select=...` for the same PBS ID, changing only its
+host and preserving all other requested resources. Do not stop the job first
+or submit a replacement. The original request, command and host authorization
+stay intact; PBS owns the effective selection. A lost reply is resolved by
+inspecting that original job. An already-applied adjustment is an observation.
+When native PBS refuses the adjustment, the result includes its bounded
+`adjustment_error` and the observed original job status. A transport failure is
+instead uncertain; it cannot establish whether the adjustment was applied.
+
+The direct API is `pbs.retarget(selected_cluster, job_directory)`. Submission
+must already have authorized the destination through `compute_hosts`; the file
+host supplies its operator-granted destinations automatically. An older
+single-host command cannot silently acquire new launch permissions.
+Pending deletion, unknown submission and prior native or wrapper execution
+evidence prevent a placement change. PBS rejects an edit if execution starts
+after the preliminary observation. Running, completed or failed scientific
+work requires inspection of its actual outputs before deciding new work; it
+does not use a queued-placement recovery route. C owns no replacement registry,
+automatic retry, data migration, scientific decision or second scheduler.
+
+Qualify placement adjustment through native queued/held jobs before deployment,
+including reply loss, start races, retained job identity, correct destination,
+and unchanged command/output ownership. Sites may refuse changes; retain the
+original job and report that native failure rather than submitting another one.
 
 Linux file execution requires a site-qualified `bubblewrap` command (default
 `bwrap`, overridable in private grants). Configuration intake resolves a relative
@@ -376,9 +409,10 @@ existing local interface. Submitted PBS requests retain the immutable reuse
 rule above. Neither backend inherits arbitrary controller environment variables
 into the Linux sandbox.
 
-`pbs.same_command(...)` compares a retained request with the effective command,
-environment and resource requirements without I/O. Submission and comparison
-share one private request constructor; the host maintains no PBS fields or defaults.
+`pbs.submit(...)` alone compares a repeated named request with its retained
+command, environment, requirements and launch authorization. Matching requests
+return the original directory; changed requests are refused without modifying
+it. The host maintains no second comparison or PBS-field/default registry.
 Each backend owns its request semantics. Linux confinement forwards the thread
 settings of the selected backend and does not import the unselected backend.
 
@@ -474,18 +508,33 @@ of the producing computation. Separate placement controls observe distinct
 remote theory/numerical hosts and exclude login. This does not qualify remote
 Julia/matrix verification or an ED/DMRG runtime.
 
+## Queued-placement qualification, 2026-10-16
+
 The research-agent recovery control for [#322](https://github.com/TanTsiChen/autoTQFT/issues/322)
 uses the production file tools and ordinary host instructions, a controlled PBS
 queue-label mismatch, and an actual confined file-processing command. A real
-agent inspected the original wait, both authorized destinations and the supplied
-occupancy observations; confirmed explicit stop and release; submitted the
-unchanged script once on the alternative; inspected its output; and delivered
-the original report and result. Independent receiving verified the result bytes
-and unchanged command/resource request. There were two submissions total (the
-queued original and its replacement), one deletion and one executed command.
-No model-specific recovery recipe or expected scientific answer was supplied.
-Adverse controls cover unknown submission identity, delayed deletion, a startup
-race, unavailable inputs, unauthorized destinations and retired load probes.
-This qualifies the controlled recovery path, not universal autonomous cluster
-management. Real-site queue/vnode observations were also checked; live migration
-of an existing scientific job and ED/DMRG campaigns were not repeated.
+agent inspected the original job, both authorized destinations, supplied load
+observations and original inputs; adjusted that same queued job; inspected its
+output; and delivered the result. Independent receiving verified the output
+bytes. There was one submission, one adjustment, no deletion and one execution.
+The task supplied no recovery recipe or expected scientific answer. This is a
+controlled agent qualification, not an independent audit of a production site's
+occupancy or proof of universal autonomous cluster management.
+
+A separate native-site control used the public C submission, adjustment and
+inspection APIs. A test-side native hold made the queued transition reproducible.
+After an accepted adjustment with a deliberately lost client reply, reconnection
+preserved the original PBS ID, command, resources and host authorization. The
+original command ran once at the adjusted destination; changing its placement
+after execution began was refused. No existing scientific job was changed.
+
+The expanded 166-test Python host/continuation/file/PBS selection and the final
+73-test file/PBS selection passed, as did TypeScript compilation and 16 native
+DSH controls. Eighty-five file/PBS controls also passed on a Linux compute
+allocation with the qualified confinement runtime. Adverse controls include
+simultaneous adjustments, native startup races and refusals, unknown submission,
+prior execution without wrapper receipts, pending deletion, unavailable inputs,
+fixed launch permissions, inherited server defaults, server-qualified queues
+and owner-local occupancy wrappers with remote PBS transport. This qualifies
+queued-job recovery, not live migration, numerical convergence or a new ED/DMRG
+campaign. Private raw observations remain outside the repository.

@@ -587,6 +587,120 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 self.assertTrue((self.root / name / "request.json").is_file())
                 self.assertTrue((self.root / name / "result.json").is_file())
 
+    def correction_route(self, name, *, recheck_status='passed', omit=False,
+                         physical_defect=False, repeat_study=False, auxiliary_only=False):
+        """Exercise correction through public products, with exact finite controls."""
+        model = load(fixture_file(self.root/'proposal/lattice/revisions/r0001/model.json'))
+        if not physical_defect:
+            model['terms'][-1]['coefficient'] = 3
+        self.worker.dispatch('lattice-proposal.write', {'name':name+'.json', 'text':json_text(model)})
+        submitted = self.worker.dispatch('lattice-proposal.propose', {
+            'model':name+'.json', 'source':'source.md', 'assembly_notes':['Correction-loop control.']})
+        self.worker.checkpoint()
+        revision = submitted['revision']
+        original = self.root/'proposal/lattice/revisions'/revision
+        report = density_check(original/'model.json', original/'source.md')
+        if not physical_defect:
+            report['checks'].append({'id':'factor-count', 'area':'definition', 'status':'failed',
+                'claim':'The auxiliary note says this two-factor cell has exactly one factor.',
+                'scope':'The supplied one-cell geometry.', 'findings':{'actual_factors':2}})
+        failed = self.root/(name+'-check.json')
+        failed.write_text(json_text(report))
+        task = self.root/(name+'-initial-input')
+        handoff.prepare_check_feedback_task(task, proposal_run=self.worker.run_root, revision=revision,
+            category_root=self.root/'category', checks=[failed])
+        first = Worker(self.root/(name+'-first'), 'lattice-proposal', task)
+        self.addCleanup(first.close)
+        note = first.dispatch('lattice-proposal.write', {'name':'correction.md',
+            'text':'The cell contains two factors. The Hamiltonian and source are unchanged.', 'freeze':True})
+        first.dispatch('lattice-proposal.decide', {'action':'study', 'candidate':candidate_ref(first,'previous'),
+            'reason':'Premature study selection after an unverified correction note.',
+            'sources':['inputs/check-0001.json', note['retained']['resource']]})
+        first.checkpoint()
+        calls = []
+        def launch(program, task, run):
+            calls.append(program)
+            worker = Worker(run, program, **{('check_task' if program == 'proposal-check' else 'lattice_task'):task})
+            self.addCleanup(worker.close)
+            _, files, _ = read_task(task, role='proposal_check' if program == 'proposal-check' else 'lattice_proposer')
+            if program == 'proposal-check':
+                self.assertNotIn('category.json', files)
+                questions = json.loads(files.get('repair-questions.json', b'[]'))
+                if not auxiliary_only:
+                    self.assertEqual(len(questions), 1)
+                    self.assertEqual(questions[0]['report'], binding(failed.read_bytes()))
+                    self.assertIn(failed.read_bytes(), files.values())
+                subject = json.loads(files['subject.json'])
+                status = recheck_status
+                if not auxiliary_only:
+                    actual = density_check(task/subject['model']['name'], task/subject['source']['name'])
+                    if actual['checks'][0]['status'] == 'failed':
+                        status = 'failed'
+                rows = [{'id':q['id'], 'area':q['area'], 'role':'subject_claim', 'status':status,
+                         'claim':'The selected correction resolves this original finding.',
+                         'scope':'Exact two-factor cell; no phase claim.',
+                         'findings':{'actual_factors':len(interpret(model).assignment)}}
+                        for q in questions] if not omit else []
+                rows.append({'id':'other', 'area':'mechanism', 'role':'subject_claim', 'status':'passed',
+                    'claim':'An unrelated finite check.', 'scope':'Routing control only.', 'findings':[]})
+                worker.dispatch('proposal-check.write', {'name':'checker.txt','text':Path(__file__).read_text()})
+                worker.dispatch('proposal-check.write', {'name':'report.json','text':json_text({
+                    'checks':rows, 'phase_assessment':'not_assessed'})})
+                worker.dispatch('proposal-check.report', {'report':'report.json', 'checker':'drafts/checker.txt',
+                    'evidence':['inputs/'+entry['name'] for entry in subject.values()]})
+            else:
+                previous = worker.dispatch('lattice-proposal.describe',{})['predecessor']
+                feedback = json.loads(files['research-feedback.json'])
+                sources = list(dict.fromkeys(previous['required_feedback'] + [r['resource'] for r in feedback['reports']]))
+                args = {'action':'study', 'candidate':candidate_ref(worker,'previous'),
+                        'reason':'Use independently checked correction, or retain the unresolved task.', 'sources':sources}
+                if 'repair-questions.json' in files and not repeat_study and 'proposal-check' not in calls:
+                    selected_note = next('inputs/'+key for key, raw in files.items()
+                        if raw == b'The cell contains two factors. The Hamiltonian and source are unchanged.')
+                    subjects = {'correction':selected_note}
+                    if not auxiliary_only:
+                        subjects.update(model='inputs/proposal-model.json', source=previous['source_resource'])
+                    args.update(action='check', checks=[{'subjects':subjects,
+                        'question':'Independently examine this correction and its consequences.', 'resources':sources}])
+                worker.dispatch('lattice-proposal.decide', args)
+            worker.checkpoint()
+            return 0
+        candidate = {'proposal_run':self.worker.run_root, 'revision':revision, 'checks':[failed]}
+        before = {p:fixture_file(p).read_bytes() for p in fixture_tree(original)}
+        old_report = failed.read_bytes()
+        result = research_loop.run_lattice_research(self.root/name, research_run=first.run_root,
+            candidate=candidate, category_root=self.root/'category', max_rounds=2, max_check_rounds=2, launch=launch)
+        self.assertEqual(before,{p:fixture_file(p).read_bytes() for p in before})
+        self.assertEqual(failed.read_bytes(),old_report)
+        return result, calls, candidate
+
+    def test_analytical_correction_is_checked_without_changing_the_physical_candidate(self):
+        result, calls, original = self.correction_route('analytical-correction')
+        self.assertEqual(result['status'],'candidate_ready',result)
+        self.assertEqual(calls,['lattice-proposal','proposal-check','lattice-proposal'])
+        self.assertEqual(result['rounds_completed'],2)
+        self.assertEqual(result['candidate']['revision'],original['revision'])
+        self.assertNotEqual(result['candidate']['checks'],list(map(str,original['checks'])))
+        # A cold reader gets the same active checks; original failures are
+        # retained evidence rather than revived current obligations.
+        original['checks'] = []
+        cold = research_loop.run_lattice_research(self.root/'cold-correction', candidate=original,
+            research_run=result['research_run'], category_root=self.root/'category',
+            launch=lambda *_:self.fail('The completed correction must not be repeated.'))
+        self.assertEqual(cold['status'],'candidate_ready',cold)
+        self.assertEqual(cold['candidate']['checks'],result['candidate']['checks'])
+
+    def test_correction_note_nonresult_omission_and_unrelated_check_do_not_clear_failure(self):
+        for name, kwargs in [('nonresult',{'recheck_status':'unresolved'}), ('omitted',{'omit':True}),
+                             ('physical',{'physical_defect':True}), ('unrelated',{'auxiliary_only':True}),
+                             ('repeated-study',{'repeat_study':True})]:
+            with self.subTest(name=name):
+                result, calls, _ = self.correction_route(name,**kwargs)
+                self.assertEqual(result['status'],'definition_or_source_repair_required',result)
+                self.assertTrue(result['outstanding_checks'])
+                self.assertEqual(result['rounds_completed'],2)
+                self.assertLessEqual(len(calls),3)
+
     def test_complete_model_action_sources_survive_candidate_feedback_as_original_text(self):
         if not confined.execution_capability()['available']:
             self.skipTest('Qualified confined backend unavailable')

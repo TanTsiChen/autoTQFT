@@ -944,10 +944,28 @@ bytes and declares `expected_status`; `diagnostic` reports an investigation of
 its own explicit input. Controls/diagnostics name `subject_resource` in a draft;
 the writer binds and retains those bytes. Status reports that row's observed
 claim outcome. An expected failed mutation is distinct from a failed claim
-about the submitted model. Only failed definition/source `subject_claim` rows
-request model repair. Historical unlabelled rows remain readable and keep the
+about the submitted model. Failed definition/source `subject_claim` rows
+request correction of their actual subject, which can include a derivation
+without requiring changed Hamiltonian bytes. Historical unlabelled rows remain readable and keep the
 prior conservative failure routing; their meaning is never inferred from prose.
 Exploratory numerical eligibility establishes no qualified source conformance.
+
+When such failures remain on a selected study, the existing bounded research
+loop returns them to the lattice proposer as correction feedback. It does not
+launch numerics or treat a correction note as checked evidence. An explicitly
+selected check of the same model/source receives the prior failures, their
+evidence and a `repair-questions.json` mapping from response IDs to original
+report bindings and row IDs. Each response concerns the current correction,
+not the truth of the original failed statement. Explicit `subject_claim`
+responses for every mapped item can replace those active reports: `passed`
+resolves that scoped correction question; `failed` keeps it active without
+duplicating the original failure. Omission, an unrelated pass or a nonresult
+leaves the original failure active. New failures remain active. Original reports stay immutable historical context,
+including in cold continuation; corrected physical candidates need fresh checks.
+The existing research allocation bounds corrective turns. Exhaustion retains
+the outstanding questions and does not refute the model or require another
+controller. This changes check-feedback consumption, not the lattice contract,
+numerical policy or the scientific authority of generated checks.
 
 The generated checker and report remain unqualified until their actual claims
 and methods receive separate scientific qualification. A fresh context is

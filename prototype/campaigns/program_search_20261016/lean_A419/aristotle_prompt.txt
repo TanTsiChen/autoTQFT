@@ -1,0 +1,17 @@
+Fill the sorries in A419.lean. Rules: no changes to existing statements or definitions; no axioms, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound may appear in #print axioms; everything must build. Resources are unlimited. The user builds against Mathlib v4.35.0-rc3, so write proofs that are robust across Mathlib versions and avoid fragile simp calls.
+
+Part I consists of elementary or standard facts, and A419_DECISION.tex has paper proofs:
+- the arithmetic of b;
+- the Fibonacci equality;
+- product closure;
+- k(G × H) = k(G) k(H);
+- the class-equation lemma n(p−1)+1 ≤ k(P) for |P| = p^n;
+- its consequences for p-groups, nilpotent groups (via the Sylow product decomposition) and abelian groups.
+
+Prove all of them. Mathlib has ConjClasses, IsPGroup, Sylow theory, the class equation (Group.card_center_add_sum_card_noncenter_eq_card or similar), and the nilpotent ⇔ product-of-Sylows characterization.
+
+Part II, a419_group, is an OPEN problem: a logarithmic lower bound on the number of conjugacy classes (Brauer's Problem 3; Bertram's question). Do not spend the whole budget on it. If you can prove further classes of groups as NEW theorems (for example groups of order p^a q^b, groups with an abelian normal subgroup of small index, or Frobenius groups), do so.
+
+If any statement is mis-formalized, explain precisely and add a corrected version as a new theorem without editing the existing ones.
+
+Write A419_STATUS.md describing what is proved and what remains.

@@ -64,6 +64,26 @@ The round-5 decide run reports the verdict **SURVIVES**
 - ranks 1–3, from Ostrik's classifications;
 - rank 4, conditional on the rank-4 classification.
 
+**Lean-checked (`lean_A419/`, Aristotle with a local check on Lean v4.35.0-rc3 and Mathlib).**
+These are statements about Rep(G) only, that is |G| ≤ b^(k(G)−1) with b = (5+√5)/2. All
+of them depend only on `propext`, `Classical.choice` and `Quot.sound`. Aristotle built the
+file on Lean v4.28. The local check needed one patch: Mathlib's `TFAE` indices became
+1-based, so `.out 0 4` became `.out 1 5`.
+
+- Part I:
+  - the arithmetic of b and the Fibonacci equality;
+  - closure under products;
+  - k(G×H) = k(G)k(H), and the same for finite products;
+  - the class-equation lemma n(p−1)+1 ≤ k(P) for |P| = pⁿ;
+  - A419 for p-groups, nilpotent groups and abelian groups.
+- New theorems:
+  - A419 passes from G/A to G when A is central;
+  - a criterion for an abelian normal subgroup A, namely m² + m ≤ 3^k(G/A) where m = |G/A|;
+  - A419 for every **metabelian** group (abelian [G,G]), which covers dihedral groups,
+    AGL(1,q) and Frobenius groups with abelian kernel and complement;
+  - A419 whenever G/Z(G) is metabelian.
+- Still open: `a419_group`, for all finite groups. It is the only `sorry`.
+
 **Main-workflow independent check** (`independent_check/classcount.py`, its own conjugacy
 counter): A5 1.02, A6 0.98, A7 0.98, M11 1.00, M22 1.182. The workflow also checked the
 threshold, the extended Haagerup ratio, the p-group lemma on the Kovács–Leedham-Green and
@@ -107,4 +127,5 @@ dihedral 2-group families, and M(D(S6)) = 13.
 - `round5_A419_decision/`: the A419 decide run.
 - `round5_threadB/`: the round-5 thread B run.
 - `independent_check/`: the main workflow's independent checks.
+- `lean_A419/`: the Lean formalization (`A419.lean`), Aristotle's prompt, summary and status.
 - `shared_tools/`: the exact group-double tools inherited from the A13 and C15 refutations.

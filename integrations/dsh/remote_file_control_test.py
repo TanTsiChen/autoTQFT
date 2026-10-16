@@ -7,6 +7,7 @@ import sys
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
 from research_files import remote_call
@@ -201,9 +202,74 @@ class RemoteFileControlTest(unittest.TestCase):
         self.assertEqual(outside.read_text(), 'unchanged')
 
     def test_control_interruption_is_not_a_scientific_delivery(self):
-        with patch('research_files.subprocess.run', side_effect=subprocess.TimeoutExpired('control', 30)):
-            with self.assertRaisesRegex(RuntimeError, 'control timed out'):
-                self.call('job', name='existing-job')
+        self.config['remote']['command'] = [sys.executable, '-B', '-c',
+            'import os, signal; os.kill(os.getpid(), signal.SIGTERM)']
+        with self.assertRaisesRegex(RuntimeError, 'control unavailable'):
+            self.call('job', name='existing-job')
+        self.assertFalse(any(self.receive.iterdir()))
+
+    def test_remote_owner_can_finish_scheduler_timeouts_and_composed_observations(self):
+        """Real 30-second PBS timeouts, plus three successful 11-second queries.
+
+        Only scheduler commands are synthetic. The actual subprocess protocol,
+        PBS timeout, original-receipt reader and occupancy probe are exercised.
+        These independent observations run concurrently, taking about 33 seconds.
+        """
+        jobs = self.root/'jobs'
+        job = jobs/'kept'
+        job.mkdir(parents=True)
+        originals = {
+            'request.json': json.dumps({'command': ['python', 'already-run.py'],
+                'cwd': str(self.remote), 'memory_bytes': 1024, 'threads': 1,
+                'walltime_seconds': 60, 'compute_host': 'compute.example.invalid'}),
+            'job_id': '42.server.example.invalid',
+            'exit.json': json.dumps({'job_id': '42.server.example.invalid',
+                                     'exit_code': 0, 'finished_at': 1}),
+            'output.log': 'original completed output\n',
+        }
+        for name, text in originals.items():
+            (job/name).write_text(text)
+        probe = self.root/'occupancy'
+        probe.write_text('#!'+sys.executable+'\nprint("independent occupancy observation")\n')
+        probe.chmod(0o700)
+        configurations = {}
+        for mode in ('stalled', 'slow-success'):
+            binaries = self.root/mode
+            binaries.mkdir()
+            body = ('import json, sys, time\n'
+                + ('time.sleep(31)\n' if mode == 'stalled' else 'time.sleep(11)\n')
+                + 'if "-Bf" in sys.argv:\n'
+                  ' print(json.dumps({"Server":{"server.example.invalid":{"default_queue":"example"}}}))\n'
+                  'elif "-Qf" in sys.argv:\n'
+                  ' print(json.dumps({"Queue":{"example":{"enabled":True}}}))\n'
+                  'else: print(json.dumps({"nodes":{}}))\n')
+            for name in ('qstat', 'pbsnodes'):
+                executable = binaries/name
+                executable.write_text('#!'+sys.executable+'\n'+body)
+                executable.chmod(0o700)
+            grants = self.root/(mode+'.json')
+            grants.write_text(json.dumps({'workspace': str(self.remote), 'read_paths': [],
+                'runtime_paths': [], 'python': sys.executable, 'pbs_observer': str(probe),
+                'pbs': {'work_root': str(jobs), 'compute_host': 'compute.example.invalid',
+                    'login_hosts': ['login.example.invalid'], 'pbs_bin': str(binaries)}}))
+            configurations[mode] = {**self.config, 'remote': {**self.config['remote'],
+                'command': [*self.config['remote']['command'][:-1], str(grants)]}}
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            job_result = pool.submit(remote_call, configurations['stalled'], 'job', {'name': 'kept'})
+            failed_site = pool.submit(remote_call, configurations['stalled'], 'site', {'destination': 'default'})
+            slow_site = pool.submit(remote_call, configurations['slow-success'], 'site', {'destination': 'default'})
+        result = job_result.result()
+        self.assertEqual(result['status'], 'observation_unavailable')
+        self.assertEqual(result['command_exit']['exit_code'], 0)
+        self.assertEqual(result['output_tail'], originals['output.log'])
+        result = failed_site.result()
+        self.assertEqual(result['status'], 'observation_unavailable')
+        self.assertIn('independent occupancy', result['physical_occupancy']['stdout'])
+        result = slow_site.result()
+        self.assertEqual(result['queue'], 'example')
+        self.assertIn('independent occupancy', result['physical_occupancy']['stdout'])
+        for name, text in originals.items():
+            self.assertEqual((job/name).read_text(), text)
         self.assertFalse(any(self.receive.iterdir()))
 
     def test_failed_control_does_not_expose_operator_command(self):

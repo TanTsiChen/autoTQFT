@@ -397,6 +397,9 @@ def remote_call(config, operation, arguments):
 
     The fixed control command speaks this module's ordinary JSON stdin/stdout
     interface. It may use SSH, but contains no scientific scheduling logic.
+    The operator's transport owns connection/liveness limits. PBS queries and
+    occupancy probes own their individual deadlines. A whole-owner deadline
+    cannot bound their composition without cutting off recovery or job listings.
     Remote grants and confinement remain with that file owner. The local
     workspace holds selected completed text, never a mirrored state workspace.
     """
@@ -410,12 +413,8 @@ def remote_call(config, operation, arguments):
         raise ValueError('Select an absolute operator control command and literal arguments.')
 
     def call(verb, args):
-        try:
-            process = subprocess.run(command, input=json.dumps({'operation': verb, 'arguments': args}),
-                                     text=True, capture_output=True, timeout=30)
-        except subprocess.TimeoutExpired:
-            raise RuntimeError('Remote file control timed out. Inspect the original files and job '
-                               'when access returns; do not replace an uncertain submission.') from None
+        process = subprocess.run(command, input=json.dumps({'operation': verb, 'arguments': args}),
+                                 text=True, capture_output=True)
         if process.returncode and not process.stdout.strip():
             detail = process.stderr[-4000:].strip()
             raise RuntimeError(f'Remote file control unavailable (exit {process.returncode}). '

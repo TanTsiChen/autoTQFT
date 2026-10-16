@@ -333,6 +333,10 @@ usable for reading and assessing the original result; they do not establish
 the current allocation state or resource release. An unavailable observation
 cannot authorize placement adjustment. Site observation also keeps the
 independent occupancy probe available when a PBS query fails.
+Each native query and occupancy probe owns its timeout. Remote file transport
+does not impose the same deadline again on their aggregate operation; that would
+discard the fallback reply and longer multi-query observations. Operator SSH
+connection/liveness settings bound unavailable transport independently.
 The remote file-control boundary likewise retains bounded native startup or
 transport refusals without exposing the control argv. `research_pause` belongs
 to the calling host: saving its reason and next review time does not contact
@@ -562,3 +566,14 @@ fixed launch permissions, inherited server defaults, server-qualified queues
 and owner-local occupancy wrappers with remote PBS transport. This qualifies
 queued-job recovery, not live migration, numerical convergence or a new ED/DMRG
 campaign. Private raw observations remain outside the repository.
+
+Updated-head receiving additionally reproduced a nested-deadline failure: the
+remote file caller stopped at 30 seconds before the native PBS query's own
+timeout handler could return retained command evidence or run the occupancy
+probe. Removing that duplicate aggregate deadline preserves the existing
+per-query limits and operator-owned transport liveness. Actual-duration JSON
+subprocess controls now receive the original completed-command receipt and
+output after a stalled query, receive an independent occupancy observation after
+the same failure, and complete three successful queries whose combined duration
+exceeds 30 seconds. All 112 file/PBS/remote-owner controls pass. These controlled
+observations add no live-site or numerical scientific qualification.

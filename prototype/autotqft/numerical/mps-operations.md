@@ -63,6 +63,16 @@ initial.perturb(deepcopy(requested), close_1=False)
 Save a completed MPS with `mps.save`. A later report/JSON error can be repaired
 using that state; it does not require another DMRG solve.
 
+A retained MPS restarts the variational state, not the previous engine's
+environments or adaptive settings. Each `mps.solve` constructs a new native
+engine. In TeNPy 1.1.1, local Lanczos `P_tol` defaults to `1e-14`; native DMRG
+can update it from the measured truncation error after a sweep. The returned
+`diagnostics['options']` contains the effective settings at return, not their
+history within the run. When investigating continuation cost or accuracy,
+distinguish this reset from changing `N_max`
+or bond dimension. Explicit native settings remain available; iteration-cap
+hits or elapsed time alone do not establish which precision is adequate.
+
 `mps.solve` and `mps.load` finish with one native
 `canonical_form()`, using its defaults `renormalize=True` and `cutoff=0`. This prepares
 the same variational ray for a group of measurements; it does not add DMRG sweeps

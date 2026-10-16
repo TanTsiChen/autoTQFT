@@ -220,19 +220,21 @@ Whether to promote the development scientific kernel to a required remote CI
 check remains an explicit governance and infrastructure decision; no current
 document may imply that enforcement already exists.
 
-The per-operation content scan is INCREMENTAL against a verified frontier and
-binds the current `HEAD` lineage (only bytes not proved at the prior frontier
-are re-judged; a ruleset change, missing frontier or missing recorded tip
-forces the cold current-lineage rescan automatically). A frontier produced on
-another branch remains safe because the set difference scans every current
-`HEAD` object not reachable from that proved tip. `privacy_scan.sh all`
-deliberately remains the all-ref full audit: CI re-runs it weekly and on manual
-dispatch. This separation prevents a push status from being attributed to an
-unrelated fetched branch without hiding repository-wide debt.
-The standalone `staged` mode means the staged delta relative to `HEAD`, not a
-rescan of every unchanged index entry; for an unborn repository the complete
-index is necessarily that delta. Complete `all` and `incremental` modes retain
-their full worktree/index/history or frontier coverage respectively.
+Every development and CI privacy scan is bounded by the delta from main.
+A PR uses its event's main base commit; a main push uses the previous main tip;
+local development, manual CI and PRs targeting other branches use `origin/main`. The index and working-tree
+checks cover changed file versions and non-ignored new files. New commits and
+blobs are checked even when a leak was subsequently deleted before the tip.
+Unchanged main content and unrelated branches are outside the scan's claim.
+
+Incremental caches remain useful, but can only reduce this main-relative set.
+A changed scanner, missing/corrupt cache or missing cached tip rechecks the main
+delta, never accepted history. Cache records bind the exact main base, scanner
+bytes and checked tip. PRs cache their stable source head; their synthetic
+merge result is still checked on every run. A missing main base or shallow
+history is an actionable setup error, not a trigger for a repository-wide scan.
+There is no scheduled or manual full-history privacy job. A newly discovered
+historical disclosure is a separately scoped incident, not ordinary CI work.
 Review the final diff and documentation links as part of the milestone review.
 There is no generic repository-validator or pre-release compatibility
 framework.
@@ -240,8 +242,8 @@ framework.
 ## Privacy and history
 
 The scanner is a lightweight deterministic lint for common plaintext leaks.
-It checks the working tree, index and reachable history without printing the
-matched value or a physical local path. It is not a general DLP system.
+It checks the main-relative working-tree, index and new-history delta without
+printing the matched value or a physical local path. It is not a general DLP system.
 
 If private information enters a commit, deleting it at the tip is not
 remediation. For an ACTUAL leak (credentials, personal identity, machine
@@ -250,20 +252,17 @@ all current repository checks. Credential rotation and cleanup of remote copies
 are separate incident actions. The repository does not build a universal
 automated history-rewrite service.
 
-For content judged NOT to warrant a rewrite (the lead's ruling, 2026-07-22:
-soft identity signals such as quoted conversation language, where a rewrite's
-graph cost exceeds the signal's harm), the scanner carries a NAMED,
-content-addressed debt list inside its own source (exempt commits/blobs,
-visible in review, scrubbed if a rewrite ever happens for stronger reasons).
-Silent suppression is forbidden; a debt entry is a documented decision.
+Previously accepted historical findings remain documented in their original
+review records. They do not require scanner exemptions: accepted main history
+is outside the development scan. Newly introduced content has no exemption.
 
 ## CI
 
-CI runs on pull requests and pushes to `main`, with manual and weekly audit
-entrypoints. Feature pushes do not also run a duplicate workflow. A PR checks
+CI runs on pull requests and pushes to `main`, with a manual incremental
+entrypoint. Feature pushes do not also run a duplicate workflow. A PR checks
 the synthetic merge result, and a main push checks the actual integrated
 commit. Only an older run for the same PR is cancelled by a newer update;
-main pushes and explicit/weekly audits retain independent run identities.
+main pushes and manual checks retain independent run identities.
 
 CI checks shell syntax, privacy rules and portable PBS command behavior. These
 PBS controls use executable fixtures without cluster credentials; they do not
@@ -271,14 +270,11 @@ qualify native-site deployment or perform numerical scientific computation.
 The workflow does not install the scientific Python/Julia stack or replace
 affected-domain tests and real-agent scientific receiving.
 
-Privacy checks fetch full branch/tag history. Ordinary checks scan the
-triggering `HEAD` and its reachable history; weekly/manual jobs explicitly
-scan every fetched ref. Only successful main push scans publish the reusable
-main-frontier cache. PRs restore that verified cache but do not publish their
-temporary merge tip as the next update's baseline. During migration, an exact
-existing base-commit cache is also eligible. Every cache is scoped by scanner
-content; absent, changed-rule or unavailable-tip proof still causes a complete
-current-lineage scan. A base SHA alone is never proof of a prior scan.
+Privacy checks fetch enough Git history to resolve the complete main-relative
+delta. Fetching history does not authorize scanning it. Every trigger uses the
+same bounded scanner; rule changes and cache state do not change its maximum
+scope. Successful scans save the checked-delta cache for subsequent runs. Cache
+storage and reuse are optimizations, never scan-scope or scientific policy.
 
 ## Project continuity and current state
 

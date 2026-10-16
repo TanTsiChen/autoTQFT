@@ -686,8 +686,9 @@ os._exit(19)
             self.launch(program, task, run, **options)
             return 130 if program == 'lattice-proposal' else 0
         self.host.launch = launch
-        def study(root, candidate, question, checks):
-            self.host.prepare(root, candidate, question, self.category, checks=checks)
+        def study(root, candidate, question, checks, *, lattice_settings):
+            self.host.prepare(root, candidate, question, self.category, checks=checks,
+                              lattice_settings=lattice_settings)
             return self.host.episode(root, follow=False)
         selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
                     'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
@@ -794,14 +795,77 @@ os._exit(19)
     def test_same_decision_loop_consumes_scientific_feedback_and_stops(self):
         selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
                     'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
-        def study(root, candidate, question, checks):
-            self.host.prepare(root, candidate, question, self.category, checks=checks)
+        def study(root, candidate, question, checks, *, lattice_settings):
+            self.host.prepare(root, candidate, question, self.category, checks=checks,
+                              lattice_settings=lattice_settings)
             return self.host.episode(root)
         result = research_loop.run_lattice_research(self.root/'routing', launch=self.launch,
             candidate=selected, category_root=self.category, study=study, max_studies=1)
         self.assertEqual(result['status'], 'stopped_by_proposer', result)
         self.assertEqual(len(result['studies']), 1)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_current_lattice_settings_cross_the_episode_without_entering_numerics(self):
+        settings = {'access.json': ('research_policy', b'{"literature_access":"disabled"}'),
+                    'preference.txt': ('research_preference', b'microscopic')}
+        original = self.candidate['physical']
+        task = self.root/'current-task'
+        lattice_task.freeze_task(task, role='lattice_proposer', files=study_handoff.candidate_inputs(
+            candidate=self.candidate, checks=[self.check], settings=settings))
+        author = Worker(self.root/'current-author', 'lattice-proposal', task)
+        self.addCleanup(author.close)
+        description = author.dispatch('lattice-proposal.describe', {})
+        author.dispatch('lattice-proposal.decide', {'action': 'study', 'candidate': candidate_ref(author, 'previous'),
+            'reason': 'Study the same physical model under the current research settings.',
+            'sources': description['decision_guidance']['required_sources']})
+        author.checkpoint()
+
+        def launch(program, task, run, **options):
+            if program == 'lattice-proposal':
+                manifest, files, _ = lattice_task.read_task(task)
+                self.assertEqual(lattice_task.research_policy(manifest, files), {'literature_access': 'disabled'})
+                self.assertEqual(lattice_task.research_preference(manifest, files), 'microscopic')
+            else:
+                grants = json.loads(task.read_bytes())
+                self.assertFalse(any('lattice-settings' in Path(p).parts for p in grants['read_paths']))
+            return self.launch(program, task, run, **options)
+
+        def study(root, candidate, question, checks, *, lattice_settings):
+            self.assertEqual({name: (kind, materials.data(raw)) for name, (kind, raw) in lattice_settings.items()}, settings)
+            self.host.prepare(root, candidate, question, self.category, checks=checks,
+                              lattice_settings=lattice_settings)
+            selection = json.loads((root/'episode.json').read_bytes())
+            for name, ref in selection['lattice_settings'].items():
+                self.assertEqual(research_host.checked_file(ref).read_bytes(), settings[name][1])
+                self.assertEqual(Path(ref['file']).parent, root/'lattice-settings')
+            # A fresh host consumes only the episode's bound settings.
+            cold = research_host.Host(json.loads((root/'runtime.json').read_bytes()), launch=launch)
+            return cold.episode(root)
+
+        result = research_loop.run_lattice_research(self.root/'settings-loop', launch=launch,
+            research_run=author.run_root, category_root=self.category, study=study, max_studies=1,
+            candidate={'proposal_run': str(self.author.run_root), 'revision': 'r0001',
+                       'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]})
+        self.assertEqual(result['status'], 'stopped_by_proposer', result)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        episode = self.root/'settings-loop/study-0001'
+        self.assertEqual(json.loads((episode/'input/model.json').read_bytes()), original)
+        self.assertEqual(sorted(p.name for p in (episode/'input').iterdir()),
+                         ['model.json', 'physical_conditions.json', 'question.json'])
+
+    def test_episode_settings_preserve_defaults_and_detect_changed_originals(self):
+        for name, settings in [('default', {}), ('inherited', None),
+                               ('changed', {'policy.json': ('research_policy', b'{"literature_access":"disabled"}')})]:
+            with self.subTest(name=name):
+                root = self.prepare(name, lattice_settings=settings)
+                if name == 'changed':
+                    (root/'lattice-settings/policy.json').write_text('{"literature_access":"enabled"}')
+                    with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+                        self.host.episode(root)
+                    self.assertFalse((root/'feedback-input').exists())
+                else:
+                    self.assertEqual(json.loads((root/'episode.json').read_bytes())['lattice_settings'], settings)
+                    self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
 
     def test_file_host_cli_keeps_the_decision_when_no_study_is_allocated(self):
         self.author.dispatch('lattice-proposal.decide', {
@@ -896,8 +960,9 @@ os._exit(19)
                 self.stop = self.calls.count('numerical') == 2
             return self.launch(program, task, run, **options)
         self.host.launch = launch
-        def study(root, candidate, question, checks):
-            self.host.prepare(root, candidate, question, self.category, checks=checks, history=history)
+        def study(root, candidate, question, checks, *, lattice_settings):
+            self.host.prepare(root, candidate, question, self.category, checks=checks, history=history,
+                              lattice_settings=lattice_settings)
             result = self.host.episode(root)
             history.append(root)
             return result

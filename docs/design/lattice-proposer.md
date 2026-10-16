@@ -1272,9 +1272,16 @@ exposes it as `--literature-access`; omission preserves the historical enabled
 behavior. `describe` reports the frozen choice. Disabled `search` and `fetch`
 retain an unavailable request without reaching retrieval or pacing; drafts
 cannot change it. Confined diagnostics and supplied-resource reading keep their
-existing boundaries. Independent proposal-check feedback and later comparison
-feedback preserve the policy. Construction reuse obeys the destination task's
-policy while retaining the historical policy as source context. This permission
+existing boundaries. Check, correction and numerical/comparison feedback preserve
+the current task's permission and soft research preference. The candidate's
+creation-time settings remain historical references when a current task is
+selected; they cannot restore an old permission or preference. Absence in that
+current task means its documented defaults (enabled literature, neutral
+preference), not inheritance from the candidate. A standalone candidate reuse
+without a separately selected task inherits its original settings. Construction
+reuse likewise obeys the destination task's settings. These settings travel
+separately from blind numerical inputs and are bound for feedback recovery.
+This permission
 does not certify source independence, remove imported literature, select a
 model family or enter the physical/numerical contract.
 

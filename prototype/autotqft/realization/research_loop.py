@@ -19,7 +19,7 @@ import subprocess
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
 from autotqft.realization import numerical_storage, research_invocation
-from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, REFERENCES
+from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, task_settings, REFERENCES
 
 
 CHECK_BRIEF = """Check the supplied microscopic model and source formula independently.
@@ -366,9 +366,10 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     they do not choose a successor. Study returns the selected, checked product
     to the numerical owner. Neither this loop nor a positive check judges phases.
     Research and conformance-check allocations bound launches, not validity.
-    An optional host ``study(directory, candidate, question, checks)`` returns original
-    numerical/comparison feedback for this same decision consumer. The host
-    cannot select another candidate or grant a physical verdict.
+    An optional host ``study(directory, candidate, question, checks,
+    lattice_settings=...)`` returns original numerical/comparison feedback for
+    this same decision consumer. Lattice settings stay outside blind numerical
+    inputs. The host cannot select another candidate or grant a physical verdict.
     """
     for value in (max_rounds, max_check_rounds):
         if value is not None and (type(value) is not int or value < 0):
@@ -426,6 +427,10 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             pending = (decision or {}).get('checks', [])
             if run is not None and decision is None:
                 return finish('no_decision_recorded')
+            settings = None
+            if run is not None:
+                manifest, inputs, _ = read_task(run / 'lattice/inputs')
+                settings = task_settings(manifest, inputs)
             action = decision['action'] if decision else 'study'
             if action == 'stop':
                 kind = decision.get('stop_kind', 'not_recorded')
@@ -545,7 +550,6 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     selected['checks'] = [path for path, report in zip(selected['checks'], reports)
                                           if not answered or not definition_or_source_defects(report['report'])]
                     selected['checks'].extend(path for path, _ in rechecked)
-                manifest, inputs, _ = read_task(run / "lattice/inputs")
                 # Preserve the standing scientific task and installed reference tools.
                 # Research context is explicitly selected below, not recursively imported.
                 candidate_context = any(e['kind'] == 'predecessor' for e in manifest['files'])
@@ -555,7 +559,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 if (selected is not None and category_root is not None and
                         (rechecked or not candidate_context or intent.get('revision') not in {None, 'previous'})):
                     candidate = _selected_candidate(selected, category_root)
-                    files = study_handoff.candidate_inputs(candidate=candidate, checks=selected['checks'] if rechecked else ())
+                    files = study_handoff.candidate_inputs(candidate=candidate,
+                        checks=selected['checks'] if rechecked else (), settings=settings)
                 if 'resource' in intent:
                     materials.append({k: intent[k] for k in ('resource', 'sha256', 'byte_count')})
                 material_files, material_index = _research_materials(run, materials)
@@ -629,7 +634,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     directory = root / ('research-%04d' % (completed + 1))
                     directory.mkdir()
                     stage = 'prepare_repair_feedback'
-                    files = study_handoff.candidate_inputs(candidate=proposal, checks=selected['checks'])
+                    files = study_handoff.candidate_inputs(candidate=proposal,
+                        checks=selected['checks'], settings=settings)
                     refs = list((decision or {}).get('sources', []))
                     if decision and 'resource' in decision:
                         refs.append({key: decision[key] for key in ('resource', 'sha256', 'byte_count')})
@@ -663,7 +669,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 if study is None:
                     return finish('candidate_ready')
                 stage = 'numerical_episode'
-                received = study(root / ('study-%04d' % (len(studies) + 1)), proposal, question, selected['checks'])
+                received = study(root / ('study-%04d' % (len(studies) + 1)), proposal, question,
+                    selected['checks'], lattice_settings=settings)
                 studies.append(received)
                 if received['status'] != 'feedback_ready':
                     return finish(received['status'], pending_episode=received)
@@ -704,7 +711,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             store(str(directory.relative_to(root) / "check-result.json"), checked)
             stage = "prepare_check_feedback"
             task, next_run = directory / "feedback-input", directory / "feedback-run"
-            files = study_handoff.candidate_inputs(candidate=proposal, checks=selected['checks'])
+            files = study_handoff.candidate_inputs(candidate=proposal,
+                checks=selected['checks'], settings=settings)
             freeze_task(task, role="lattice_proposer", files=files)
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "lattice-proposal.json"), {"task": str(task), "run": str(next_run)})

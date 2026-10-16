@@ -24,7 +24,7 @@ from autotqft.realization import honeycomb_proposal_check as honeycomb
 from autotqft.realization import study_handoff as handoff
 from autotqft.realization import research_loop, lattice_research
 from autotqft.realization.lattice_task import (
-    binding, freeze_task, json_text, read_proposal_check, read_task)
+    TASK_SETTINGS, binding, freeze_task, json_text, read_proposal_check, read_task)
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -58,7 +58,7 @@ def density_check(model_path, source_path):
             "phase_assessment": "not_assessed"}
 
 
-def setup_fixture(root, *, literature_access=None, physical_conditions=None):
+def setup_fixture(root, *, literature_access=None, physical_conditions=None, preference=None):
     """Freeze a definition-valid transcription error using the ordinary writer."""
     root = Path(root)
     files = {
@@ -66,6 +66,8 @@ def setup_fixture(root, *, literature_access=None, physical_conditions=None):
         "brief.md": ("brief", b"Explicit transcription-repair control; not a model-discovery experiment.")}
     if literature_access is not None:
         files["access.json"] = ("research_policy", json_text({"literature_access": literature_access}).encode())
+    if preference is not None:
+        files['preference.txt'] = ('research_preference', preference.encode())
     freeze_task(root / "input", role="lattice_proposer", files=files)
     worker = Worker(root / "proposal", "lattice-proposal", root / "input")
     model = load(ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json")
@@ -856,6 +858,103 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         self.assertEqual(next_author.dispatch("lattice-proposal.describe", {})["research_policy"], {"literature_access": "disabled"})
         self.assertEqual(next_author.lattice_session.resources["inputs/access.json"], original["inputs/access.json"])
         self.assertEqual(author.lattice_session.resources, original)
+
+    def test_current_settings_survive_check_recheck_and_repair_feedback(self):
+        transitions = [(None, None, 'disabled', 'exact'),
+                       ('enabled', 'exact', 'disabled', 'microscopic'),
+                       ('disabled', 'microscopic', 'enabled', 'exact'),
+                       ('disabled', 'exact', None, None)]
+        for route in ('check', 'repair', 'first_check'):
+            for ordinal, (old_policy, old_preference, policy, preference) in enumerate(transitions):
+                with self.subTest(route=route, transition=ordinal):
+                    root = self.root / (route + str(ordinal))
+                    author, _ = setup_fixture(root, literature_access=old_policy, preference=old_preference)
+                    self.addCleanup(author.close)
+                    candidate = handoff.reopen_proposal(author.run_root, 'r0001', self.root/'category')
+                    original = {name: (kind, materials.data(raw))
+                                for name, (kind, raw) in candidate['context'].items()}
+                    checks = [] if route == 'first_check' else [root/'check.json']
+                    files = handoff.candidate_inputs(candidate=candidate, checks=checks)
+                    files = {name: (kind, raw) for name, (kind, raw) in files.items() if kind not in TASK_SETTINGS}
+                    if policy is not None:
+                        files['current-access.json'] = ('research_policy', json_text({'literature_access': policy}).encode())
+                    if preference is not None:
+                        files['current-preference.txt'] = ('research_preference', preference.encode())
+                    freeze_task(root/'current-input', role='lattice_proposer', files=files)
+                    current = Worker(root/'current-run', 'lattice-proposal', root/'current-input')
+                    self.addCleanup(current.close)
+                    observations = []
+
+                    def observe(worker):
+                        description = worker.dispatch('lattice-proposal.describe', {})
+                        self.assertEqual(description['research_policy']['literature_access'], policy or 'enabled')
+                        self.assertEqual(description['research_preference'], preference or 'neutral')
+                        with patch.object(lattice_research, 'search_arxiv', return_value=({'status': 'retrieved'}, {})) as search, \
+                             patch.object(lattice_research, 'fetch_arxiv', return_value=({'status': 'retrieved'}, {})) as fetch, \
+                             patch('autotqft.realization.lattice_program.Session.pace_retrieval'):
+                            for name, args in [('search', {'query': 'feedback control'}),
+                                               ('fetch', {'arxiv_id': '0001.00001'})]:
+                                result = worker.dispatch('lattice-proposal.' + name, args)
+                                if policy == 'disabled':
+                                    self.assertEqual(result['reason'], 'literature_disabled_by_task_policy')
+                                else:
+                                    self.assertEqual(result['status'], 'retrieved')
+                            self.assertEqual(search.call_count, int(policy != 'disabled'))
+                            self.assertEqual(fetch.call_count, int(policy != 'disabled'))
+                        observations.append(worker.run_root)
+                        return description
+
+                    described = observe(current)
+                    previous = described['predecessor']
+                    args = {'action': 'check' if route == 'check' else 'study',
+                            'candidate': candidate_ref(current, 'previous'),
+                            'reason': 'Resolve the retained source question with current task settings.',
+                            'sources': described['decision_guidance']['required_sources'] or ['inputs/proposal-model.json']}
+                    if route == 'check':
+                        args['checks'] = [{'subjects': {'model': 'inputs/proposal-model.json',
+                                                       'source': previous['source_resource']},
+                                           'question': 'Check the original source-fidelity finding.',
+                                           'resources': previous['required_feedback']}]
+                    current.dispatch('lattice-proposal.decide', args)
+                    current.checkpoint()
+
+                    def launch(program, task, run):
+                        worker = Worker(run, program, **{('check_task' if program == 'proposal-check' else 'lattice_task'): task})
+                        self.addCleanup(worker.close)
+                        if program == 'proposal-check':
+                            _, inputs, _ = read_task(task, role='proposal_check')
+                            subjects = json.loads(inputs['subject.json'])
+                            model_key, source_key = ('model', 'source') if route == 'check' else ('model_binding', 'source_binding')
+                            rows = density_check(task/subjects[model_key]['name'],
+                                                 task/subjects[source_key]['name'])['checks']
+                            for row in rows:
+                                row['role'] = 'subject_claim'
+                            worker.dispatch('proposal-check.write', {'name': 'checker.txt', 'text': 'Exact four-state source control.'})
+                            worker.dispatch('proposal-check.write', {'name': 'report.json',
+                                'text': json_text({'checks': rows, 'phase_assessment': 'not_assessed'})})
+                            worker.dispatch('proposal-check.report', {'report': 'report.json', 'checker': 'drafts/checker.txt',
+                                'evidence': ['inputs/'+ref['name'] for ref in subjects.values()]})
+                        else:
+                            described = observe(worker)
+                            manifest, inputs, _ = read_task(task)
+                            for kind, raw in original.values():
+                                if kind in TASK_SETTINGS:
+                                    self.assertTrue(any(e['kind'] == 'reference' and inputs[e['name']] == raw
+                                                        for e in manifest['files']))
+                            worker.dispatch('lattice-proposal.decide', {'action': 'stop', 'stop_kind': 'complete_episode',
+                                'candidate': candidate_ref(worker, 'previous'), 'reason': 'Finish this routing control.',
+                                'sources': described['decision_guidance']['required_sources']})
+                        worker.checkpoint()
+                        return 0
+
+                    result = research_loop.run_lattice_research(root/'loop', research_run=current.run_root,
+                        candidate={'proposal_run': author.run_root, 'revision': 'r0001', 'checks': checks},
+                        category_root=self.root/'category', max_rounds=1, max_check_rounds=1, launch=launch)
+                    self.assertEqual(result['status'], 'stopped_by_proposer', result)
+                    self.assertEqual(len(observations), 2)
+                    reopened = handoff.reopen_proposal(author.run_root, 'r0001', self.root/'category')
+                    self.assertEqual(original, {name: (kind, materials.data(raw))
+                                               for name, (kind, raw) in reopened['context'].items()})
 
     def test_injected_checker_failures_preserve_nonresults_per_requested_case(self):
         # Fault-injection control only; no honeycomb conformance is asserted.

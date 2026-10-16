@@ -79,25 +79,27 @@ The matcher accepts explicit placeholders, runtime environment references and
 reserved example domains or addresses. Its rules and positive/negative corpus
 are versioned together.
 
-The script enumerates non-ignored working-tree files, index blobs, reachable
-Git-history blobs and COMMIT MESSAGES (commit objects were a scan blind spot
-until 2026-07-23). Rules include a conversation-bleed tripwire: committed
-content and messages are English by convention, and CJK text in a complete
-NUL-free valid-UTF-8 blob is a finding (a verbatim design-conversation quote is
-an operator-identity signal). Opaque binary numerical data is not reclassified
-as prose merely because a byte run decodes; byte-oriented credential, path and
-endpoint rules still inspect it. The routine pre-push/pull-request mode is
-INCREMENTAL against a verified frontier and binds only the current `HEAD`
-lineage (a clean verdict for an immutable blob under a pinned ruleset is
-permanent; ruleset change / missing frontier / missing recorded tip forces a
-cold current-lineage rescan). The explicit `all` mode remains the all-ref full
-audit, re-run weekly and on manual dispatch in CI. Named,
-content-addressed historical debt (exempt commits/blobs accepted by the lead's
-ruling) lives inside the scanner source, visible in review — see the governance
-policy for the rewrite-vs-named-debt rule. The scanner does not parse
-programming languages, inspect archives recursively, decrypt content or prove
-the absence of every possible disclosure. Those limitations are part of its
-claim, not hidden failures.
+The scanner checks only changes relative to main: changed working-tree and
+index file versions, non-ignored new files, and new Git blobs and commit
+messages. It still catches a newly committed leak deleted later in the same
+branch. It does not rescan unchanged main content or unrelated branches.
+PR CI uses the event's main base; main push CI uses the previous main tip;
+local development, manual CI and PRs targeting other branches use `origin/main`. A missing base or shallow
+history must be corrected explicitly, never by widening the scan.
+
+Keep incremental caches within that scope. They bind the scanner bytes, exact
+main base and checked tip; PRs retain their source head rather than a temporary
+merge commit. Missing/invalid caches or changed rules cause at most a fresh
+main-delta scan. No periodic, manual or fallback full-history scan belongs in
+development CI. Historical disclosures have a separate incident scope.
+
+Rules include a conversation-bleed tripwire: committed content and messages
+are English by convention, and CJK text in a complete NUL-free valid-UTF-8 blob
+is a finding. Opaque binary numerical data is not reclassified as prose merely
+because a byte run decodes; byte-oriented credential, path and endpoint rules
+still inspect it. The scanner does not parse programming languages, inspect
+archives recursively, decrypt content or prove the absence of every possible
+disclosure. Those limitations are part of its claim, not hidden failures.
 
 The project applies this profile directly through the local script and the same
 CI workflow; there is no generic repository validator or admission framework.

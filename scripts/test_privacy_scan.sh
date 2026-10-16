@@ -12,9 +12,9 @@ local_git_vars=$(git rev-parse --local-env-vars 2>/dev/null || true)
 for local_git_var in $local_git_vars; do
   unset "$local_git_var"
 done
-# Synthetic repositories own their own frontier. A caller override must not
-# change cold/warm assertions or let these tests overwrite its real cache.
-unset AUTOTQFT_PRIVACY_FRONTIER
+# Synthetic repositories own their main base and cache. Never inherit the CI
+# event base/source tip or overwrite the caller's retained cache.
+unset AUTOTQFT_PRIVACY_FRONTIER AUTOTQFT_PRIVACY_BASE AUTOTQFT_PRIVACY_TIP
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/autotqft-privacy-test.XXXXXX") || exit 2
 cleanup() { rm -rf "$tmp"; }
@@ -23,10 +23,16 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+init_repo() {
+  git init -qb main "$1" || exit 2
+  git -C "$1" config user.name 'Automation' || exit 2
+  git -C "$1" config user.email 'automation@example.invalid' || exit 2
+  git -C "$1" commit --allow-empty -qm 'main baseline' || exit 2
+  git -C "$1" update-ref refs/remotes/origin/main HEAD || exit 2
+}
+
 repo=$tmp/repo
-git init -q "$repo" || exit 2
-git -C "$repo" config user.name 'Automation' || exit 2
-git -C "$repo" config user.email 'automation@example.invalid' || exit 2
+init_repo "$repo"
 
 {
   printf 'API_%s=%s\n' 'KEY' '${API_KEY}'
@@ -49,14 +55,14 @@ git -C "$repo" commit -qm 'add safe fixture' || exit 2
 # mode onto the reusable content buffer.
 chmod a-w "$repo/safe.txt" || exit 2
 
-if ! output=$(cd "$repo" && "$scanner" all 2>&1); then
+if ! output=$(cd "$repo" && "$scanner" incremental 2>&1); then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=clean' >&2
   exit 1
 fi
 chmod u+w "$repo/safe.txt" || exit 2
 
-# A clean existing repository has no staged delta.  `staged` must not rescan
-# every unchanged index blob; those bytes belong to history/frontier scopes.
+# A clean main index has no staged delta and must not be rescanned.
+git -C "$repo" update-ref refs/remotes/origin/main HEAD || exit 2
 output=$(cd "$repo" && "$scanner" staged 2>&1)
 if [ $? -ne 0 ] ||
   ! printf '%s' "$output" | grep -q 'privacy_scan=PASS items=0'; then
@@ -292,7 +298,7 @@ git -C "$repo" commit -qm 'seed historical fixture' || exit 2
 git -C "$repo" rm -q leak.txt || exit 2
 git -C "$repo" commit -qm 'remove tip copy' || exit 2
 
-output=$(cd "$repo" && "$scanner" history 2>&1)
+output=$(cd "$repo" && "$scanner" incremental 2>&1)
 status=$?
 if [ "$status" -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history'; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=history' >&2
@@ -303,111 +309,103 @@ if printf '%s' "$output" | grep -Fq "$secret_value"; then
   exit 1
 fi
 
-# --- verified-frontier (incremental) cases: cold start, warm rerun, history-delta
-# --- detection, ruleset-change invalidation.  Fresh clean repo: frontier advances on PASS only.
+# Cache reuse stays inside the main delta, including fresh PR merge checkouts.
 repo2=$tmp/repo2
-git init -q "$repo2" || exit 2
-git -C "$repo2" config user.name 'Automation' || exit 2
-git -C "$repo2" config user.email 'automation@example.invalid' || exit 2
+init_repo "$repo2"
 printf 'contact=%s\n' 'automation@example.invalid' >"$repo2/safe.txt"
 git -C "$repo2" add safe.txt || exit 2
-git -C "$repo2" commit -qm 'safe' || exit 2
+git -C "$repo2" commit -qm 'safe delta' || exit 2
 
 output=$(cd "$repo2" && "$scanner" incremental 2>&1)
-status=$?
-repo2_common=$(git -C "$repo2" rev-parse --git-common-dir) || exit 2
-case "$repo2_common" in
-  /*) ;;
-  *) repo2_common=$repo2/$repo2_common ;;
-esac
-if [ "$status" -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold' ||
-  [ ! -f "$repo2_common/autotqft/privacy_frontier" ]; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_cold' >&2
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=delta_cold' >&2
   exit 1
 fi
+cold_items=$(printf '%s' "$output" | sed -n 's/.*items=\([0-9]*\).*/\1/p')
 output=$(cd "$repo2" && "$scanner" incremental 2>&1)
-if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_warm' >&2
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
+  [ "$(printf '%s' "$output" | sed -n 's/.*items=\([0-9]*\).*/\1/p')" -ge "$cold_items" ]; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=delta_warm' >&2
   exit 1
 fi
-# A clean linked worktree at the same exact tip must reuse the clone-wide
-# content-addressed frontier instead of scanning all history again.
 repo2_linked=$tmp/repo2-linked
 git -C "$repo2" worktree add -q --detach "$repo2_linked" HEAD || exit 2
 output=$(cd "$repo2_linked" && "$scanner" incremental 2>&1)
 if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_linked_worktree' >&2
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=delta_linked_worktree' >&2
   exit 1
 fi
 git -C "$repo2" worktree remove "$repo2_linked" || exit 2
-# CI uses an explicit cache path. It must be written and reused without
-# replacing the clone's default frontier or requiring a second scanner.
-printf '.autotqft/\n' >>"$repo2/.git/info/exclude"
-cp "$repo2_common/autotqft/privacy_frontier" "$tmp/default-frontier-before" || exit 2
-output=$(cd "$repo2" && AUTOTQFT_PRIVACY_FRONTIER=.autotqft/privacy_frontier "$scanner" incremental 2>&1)
-if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold' ||
-  [ ! -f "$repo2/.autotqft/privacy_frontier" ]; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_explicit_cold' >&2
-  exit 1
-fi
-output=$(cd "$repo2" && AUTOTQFT_PRIVACY_FRONTIER=.autotqft/privacy_frontier "$scanner" incremental 2>&1)
-if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
-  ! cmp -s "$repo2_common/autotqft/privacy_frontier" "$tmp/default-frontier-before"; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_explicit_warm' >&2
-  exit 1
-fi
-# CI checks successive synthetic merge commits in fresh clones. Reuse the
-# verified base frontier, not the previous temporary merge object. No fixture
-# assumes that knowing the base SHA establishes a clean scan.
+
+# Two successive synthetic merges and a retry, each in a fresh checkout. The
+# preceding merge object is deliberately absent; the durable source tip exists.
 pr_origin=$tmp/pr-origin
 git clone --no-local -q "$repo2" "$pr_origin" || exit 2
 git -C "$pr_origin" config user.name 'Automation' || exit 2
 git -C "$pr_origin" config user.email 'automation@example.invalid' || exit 2
 pr_base=$(git -C "$pr_origin" rev-parse HEAD) || exit 2
 git -C "$pr_origin" checkout -qb feature || exit 2
-for revision in 1 2; do
-  printf 'safe revision %s\n' "$revision" >"$pr_origin/feature.txt"
-  git -C "$pr_origin" add feature.txt || exit 2
-  git -C "$pr_origin" commit -qm "feature $revision" || exit 2
-  pr_head=$(git -C "$pr_origin" rev-parse HEAD) || exit 2
-  pr_tree=$(git -C "$pr_origin" rev-parse 'HEAD^{tree}') || exit 2
-  pr_merge=$(git -C "$pr_origin" commit-tree "$pr_tree" -p "$pr_base" -p "$pr_head" \
-    -m "synthetic merge $revision") || exit 2
-  git -C "$pr_origin" update-ref refs/heads/pr-merge "$pr_merge" || exit 2
-  pr_checkout=$tmp/pr-checkout-$revision
-  git clone --no-local -q --branch pr-merge "$pr_origin" "$pr_checkout" || exit 2
-  if [ "$revision" -eq 2 ]; then
-    if git -C "$pr_checkout" cat-file -e "$previous_merge^{commit}" 2>/dev/null; then
-      printf '%s\n' 'privacy_scan_selftest=FAIL case=pr_fixture_retained_old_merge' >&2
-      exit 1
-    fi
-    cp "$tmp/previous-merge-frontier" "$tmp/pr-restored-frontier" || exit 2
-    output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-restored-frontier" "$scanner" incremental 2>&1)
-    if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
-      printf '%s\n' 'privacy_scan_selftest=FAIL case=pr_missing_merge_proof' >&2
-      exit 1
-    fi
+for iteration in 1 2 3; do
+  if [ "$iteration" -ne 3 ]; then
+    git -C "$pr_origin" checkout -q feature || exit 2
+    printf 'revision %s\n' "$iteration" >"$pr_origin/revision.txt"
+    git -C "$pr_origin" add revision.txt || exit 2
+    git -C "$pr_origin" commit -qm 'advance PR source' || exit 2
+    pr_source=$(git -C "$pr_origin" rev-parse HEAD) || exit 2
+    git -C "$pr_origin" checkout -qB main "$pr_base" || exit 2
+    git -C "$pr_origin" merge -q --no-ff feature -m 'temporary merge' || exit 2
   fi
-  cp "$tmp/default-frontier-before" "$tmp/pr-restored-frontier" || exit 2
-  output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-restored-frontier" "$scanner" incremental 2>&1)
-  if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=warm'; then
-    printf '%s\n' 'privacy_scan_selftest=FAIL case=pr_verified_base_reuse' >&2
+  pr_checkout=$tmp/pr-checkout-$iteration
+  git init -q "$pr_checkout" || exit 2
+  git -C "$pr_checkout" fetch -q --no-tags "$pr_origin" main || exit 2
+  git -C "$pr_checkout" checkout -q --detach FETCH_HEAD || exit 2
+  if [ "$iteration" -eq 2 ] && git -C "$pr_checkout" cat-file -e "$previous_merge^{commit}" 2>/dev/null; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=fixture_retained_old_merge' >&2
     exit 1
   fi
-  cp "$tmp/pr-restored-frontier" "$tmp/previous-merge-frontier" || exit 2
-  previous_merge=$pr_merge
+  output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_BASE="$pr_base" \
+    AUTOTQFT_PRIVACY_TIP="$pr_source" AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-cache" \
+    "$scanner" incremental 2>&1)
+  status=$?
+  expected=warm
+  [ "$iteration" -eq 1 ] && expected=cold
+  if [ "$status" -ne 0 ] || ! printf '%s' "$output" | grep -q "privacy_scan=PASS.*frontier=$expected" ||
+    ! grep -q "^tip $pr_source$" "$tmp/pr-cache"; then
+    printf '%s\n' 'privacy_scan_selftest=FAIL case=fresh_pr_cache' >&2
+    exit 1
+  fi
+  previous_merge=$(git -C "$pr_checkout" rev-parse HEAD) || exit 2
 done
-# New committed content remains checked even though the base is already proved.
-git -C "$pr_checkout" config user.name 'Automation' || exit 2
-git -C "$pr_checkout" config user.email 'automation@example.invalid' || exit 2
-printf 'workspace=%s\n' "$path_value" >"$pr_checkout/new-content.txt"
-git -C "$pr_checkout" add new-content.txt || exit 2
-git -C "$pr_checkout" commit -qm 'new private configuration fixture' || exit 2
-cp "$tmp/default-frontier-before" "$tmp/pr-restored-frontier" || exit 2
-output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-restored-frontier" "$scanner" incremental 2>&1)
-if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
-  ! printf '%s' "$output" | grep -q 'scope=history.*rule=local_absolute_path'; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=pr_new_content' >&2
+# Merge-only bytes are not covered by a cached PR source head.
+cp "$tmp/pr-cache" "$tmp/pr-cache-before-failure" || exit 2
+git -C "$pr_origin" checkout -q main || exit 2
+printf 'workspace=%s\n' "$path_value" >"$pr_origin/merge-only.txt"
+git -C "$pr_origin" add merge-only.txt || exit 2
+git -C "$pr_origin" commit -qm 'merge resolution fixture' || exit 2
+git -C "$pr_checkout" fetch -q --no-tags "$pr_origin" main || exit 2
+git -C "$pr_checkout" checkout -q --detach FETCH_HEAD || exit 2
+output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_BASE="$pr_base" \
+  AUTOTQFT_PRIVACY_TIP="$pr_source" AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-cache" \
+  "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=local_absolute_path' ||
+  ! cmp -s "$tmp/pr-cache" "$tmp/pr-cache-before-failure"; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=merge_resolution_delta' >&2
+  exit 1
+fi
+
+# A merge-only rename can use a blob already on main and must still trip the
+# filename rule. There are no new content blobs for the history reader to scan.
+git -C "$pr_origin" checkout -qB main "$pr_base" || exit 2
+git -C "$pr_origin" merge -q --no-ff --no-commit feature >/dev/null 2>&1 || exit 2
+git -C "$pr_origin" mv safe.txt credentials.env || exit 2
+git -C "$pr_origin" commit -qm 'merge filename fixture' || exit 2
+git -C "$pr_checkout" fetch -q --no-tags "$pr_origin" main || exit 2
+git -C "$pr_checkout" checkout -q --detach FETCH_HEAD || exit 2
+output=$(cd "$pr_checkout" && AUTOTQFT_PRIVACY_BASE="$pr_base" \
+  AUTOTQFT_PRIVACY_TIP="$pr_source" AUTOTQFT_PRIVACY_FRONTIER="$tmp/pr-cache" \
+  "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=sensitive_filename'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=merge_filename_delta' >&2
   exit 1
 fi
 
@@ -447,13 +445,11 @@ check_email_case 1 noncall "contact=reader@np."'eye'
 check_email_case 1 other_call "$mail_value()"
 
 math_repo=$tmp/math-history
-git init -q "$math_repo" || exit 2
-git -C "$math_repo" config user.name 'Automation' || exit 2
-git -C "$math_repo" config user.email 'automation@example.invalid' || exit 2
+init_repo "$math_repo"
 printf '%s\n' 'A@A-np.eye(n)' >"$math_repo/expression.py.txt"
 git -C "$math_repo" add expression.py.txt || exit 2
 git -C "$math_repo" commit -qm 'Explain A@A-np.eye(n)' || exit 2
-output=$(cd "$math_repo" && "$scanner" all 2>&1)
+output=$(cd "$math_repo" && "$scanner" incremental 2>&1)
 if [ $? -ne 0 ]; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=email_arithmetic_history' >&2
   exit 1
@@ -538,7 +534,7 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
   printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_delta' >&2
   exit 1
 fi
-# a byte-different scanner = a different ruleset: the frontier must invalidate (cold rescan)
+# Changed rules invalidate the cache, but still check only the main delta.
 cp "$scanner" "$tmp/scanner_v2.sh" || exit 2
 chmod u+w "$tmp/scanner_v2.sh" || exit 2
 printf '# ruleset drift\n' >>"$tmp/scanner_v2.sh" || exit 2
@@ -549,53 +545,104 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
   exit 1
 fi
 
-# --- branch operation versus repository audit.  A push/PR gate proves current HEAD and
-# must not inherit a finding from an unrelated fetched branch.  Explicit `all` still audits
-# every ref, and the affected branch's own incremental gate must fail.
+# Main history can contain a pre-existing finding; no cache miss, corruption or
+# ruleset change may pull that history back into a development scan. This also
+# checks that unrelated fetched branches never become part of the delta.
 repo3=$tmp/repo3
-git init -q "$repo3" || exit 2
-git -C "$repo3" config user.name 'Automation' || exit 2
-git -C "$repo3" config user.email 'automation@example.invalid' || exit 2
-printf 'clean\n' >"$repo3/main.txt"
-git -C "$repo3" add main.txt || exit 2
-git -C "$repo3" commit -qm 'clean main' || exit 2
-base_branch=$(git -C "$repo3" symbolic-ref --short HEAD) || exit 2
+init_repo "$repo3"
+printf 'workspace=%s\n' "$path_value" >"$repo3/main-only.txt"
+git -C "$repo3" add main-only.txt || exit 2
+git -C "$repo3" commit -qm 'pre-existing baseline fixture' || exit 2
+git -C "$repo3" update-ref refs/remotes/origin/main HEAD || exit 2
+main_base=$(git -C "$repo3" rev-parse HEAD) || exit 2
 git -C "$repo3" checkout -qb side || exit 2
 printf 'note=%s\n' "$cjk_value" >"$repo3/side.txt"
 git -C "$repo3" add side.txt || exit 2
-git -C "$repo3" commit -qm 'side fixture' || exit 2
-git -C "$repo3" checkout -q "$base_branch" || exit 2
-
-output=$(cd "$repo3" && "$scanner" incremental 2>&1)
-if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=current_head_scope' >&2
+git -C "$repo3" commit -qm 'unrelated branch fixture' || exit 2
+git -C "$repo3" checkout -q main || exit 2
+for cache_state in absent corrupt wrong_rules missing_tip; do
+  rm -f "$repo3/.git/autotqft/privacy_frontier"
+  mkdir -p "$repo3/.git/autotqft"
+  case "$cache_state" in
+    corrupt) printf 'invalid\n' >"$repo3/.git/autotqft/privacy_frontier" ;;
+    wrong_rules|missing_tip)
+      rule_hash=$(git hash-object "$scanner")
+      proof_tip=$main_base
+      [ "$cache_state" = wrong_rules ] && rule_hash=changed
+      [ "$cache_state" = missing_tip ] && proof_tip=1111111111111111111111111111111111111111
+      printf 'ruleset %s\nbase %s\ntip %s\n' "$rule_hash" "$main_base" "$proof_tip" >"$repo3/.git/autotqft/privacy_frontier"
+      ;;
+  esac
+  output=$(cd "$repo3" && "$scanner" incremental 2>&1)
+  if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'privacy_scan=PASS items=0 frontier=cold'; then
+    printf 'privacy_scan_selftest=FAIL case=main_bound_%s\n' "$cache_state" >&2
+    exit 1
+  fi
+done
+output=$(cd "$repo3" && "$tmp/scanner_v2.sh" incremental 2>&1)
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'privacy_scan=PASS items=0 frontier=cold'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=changed_rules_main_bound' >&2
   exit 1
 fi
-output=$(cd "$repo3" && "$scanner" all 2>&1)
-if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history' ||
-  ! printf '%s' "$output" | grep -q 'rule=conversation_bleed'; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=all_ref_audit' >&2
+# An unavailable main base and shallow history fail explicitly, never rescan.
+output=$(cd "$repo3" && AUTOTQFT_PRIVACY_BASE=refs/remotes/origin/missing "$scanner" incremental 2>&1)
+if [ $? -ne 2 ] || ! printf '%s' "$output" | grep -q 'reason=missing_main_base'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=missing_main_base' >&2
   exit 1
 fi
+shallow=$tmp/shallow
+git clone -q --depth 1 "file://$repo3" "$shallow" || exit 2
+output=$(cd "$shallow" && "$scanner" incremental 2>&1)
+if [ $? -ne 2 ] || ! printf '%s' "$output" | grep -q 'reason=shallow_history'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=shallow_main_delta' >&2
+  exit 1
+fi
+# Worktree and staged modes also exclude unchanged main files.
+for mode in worktree staged; do
+  output=$(cd "$repo3" && "$scanner" "$mode" 2>&1)
+  if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'privacy_scan=PASS items=0'; then
+    printf 'privacy_scan_selftest=FAIL case=main_bound_%s\n' "$mode" >&2
+    exit 1
+  fi
+done
+# Changing the base invalidates a delta proof. A main push must check before..HEAD,
+# not compare the new main HEAD against itself and silently skip its new bytes.
 git -C "$repo3" checkout -q side || exit 2
-output=$(cd "$repo3" && "$scanner" incremental 2>&1)
-if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'scope=history' ||
-  ! printf '%s' "$output" | grep -q 'rule=conversation_bleed'; then
-  printf '%s\n' 'privacy_scan_selftest=FAIL case=affected_branch' >&2
+output=$(cd "$repo3" && AUTOTQFT_PRIVACY_BASE="$main_base" "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'rule=conversation_bleed'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=main_push_delta' >&2
   exit 1
 fi
+# Moving the main base changes the meaning of a cached delta. A cache from
+# the newer base cannot skip the side commit when the earlier base is selected.
+output=$(cd "$repo3" && AUTOTQFT_PRIVACY_BASE=HEAD "$scanner" incremental 2>&1)
+if [ $? -ne 0 ] || ! printf '%s' "$output" | grep -q 'privacy_scan=PASS items=0 frontier=cold'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=updated_main_base' >&2
+  exit 1
+fi
+output=$(cd "$repo3" && AUTOTQFT_PRIVACY_BASE="$main_base" "$scanner" incremental 2>&1)
+if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=cold'; then
+  printf '%s\n' 'privacy_scan_selftest=FAIL case=incompatible_base_cache' >&2
+  exit 1
+fi
+# Removed whole-repository modes cannot accidentally launch historical work.
+for mode in all history; do
+  output=$(cd "$repo3" && "$scanner" "$mode" 2>&1)
+  if [ $? -ne 2 ]; then
+    printf 'privacy_scan_selftest=FAIL case=retired_%s_mode\n' "$mode" >&2
+    exit 1
+  fi
+done
 
-# `all` must scan each distinct content blob once even when two worktree paths and
+# A delta scan reads each distinct content blob once even when worktree paths and
 # committed history all expose the same bytes. Path-name checks remain per path.
 repo4=$tmp/repo4
-git init -q "$repo4" || exit 2
-git -C "$repo4" config user.name 'Automation' || exit 2
-git -C "$repo4" config user.email 'automation@example.invalid' || exit 2
+init_repo "$repo4"
 printf 'workspace=%s\n' "$path_value" >"$repo4/first.txt"
 cp "$repo4/first.txt" "$repo4/second.txt" || exit 2
 git -C "$repo4" add first.txt second.txt || exit 2
 git -C "$repo4" commit -qm 'duplicate content fixture' || exit 2
-output=$(cd "$repo4" && "$scanner" all 2>&1)
+output=$(cd "$repo4" && "$scanner" incremental 2>&1)
 status=$?
 duplicate_findings=$(printf '%s' "$output" | grep -c 'rule=local_absolute_path')
 if [ "$status" -ne 1 ] || [ "$duplicate_findings" -ne 1 ]; then
@@ -620,7 +667,7 @@ output=$(
   PATH="$git_wrapper:$PATH" \
   AUTOTQFT_PRIVACY_REAL_GIT="$real_git" \
   AUTOTQFT_PRIVACY_GIT_TRACE="$trace" \
-    "$scanner" history 2>&1
+    "$scanner" incremental 2>&1
 )
 status=$?
 batch_calls=$(grep -c '^cat-file --batch$' "$trace" || true)
@@ -631,4 +678,4 @@ if [ "$status" -ne 1 ] || [ "$batch_calls" -ne 1 ] ||
   exit 1
 fi
 
-printf 'privacy_scan_selftest=PASS cases=%d\n' "$((32 + cluster_cases + email_cases))"
+printf 'privacy_scan_selftest=PASS cluster_cases=%d email_cases=%d delta_controls=PASS\n' "$cluster_cases" "$email_cases"

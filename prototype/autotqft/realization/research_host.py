@@ -241,6 +241,45 @@ class Host:
         store(receipt, result)
         return result
 
+    def _worker_role(self, program, task, hosts, role, read, *, prompt=''):
+        """One attempt, or receipt of its already committed scientific product."""
+        previous = attempts(hosts, role)
+        if previous and (previous[-1] / 'worker/ledger.json').exists():
+            delivery = read(previous[-1])
+            if delivery is not None:
+                return delivery, {'status': 'delivered', 'host': str(previous[-1]),
+                                  'delivery_available': True}
+        ordinal = int(previous[-1].name.rsplit('-', 1)[1]) + 1 if previous else 1
+        run = hosts / (role + '-%04d' % ordinal)
+        return research_invocation.invoke(run,
+            lambda: self.launch(program, task, run,
+                **({'resume': previous[-1]} if previous and (previous[-1] / 'worker/ledger.json').exists()
+                   else {'prompt': prompt})), lambda: read(run), self.review_seconds)
+
+    def receive(self, program, task, root, read, *, follow=True, retry_inference=False, prompt=''):
+        """Receive one Worker role using the existing bounded invocation supervisor.
+
+        Attempts are operational history, not new scientific rounds. Only the
+        caller-supplied product reader can authorize delivery and further routing.
+        """
+        root = Path(root)
+        root.mkdir(parents=True, exist_ok=True)
+        delivery = None
+        def step():
+            nonlocal delivery
+            delivery, outcome = self._worker_role(program, task, root, 'attempt', read, prompt=prompt)
+            return outcome
+        with research_invocation.exclusive(root) as descriptor:
+            if descriptor is None:
+                return None, {'status': 'host_active', 'host': str(root)}
+            previous_fd, self._lock_fd = self._lock_fd, descriptor
+            try:
+                outcome = research_invocation.supervise(step, root / 'continuation.json',
+                    follow=follow, retry_inference=retry_inference)
+                return delivery, outcome
+            finally:
+                self._lock_fd = previous_fd
+
     def episode(self, root, *, follow=True, retry_inference=False):
         """Follow one research episode, or explicitly hand re-entry to a caller.
 
@@ -318,21 +357,11 @@ class Host:
                 observations={k: checked_file(v) for k, v in numerical['files'].items()},
                 comparisons={k: checked_file(v) for k, v in comparison['files'].items()},
                 checks=[checked_file(ref) for ref in selection['checks']])
-        previous = attempts(root / 'hosts', 'feedback')
-        if previous and (previous[-1] / 'worker/ledger.json').exists():
-            latest = previous[-1]
-            decision = study_handoff.read_lattice_decision(latest, checkpoint=True, task=task)
-            if decision is not None:
-                return {'status': 'feedback_ready', 'episode': str(root), 'feedback_run': str(latest)}
-        ordinal = int(previous[-1].name.rsplit('-', 1)[1]) + 1 if previous else 1
-        run = root / 'hosts' / ('feedback-%04d' % ordinal)
-        decision, disposition = research_invocation.invoke(run,
-            lambda: self.launch('lattice-proposal', task, run,
-                **({'resume': previous[-1]} if previous and (previous[-1] / 'worker/ledger.json').exists()
-                   else {'prompt': 'Read both original reports and decide the next research action.'})),
-            lambda: study_handoff.read_lattice_decision(run, task=task), self.review_seconds)
+        decision, disposition = self._worker_role('lattice-proposal', task, root / 'hosts', 'feedback',
+            lambda current: study_handoff.read_lattice_decision(current, checkpoint=True, task=task),
+            prompt='Read both original reports and decide the next research action.')
         return {**disposition, 'status': 'feedback_ready' if disposition['status'] == 'delivered' else disposition['status'],
-                'stage': 'lattice_feedback', 'episode': str(root), 'feedback_run': str(run)}
+                'stage': 'lattice_feedback', 'episode': str(root), 'feedback_run': disposition['host']}
 
 
 def main():
@@ -384,13 +413,13 @@ def main():
     elif args.proposal_task:
         research = root / 'proposal-run'
         task = Path(args.proposal_task).resolve()
-        _, disposition = research_invocation.invoke(research,
-            lambda: host.launch('lattice-proposal', task, research,
-                prompt='Read the prepared research question and deliver a cited decide action.'),
-            lambda: study_handoff.read_lattice_decision(research, task=task), host.review_seconds)
+        _, disposition = host.receive('lattice-proposal', task, research,
+            lambda current: study_handoff.read_lattice_decision(current, checkpoint=True, task=task), follow=not args.once,
+            prompt='Read the prepared research question and deliver a cited decide action.')
         if disposition['status'] != 'delivered':
             print(json_text({**disposition, 'stage': 'lattice-proposal', 'run': str(research)}))
             return 1
+        research = Path(disposition['host'])
     else:
         research = Path(args.research_run).resolve(strict=True)
 
@@ -406,7 +435,8 @@ def main():
         category_root=Path(args.category_root).resolve(strict=True), launch=host.launch,
         completed_check_run=args.completed_check_run,
         max_rounds=args.max_research_rounds, max_check_rounds=args.max_check_rounds,
-        max_studies=args.max_studies, study=study)
+        max_studies=args.max_studies, study=study,
+        receive=lambda *a: host.receive(*a, follow=not args.once))
     print(json_text(result))
     return 1 if result['status'] in research_invocation.INCOMPLETE else 0
 

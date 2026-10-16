@@ -1,5 +1,5 @@
 /** Native check recovery control; no scientific qualification. */
-import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { LlmAdapter, LlmError, ToolCallId } from '@deepseek-ai/dsh-llm'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -31,6 +31,8 @@ class CheckResumeMock extends LlmAdapter {
     } else if (!continued && step === 2 && !final) {
       call('describe', { count: 2 })
     } else if (!continued && !final) {
+      if (process.env.AUTOTQFT_MOCK_FAILURE === 'websocket')
+        throw new LlmError('WebSocket closed 1012', 'PI_AI_ERROR')
       throw new Error('Simulated connection interruption after completed check calls')
     } else if (continued && step === 0) {
       const page = values.find(v => v.total_resources)

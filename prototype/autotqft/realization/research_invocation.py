@@ -124,7 +124,8 @@ def returned(run, code, review_seconds=300, *, delivered=False):
     manifest = run / 'autotqft-dsh-run.json'
     if not turn and manifest.is_file():
         body = json.loads(manifest.read_bytes())['body']
-        turn = {'kind': body.get('session', {}).get('turn_end_kind')}
+        session = body.get('session', {})
+        turn = {**session.get('inference_failure', {}), 'kind': session.get('turn_end_kind')}
         if body.get('terminal', {}).get('state') == 'interrupted':
             turn = {'kind': 'interrupted'}
     if turn.get('kind') in ('interrupted', 'aborted'):

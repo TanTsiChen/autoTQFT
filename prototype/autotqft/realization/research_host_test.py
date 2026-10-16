@@ -723,7 +723,8 @@ os._exit(19)
                 result = json.loads(printed.call_args.args[0])
                 self.assertEqual(result['status'], 'research_episode_completed' if code == 17 else 'host_interrupted')
                 self.assertEqual(status, 0 if code == 17 else 1)
-                self.assertEqual(study_handoff.read_lattice_decision(output/'proposal-run')['stop_kind'], 'complete_episode')
+                receiving = json.loads((output/'proposal-run/continuation.json').read_bytes())
+                self.assertEqual(study_handoff.read_lattice_decision(receiving['host'])['stop_kind'], 'complete_episode')
 
     def test_feedback_startup_failure_does_not_repeat_completed_roles(self):
         root = self.prepare()

@@ -12,6 +12,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -22,7 +23,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.realization import honeycomb_proposal_check as honeycomb
 from autotqft.realization import study_handoff as handoff
-from autotqft.realization import research_loop, lattice_research
+from autotqft.realization import research_loop, lattice_research, research_host
 from autotqft.realization.lattice_task import (
     binding, freeze_task, json_text, read_proposal_check, read_task)
 
@@ -273,6 +274,38 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                     category_root=self.root/'category', max_check_rounds=2, launch=launch)
                 self.assertEqual(result['status'], 'candidate_ready', result)
                 self.assertEqual(calls, ['proposal-check', 'lattice-proposal']*2)
+
+    def test_host_recovery_returns_actual_check_and_feedback_producers_to_the_loop(self):
+        for failing_role in ('proposal-check', 'lattice-proposal'):
+            with self.subTest(role=failing_role):
+                calls, interrupted, resumed = [], [], []
+                ordinary = self.routing_launcher(calls, stop=True)
+                def launch(program, task, run, **options):
+                    if program == failing_role and not interrupted:
+                        worker = Worker(run, program, **{'check_task' if program == 'proposal-check' else 'lattice_task': task})
+                        self.addCleanup(worker.close)
+                        worker.checkpoint()
+                        (run/'turn.json').write_text('{"kind":"error","code":"TRANSPORT","retryable":true}')
+                        interrupted.append(run)
+                        return 1
+                    if program == failing_role:
+                        self.assertEqual(options['resume'], interrupted[0])
+                        resumed.append(run)
+                    return ordinary(program, task, run)
+                host = research_host.Host({'python': sys.executable, 'read_paths': [],
+                    'runtime_paths': [], 'review_interval_seconds': .001}, launch=launch)
+                result = research_loop.run_lattice_research(self.root/('host-retry-'+failing_role),
+                    candidate={'proposal_run': self.root/'proposal', 'revision': 'r0001', 'checks': []},
+                    category_root=self.root/'category', max_check_rounds=1, launch=launch, receive=host.receive)
+                self.assertEqual(result['status'], 'stopped_by_proposer', result)
+                self.assertEqual(len(interrupted), 1)
+                self.assertEqual(len(resumed), 1)
+                self.assertEqual(calls, ['proposal-check', 'lattice-proposal'])
+                self.assertNotEqual(result['research_run'], str(interrupted[0]))
+                if failing_role == 'proposal-check':
+                    self.assertEqual(result['candidate']['checks'], [str(resumed[0]/'checks/report.json')])
+                else:
+                    self.assertEqual(result['research_run'], str(resumed[0]))
 
     def test_interrupted_delivery_waits_for_explicit_receiving_without_repeating_it(self):
         for stopped_role in ('proposal-check', 'lattice-proposal'):

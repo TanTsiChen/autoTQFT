@@ -17,6 +17,54 @@ from autotqft.realization import research_host
 from autotqft.realization import research_host_test
 from autotqft.realization import research_loop, study_handoff
 from autotqft.realization import proposal_check_feedback_test
+from autotqft.realization import proposal_check_program_test
+
+
+class NativeCheckRecoveryTest(unittest.TestCase):
+    def test_worker_error_recovers_through_the_host_and_delivers_original_check(self):
+        fixture = proposal_check_program_test.CheckRoleTest()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        host = research_host.Host({'python': sys.executable, 'runtime_paths': [],
+            'read_paths': [], 'review_interval_seconds': .01})
+        native, calls, originals = host.launch_native, [], {}
+        def launch(program, task, run, **options):
+            calls.append(run)
+            execute = subprocess.run
+            def selected(command, **kwargs):
+                command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                    '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-check-resume.patch.yml')]
+                kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_RESUME': '1' if options.get('resume') else '0',
+                    'AUTOTQFT_MOCK_FAILURE': 'websocket', 'AUTOTQFT_MOCK_DROP_ACK': '0', 'AUTOTQFT_MOCK_FINAL_REPORT': '0'}
+                kwargs['timeout'] = 90
+                return execute(command, **kwargs)
+            from unittest.mock import patch
+            with patch.object(research_host.subprocess, 'run', side_effect=selected):
+                code = native(program, task, run, **options)
+            if len(calls) == 1:
+                for name in ('worker/ledger.json', 'session/session.jsonl', 'autotqft-dsh-run.json'):
+                    originals[name] = (run/name).read_bytes()
+                body = json.loads(originals['autotqft-dsh-run.json'])['body']
+                self.assertEqual(body['terminal']['state'], 'failed')
+                self.assertEqual(body['session']['inference_failure']['cause']['close_code'], 1012)
+                self.assertFalse((run/'session/contract-violations.json').exists())
+            else:
+                self.assertEqual(options['resume'], calls[0])
+            return code
+        host.launch = launch
+        product, result = host.receive('proposal-check', fixture.root/'task', fixture.root/'receiving',
+            lambda run: research_loop._check_delivery(run, fixture.root/'task'))
+        self.assertEqual(result['status'], 'delivered', result)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(result['host'], str(calls[1]))
+        self.assertEqual(product['report']['qualification'], 'required_separately')
+        original = json.loads(originals['worker/ledger.json'])['proposal_check']
+        current = json.loads((calls[1]/'worker/ledger.json').read_bytes())['proposal_check']
+        self.assertEqual(current['calculations'], original['calculations'])
+        self.assertEqual(len(current['calculations']), 1)
+        self.assertEqual(current['drafts']['notes.md'], 'Original unfinished reasoning.')
+        for name, raw in originals.items():
+            self.assertEqual((calls[0]/name).read_bytes(), raw)
 
 
 class NativeContinuationTest(unittest.TestCase):

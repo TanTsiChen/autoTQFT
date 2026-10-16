@@ -1,0 +1,224 @@
+Rank-12 extension: scientific result and independent audit
+16 October 2026; publication base 427dee5aaad3c632251c3b6d81db94f8da22a429
+
+1. Conclusion and publication boundary
+
+The result is a complete rank-12 fusion category, not merely a ring or modular
+datum. Original qualified N/F evidence, selected independent exact checks and
+primary-literature comparisons support the scoped statement that it is new to
+our knowledge. No identification with a known category was found in the reviewed
+comparisons. This is not a theorem of priority over all published/unpublished
+work, a new UMTC claim, or an independent reproof of every research certificate.
+
+This packet publishes a research result and its reviewable evidence. It does
+not adopt the construction as a maintained core method, change the verifier,
+activate a production database, complete the framework release, or require the
+lattice/numerical systems to consume a non-braided category. Independent PR
+review and any later scientific acceptance remain separate decisions.
+
+The prior campaign's member-09 supplied the exact rank-6 parent Rprime(4), C.
+The subsequent campaign's member-03 constructed the extension D; member-06
+supplied module, Morita and known-construction comparisons. Selected earlier
+independent category assurance adapts member-02's five-tree checker. These are
+contributions to ONE shared result, not a discovery per accepting researcher.
+
+2. Object, original proof, and reproducibility
+
+D has rank 12, maximum fusion multiplicity 4 and global FPdim 144+96*sqrt(2).
+Its simple FP dimensions, with counts, are
+
+  1: 4; 4+3*sqrt(2): 2;
+  sqrt(6)*(1+sqrt(2)): 2; sqrt(3)*(1+sqrt(2)): 4.
+
+The coefficient field is Q(zeta_24), with w=exp(pi*i/12). Its fusion ring is
+noncommutative, so D admits no braiding. The original qualification is N/F,
+not N/F/R. Unitarity, a spherical structure, TQFT qualification and a physical
+lattice realization are not established by this packet.
+
+The evidence directory is docs/reports/evidence/rank12-extension-2026-10-16/:
+
+- CATEGORY.json.gz: lossless compression of the original qualified record,
+  including its exact input, coefficient witness and executed source bytes.
+  Uncompressed: 143,733,494 bytes; compressed: 43,370,565 bytes. Every original
+  byte was compared after decompression; the record was not regenerated.
+- novelty-inputs.json.xz: 22 filename-keyed mathematical documents, selected
+  directly from original research data. Seventeen supply the independent audit;
+  five retain supplementary proof dependencies identified below. Local paths,
+  runtime prose and unrelated fields are omitted; selected values are unchanged.
+  Uncompressed: 22,960,997 bytes; compressed: 4,858,264 bytes.
+- audit.py: independent, bounded exact checks using Python 3.10+ and SymPy 1.14.
+  It is claim-scoped research support, not a second production verifier.
+- audit.jsonl: observed publication replay, including original-proof binding.
+
+From the repository root, with the selected scientific Python environment:
+
+  python3 -B docs/reports/evidence/rank12-extension-2026-10-16/audit.py
+
+To also cold-read the original record through its existing reader and bind all
+published extension coordinates to its exact input and coefficient witness:
+
+  PYTHONPATH=prototype python3 -B \
+    docs/reports/evidence/rank12-extension-2026-10-16/audit.py \
+    --record docs/reports/evidence/rank12-extension-2026-10-16/CATEGORY.json.gz
+
+The first invocation needs no autoTQFT imports or researcher implementation.
+The second needs the repository's Python dependencies, but runs no Julia probe,
+category constructor or new verifier. Temporary proof unpacking is cleaned on
+exit. Assertions must be enabled; the audit refuses Python's -O mode. This is
+an executable checking program, not a hostile-input sandbox.
+
+The publication replay passes including the complete original-proof coordinate
+binding (timings are in audit.jsonl). A standalone run from an unrelated directory passes with
+no repository PYTHONPATH; -O is rejected. Changing one exported F index while
+retaining the original proof is rejected at that binding, before novelty checks.
+
+The original NF record reports PROVED, 43,812,864 pentagon coordinates and
+6,592 invertible F blocks. The coordinate binding covers 336 N entries, 157,952
+F entries and 100,572 coefficient values. Recorded native verification took
+712.293 s. Cold reading checks retained evidence, not a second full verification.
+Earlier selected assurance covers every block's determinant by good
+specialization, 15 exact pentagons/221,920 coordinates, a rejected mutation and
+both snakes for all 12 simples. That assurance is not independently rerun here.
+
+3. What the independent audit actually checks
+
+- The neutral component equals the parent's 48 N and 19,257 nonunit F entries.
+- All 20,736 ring associativity coordinates; positive FP dimensions; C2 grading;
+  noncommutativity; and all seven fusion subcategories. The latter are Vec,
+  three pointed C2 subcategories, the pointed V4 part, C and D.
+- The mixed-orbit module ansatz's full four-dimensional linear space (rank 32
+  on 36 variables), with three nonnegative integer cases. No rank cutoff is
+  used; completeness also needs the separately reviewed argument in section 4.
+- Original-F cup pencils restrict the ratio to w,w^9,w^17. Complete linear
+  kernels and original polynomial consequences exclude w,w^17. On the remaining
+  branch, all 560 nonunit algebra equations are regenerated. The omitted zero
+  chart yields 1 by a 13-term source combination; the nonzero chart reduces
+  through row ranks 63,20,1 to a quadratic with distinct roots.
+- 203 tensorator source equations and 43 row-combination certificates from
+  original F. The necessary scalar system has 29 variables, rank 24, a
+  five-dimensional object-gauge image and two components. An exact scalar cycle
+  excludes two of four ring permutations.
+- Two scalar-component representatives for each of identity and X/Y swap pass
+  153 necessary scalar equations. Their unrestricted 128-entry mixed-matrix
+  kernels, from 1,088 equations each, have dimensions 8,0,8,0. The rejected
+  component additionally fails 32 three-noninvertible scalar equations. A
+  solution of the necessary scalar subsystem is NOT a full tensorator. The
+  audit does not assume monomial matrices or restrict arbitrary entries to a
+  finite list of phases.
+- All 39 multiplication coefficients of the internal end of each exported odd
+  simple 8..11 are reconstructed; the forced diagonal isomorphism identifies
+  them with B0, not B1.
+- A central fermion is reconstructed in the exported degree-8 field, without
+  assuming an older degree-32 gauge transfers: all 336 half-braiding blocks,
+  self-braiding -1 and central tensor order 2 pass. This is an object of Z(D),
+  not a braiding on D or a physical fermionic-phase qualification.
+- Alpha-induction images satisfy 96 action-law coordinates. All 144 bimodule
+  Hom computations give dim Hom(alpha(x),alpha(y))=delta_xy.
+- Adding 1 to one odd half-braiding value rejects 76 blocks. Original evidence
+  is not modified. The unbound portable arithmetic replay took 6.672 s.
+
+4. Unbounded coverage, categorical premises and remaining dependencies
+
+For C, the V4-orbit-sum matrix satisfies B^2=8B+2I. Indecomposability gives a
+simple positive Perron eigenvalue; rational characteristic coefficients force
+equal multiplicities of its conjugate roots. Thus there are exactly two pointed
+orbits, without a rank cutoff. The pointed associator restricts stabilizers to
+1 or <h>. On the two-dimensional character space, equal orbit sizes give a
+rational skew matrix [[0,t],[-t,0]] squaring to -2I, requiring rational t with
+t^2=2. The remaining sizes 2+4 lead to the exact cases in section 3.
+This reasoning was reviewed mathematically, not formalized in Lean.
+
+Connected semisimple algebra coverage uses nondegeneracy of the counit pairing:
+Ostrik, Section 3.5, Proposition 2(ii). The necessary direction does not borrow
+the additional pivotal hypotheses of the later converse.
+https://arxiv.org/html/math/0111139
+
+Four left-module classes alone do not prove |BrPic(C)|=4. One also needs four
+invertible bimodule structures and trivial Out(C). The relevant fiber statement
+is Grossman--Jordan--Snyder, Corollary 3.7, not just a nimrep count.
+https://arxiv.org/html/1211.6414v2
+
+Given those inputs, the nontrivial order-2 odd class acts freely on the four
+classes. Galindo's Corollary 4.4 and Proposition 4.6 apply to arbitrary faithful
+gradings, not only crossed products with odd invertibles. Trivial stabilizers
+give two induced D-module classes; alpha-induction identifies their duals with D.
+No mismatch of these hypotheses was found in the review.
+https://arxiv.org/html/1010.5283
+
+The extension mechanism is known: ENO Theorem 1.3 requires both obstruction
+stages, including O3, to vanish. An order-2 Morita class is not by itself an
+existence proof. Complete coherent N/F supplies constructive evidence here;
+using that known mechanism neither makes the realization old nor the mechanism
+a new theorem. https://arxiv.org/html/0909.3140v2
+
+The strongest Morita-rigidity and no-equivariantization conclusions still use
+original evidence not independently replayed in full by this audit:
+
+- B0's complete 400-block/19,744-coordinate dual tensorator;
+- full sigma17 descent coherence and its B0/B1 transport;
+- all original Frobenius/specialness and module/bimodule constructor checks;
+- complete central-lift classification beyond the exhibited h;
+- the original exhaustive NF verification (cold reading/binding is rerun).
+
+Five supplemental documents preserve the corresponding dual tensorator,
+dual coordinates, descent, algebra descent and symmetry-component data:
+rprime-dual-tensor-equivalence-a0-v2.json,
+rprime-dual-complete-a0-coordinates-v1.json,
+rprime-descent-certificate-v1.json, rprime-algebra-descent-v1.json,
+rprime-symmetry-components-v1.json. Bundling them does not claim independent
+replay. This is a selected reproducibility packet, not the entire research
+workspace or every original constructor program. Direct ring/dimension
+comparisons below do not require the strongest Morita-rigidity conclusion.
+
+5. Adversarial prior-art comparison and its limits
+
+Database absence, search-hit counts and an old paper's open-case remark carry
+no novelty weight. An existence theorem is prior art even without a published
+F table. The search considered direct identifications, module/dual categories,
+extensions, conformal inclusions and recent near-group existence results.
+
+- E5/E9 rank-12 self-fusion categories have global dimensions 24+12*sqrt(2)
+  and 36*(2+sqrt(3)), respectively, not D's dimension. An all-module category
+  must not be confused with its full Morita dual/quantum symmetries.
+  Coquereaux--Schieber, Sections 6.3.1 and 6.3.3:
+  https://arxiv.org/pdf/math-ph/0508002
+- The rank-12 Ad(A7) extension lead has a generating simple of dimension
+  sqrt(2+sqrt(2))<2; D has no noninvertible simple below 4. This discriminator
+  does not depend on whether a historical existence gap has since closed.
+  Edie-Michell thesis, Chapter 4, especially 4.4: https://cainedie.com/thesis.pdf
+- The Hecke--Clifford N=4 rank-12 case has dimension 32+16*sqrt(2), not D's.
+  Edie-Michell--Wenzl, Theorem 4.16: https://arxiv.org/html/2504.07201
+- SU(3)_5 has the SAME global dimension, a genuine lead. Direct equivalence
+  fails by noncommutative N. Its center's invertibles have order 9, whereas
+  D's faithful C2 grading supplies a central object of order 2. This excludes
+  Morita equivalence without the full rigidity argument above.
+- For full SU(N)_(8-N), N=2..7, an all-module realization would require algebra
+  FPdims (2-sqrt(2))/6, 1, 8/3, 5/3, 1-sqrt(2)/2, 7/(144+96*sqrt(2)).
+  Dimension <1, rational nonintegrality, or the A=1 source mismatch excludes
+  this bounded slice, not all quantum-group/subcategory constructions.
+  Dimension formulas: https://arxiv.org/pdf/1209.6621
+  DMNO, Lemma 3.11: https://arxiv.org/html/1009.2117
+- Regular, fermionic and B0 odd components of C have different squared
+  FP-dimension spectra. D is not the regular/relative-Ising version; changing
+  cohomological choices does not change that dimension vector.
+- The reviewed generalized-near-group dominant-image argument bounds an
+  irrational target's rank by 2*|Inv|; D has 12>2*4. Integral-source global
+  dimensions exclude the other case. This does not cover arbitrary sequences
+  involving nondominant subcategories. Stronger Morita exclusion retains the
+  section 4 dependencies. Dominant-functor dimension result:
+  Bruguières--Natale, Proposition 3.3 (v1): https://arxiv.org/pdf/1006.0569
+  NIM-rep antecedent: https://arxiv.org/html/2312.13796
+
+Recent G+|G| constructions, https://arxiv.org/html/2609.21892v2 and
+https://arxiv.org/html/2610.11652v1, do not directly identify D's ring. The
+C4 x C4 +16 example (https://arxiv.org/html/2412.20763v2) is not the group-order-8,
+multiplicity-16 same-dimension lead. That lead was compared mathematically,
+not dismissed because an older reference called it open.
+
+These comparisons do not classify every higher-level quantum-group algebra,
+exceptional extension or unpublished construction. Native agent goal completion
+is not a novelty theorem or independent acceptance decision. The defensible
+claim is: complete exact N/F for a rank-12, multiplicity-4, non-braided fusion
+category; qualified verification and selected independent checks support its
+validity, and the specified prior-art comparisons support novelty to our
+knowledge, subject to the explicit proof dependencies and comparison limits.

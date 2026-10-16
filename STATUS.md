@@ -1,6 +1,6 @@
 # Project status
 
-Theory state reconciled: 2026-10-14 UTC; scientific qualifications and other-owner
+Theory state reconciled: 2026-10-16 UTC; scientific qualifications and other-owner
 scopes retain their recorded sources. This file owns current facts, not
 experiment chronology. [Roadmap](docs/ROADMAP.md) owns priority and order;
 [architecture](docs/ARCHITECTURE.md) owns modules and languages. Detailed work
@@ -15,6 +15,15 @@ Complete proofs and actual research consumers establish the capabilities below,
 not arbitrary-ring completion, classification, model advantage or novelty.
 The [earlier scalar qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13)
 is baseline evidence, not acceptance of the expanded matrix release or M4.
+
+The separate [rank-12 extension research packet](docs/reports/theory-rank12-extension-2026-10-16.txt)
+publishes complete exact N/F for a non-braided, maximum-multiplicity-four fusion
+category, the unchanged original `PROVED` record and a portable selected audit.
+Adversarial prior-art comparisons support a qualified “new to our knowledge”
+claim, with outstanding independent proof replays and comparison limits stated
+explicitly. This is one shared research result, not a new UMTC, production DB
+activation, core-method adoption or first-release acceptance. It is separate
+from the earlier known-family campaign results described below.
 
 Full-chain fresh Study entry retirement is independently reviewed, numerically
 received and merged in [PR #290](https://github.com/TanTsiChen/autoTQFT/pull/290)

@@ -1,5 +1,6 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+docs/reports/evidence/rank12-extension-2026-10-16/audit.py,claim-scoped
 harness/benchmarks/numerical/set-2/kagome_ring_input.py,claim-scoped
 harness/benchmarks/numerical/set-2/square_inputs.py,claim-scoped
 integrations/codex/inference_wait.py,live-core

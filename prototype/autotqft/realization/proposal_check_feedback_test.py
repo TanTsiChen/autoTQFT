@@ -588,7 +588,8 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 self.assertTrue((self.root / name / "result.json").is_file())
 
     def correction_route(self, name, *, recheck_status='passed', omit=False,
-                         physical_defect=False, repeat_study=False, auxiliary_only=False):
+                         physical_defect=False, repeat_study=False, auxiliary_only=False,
+                         after_feedback=None):
         """Exercise correction through public products, with exact finite controls."""
         model = load(fixture_file(self.root/'proposal/lattice/revisions/r0001/model.json'))
         if not physical_defect:
@@ -664,6 +665,8 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                         'question':'Independently examine this correction and its consequences.', 'resources':sources}])
                 worker.dispatch('lattice-proposal.decide', args)
             worker.checkpoint()
+            if after_feedback is not None and program == 'lattice-proposal' and 'proposal-check' in calls:
+                return after_feedback(worker)
             return 0
         candidate = {'proposal_run':self.worker.run_root, 'revision':revision, 'checks':[failed]}
         before = {p:fixture_file(p).read_bytes() for p in fixture_tree(original)}
@@ -700,6 +703,66 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 self.assertTrue(result['outstanding_checks'])
                 self.assertEqual(result['rounds_completed'],2)
                 self.assertLessEqual(len(calls),3)
+
+    def test_replacement_checks_survive_interrupted_feedback_and_explicit_reentry(self):
+        for code in (130, 143):
+            with self.subTest(returncode=code):
+                result, calls, original = self.correction_route('interrupted-correction-'+str(code),
+                    after_feedback=lambda worker: code)
+                self.assertEqual(result['status'], 'host_interrupted', result)
+                self.assertTrue(result['delivery_available'])
+                self.assertEqual(calls, ['lattice-proposal', 'proposal-check', 'lattice-proposal'])
+                self.assertNotEqual(result['candidate']['checks'], [str(path.resolve()) for path in original['checks']])
+                retained = json.loads((self.root/('interrupted-correction-'+str(code))/'result.json').read_bytes())
+                self.assertEqual(retained, result)
+                cold = research_loop.run_lattice_research(self.root/('cold-interrupted-'+str(code)),
+                    candidate=retained['candidate'], research_run=retained['host'],
+                    category_root=self.root/'category', max_rounds=0,
+                    launch=lambda *_: self.fail('Explicit reentry must reuse the completed correction.'))
+                self.assertEqual(cold['status'], 'candidate_ready', cold)
+                self.assertEqual(cold['candidate']['checks'], retained['candidate']['checks'])
+
+    def test_interrupted_correction_preserves_failed_or_unanswered_checks(self):
+        for name, kwargs in [('failed', {'physical_defect':True}),
+                             ('unresolved', {'recheck_status':'unresolved'}), ('omitted', {'omit':True})]:
+            with self.subTest(name=name):
+                result, calls, original = self.correction_route('interrupted-'+name, **kwargs,
+                    after_feedback=lambda worker: 130)
+                self.assertEqual(result['status'], 'host_interrupted', result)
+                self.assertTrue(result['delivery_available'])
+                self.assertEqual(len(calls), 3)
+                if name != 'failed':
+                    self.assertIn(str(original['checks'][0].resolve()), result['candidate']['checks'])
+                cold = research_loop.run_lattice_research(self.root/('cold-'+name),
+                    candidate=result['candidate'], research_run=result['host'],
+                    category_root=self.root/'category', max_rounds=0,
+                    launch=lambda *_: self.fail('No automatic work is authorized.'))
+                self.assertEqual(cold['status'], 'definition_or_source_repair_required', cold)
+                self.assertTrue(cold['outstanding_checks'])
+
+    def test_recheck_reception_is_independent_of_feedback_integrity(self):
+        def corrupt_decision(worker):
+            ledger = json.loads(materials.read(worker.run_root, 'worker/ledger.json'))
+            ref = ledger['lattice_proposal']['decision']
+            path = materials.select(worker.run_root/'lattice', ref['resource']).path
+            path.write_bytes(path.read_bytes()+b' ')
+            return 17
+        result, calls, original = self.correction_route('corrupt-correction-feedback',
+            after_feedback=corrupt_decision)
+        self.assertEqual(result['status'], 'stage_incomplete', result)
+        self.assertFalse(result['delivery_available'])
+        self.assertEqual(len(calls), 3)
+        self.assertNotEqual(result['candidate']['checks'], [str(path.resolve()) for path in original['checks']])
+        cold = research_loop.run_lattice_research(self.root/'cold-corrupt-feedback',
+            candidate=result['candidate'], research_run=result['host'],
+            category_root=self.root/'category', max_rounds=0,
+            launch=lambda *_: self.fail('Corrupt feedback cannot authorize more work.'))
+        self.assertEqual(cold['status'], 'stage_incomplete', cold)
+        self.assertEqual(cold['stage'], 'read_research')
+
+        accepted, _, _ = self.correction_route('late-correction-feedback-error',
+            after_feedback=lambda worker: 17)
+        self.assertEqual(accepted['status'], 'candidate_ready', accepted)
 
     def test_complete_model_action_sources_survive_candidate_feedback_as_original_text(self):
         if not confined.execution_capability()['available']:

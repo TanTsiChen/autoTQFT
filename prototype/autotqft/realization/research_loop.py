@@ -535,15 +535,16 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                         original = material_store.select(check_run / 'checks', 'report.json', checked['binding'])
                         rechecked.append((str(original.path), checked['report']))
                 stage = "prepare_research_feedback"
-                next_checks = None
                 if rechecked:
                     # A complete recheck either resolves or preserves every
                     # failure. Do not accumulate duplicate active failures on
                     # repeated negative checks; originals remain in evidence.
                     answered = all(_repairs_answered(report, repair_questions) for _, report in rechecked)
-                    next_checks = [path for path, report in zip(selected['checks'], reports)
-                                   if not answered or not definition_or_source_defects(report['report'])]
-                    next_checks.extend(path for path, _ in rechecked)
+                    # Receive checks before invoking their consumer. A later
+                    # feedback interruption cannot restore superseded failures.
+                    selected['checks'] = [path for path, report in zip(selected['checks'], reports)
+                                          if not answered or not definition_or_source_defects(report['report'])]
+                    selected['checks'].extend(path for path, _ in rechecked)
                 manifest, inputs, _ = read_task(run / "lattice/inputs")
                 # Preserve the standing scientific task and installed reference tools.
                 # Research context is explicitly selected below, not recursively imported.
@@ -552,9 +553,9 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                          if candidate_context or e['kind'] in {'category', 'brief', 'physical_interpretation', 'research_policy', 'research_preference'}
                          or e['name'] in REFERENCES}
                 if (selected is not None and category_root is not None and
-                        (next_checks is not None or not candidate_context or intent.get('revision') not in {None, 'previous'})):
+                        (rechecked or not candidate_context or intent.get('revision') not in {None, 'previous'})):
                     candidate = _selected_candidate(selected, category_root)
-                    files = study_handoff.candidate_inputs(candidate=candidate, checks=next_checks or ())
+                    files = study_handoff.candidate_inputs(candidate=candidate, checks=selected['checks'] if rechecked else ())
                 if 'resource' in intent:
                     materials.append({k: intent[k] for k in ('resource', 'sha256', 'byte_count')})
                 material_files, material_index = _research_materials(run, materials)
@@ -596,8 +597,6 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                         return finish('research_feedback_required', feedback_run=str(next_run), missing=obligation)
                     answered.append({**obligation, 'responses': matched})
                 store(str(directory.relative_to(root) / "feedback.json"), {"decision": choice, "answered": answered})
-                if next_checks is not None:
-                    selected['checks'] = next_checks
                 run = next_run
                 completed += 1
                 continue

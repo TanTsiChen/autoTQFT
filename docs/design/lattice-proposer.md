@@ -65,6 +65,9 @@ an operational diagnostic in the host log; it does not negate scientific data.
 An explicit interruption still prevents automatic dispatch of another role,
 even when `delivery_available` is true. Explicit later reentry may select that
 original product without replaying the old interruption or recomputing it.
+Receive replacement check selections before invoking lattice feedback, so an
+interrupted consumer cannot revive a superseded failure. This reception does
+not supply the missing decision or authorize another role after interruption.
 Missing or changed evidence never becomes accepted because the process exited
 successfully. Host outcomes propagate through batch callers and CLI exit status.
 

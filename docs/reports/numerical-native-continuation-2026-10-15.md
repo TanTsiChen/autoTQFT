@@ -5,8 +5,9 @@
 This focused development experiment tests whether local eigensolve settings
 explain useful remaining improvement of a retained interacting-fermion MPS.
 It compares the same Hamiltonian, source ray, bond ceiling and completed sweep
-count. It does not choose a phase, complete a ground manifold, or qualify
-autonomous research. No production solver or numerical default is changed.
+count. The subsequent general-role assessment below qualifies a bounded
+retained-state decision, not a fresh phase study or complete ground manifold.
+No production solver or numerical default is changed.
 
 The physical inputs are the unprojected honeycomb spinless-fermion contract
 and its explicit filling condition, N = number of cells / 3. The small
@@ -185,16 +186,109 @@ options automatically, or introduce another convergence manager. The small
 on-demand MPS help clarification explains the distinction without changing the
 common research instruction or numerical implementation.
 
-The next #148/#155 decision is whether a targeted retained-state refinement or
-measurement resolves a material physical uncertainty. Compared with another
-unchanged Dehn-path mesh or an automatic bond increase, this preparation
-question now has direct state and cost evidence. A general-role inquiry should
-use the physical inputs and observed errors to select its next operation; it
-must not receive a target phase, prescribed iteration count or instruction to
-choose the fastest arm. No full 48-site manifold or extra geometry is made a
-release prerequisite by this experiment. The completed finite evidence in
+The resulting decision question is whether a retained-state refinement or
+measurement resolves a material physical uncertainty. The follow-up below
+selects that question over another unchanged Dehn-path mesh or an automatic
+bond increase, using the observed state and cost evidence. No full 48-site
+manifold or extra geometry is made a release prerequisite by this experiment.
+The completed finite evidence in
 the [earlier preparation study](numerical-fresh-preparation-2026-10-14.md) and
 [manifold inquiry](numerical-manifold-decision-2026-10-15.md) remains valid.
+
+## General-role decision and independent receiving
+
+A fresh agent invocation uses clean source
+`b7eeec7ea615d567005d346e76937c19684c1ecc`, including the scoped help above,
+and the unchanged common numerical role. The question asks what entanglement
+information the retained finite calculations establish and whether further
+refinement is warranted. It supplies anonymous physical contracts, filling
+conditions, original records and read-only arrays; no benchmark name, target
+phase, expected multiplicity, next operation or precision prescription is
+given. The factual input explicitly identifies A/B/C as continuations of one
+ray, not independent states. This is an accuracy/measurement decision test,
+not the broad Hamiltonian-to-phase release question.
+
+Without a scientific hint during the run, the agent chooses complete small
+ED to obtain the missing ground-state entropy reference. It then measures
+the retained large states, rather than automatically increasing local
+iterations, bond or system size.
+
+| Small state | Energy error from complete ED | Maximum S1 error over 17 cuts |
+| --- | ---: | ---: |
+| Original | 0.04594495168 | 0.8494447272 |
+| A, three sweeps | 0.01145658815 | 0.3387904218 |
+| B, three sweeps | 0.01145040370 | 0.3383717009 |
+| A, twenty-one sweeps, retained text only | 0.00003222128 | 0.0065203917 |
+| B, twenty-one sweeps, retained text only | 0.00003216341 | 0.0065150560 |
+
+Short A/B differ by at most 0.000418721 nats, yet both differ from the exact
+ground state by about 0.339 nats. Longer A/B differ by only 0.000006907 nats,
+without eliminating their remaining error. The agent correctly distinguishes
+agreement between related approximate states from ground-state accuracy.
+Complete ED gives E0 = -7.1830295746232675, ground residual 9.08e-15 and
+first fixed-charge separation 0.04191339463. The full small Schmidt rank is
+only twenty; larger requested bond would not remedy its optimization error.
+
+For all four large states the agent remeasures S1/S2 at every chain prefix
+and checks particle-number-resolved weights. At cut 24 the measured values are:
+
+| State | S1, nats | S2, nats |
+| --- | ---: | ---: |
+| Original | 3.2828986369 | 2.4202043150 |
+| A | 3.3571434623 | 2.4771125048 |
+| B | 3.3626664531 | 2.4816570945 |
+| C | 3.2869592051 | 2.4230152961 |
+
+This region is a half-torus band with two winding boundaries, not a disk
+or a one-boundary cylinder cut. These are entropies of the supplied rays,
+not TEE, a converged ground-space measurement or modular data. New S1 records
+agree with the original records within 6.67e-15 nats. The agent also supplies
+a limited physical conclusion: fixed-number site-product states have zero
+hopping expectation and nonnegative repulsive energy, with minimum zero;
+the negative variational energies therefore establish mode entanglement of
+the fixed-number ground state. They do not establish intrinsic order.
+
+The delivered decision stops this finite assessment and explains what would
+be needed for accurate large ground-state entropies: controlled further sweeps
+of an existing state, observable comparisons, and then relevant bond/basin
+checks. It does not mistake the faster arm, a native stability flag, small
+discarded weights or canonicality for that accuracy. No capacity denial
+determines the stop. It schedules no new large solve and does not close the
+remaining low-energy-manifold question.
+
+The actual execution includes one recoverable native API error: a NumPy
+density matrix is passed where TeNPy expects a named or conserved-array local
+operator. The agent reads the API, uses its native conserved-array form, and
+reuses the completed small validation without repeating a solve. One ordinary
+pause resumes the existing context and original PBS jobs. All commands are
+terminal at delivery. A separate operator startup quoting failure was repaired
+before agent launch; it is retained separately from the scientific trajectory.
+
+Independent receiving on the compute host checks the eight saved small
+eigenpairs against the physical action (maximum residual 1.96e-14), 34 direct
+small S1/S2 calculations using full amplitudes and LAPACK `gesvd`, and twenty
+large cuts using the opposite tensor leg for charge reconstruction. Maximum
+small entropy difference is 8.89e-16; the selected large entropies and charge
+weights agree. The zero product-energy controls also pass. All ten delivered
+text-file bindings validate. This 47.93-second receiving command checks
+numerical records and the limited physical argument, not large-state accuracy.
+
+Complete agent elapsed time is 1149.90 seconds, about nineteen minutes. The
+new small ED audit takes about four seconds and the successful large-state
+audit 54.13 seconds, with Linux RSS peaks 0.248/0.955 GiB, respectively.
+The retained native usage is 160,151 uncached input, 3,474,944 cached input
+and 26,781 output tokens. Thus short numerical commands do not establish an
+efficient complete research path. This is not a controlled comparison of
+instructions or context strategies; method reuse and whole-path efficiency
+remain useful evaluation questions. No new controller, numerical threshold
+or default follows from this run.
+
+#148 has separately closed at its bounded decision scope; this result does
+not reopen it. Difficult preparation #155 and integrated release #136 remain
+open. Next assess a distinct, physically justified direct-T deformation under
+#293 before another expensive loop, comparing its information value with
+further single-ray refinement. The completed meshes and local-tolerance arms
+are not automatic next tasks.
 
 ## Retained material and delivery
 
@@ -213,14 +307,27 @@ The large input model SHA-256 is
 `0b0f50fb7fd855784ceac0fc3ad7a3443623a8187317f89756aacf8e9d06d536`;
 the original large MPS is
 `dc0ac7abf0d1b838310574e5e38177d581ad5b711440bc531a34a342412bae92`.
-The 19 recorded script/result bindings, 588 relative file links and accepted
-ledger prefix pass publication receiving. Other-owner checkpoint records and
-all numerical/lattice Python implementations remain unchanged.
+At initial publication the 19 recorded script/result bindings, 588 relative
+file links and accepted ledger prefix passed receiving. Other-owner checkpoint
+records and all numerical/lattice Python implementations remain unchanged.
 
 The three new MPS total 1.38 GiB and remain on compute-local storage for the
 selected scientific follow-up. They are not copied into Git or onto the
 development host. Original input states are reused without modification.
 The frozen scientific source remains recoverable from Git; all numerical
 commands are terminal. Publication changes only this report, scoped status/task
-records and the on-demand MPS explanation. No new agent episode has yet tested
-the explanatory change, and #148/#155/#136 remain open.
+records and the on-demand MPS explanation.
+
+The follow-up work unit `numerical-continuation-decision-20261015-y445w13_`
+retains the general question, exact-source/input checks, native trajectory,
+original ten-file delivery, failed and corrected scripts, PBS receipts and
+independent receiving. `delivery-validation.local.json` records text bindings,
+elapsed time and native usage; `independent-receiving.local.json` records the
+selected independent numerical comparisons. The delivered assessment SHA-256 is
+`25ba9408ee30f01ced66524eb510ec3b5295ce19d677ce942fa9ea08a704cba9`;
+the independent receiving record is
+`2ac1dbc56e63d801489241496354d7d4f501cc6c1ff99230f9505831d6b49ace`.
+The local binding record covers eighteen follow-up text artifacts. New small
+ED arrays remain in its remote workspace. The seven original MPS are reused in place, without new
+array copies. Runtime configuration and raw reports containing operational
+paths stay private; this report publishes their scientific content and limits.

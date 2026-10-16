@@ -347,8 +347,11 @@ print(os.environ['OMP_NUM_THREADS'])
     def test_linux_confinement_is_an_explicit_dependency_without_fallback(self):
         self.files.write('work.py', 'print("done")\n')
         with patch('research_files.sys.platform', 'linux'), patch('research_files.shutil.which', return_value=None):
+            # Absence must be observed at intake. An already selected launcher
+            # correctly survives later PATH changes on a qualified Linux host.
+            files = Files(self.config)
             with self.assertRaisesRegex(RuntimeError, 'qualified bubblewrap'):
-                self.files.run('control', 'work.py', 64*1024**2, 1)
+                files.run('control', 'work.py', 64*1024**2, 1)
         self.assertFalse((self.root/'calls.jsonl').exists())
 
     def test_linux_launch_receives_threads_but_pbs_requirements_stay_immutable(self):

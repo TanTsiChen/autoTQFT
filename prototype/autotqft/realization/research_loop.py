@@ -229,6 +229,8 @@ def continue_completed_step(output, *, step, launch, numerical_run=None):
 def _check_delivery(run, task):
     """Discover the committed selection, then read only its evidence closure."""
     receipt = json.loads(material_store.read(run, 'worker/ledger.json'))['proposal_check']['report']
+    if receipt is None:
+        return None
     return proposal_check_program.read_check_product(Path(run) / 'checks', task, report=receipt)
 
 
@@ -284,7 +286,7 @@ def _selected_feedback_checks(run, decision, subject):
 def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                          category_root=None, max_rounds=None, max_check_rounds=None,
                          completed_check_run=None, successor_revision=None, successor_checks=(),
-                         study=None, max_studies=0):
+                         study=None, max_studies=0, receive=None):
     """Consume every lattice decision through one research/check/study/stop loop.
 
     A caller may start with a committed decision or an explicitly selected
@@ -295,7 +297,12 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     An optional host ``study(directory, candidate, question, checks)`` returns original
     numerical/comparison feedback for this same decision consumer. The host
     cannot select another candidate or grant a physical verdict.
+    An optional host receiver owns invocation recovery; its returned ``host``
+    identifies the actual producing attempt. Without it, launch once and return.
     """
+    if receive is None:
+        def receive(program, task, run, read):
+            return research_invocation.invoke(run, lambda: launch(program, task, run), lambda: read(run))
     for value in (max_rounds, max_check_rounds):
         if value is not None and (type(value) is not int or value < 0):
             raise ValueError('Select nonnegative research/check allocations or leave them unallocated.')
@@ -430,11 +437,11 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     stage = "proposal-check"
                     store(str(directory.relative_to(root) / ("check-request-%04d.json" % ordinal)),
                           {"task": str(check_task), "run": str(check_run), "subjects": request['subjects']})
-                    checked, outcome = research_invocation.invoke(check_run,
-                        lambda: launch(stage, check_task, check_run),
-                        lambda: _check_delivery(check_run, check_task))
+                    checked, outcome = receive(stage, check_task, check_run,
+                        lambda current: _check_delivery(current, check_task))
                     if outcome['status'] != 'delivered':
                         return finish(stage=stage, **outcome)
+                    check_run = Path(outcome['host'])
                     store(str(directory.relative_to(root) / ("check-result-%04d.json" % ordinal)), checked)
                     resources.update(_check_resources(check_run, checked,
                         index_name="check-evidence-index-" + checked["binding"]["sha256"] + ".json"))
@@ -505,11 +512,11 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 stage = "lattice-proposal"
                 store(str(directory.relative_to(root) / "feedback-request.json"),
                       {"task": str(task), "run": str(next_run), "required_responses": required})
-                choice, outcome = research_invocation.invoke(next_run,
-                    lambda: launch(stage, task, next_run),
-                    lambda: study_handoff.read_lattice_decision(next_run, task=task))
+                choice, outcome = receive(stage, task, next_run,
+                    lambda current: study_handoff.read_lattice_decision(current, checkpoint=True, task=task))
                 if outcome['status'] != 'delivered':
                     return finish(stage=stage, **outcome)
+                next_run = Path(outcome['host'])
                 stage = "read_research_feedback"
                 answered = []
                 for obligation in required:
@@ -580,13 +587,15 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             store(str(directory.relative_to(root) / "proposal-check.json"), {
                 "task": str(task), "run": str(check_run), "completed_input": received})
             if not received:
-                checked, outcome = research_invocation.invoke(check_run,
-                    lambda: launch(stage, task, check_run),
-                    lambda: _check_delivery(check_run, task))
+                checked, outcome = receive(stage, task, check_run,
+                    lambda current: _check_delivery(current, task))
                 if outcome['status'] != 'delivered':
                     return finish(stage=stage, check_round=check_completed + 1, **outcome)
+                check_run = Path(outcome['host'])
             else:
                 checked = _check_delivery(check_run, task)
+                if checked is None:
+                    raise ValueError('The selected completed check has no committed report.')
             selected["checks"] = [str(check_run / "checks/report.json")]
             store(str(directory.relative_to(root) / "check-result.json"), checked)
             stage = "prepare_check_feedback"
@@ -595,14 +604,14 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             freeze_task(task, role="lattice_proposer", files=files)
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "lattice-proposal.json"), {"task": str(task), "run": str(next_run)})
-            def read_feedback():
-                if read_task(task) != read_task(next_run / "lattice/inputs"):
-                    raise ValueError("Check feedback did not consume its prepared research inputs.")
-                return study_handoff.reopen_check_feedback(next_run, candidate=proposal, checks=selected['checks'])
-            feedback, outcome = research_invocation.invoke(next_run,
-                lambda: launch(stage, task, next_run), read_feedback)
+            def read_feedback(current):
+                if study_handoff.read_lattice_decision(current, checkpoint=True, task=task) is None:
+                    return None
+                return study_handoff.reopen_check_feedback(current, candidate=proposal, checks=selected['checks'])
+            feedback, outcome = receive(stage, task, next_run, read_feedback)
             if outcome['status'] != 'delivered':
                 return finish(stage=stage, check_round=check_completed + 1, **outcome)
+            next_run = Path(outcome['host'])
             store(str(directory.relative_to(root) / "feedback.json"), feedback)
             run = next_run
             check_completed += 1

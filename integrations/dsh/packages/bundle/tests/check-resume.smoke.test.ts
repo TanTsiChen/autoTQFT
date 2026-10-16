@@ -14,7 +14,7 @@ const LAUNCH = join(ROOT, 'packages/bundle/lib/launch.js')
 const PYTHON = process.env.AUTOTQFT_PYTHON ?? 'python'
 beforeEach(async () => { await setImmediate() })
 
-it.each(['ordinary', 'lost-calculation-ack', 'committed-report'])('recovers an independent check: %s', mode => {
+it.each(['ordinary', 'lost-calculation-ack', 'committed-report', 'retryable-websocket'])('recovers an independent check: %s', mode => {
   const root = mkdtempSync(join(tmpdir(), 'autotqft-check-resume-'))
   const task = join(root, 'task'), original = join(root, 'original'), resumed = join(root, 'resumed')
   const python = (code: string, args: string[]) => spawnSync(PYTHON, ['-B', '-c', code, ...args], {
@@ -25,7 +25,8 @@ it.each(['ordinary', 'lost-calculation-ack', 'committed-report'])('recovers an i
     '--effort', '', '--no-tmux-check', '--dsh-patch', join(HERE, 'fixtures/mock-check-resume.patch.yml'),
     ...continued ? ['--resume-run', original] : ['--check-task', task]], {
     env: { ...process.env, AUTOTQFT_MOCK_RESUME: continued ? '1' : '0',
-      AUTOTQFT_MOCK_DROP_ACK: mode === 'ordinary' ? '0' : '1',
+      AUTOTQFT_MOCK_DROP_ACK: ['ordinary', 'retryable-websocket'].includes(mode) ? '0' : '1',
+      AUTOTQFT_MOCK_FAILURE: mode === 'retryable-websocket' ? 'websocket' : '',
       AUTOTQFT_MOCK_FINAL_REPORT: mode === 'committed-report' ? '1' : '0' },
     encoding: 'utf8', timeout: 110_000,
   })
@@ -37,6 +38,18 @@ it.each(['ordinary', 'lost-calculation-ack', 'committed-report'])('recovers an i
     expect(first.status, first.stderr.slice(-5000)).toBe(mode === 'committed-report' ? 0 : 1)
     const path = join(original, 'autotqft-dsh-run.json')
     const manifest = JSON.parse(readFileSync(path, 'utf8'))
+    if (mode === 'retryable-websocket') {
+      expect(manifest.body.terminal.state).toBe('failed')
+      expect(manifest.body.session.inference_failure).toMatchObject({ code: 'PI_AI_ERROR', retryable: true,
+        recovery: 'transient', cause: { kind: 'incomplete_response', transport: 'websocket', close_code: 1012 } })
+      expect(existsSync(join(original, 'session/contract-violations.json'))).toBe(false)
+      const pending = python('from autotqft.realization import research_invocation as inv, research_loop\n' +
+        'import sys\nroot,task=sys.argv[1:]\n' +
+        'value,outcome=inv.invoke(root,lambda:1,lambda:research_loop._check_delivery(root,task),.01)\n' +
+        'assert value is None and outcome["status"]=="research_pending",outcome\n' +
+        'assert outcome["failure"]["cause"]["close_code"]==1012,outcome', [original, task])
+      expect(pending.status, pending.stderr).toBe(0)
+    }
     if (mode === 'committed-report') {
       // The scientific commit survives an interrupted host finalization.
       manifest.body.terminal.state = 'failed'

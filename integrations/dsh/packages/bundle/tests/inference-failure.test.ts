@@ -83,3 +83,33 @@ assert previous['failure']['cause']['close_code']==1000
       PYTHONPATH: resolve(import.meta.dirname, '../../../../../prototype') } })
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
+
+it('validates shared failure fields at the actual Worker manifest boundary', () => {
+  const python = process.env.AUTOTQFT_PYTHON
+  if (!python) throw new Error('Set the qualified Python for the Worker contract.')
+  const failures: LlmFailure[] = [
+    { code: 'PI_AI_ERROR', message: 'WebSocket closed 1012', providerRetryAfterMs: 80 },
+    { code: 'SERVER', status: 503, message: 'Provider unavailable' },
+    { code: 'AUTH', status: 401, message: 'Private provider diagnostic' },
+    { code: 'QUOTA_EXCEEDED', message: 'Private provider diagnostic' },
+    { code: 'PI_AI_ERROR', message: 'Unknown provider cause' },
+  ]
+  const records = failures.map(failure => ({ ...inferenceFailure(failure),
+    recovery: inferenceFailure(failure).retryable ? 'transient' : 'operator_action_required' }))
+  execFileSync(python, ['-B', '-c', `
+import json,sys
+from pathlib import Path
+from autotqft.dshworker import Worker
+from autotqft.search import programs
+root=Path(programs.__file__).resolve().parents[4]
+manifest=json.loads((root/'integrations/dsh/contracts/examples/v4_s1_fake_provider.autotqft-dsh-run.json').read_bytes())
+worker=Worker('', 'finite-symmetry')
+for record in json.loads(sys.argv[1]):
+ manifest['body']['session']['inference_failure']=record
+ result=worker.dispatch('validate_run_manifest', {'manifest':manifest})
+ assert result['conforms'],result
+ record['raw_message']='Private diagnostic must not be retained'
+ assert not worker.dispatch('validate_run_manifest', {'manifest':manifest})['conforms']
+`, JSON.stringify(records)], { env: { ...process.env,
+    PYTHONPATH: resolve(import.meta.dirname, '../../../../../prototype') } })
+})

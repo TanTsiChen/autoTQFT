@@ -723,7 +723,8 @@ os._exit(19)
                 result = json.loads(printed.call_args.args[0])
                 self.assertEqual(result['status'], 'research_episode_completed' if code == 17 else 'host_interrupted')
                 self.assertEqual(status, 0 if code == 17 else 1)
-                self.assertEqual(study_handoff.read_lattice_decision(output/'proposal-run')['stop_kind'], 'complete_episode')
+                receiving = json.loads((output/'proposal-run/continuation.json').read_bytes())
+                self.assertEqual(study_handoff.read_lattice_decision(receiving['host'])['stop_kind'], 'complete_episode')
 
     def test_feedback_startup_failure_does_not_repeat_completed_roles(self):
         root = self.prepare()
@@ -733,6 +734,97 @@ os._exit(19)
         self.fail_role = None
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice', 'lattice'])
+
+    def test_initial_and_feedback_worker_context_survives_failed_retry_startup(self):
+        self.host = research_host.Host({**self.runtime, 'review_interval_seconds': .001}, launch=self.launch)
+        for feedback in (False, True):
+            with self.subTest(feedback=feedback):
+                self.calls.clear()
+                root = self.prepare('feedback-recovery') if feedback else self.root/'initial-recovery'
+                attempts, original = [], {}
+                def launch(program, task, run, **options):
+                    if program != 'lattice-proposal':
+                        return self.launch(program, task, run, **options)
+                    attempts.append(run)
+                    if len(attempts) in (2, 3):
+                        run.mkdir(parents=True)
+                        return 17
+                    worker = Worker(run, program, lattice_task=task, lattice_context=options.get('resume'))
+                    self.addCleanup(worker.close)
+                    if len(attempts) == 1:
+                        worker.dispatch('lattice-proposal.write', {'name': 'notes.md', 'text': 'Original unresolved question.'})
+                        worker.checkpoint()
+                        original['ledger'] = (run/'worker/ledger.json').read_bytes()
+                        research_host.store(run/'turn.json', {'kind': 'error', 'code': 'TRANSPORT', 'retryable': True})
+                        return 1
+                    self.assertEqual(options.get('resume'), attempts[0])
+                    restored = worker.dispatch('lattice-proposal.read', {'resource': 'drafts/notes.md'})
+                    self.assertEqual(restored['text'], 'Original unresolved question.')
+                    sources = worker.dispatch('lattice-proposal.describe', {})['decision_guidance']['required_sources']
+                    worker.dispatch('lattice-proposal.decide', {'action': 'stop', 'stop_kind': 'complete_episode',
+                        'reason': 'Receive the retained research without another scientific round.',
+                        'sources': sources or ['inputs/brief.md']})
+                    worker.checkpoint()
+                    return 0
+                def enter():
+                    host = research_host.Host(self.host.runtime, launch=launch)
+                    if feedback:
+                        return host.episode(root)
+                    return host.receive('lattice-proposal', self.root/'task', root,
+                        lambda run: study_handoff.read_lattice_decision(run, task=self.root/'task'))[1]
+                for count in (2, 3):
+                    self.assertEqual(enter()['status'], 'stage_incomplete')
+                    self.assertEqual(len(attempts), count)
+                result = enter()
+                self.assertEqual(result['status'], 'feedback_ready' if feedback else 'delivered', result)
+                self.assertEqual(result['feedback_run' if feedback else 'host'], str(attempts[-1]))
+                self.assertEqual((attempts[0]/'worker/ledger.json').read_bytes(), original['ledger'])
+                self.assertEqual(len(attempts), 4)
+                self.assertEqual(self.calls, ['numerical', 'comparison'] if feedback else [])
+
+    def test_missing_file_context_is_not_replaced_with_an_older_conversation(self):
+        root = self.prepare('lost-file-context')
+        previous = root/'hosts/numerical-0001'
+        research_host.store(previous/'native-session.json', {'session_id': 'older-context'})
+        current = root/'hosts/numerical-0002'
+        # turn/end is separate evidence that this invocation reached inference.
+        research_host.store(current/'turn.json', {'kind': 'error', 'code': 'AUTH'})
+        (root/'hosts/numerical-0003').mkdir()
+        calls = []
+        def launch(program, task, run, **options):
+            calls.append(options.get('resume'))
+            # The real adapter owns session validation; it cannot reconstruct
+            # this missing receipt by choosing an older conversation.
+            (options['resume']/'native-session.json').read_bytes()
+            self.fail('The lost context must not start another model.')
+        host = research_host.Host(self.runtime, launch=launch)
+        self.assertEqual(host.episode(root, follow=False)['status'], 'stage_incomplete')
+        self.assertEqual(calls, [current])
+
+    def test_startup_only_attempt_does_not_override_a_saved_research_pause(self):
+        root = self.prepare('paused-before-startup-failure')
+        original = root/'hosts/numerical-0001'
+        deadline = time.time() + 3600
+        research_host.store(original/'native-session.json', {'session_id': 'original-context'})
+        research_host.store(original/'pending.json', {'review_at': deadline, 'reason': 'Review the original job later.'})
+        (root/'hosts/numerical-0002').mkdir()
+        self.host.launch = lambda *a, **k: self.fail('A startup directory cannot shorten a research pause.')
+        result = self.host._files_role(root, 'numerical', [], 'Continue the same research.')
+        self.assertEqual(result['status'], 'research_pending')
+        self.assertEqual(result['review_at'], deadline)
+        self.assertEqual(result['host'], str(original))
+
+    def test_pre_session_signal_does_not_displace_the_original_file_context(self):
+        root = self.prepare('interrupted-startup')
+        original = root/'hosts/numerical-0001'
+        research_host.store(original/'native-session.json', {'session_id': 'original-context'})
+        research_host.store(root/'hosts/numerical-0002/turn.json', {'kind': 'interrupted'})
+        def launch(program, task, run, **options):
+            self.assertEqual(options.get('resume'), original)
+            return self.launch(program, task, run, **options)
+        self.host.launch = launch
+        result = self.host._files_role(root, 'numerical', list((root/'input').iterdir()), 'Continue original research.')
+        self.assertEqual(result['status'], 'delivered')
 
     def test_changed_original_is_rejected_at_continuation(self):
         root = self.prepare()

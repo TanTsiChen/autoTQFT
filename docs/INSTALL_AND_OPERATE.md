@@ -3205,6 +3205,17 @@ Restarting the caller or polling with `--once` preserves the allowance and wait.
 Unknown failures, authentication/input requirements and explicit interruption
 remain separate stops; accepted C commands continue independently.
 
+The same caller supervises initial lattice decisions, independent checks and
+check-feedback turns. Each receiving directory keeps `attempt-NNNN` invocations
+and its existing `continuation.json`; the returned `host` identifies the actual
+producer. Recovery resumes the original task, conversation and committed work.
+An unfinished check has no delivery yet; a changed committed report or input
+binding remains an evidence error. A completed report or decision can be received
+after a late launcher failure, while an explicit interruption stops routing.
+Operational retries do not consume another scientific research/check round.
+`Host.receive(..., retry_inference=True)` explicitly renews an exhausted Worker
+allowance after diagnosis; it uses the same supervisor as numerical episodes.
+
 The optional lattice-to-numerics caller is
 `python -m autotqft.realization.research_host --help`. It consumes a prepared
 lattice task or committed research decision, prepares target-blind physical

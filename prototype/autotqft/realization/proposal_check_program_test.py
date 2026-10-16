@@ -3,12 +3,14 @@ from autotqft.lattice.materials_test import fixture_file
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 from unittest.mock import patch
 
 from autotqft.backends import confined
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import lattice_research
+from autotqft.realization import research_host, research_invocation, research_loop
 from autotqft.realization.lattice_task import binding, json_text, read_scoped_check, read_task, freeze_task
 from autotqft.realization.proposal_check_program import prepare_check_task, reopen_check_run, read_check_product
 
@@ -35,6 +37,156 @@ class CheckRoleTest(unittest.TestCase):
                            'claim': 'Selected finite relation', 'scope': 'Supplied input only',
                            'findings': 'No complete independent calculation in this fixture.'}],
                           'phase_assessment': phase})
+
+    def test_delivery_discovery_distinguishes_absence_from_invalid_committed_evidence(self):
+        self.worker.checkpoint()
+        self.assertIsNone(research_loop._check_delivery(self.root/'run', self.root/'task'))
+        self.draft('report.json', self.report_draft())
+        self.call('report', report='report.json', checker='inputs/method.txt', evidence=['inputs/claim.json'])
+        self.worker.checkpoint()
+        self.assertIsNotNone(research_loop._check_delivery(self.root/'run', self.root/'task'))
+        fixture_file(self.root/'run/checks/report.json').write_bytes(b'{}')
+        (self.root/'run/turn.json').write_text('{"kind":"error","code":"TRANSPORT","retryable":true}')
+        value, outcome = research_invocation.invoke(self.root/'run', lambda: 1,
+            lambda: research_loop._check_delivery(self.root/'run', self.root/'task'))
+        self.assertIsNone(value)
+        self.assertEqual(outcome['status'], 'stage_incomplete')
+
+    def test_host_receives_same_check_with_bounded_recovery_and_original_materials(self):
+        for failure, expected_count in [
+            ({'code': 'PI_AI_ERROR', 'retryable': True, 'cause': {
+                'kind': 'incomplete_response', 'transport': 'websocket', 'close_code': 1012}}, 2),
+            ({'code': 'AUTH', 'retryable': False}, 1),
+            ({'code': 'QUOTA_EXCEEDED', 'retryable': False}, 1),
+            ({'code': 'PI_AI_ERROR', 'retryable': False}, 1),
+        ]:
+            with self.subTest(failure=failure):
+                calls = []
+                def launch(program, task, run, **options):
+                    calls.append(run)
+                    worker = Worker(run, program, check_task=task, check_context=options.get('resume'))
+                    if len(calls) == 1:
+                        worker.dispatch('proposal-check.write', {'name': 'retained.txt', 'text': 'Original unfinished work.'})
+                    else:
+                        self.assertEqual(options['resume'], calls[0])
+                        self.assertEqual(worker.check_session.material('drafts/retained.txt'), b'Original unfinished work.')
+                        worker.dispatch('proposal-check.write', {'name': 'report.json', 'text': self.report_draft()})
+                        worker.dispatch('proposal-check.report', {'report': 'report.json',
+                            'checker': 'inputs/method.txt', 'evidence': ['drafts/retained.txt']})
+                    worker.checkpoint()
+                    raw = (run/'worker/ledger.json').read_bytes()
+                    (run/'autotqft-dsh-run.json').write_text(json.dumps({'body': {
+                        'terminal': {'state': 'failed' if len(calls) == 1 else 'completed'},
+                        'session': {'worker_ledger_sha256': binding(raw)['sha256'],
+                                    'turn_end_kind': 'error' if len(calls) == 1 else 'completed',
+                                    **({'inference_failure': failure} if len(calls) == 1 else {})}}}))
+                    return 1 if len(calls) == 1 else 0
+                host = research_host.Host({'python': sys.executable, 'read_paths': [],
+                    'runtime_paths': [], 'review_interval_seconds': .001}, launch=launch)
+                delivery, outcome = host.receive('proposal-check', self.root/'task',
+                    self.root/('receiving-' + failure['code'] + '-' + str(expected_count)),
+                    lambda run: research_loop._check_delivery(run, self.root/'task'))
+                self.assertEqual(len(calls), expected_count)
+                self.assertEqual(outcome['status'], 'delivered' if expected_count == 2 else 'host_unavailable')
+                self.assertEqual(outcome['host'], str(calls[-1]))
+                self.assertEqual(delivery is not None, expected_count == 2)
+                if delivery is not None:
+                    self.assertEqual(delivery['report']['qualification'], 'required_separately')
+                    self.assertIsNone(research_loop._check_delivery(calls[0], self.root/'task'))
+
+    def test_startup_failures_preserve_check_context_and_delivery_source(self):
+        calls, originals = [], {}
+        def launch(program, task, run, **options):
+            calls.append((run, options.get('resume')))
+            if len(calls) in (2, 3):
+                run.mkdir(parents=True)
+                (run/'startup.log').write_text('Failed before starting the Worker.')
+                return 17
+            worker = Worker(run, program, check_task=task, check_context=options.get('resume'))
+            self.addCleanup(worker.close)
+            if len(calls) == 1:
+                worker.dispatch('proposal-check.write', {'name': 'notes.md', 'text': 'Original unfinished work.'})
+            else:
+                self.assertEqual(options.get('resume'), calls[0][0])
+                self.assertEqual(worker.check_session.material('drafts/notes.md'), b'Original unfinished work.')
+                worker.dispatch('proposal-check.write', {'name': 'report.json', 'text': self.report_draft()})
+                worker.dispatch('proposal-check.report', {'report': 'report.json',
+                    'checker': 'inputs/method.txt', 'evidence': ['drafts/notes.md']})
+            worker.checkpoint()
+            if len(calls) == 1:
+                originals['ledger'] = (run/'worker/ledger.json').read_bytes()
+                (run/'turn.json').write_text('{"kind":"error","code":"TRANSPORT","retryable":true}')
+            return 1 if len(calls) == 1 else 0
+        runtime = {'python': sys.executable, 'read_paths': [], 'runtime_paths': [], 'review_interval_seconds': .001}
+        root, task = self.root/'receiving', self.root/'task'
+        read = lambda run: research_loop._check_delivery(run, task)
+        for expected_count in (2, 3):
+            host = research_host.Host(runtime, launch=launch)
+            product, outcome = host.receive('proposal-check', task, root, read)
+            self.assertIsNone(product)
+            self.assertEqual(outcome['status'], 'stage_incomplete')
+            self.assertEqual(len(calls), expected_count)
+        host = research_host.Host(runtime, launch=launch)
+        product, outcome = host.receive('proposal-check', task, root, read)
+        self.assertEqual(outcome['status'], 'delivered')
+        self.assertEqual(outcome['host'], str(root/'attempt-0004'))
+        self.assertEqual([prior for _, prior in calls], [None, calls[0][0], calls[0][0], calls[0][0]])
+        self.assertEqual((calls[0][0]/'worker/ledger.json').read_bytes(), originals['ledger'])
+        # An unstarted attempt cannot hide an already committed product either.
+        (root/'attempt-0005').mkdir()
+        again, received = host.receive('proposal-check', task, root, read)
+        self.assertEqual(again, product)
+        self.assertEqual(received['host'], str(root/'attempt-0004'))
+        self.assertEqual(len(calls), 4)
+
+    def test_missing_or_invalid_latest_checkpoint_never_falls_back_to_old_work(self):
+        for defect in ('missing', 'malformed'):
+            with self.subTest(defect=defect):
+                root = self.root/defect
+                for ordinal in (1, 2):
+                    run = root/('attempt-%04d' % ordinal)
+                    worker = Worker(run, 'proposal-check', check_task=self.root/'task')
+                    self.addCleanup(worker.close)
+                    worker.checkpoint()
+                    research_host.store(run/'autotqft-dsh-run.json', {'body': {'session': {
+                        'worker_ledger_sha256': binding((run/'worker/ledger.json').read_bytes())['sha256']}}})
+                ledger = root/'attempt-0002/worker/ledger.json'
+                if defect == 'missing':
+                    ledger.unlink()
+                else:
+                    ledger.write_text('{')
+                (root/'attempt-0003').mkdir()
+                host = research_host.Host({'python': sys.executable, 'read_paths': [], 'runtime_paths': []},
+                    launch=lambda *a, **k: self.fail('Invalid retained work must not trigger fresh research.'))
+                with self.assertRaises((ValueError, FileNotFoundError)):
+                    host.receive('proposal-check', self.root/'task', root,
+                        lambda run: research_loop._check_delivery(run, self.root/'task'))
+
+    def test_worker_retry_exhaustion_and_corrupted_resume_do_not_launch_more_work(self):
+        calls = []
+        def launch(program, task, run, **options):
+            calls.append(run)
+            worker = Worker(run, program, check_task=task, check_context=options.get('resume'))
+            worker.dispatch('proposal-check.write', {'name': 'notes.md', 'text': 'Retained unfinished reasoning.'})
+            worker.checkpoint()
+            (run/'turn.json').write_text('{"kind":"error","code":"TRANSPORT","retryable":true}')
+            return 1
+        host = research_host.Host({'python': sys.executable, 'read_paths': [],
+            'runtime_paths': [], 'review_interval_seconds': .001}, launch=launch)
+        root = self.root/'bounded'
+        read = lambda run: research_loop._check_delivery(run, self.root/'task')
+        _, result = host.receive('proposal-check', self.root/'task', root, read)
+        self.assertEqual(result['status'], 'host_unavailable')
+        self.assertEqual(len(calls), 6)
+        self.assertEqual(result['inference_retry']['failures'], 6)
+        self.assertEqual(host.receive('proposal-check', self.root/'task', root, read)[1], result)
+        self.assertEqual(len(calls), 6)
+        # Explicit retry cannot bypass the original task/evidence binding.
+        fixture_file(calls[-1]/'checks/inputs/claim.json').write_bytes(b'changed')
+        with self.assertRaises(ValueError):
+            host.receive('proposal-check', self.root/'task', root, read, retry_inference=True)
+        self.assertEqual(len(calls), 7)
+        self.assertFalse((calls[-1]/'worker/ledger.json').exists())
 
     def test_recovery_keeps_drafts_completed_units_and_catalogue_order(self):
         self.draft('checker.txt', 'print(3 * 7)')

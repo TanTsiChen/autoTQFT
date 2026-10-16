@@ -288,6 +288,32 @@ supervise(step, state, follow=count > 0)
         self.assertEqual(outcome['status'], 'host_interrupted')
         self.assertTrue(outcome['delivery_available'])
 
+    def test_worker_and_file_failures_preserve_the_same_continuation_authority(self):
+        run = self.root/'equivalent-failure'; run.mkdir()
+        for failure in [
+            {'code': 'PI_AI_ERROR', 'retryable': True, 'retry_after_ms': 80,
+             'cause': {'kind': 'incomplete_response', 'transport': 'websocket', 'close_code': 1012}},
+            {'code': 'SERVER', 'status': 503, 'retryable': True},
+            {'code': 'AUTH', 'status': 401, 'retryable': False},
+            {'code': 'QUOTA_EXCEEDED', 'retryable': False},
+            {'code': 'PI_AI_ERROR', 'retryable': False},
+        ]:
+            with self.subTest(failure=failure), patch.object(invocation.time, 'time', return_value=1000):
+                (run/'turn.json').write_text(json.dumps({'kind': 'error', **failure}))
+                ordinary = invocation.returned(run, 1, .01)
+                (run/'turn.json').unlink()
+                (run/'autotqft-dsh-run.json').write_text(json.dumps({'body': {
+                    'terminal': {'state': 'failed'}, 'session': {
+                        'turn_end_kind': 'error', 'inference_failure': failure}}}))
+                self.assertEqual(invocation.returned(run, 1, .01), ordinary)
+                self.assertEqual(invocation.returned(run, 1, delivered=True)['status'], 'delivered')
+                self.assertEqual(invocation.returned(run, 130, delivered=True)['status'], 'host_interrupted')
+                (run/'pending.json').write_text('{"reason":"Review original work", "review_at":1010}')
+                pending = invocation.returned(run, 1, .01)
+                self.assertEqual(pending['status'], 'research_pending')
+                self.assertNotIn('failure', pending)
+                (run/'pending.json').unlink()
+
     def test_pending_survives_native_shutdown_failure_and_never_becomes_delivery(self):
         run = self.root / 'run'
         run.mkdir()

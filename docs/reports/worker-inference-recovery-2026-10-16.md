@@ -1,8 +1,11 @@
 # Worker inference recovery qualification
 
-Date: 2026-10-16  
-Issue: [#323](https://github.com/TanTsiChen/autoTQFT/issues/323)  
-Runtime source: `a02fc8bb2ad74da7bdabbce13e97b4d976b2ae5d`  
+Date: 2026-10-16
+
+Issue: [#323](https://github.com/TanTsiChen/autoTQFT/issues/323)
+
+Runtime source: `a02fc8bb2ad74da7bdabbce13e97b4d976b2ae5d`
+
 Base: `427dee5aaad3c632251c3b6d81db94f8da22a429`
 
 ## Finding and repaired responsibility
@@ -123,4 +126,3 @@ This qualification establishes operational recovery and check-to-lattice
 receiving under a bounded real-agent task. It does not qualify unrestricted
 scientific search, large numerical campaigns or a new topological model.
 Independent review and publication remain separate from these local tests.
-

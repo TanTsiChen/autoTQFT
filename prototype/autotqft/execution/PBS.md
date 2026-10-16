@@ -241,6 +241,12 @@ response, inspect the expected directory and the native queue. Uncertainty does
 not authorize another submission. A repeated name cannot overwrite or launch a
 second job.
 
+Request comparison uses the effective host authorization: an omitted
+`compute_hosts` means the original single compute host, and host spelling,
+list order or duplicate entries do not change that permission. Retained request
+bytes are not rewritten. A genuine permission or command/requirement change is
+still rejected under the original name.
+
 Explicit environment overrides apply only to the scientific child command.
 The wrapper retains its own utility search path and the scheduler's original
 job identity when writing the receipt. HUP, INT and TERM produce nonzero exits;
@@ -314,6 +320,24 @@ A lost control response returns `observation_unavailable`; a submitted
 directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost
 submission identity without submitting again or modifying the receipt.
+Native control failures include a bounded private diagnostic, separate from
+the scientific command's exit code. Submission stderr is retained in the
+original operational directory, so an interrupted client does not lose the
+reason for a refusal. A diagnostic alone does not prove an uncertain submission
+was rejected and never authorizes an automatic retry.
+
+If a scheduler query fails while the original directory remains readable,
+`job` returns `observation_unavailable` together with any validated
+`command_exit`, execution observation and output tail. Those facts remain
+usable for reading and assessing the original result; they do not establish
+the current allocation state or resource release. An unavailable observation
+cannot authorize placement adjustment. Site observation also keeps the
+independent occupancy probe available when a PBS query fails.
+The remote file-control boundary likewise retains bounded native startup or
+transport refusals without exposing the control argv. `research_pause` belongs
+to the calling host: saving its reason and next review time does not contact
+the remote file owner or PBS, and therefore remains available during an outage.
+That handoff neither accepts scientific results nor changes an existing job.
 Only selected execution facts and scientific log tails enter the tool result;
 the native scheduler comment, queued time, holds, resources (including `select`)
 and execution evidence are included so persistent waiting can be diagnosed.

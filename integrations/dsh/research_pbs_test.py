@@ -292,6 +292,59 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(again['status'], 'completed')
         self.assertEqual(len(self.submissions()), 1)
 
+    def test_existing_single_host_command_reenters_with_explicit_default_grant(self):
+        self.files.write('work.py', 'print("retained command")\n')
+        submit = pbs.submit
+        def original_single_host(*args, **options):
+            options.pop('compute_hosts')
+            return submit(*args, **options)
+        with patch.object(pbs, 'submit', side_effect=original_single_host):
+            self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(self.wait('original')['status'], 'completed')
+        request = self.files.pool/'original/request.json'
+        original = request.read_bytes()
+        self.assertNotIn('compute_hosts', json.loads(original))
+        repeated = Files(self.config).run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(repeated['status'], 'completed')
+        self.assertEqual(request.read_bytes(), original)
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_completed_output_remains_available_through_scheduler_outage(self):
+        self.files.write('work.py', "from pathlib import Path\nPath('result.txt').open('x').write('original result')\nprint('result ready')\n")
+        self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(self.wait('original')['status'], 'completed')
+        path = self.root/'pbs-bin/qstat'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "qstat: cannot connect to server" >&2\nexit 150\n')
+        observed = Files(self.config).job('original')
+        self.assertEqual(observed['status'], 'observation_unavailable')
+        self.assertEqual(observed['command_exit']['exit_code'], 0)
+        self.assertIn('result ready', observed['output_tail'])
+        self.assertIn('cannot connect', observed['control_error']['message'])
+        self.assertEqual(Files(self.config).job()['jobs'], [observed])
+        self.assertEqual(Files(self.config).read('result.txt')['text'], 'original result')
+        delivered = Files(self.config).finish('result.txt')
+        self.assertEqual(Path(delivered['file']).read_text(), 'original result')
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_submission_diagnostic_survives_reentry_without_authorizing_retry(self):
+        self.files.write('work.py', 'print("must not execute")\n')
+        path = self.root/'pbs-bin/qsub'
+        path.write_text('#!'+sys.executable+'\nfrom pathlib import Path\nimport sys\n'
+            'root=Path(__file__).parent.parent\n'
+            '(root/"attempted").open("a").write("x")\n'
+            'print("qsub: Unknown queue synthetic_missing_queue",file=sys.stderr)\nsys.exit(150)\n')
+        failed = self.files.run('original', 'work.py', 64*1024**2, 1)
+        self.assertEqual(failed['status'], 'observation_unavailable')
+        self.assertEqual(failed['control_operation'], 'submit')
+        self.assertEqual(failed['control_error']['exit_code'], 150)
+        self.assertIn('Unknown queue', failed['control_error']['message'])
+        for result in (Files(self.config).job('original'),
+                       Files(self.config).run('original', 'work.py', 64*1024**2, 1)):
+            self.assertEqual(result['status'], 'submission_unknown')
+            self.assertIn('Unknown queue', result['submission_diagnostic'])
+        self.assertEqual((self.root/'attempted').read_text(), 'x')
+        self.assertFalse((self.files.pool/'original/exit.json').exists())
+
     def test_other_workspace_and_changed_submission_are_not_reused(self):
         self.files.write('work.py', 'print("done")\n')
         self.files.run('control', 'work.py', 64*1024**2, 1)
@@ -622,6 +675,44 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertEqual(files.site('alternate')['physical_occupancy']['status'], 'observation_unavailable')
         self.assertEqual(len(self.calls('qsub')), 1)
 
+    def test_site_failure_retains_native_cause_and_independent_occupancy(self):
+        probe = self.root/'observe'
+        probe.write_text('#!'+sys.executable+'\nprint("independent occupancy observation")\n')
+        probe.chmod(0o700)
+        path = self.root/'pbs-bin/qstat'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "qstat: Unknown queue synthetic_missing_queue" >&2\nexit 150\n')
+        observed = Files({**self.config, 'pbs_observer': str(probe)}).site('alternate')
+        self.assertEqual(observed['status'], 'observation_unavailable')
+        self.assertEqual(observed['control_operation'], 'site')
+        self.assertEqual(observed['control_error']['exit_code'], 150)
+        self.assertIn('Unknown queue', observed['control_error']['message'])
+        self.assertEqual(observed['physical_occupancy']['exit_code'], 0)
+        self.assertIn('independent occupancy', observed['physical_occupancy']['stdout'])
+        self.assertFalse(self.calls('qsub'))
+
+    def test_native_stop_refusal_keeps_reason_and_original_job(self):
+        self.run_job()
+        path = self.root/'pbs-bin/qdel'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "qdel: Unauthorized Request" >&2\nexit 159\n')
+        result = self.files.job('original', stop=True)
+        self.assertEqual(result['status'], 'observation_unavailable')
+        self.assertEqual(result['control_operation'], 'stop')
+        self.assertEqual(result['control_error']['exit_code'], 159)
+        self.assertIn('Unauthorized Request', result['control_error']['message'])
+        self.assertEqual(self.files.job('original')['status'], 'waiting')
+        self.assertFalse((self.files.pool/'original/stop.json').exists())
+        self.assertEqual(len(self.calls('qsub')), 1)
+
+    def test_unavailable_scheduler_does_not_authorize_adjustment(self):
+        self.run_job()
+        path = self.root/'pbs-bin/qstat'
+        path.write_text('#!/bin/sh\nprintf "%s\\n" "qstat: cannot connect to server" >&2\nexit 150\n')
+        result = self.files.job('original', destination='alternate')
+        self.assertEqual(result['status'], 'observation_unavailable')
+        self.assertIn('cannot connect', result['control_error']['message'])
+        self.assertFalse(self.calls('qalter'))
+        self.assertEqual(len(self.calls('qsub')), 1)
+
     def test_occupancy_wrapper_runs_with_its_file_owner_despite_remote_pbs(self):
         probe = self.root/'owner-observer'
         probe.write_text('#!'+sys.executable+'\nprint("owner-local wrapper observation")\n')
@@ -722,6 +813,22 @@ class PBSRecoveryTest(unittest.TestCase):
         self.assertEqual(list(receive.iterdir()), [])
         self.assertEqual(len(self.calls('qsub')), 1)
         self.assertEqual(len(self.calls('qalter')), 1)
+        # A subsequent controller must still receive the original result when
+        # PBS observation fails; command completion does not prove allocation release.
+        (self.root/'pbs-bin/qstat').write_text(
+            '#!/bin/sh\nprintf "%s\\n" "qstat: cannot connect to server" >&2\nexit 150\n')
+        outage = call('job', name='original')
+        self.assertEqual(outage['status'], 'observation_unavailable')
+        self.assertEqual(outage['command_exit']['exit_code'], 0)
+        self.assertIn('cannot connect', outage['control_error']['message'])
+        self.assertNotIn('exit_code', outage)
+        self.assertEqual(call('read', path='once.txt')['text'], 'original physical input')
+        call('write', path='report.md', text='Original result retained; scheduler observation unavailable.')
+        received = call('finish', report='report.md', files=['once.txt'])
+        self.assertEqual(Path(received['files']['once.txt']['file']).read_text(), 'original physical input')
+        self.assertEqual(len(self.calls('qsub')), 1)
+        self.assertEqual(len(self.calls('qalter')), 1)
+        self.assertFalse(self.calls('qdel'))
 
 
 if __name__ == '__main__':

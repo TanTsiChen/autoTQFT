@@ -244,8 +244,8 @@ class Files:
         try:
             facts = pbs.observe(cluster)
         except (OSError, subprocess.SubprocessError) as error:
-            return {'destination': destination, 'status': 'observation_unavailable',
-                    'error_type': type(error).__name__}
+            facts = {'status': 'observation_unavailable', 'control_operation': 'site',
+                     'control_error': pbs.control_error(error)}
         result = {'destination': destination, **facts,
                   'physical_occupancy': {'status': 'unknown',
                      'message': 'PBS observations alone do not show non-PBS computations.'}}
@@ -261,7 +261,7 @@ class Files:
                     'stdout': observed.stdout[-16000:], 'stderr': observed.stderr[-4000:]}
             except (OSError, subprocess.SubprocessError) as error:
                 result['physical_occupancy'] = {'status': 'observation_unavailable',
-                                              'error_type': type(error).__name__}
+                                              'control_error': pbs.control_error(error)}
         return result
 
     def pbs_cluster(self, destination=None):
@@ -319,13 +319,15 @@ class Files:
         result.update(name=name, script=request['command'][-1],
                       requirements={k: request[k] for k in ('memory_bytes', 'threads', 'walltime_seconds')})
         result['submitted_destination'] = next((key for key, host in self.pbs_hosts.items()
-                                                if host == request['compute_host']), None)
+                                                if host.lower().split('.')[0]
+                                                == request['compute_host'].lower().split('.')[0]), None)
         effective = facts.get('requested_host') or facts.get('execution', {}).get('hostname')
         result['destination'] = next((key for key, host in self.pbs_hosts.items()
                                       if effective and host.lower().split('.')[0]
                                       == effective.lower().split('.')[0]), None)
         for key in ('comment', 'queued_at', 'hold_types', 'queue', 'execution_host',
-                    'execution_vnode', 'started_at', 'adjustment_error'):
+                    'execution_vnode', 'started_at', 'adjustment_error',
+                    'control_operation', 'control_error', 'submission_diagnostic', 'message'):
             if facts.get(key) is not None:
                 result[key] = facts[key]
         for key in ('resources', 'usage'):
@@ -346,11 +348,7 @@ class Files:
 
     def pause(self, reason, review_after_seconds=None):
         """Return control without delivering science or changing any command."""
-        delay = self.review_seconds if review_after_seconds is None else review_after_seconds
-        if (not isinstance(reason, str) or not reason.strip() or isinstance(delay, bool)
-                or not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay <= 0):
-            raise ValueError('Supply a reason/next action and a finite positive review interval.')
-        return {'reason': reason, 'review_at': time.time() + delay}
+        return pause(reason, review_after_seconds, default_seconds=self.review_seconds)
 
     def finish(self, report, files=()):
         source = self.path(report)
@@ -376,11 +374,22 @@ class Files:
         return result
 
 
+def pause(reason, review_after_seconds=None, *, default_seconds=300):
+    """A host handoff needs no remote files, scheduler or computation."""
+    delay = default_seconds if review_after_seconds is None else review_after_seconds
+    if (not isinstance(reason, str) or not reason.strip() or isinstance(delay, bool)
+            or not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay <= 0):
+        raise ValueError('Supply a reason/next action and a finite positive review interval.')
+    return {'reason': reason, 'review_at': time.time() + delay}
+
+
 def control_unavailable(name, operation, error):
     """A control failure leaves the original execution identity intact."""
+    from autotqft.execution import pbs
     return {'name': name, 'status': 'observation_unavailable',
-            'control_operation': operation, 'error_type': type(error).__name__,
-            'message': 'Inspect this original job again when control access returns; do not resubmit under a new name.'}
+            'control_operation': operation, 'control_error': pbs.control_error(error),
+            'message': 'Inspect the native diagnostic and original job; resolve configuration or access '
+                       'as needed. An uncertain submission must not be repeated under a new name.'}
 
 
 def remote_call(config, operation, arguments):
@@ -391,6 +400,8 @@ def remote_call(config, operation, arguments):
     Remote grants and confinement remain with that file owner. The local
     workspace holds selected completed text, never a mirrored state workspace.
     """
+    if operation == 'pause':
+        return pause(**arguments, default_seconds=config.get('review_interval_seconds', 300))
     remote = config['remote']
     command = remote['command']
     if (not isinstance(command, list) or not command
@@ -406,8 +417,11 @@ def remote_call(config, operation, arguments):
             raise RuntimeError('Remote file control timed out. Inspect the original files and job '
                                'when access returns; do not replace an uncertain submission.') from None
         if process.returncode and not process.stdout.strip():
+            detail = process.stderr[-4000:].strip()
             raise RuntimeError(f'Remote file control unavailable (exit {process.returncode}). '
-                               'Inspect the original job when access returns.')
+                               + (f'Native diagnostic: {detail}\n' if detail else '')
+                               + 'Resolve control access and inspect the original job; '
+                               'an uncertain submission must not be repeated.')
         value = json.loads(process.stdout)
         if process.returncode or 'error' in value:
             raise RuntimeError(value.get('error', process.stderr or 'Remote file control failed.'))

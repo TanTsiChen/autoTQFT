@@ -1,0 +1,17 @@
+Verdict: SURVIVES-OPEN, with PROVED-IN-CASES progress.
+
+The report proves c_min(D(C₂ⁿ)) = 8⌈n/5⌉ for 1 ≤ n ≤ 15. In particular, neither holomorphic VOA at c = 16 permits a faithful anomaly-free C₂¹¹ action. The proposed upper bound holds for every n.
+
+The continuation excludes rank 16 for seven Niemeier lattice VOAs: D₂₄, A₂¹², A₄⁶, A₆⁴, A₈³, A₁₂², and A₂₄. For A₂¹², an exhaustive check of elementary subgroups in a Sylow 2-subgroup of 2.M₁₂, combined with a proved component-orbit bound, gives rank at most 15. Every Niemeier VOA admits rank 13, making the maxima exactly 13 for A₆⁴, A₁₂², and A₂₄. Actions permuting the E₈³ factors also have maximum rank 15; the inner-action bound obtained here is only 18.
+
+Every elementary binary subgroup of the Monster is anomaly-free, and verified rank-15 examples exist. A global Monster rank-16 exclusion was not established. Seventeen Niemeier cases and other c = 24 holomorphic VOAs remain unresolved here. No action killing the law was found. The first unresolved minimum is still
+
+24 ≤ c_min(D(C₂¹⁶)) ≤ 32.
+
+The full binary anomaly is detected by restriction to all cyclic subgroups, including type III; checking only generators is insufficient. For p = 3, the maximum anomaly-free ranks at c = 8 and 16 are four and eight.
+
+Novelty: NO-PRIOR-FOUND / unresolved, not a certified priority claim. The report records inspected sources, targeted searches, and access failures. A universal theorem would determine exact minimal chiral central charges for an unbounded family of modular categories. The current finite cases are useful consequences of known classifications with explicit anomaly arguments; they do not establish a universal binary or prime-dependent rank law.
+
+The exact arithmetic, finite-group enumeration, six rational modular-relaxation certificates, and source-archive checks pass in instrMCPdev. The 15-page PDF compiles with resolved references. The modular relaxations remain necessary finite conditions and imply no VOA existence.
+
+Deliverables: B905_DECISION.tex and results/B905_DECISION.pdf; scripts/; results/, including c24_checks.json, verification logs, archived papers, and the search log. TODO.md is updated.

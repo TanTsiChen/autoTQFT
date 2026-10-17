@@ -1,0 +1,21 @@
+No flagship qualifies. Thirteen cards were audited:
+
+B901 — Unresolved: commuting projectors imply trivial higher charges; existing evidence is the known center theorem.
+B902 — Refuted: a realized Ising/double product passes the complete spin-permutation test but has tau_8=0, violating the published stoquastic criterion.
+B903 — Known false: double semion defeats conjugate-pair stoquasticity.
+B904 — Refuted by a published VOA: D(C2^5) has c_min=8 while a lattice needs central charge at least 16.
+B905 — Unresolved: c_min(D(C2^n))=8 ceil(n/5); established here from cited results for n<=10.
+B906 — Refuted: D(C2^6) has c_min=16>8.
+B907 — Corollary: holomorphic completion preserves central charge.
+B908 — Corollary: cyclic gauging gives the m^2 rank floor and equality characterization.
+B909 — Known false: finite-depth soft gates evade anyon-permutation detection.
+B910 — Known false: the order-20 dihedral double has an obstructed C2 anyon action.
+B911 — Refuted: two D(C3) layers have no boundary invariant under diagonal electric-magnetic C2 symmetry.
+B912 — Unresolved: condensability does not establish existence of a continuous critical point.
+B913 — Unresolved: extended Haagerup passes both tested spectral conditions despite noninteger dimensions.
+
+Best remaining candidate: B905. It would determine the minimal chiral edge central charge for every binary gauge order. No prior exact formula was found in the logged searches, but Scholar was blocked. The all-n upper bound and the first ten minima are supported; the general lower bound is not. Most likely kill: an anomaly-free C2^11 action on either holomorphic c=16 VOA, which would give c=16 instead of the predicted 24.
+
+CARDS.md contains proofs, specialization audits, source logs and coverage limits. Results include 166 group records, 206 explicit cocycles, 1,851 electric-wall records, products, fiber products and three exotic-center controls. Checks passed in instrMCPdev. Nonabelian groups through order 60 were not exhaustively enumerated. FLAGSHIP.tex was deliberately not created.
+
+Stoquasticity is kept separate from general sign-free simulation; recent work constructs sign-free simulations of twisted doubles without making them stoquastic.

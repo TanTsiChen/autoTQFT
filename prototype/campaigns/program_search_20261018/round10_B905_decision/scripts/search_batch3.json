@@ -1,0 +1,14 @@
+[
+ ["arxiv", "arxiv_pointed", "ti:\"Orbifolds of pointed vertex\""],
+ ["arxiv", "arxiv_rank_monster", "all:\"Monster\" AND all:\"rank\" AND all:\"abelian\""],
+ ["arxiv", "arxiv_moonshine_elementary", "all:\"moonshine\" AND all:\"elementary\""],
+ ["openalex", "sporadic_p_ranks", "\"sporadic\" \"p-rank\""],
+ ["openalex", "monster_two_rank", "\"Monster\" \"2-rank\""],
+ ["openalex", "monster_elementary_exact", "\"Monster\" \"elementary abelian 2-subgroups\""],
+ ["arxiv", "arxiv_lam_shimakura_elementary", "(au:Lam OR au:Shimakura) AND (all:\"elementary\" OR all:\"orbifold\")"],
+ ["arxiv", "arxiv_anomaly_binary", "all:\"anomalies\" AND all:\"elementary abelian\""],
+ ["arxiv", "arxiv_kawasetsu_classification", "au:Kawasetsu AND (all:\"classification\" OR all:\"genus\" OR all:\"reconstruction\")"],
+ ["openalex", "lie_2_rank_exact", "\"2-ranks\" \"Lie\""],
+ ["openalex", "nilpotent_subgroups_monster", "\"Monster\" \"fifteen\""],
+ ["arxiv", "arxiv_min_bound", "all:\"central charge\" AND (all:\"rank bound\" OR all:\"minimal realization\" OR all:\"five-eighths\")"]
+]

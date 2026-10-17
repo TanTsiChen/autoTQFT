@@ -1,0 +1,6 @@
+- [x] Read the supplied decision and write the early final message.
+- [x] Verify E8 and central-charge-sixteen ranks for p = 5 and 7, including full anomalies.
+- [x] Test the general odd-prime formulation and explain the coding comparison.
+- [x] Audit the specified mathematics and physics literature with archived sources and a search log.
+- [x] Write B905_GENERAL.tex with precise conjectures and a sober significance assessment.
+- [x] Run reproducibility checks in instrMCPdev and finalize the short final message.

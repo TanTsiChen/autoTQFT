@@ -1,0 +1,74 @@
+{
+  "saved_fiber_records": 723,
+  "max_power": 1000,
+  "A13_commuting_triple_sectors": [
+    {
+      "parity": [
+        0,
+        0,
+        0
+      ],
+      "count": 1280
+    },
+    {
+      "parity": [
+        0,
+        0,
+        1
+      ],
+      "count": 1040
+    },
+    {
+      "parity": [
+        0,
+        1,
+        0
+      ],
+      "count": 1040
+    },
+    {
+      "parity": [
+        0,
+        1,
+        1
+      ],
+      "count": 1040
+    },
+    {
+      "parity": [
+        1,
+        0,
+        0
+      ],
+      "count": 1040
+    },
+    {
+      "parity": [
+        1,
+        0,
+        1
+      ],
+      "count": 1040
+    },
+    {
+      "parity": [
+        1,
+        1,
+        0
+      ],
+      "count": 1040
+    },
+    {
+      "parity": [
+        1,
+        1,
+        1
+      ],
+      "count": 1040
+    }
+  ],
+  "all_saved_exact_checks": true,
+  "rank_formula": "(64^m+7*52^m)/2 for every m>=1 follows from the independently enumerated 8 parity sectors",
+  "limits": "Largest dimensions and invertible groups for arbitrary m use the case derivations in fiber_derivations.txt; huge groups are not enumerated.",
+  "GAP_fiber_m2": "rank=11512, g=32, b=100, N=20 independently computed"
+}

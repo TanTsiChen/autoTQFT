@@ -1,0 +1,1 @@
+{"cost":6,"dimension_histogram":[[1,2],[4,2],[5,4],[6,1],[10,5],[15,10],[20,16],[24,5],[30,14],[40,7],[60,6],[120,2]],"family":"electric_wall","global_dimension":86400,"parent":"S6","rank":74,"realization":"(Vec_S6)^S5; Fun(S6/S5); local child D(S5)","subgroup_order":120,"subgroup_record":"Double_S5"}

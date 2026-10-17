@@ -1,0 +1,13 @@
+{
+  "engine": "Tectonic 0.15.0",
+  "release_archives": [
+    {
+      "url": "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.15.0/tectonic-0.15.0-aarch64-apple-darwin.tar.gz",
+      "sha256": "24bd46566fa30d41101848405e9cbc4645edb92d8f857c9d21262174fb70cd33"
+    }
+  ],
+  "ordinary_pdflatex_attempt": "timed out at 25 seconds",
+  "isolated_miktex_attempt": "timed out at 20 seconds",
+  "initial_tectonic_attempt": "macro Vec conflicted with amsmath; renamed Vect",
+  "final_route": "official bundle subset, temporary cache, no personal configuration changes"
+}

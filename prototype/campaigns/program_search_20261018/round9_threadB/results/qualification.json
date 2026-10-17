@@ -1,0 +1,172 @@
+{
+  "decision": "NO_FLAGSHIP",
+  "cards": [
+    {
+      "card": "B901",
+      "novelty": "RELATED",
+      "validity": "UNRESOLVED",
+      "primary_sources": [
+        "results/literature/thermal_cp.pdf",
+        "results/literature/higher_boundary.pdf",
+        "results/literature/higher_witt.pdf",
+        "results/literature/gauss2025.pdf"
+      ],
+      "initial_query_response": "results/literature/B901_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B902",
+      "novelty": "RELATED",
+      "validity": "REFUTED_USING_PUBLISHED_STOQUASTIC_CRITERION",
+      "primary_sources": [
+        "results/literature/sign2020.pdf",
+        "results/literature/gauss2025.pdf",
+        "results/literature/witt.pdf",
+        "results/literature/sign2025.pdf"
+      ],
+      "initial_query_response": "results/literature/B902_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B903",
+      "novelty": "KNOWN_FALSE",
+      "validity": "REFUTED",
+      "primary_sources": [
+        "results/literature/sign2020.pdf",
+        "results/literature/sign2025.pdf"
+      ],
+      "initial_query_response": "results/literature/B903_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B904",
+      "novelty": "COROLLARY_REFUTATION",
+      "validity": "REFUTED",
+      "primary_sources": [
+        "results/literature/e8.pdf",
+        "results/literature/abelian_voa.pdf"
+      ],
+      "initial_query_response": "results/literature/B904_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B905",
+      "novelty": "NO_PRIOR_FOUND_LIMITED",
+      "validity": "UNRESOLVED_PROVED_N_LE_10",
+      "primary_sources": [
+        "results/literature/e8.pdf",
+        "results/literature/smallc.pdf",
+        "results/literature/e8frames.pdf",
+        "results/literature/hkl.pdf",
+        "results/literature/triply.pdf",
+        "results/literature/codes_survey.pdf",
+        "results/literature/abelian_voa.pdf",
+        "results/literature/reconstruction.pdf"
+      ],
+      "initial_query_response": "results/literature/B905_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B906",
+      "novelty": "COROLLARY_REFUTATION",
+      "validity": "REFUTED",
+      "primary_sources": [
+        "results/literature/smallc.pdf",
+        "results/literature/e8frames.pdf",
+        "results/literature/e8.pdf",
+        "results/literature/hkl.pdf"
+      ],
+      "initial_query_response": "results/literature/B906_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B907",
+      "novelty": "COROLLARY",
+      "validity": "PROVED_BY_EXTENSION_THEOREM",
+      "primary_sources": [
+        "results/literature/hkl.pdf"
+      ],
+      "initial_query_response": "results/literature/B907_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B908",
+      "novelty": "COROLLARY",
+      "validity": "STANDARD_GAUGING_DERIVATION",
+      "primary_sources": [
+        "results/literature/bbcgw.pdf",
+        "results/literature/reconstruction.pdf"
+      ],
+      "initial_query_response": "results/literature/B908_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B909",
+      "novelty": "KNOWN_FALSE",
+      "validity": "REFUTED_BY_PUBLISHED_CIRCUIT",
+      "primary_sources": [
+        "results/literature/soft2025.pdf"
+      ],
+      "initial_query_response": "results/literature/B909_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B910",
+      "novelty": "KNOWN_FALSE",
+      "validity": "REFUTED_BY_PUBLISHED_H3_OBSTRUCTION",
+      "primary_sources": [
+        "results/literature/bbcgw.pdf"
+      ],
+      "initial_query_response": "results/literature/B910_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B911",
+      "novelty": "RELATED",
+      "validity": "REFUTED",
+      "primary_sources": [
+        "results/literature/symcond.pdf",
+        "results/literature/bbcgw.pdf"
+      ],
+      "initial_query_response": "results/literature/B911_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B912",
+      "novelty": "RELATED",
+      "validity": "UNRESOLVED",
+      "primary_sources": [
+        "results/literature/transition2025.pdf",
+        "results/literature/symcond.pdf"
+      ],
+      "initial_query_response": "results/literature/B912_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    },
+    {
+      "card": "B913",
+      "novelty": "RELATED",
+      "validity": "UNRESOLVED",
+      "primary_sources": [
+        "results/literature/sign2020.pdf",
+        "results/literature/gauss2025.pdf",
+        "results/literature/extended_haagerup.pdf",
+        "results/literature/haagerup.pdf",
+        "results/literature/asaeda_haagerup.pdf",
+        "results/literature/sign2025.pdf"
+      ],
+      "initial_query_response": "results/literature/B913_arxiv.html",
+      "exact_scope": "See the per-card section and gauntlet in CARDS.md; no blanket survivor grade."
+    }
+  ],
+  "counts": {
+    "drawn": 13,
+    "refuted": 7,
+    "dropped_as_corollaries": 2,
+    "unresolved": 4
+  },
+  "strongest_remaining": "B905",
+  "smallest_unresolved_by_this_audit": "An anomaly-free C2^11 action on V_E8+E8 or V_D16+; equivalent to a c=16 realization of D(C2^11).",
+  "reason_not_promoted": "The universal lower bound is not cleared beyond known code/lattice constructions; the first c=16 non-frame-preserving action search is incomplete.",
+  "novelty_caution": "NO_PRIOR_FOUND is a bounded search outcome, not a priority claim; Scholar was blocked.",
+  "finished_utc": "2026-10-17T07:42:25.279357+00:00"
+}

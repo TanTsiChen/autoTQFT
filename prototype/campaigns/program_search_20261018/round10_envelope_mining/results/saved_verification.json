@@ -1,0 +1,28 @@
+{
+  "verified_utc": "2026-10-17T08:25:03.950299+00:00",
+  "category_records": 4836,
+  "families": {
+    "Rep": 1081,
+    "Double": 1081,
+    "WZW": 89,
+    "pointed": 1695,
+    "twisted_cyclic": 528,
+    "twisted_elementary": 144,
+    "Tambara_Yamagami": 198,
+    "near_group": 1,
+    "TY_center": 11,
+    "Haagerup": 2,
+    "Haagerup_center": 1,
+    "Asaeda_Haagerup": 1,
+    "extended_Haagerup": 3,
+    "extended_Haagerup_center": 1
+  },
+  "immutable_input_hashes": 32,
+  "counterexamples": {
+    "B1005": "9 > 3; anisotropy checked, Morita classification is cited input",
+    "B1007": "8 > 4; rational modular S checked",
+    "B1009": "4 > 2; 4000 dimension multisets independently checked",
+    "B1012": "SU(2)_3: 40 > 32; also original SU(2)_11: 104 > 96; exact field-degree and charge formulas"
+  },
+  "scope": "Exact dimension identities, positive maxima, recorded twist orders, saved counterexample certificates. Existence and Morita classification remain cited inputs; this is not a construction of F/R symbols."
+}

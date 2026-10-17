@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "E8_order3": [
+    {
+      "anomaly_mod3": 0,
+      "fixed_dim": 86,
+      "adjoint_trace": 5,
+      "count": 2240
+    },
+    {
+      "anomaly_mod3": 1,
+      "fixed_dim": 80,
+      "adjoint_trace": -4,
+      "count": 1920
+    },
+    {
+      "anomaly_mod3": 1,
+      "fixed_dim": 134,
+      "adjoint_trace": 77,
+      "count": 240
+    },
+    {
+      "anomaly_mod3": 2,
+      "fixed_dim": 92,
+      "adjoint_trace": 14,
+      "count": 2160
+    }
+  ],
+  "semispin32_max_rank_without_z": 10,
+  "semispin48_max_rank_without_z": 14,
+  "output": "results/exact_checks.json"
+}

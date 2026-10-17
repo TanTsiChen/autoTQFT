@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "environment": "instrMCPdev",
+  "card_count": 13,
+  "flagship_created": false,
+  "final_message_characters": 2222,
+  "results_sha256": {
+    "results/binary_twisted_doubles.json": "bbab7b5f5d7781d9567dbcd9c30fb9aa40ef8fc8246f4098863d29c7061a1d6c",
+    "results/chiral_controls.json": "8960985544c6936a51e84505245b768570626744fda51d61d1189a5098bd5a96",
+    "results/cyclic_twisted_doubles.json": "74506b209f09fceb672d4efdc655fa6a0f45a4ce00be22e801fb0a6fe1018895",
+    "results/exact_test_run.json": "9447f6eebd895c4f020e402516cdb1cd1c1f758d526c2c7a08bfb5e2cf4cd4a0",
+    "results/exotic_controls.json": "33d55ed55a6b03fd29da41bb7cb142788d6858cd6a4689a18dd8a0568dd0ecc7",
+    "results/groups.json": "33560a36c3a451ee6c0ad6d0a5779f251c0dd4abe001ff51317481c9e83f01e2",
+    "results/products_and_walls.json": "c00bdb6f98016671e448cd9fc7e49260083aa2274b1dab80b9a20a5ba6ce1c55",
+    "results/qualification.json": "4e5b7cee23252e53c6c4be7fe3a46597805c5944d105081a633eb5aac6ee1fdf",
+    "results/spin_certificates.json": "81d75c42d3f9b806522d6121766899100f2e23e6697104b1acedfe09b6bed2f7",
+    "results/symmetric_boundary.json": "9a61a934983ad8e8e3e7f43d1cd0623714d5f0a8d8d1ace59c2191f2c6f8ab9c",
+    "results/voa_bounds.json": "157364a375de7842c3cadbd98426f705b233468eb9baec3cebc11916d76e09aa"
+  }
+}

@@ -1,0 +1,14 @@
+- [x] Audit the supplied round-9 evidence and search the relevant literature; record coverage limits and failed searches.
+- [x] Check the equivalence and the central-charge-eight lower bound.
+- [x] Resolve the central-charge-sixteen rank-eleven exclusion, including full binary anomalies.
+- [x] Check central-charge-twenty-four constructions and elementary abelian subgroups; explicitly delimit uncompleted global exclusions.
+- [x] Prove the central-charge-eight/sixteen ternary cases and assess significance.
+- [x] Finish and verify B905_DECISION.tex, scripts, and reproducible results.
+- [x] Write final_message.md early in the continuation.
+- [x] Rerun the three saved verification scripts in instrMCPdev; retain their scoped results.
+- [x] Extend c = 24 exclusions to the six Niemeier root systems built only from even-rank A factors, including an exhaustive Sylow-2 check of 2.M12.
+- [x] Audit remaining c = 24 Niemeier and Monster cases; document the seven full Niemeier exclusions, E8^3 partial bounds, and unresolved global question.
+- [x] Repair exact rational reconstruction for the exploratory (c, n) = (32, 21) modular relaxation; retain the limitation to necessary finite conditions.
+- [x] Prove the universal Niemeier rank-13 construction and exact maxima 13 for A6^4, A12^2, and A24.
+- [x] Build and inspect the 15-page PDF, fix the Vec macro collision and overflowing lines, and record the reproducible toolchain.
+- [x] Finalize the significance and novelty verdict, update the search log, and verify final_message.md is under 3,500 characters.

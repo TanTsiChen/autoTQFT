@@ -1,0 +1,6 @@
+[
+  ["openalex", "gls_sporadic_table_followup", "classification finite simple groups number 3 5.6.1 ranks sporadic"],
+  ["openalex", "monster_rank_gls_followup", "\"Monster\" \"2-rank\" \"15\""],
+  ["openalex", "gls_book_followup", "The Classification of the Finite Simple Groups Number 3"],
+  ["arxiv", "niemeier_autgroup_followup", "all:Niemeier AND (all:automorphism OR all:abelian)"]
+]

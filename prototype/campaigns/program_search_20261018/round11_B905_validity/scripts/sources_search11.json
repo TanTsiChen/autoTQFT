@@ -1,0 +1,10 @@
+[
+ ["openalex_rank_monster_late", "https://api.openalex.org/works?search=%22Monster%22%20%22rank%22%20%22fifteen%22&per-page=15"],
+ ["openalex_rank_monster2", "https://api.openalex.org/works?search=%222-rank%22%20%22sporadic%22&per-page=30"],
+ ["arxiv_monster_rank", "https://export.arxiv.org/api/query?search_query=all:Monster%20AND%20all:%22elementary%20abelian%22&max_results=30"],
+ ["wilson_old_host", "https://www.maths.qmul.ac.uk/~raw/fsgs_files/fsgs077.pdf"],
+ ["wilson_wayback", "https://web.archive.org/cdx/search/cdx?url=www.maths.qmul.ac.uk/~raw/fsgs_files/spor.pdf&output=json&filter=statuscode:200&filter=mimetype:application/pdf&collapse=digest"],
+ ["smith_pubs", "https://homepages.math.uic.edu/~smiths/papers/"],
+ ["ronan_smith_discovery", "https://api.openalex.org/works?search=Ronan%20Smith%20geometries%20sporadic%20groups%20subgroups&per-page=10"],
+ ["ivanov_shpectorov_geometry", "https://arxiv.org/pdf/math/9410220"]
+]

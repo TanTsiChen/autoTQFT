@@ -1,0 +1,37 @@
+You are a finite group theorist and VOA expert. You have computing: write code only in this directory, and use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`, then `python`). Network access is enabled: use it for the literature, and you may pip-install packages into a local venv or with `--target` inside this directory (for example `mmgroup`, Seysen's package for computing in the Monster).
+
+This is the VALIDITY round for candidate B905, the five-eighths law:
+
+  c_min(D(C2^n)) = 8⌈n/5⌉,
+
+equivalently: a holomorphic VOA of central charge c has a faithful anomaly-free C2^n action only if n ≤ 5c/8.
+
+Inputs, read-only, are in inputs/: the decide report B905_DECISION.tex, its final message, scripts/ and results/.
+- **Proved for n ≤ 15:** c = 8 and c = 16 are fully settled.
+- **At c = 24:** seven Niemeier VOAs are excluded at rank 16; the exact maximum is 13 for A6^4, A12^2 and A24.
+- **For C2^r**, the full anomaly is detected by cyclic restrictions.
+
+KEY OBSERVATION from the report. In V♮ both Monster involution classes are cyclically anomaly-free: the twisted weights are 1/2 for 2A and 1 for 2B. Hence EVERY elementary abelian 2-subgroup of the Monster acts anomaly-free on V♮. So B905 at c = 24 for V♮ is EQUIVALENT to: the 2-rank m_2(M) of the Monster is at most 15. Meierfrankenfeld–Shpectorov exhibit elementary abelian subgroups of order 2^15 (Ab_5 in P_A = 2^{10+16}).
+
+TASKS. Rigor over breadth. Write the final message early and update it often.
+
+1. Determine m_2(Monster) EXACTLY, from primary sources:
+   - the Gorenstein–Lyons–Solomon, The Classification of the Finite Simple Groups, Number 3, table of sporadic p-ranks;
+   - the ATLAS;
+   - Meierfrankenfeld–Shpectorov, "Maximal 2-local subgroups of the Monster and Baby Monster" (users.math.msu.edu/users/meierfra/Preprints/2monster/);
+   - Wilson's book, and the Dietrich–Lee–Popiel maximal-subgroups paper (arXiv:2304.14646);
+   - the 2-local geometry literature (Ronan–Smith, Ivanov).
+   If m_2(M) ≥ 16, B905 is KILLED by V♮. Give the explicit subgroup, verify it (with mmgroup if feasible) and state the corrected law.
+   Also double-check the anomaly claim for 2A: does the 2A-twisted V♮-module have L0-spectrum in (1/2)Z, so that it is anomaly-free? Check this against Huang/Höhn, the Lam–Yamauchi 2A-orbifold, and Carnahan's "51 constructions" (arXiv:1707.02954), which defines anomaly-free via the twisted-module weight t/n².
+2. Check the remaining c = 24 holomorphic VOAs for an anomaly-free C2^16:
+   - the remaining Niemeier lattice VOAs, including V_Leech, where the sign group Hom(Λ, Z2) gives only totally singular subspaces of Λ/2Λ, which have dimension at most 12; combine it with lifts of −1 and other automorphisms;
+   - the other Schellekens VOAs, using their automorphism groups (Betsumiya–Lam–Shimakura, "Automorphism groups and uniqueness of holomorphic VOAs of central charge 24", arXiv:2203.15992).
+   Find any anomaly-free 2^16, or give the strongest exclusion possible.
+3. Check c = 32 consistency where cheap: the prediction is rank ≤ 20. Examples are the Barnes–Wall lattice VOA and its Z2-orbifold (arXiv:1310.6832), and V_{E8}^{⊗4}.
+
+Deliverables, written in this directory:
+- B905_VALIDITY.tex, with the verdict KILLED (give the exact counterexample and the corrected statement) / SURVIVES (state the c = 24 status exactly).
+- Scripts, and results/; keep papers in results/literature/.
+- final_message.md, under 3,000 characters.
+
+Honesty rules: cite exact theorem and table numbers; never state m_2(M) from memory without a primary source; a failed search is unresolved.

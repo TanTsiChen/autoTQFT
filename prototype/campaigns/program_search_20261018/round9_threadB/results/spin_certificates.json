@@ -1,0 +1,82 @@
+{
+  "B902": {
+    "category": "I_1 x I_3 x I_5 x I_7 x D(C8)^5",
+    "center_justification": "Ising Witt classes form Z/16, with [I_m]=m[I_1]; sum m=16. See DMNO Section 6.4.",
+    "dimension_squared_multiplicities": [
+      17456955392,
+      17179869184,
+      16911433728,
+      17179869184,
+      17439916032,
+      17179869184,
+      16911433728,
+      17179869184,
+      17456431104,
+      17179869184,
+      16911433728,
+      17179869184,
+      17439916032,
+      17179869184,
+      16911433728,
+      17179869184
+    ],
+    "global_dimension": 274877906944,
+    "minimum_C8_mask_power_in_this_family": 5,
+    "permutation_cycles": {
+      "1": 32768,
+      "2": 8896512,
+      "4": 205258752,
+      "8": 29360128,
+      "16": 5368709120
+    },
+    "physical_conclusion": "Violates the necessary stoquastic Gauss-sum positivity condition in Seo et al.; no assertion about general SSE sign-freeness.",
+    "rank": 86973087744,
+    "spin_multiplicities": [
+      5612257280,
+      5368709120,
+      5398069248,
+      5368709120,
+      5603328000,
+      5368709120,
+      5398069248,
+      5368709120,
+      5612224512,
+      5368709120,
+      5398069248,
+      5368709120,
+      5603328000,
+      5368709120,
+      5398069248,
+      5368709120
+    ],
+    "tau8": 0,
+    "twist_denominator": 16,
+    "unweighted_traces": {
+      "1": "32768",
+      "16": "86973087744",
+      "2": "17825792",
+      "4": "838860800",
+      "8": "1073741824"
+    }
+  },
+  "B903": {
+    "double_semion_twists": [
+      "1",
+      "1",
+      "i",
+      "-i"
+    ],
+    "permutation_spectrum": false,
+    "tau2": 0
+  },
+  "P_unmasked": {
+    "rank": 81,
+    "traces": {
+      "1": "1",
+      "16": "81",
+      "2": "17",
+      "4": "25",
+      "8": "1"
+    }
+  }
+}

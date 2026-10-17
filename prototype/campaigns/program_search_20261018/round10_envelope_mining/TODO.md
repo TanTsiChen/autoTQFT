@@ -1,0 +1,9 @@
+- [x] Inspect prior cards, reserved candidates, and the two amplification failures.
+- [x] Build an exact, provenance-tracked category corpus and coverage manifest (4,836 realized presentations; missing invariants and scope gaps explicit).
+- [x] Mine extrema outside the reserved FPdim/rank and multiplicity-budget pairs (6,760 certified pair frontiers, plus exact integer-b² triples).
+- [x] Draw at least twelve distinct cards with explicit significance gates.
+- [x] Run and save network novelty checks before candidate-specific exact tests.
+- [x] Test surviving cards, including products, fiber products, and condensations (all mixed products of the tested factors certified).
+- [x] Update CARDS.md and reproduction documentation with final qualification decisions.
+- [x] Apply the FLAGSHIP.tex gate: no card qualifies, so no flagship file is written.
+- [x] Write final_message.md early and update it with the final dispositions, under 4,000 characters.

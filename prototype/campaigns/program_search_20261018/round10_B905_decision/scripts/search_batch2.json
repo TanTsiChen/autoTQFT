@@ -1,0 +1,14 @@
+[
+ ["arxiv", "arxiv_equiv", "ti:\"Equivalence Relations on Vertex Operator\""],
+ ["arxiv", "arxiv_orbifold_lattice", "ti:\"Non-abelian orbifolds of lattice\""],
+ ["arxiv", "arxiv_monster_anomaly", "ti:\"moonshine anomaly\""],
+ ["arxiv", "arxiv_elementary", "ti:\"Elementary abelian subgroups\""],
+ ["arxiv", "arxiv_yu", "au:\"Jun Yu\" AND all:\"abelian\""],
+ ["openalex", "monster_2rank", "Monster 2-rank"],
+ ["openalex", "semispin_2rank", "2-ranks compact Lie groups semispin"],
+ ["openalex", "monster_elementary2", "Griess elementary abelian 2 Monster"],
+ ["openalex", "rank_bound_anomaly", "rank bound anomaly free symmetry chiral conformal field theory"],
+ ["arxiv", "arxiv_minimal", "all:\"minimal\" AND all:\"central charge\" AND (au:Rayhaun OR au:Tener OR au:Gannon OR au:Kawasetsu)"],
+ ["arxiv", "arxiv_anomaly_voa", "all:\"anomaly\" AND (all:\"vertex operator\" OR all:\"moonshine\")"],
+ ["openalex", "liu_title", "Binary divisible codes of maximum dimension"]
+]

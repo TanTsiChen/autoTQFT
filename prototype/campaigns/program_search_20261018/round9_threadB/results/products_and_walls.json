@@ -1,0 +1,896 @@
+{
+  "magnetic_condensations": [
+    {
+      "name": "Q8/Z(Q8)",
+      "algebra_dimension": 2,
+      "parent": {
+        "order": 8,
+        "Rep_rank": 5,
+        "double_rank": 22,
+        "exponent": 4,
+        "element_order_histogram": {
+          "1": 1,
+          "4": 6,
+          "2": 1
+        },
+        "T_cycle_counts": {
+          "1": 8,
+          "4": 3,
+          "2": 1
+        },
+        "derived_order": 2,
+        "max_cyclic_electric_subgroup_order": 2,
+        "B908_electric_rank_floor": 4,
+        "tau_n_formula": "|G| sum_{d|n} number_of_elements_of_order_d; positive for every n",
+        "selected_electric_walls": [
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 2,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 4,
+            "child_DH_rank": 4,
+            "normal": true
+          },
+          {
+            "subgroup_order": 8,
+            "algebra_dimension": 1,
+            "child_DH_rank": 22,
+            "normal": true
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 2,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 1,
+            "algebra_dimension": 8,
+            "child_DH_rank": 1,
+            "normal": true
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 2,
+            "child_DH_rank": 16,
+            "normal": true
+          }
+        ]
+      },
+      "child": {
+        "order": 4,
+        "Rep_rank": 4,
+        "double_rank": 16,
+        "exponent": 2,
+        "element_order_histogram": {
+          "1": 1,
+          "2": 3
+        },
+        "T_cycle_counts": {
+          "1": 4,
+          "2": 6
+        },
+        "derived_order": 1,
+        "max_cyclic_electric_subgroup_order": 2,
+        "B908_electric_rank_floor": 4,
+        "tau_n_formula": "|G| sum_{d|n} number_of_elements_of_order_d; positive for every n",
+        "selected_electric_walls": [
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 2,
+            "child_DH_rank": 4,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 2,
+            "child_DH_rank": 4,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 2,
+            "child_DH_rank": 4,
+            "normal": true
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 1,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 1,
+            "algebra_dimension": 4,
+            "child_DH_rank": 1,
+            "normal": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Q8^2/diagonal_C2",
+      "algebra_dimension": 2,
+      "parent": {
+        "order": 64,
+        "Rep_rank": 25,
+        "double_rank": 484,
+        "exponent": 4,
+        "element_order_histogram": {
+          "1": 1,
+          "4": 60,
+          "2": 3
+        },
+        "T_cycle_counts": {
+          "1": 64,
+          "4": 96,
+          "2": 18
+        },
+        "derived_order": 4,
+        "max_cyclic_electric_subgroup_order": 2,
+        "B908_electric_rank_floor": 4,
+        "tau_n_formula": "|G| sum_{d|n} number_of_elements_of_order_d; positive for every n",
+        "selected_electric_walls": [
+          {
+            "subgroup_order": 64,
+            "algebra_dimension": 1,
+            "child_DH_rank": 484,
+            "normal": true
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 16,
+            "child_DH_rank": 16,
+            "normal": true
+          }
+        ]
+      },
+      "child": {
+        "order": 32,
+        "Rep_rank": 17,
+        "double_rank": 184,
+        "exponent": 4,
+        "element_order_histogram": {
+          "1": 1,
+          "4": 12,
+          "2": 19
+        },
+        "T_cycle_counts": {
+          "1": 32,
+          "4": 6,
+          "2": 64
+        },
+        "derived_order": 2,
+        "max_cyclic_electric_subgroup_order": 2,
+        "B908_electric_rank_floor": 4,
+        "tau_n_formula": "|G| sum_{d|n} number_of_elements_of_order_d; positive for every n",
+        "selected_electric_walls": [
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 8,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 8,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 8,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 8,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 32,
+            "algebra_dimension": 1,
+            "child_DH_rank": 184,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 8,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 4,
+            "algebra_dimension": 8,
+            "child_DH_rank": 16,
+            "normal": true
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 2,
+            "algebra_dimension": 16,
+            "child_DH_rank": 4,
+            "normal": false
+          },
+          {
+            "subgroup_order": 1,
+            "algebra_dimension": 32,
+            "child_DH_rank": 1,
+            "normal": true
+          }
+        ]
+      }
+    }
+  ],
+  "fiber_products_checked": [
+    {
+      "k": 1,
+      "order": 6,
+      "Rep_rank": 3,
+      "double_rank": 8,
+      "exponent": 6,
+      "element_order_histogram": {
+        "1": 1,
+        "2": 3,
+        "3": 2
+      },
+      "T_cycle_counts": {
+        "1": 3,
+        "2": 1,
+        "3": 1
+      },
+      "derived_order": 3,
+      "max_cyclic_electric_subgroup_order": 2,
+      "B908_electric_rank_floor": 4,
+      "tau_n_formula": "|G| sum_{d|n} number_of_elements_of_order_d; positive for every n",
+      "selected_electric_walls": [
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 3,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 3,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 6,
+          "algebra_dimension": 1,
+          "child_DH_rank": 8,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 3,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 2,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 1,
+          "algebra_dimension": 6,
+          "child_DH_rank": 1,
+          "normal": true
+        }
+      ]
+    },
+    {
+      "k": 2,
+      "order": 18,
+      "Rep_rank": 6,
+      "double_rank": 44,
+      "exponent": 6,
+      "element_order_histogram": {
+        "1": 1,
+        "2": 9,
+        "3": 8
+      },
+      "T_cycle_counts": {
+        "1": 6,
+        "2": 1,
+        "3": 12
+      },
+      "derived_order": 9,
+      "max_cyclic_electric_subgroup_order": 2,
+      "B908_electric_rank_floor": 4,
+      "tau_n_formula": "|G| sum_{d|n} number_of_elements_of_order_d; positive for every n",
+      "selected_electric_walls": [
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 9,
+          "algebra_dimension": 2,
+          "child_DH_rank": 81,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 6,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 6,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 6,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 6,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 18,
+          "algebra_dimension": 1,
+          "child_DH_rank": 44,
+          "normal": true
+        },
+        {
+          "subgroup_order": 1,
+          "algebra_dimension": 18,
+          "child_DH_rank": 1,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 9,
+          "child_DH_rank": 4,
+          "normal": false
+        }
+      ]
+    },
+    {
+      "k": 3,
+      "order": 54,
+      "Rep_rank": 15,
+      "double_rank": 368,
+      "exponent": 6,
+      "element_order_histogram": {
+        "1": 1,
+        "2": 27,
+        "3": 26
+      },
+      "T_cycle_counts": {
+        "1": 15,
+        "2": 1,
+        "3": 117
+      },
+      "derived_order": 27,
+      "max_cyclic_electric_subgroup_order": 2,
+      "B908_electric_rank_floor": 4,
+      "tau_n_formula": "|G| sum_{d|n} number_of_elements_of_order_d; positive for every n",
+      "selected_electric_walls": [
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 27,
+          "algebra_dimension": 2,
+          "child_DH_rank": 729,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 54,
+          "algebra_dimension": 1,
+          "child_DH_rank": 368,
+          "normal": true
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 3,
+          "algebra_dimension": 18,
+          "child_DH_rank": 9,
+          "normal": true
+        },
+        {
+          "subgroup_order": 2,
+          "algebra_dimension": 27,
+          "child_DH_rank": 4,
+          "normal": false
+        },
+        {
+          "subgroup_order": 1,
+          "algebra_dimension": 54,
+          "child_DH_rank": 1,
+          "normal": true
+        }
+      ]
+    },
+    {
+      "k": 4,
+      "order": 162,
+      "Rep_rank": 42,
+      "double_rank": 3284,
+      "exponent": 6,
+      "element_order_histogram": {
+        "1": 1,
+        "2": 81,
+        "3": 80
+      },
+      "T_cycle_counts": {
+        "1": 42,
+        "2": 1,
+        "3": 1080
+      },
+      "derived_order": 81,
+      "max_cyclic_electric_subgroup_order": 2,
+      "B908_electric_rank_floor": 4,
+      "tau_n_formula": "|G| sum_{d|n} number_of_elements_of_order_d; positive for every n",
+      "selected_electric_walls": [
+        {
+          "subgroup_order": 81,
+          "algebra_dimension": 2,
+          "child_DH_rank": 6561,
+          "normal": true
+        },
+        {
+          "subgroup_order": 162,
+          "algebra_dimension": 1,
+          "child_DH_rank": 3284,
+          "normal": true
+        }
+      ]
+    }
+  ],
+  "symbolic_families": {
+    "fiber": "F_k = C3^k semidirect C2 (simultaneous inversion); |F_k|=2*3^k; rank D(F_k)=(9^k+7)/2 for all k>=1.",
+    "magnetic": "Q8^k / diagonal C2: roots of x^2=1 number (2^k+6^k)/2. Both parent and child have positive untwisted Gauss sums.",
+    "mask": "For P=I1 I3 I5 I7, P x D(C8)^k has root-cycle spectrum iff k>=5; its tau8 remains zero for all k.",
+    "walls": "For conjugation H<=G, the fusion wall (Vec_G)^H is Morita equivalent to Vec_(G semidirect H), and the inner semidirect product is G x H. Its center is D(G) x D(H). This is not an assertion that the wall fusion rings coincide."
+  },
+  "high_powers_exact": [
+    {
+      "k": 1,
+      "fiber_order": 6,
+      "fiber_double_rank": 8,
+      "Q8_power_roots2": 2,
+      "diagonal_quotient_roots2": 4,
+      "mask_rank": 5184,
+      "mask_cycle8": -92
+    },
+    {
+      "k": 2,
+      "fiber_order": 18,
+      "fiber_double_rank": 44,
+      "Q8_power_roots2": 4,
+      "diagonal_quotient_roots2": 20,
+      "mask_rank": 331776,
+      "mask_cycle8": -2688
+    },
+    {
+      "k": 5,
+      "fiber_order": 486,
+      "fiber_double_rank": 29528,
+      "Q8_power_roots2": 32,
+      "diagonal_quotient_roots2": 3904,
+      "mask_rank": 86973087744,
+      "mask_cycle8": 29360128
+    },
+    {
+      "k": 10,
+      "fiber_order": 118098,
+      "fiber_double_rank": 1743392204,
+      "Q8_power_roots2": 1024,
+      "diagonal_quotient_roots2": 30233600,
+      "mask_rank": 93386641873154605056,
+      "mask_cycle8": 140596750866972672
+    },
+    {
+      "k": 25,
+      "fiber_order": 1694577218886,
+      "fiber_double_rank": 358948993845926294385128,
+      "Q8_power_roots2": 33554432,
+      "diagonal_quotient_roots2": 14215144014981627904,
+      "mask_rank": 115607063109182750365721163525409106047002476544,
+      "mask_cycle8": 178405828665445406640698455800480864013385728
+    },
+    {
+      "k": 100,
+      "fiber_order": 1030755041464022662072922259531242545404215044002,
+      "fiber_double_rank": 132806994437937384669390661017889813414616726326697247987287480869546245450651091497192349522004,
+      "Q8_power_roots2": 1267650600228229401496703205376,
+      "diagonal_quotient_roots2": 326659311750035453048345133579028910268571855237111261071650097885496922341376,
+      "mask_rank": 336110761079360429639505036958984053232008144811637388899648243704942877724445559858376270964715407337344028815515363923774007237108353799938836861563231058651955726075522271418515456,
+      "mask_cycle8": 518689446110124119814050982951165798226880335686513394696870918860654595032728940832828095593087556172260127842402379609280943393329951025587234132360441534176755872133537041743872
+    }
+  ]
+}

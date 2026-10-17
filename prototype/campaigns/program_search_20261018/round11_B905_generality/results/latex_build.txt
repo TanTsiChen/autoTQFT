@@ -1,0 +1,41 @@
+note: "version 2" Tectonic command-line interface activated
+note: Running TeX ...
+warning: B905_GENERAL.tex:336: Underfull \hbox (badness 2376) in paragraph at lines 335--336
+warning: B905_GENERAL.tex:526: Underfull \hbox (badness 1253) in paragraph at lines 514--526
+warning: B905_GENERAL.tex:625: Underfull \hbox (badness 10000) in paragraph at lines 625--625
+warning: B905_GENERAL.tex:631: Underfull \hbox (badness 2717) in paragraph at lines 628--631
+warning: B905_GENERAL.tex:634: Underfull \hbox (badness 2376) in paragraph at lines 632--634
+warning: B905_GENERAL.tex:641: Underfull \hbox (badness 8038) in paragraph at lines 640--641
+warning: B905_GENERAL.tex:641: Underfull \hbox (badness 10000) in paragraph at lines 640--641
+warning: B905_GENERAL.tex:644: Underfull \hbox (badness 10000) in paragraph at lines 642--644
+warning: B905_GENERAL.tex:644: Underfull \hbox (badness 8094) in paragraph at lines 644--644
+warning: B905_GENERAL.tex:648: Underfull \hbox (badness 10000) in paragraph at lines 648--648
+warning: B905_GENERAL.tex:649: Underfull \hbox (badness 10000) in paragraph at lines 649--649
+warning: B905_GENERAL.tex:652: Underfull \hbox (badness 5245) in paragraph at lines 650--652
+warning: B905_GENERAL.tex:658: Underfull \hbox (badness 3826) in paragraph at lines 657--658
+warning: B905_GENERAL.tex:663: Underfull \hbox (badness 3098) in paragraph at lines 662--663
+warning: B905_GENERAL.tex:666: Underfull \hbox (badness 2781) in paragraph at lines 664--666
+warning: B905_GENERAL.tex:666: Underfull \hbox (badness 10000) in paragraph at lines 664--666
+note: Rerunning TeX because "B905_GENERAL.out" changed ...
+warning: B905_GENERAL.tex:336: Underfull \hbox (badness 2376) in paragraph at lines 335--336
+warning: B905_GENERAL.tex:526: Underfull \hbox (badness 1253) in paragraph at lines 514--526
+warning: B905_GENERAL.tex:625: Underfull \hbox (badness 10000) in paragraph at lines 625--625
+warning: B905_GENERAL.tex:631: Underfull \hbox (badness 2717) in paragraph at lines 628--631
+warning: B905_GENERAL.tex:634: Underfull \hbox (badness 2376) in paragraph at lines 632--634
+warning: B905_GENERAL.tex:641: Underfull \hbox (badness 8038) in paragraph at lines 640--641
+warning: B905_GENERAL.tex:641: Underfull \hbox (badness 10000) in paragraph at lines 640--641
+warning: B905_GENERAL.tex:644: Underfull \hbox (badness 10000) in paragraph at lines 642--644
+warning: B905_GENERAL.tex:644: Underfull \hbox (badness 8094) in paragraph at lines 644--644
+warning: B905_GENERAL.tex:648: Underfull \hbox (badness 10000) in paragraph at lines 648--648
+warning: B905_GENERAL.tex:649: Underfull \hbox (badness 10000) in paragraph at lines 649--649
+warning: B905_GENERAL.tex:652: Underfull \hbox (badness 5245) in paragraph at lines 650--652
+warning: B905_GENERAL.tex:658: Underfull \hbox (badness 3826) in paragraph at lines 657--658
+warning: B905_GENERAL.tex:663: Underfull \hbox (badness 3098) in paragraph at lines 662--663
+warning: B905_GENERAL.tex:666: Underfull \hbox (badness 2781) in paragraph at lines 664--666
+warning: B905_GENERAL.tex:666: Underfull \hbox (badness 10000) in paragraph at lines 664--666
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `results/B905_GENERAL.log` (15.38 KiB)
+note: Writing `results/B905_GENERAL.pdf` (137.76 KiB)
+note: Writing `results/B905_GENERAL.out` (3.35 KiB)
+note: Writing `results/B905_GENERAL.aux` (6.17 KiB)

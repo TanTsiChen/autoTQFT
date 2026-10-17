@@ -1,0 +1,13 @@
+[
+ ["lam_yamauchi", "https://arxiv.org/pdf/math/0312164"],
+ ["chen_ranks", "https://arxiv.org/pdf/1307.1932"],
+ ["adl", "https://arxiv.org/pdf/2303.02364"],
+ ["wilson_fsgs", "https://webspace.maths.qmul.ac.uk/r.a.wilson/fsgs.html"],
+ ["wilson_pubs", "https://webspace.maths.qmul.ac.uk/r.a.wilson/publications.html"],
+ ["gls_archive_search", "https://archive.org/advancedsearch.php?q=title%3A%28classification+finite+simple+groups%29&output=json"],
+ ["wilson_springer", "https://link.springer.com/content/pdf/10.1007/978-1-84800-988-2.pdf"],
+ ["ronan_smith_geometry", "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/9A59C2190510BA565CB66D24C0D4B34C/S144678870003603Xa.pdf/div-class-title-sporadic-group-geometries-and-the-action-of-involutions-div.pdf"],
+ ["smith_home", "https://homepages.math.uic.edu/~smiths/"],
+ ["openalex_bw", "https://api.openalex.org/works?search=Barnes%20Wall%20orbifold%20anomaly&per-page=10"],
+ ["openalex_ivanov_monster", "https://api.openalex.org/works?search=Ivanov%20Monster%20geometry%20elementary%20abelian&per-page=10"]
+]

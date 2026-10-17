@@ -1,0 +1,110 @@
+[
+  {
+    "group": "C3",
+    "stretch": 1,
+    "rank": 6,
+    "d": "3/2 + sqrt(13)/2",
+    "D": "9*sqrt(13)/2 + 39/2",
+    "ring_axioms": true,
+    "category_status": "known cyclic HI family"
+  },
+  {
+    "group": "C3",
+    "stretch": 2,
+    "rank": 6,
+    "d": "3 + sqrt(10)",
+    "D": "18*sqrt(10) + 60",
+    "ring_axioms": true,
+    "category_status": "not constructed; bare ring only"
+  },
+  {
+    "group": "C3",
+    "stretch": 3,
+    "rank": 6,
+    "d": "9/2 + sqrt(85)/2",
+    "D": "27*sqrt(85)/2 + 255/2",
+    "ring_axioms": true,
+    "category_status": "not constructed; bare ring only"
+  },
+  {
+    "group": "C5",
+    "stretch": 1,
+    "rank": 10,
+    "d": "5/2 + sqrt(29)/2",
+    "D": "25*sqrt(29)/2 + 145/2",
+    "ring_axioms": true,
+    "category_status": "known cyclic HI family"
+  },
+  {
+    "group": "C5",
+    "stretch": 2,
+    "rank": 10,
+    "d": "5 + sqrt(26)",
+    "D": "50*sqrt(26) + 260",
+    "ring_axioms": true,
+    "category_status": "not constructed; bare ring only"
+  },
+  {
+    "group": "C5",
+    "stretch": 3,
+    "rank": 10,
+    "d": "15/2 + sqrt(229)/2",
+    "D": "75*sqrt(229)/2 + 1145/2",
+    "ring_axioms": true,
+    "category_status": "not constructed; bare ring only"
+  },
+  {
+    "group": "C7",
+    "stretch": 1,
+    "rank": 14,
+    "d": "7/2 + sqrt(53)/2",
+    "D": "49*sqrt(53)/2 + 371/2",
+    "ring_axioms": true,
+    "category_status": "known cyclic HI family"
+  },
+  {
+    "group": "C7",
+    "stretch": 2,
+    "rank": 14,
+    "d": "7 + 5*sqrt(2)",
+    "D": "490*sqrt(2) + 700",
+    "ring_axioms": true,
+    "category_status": "not constructed; bare ring only"
+  },
+  {
+    "group": "C7",
+    "stretch": 3,
+    "rank": 14,
+    "d": "21/2 + sqrt(445)/2",
+    "D": "147*sqrt(445)/2 + 3115/2",
+    "ring_axioms": true,
+    "category_status": "not constructed; bare ring only"
+  },
+  {
+    "group": "C9",
+    "stretch": 1,
+    "rank": 18,
+    "d": "9/2 + sqrt(85)/2",
+    "D": "81*sqrt(85)/2 + 765/2",
+    "ring_axioms": true,
+    "category_status": "known cyclic HI family"
+  },
+  {
+    "group": "C9",
+    "stretch": 2,
+    "rank": 18,
+    "d": "9 + sqrt(82)",
+    "D": "162*sqrt(82) + 1476",
+    "ring_axioms": true,
+    "category_status": "not constructed; bare ring only"
+  },
+  {
+    "group": "C9",
+    "stretch": 3,
+    "rank": 18,
+    "d": "27/2 + sqrt(733)/2",
+    "D": "243*sqrt(733)/2 + 6597/2",
+    "ring_axioms": true,
+    "category_status": "not constructed; bare ring only"
+  }
+]

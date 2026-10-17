@@ -1,0 +1,204 @@
+{
+  "B904": {
+    "c_min": 8,
+    "category": "D(C2^5)",
+    "discriminant_group_length": 10,
+    "minimum_possible_lattice_rank": 16,
+    "reason": "Lattice rank >= length(A)=10 and signature =0 mod 8; the cited c=8 orbifold exists."
+  },
+  "B905": {
+    "RM_1_4_weight_enumerator": {
+      "0": 1,
+      "8": 30,
+      "16": 1
+    },
+    "all_n_upper_bound": "8 ceil(n/5), by tensoring the E8 orbifold seed and isotropic simple-current extensions",
+    "n_1_to_10_exact": [
+      {
+        "c_min": 8,
+        "n": 1
+      },
+      {
+        "c_min": 8,
+        "n": 2
+      },
+      {
+        "c_min": 8,
+        "n": 3
+      },
+      {
+        "c_min": 8,
+        "n": 4
+      },
+      {
+        "c_min": 8,
+        "n": 5
+      },
+      {
+        "c_min": 16,
+        "n": 6
+      },
+      {
+        "c_min": 16,
+        "n": 7
+      },
+      {
+        "c_min": 16,
+        "n": 8
+      },
+      {
+        "c_min": 16,
+        "n": 9
+      },
+      {
+        "c_min": 16,
+        "n": 10
+      }
+    ],
+    "smallest_unsettled_in_this_audit": {
+      "lower_bound": 16,
+      "n": 11,
+      "upper_bound": 24
+    },
+    "warning": "The Reed-Muller/code calculation does not prove a bound for all unframed VOAs."
+  },
+  "B906": {
+    "c_min": 16,
+    "counterexample": "D(C2^6)",
+    "proposed_upper_bound": 8
+  },
+  "E8_involutions": [
+    {
+      "beta_doubled": [
+        2,
+        -2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fixed_roots": 128,
+      "fixed_weight_one_dim": 136,
+      "trace_on_E8_weight_one": 24
+    },
+    {
+      "beta_doubled": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fixed_roots": 112,
+      "fixed_weight_one_dim": 120,
+      "trace_on_E8_weight_one": -8
+    }
+  ],
+  "c8_exclusion": [
+    {
+      "c8_excluded": false,
+      "n": 1,
+      "putative_c8_fixed_weight_one_dim": "120"
+    },
+    {
+      "c8_excluded": false,
+      "n": 2,
+      "putative_c8_fixed_weight_one_dim": "56"
+    },
+    {
+      "c8_excluded": false,
+      "n": 3,
+      "putative_c8_fixed_weight_one_dim": "24"
+    },
+    {
+      "c8_excluded": false,
+      "n": 4,
+      "putative_c8_fixed_weight_one_dim": "8"
+    },
+    {
+      "c8_excluded": false,
+      "n": 5,
+      "putative_c8_fixed_weight_one_dim": "0"
+    },
+    {
+      "c8_excluded": true,
+      "n": 6,
+      "putative_c8_fixed_weight_one_dim": "-4"
+    },
+    {
+      "c8_excluded": true,
+      "n": 7,
+      "putative_c8_fixed_weight_one_dim": "-6"
+    },
+    {
+      "c8_excluded": true,
+      "n": 8,
+      "putative_c8_fixed_weight_one_dim": "-7"
+    },
+    {
+      "c8_excluded": true,
+      "n": 9,
+      "putative_c8_fixed_weight_one_dim": "-15/2"
+    },
+    {
+      "c8_excluded": true,
+      "n": 10,
+      "putative_c8_fixed_weight_one_dim": "-31/4"
+    },
+    {
+      "c8_excluded": true,
+      "n": 11,
+      "putative_c8_fixed_weight_one_dim": "-63/8"
+    },
+    {
+      "c8_excluded": true,
+      "n": 12,
+      "putative_c8_fixed_weight_one_dim": "-127/16"
+    },
+    {
+      "c8_excluded": true,
+      "n": 13,
+      "putative_c8_fixed_weight_one_dim": "-255/32"
+    },
+    {
+      "c8_excluded": true,
+      "n": 14,
+      "putative_c8_fixed_weight_one_dim": "-511/64"
+    },
+    {
+      "c8_excluded": true,
+      "n": 15,
+      "putative_c8_fixed_weight_one_dim": "-1023/128"
+    },
+    {
+      "c8_excluded": true,
+      "n": 16,
+      "putative_c8_fixed_weight_one_dim": "-2047/256"
+    },
+    {
+      "c8_excluded": true,
+      "n": 17,
+      "putative_c8_fixed_weight_one_dim": "-4095/512"
+    },
+    {
+      "c8_excluded": true,
+      "n": 18,
+      "putative_c8_fixed_weight_one_dim": "-8191/1024"
+    },
+    {
+      "c8_excluded": true,
+      "n": 19,
+      "putative_c8_fixed_weight_one_dim": "-16383/2048"
+    },
+    {
+      "c8_excluded": true,
+      "n": 20,
+      "putative_c8_fixed_weight_one_dim": "-32767/4096"
+    }
+  ]
+}

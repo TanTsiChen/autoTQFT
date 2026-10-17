@@ -1,0 +1,6 @@
+[
+ ["gls_number3", "https://archive.org/download/cfsg_20220123/cfsg.zip/cfsg_iii.djvu"],
+ ["djvulibre_package", "https://api.anaconda.org/package/conda-forge/djvulibre"],
+ ["geometry_pdf2", "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/9A59C2190510BA565CB66D24C0D4B34C/S144678870003603Xa.pdf/sporadic-group-geometries-and-the-action-of-involutions.pdf"],
+ ["wilson_book_openalex", "https://api.openalex.org/works/https://doi.org/10.1007/978-1-84800-988-2"]
+]

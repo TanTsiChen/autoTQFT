@@ -1,0 +1,10 @@
+[
+ ["bing_monster_rank", "https://www.bing.com/search", {"q": "Monster \"2-rank\""}],
+ ["ddg_monster_rank", "https://html.duckduckgo.com/html/", {"q": "Monster \"2-rank\""}],
+ ["google_monster_basic", "https://www.google.com/search", {"q": "\"Monster\" \"2-rank\"", "gbv": "1", "udm": "14"}],
+ ["bing_gls", "https://www.bing.com/search", {"q": "Gorenstein Lyons Solomon number 3 pdf"}],
+ ["bing_wilson", "https://www.bing.com/search", {"q": "Robert Wilson The finite simple groups pdf"}],
+ ["bing_2a_orbifold", "https://www.bing.com/search", {"q": "Lam Yamauchi 2A orbifold twisted moonshine 1/2"}],
+ ["search_bw_anomaly", "https://www.bing.com/search", {"q": "Barnes Wall 27 E6 anomaly orbifold"}],
+ ["ms_index", "https://users.math.msu.edu/users/meierfra/Preprints/2monster/"]
+]

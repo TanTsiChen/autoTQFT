@@ -1,0 +1,12 @@
+{
+  "card_count": 12,
+  "why_it_matters_count": 12,
+  "all_card_local_links_resolve": true,
+  "all_results_json_parse": true,
+  "initial_arxiv_and_scholar_queries": 24,
+  "all_initial_searches_http_200": true,
+  "all_initial_searches_predate_exact_checks": true,
+  "input_hashes_unchanged": 30,
+  "flagship_file_created": false,
+  "note": "HTTP success alone is not a novelty finding; source limitations and irrelevant hits are documented in CARDS.md. No candidate is claimed to have cleared the full flagship gauntlet."
+}

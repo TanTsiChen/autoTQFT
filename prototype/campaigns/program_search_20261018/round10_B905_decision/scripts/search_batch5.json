@@ -1,0 +1,6 @@
+[
+  ["arxiv", "arxiv_rayhaun_followup", "au:Rayhaun AND (all:genus OR all:realization OR all:orbifold)"],
+  ["arxiv", "arxiv_monster_rank_followup", "all:Monster AND (all:\"2-rank\" OR all:\"p-rank\" OR all:\"elementary abelian\")"],
+  ["openalex", "monster_rank15_followup", "\"Monster\" \"rank\" \"fifteen\""],
+  ["arxiv", "arxiv_symmetry_bound_followup", "(all:\"holomorphic VOA\" OR all:\"holomorphic vertex\") AND (all:\"rank bound\" OR all:\"minimal central charge\")"]
+]

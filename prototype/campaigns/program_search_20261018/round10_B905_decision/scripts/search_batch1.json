@@ -1,0 +1,14 @@
+[
+ ["openalex", "genus", "Bosonic rational CFTs in small genera"],
+ ["openalex", "minimal_realizations", "minimal central charge modular tensor categories Rayhaun Tener Gannon"],
+ ["openalex", "elementary_e8", "elementary abelian subgroups E8 Griess"],
+ ["openalex", "elementary_monster", "elementary abelian 2 subgroups Monster"],
+ ["openalex", "holomorphic_elementary", "holomorphic vertex operator elementary abelian orbifold"],
+ ["openalex", "semispin", "elementary abelian 2 subgroups semispin"],
+ ["openalex", "triply_bound", "triply even codes dimension bound Ward Liu"],
+ ["openalex", "kawasetsu", "Kawasetsu minimal central charge vertex operator"],
+ ["arxiv", "arxiv_genus", "ti:\"Bosonic rational\""],
+ ["arxiv", "arxiv_binary", "all:\"vertex operator\" AND all:\"elementary abelian\""],
+ ["arxiv", "arxiv_anomaly", "all:\"holomorphic\" AND all:\"anomaly\""],
+ ["semantic", "semantic_rank", "holomorphic vertex operator algebra elementary abelian anomaly rank"]
+]

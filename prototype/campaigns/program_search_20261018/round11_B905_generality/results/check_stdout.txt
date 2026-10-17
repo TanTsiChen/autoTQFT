@@ -1,0 +1,1 @@
+{"status": "PASS", "toral_primes": [3, 5, 7, 11, 13], "full_F5_cubed_anomaly": "nonzero type III", "output": "results/general_checks.json"}

@@ -1,0 +1,46 @@
+You are a research mathematician working in vertex operator algebras, lattices, codes and modular tensor categories. You have computing: write code only in this directory, and use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`, then `python`; sympy and numpy are available). Network access is enabled; use it heavily for the literature (arXiv full text, journal pages, OpenAlex, Semantic Scholar).
+
+This is the DECIDE round for candidate B905 from round 9, thread B. Inputs, all read-only, are in inputs/: the round-9 B CARDS.md, its scripts/ and results/ (voa_bounds.json), and its literature/.
+
+CANDIDATE B905, the "five-eighths law" for binary gauge orders:
+
+  c_min(D(C2^n)) = 8·⌈n/5⌉   for all n ≥ 1.
+
+Here c_min(C) is the least central charge of a unitary (strongly rational, CFT-type, self-dual-type as appropriate) VOA V with Rep(V) ≅ C as an MTC. D(C2^n) is the toric code to the n-th power.
+
+Equivalent form (to be checked): a holomorphic VOA of central charge c admits a faithful anomaly-free action of C2^n only if n ≤ 5c/8. This uses holomorphic extension by the electric Lagrangian, and orbifold duality.
+
+Round 9 states:
+- the upper bound for all n, via the Lam–Shimakura c = 8 VOA V_{√2E8}^+ with fusion group F2^10, and tensor products;
+- the lower bound for n ≤ 10, because at c = 8 the extension is V_E8, every involution must be 2B, and the fixed-point dimension 2^(8−n) − 8 ≥ 0 forces n ≤ 5;
+- that n = 11 at c = 16 is the first open case (V_{E8⊕E8} or V_{D16+});
+- the code analogue: the triply-even code bound dim C⊥ ≤ 5L/16 (RM(1,4)).
+
+TASKS, in this order. Rigor over breadth. Write the final message early and update it often.
+
+1. NOVELTY (deep). Is this law, or its holomorphic-action form, known?
+   - Search the literature on elementary abelian automorphism groups and orbifolds of holomorphic VOAs:
+     - Lam, Shimakura, Höhn, Möller, Scheithauer, van Ekeren, Betsumiya;
+     - the "genus" / Höhn and Rayhaun minimal-realization papers ("Bosonic rational CFTs in small genera" and its successors);
+     - Kawasetsu;
+     - triply-even codes (Betsumiya–Munemasa) and framed VOAs;
+     - minimal central charge of MTC realizations (Gannon, Rayhaun, Tener and others).
+   - Also check the c = 24 consequence (n ≤ 15), using known elementary abelian 2-subgroups of Aut(V♮) and of Niemeier lattice VOAs.
+   - Record the graded verdict with the search log.
+2. VALIDITY. Validate the n ≤ 10 proof line by line, including the E8 involution classes, the anomaly reasoning and the fixed-point dimension.
+   - Then attack n = 11 at c = 16. Classify elementary abelian 2-subgroups of Aut(V_{E8⊕E8}) = (E8(C) × E8(C)) ⋊ 2 and of Aut(V_{D16+}), and the ones with trivial anomaly (the full H³ class, including type III). Can C2^11 act faithfully and anomaly-free? Use the weight-one fixed-point dimension counting and the lattice/code constructions.
+   - Then test c = 24: the Niemeier VOAs and V♮. Is n ≤ 15 consistent? Look for an anomaly-free C2^16 action on any c = 24 holomorphic VOA.
+   - If a violating action exists, B905 is KILLED; give the corrected law, which may be a different slope.
+3. SIGNIFICANCE. Assess honestly what the law would mean:
+   - for the VOA reconstruction program, that is, minimal realizations of MTCs;
+   - for the classification of finite symmetries of holomorphic VOAs, as an analogue of 2-rank bounds in finite group theory;
+   - for physics: the minimal chiral central charge of a stack of toric codes, and anomaly-free Z2 symmetries of chiral CFTs;
+   - whether it generalizes to odd p (a "p-rank law" for C_p^n with slope f(p)), which would make it a genuine new law. Test p = 3 at c = 8 and c = 16 if feasible.
+   - Compare it with known bounds on the rank of anomaly-free symmetry groups.
+
+Deliverables, written in this directory:
+- B905_DECISION.tex, with the verdict KILLED / KNOWN / COROLLARY / SURVIVES-OPEN / PROVED-IN-CASES, a significance section and a search log.
+- Scripts, and results/; keep papers in results/literature/.
+- The final message, under 3,500 characters.
+
+Honesty rules: distinguish proved, computed and literature-sourced facts; a failed search is unresolved; do not inflate.

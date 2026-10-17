@@ -1,0 +1,928 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\cmin}{c_{\min}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Spin}{\mathrm{Spin}}
+\newcommand{\HSpin}{\mathrm{HSpin}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\title{B905: generality and significance of the five-eighths law}
+\author{Research audit: generality and significance round}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The strongest surviving proposal is $r_2^0(W)\leq5c(W)/8$ and
+$r_p^0(W)\leq c(W)/2$ for every odd prime, where $r_p^0$ counts
+faithful elementary abelian actions with \emph{trivial full} $H^3$
+anomaly. The universal statements remain conjectures. We prove, using
+the classification of elementary subgroups of $E_8$ and the two
+holomorphic VOAs of charge sixteen, that the maximal anomaly-free
+$p$-ranks at charges eight and sixteen are four and eight for every
+$p\geq5$. Together with the supplied $p=3$ proof this gives
+$\cmin(D(C_p^n))=8\lceil n/4\rceil$ for all odd primes and $1\leq n\leq12$.
+The unique nontoral $C_5^3$ in $E_8$ has a nonzero type-III anomaly,
+although all its cyclic restrictions vanish. We compute this using
+$A_4^2$ gluing and a twisted-module commutator.
+
+The odd-prime upper construction is already lattice theoretic. Thus
+the proposed odd-prime theorem would say that arbitrary VOAs cannot
+improve the optimal lattice charge for these doubles. The binary
+seed and its improvement over lattice realizations were explicitly
+discussed by H\"ohn in 2002; they are not new. Novelty of the universal
+rank inequality remains unresolved. The physics statement concerns
+purely chiral rational realizations, not the obligatory central charge
+or thermal Hall response of a toric-code bulk.
+\end{abstract}
+
+\section{Definitions, scope, and what is being conjectured}
+Work with positive, unitary, strongly rational bosonic VOAs of CFT
+type, and with the standard unitary extension and solvable-orbifold
+framework. ``Holomorphic'' means a unique irreducible module;
+``self-dual'' in some code-VOA sources only means self-contragredient.
+The distinction matters below. Define
+\begin{align*}
+ r_p^0(W)&=\max\{\rk E:E\cong C_p^r\hookrightarrow\Aut(W),\
+                   [\omega_W|_E]=0\in H^3(E,U(1))\},\\
+ R_p(c)&=\sup_{c(W)=c}r_p^0(W).
+\end{align*}
+The zero subgroup is allowed. The sharp universal slope, if finite, is
+$\alpha_p^*=\sup_{c\in8\Z_{>0}}R_p(c)/c$. Low-charge maxima give lower bounds
+on this supremum, not a determination of it. Faithfulness excludes
+arbitrarily large groups acting trivially.
+
+Write $D(E)=Z(\mathrm{Vec}_E)$ with trivial associator. A realization
+of $D(E)$ at charge $c$ extends along its specified electric
+Lagrangian algebra to a holomorphic VOA $W$ of the same charge.
+The dual $E$ action is faithful, and de-equivariantization with that
+electric algebra is $\mathrm{Vec}_E$, so the anomaly is zero.
+Conversely, an anomaly-free action gives $\Rep(W^E)=D(E)$.
+This uses the extension and orbifold results cited in the input
+decision and in \cite{HKL,vEMS,DNR,GR}; an equivalence of abstract centers
+without identifying the electric algebra would not suffice.
+For this unitary realization problem $c\in8\Z_{\geq0}$, and the
+only charge-zero theory is trivial.
+
+\begin{conjecture}[Prime-rank or VOA divisible-code conjecture]\label{conj}
+For every such holomorphic VOA $W$,
+\[
+ r_p^0(W)\leq
+ \begin{cases}5c(W)/8,&p=2,\\ c(W)/2,&p\text{ odd}.\end{cases}
+\]
+Equivalently, with the known attaining constructions,
+\[
+ \boxed{\cmin(D(C_2^n))=8\lceil n/5\rceil,\qquad
+ \cmin(D(C_p^n))=8\lceil n/4\rceil\quad(p\text{ odd},\ n\geq1).}
+\]
+Equivalently $R_2(8k)=5k$ and $R_p(8k)=4k$ for odd $p$ and $k\geq1$.
+These are maxima over all holomorphic VOAs at the given charge;
+equality is not asserted for each individual VOA.
+\end{conjecture}
+The terminology ``VOA divisible-code'' describes an analogy, not a
+proved reduction of arbitrary actions to codes. At present the
+candidate values are $\alpha_2^*=5/8$ and $\alpha_p^*=1/2$ for odd $p$;
+neither global upper bound has been proved here.
+
+\section{Full anomalies and the toral calculation}
+For an elementary abelian odd-prime group $E$, the type-I and type-II
+part of $H^3(E,U(1))$ is described by a quadratic form on $E$;
+there is also an alternating trilinear, type-III part. The dimensions
+are
+\[
+ r+\binom r2+\binom r3=\dim\operatorname{Sym}^2(E^*)+
+ \dim\bigwedge^3(E^*).
+\]
+The decomposition follows from group cohomology (or the K\"unneth
+formula). With coordinates represented by $0,\ldots,p-1$ and
+$\zeta=e^{2\pi i/p}$, type-I and type-II representatives can be
+chosen as $\zeta^{a_i\lfloor(b_i+c_i)/p\rfloor}$ and
+$\zeta^{a_i\lfloor(b_j+c_j)/p\rfloor}$, $i<j$.
+Their cyclic invariants on the line generated by $x$ are $x_i^2$
+and $x_ix_j$. Thus restriction to all cyclic subgroups detects the
+quadratic part and annihilates the exterior part. In particular,
+$\omega(a,b,c)=\exp(2\pi i a_1b_2c_3/p)$ is nontrivial: its
+alternation on the three basis vectors is a primitive $p$th root.
+Its cyclic invariant is proportional to $\sum_{j=0}^{p-1}j=0\pmod p$.
+Checking generators, or even every cyclic subgroup, cannot certify
+full anomaly freeness for odd $p$. Binary cyclic detection is different,
+as proved in the supplied decision.
+
+For a toral element of a lattice VOA, write
+$g=\exp(2\pi i(\beta/p)_0)$ with $\beta\in L$. The cyclic type is
+\begin{equation}\label{cyctype}
+ t(g)=p^2\rho_g\pmod p=(\beta,\beta)/2\pmod p.
+\end{equation}
+For a toral elementary subgroup the anomaly comes from the level
+quadratic class on the torus, with no type-III component. Thus it
+vanishes exactly on a totally singular subspace of
+$(L/pL,q)$, $q(\bar\beta)=(\beta,\beta)/2\pmod p$.
+For $L$ even unimodular of rank $c=8k$, the polar form is nonsingular
+and has determinant one. The split criterion in dimension $2m$ is
+$(-1)^m\det\in(\F_p^\times)^2$. Here $m=4k$, so the form is split
+for every odd prime, and its Witt index is $c/2$.
+
+\begin{proposition}\label{toral}
+Every even unimodular lattice VOA of charge $c=8k$ has maximal
+anomaly-free \emph{toral} odd-prime rank $c/2$. These actions have
+trivial full anomaly.
+\end{proposition}
+An alternative verification avoids relying solely on cyclic types.
+For a totally singular subspace $A\leq L/pL$ of rank $r$, let
+\[
+ M=\{x\in L:(x,A)=0\pmod p\}.
+\]
+Then $V_L^A=V_M$, $[L:M]=p^r$, and
+$M^*=L+\tfrac1p\widetilde A$. Singularity implies $pM^*\subset M$.
+The discriminant form $M^*/M$ therefore has exponent $p$, order
+$p^{2r}$, and the isotropic subgroup $L/M$ of order $p^r$.
+It is a split quadratic space, with $\Rep(V_M)=D(C_p^r)$.
+Tracking $L/M$ as the electric algebra proves the full anomaly is zero.
+
+\begin{proposition}[Optimal lattice charge]\label{lattice}
+For every odd prime and every $n\geq1$, the minimum central charge
+among \emph{lattice} VOA realizations of $D(C_p^n)$ is
+$8\lceil n/4\rceil$.
+\end{proposition}
+Indeed the discriminant group $C_p^{2n}$ requires at least $2n$
+generators, while a rank-$c$ lattice discriminant group needs at most
+$c$. The signature congruence requires $8\mid c$. Conversely take
+a singular rank-$n$ subspace in $E_8^{\oplus\lceil n/4\rceil}/p$.
+The lower bound in the conjecture is the unproved step of extending
+this lattice obstruction to \emph{all} VOAs. It is false at $p=2$,
+where the known five-eighths seed beats the lattice minimum.
+
+\section{Central charge eight: all odd primes}
+The uniqueness theorem gives $W=V_{E_8}$ \cite{DM}, with
+$\Aut(W)=E_8(\mathbb C)$. Finite subgroups are conjugate into a
+compact form. The toral maximum is four.
+
+The subgroup input is precise: An--Dietrich--Litterick (ADL),
+Theorem 3.4 and Proposition 6.1/Table 3 \cite{ADL}, give the torality
+criterion and the complete odd-prime nontoral list. They attribute
+the classification to Griess and Andersen--Grodal--M\o ller--Viruel.
+For $E_8$, the torsion primes are $2,3,5$; hence every elementary
+$p$-subgroup for $p\geq7$ is toral. At $p=5$ there is a unique
+nontoral conjugacy class, of rank three, whose 124 nonidentity
+elements are all class $5C$, with centralizer Lie algebra $A_4A_4$.
+Consequently the rank bound four already follows, even before
+computing this group's anomaly.
+
+\subsection{The nontoral $C_5^3$ has nonzero type III}\label{fiveIII}
+Here is a direct full-anomaly calculation. Let $Q=A_4\oplus A_4$.
+Label its discriminant group by $(a,b)\in\F_5^2$, with
+$q_Q(a,b)=2(a^2+b^2)/5\pmod\Z$. The isotropic glue line
+$H=\langle(1,2)\rangle$ defines $E_8$, so
+\[
+ V_{E_8}=\bigoplus_{k\in\F_5}V_{Q+(k,2k)}.
+\]
+Let $\zeta=e^{2\pi i/5}$. The connected subgroup acting through
+these two affine level-one factors is
+\[
+ G=(\SU(5)\times\SU(5))/\langle(\zeta I,\zeta^2 I)\rangle.
+\]
+The kernel follows from its character $\zeta^{a+2b}$ on a module
+of discriminant label $(a,b)$. Put $g=(\zeta I,I)$ in the quotient.
+Let $P e_j=\zeta^j e_j$ and $Q_0 e_j=e_{j+1}$, with indices
+modulo five. Both matrices have determinant one and order five,
+and $[P,Q_0]=\zeta I$. The quotient images
+\[
+ x=(P,P),\qquad y=(Q_0,Q_0^2),\qquad g=(\zeta I,I)
+\]
+commute, have order five, and generate a faithful $C_5^3$.
+Indeed a product $g^a x^b y^d$ is in the kernel only if the
+clock-and-shift matrices are scalar, forcing $b=d=0$ and then
+$a=0$. The decomposition above gives $C_{E_8}(g)=G$: its fixed
+Lie algebra is exactly $A_4\oplus A_4$, and the centralizer is
+connected. If $g,x,y$ lay in a common torus, its inverse image
+in $\SU(5)^2$ would be a torus and their lifts would commute.
+The nontrivial commutator $(\zeta I,\zeta^2 I)$ rules this out.
+This identifies the constructed group with ADL's nontoral class.
+
+Choose $h=(-\lambda_1,0)$, where $\lambda_1$ is an $A_4$
+fundamental weight of norm $4/5$. Then $g=\exp(2\pi i h_0)$,
+$5h\in E_8$, and $25(h,h)/2=10$, so its cyclic type is zero.
+The $g$-twisted lattice module (up to the convention exchanging $g$
+and $g^{-1}$) has $Q$-labels
+\[
+ (k-1,2k),\qquad k\in\F_5.
+\]
+The kernel element $(\zeta I,\zeta^2 I)$ acts on each summand as
+$\zeta^{(k-1)+4k}=\zeta^{-1}$. Thus the operators implementing
+$x$ and $y$ on this twisted module have commutator $\zeta^{-1}$.
+This is a nontrivial slant of the $H^3$ anomaly; it cannot be
+removed by rescaling the implementing operators.
+
+All nonidentity elements are $5C$ by the subgroup classification,
+and therefore have cyclic type zero. The type-I and type-II part
+vanishes. The nonzero slant proves that the remaining type-III
+class generates $\bigwedge^3(\F_5^3)^*$, of order five. Its sign
+depends on the convention for twisted modules, not its nonvanishing.
+In particular, this group is \emph{not} an anomaly-free example.
+Its rank-two subgroups are toral and anomaly-free.
+
+This agrees with the known order-five commuting-triple components
+and their nonzero Chern--Simons invariants in \cite{BFM},
+Theorem 1.8.1 and the $E_8,k=5$ table. At affine level one the
+anomaly is the basic class in $H^4(BE_8,\Z)$; see \cite{JFg},
+Section 4. The calculation above is an explicit VOA realization
+of that established obstruction, not a claim to discover it.
+
+\section{Central charge sixteen}
+By \cite{DM}, the only possibilities are $V_{E_8}^{\otimes2}$ and
+$V_{D_{16}^+}$. Their automorphism groups are respectively
+$E_8^2\rtimes C_2$ and $\HSpin(32)$, as in the input decision.
+For odd primes a subgroup cannot exchange the two $E_8$ factors.
+
+In $\HSpin(32)$ the covering kernel from $\Spin(32)$ has order two.
+The preimage of an odd elementary subgroup is a central extension
+which splits over that kernel. The elementary lift maps into
+$\mathrm{SO}(32)$, where commuting odd-order orthogonal matrices
+simultaneously decompose into oriented rotation planes (and trivial
+lines). Thus the subgroup is toral, as is its lift and quotient image.
+The form on $D_{16}^+/pD_{16}^+$ is split of dimension sixteen.
+Proposition~\ref{toral} gives the exact maximum eight, including
+full anomaly freeness of the witnesses.
+
+For $E_8^2$ and $p\geq7$, each projection is toral, so the whole
+group lies in a product torus. The same dimension-sixteen quadratic
+argument gives eight. For $p=5$, if both projections are toral
+the argument is unchanged. If one projection is nontoral its rank
+is three, and the kernel in the other factor is anomaly-free of
+rank at most four. Therefore the total rank is at most seven;
+if both are nontoral the crude ordinary bound is six.
+These necessary bounds alone exclude rank nine. Products of two
+toral rank-four witnesses attain eight with full anomaly zero.
+
+\paragraph{Full type-III cancellation at $p=5$.}
+There is a sharper description. If just one projection is nontoral,
+its nonzero volume form pulls back injectively along the surjection
+onto $C_5^3$, whereas the toral projection has no type III. Cancellation
+is impossible. If both are nontoral, let their projections be
+$\pi_i:E\twoheadrightarrow\F_5^3$. Vanishing requires
+$\pi_1^*\tau_1=-\pi_2^*\tau_2$ for nonzero volume forms $\tau_i$.
+The radical of $\pi_i^*\tau_i$ is exactly $\ker\pi_i$.
+Their equality and faithfulness imply both kernels are zero.
+Thus such a full anomaly-free group has rank three and is the graph
+of a volume-reversing isomorphism between the two nontoral groups.
+These graphs exist: a determinant-minus-one identification reverses
+the pure type-III class, and the type-I/II parts are already zero.
+An unmodified diagonal instead has anomaly $2\tau\ne0$.
+This is the same cancellation mechanism familiar in heterotic
+commuting triples \cite{Triples}, not a new heterotic constraint.
+
+\begin{theorem}\label{lowcharge}
+For every prime $p\geq5$,
+$R_p(8)=4$ and $R_p(16)=8$, with the latter maximum eight on
+\emph{each} of the two holomorphic VOAs.
+Combining the supplied $p=3$ theorem with these results,
+\[
+ \cmin(D(C_p^n))=8\lceil n/4\rceil
+ \quad\text{for every odd prime and }1\leq n\leq12.
+\]
+For all $n$, the right side is an upper bound.
+\end{theorem}
+For $9\leq n\leq12$, charges eight and sixteen are excluded and
+charge twenty-four is attained by three seeds. This does not
+require any classification at charge twenty-four.
+
+\subsection{The supplied ternary case and its scope}
+For completeness, the $p=3$ exclusion in the read-only decision can
+be checked against ADL Tables 1 and 3. The $E_8$ order-three classes
+$3A,3B,3C,3D$, with centralizers $A_8,E_6A_2,D_7T_1,E_7T_1$,
+have cyclic types $1,0,2,1$, respectively. The nontoral groups have
+rank at most five; both rank-five classes contain $3A$. A cyclically
+anomaly-free subgroup therefore has rank at most four. Toral singular
+four-spaces attain this with full anomaly zero.
+
+At charge sixteen the semispin argument is unchanged. In $E_8^2$,
+two toral projections give the quadratic bound eight. For two
+nontoral projections, the class distributions allow types only
+$0,1$, so cancellation modulo three forces each projection to be
+pure $3B$, of rank at most four. With one toral projection $P$,
+its restricted quadratic form must avoid the value $1$. A quadratic
+form over $\F_3$ of rank at least two represents $1$, so its rank
+is at most one. If it is zero, $\dim P\leq4$; if its rank is one,
+its radical has dimension at most three in the ambient split
+eight-space, again giving $\dim P\leq4$. The other projection's
+kernel is anomaly-free of rank at most four. This proves eight.
+These are necessary cyclic exclusions; no claim is made that
+pure-$3B$ nontoral groups have trivial type III. All attaining
+examples in this argument are toral.
+
+\section{Evidence by prime and reproducible computations}
+In the tables, P means a proof in this report from cited structure
+theorems; I means a proved result supplied in the input decision;
+L means subgroup data from the literature; C means exact finite
+computation. No finite list of primes proves a statement for all
+primes; the all-prime results use the split-form and torality proofs.
+
+\begin{center}
+\begin{tabular}{c|c|c|c|p{.31\textwidth}}
+\toprule
+$p$ & $R_p(8)$ & $R_p(16)$ & candidate $\alpha_p^*$ & Evidence and limitation\\
+\midrule
+2 & 5 & 10 & $5/8$ & I; $V_{\sqrt2 E_8}^{+}$ seed, binary full-anomaly analysis.\\
+3 & 4 & 8 & $1/2$ & I, L; proof recalled above; toral C witnesses.\\
+5 & 4 & 8 & $1/2$ & P, L, C; unique nontoral $5^3$ has nonzero type III.\\
+7 & 4 & 8 & $1/2$ & P, L, C; all $E_8$ elementary $7$-groups are toral.\\
+$p\geq11$ & 4 & 8 & $1/2$ & P, L; all-prime torality theorem; C also at 11,13.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column does not certify the global slopes. At charge 24
+we have $R_2(24)\geq15$ and $R_p(24)\geq12$ for odd primes.
+This report supplies no general matching upper bound there.
+
+\begin{center}
+\begin{tabular}{c|c|c|c}
+\toprule
+$p$ & toral maximum on $V_{E_8}$ & nontoral $E_8$ possibilities & full-anomaly conclusion\\
+\midrule
+5 & 4 & unique $C_5^3$, pure $5C$ & I/II zero, III nonzero\\
+7 & 4 & none & $q|_E=0$ suffices\\
+$p>7$ & 4 & none & $q|_E=0$ suffices\\
+\bottomrule
+\end{tabular}
+\end{center}
+Ordinary $p$-rank of $E_8$ is eight for odd $p$, versus four
+anomaly-free at charge eight. Its ordinary binary rank is nine,
+versus five anomaly-free. Thus ordinary group rank is not the
+invariant being bounded.
+
+The script \path{scripts/check_general.py} specifies an integral
+$E_8$ Gram matrix $G$ with determinant one and explicitly finds
+rank-four matrices $B$ satisfying $BGB^t=0\pmod p$. It checks all
+$p^4$ vectors in each witness at $p=3,5,7,11,13$, and the rank-eight
+direct sums at charge sixteen. The selected basis witnesses at five
+and seven are
+\[
+ B_5=\begin{pmatrix}
+4&4&2&3&2&1&3&2\\4&2&0&0&0&2&1&4\\
+2&0&4&1&0&2&3&4\\0&4&4&2&4&0&3&2
+\end{pmatrix},\qquad
+ B_7=\begin{pmatrix}
+2&3&4&5&0&4&5&4\\4&0&3&0&3&0&3&6\\
+4&4&4&4&6&0&5&1\\0&2&1&0&5&1&4&1
+\end{pmatrix}.
+\]
+Coordinates are in the simple-root basis recorded in the JSON output.
+Exhaustive quadratic-value counts provide an independent check of
+the split type:
+\begin{center}
+\begin{tabular}{c|r|r|r}
+\toprule
+$p$ & vectors enumerated & $q=0$ (including zero) & each fixed $q\ne0$\\
+\midrule
+3 & 6,561 & 2,241 & 2,160\\
+5 & 390,625 & 78,625 & 78,000\\
+7 & 5,764,801 & 825,601 & 823,200\\
+\bottomrule
+\end{tabular}
+\end{center}
+They match $p^7+(p-1)p^3$ and $p^7-p^3$. Root enumeration for
+the mark-five shift finds $\beta^2=20$, 40 fixed roots and a
+48-dimensional fixed Lie algebra, verifying cyclic type zero for
+$5C$. The script also checks the glue/kernel phases in
+Section~\ref{fiveIII}, odd-prime cyclic-restriction ranks
+$10<14=\dim H^3(C_p^4,U(1))$, and the nontrivial alternation of
+a type-III cocycle. Independent rank-eight witnesses are also
+constructed in $D_{16}/pD_{16}\cong D_{16}^+/pD_{16}^+$ for
+$p=3,5,7$; the isomorphism uses the prime-to-$p$ index two.
+These computations verify arithmetic and
+explicit witnesses, not the subgroup classification or all VOA axioms.
+
+\section{What the coding analogy does and does not establish}
+\subsection{The binary match}
+A Virasoro frame consists of $L=2c$ Ising factors. Its structure
+codes $(C,D)$ satisfy: $C$ is even, the $1/16$-code $D$ is
+triply even, and for a holomorphic framed VOA $C=D^\perp$.
+Lam--Shimakura \cite{LS}, Lemma 2.8 and Theorems 2.9--2.10,
+state these facts and the realization criterion: a triply-even
+code of length $16k$ containing the all-one word is a holomorphic
+frame code. The grading character group has rank $\dim D$.
+For actions identified with such code gradings, the numerical bound
+\[
+ \dim D\leq \frac{5L}{16}=\frac{5c}{8}
+\]
+is exactly the proposed slope. It is not a bound on every subgroup
+of every framed VOA merely because the VOA admits a frame.
+General subgroups need not preserve the chosen frame, and arbitrary
+holomorphic VOAs need not admit a frame at all.
+
+The code $\mathrm{RM}(1,4)$ has length sixteen, dimension five, and
+weight enumerator $1+30z^8+z^{16}$, verified by enumeration here.
+Its direct sums give the slope $5/16$ per Ising factor.
+The corresponding nonlattice seed $V_{\sqrt2 E_8}^{+}$ has split
+binary fusion space of dimension ten at charge eight
+\cite{GH,LS}. Its rank-five electric extension recovers $V_{E_8}$.
+This is an established construction, not a consequence of the new
+odd-prime calculation. It explains the low-charge binary advantage;
+it does not prove that no other mechanism beats five-eighths.
+
+\paragraph{A qualification about ``Liu's bound''.}
+Kurz \cite{Kurz}, Section 13, explicitly states $\dim D\leq5L/16$
+and cites Liu 2010. However, the accessible primary thesis
+\cite{LiuThesis}, Section 4.2 and Theorems 4.4/4.8, proves the
+needed short-length cases and a general induction \emph{conditional}
+on existence of a particular weight. The publisher abstract of
+\cite{Liu2010} explicitly retains that hypothesis. The journal
+full text was inaccessible in this search. We therefore retain
+the survey-sourced numerical statement but do not certify an
+unconditional all-length primary proof. This reproduces, rather
+than suppresses, the qualification in the supplied decision.
+It does not affect the $p\geq5$ arguments, which use no binary
+code dimension theorem.
+
+\subsection{Ward's divisible codes over odd fields}
+A $\Delta$-divisible code has all Hamming weights divisible by
+$\Delta$. This must be distinguished from a totally singular
+subspace for a specified quadratic form. Ward's bound
+\cite{Ward}, Theorem 6, says that for an $[L,k]_q$ code, where
+$q=p^f$, with nonzero weights in the $m$ consecutive multiples
+$(b-m+1)\Delta,\ldots,b\Delta$,
+\[
+ kf\leq m\bigl(v_p(\Delta)+f\bigr)+v_p\binom bm.
+\]
+His polarization results test divisibility using suitable products
+of generator coordinates and $p$-adic lifts; see \cite{Ward},
+Section 2, and the explicit criterion reproduced in
+\cite{LiuThesis}, Theorem 1.3. These are genuine $p$-ary results,
+not a universal central-charge formula. Specializing $q=p$ and
+$\Delta=p^e$ yields $k\leq m(e+1)+v_p\binom bm$; there is no
+prime-independent half-slope after an unspecified length-to-charge
+conversion.
+
+For $p=3$, $x^2$ is the nonzero-coordinate indicator, so
+$\mathrm{wt}(x)\equiv\sum_i x_i^2\pmod3$. A ternary linear code
+is 3-divisible exactly when it is self-orthogonal; polarization
+gives $k\leq L/2$. For $p\geq5$ this equivalence fails. Over
+$\F_5$, the line generated by $(1,2)$ is quadratic-isotropic but
+has weight two. The line generated by $(1,1,1,1,2)$ is 5-divisible
+but has norm $3\ne0\pmod5$. Both examples are checked here.
+The Hamming indicator is $x^{p-1}$, so the polarization controlling
+Hamming divisibility is generally of degree $p-1$, not degree two.
+
+\subsection{Actual $\Z_p$-code VOA counterparts}
+Two precise constructions should not be conflated.
+First, a code in the discriminant group of $A_{p-1}^{\oplus L}$
+gives an even lattice extension when it is isotropic for
+\[
+ q(a_1,\ldots,a_L)=\frac{p-1}{2p}\sum_i a_i^2\pmod\Z.
+\]
+The central charge is $(p-1)L$, and the elementary code dimension
+bound is $L/2$, not automatically $c/2$. The invariant lattice
+construction in Proposition~\ref{toral}, rather than an arbitrary
+Hamming-weight condition, supplies the uniform half-slope examples.
+
+Second, Arakawa--Yamada--Yamauchi \cite{AYY} construct
+$\Z_k$-code VOAs from the simple currents of $K(\mathrm{sl}_2,k)$.
+For $k=p$ and a code $D\leq\F_p^L$, the simple current labeled
+$j$ has weight $j(p-j)/p$. Thus integral conformal weights for
+every codeword mean
+\[
+ \sum_i a_i^2=0\pmod p\quad(a\in D),\qquad
+ c=\frac{2L(p-1)}{p+2}.
+\]
+For odd $p$, this implies $D\subset D^\perp$ and
+\[
+ \dim D\leq L/2=\frac{p+2}{4(p-1)}c.
+\]
+This is a bound on the grading characters of that construction,
+not $r_p^0$ of an arbitrary holomorphic VOA. In particular the
+coefficient is $5/8$ at $p=3$, $7/16$ at five, and $3/8$ at seven.
+There is no contradiction: the code VOA in Theorem 7.3 of
+\cite{AYY} is rational and self-contragredient, but is not asserted
+holomorphic. Its irreducible and twisted modules are analyzed in
+Section 8. Holomorphic completion, faithful extension of the action,
+and vanishing of its full anomaly require additional arguments.
+It would be erroneous to call these code VOAs automatic
+counterexamples at $p=3$, or to infer a universal half-slope from them.
+
+\section{Novelty audit and search log}
+\paragraph{Graded verdict.}
+The global conjecture is \textbf{SURVIVES-OPEN}; its novelty is
+\textbf{NO-PRIOR-LOCATED / UNRESOLVED}, not a certified priority
+claim. The binary seed and lattice-versus-VOA distinction are
+\textbf{KNOWN}. The odd-prime toral half-bound is
+\textbf{STANDARD QUADRATIC-FORM CONSEQUENCE}. The new presentation
+of the $p\geq5$, $c\leq16$ maxima is
+\textbf{COROLLARY OF KNOWN CLASSIFICATIONS, WITH PROOF SUPPLIED};
+priority for this exact formulation is unverified. The nontrivial
+five-primary triple obstruction is \textbf{KNOWN IN CHERN--SIMONS
+AND HETEROTIC LANGUAGE}, with an explicit VOA calculation given here.
+The name ``anomaly-free $p$-rank'' is a useful formulation, not a
+claim that nobody has previously used an equivalent invariant.
+
+\paragraph{H\"ohn's genus papers.}
+The passage immediately after Problem 3.4 in \cite{HGen} explicitly
+exhibits $V_{\sqrt2 E_8}^{+}$ at charge eight with category
+$C(\F_2^{10},q)$, five hyperbolic planes, to show that the lattice
+bound $c\geq\rk(A)$ fails for VOAs. Thus both the seed and its
+central conceptual motivation were already stated in 2002.
+Definition 3.C defines the genus as $(\Rep(V),c)$; Section 4 treats
+extensions and framed codes. The 2017 moonshine-genus paper
+\cite{HMoon} organizes charge-24 constructions via Niemeier glue
+and affine data. Neither inspected text supplies an all-charge
+anomaly-free elementary-rank inequality.
+
+\paragraph{Rayhaun and follow-ups.}
+\cite{Ray} treats genera with at most four simple modules, including
+the toric-code case and rank-two \emph{fusion-category} symmetries.
+This use of ``rank'' is not the elementary group rank here: $D(C_p^n)$
+has $p^{2n}$ simple modules. H\"ohn--Rayhaun I \cite{HR1},
+Example 3.19 and Sections 5.1--5.3, addresses toric-code and orbifold
+genera and Heisenberg commutants. Part II \cite{HR2}, Sections 4--6,
+develops Witt equivalence and orbifold equivalence; its criterion
+is not an optimal-charge or simultaneous group-rank bound.
+Author searches also located the 2026 $c=1$ classification
+\cite{GRc1} and the hypergroup-symmetry paper \cite{Hyper}.
+Their introductions and pertinent Tannakian/symmetry sections were
+checked. They provide reconstruction and symmetry frameworks, not
+the proposed inequalities. This is a scoped inspection, not a
+claim of exhaustive reading of all author publications.
+
+\paragraph{Wang--Wang, arXiv:2004.12048.}
+\cite{WW}, Section 5.1.1, defines minimal genus by the smallest
+realizable central charge and supplies minimal realizations for
+the eight families of indecomposable abelian quadratic forms.
+Sections 4--5 give explicit $K$-matrix/lattice constructions, and
+Section 6 discusses nonlattice realizations and edge stability.
+The introductory statement about realizing minimal genera must
+not be read as proving that every abelian category occurs at its
+least positive central-charge residue: their actual rank conditions
+apply to the listed indecomposable families. Nor can one minimize
+each prime constituent and add the minima. For example four
+$D(C_p)$ factors have a joint lattice realization at charge eight,
+whereas four separately minimal charge-eight factors cost 32.
+We found no optimal formula for unrestricted products $D(C_p^n)$
+in this text.
+
+\paragraph{Orbifold and framed-VOA sources.}
+Van Ekeren--M\"oller--Scheithauer \cite{vEMS}, Section 5,
+provides cyclic type and fusion data. Their genus-zero dimension
+formula \cite{vEMS0}, Section 4, and M\"oller--Scheithauer
+\cite{MS}, Sections 5--6, concern weight-one dimensions and
+generalized deep holes at charge 24. They do not bound simultaneous
+elementary abelian symmetry rank. Nonzero-weight-one classification
+does not remove the need to study the anomaly on each subgroup.
+The extension/orbifold frameworks \cite{HKL,DNR,GR} reconstruct
+categories from actions; they do not by themselves minimize charge.
+There is an actual general anomaly bound in \cite{JFg}: actions
+preserving a $\mathbb Q$-form have anomaly of order dividing 24.
+This bounds the \emph{order of the cohomology class}, under an
+arithmetic hypothesis, rather than the rank of a group whose class
+is zero. It is not the rank inequality sought here.
+Lam--Shimakura's frame-code and quadratic-space results \cite{LS},
+Sections 2--3, give the binary seed and restricted-family bounds.
+They do not justify imposing a frame on an arbitrary action.
+
+\paragraph{Group-classification provenance.}
+Borel's 1961 paper \cite{Borel}, Theorems A--C, discusses torsion
+primes, torality and the earlier Borel--Serre work \cite{BS};
+its $E_8$ discussion already uses $(\SU(5)^2)/C_5$.
+Borel--Friedman--Morgan \cite{BFM}, Section 1.10, explains this
+history. Griess's 1991 classification \cite{Griess} is used through
+the verified modern statement ADL Proposition 6.1/Table 3; the
+original repository returned a challenge page. Adams's
+\emph{2-tori in $E_8$} \cite{Adams} and Yu's classification
+\cite{Yu} concern the binary side. Adams's scope and ordinary
+rank-nine result were checked through \cite{Chen}, Remark 11.1;
+his original full text was not obtained. Neither Adams nor Yu is
+being mis-cited as a computation of odd-prime VOA anomalies.
+
+\paragraph{Physics and the heterotic comparison.}
+Witten's discussion of toroidal compactification without vector
+structure \cite{Witten}, Keurentjes's explicit exceptional triples
+\cite{Keur}, and \emph{Triples, Fluxes, and Strings} \cite{Triples}
+are close prior art. In the last paper, Table 2 gives four order-five
+$E_8$ triple components, and Section 2.2 demands cancellation of
+their Chern--Simons invariants in $E_8\times E_8$. Section 2.3
+relates this to asymmetric orbifolds and level matching.
+This is directly relevant prior evidence for the nonzero type-III
+class and the cancelling graphs above. It does not state a universal
+$r_p^0/c$ bound. Heterotic orbifold classifications, for example
+\cite{Heterotic}, include the compactification lattice and
+right-moving sector; their consistency conditions need not require
+the left-moving gauge factor alone to be anomaly-free. Gauge Lie
+rank after compactification is also distinct from elementary orbifold
+group rank. Searches for ``maximal anomaly-free symmetry'' primarily
+returned other-dimensional gauge anomalies and unrelated uses of
+``chiral''. These failed matches leave priority unresolved.
+
+\begin{longtable}{p{.19\textwidth}p{.38\textwidth}p{.34\textwidth}}
+\toprule
+Search target & Logged searches and inspected sources & Finding / access limit\\
+\midrule\endhead
+Exact rank/charge law &
+OpenAlex: anomaly-free rank holomorphic vertex operator algebras;
+minimal central charge quantum double elementary abelian.
+arXiv: central charge AND elementary abelian; maximal anomaly;
+minimal central charge AND toric/quantum double. &
+No matching universal theorem located; several broad queries were
+irrelevant and are not negative evidence.\\
+$E_8$ odd subgroups &
+Griess/Adams queries, ADL Theorem 3.4 and Table 3,
+Borel via J-STAGE, BFM Theorem 1.8.1. &
+Complete subgroup facts verified in ADL; historical originals partly
+inaccessible. Borel primary PDF recovered after Euclid challenge.\\
+Odd full anomaly &
+$E_8$ level-one anomaly; commuting triples/Chern--Simons;
+BFM, Johnson-Freyd, Keurentjes, \cite{Triples}. &
+Nonzero fifth-primary triple invariant and cancellation are prior
+physics/mathematics; explicit VOA commutator supplied here.\\
+H\"ohn and Rayhaun &
+Author/title queries; \cite{HGen,HMoon,Ray,HR1,HR2,GRc1,Hyper}. &
+Genus/extension philosophy and binary seed are known; inspected
+passages do not give the global inequality.\\
+Minimal abelian genus &
+Direct retrieval arXiv:2004.12048; Sections 1, 5.1.1 and 6. &
+Indecomposable forms and lattice constructions; no unrestricted
+product minimum found.\\
+Orbifold bounds &
+Dimension formulae title search; \cite{vEMS,vEMS0,MS,DNR,GR}. &
+Cyclic weight-one formulae and reconstruction, not a simultaneous
+elementary-rank theorem.\\
+Codes &
+Ward weight polarization / divisible-code bound; $\Z_k$-code VOA
+title query; \cite{Ward,Kurz,LiuThesis,LS,AYY}. &
+Ward primary survey recovered; Liu journal abstract accessible,
+full text blocked; the all-length primary proof remains unchecked.\\
+Heterotic / chiral CFT &
+Heterotic elementary abelian orbifold; triples AND heterotic;
+maximal anomaly-free symmetry chiral; \cite{Witten,Keur,Triples,Heterotic}. &
+Known non-toral Wilson lines and anomaly cancellation. No matching
+global gauge-sector rank bound located.\\
+\bottomrule
+\end{longtable}
+Discovery used OpenAlex and the arXiv API, with direct publisher and
+repository follow-up. All requests, including failures and unrelated
+hits, are preserved with times, URLs, query parameters, response
+paths and SHA-256 hashes in \path{results/literature/requests.jsonl}.
+The two query batches are in \path{scripts/search_queries.json} and
+\path{scripts/search_queries_targeted.json}; additional query
+parameters are in that request log. A successful HTTP status is
+not treated as successful access if the body is a challenge page.
+The inspection manifest records exactly which portions of papers
+support the report. This search is sufficient for a cautious audit,
+not for establishing priority by absence.
+
+\section{Significance and what a proof would require}
+\paragraph{Mathematics.}
+An all-charge theorem would be a central-charge obstruction to
+faithful anomaly-free elementary actions across unrelated VOA
+families. The anomaly-free rank refines ordinary automorphism-group
+rank by remembering the action and its associator obstruction.
+The distinction is concrete even at charge eight: $E_8$ has ordinary
+odd-prime rank eight but anomaly-free rank four, and its $5^3$
+subgroup fails only through type III. This is a useful invariant;
+the mere act of defining a maximum is not the substantial novelty.
+
+The substantial conclusion would be exact minimal realization of
+an unbounded family of MTCs. For odd $p$, it would establish that
+nonlattice realizations cannot beat the lattice generator-length
+obstruction for these split forms. For $p=2$, it would prove
+optimality of the known improvement from one chiral charge-eight
+block per four toric codes to one per five. The code analogy
+suggests a mechanism and a possible restricted theorem; it is not
+yet a derivation of a bound for all VOAs. The low-charge extensions
+to five and seven are modest structural consequences, not evidence
+that the difficult global step has been solved.
+
+\paragraph{Physics.}
+$D(C_2^n)$ is the category of $n$ stacked toric codes;
+$D(C_p^n)$ similarly describes $n$ untwisted $\Z_p$ gauge theories.
+The cost measured here is the smallest \emph{absolute positive
+chiral central charge} of a unitary rational VOA with this anyon
+category. All these categories have topological central charge zero
+modulo eight. A bulk with the usual nonchiral realization has
+$c_-=0$ and may have gapped boundaries. To support a purely chiral
+edge with $c_-=8k$, the bulk invertible gravitational sector must
+also change, for example by stacking $k$ bosonic $E_8$ phases.
+The category alone does not record that invertible sector.
+
+Conditional on the conjecture, the minimum such $E_8$ cost would
+be $\lceil n/5\rceil$ for binary doubles and $\lceil n/4\rceil$
+for odd-prime doubles. The known constructions attain those costs.
+This gives a restriction on purely chiral rational edge/orbifold
+model building. For example the proved charge-sixteen results
+exclude an isolated holomorphic gauge sector with faithful
+anomaly-free $C_2^{11}$ or $C_p^9$ (odd $p$), whereas charges
+twenty-four suffice. At charge twenty-four the conjecture would
+exclude ranks sixteen and thirteen, respectively.
+
+It does not impose a minimum thermal Hall conductance on an
+arbitrary toric-code stack, forbid gapped or nonchiral boundaries,
+bound the number of cyclic elements in a symmetry group, or exclude
+a larger anomalous action whose anomaly cancels with another sector.
+It also does not prove a universal bound for all nonrational chiral
+CFTs or for an unrestricted heterotic compactification.
+
+\paragraph{Proof requirements.}
+A proof must control the full $H^3$ restriction on arbitrary finite
+subgroups, including tensor-factor cancellation and disconnected
+automorphisms. At odd primes it needs a replacement for cyclic
+testing: twisted-sector projective commutators, commuting-triple
+invariants, or an equivalent full cohomology computation. The
+determinant-one quadratic proof applies to lattice tori; it does
+not automatically apply to affine factors at general levels, where
+the level form modulo $p$ may be degenerate.
+
+An all-charge argument would require a genuinely VOA-wide
+constraint---for instance a proved divisibility or positivity
+inequality for complete twisted-sector data, or a reduction to a
+class where code bounds apply. There is presently no such reduction
+in this audit. Ordinary Lie rank or counting $W_1$ is insufficient:
+the Monster VOA has $W_1=0$, and finite symmetries remain. Cyclic
+orbifold reconstruction alone also does not preserve the elementary
+rank in a way that proves the claimed induction. Truncated numerical
+character positivity would be only a relaxation, not an existence
+or exclusion theorem without a rigorous certificate for the full
+problem.
+
+\paragraph{Smallest open cases.}
+At the first unresolved charge $c=24$, the binary question is
+$R_2(24)\leq15$ (the parallel thread's task). The first unresolved
+odd-prime question is $R_3(24)\leq12$; five, seven, and larger
+odd primes have the same threshold twelve in this audit. Equivalently,
+\[
+ 24\leq\cmin(D(C_2^{16}))\leq32,\qquad
+ 24\leq\cmin(D(C_p^{13}))\leq32\quad(p\text{ odd}).
+\]
+We neither resolve the parallel binary charge-24 problem nor infer
+its result. A full charge-24 proof must cover all holomorphic VOAs
+in scope, including the nonzero-weight-one list and the
+weight-one-zero case with any outstanding uniqueness hypotheses
+stated. A proof only for Niemeier lattice VOAs would be incomplete.
+
+\section{Reproducibility and evidence limits}
+All new scripts and outputs are confined to this directory.
+The supplied \path{inputs/} tree is read-only. Run in the requested
+environment:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev
+python scripts/check_general.py
+python scripts/verify_general.py
+\end{verbatim}
+The main arithmetic output is \path{results/general_checks.json}.
+The verification driver checks the environment, arithmetic assertions,
+input hashes, citation/source records, and the 3,500-character limit
+on \path{final_message.md}. It is not a formal proof checker.
+Source retrieval can be repeated with
+\begin{verbatim}
+python scripts/literature.py --batch scripts/search_queries.json
+python scripts/literature.py --batch scripts/search_queries_targeted.json
+python scripts/download_sources.py
+\end{verbatim}
+The report itself is the working documentation. The only short
+response Markdown is the explicitly requested \path{final_message.md};
+no additional summary Markdown is generated.
+For an optional PDF build with Tectonic and the public TeX bundle, use
+\begin{verbatim}
+python scripts/compile_report.py --engine /path/to/tectonic
+\end{verbatim}
+This audit used Tectonic 0.15 with an already available local bundle
+subset (the additional flag \texttt{--local-bundle}). Its engine,
+source and PDF hashes are recorded in \path{results/latex_build.json}.
+No modification of the supplied report or personal TeX configuration
+is involved.
+
+\begin{thebibliography}{99}
+\bibitem{DM} C. Dong and G. Mason,
+\emph{Holomorphic vertex operator algebras of small central charges},
+\href{https://arxiv.org/abs/math/0203005}{arXiv:math/0203005}, Theorems 1--2.
+\bibitem{ADL} J. An, H. Dietrich and A. J. Litterick,
+\emph{Elementary abelian subgroups: from algebraic groups to finite groups},
+\href{https://arxiv.org/abs/2303.02364}{arXiv:2303.02364}, Theorem 3.4,
+Proposition 6.1 and Tables 1,3.
+\bibitem{Griess} R. L. Griess Jr.,
+\emph{Elementary abelian $p$-subgroups of algebraic groups},
+Geom. Dedicata 39 (1991), 253--305,
+\href{https://doi.org/10.1007/BF00150757}{doi:10.1007/BF00150757}.
+Classification used through ADL; original PDF not recovered.
+\bibitem{Borel} A. Borel,
+\emph{Sous-groupes commutatifs et torsion des groupes de Lie compacts connexes},
+Tohoku Math. J. 13 (1961), 216--240,
+\href{https://www.jstage.jst.go.jp/article/tmj1949/13/2/13_2_216/_pdf}{primary PDF},
+Theorems A--C and Sections 4,6.
+\bibitem{BS} A. Borel and J.-P. Serre,
+\emph{Sur certains sous-groupes des groupes de Lie compacts},
+Comment. Math. Helv. 27 (1953), 128--139.
+Historical attribution checked in Borel and BFM, not an independent
+full-text inspection of this paper.
+\bibitem{Adams} J. F. Adams, \emph{2-tori in $E_8$},
+Math. Ann. 278 (1987), 29--39.
+Scope/result checked through Chen, Remark 11.1; original not inspected.
+\bibitem{Yu} J. Yu, \emph{Elementary abelian 2-subgroups of compact Lie groups},
+\href{https://arxiv.org/abs/1108.2398}{arXiv:1108.2398}, Section 8.
+\bibitem{Chen} B.-Y. Chen, \emph{The 2-ranks of connected compact Lie groups},
+\href{https://arxiv.org/abs/1307.1932}{arXiv:1307.1932}, Theorem 11.1,
+Remark 11.1 and reference 1.
+\bibitem{BFM} A. Borel, R. Friedman and J. W. Morgan,
+\emph{Almost commuting elements in compact Lie groups},
+\href{https://arxiv.org/abs/math/9907007}{arXiv:math/9907007},
+Theorem 1.8.1, Section 1.10, Section 11 and final tables.
+\bibitem{JFg} T. Johnson-Freyd,
+\emph{Galois action on VOA gauge anomalies},
+\href{https://arxiv.org/abs/1811.06495}{arXiv:1811.06495}, Section 4, p.~12.
+\bibitem{GH} R. L. Griess Jr. and G. H\"ohn,
+\emph{Virasoro frames and their stabilizers for the $E_8$ lattice type
+vertex operator algebra},
+\href{https://arxiv.org/abs/math/0101054}{arXiv:math/0101054}, Section 3.
+\bibitem{LS} C.-H. Lam and H. Shimakura,
+\emph{Quadratic spaces and holomorphic framed vertex operator algebras
+of central charge 24},
+\href{https://arxiv.org/abs/1010.5303}{arXiv:1010.5303}, Sections 2--3.
+\bibitem{Ward} H. N. Ward, \emph{Divisible codes---a survey},
+Serdica Math. J. 27 (2001), 263--278,
+\href{https://www.math.bas.bg/serdica/2001/2001-263-278.pdf}{primary PDF},
+Sections 2--3, especially Theorem 6.
+\bibitem{Kurz} S. Kurz, \emph{Divisible codes},
+\href{https://arxiv.org/abs/2112.11763}{arXiv:2112.11763}, Section 13.
+\bibitem{LiuThesis} X. Liu, \emph{On divisible codes over finite fields},
+Caltech PhD thesis (2006),
+\href{https://thesis.caltech.edu/2055/1/thesis.pdf}{primary PDF},
+Theorems 1.2--1.3, 1.8, 4.4, 4.8 and Section 4.2.
+\bibitem{Liu2010} X. Liu, \emph{Binary divisible codes of maximum dimension},
+Int. J. Information and Coding Theory 1 (2010), 355--370,
+\href{https://www.inderscience.com/info/inarticle.php?artid=32862}{publisher abstract}.
+Full journal text inaccessible in this audit.
+\bibitem{AYY} T. Arakawa, H. Yamada and H. Yamauchi,
+\emph{$\Z_k$-code vertex operator algebras},
+\href{https://arxiv.org/abs/1907.10216}{arXiv:1907.10216},
+Lemma 7.1, Theorem 7.3 and Section 8.
+\bibitem{HGen} G. H\"ohn, \emph{Genera of vertex operator algebras
+and three dimensional topological quantum field theories},
+\href{https://arxiv.org/abs/math/0209333}{arXiv:math/0209333},
+Definition 3.C, Problem 3.4 and following paragraph, Section 4.
+\bibitem{HMoon} G. H\"ohn, \emph{On the genus of the Moonshine module},
+\href{https://arxiv.org/abs/1708.05990}{arXiv:1708.05990}.
+\bibitem{Ray} B. C. Rayhaun,
+\emph{Bosonic rational conformal field theories in small genera,
+chiral fermionization, and symmetry/subalgebra duality},
+\href{https://arxiv.org/abs/2303.16921}{arXiv:2303.16921}.
+\bibitem{HR1} G. H\"ohn and B. C. Rayhaun,
+\emph{Equivalence relations on vertex operator algebras, I: genus},
+\href{https://arxiv.org/abs/2408.07117}{arXiv:2408.07117}.
+\bibitem{HR2} G. H\"ohn and B. C. Rayhaun,
+\emph{Equivalence relations on vertex operator algebras, II:
+Witt equivalence and orbifolds},
+\href{https://arxiv.org/abs/2410.18166}{arXiv:2410.18166}.
+\bibitem{GRc1} T. Gannon and B. C. Rayhaun,
+\emph{Classification of rational $c=1$ vertex operator algebras
+and vertex operator superalgebras},
+\href{https://arxiv.org/abs/2609.00122}{arXiv:2609.00122}, introduction,
+Section 2.2 and Theorem 2.18.
+\bibitem{Hyper} T. Gannon and B. C. Rayhaun,
+\emph{Hypergroup symmetry in relative quantum field theories and chiral algebras},
+\href{https://arxiv.org/abs/2606.05279}{arXiv:2606.05279},
+introduction and symmetry framework in Section 2.
+\bibitem{WW} L. Wang and Z. Wang, \emph{In and around abelian anyon models},
+\href{https://arxiv.org/abs/2004.12048}{arXiv:2004.12048},
+Sections 1, 5.1.1 and 6.
+\bibitem{HKL} Y.-Z. Huang, A. Kirillov Jr. and J. Lepowsky,
+\emph{Braided tensor categories and extensions of vertex operator algebras},
+\href{https://arxiv.org/abs/1406.3420}{arXiv:1406.3420}, Theorems 3.2--3.6.
+\bibitem{vEMS} J. van Ekeren, S. M\"oller and N. R. Scheithauer,
+\emph{Construction and classification of holomorphic vertex operator algebras},
+\href{https://arxiv.org/abs/1507.08142}{arXiv:1507.08142}, Section 5.
+\bibitem{vEMS0} J. van Ekeren, S. M\"oller and N. R. Scheithauer,
+\emph{Dimension formulae in genus zero and uniqueness of vertex operator algebras},
+\href{https://arxiv.org/abs/1704.00478}{arXiv:1704.00478}, Section 4.
+\bibitem{MS} S. M\"oller and N. R. Scheithauer,
+\emph{Dimension formulae and generalised deep holes of the Leech lattice
+vertex operator algebra},
+\href{https://arxiv.org/abs/1910.04947}{arXiv:1910.04947}, Sections 5--6.
+\bibitem{DNR} C. Dong, S.-H. Ng and L. Ren,
+\emph{Orbifolds and minimal modular extensions},
+\href{https://arxiv.org/abs/2108.05225}{arXiv:2108.05225}.
+\bibitem{GR} T. Gannon and A. Riesen,
+\emph{Orbifolds of pointed vertex operator algebras I},
+\href{https://arxiv.org/abs/2410.00809}{arXiv:2410.00809}, Sections 2--3.
+\bibitem{Witten} E. Witten, \emph{Toroidal compactification without vector structure},
+\href{https://arxiv.org/abs/hep-th/9712028}{arXiv:hep-th/9712028}.
+\bibitem{Keur} A. Keurentjes,
+\emph{Non-trivial flat connections on the 3-torus II: the exceptional
+groups $F_4$ and $E_{6,7,8}$},
+\href{https://arxiv.org/abs/hep-th/9902186}{arXiv:hep-th/9902186}.
+\bibitem{Triples} J. de Boer, R. Dijkgraaf, K. Hori, A. Keurentjes,
+J. Morgan, D. R. Morrison and S. Sethi,
+\emph{Triples, fluxes, and strings},
+\href{https://arxiv.org/abs/hep-th/0103170}{arXiv:hep-th/0103170},
+Table 2 and Sections 2.2--2.3.
+\bibitem{Heterotic} M. Fischer, S. Ramos-S\'anchez and P. K. S. Vaudrevange,
+\emph{Heterotic non-Abelian orbifolds},
+\href{https://arxiv.org/abs/1304.7742}{arXiv:1304.7742},
+introduction, construction and gauge-embedding discussion.
+\end{thebibliography}
+\end{document}

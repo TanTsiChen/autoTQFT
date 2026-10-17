@@ -1,0 +1,13 @@
+[
+ ["gls_ams_pdf", "https://www.ams.org/books/surv/040.3/surv040.3.pdf"],
+ ["gls_ams", "https://www.ams.org/surv/040.3"],
+ ["wilson_home", "https://webspace.maths.qmul.ac.uk/r.a.wilson/"],
+ ["wilson_book", "https://webspace.maths.qmul.ac.uk/r.a.wilson/book/"],
+ ["brave_monster_rank", "https://search.brave.com/search?q=%22Monster%22+%222-rank%22"],
+ ["yahoo_monster_rank", "https://search.yahoo.com/search?p=%22Monster%22+%222-rank%22"],
+ ["openalex_gls", "https://api.openalex.org/works?search=classification%20finite%20simple%20groups%20number%203&per-page=5"],
+ ["openalex_lam_yamauchi", "https://api.openalex.org/works?search=Lam%20Yamauchi%202A%20orbifold&per-page=10"],
+ ["openalex_monster_rank", "https://api.openalex.org/works?search=Monster%20elementary%20abelian%20rank&per-page=15"],
+ ["vems", "https://arxiv.org/pdf/1507.08142"],
+ ["moonshine_anomaly", "https://arxiv.org/pdf/1707.08388"]
+]

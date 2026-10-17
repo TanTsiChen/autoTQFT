@@ -1,0 +1,51 @@
+Context in inputs/ (read-only; do not modify):
+- EXEMPLAR_budget_conjecture.html: the flagship standard. An AI agent proposed the multiplicity budget M² + M ≤ FPdim(C) − rank(C) + 2. It is false for fusion rings and plausibly true for fusion categories. It was reduced, machine-checked in Lean, to the open existence question for near-group categories G + k|G| with k ≥ 3.
+- lessons/: rounds 1–9, about 235 cards. Do NOT redraw any of them. Read the summaries:
+  - A13 and C15: survivors killed by Drinfeld doubles of finite groups (D(H^25) and D(S6) with Fun(S6/S5)).
+  - A419, the round-4 flagship FPdim ≤ ((5+√5)/2)^(rank−1): it survives and is tied to rank-finiteness and Brauer's k(G) problem. It is TAKEN; do not rescale or vary it.
+  - A619 and A619′: a categorical Huppert ρ–σ law, killed by a 339-digit metabelian double. Its correction is sharp but modest, because for doubles it largely follows from group theory. That is the lesson: a law whose content for D(G) is a known group theorem has low significance.
+  - B816: integral super-modular categories have exactly eight integral minimal extensions. It is unresolved and reduces to existence.
+- tools/: exact code for group doubles (dg_maxmult.py, verify_kill.py, s6_count.py, classcount.py). rings/: multiplicity-free fusion rings of rank ≤ 7.
+
+WHAT WENT WRONG IN ROUNDS 6–8: about 100 cards produced no flagship. Most cards were small "translations" (a group theorem made categorical, or a physical quantity bounded by a simple invariant). They died quickly to group doubles or turned out KNOWN or COROLLARY. This round is SIGNIFICANCE-FIRST.
+
+GOAL. Find ONE flagship of the budget's (and A419's) calibre. A flagship may be a routine, a conjecture, physics or a new law of TQFT; it need not be a theorem. It must be:
+1. SIGNIFICANT. It is tied to a NAMED, recognised open problem, and you can state concretely what follows. Either "if true, X follows or reduces to Y", or "a counterexample would be a new exotic category / a new phase / a failure of conjecture Z". For each card, write one line, "WHY IT MATTERS", naming the open problem and the consequence. A card without a strong answer is dropped before testing.
+2. NOVEL. Before any exact test, run a literature check (network is enabled): arXiv listing and full-text search, Google Scholar, citation chasing. Record a graded verdict:
+   - KNOWN (cite it);
+   - COROLLARY (give the derivation from cited results in at most about a page, and actively try to find one);
+   - RELATED (closest work, with the differences);
+   - NO-PRIOR-FOUND (with the queries and sources used).
+   Also run the SPECIALIZATION AUDIT: what does the card say for Rep(G), D(G), pointed and Tambara–Yamagami categories? If that specialization is a known theorem, the card's significance must come from beyond the group case.
+3. VALID on every exact example, including the GROUP-DOUBLE GAUNTLET:
+   - D(G) and Rep(G) for |G| ≤ ~60, plus extreme groups (sporadic, Lie type, few classes, large degrees);
+   - twisted doubles;
+   - Fun(G/H) and C[N] condensations;
+   - (Vec_G)^H walls;
+   - products and fiber products to high power, with symbolic asymptotics;
+   - known exotics: Haagerup, extended Haagerup, Asaeda–Haagerup, near-groups, quantum groups at low level.
+   Ideally it is false for bare fusion rings or bare modular data (genuinely categorical), and it has an identified equality or extremal case.
+4. Precise, with every quantity defined; scope stated (fusion, braided, modular, unitary, integral).
+
+METHOD (staged; at each stage, drop the weak cards):
+- Stage 1: draw at least 12 candidate cards. Each card gives GUESS, WHY IT MATTERS (open problem plus consequence) and the smallest CASE.
+- Stage 2: the novelty check on every card, cheap but real. Drop KNOWN and COROLLARY.
+- Stage 3: exact validity tests and the full gauntlet on the survivors. One counterexample refutes.
+- Stage 4: a significance ranking of the survivors. Promote at most one card to FLAGSHIP.tex.
+
+Use the instrMCPdev environment for code (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`; sympy is available).
+
+DELIVERABLES. Write in this directory, and update the final message early and often, since rate limits happen.
+- CARDS.md: every card, with its WHY IT MATTERS line, novelty verdict and evidence, validity verdict and exact data.
+- FLAGSHIP.tex, if one qualifies. It must include:
+  - the statement and provenance;
+  - the significance: the open problem, what follows, and why a counterexample would matter;
+  - the novelty audit with the search log;
+  - the evidence and gauntlet tables;
+  - the attempted counterexamples;
+  - the smallest open case;
+  - non-claims.
+- Scripts, and results/. Keep downloaded papers in results/literature/.
+- FINAL MESSAGE, under 4,000 characters: one line per card, then the flagship with its significance, novelty and validity, and the most likely way to kill it.
+
+HONESTY RULES. A failed search is unresolved; if nothing qualifies, say so. Distinguish ring-level, modular-data-level and category-level results. Never call something new without the search log. Do not inflate significance.

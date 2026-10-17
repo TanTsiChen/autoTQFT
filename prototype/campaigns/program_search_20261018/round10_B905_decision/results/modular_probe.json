@@ -1,0 +1,807 @@
+[
+  {
+    "c": 16,
+    "n": 10,
+    "numeric_feasible": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "variables": [
+      -0.109375
+    ],
+    "rational_variables": [
+      "-7/64"
+    ],
+    "certificate_method": "rational reconstruction, checked exactly",
+    "rational_finite_relaxation_pass": true,
+    "rational_minimum_coefficient": "0",
+    "truncation_t_degree": 20,
+    "omitted_constraints": [
+      "integrality",
+      "individual module characters",
+      "higher coefficients",
+      "VOA existence"
+    ],
+    "coefficients_through_t6": [
+      [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "112",
+          "1024"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1208",
+          "8192"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "6080",
+          "36864"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "128/341",
+          "-1024/1023"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "22848/341",
+          "-8192/1023"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "702976/341",
+          "-12288/341"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "85/5456",
+          "128/1023"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "11507/1364",
+          "3584/1023"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1140543/2728",
+          "17152/1023"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ]
+    ],
+    "status": "exploratory necessary conditions only; floating feasibility is not a proof"
+  },
+  {
+    "c": 16,
+    "n": 11,
+    "numeric_feasible": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "variables": [
+      -0.109375
+    ],
+    "rational_variables": [
+      "-7/64"
+    ],
+    "certificate_method": "rational reconstruction, checked exactly",
+    "rational_finite_relaxation_pass": true,
+    "rational_minimum_coefficient": "0",
+    "truncation_t_degree": 20,
+    "omitted_constraints": [
+      "integrality",
+      "individual module characters",
+      "higher coefficients",
+      "VOA existence"
+    ],
+    "coefficients_through_t6": [
+      [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "112",
+          "1024"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1176",
+          "8192"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "5056",
+          "36864"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "384/2047",
+          "-1024/2047"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "68576/2047",
+          "-8192/2047"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "2109952/2047",
+          "-36864/2047"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "511/65504",
+          "128/2047"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "69081/16376",
+          "3584/2047"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "6846653/32752",
+          "17152/2047"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ]
+    ],
+    "status": "exploratory necessary conditions only; floating feasibility is not a proof"
+  },
+  {
+    "c": 24,
+    "n": 15,
+    "numeric_feasible": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "variables": [
+      -0.0233154296875,
+      0.0
+    ],
+    "rational_variables": [
+      "-191/8192",
+      "0"
+    ],
+    "certificate_method": "rational reconstruction, checked exactly",
+    "rational_finite_relaxation_pass": true,
+    "rational_minimum_coefficient": "0",
+    "truncation_t_degree": 20,
+    "omitted_constraints": [
+      "integrality",
+      "individual module characters",
+      "higher coefficients",
+      "VOA existence"
+    ],
+    "coefficients_through_t6": [
+      [
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "168",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "12564",
+          "524288",
+          "262144"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "293376",
+          "12582912",
+          "6291456"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "786624/107377459",
+          "33550336/536887295",
+          "-50331648/536887295"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "184320/32767",
+          "-524288/32767",
+          "-262144/32767"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "21200384/32767",
+          "-12582912/32767",
+          "-6291456/32767"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "6141/33553408",
+          "256/32767",
+          "128/32767"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "2520817/8388352",
+          "70656/32767",
+          "35328/32767"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "1292648541/16776704",
+          "2867712/32767",
+          "1433856/32767"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    ],
+    "status": "exploratory necessary conditions only; floating feasibility is not a proof"
+  },
+  {
+    "c": 24,
+    "n": 16,
+    "numeric_feasible": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "variables": [
+      -0.023295084635416668,
+      0.0
+    ],
+    "rational_variables": [
+      "-1145/49152",
+      "0"
+    ],
+    "certificate_method": "rational reconstruction, checked exactly",
+    "rational_finite_relaxation_pass": true,
+    "rational_minimum_coefficient": "0",
+    "truncation_t_degree": 20,
+    "omitted_constraints": [
+      "integrality",
+      "individual module characters",
+      "higher coefficients",
+      "VOA existence"
+    ],
+    "coefficients_through_t6": [
+      [
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "168",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "12564",
+          "524288",
+          "262144"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "293120",
+          "12582912",
+          "6291456"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "174784/47722587",
+          "22368256/715838805",
+          "-33554432/715838805"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "12288/4369",
+          "-524288/65535",
+          "-262144/65535"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "1413376/4369",
+          "-4194304/21845",
+          "-2097152/21845"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "819/8947712",
+          "256/65535",
+          "128/65535"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "336127/2236928",
+          "23552/21845",
+          "11776/21845"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "172356819/4473856",
+          "955904/21845",
+          "477952/21845"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    ],
+    "status": "exploratory necessary conditions only; floating feasibility is not a proof"
+  },
+  {
+    "c": 24,
+    "n": 20,
+    "numeric_feasible": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "variables": [
+      -0.023276011149088543,
+      0.0
+    ],
+    "rational_variables": [
+      "-18305/786432",
+      "0"
+    ],
+    "certificate_method": "rational reconstruction, checked exactly",
+    "rational_finite_relaxation_pass": true,
+    "rational_minimum_coefficient": "0",
+    "truncation_t_degree": 20,
+    "omitted_constraints": [
+      "integrality",
+      "individual module characters",
+      "higher coefficients",
+      "VOA existence"
+    ],
+    "coefficients_through_t6": [
+      [
+        [
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "168",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "12564",
+          "524288",
+          "262144"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "292880",
+          "12582912",
+          "6291456"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "2796224/12216807515",
+          "119304192/61084037575",
+          "-536870912/183252112725"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "12288/69905",
+          "-524288/1048575",
+          "-262144/1048575"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "1413392/69905",
+          "-4194304/349525",
+          "-2097152/349525"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "13107/2290647040",
+          "256/1048575",
+          "128/1048575"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "5378303/572661760",
+          "23552/349525",
+          "11776/349525"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "2757764307/1145323520",
+          "955904/349525",
+          "477952/349525"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    ],
+    "status": "exploratory necessary conditions only; floating feasibility is not a proof"
+  },
+  {
+    "c": 32,
+    "n": 21,
+    "numeric_feasible": true,
+    "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+    "variables": [
+      -0.010392652368218238,
+      0.007921478097689932,
+      0.0
+    ],
+    "rational_variables": [
+      "-642951/61865920",
+      "501831199/63350702080",
+      "0"
+    ],
+    "certificate_method": "exact active-face intersection",
+    "rational_finite_relaxation_pass": true,
+    "rational_minimum_coefficient": "0",
+    "truncation_t_degree": 20,
+    "omitted_constraints": [
+      "integrality",
+      "individual module characters",
+      "higher coefficients",
+      "VOA existence"
+    ],
+    "coefficients_through_t6": [
+      [
+        [
+          "1",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "224",
+          "16384",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "23024",
+          "3014656",
+          "1048576",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "1443968",
+          "252116992",
+          "150994944",
+          "67108864"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "16777472/314146329161",
+          "9663660032/2199024304127",
+          "-2147483648/2199024304127",
+          "-5368709120/2199024304127"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "29930641408/314146329161",
+          "499442909184/314146329161",
+          "-1632088621056/2199024304127",
+          "-1331439861760/2199024304127"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "1482445947904/44878047023",
+          "-153661297065984/2199024304127",
+          "-167186047959040/2199024304127",
+          "-92509367697408/2199024304127"
+        ]
+      ],
+      [
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "4681/4908531712",
+          "384/2097151",
+          "256/2097151",
+          "128/2097151"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "3908731/1227132928",
+          "430592/2097151",
+          "68608/2097151",
+          "99840/2097151"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "5341882199/2454265856",
+          "40426752/2097151",
+          "19086848/2097151",
+          "11902720/2097151"
+        ],
+        [
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      ]
+    ],
+    "status": "exploratory necessary conditions only; floating feasibility is not a proof"
+  }
+]

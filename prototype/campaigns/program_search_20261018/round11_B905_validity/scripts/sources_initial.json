@@ -1,0 +1,14 @@
+[
+  ["meier_shpectorov", "https://users.math.msu.edu/users/meierfra/Preprints/2monster/maxmon.pdf"],
+  ["meier_ii", "https://users.math.msu.edu/users/meierfra/Preprints/2monster/2MNC.pdf"],
+  ["dlp", "https://arxiv.org/pdf/2304.14646"],
+  ["carnahan51", "https://arxiv.org/pdf/1707.02954"],
+  ["bls", "https://arxiv.org/pdf/2203.15992"],
+  ["barnes_wall", "https://arxiv.org/pdf/1310.6832"],
+  ["wilson_survey", "https://arxiv.org/pdf/1701.02095"],
+  ["lassueur_mazza", "https://arxiv.org/pdf/1502.05896"],
+  ["atlas_monster", "https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/M/"],
+  ["search_monster_rank", "https://www.google.com/search", {"q": "Monster group \"2-rank\""}],
+  ["search_gls", "https://www.google.com/search", {"q": "Gorenstein Lyons Solomon number 3 Table 5.6.1 sporadic p ranks pdf"}],
+  ["search_wilson_book", "https://www.google.com/search", {"q": "Wilson finite simple groups pdf sporadic"}]
+]

@@ -1,0 +1,12 @@
+[
+ ["arxiv", "arxiv_endotrivial", "ti:\"Endotrivial modules for the sporadic\""],
+ ["arxiv", "arxiv_2rank_lie", "ti:\"2-ranks of connected\""],
+ ["arxiv", "arxiv_miyamoto_real", "ti:\"new construction of the moonshine\""],
+ ["arxiv", "arxiv_unitary_ext", "ti:\"unitarity\" AND all:\"extensions\""],
+ ["arxiv", "arxiv_vems", "ti:\"Construction and Classification of Holomorphic\""],
+ ["arxiv", "arxiv_niemeier_rank", "all:\"Niemeier\" AND all:\"abelian\""],
+ ["openalex", "hoehn_moeller_super", "Classification self-dual vertex operator superalgebras central charge at most 24"],
+ ["arxiv", "arxiv_griess_codes", "ti:\"Integral forms in vertex operator algebras\""],
+ ["arxiv", "arxiv_moonshine_lifts", "ti:\"Lifts of automorphisms of vertex\""],
+ ["semantic", "semantic_minimal_precise", "Bosonic rational conformal field theories small genera"]
+]

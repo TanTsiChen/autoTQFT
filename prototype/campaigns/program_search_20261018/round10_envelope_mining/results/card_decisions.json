@@ -1,0 +1,89 @@
+{
+  "recorded_utc": "2026-10-17T08:30:33.591323+00:00",
+  "flagship": null,
+  "cards": [
+    {
+      "id": "B1001",
+      "novelty": "RELATED",
+      "significance": "UNQUALIFIED",
+      "validity": "SURVIVES_TESTED_SCOPE"
+    },
+    {
+      "id": "B1002",
+      "novelty": "KNOWN",
+      "significance": "ALREADY_AVAILABLE",
+      "validity": "KNOWN_THEOREM_NOT_RETESTED"
+    },
+    {
+      "id": "B1003",
+      "novelty": "COROLLARY",
+      "significance": "ALREADY_AVAILABLE",
+      "validity": "PROVED_FROM_CITED_THEOREM"
+    },
+    {
+      "id": "B1004",
+      "novelty": "RELATED",
+      "significance": "REJECTED",
+      "validity": "NOT_TESTED_AFTER_GATE"
+    },
+    {
+      "id": "B1005",
+      "novelty": "RELATED",
+      "significance": "PROVISIONAL",
+      "validity": "REFUTED"
+    },
+    {
+      "id": "B1006",
+      "novelty": "RELATED",
+      "significance": "UNQUALIFIED",
+      "validity": "SURVIVES_TESTED_SCOPE"
+    },
+    {
+      "id": "B1007",
+      "novelty": "RELATED",
+      "significance": "PROVISIONAL",
+      "validity": "REFUTED"
+    },
+    {
+      "id": "B1008",
+      "novelty": "RELATED",
+      "significance": "REJECTED",
+      "validity": "NOT_TESTED_AFTER_GATE"
+    },
+    {
+      "id": "B1009",
+      "novelty": "RELATED",
+      "significance": "PROVISIONAL",
+      "validity": "REFUTED"
+    },
+    {
+      "id": "B1010",
+      "novelty": "COROLLARY",
+      "significance": "ALREADY_AVAILABLE",
+      "validity": "PROVED_FROM_CITED_THEOREM"
+    },
+    {
+      "id": "B1011",
+      "novelty": "KNOWN",
+      "significance": "ALREADY_AVAILABLE",
+      "validity": "KNOWN_THEOREM_NOT_RETESTED"
+    },
+    {
+      "id": "B1012",
+      "novelty": "RELATED",
+      "significance": "REJECTED",
+      "validity": "REFUTED"
+    }
+  ],
+  "ledger": "CARDS.md",
+  "proof_and_coverage_sources": [
+    "results/saved_verification.json",
+    "results/envelope_tests.json",
+    "results/frontier_certificates.json",
+    "results/product_gauntlet.json",
+    "results/fiber_verification.json",
+    "results/condensation_gauntlet.json",
+    "results/coverage_manifest.json"
+  ],
+  "interpretation": "No qualification; RELATED is not a novelty proof, and SURVIVES_TESTED_SCOPE is not a universal validity verdict."
+}

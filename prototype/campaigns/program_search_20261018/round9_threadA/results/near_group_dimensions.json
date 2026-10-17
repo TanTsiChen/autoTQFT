@@ -1,0 +1,37 @@
+[
+  {
+    "n": 1,
+    "m": 1,
+    "d": "1/2 + sqrt(5)/2",
+    "D": "sqrt(5)/2 + 5/2",
+    "category_status": "Fibonacci"
+  },
+  {
+    "n": 2,
+    "m": 2,
+    "d": "1 + sqrt(3)",
+    "D": "2*sqrt(3) + 6",
+    "category_status": "known near-group"
+  },
+  {
+    "n": 3,
+    "m": 3,
+    "d": "3/2 + sqrt(21)/2",
+    "D": "3*sqrt(21)/2 + 21/2",
+    "category_status": "known near-group"
+  },
+  {
+    "n": 3,
+    "m": 6,
+    "d": "3 + 2*sqrt(3)",
+    "D": "12*sqrt(3) + 24",
+    "category_status": "known unitary near-group"
+  },
+  {
+    "n": 4,
+    "m": 8,
+    "d": "4 + 2*sqrt(5)",
+    "D": "16*sqrt(5) + 40",
+    "category_status": "ring only; existence unresolved here"
+  }
+]

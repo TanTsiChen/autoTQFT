@@ -1,0 +1,626 @@
+[
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 1,
+    "n": 1,
+    "permutation_spectrum": true,
+    "rank": 1,
+    "twist_order": 1
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 2,
+    "n": 2,
+    "permutation_spectrum": true,
+    "rank": 4,
+    "twist_order": 2
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 2,
+    "n": 2,
+    "permutation_spectrum": false,
+    "rank": 4,
+    "twist_order": 4
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 3,
+    "n": 3,
+    "permutation_spectrum": true,
+    "rank": 9,
+    "twist_order": 3
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 3,
+    "n": 3,
+    "permutation_spectrum": false,
+    "rank": 9,
+    "twist_order": 9
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 3,
+    "n": 3,
+    "permutation_spectrum": false,
+    "rank": 9,
+    "twist_order": 9
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 4,
+    "n": 4,
+    "permutation_spectrum": true,
+    "rank": 16,
+    "twist_order": 4
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 4,
+    "n": 4,
+    "permutation_spectrum": false,
+    "rank": 16,
+    "twist_order": 16
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 4,
+    "n": 4,
+    "permutation_spectrum": false,
+    "rank": 16,
+    "twist_order": 8
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 4,
+    "n": 4,
+    "permutation_spectrum": false,
+    "rank": 16,
+    "twist_order": 16
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 5,
+    "n": 5,
+    "permutation_spectrum": true,
+    "rank": 25,
+    "twist_order": 5
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 5,
+    "n": 5,
+    "permutation_spectrum": false,
+    "rank": 25,
+    "twist_order": 25
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 5,
+    "n": 5,
+    "permutation_spectrum": false,
+    "rank": 25,
+    "twist_order": 25
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 5,
+    "n": 5,
+    "permutation_spectrum": false,
+    "rank": 25,
+    "twist_order": 25
+  },
+  {
+    "cocycle_k": 4,
+    "coprime_Gauss_sums": 5,
+    "n": 5,
+    "permutation_spectrum": false,
+    "rank": 25,
+    "twist_order": 25
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 6,
+    "n": 6,
+    "permutation_spectrum": true,
+    "rank": 36,
+    "twist_order": 6
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 6,
+    "n": 6,
+    "permutation_spectrum": false,
+    "rank": 36,
+    "twist_order": 36
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 6,
+    "n": 6,
+    "permutation_spectrum": false,
+    "rank": 36,
+    "twist_order": 18
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 6,
+    "n": 6,
+    "permutation_spectrum": false,
+    "rank": 36,
+    "twist_order": 12
+  },
+  {
+    "cocycle_k": 4,
+    "coprime_Gauss_sums": 6,
+    "n": 6,
+    "permutation_spectrum": false,
+    "rank": 36,
+    "twist_order": 18
+  },
+  {
+    "cocycle_k": 5,
+    "coprime_Gauss_sums": 6,
+    "n": 6,
+    "permutation_spectrum": false,
+    "rank": 36,
+    "twist_order": 36
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 7,
+    "n": 7,
+    "permutation_spectrum": true,
+    "rank": 49,
+    "twist_order": 7
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 7,
+    "n": 7,
+    "permutation_spectrum": false,
+    "rank": 49,
+    "twist_order": 49
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 7,
+    "n": 7,
+    "permutation_spectrum": false,
+    "rank": 49,
+    "twist_order": 49
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 7,
+    "n": 7,
+    "permutation_spectrum": false,
+    "rank": 49,
+    "twist_order": 49
+  },
+  {
+    "cocycle_k": 4,
+    "coprime_Gauss_sums": 7,
+    "n": 7,
+    "permutation_spectrum": false,
+    "rank": 49,
+    "twist_order": 49
+  },
+  {
+    "cocycle_k": 5,
+    "coprime_Gauss_sums": 7,
+    "n": 7,
+    "permutation_spectrum": false,
+    "rank": 49,
+    "twist_order": 49
+  },
+  {
+    "cocycle_k": 6,
+    "coprime_Gauss_sums": 7,
+    "n": 7,
+    "permutation_spectrum": false,
+    "rank": 49,
+    "twist_order": 49
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 8,
+    "n": 8,
+    "permutation_spectrum": true,
+    "rank": 64,
+    "twist_order": 8
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 8,
+    "n": 8,
+    "permutation_spectrum": false,
+    "rank": 64,
+    "twist_order": 64
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 8,
+    "n": 8,
+    "permutation_spectrum": false,
+    "rank": 64,
+    "twist_order": 32
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 8,
+    "n": 8,
+    "permutation_spectrum": false,
+    "rank": 64,
+    "twist_order": 64
+  },
+  {
+    "cocycle_k": 4,
+    "coprime_Gauss_sums": 8,
+    "n": 8,
+    "permutation_spectrum": false,
+    "rank": 64,
+    "twist_order": 16
+  },
+  {
+    "cocycle_k": 5,
+    "coprime_Gauss_sums": 8,
+    "n": 8,
+    "permutation_spectrum": false,
+    "rank": 64,
+    "twist_order": 64
+  },
+  {
+    "cocycle_k": 6,
+    "coprime_Gauss_sums": 8,
+    "n": 8,
+    "permutation_spectrum": false,
+    "rank": 64,
+    "twist_order": 32
+  },
+  {
+    "cocycle_k": 7,
+    "coprime_Gauss_sums": 8,
+    "n": 8,
+    "permutation_spectrum": false,
+    "rank": 64,
+    "twist_order": 64
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": true,
+    "rank": 81,
+    "twist_order": 9
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": false,
+    "rank": 81,
+    "twist_order": 81
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": false,
+    "rank": 81,
+    "twist_order": 81
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": false,
+    "rank": 81,
+    "twist_order": 27
+  },
+  {
+    "cocycle_k": 4,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": false,
+    "rank": 81,
+    "twist_order": 81
+  },
+  {
+    "cocycle_k": 5,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": false,
+    "rank": 81,
+    "twist_order": 81
+  },
+  {
+    "cocycle_k": 6,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": false,
+    "rank": 81,
+    "twist_order": 27
+  },
+  {
+    "cocycle_k": 7,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": false,
+    "rank": 81,
+    "twist_order": 81
+  },
+  {
+    "cocycle_k": 8,
+    "coprime_Gauss_sums": 9,
+    "n": 9,
+    "permutation_spectrum": false,
+    "rank": 81,
+    "twist_order": 81
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": true,
+    "rank": 100,
+    "twist_order": 10
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 100
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 50
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 100
+  },
+  {
+    "cocycle_k": 4,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 50
+  },
+  {
+    "cocycle_k": 5,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 20
+  },
+  {
+    "cocycle_k": 6,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 50
+  },
+  {
+    "cocycle_k": 7,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 100
+  },
+  {
+    "cocycle_k": 8,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 50
+  },
+  {
+    "cocycle_k": 9,
+    "coprime_Gauss_sums": 10,
+    "n": 10,
+    "permutation_spectrum": false,
+    "rank": 100,
+    "twist_order": 100
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": true,
+    "rank": 121,
+    "twist_order": 11
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 4,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 5,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 6,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 7,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 8,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 9,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 10,
+    "coprime_Gauss_sums": 11,
+    "n": 11,
+    "permutation_spectrum": false,
+    "rank": 121,
+    "twist_order": 121
+  },
+  {
+    "cocycle_k": 0,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": true,
+    "rank": 144,
+    "twist_order": 12
+  },
+  {
+    "cocycle_k": 1,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 144
+  },
+  {
+    "cocycle_k": 2,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 72
+  },
+  {
+    "cocycle_k": 3,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 48
+  },
+  {
+    "cocycle_k": 4,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 36
+  },
+  {
+    "cocycle_k": 5,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 144
+  },
+  {
+    "cocycle_k": 6,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 24
+  },
+  {
+    "cocycle_k": 7,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 144
+  },
+  {
+    "cocycle_k": 8,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 36
+  },
+  {
+    "cocycle_k": 9,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 48
+  },
+  {
+    "cocycle_k": 10,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 72
+  },
+  {
+    "cocycle_k": 11,
+    "coprime_Gauss_sums": 12,
+    "n": 12,
+    "permutation_spectrum": false,
+    "rank": 144,
+    "twist_order": 144
+  }
+]

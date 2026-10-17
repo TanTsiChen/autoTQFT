@@ -1,0 +1,52 @@
+{
+  "A904": {
+    "level": 8,
+    "quantum_parameter_order": 20,
+    "fundamental_projective_generator_order": 5,
+    "B3_channel_dimensions": {
+      "1": 2,
+      "3": 1
+    },
+    "global_dimension": "30+10*sqrt(5)",
+    "finite_B3_source": "Rowell-Tuba 2.1(b)",
+    "not_property_F_source": "Naidu-Rowell introduction, type-A classification; ell=10"
+  },
+  "A905": {
+    "category": "Fibonacci",
+    "global_dimension": "(5+sqrt(5))/2",
+    "F": [
+      [
+        "-1/2 + sqrt(5)/2",
+        "sqrt(-1/2 + sqrt(5)/2)"
+      ],
+      [
+        "sqrt(-1/2 + sqrt(5)/2)",
+        "1/2 - sqrt(5)/2"
+      ]
+    ],
+    "entry_monic_polynomials": [
+      "t^2+t-1",
+      "t^4+t^2-1"
+    ],
+    "R_exponents_mod10": [
+      6,
+      3
+    ],
+    "F_squared_is_identity": true,
+    "all_words_argument": "F, F^-1, R and R^-1 have algebraic-integer entries. Products and traces are algebraic integers. The other B3 channel is scalar, and X=1 is trivial.",
+    "verdict": "REFUTED, for every braid word rather than a bounded word search"
+  },
+  "A906": {
+    "category": "Ising",
+    "global_dimension": 4,
+    "projective_image_order": 24,
+    "projective_element_order_counts": {
+      "1": 1,
+      "3": 8,
+      "2": 9,
+      "4": 6
+    },
+    "nonmonomial_certificate": "A finite projective monomial group of degree two has a cyclic subgroup of index <=2. A group of order 24 with maximum element order 4 has no such subgroup.",
+    "verdict": "REFUTED"
+  }
+}

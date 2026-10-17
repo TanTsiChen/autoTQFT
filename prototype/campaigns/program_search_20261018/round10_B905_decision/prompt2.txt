@@ -1,0 +1,5 @@
+CONTINUATION. Your previous session in this directory was interrupted by an upstream rate limit (429) just before it finished. Read prompt.txt (the original task), TODO.md, B905_FINAL.txt, B905_DECISION.tex, scripts/ and results/. Do NOT redo completed work. Finish the remaining items:
+(1) Complete and verify B905_DECISION.tex, the scripts and reproducible results. Rerun the verification scripts.
+(2) If budget allows, push the c = 24 case further. Classify, or bound, anomaly-free elementary abelian 2-subgroups for the remaining Niemeier lattice VOAs and V♮ (whose involution classes are 2A and 2B in the Monster). Decide whether rank 16 is excluded at c = 24, or find an action that kills the law.
+(3) Make a clear significance assessment, and a final novelty verdict with the search log.
+Write final_message.md (under 3,500 characters) EARLY, and update it.

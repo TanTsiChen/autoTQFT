@@ -1,0 +1,3778 @@
+[
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 64,
+    "twists": [
+      36,
+      0,
+      28,
+      0
+    ],
+    "weighted_twists": [
+      36,
+      0,
+      28,
+      0
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 48,
+    "twists": [
+      14,
+      1,
+      6,
+      1
+    ],
+    "weighted_twists": [
+      32,
+      4,
+      24,
+      4
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 48,
+    "twists": [
+      14,
+      1,
+      6,
+      1
+    ],
+    "weighted_twists": [
+      32,
+      4,
+      24,
+      4
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 48,
+    "twists": [
+      14,
+      1,
+      6,
+      1
+    ],
+    "weighted_twists": [
+      32,
+      4,
+      24,
+      4
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 48,
+    "twists": [
+      14,
+      1,
+      6,
+      1
+    ],
+    "weighted_twists": [
+      32,
+      4,
+      24,
+      4
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 48,
+    "twists": [
+      14,
+      1,
+      6,
+      1
+    ],
+    "weighted_twists": [
+      32,
+      4,
+      24,
+      4
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 48,
+    "twists": [
+      14,
+      1,
+      6,
+      1
+    ],
+    "weighted_twists": [
+      32,
+      4,
+      24,
+      4
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": -32,
+    "twists": [
+      12,
+      24,
+      4,
+      24
+    ],
+    "weighted_twists": [
+      12,
+      24,
+      4,
+      24
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 48,
+    "twists": [
+      14,
+      1,
+      6,
+      1
+    ],
+    "weighted_twists": [
+      32,
+      4,
+      24,
+      4
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": -32,
+    "twists": [
+      12,
+      24,
+      4,
+      24
+    ],
+    "weighted_twists": [
+      12,
+      24,
+      4,
+      24
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": true,
+    "rank": 64,
+    "tau2": 32,
+    "twists": [
+      28,
+      8,
+      20,
+      8
+    ],
+    "weighted_twists": [
+      28,
+      8,
+      20,
+      8
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": -32,
+    "twists": [
+      12,
+      24,
+      4,
+      24
+    ],
+    "weighted_twists": [
+      12,
+      24,
+      4,
+      24
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": true,
+    "rank": 22,
+    "tau2": 16,
+    "twists": [
+      12,
+      3,
+      4,
+      3
+    ],
+    "weighted_twists": [
+      24,
+      12,
+      16,
+      12
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": -32,
+    "twists": [
+      12,
+      24,
+      4,
+      24
+    ],
+    "weighted_twists": [
+      12,
+      24,
+      4,
+      24
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": 0,
+    "twists": [
+      20,
+      16,
+      12,
+      16
+    ],
+    "weighted_twists": [
+      20,
+      16,
+      12,
+      16
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": -32,
+    "twists": [
+      12,
+      24,
+      4,
+      24
+    ],
+    "weighted_twists": [
+      12,
+      24,
+      4,
+      24
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": -32,
+    "twists": [
+      12,
+      24,
+      4,
+      24
+    ],
+    "weighted_twists": [
+      12,
+      24,
+      4,
+      24
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -16,
+    "twists": [
+      10,
+      5,
+      2,
+      5
+    ],
+    "weighted_twists": [
+      16,
+      20,
+      8,
+      20
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "dimensions": {
+      "1": 64
+    },
+    "permutation_spectrum": false,
+    "rank": 64,
+    "tau2": -32,
+    "twists": [
+      12,
+      24,
+      4,
+      24
+    ],
+    "weighted_twists": [
+      12,
+      24,
+      4,
+      24
+    ]
+  },
+  {
+    "cocycle_bits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "dimensions": {
+      "1": 8,
+      "2": 14
+    },
+    "permutation_spectrum": false,
+    "rank": 22,
+    "tau2": -48,
+    "twists": [
+      8,
+      7,
+      0,
+      7
+    ],
+    "weighted_twists": [
+      8,
+      28,
+      0,
+      28
+    ]
+  }
+]

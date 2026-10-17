@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "time_utc": "2026-10-17T08:35:50.018832+00:00",
+  "conda_environment": "instrMCPdev",
+  "python_version": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "sympy": "1.14.0",
+    "scipy": "1.16.3",
+    "requests": "2.32.5",
+    "beautifulsoup4": "4.14.3"
+  },
+  "script_runs": [
+    {
+      "script": "scripts/check_b905.py",
+      "exit_code": 0,
+      "stdout_log": "results/verification/check_b905.txt",
+      "sha256": "e2a08c38f12a3adf6eb4d8a33b998ff926bf8e2153b72f812e1a9af95e527785"
+    },
+    {
+      "script": "scripts/check_c24.py",
+      "exit_code": 0,
+      "stdout_log": "results/verification/check_c24.txt",
+      "sha256": "f569d761c18aa22dedfc2ba19f74a7aa2289e25647f0eabeab900ec262c6c385"
+    },
+    {
+      "script": "scripts/modular_probe.py",
+      "exit_code": 0,
+      "stdout_log": "results/verification/modular_probe.txt",
+      "sha256": "8c4aa9486db88b9fe100e98e512c4af165a6ef9c7575e6401d8bef3d461cc861"
+    },
+    {
+      "script": "scripts/archive_sources.py",
+      "exit_code": 0,
+      "stdout_log": "results/verification/archive_sources.txt",
+      "sha256": "06959e2ee91ef52eab2c6eb54d8bdb3c4b6300784e93f2bfef8dd8772280e0c8"
+    }
+  ],
+  "report_bibliography_entries": 33,
+  "final_message_characters": 2195,
+  "finite_modular_certificates": 6,
+  "pdf_verification": "PASS: matching TeX/PDF hashes, successful build, resolved references",
+  "artifacts": [
+    {
+      "path": "B905_DECISION.tex",
+      "sha256": "79210c64fe58493d03a0fa5fa1db6917627e470c851e30180540e26bb8d53ee3"
+    },
+    {
+      "path": "final_message.md",
+      "sha256": "03160893202a2a7f9580099de88ceeaf76f4bf6750b771cace61c4c05fa916fa"
+    },
+    {
+      "path": "B905_FINAL.txt",
+      "sha256": "362004e17b062e203b5622d157ce0f10c6fbf6190d40e0ebf535ad2ff350d07c"
+    },
+    {
+      "path": "TODO.md",
+      "sha256": "cd5712f1a5217d02aa57c2ac113e0eef5e60664c315e81ef40782fe56f631713"
+    },
+    {
+      "path": "results/exact_checks.json",
+      "sha256": "9b7827d9e145cdbb52c32b519c9db0db817c7135e385f8bb3326b5be1eb0c897"
+    },
+    {
+      "path": "results/c24_checks.json",
+      "sha256": "0dbc8a992a10563c424e0a90700c06a90c84ac812635b6fd0449523a13ca61ba"
+    },
+    {
+      "path": "results/modular_probe.json",
+      "sha256": "049d2f8fb9bf2830cd98a40cea1142d3a54f42b303a1ced8112b7419fff63072"
+    },
+    {
+      "path": "results/literature/inspection_manifest.json",
+      "sha256": "d22843f865a905b7de1f0f34a7daba8e048df42ae592fd8a737b602389fdb134"
+    },
+    {
+      "path": "results/literature/requests.jsonl",
+      "sha256": "5251ea4d76bb0b8facbfd1564282c794fa9899b8dbc9fc07575dd3e8d19bc1e8"
+    }
+  ],
+  "scope": "Exact finite arithmetic, finite quotient enumeration, source/file integrity and document checks; not a formal verification of VOA or group structure theorems."
+}

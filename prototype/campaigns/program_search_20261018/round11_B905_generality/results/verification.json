@@ -1,0 +1,20 @@
+{
+  "read_only_input_hashes": 34,
+  "finite_checks": "PASS",
+  "citations_with_inspection_records": 35,
+  "archived_pdf_count": 34,
+  "literature_requests": 77,
+  "logged_search_queries": 35,
+  "final_message_characters": 2467,
+  "finite_minimum_thresholds": "PASS",
+  "pdf_build": "PASS",
+  "overfull_box_count": 0,
+  "status": "PASS",
+  "environment": {
+    "conda": "instrMCPdev",
+    "python": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+    "numpy": "2.3.5",
+    "sympy": "1.14.0"
+  },
+  "scope": "Arithmetic and artifact checks; not formal verification of mathematical proofs"
+}

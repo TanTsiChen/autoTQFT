@@ -1,0 +1,17 @@
+[
+ ["openalex", "q_e8_odd", "E8 elementary abelian 5 subgroups Griess Adams"],
+ ["openalex", "q_commuting_triples", "E8 commuting triples Chern Simons invariant fifth"],
+ ["openalex", "q_e8_anomaly", "E8 level one elementary abelian anomaly"],
+ ["openalex", "q_ward", "Ward divisible codes dimension finite fields"],
+ ["openalex", "q_code_voa", "Zp code vertex operator algebras parafermion"],
+ ["openalex", "q_rank_voa", "anomaly free rank holomorphic vertex operator algebras"],
+ ["openalex", "q_minimal_double", "minimal central charge quantum double elementary abelian"],
+ ["openalex", "q_chiral_symmetry", "maximal anomaly free symmetry chiral conformal field theory"],
+ ["openalex", "q_heterotic", "E8 E8 heterotic string orbifold elementary abelian"],
+ ["openalex", "q_genus_hoehn", "Höhn genus vertex operator algebras"],
+ ["openalex", "q_rayhaun_followup", "Rayhaun bosonic rational conformal small genera"],
+ ["arxiv", "q_arxiv_rank", "all:\"anomaly-free\" AND (all:\"rank\" OR all:\"central charge\") AND (all:\"holomorphic\" OR all:\"chiral\")"],
+ ["arxiv", "q_arxiv_double", "all:\"minimal\" AND all:\"central charge\" AND (all:\"toric\" OR all:\"quantum double\")"],
+ ["arxiv", "q_arxiv_heterotic", "all:\"heterotic\" AND (all:\"abelian orbifold\" OR all:\"commuting triples\")"],
+ ["openalex", "q_liu", "Binary divisible codes of maximum dimension Liu"]
+]

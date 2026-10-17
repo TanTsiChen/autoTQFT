@@ -1,0 +1,18 @@
+[
+ ["openalex", "q_zk_code", "Z_k code vertex operator algebras"],
+ ["arxiv", "q_arxiv_code", "ti:\"code vertex operator\""],
+ ["arxiv", "q_arxiv_hoehn", "au:Hoehn AND (ti:genus OR ti:genera)"],
+ ["arxiv", "q_arxiv_rayhaun", "au:Rayhaun"],
+ ["arxiv", "q_arxiv_elementary", "all:\"elementary abelian\" AND all:\"vertex\""],
+ ["arxiv", "q_arxiv_maxsym", "all:\"maximal anomaly\""],
+ ["arxiv", "q_arxiv_symrank", "all:\"symmetry\" AND all:\"chiral\" AND all:\"rank bound\""],
+ ["openalex", "q_borel_serre", "Sous groupes commutatifs et torsion des groupes de Lie compacts connexes"],
+ ["openalex", "q_adams_e8", "Adams 2 torus E8"],
+ ["openalex", "q_ward_polarization", "Ward Weight polarization and divisibility"],
+ ["openalex", "q_ward_bound", "Ward The divisible code bound revisited"],
+ ["openalex", "q_maxsym", "\"anomaly-free\" \"symmetry\" \"chiral\""],
+ ["arxiv", "q_heterotic_triples", "ti:\"triples\" AND all:\"heterotic\""],
+ ["arxiv", "q_heterotic_abelian", "ti:\"heterotic\" AND ti:\"abelian orbifolds\""],
+ ["arxiv", "q_cft_anomaly", "ti:\"symmetries\" AND ti:\"chiral\""],
+ ["arxiv", "q_ms_orbifold", "au:Moeller AND au:Scheithauer AND ti:orbifold"]
+]

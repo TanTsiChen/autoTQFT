@@ -1,0 +1,8 @@
+[
+ ["smith_bibliography", "https://homepages.math.uic.edu/~smiths/smithbib.html"],
+ ["ronan_smith_tits", "https://homepages.math.uic.edu/~smiths/papers/ronan.pdf"],
+ ["wilson_archive_titles", "https://archive.org/advancedsearch.php?q=title%3A%28finite+simple+groups%29+AND+creator%3A%28Wilson%29&output=json"],
+ ["monster_rank_crossref", "https://api.openalex.org/works?search=%22Monster%22%20%222-rank%22&per-page=30"],
+ ["monster_rank_scholar", "https://www.google.com/search?q=%22Monster%22+%222-rank%22&gbv=1"],
+ ["smith_lecture", "https://homepages.math.uic.edu/~smiths/talkv.pdf"]
+]

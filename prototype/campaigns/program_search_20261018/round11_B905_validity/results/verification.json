@@ -1,0 +1,85 @@
+{
+  "status": "PASS: reproducibility and artifact checks only",
+  "utc": "2026-10-17T09:13:06.225251+00:00",
+  "conda_environment": "instrMCPdev",
+  "python": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "script_runs": [
+    {
+      "script": "scripts/check_rank_arguments.py",
+      "exit_code": 0,
+      "sha256": "1c3ad057616cbf87270fd695f4e82985f3298f5be41e49cc1c7578ab5b93c8d9",
+      "log": "results/verification/check_rank_arguments.txt"
+    },
+    {
+      "script": "scripts/check_schellekens.py",
+      "exit_code": 0,
+      "sha256": "a1043b5f6156ee2f2864f1a8cd8c894787d6dc27ad9aef0791eed6b6a27075b2",
+      "log": "results/verification/check_schellekens.txt"
+    }
+  ],
+  "bibliography_entries": 22,
+  "final_message_characters": 1877,
+  "nonlattice_rows": 46,
+  "additional_rank16_exclusions": 23,
+  "supplied_files_matching_prior_manifest": [
+    "inputs/B905_DECISION.tex",
+    "inputs/results/exact_checks.json",
+    "inputs/results/c24_checks.json",
+    "inputs/results/modular_probe.json",
+    "inputs/scripts/check_b905.py",
+    "inputs/scripts/check_c24.py",
+    "inputs/scripts/modular_probe.py",
+    "inputs/scripts/archive_sources.py"
+  ],
+  "supplied_files_differing_from_prior_manifest": [
+    {
+      "path": "inputs/final_message.md",
+      "prior_manifest_sha256": "03160893202a2a7f9580099de88ceeaf76f4bf6750b771cace61c4c05fa916fa",
+      "supplied_sha256": "8ad1cb9ce893a34c3ff164b4706b9d2932ef282ad56ded2029e6cf3ff3082829",
+      "note": "Supplied content differs from the older manifest; this audit only reads it."
+    }
+  ],
+  "optional_prior_artifacts_not_present": [
+    "B905_FINAL.txt",
+    "TODO.md",
+    "results/literature/inspection_manifest.json",
+    "results/literature/requests.jsonl"
+  ],
+  "logged_source_files_hash_checked": 98,
+  "artifacts": [
+    {
+      "path": "B905_VALIDITY.tex",
+      "sha256": "84a09191b1ef75d41fc8bd6346367b70e1c68cb545f1a3b6bffd5ad538cf029f"
+    },
+    {
+      "path": "final_message.md",
+      "sha256": "68de718fbc3694f353611c8fe324b2a4e50dcd6f7978f1dedd60a2b8c3b98f04"
+    },
+    {
+      "path": "results/B905_VALIDITY.pdf",
+      "sha256": "11a397139585d77ef5bfda47f90c29f1ab047fab2ff717a1075189e05cab7623"
+    },
+    {
+      "path": "results/rank_checks.json",
+      "sha256": "716df90c039e34aba42f4eaa315f2f7232d8898350d6a1e8001482914f7ac4b6"
+    },
+    {
+      "path": "results/schellekens_bounds.json",
+      "sha256": "bc19bdda11683c808fd88294b8887e7eec354eddb921e33ef87bf51db4391f05"
+    },
+    {
+      "path": "results/schellekens_table.tex",
+      "sha256": "82c05ab21283988def6a42b2697227d021085b43960ba47fd6cbe40a89d9fc64"
+    },
+    {
+      "path": "results/literature/inspection_manifest.json",
+      "sha256": "cff9456cf269112648415af287865c64fc5b3a78d8c2c847afaa2089899ceb04"
+    }
+  ],
+  "mathematical_limitations": [
+    "Exact Monster 2-rank remains unresolved; 15 <= m2(M) <= 22 only.",
+    "No exhaustive Monster or VOA elementary-subgroup enumeration.",
+    "VOA, group, and categorical proofs are mathematical arguments, not machine-checked.",
+    "The global law and the c=24 rank-16 problem remain open in this audit."
+  ]
+}

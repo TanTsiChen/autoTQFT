@@ -1,0 +1,9 @@
+[
+ ["wilson_book_draft", "https://webspace.maths.qmul.ac.uk/r.a.wilson/fsgs_files/fsgs077.pdf"],
+ ["gls_archive_meta", "https://archive.org/metadata/cfsg_20220123"],
+ ["gls_archive_meta2", "https://archive.org/metadata/classificationof0000gore"],
+ ["mo_abelian", "https://api.stackexchange.com/2.3/search/advanced?site=mathoverflow&q=Monster%20abelian&filter=withbody&pagesize=100"],
+ ["gro_dong", "https://arxiv.org/pdf/1201.3411"],
+ ["fusion_sporadic", "https://arxiv.org/pdf/1604.05681"],
+ ["openalex_gls_ranks", "https://api.openalex.org/works?search=%225.6.1%22%20%22ranks%22&per-page=20"]
+]

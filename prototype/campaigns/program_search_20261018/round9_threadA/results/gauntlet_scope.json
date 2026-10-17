@@ -1,0 +1,34 @@
+{
+  "all_finite_groups": {
+    "scope": "Every finite group, hence all orders <=60, symmetric/alternating, sporadic, Lie type, and all direct/fiber products; analytical coverage, not an enumeration.",
+    "A902": "True for all group-theoretical categories by Ng-Schauenburg 9.2, but refuted outside that class by the dimension-18 TY category.",
+    "A903": "All untwisted D(G): Q(zeta_exp(G)) splits every centralizer representation, and the Hopf/R/ribbon maps are defined over that field. This argument does NOT settle arbitrary twisted D^omega(G) at its exact exponent field.",
+    "A909": "Every qualifying Rep(G), pointed category, and twisted D^omega(G) is group-theoretical, hence weakly group-theoretical, without using multiplicity-freeness.",
+    "A911": "Explicit counterexample Rep(A5). For every k>=1, Rep(A5^k) has a degree-three simple and its double has no etale algebra of dimension three: neither an index-three subgroup nor a normal subgroup of order three exists."
+  },
+  "condensations_and_walls": {
+    "electric": "Fun(G/H): local output D(H); applies whenever the usual construction is defined, with compatible restrictions for twisting.",
+    "magnetic": "Untwisted C[N], N normal: local output D(G/N). No assertion that every twisted quotient is admissible.",
+    "wall": "(Vec_G)^H is Morita equivalent to pointed Vec_(G semidirect H); thus group-theoretical for every H acting by group automorphisms, including conjugation and doubly transitive permutation examples.",
+    "meaning": "These settle A902 and A909 on the whole group construction range, not beyond it. Walls are usually not modular, so A903 is tested only on their centers."
+  },
+  "products_and_fibers": {
+    "exponent": "FSexp(C boxtimes D)=lcm(E_C,E_D); no power-growth inference can turn A902's false cyclic detection into a theorem.",
+    "MF": "M(C boxtimes D)=M(C)M(D). Qualifying weakly group-theoretical factors stay so under every tensor power.",
+    "group_fibers": "G_1 x_Q ... x_Q G_k is a finite group for every k; all-group statements apply directly, without moving sums through kth powers.",
+    "A911": "All-k A5 product obstruction recorded above; no numerical extrapolation."
+  },
+  "known_exotics_and_quantum_groups": {
+    "Haagerup": "s=1, G=C3; A907 accepts the known category. Most integral-scope cards do not apply.",
+    "extended_Haagerup_and_Asaeda_Haagerup": "Nonintegral, and not the single free odd-group orbit in A907. These are exclusions by hypotheses, not positive gauntlet tests. No new F-symbol or center reconstruction was done.",
+    "near_groups": "Known C3+6 satisfies A910. The twelve stretched rings are not evidence for categories at stretch>=2.",
+    "quantum_groups": "SU(2)_8 refutes A904 by known braid-image classification; Fibonacci refutes A905; Ising refutes A906. Integral metaplectic categories, when the MF hypothesis is met, lie in the known weakly group-theoretical range for A909.",
+    "non_GT_integral": "TY(F3^2, anisotropic chi, 1/3) refutes A902 and satisfies A909. Its center gives a split-field construction case for A903 over Q(zeta_12)."
+  },
+  "remaining_gaps": {
+    "A903": "No complete exact-field audit of arbitrary twisted doubles, integral quantum groups, or all integral Morita/condensation outputs. Not promoted.",
+    "A907": "No solution or nonexistence proof for C3 stretch two. This is already the explicit stretched-family existence direction in the literature.",
+    "A909": "No categorification beyond the existing weakly group-theoretical range, and no first open categorical witness identified. The supplied integral ring window is entirely covered by small-dimension theorems.",
+    "A910": "No new obstruction at level two; C4+8 remains an unresolved target in this audit, not a certified smallest open case across all current literature."
+  }
+}

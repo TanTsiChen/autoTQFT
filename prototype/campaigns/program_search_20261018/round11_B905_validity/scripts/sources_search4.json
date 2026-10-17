@@ -1,0 +1,10 @@
+[
+ ["openalex_rank_exact", "https://api.openalex.org/works?search=%22Monster%22%20%222-rank%22&per-page=30"],
+ ["openalex_lam_yamauchi_exact", "https://api.openalex.org/works?search=2A%20orbifold%20construction%20moonshine&per-page=10"],
+ ["mo_rank", "https://api.stackexchange.com/2.3/search/advanced?site=mathoverflow&title=Monster&filter=withbody&pagesize=100"],
+ ["gls_cern", "https://cds.cern.ch/record/2122222"],
+ ["gls_google_books", "https://www.googleapis.com/books/v1/volumes?q=isbn:9780821803915"],
+ ["bing_rank_rss", "https://www.bing.com/search?q=%22Monster+group%22+%222-rank%22&format=rss&setlang=en-us&cc=us"],
+ ["gls_ams_ch5", "https://www.ams.org/books/surv/040.3/surv040.3-ch5.pdf"],
+ ["openalex_geometry", "https://api.openalex.org/works?search=Ronan%20Smith%20Monster%20geometry&per-page=10"]
+]

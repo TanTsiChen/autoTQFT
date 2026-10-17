@@ -1,0 +1,130 @@
+{
+  "B1007": {
+    "category": "D(S3)",
+    "S_times_6": [
+      [
+        1,
+        1,
+        2,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      [
+        1,
+        1,
+        2,
+        -3,
+        -3,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        4,
+        0,
+        0,
+        -2,
+        -2,
+        -2
+      ],
+      [
+        3,
+        -3,
+        0,
+        3,
+        -3,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        -3,
+        0,
+        -3,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        -2,
+        0,
+        0,
+        4,
+        -2,
+        -2
+      ],
+      [
+        2,
+        2,
+        -2,
+        0,
+        0,
+        -2,
+        -2,
+        4
+      ],
+      [
+        2,
+        2,
+        -2,
+        0,
+        0,
+        -2,
+        4,
+        -2
+      ]
+    ],
+    "rank": 8,
+    "galois_orbits": 8,
+    "distinct_dimensions": 3,
+    "invertibles": 2,
+    "lhs": 8,
+    "rhs": 4,
+    "inequality": false
+  },
+  "B1012": {
+    "category": "SU(2)_11",
+    "dimension_field": "Q(2*cos(pi/13))",
+    "field_degree": 6,
+    "reason": "d_1=2*cos(pi/13), all d_j are integer Chebyshev polynomials in d_1; real cyclotomic degree phi(26)/2=6",
+    "central_charge": "33/13",
+    "xi_exponent": "33/104",
+    "xi_order": 104,
+    "rhs": 96,
+    "inequality": false
+  },
+  "B1005": {
+    "category": "Z(TY(F3^2, anisotropic chi, tau=1/3))",
+    "dimension_histogram": [
+      [
+        1,
+        18
+      ],
+      [
+        2,
+        36
+      ],
+      [
+        3,
+        18
+      ]
+    ],
+    "rank": 72,
+    "global_dimension": 324,
+    "bulk_dmax": 3,
+    "least_boundary_dmax": 3,
+    "lhs": 9,
+    "rhs": 3,
+    "logic": "Every Morita partner is integral dimension 18 and non-group-theoretical; Jordan-Larson Theorem 1.1 forces anisotropic TY with dimensions 1^9,3. Theorem ENO 8.35 supplies integrality.",
+    "inequality": false
+  }
+}

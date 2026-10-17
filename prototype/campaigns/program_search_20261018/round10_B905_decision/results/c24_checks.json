@@ -1,0 +1,459 @@
+{
+  "sympy_version": "1.14.0",
+  "double_M12": {
+    "group_order": 190080,
+    "sylow_order": 128,
+    "source_generators_sha256": [
+      "ede4fde0edac33db00db01ae9cc6bc440e38fd6bf33ced8b34d52a1763885cf5",
+      "190fc2994c7b157b49832e13ec7b322e7e826bd8bb621f1065c181b58636f293"
+    ],
+    "sylow_generators_zero_based": [
+      [
+        1,
+        0,
+        13,
+        14,
+        15,
+        20,
+        7,
+        6,
+        10,
+        16,
+        8,
+        21,
+        22,
+        2,
+        3,
+        4,
+        9,
+        23,
+        19,
+        18,
+        5,
+        11,
+        12,
+        17
+      ],
+      [
+        10,
+        8,
+        22,
+        3,
+        4,
+        9,
+        19,
+        18,
+        1,
+        5,
+        0,
+        11,
+        13,
+        12,
+        14,
+        15,
+        20,
+        17,
+        7,
+        6,
+        16,
+        21,
+        2,
+        23
+      ],
+      [
+        2,
+        10,
+        0,
+        14,
+        19,
+        9,
+        17,
+        15,
+        12,
+        5,
+        1,
+        21,
+        8,
+        22,
+        3,
+        7,
+        20,
+        6,
+        23,
+        4,
+        16,
+        11,
+        13,
+        18
+      ],
+      [
+        19,
+        17,
+        18,
+        3,
+        8,
+        9,
+        13,
+        1,
+        7,
+        16,
+        23,
+        21,
+        6,
+        15,
+        14,
+        0,
+        20,
+        2,
+        22,
+        10,
+        5,
+        11,
+        4,
+        12
+      ],
+      [
+        1,
+        2,
+        13,
+        20,
+        17,
+        14,
+        7,
+        6,
+        10,
+        21,
+        12,
+        16,
+        22,
+        0,
+        9,
+        23,
+        3,
+        4,
+        19,
+        18,
+        11,
+        5,
+        8,
+        15
+      ]
+    ],
+    "central_involution_zero_based": [
+      8,
+      10,
+      12,
+      14,
+      15,
+      16,
+      18,
+      19,
+      0,
+      20,
+      1,
+      21,
+      2,
+      22,
+      3,
+      4,
+      5,
+      23,
+      6,
+      7,
+      9,
+      11,
+      13,
+      17
+    ],
+    "central_blocks_zero_based": [
+      [
+        0,
+        8
+      ],
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        3,
+        14
+      ],
+      [
+        4,
+        15
+      ],
+      [
+        5,
+        16
+      ],
+      [
+        6,
+        18
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        9,
+        20
+      ],
+      [
+        11,
+        21
+      ],
+      [
+        13,
+        22
+      ],
+      [
+        17,
+        23
+      ]
+    ],
+    "successive_point_stabilizer_orbit_lengths": [
+      12,
+      11,
+      10,
+      9,
+      8
+    ],
+    "five_point_stabilizer_order": 1,
+    "elementary_subgroup_counts_by_rank": [
+      1,
+      31,
+      91,
+      43,
+      3
+    ],
+    "ordinary_2_rank": 4,
+    "orbit_bound_records": [
+      {
+        "outer_rank": 0,
+        "permutation_rank": 0,
+        "component_orbit_sizes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "connected_kernel_bound": 12,
+        "total_rank_bound": 12,
+        "subgroups_in_sylow": 1
+      },
+      {
+        "outer_rank": 1,
+        "permutation_rank": 0,
+        "component_orbit_sizes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "connected_kernel_bound": 12,
+        "total_rank_bound": 13,
+        "subgroups_in_sylow": 1
+      },
+      {
+        "outer_rank": 1,
+        "permutation_rank": 1,
+        "component_orbit_sizes": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "connected_kernel_bound": 12,
+        "total_rank_bound": 13,
+        "subgroups_in_sylow": 30
+      },
+      {
+        "outer_rank": 2,
+        "permutation_rank": 1,
+        "component_orbit_sizes": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "connected_kernel_bound": 12,
+        "total_rank_bound": 14,
+        "subgroups_in_sylow": 15
+      },
+      {
+        "outer_rank": 2,
+        "permutation_rank": 2,
+        "component_orbit_sizes": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          4
+        ],
+        "connected_kernel_bound": 10,
+        "total_rank_bound": 12,
+        "subgroups_in_sylow": 48
+      },
+      {
+        "outer_rank": 2,
+        "permutation_rank": 2,
+        "component_orbit_sizes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "connected_kernel_bound": 12,
+        "total_rank_bound": 14,
+        "subgroups_in_sylow": 28
+      },
+      {
+        "outer_rank": 3,
+        "permutation_rank": 2,
+        "component_orbit_sizes": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          4
+        ],
+        "connected_kernel_bound": 10,
+        "total_rank_bound": 13,
+        "subgroups_in_sylow": 12
+      },
+      {
+        "outer_rank": 3,
+        "permutation_rank": 2,
+        "component_orbit_sizes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "connected_kernel_bound": 12,
+        "total_rank_bound": 15,
+        "subgroups_in_sylow": 7
+      },
+      {
+        "outer_rank": 3,
+        "permutation_rank": 3,
+        "component_orbit_sizes": [
+          2,
+          2,
+          2,
+          2,
+          4
+        ],
+        "connected_kernel_bound": 10,
+        "total_rank_bound": 13,
+        "subgroups_in_sylow": 24
+      },
+      {
+        "outer_rank": 4,
+        "permutation_rank": 3,
+        "component_orbit_sizes": [
+          2,
+          2,
+          2,
+          2,
+          4
+        ],
+        "connected_kernel_bound": 10,
+        "total_rank_bound": 14,
+        "subgroups_in_sylow": 3
+      }
+    ],
+    "A2_12_anomaly_free_rank_upper_bound": 15,
+    "scope": "Every elementary subgroup is conjugate into a Sylow subgroup; rows are not global conjugacy classes."
+  },
+  "odd_center_A_type_bounds": [
+    {
+      "root_system": "A24",
+      "connected_bound": 12,
+      "outer_2_rank_bound": 1,
+      "total_bound": 13,
+      "lower_bound": 13,
+      "exact_maximum": 13
+    },
+    {
+      "root_system": "A12^2",
+      "connected_bound": 12,
+      "outer_2_rank_bound": 1,
+      "total_bound": 13,
+      "lower_bound": 13,
+      "exact_maximum": 13
+    },
+    {
+      "root_system": "A8^3",
+      "connected_bound": 12,
+      "outer_2_rank_bound": 2,
+      "total_bound": 14,
+      "lower_bound": 13,
+      "exact_maximum": null
+    },
+    {
+      "root_system": "A6^4",
+      "connected_bound": 12,
+      "outer_2_rank_bound": 1,
+      "total_bound": 13,
+      "lower_bound": 13,
+      "exact_maximum": 13
+    },
+    {
+      "root_system": "A4^6",
+      "connected_bound": 12,
+      "outer_2_rank_bound": 3,
+      "total_bound": 15,
+      "lower_bound": 13,
+      "exact_maximum": null
+    }
+  ],
+  "A2_12_auxiliary_Griesmer_check": {
+    "binary_dimension": 3,
+    "minimum_distance": 4,
+    "minimum_length": 7,
+    "maximum_number_of_pair_orbits": 6
+  },
+  "scope": "Finite quotient arithmetic plus the proved kernel bounds in the report; no global c=24 classification.",
+  "universal_Niemeier_lower_bound": {
+    "toral_singular_rank": 12,
+    "negation_twisted_weight": "3/2",
+    "negation_cyclic_type": 0,
+    "rank_after_adjoining_negation": 13,
+    "scope": "Construction proved using the plus-type Gauss sum and conjugacy of torus-twisted negations."
+  }
+}

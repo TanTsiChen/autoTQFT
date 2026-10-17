@@ -1,0 +1,29 @@
+You are a research mathematician working on thread B of a two-thread search (round 10).
+
+THREAD B METHOD: ENVELOPE MINING, which is data-driven discovery. The round-4 flagship A419, FPdim ≤ ((5+√5)/2)^(rank−1), came from an EXTREMAL viewpoint: it is a sharp envelope of one invariant against another, with an equality case (Fibonacci). Card drawing from intuition has stalled (rounds 6–9). Instead, do this:
+
+1. BUILD A LARGE EXACT CORPUS of genuine categories, not rings. Store exact invariants per category. The corpus:
+   - Drinfeld doubles D(G) and Rep(G) for all groups you can construct up to order ~100, including SmallGroups-type families, S_n, A_n, PSL(2,q), AGL(1,q), extraspecial groups, and Frobenius groups;
+   - twisted doubles D^ω(G) for cyclic and elementary abelian G;
+   - pointed MTCs C(A,q);
+   - SU(N)_k, SO(N)_k, Sp(2n)_k and G2/F4/E-type at low levels (exact modular data from Weyl/Kac–Peterson formulas);
+   - Tambara–Yamagami and near-group categories with known existence;
+   - Haagerup, extended Haagerup and Asaeda–Haagerup (published dimension data);
+   - products and condensation children.
+
+2. COMPUTE MANY INVARIANTS:
+   - rank r, FPdim/global dimension D², the number of invertibles, the maximal dimension d_max;
+   - the Frobenius–Schur exponent N (twist order), the conductor, the Galois orbit count;
+   - for MTCs, the central charge c mod 8 and the higher central charges;
+   - the number of Lagrangian algebras or gapped boundaries, and the number of fusion subcategories;
+   - the dimension of C_ad, the universal grading group, multiplicities, Z(T²) = r, Z_g for small g, and Z(lens spaces).
+
+3. MINE EXTREMAL ENVELOPES. For each meaningful pair or triple (x, y), compute the empirical maximum of y given x (or the minimum), identify the extremal families, and fit a SHARP closed-form envelope with equality cases (like Fibonacci for A419). Prioritise envelopes that:
+   - fail for bare fusion rings or modular data (genuinely categorical);
+   - have a recognisable extremal family;
+   - would imply something about a named open problem: rank-finiteness, the zoo, ENO, property F, the existence of exotics, or classification at small FPdim.
+
+4. For each mined envelope, write a card with GUESS, WHY IT MATTERS and the extremal family. Then run the NOVELTY check (literature with network; corollary attack; specialization audit). Then run VALIDITY: push the corpus further toward the envelope, including the group-double gauntlet at high power and fiber products, where a small per-factor gap compounds (lessons A13 and C15).
+
+Do not rescale A419 or the budget. An envelope in which one side is FPdim and the other is rank is TAKEN. Use other invariant pairs. Thread A is deciding a VOA candidate (B905, c_min(D(C2^n)) = 8⌈n/5⌉); do not draw it.
+

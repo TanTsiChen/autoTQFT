@@ -1,0 +1,108 @@
+{
+  "recorded_utc": "2026-10-17T08:15:15.717842+00:00",
+  "cards": {
+    "B1001": {
+      "novelty": "RELATED",
+      "sources": [
+        "rank_finiteness",
+        "galois_orbits"
+      ],
+      "decision": "exact gauntlet; significance still unqualified"
+    },
+    "B1002": {
+      "novelty": "KNOWN",
+      "sources": [
+        "galois_orbits Theorem 4.1.9"
+      ],
+      "decision": "drop before exact testing"
+    },
+    "B1003": {
+      "novelty": "COROLLARY",
+      "sources": [
+        "galois_orbits Theorem 4.1.6"
+      ],
+      "decision": "drop before exact testing"
+    },
+    "B1004": {
+      "novelty": "RELATED",
+      "sources": [
+        "rank_finiteness",
+        "B1004_scholar"
+      ],
+      "decision": "drop at significance gate; no implication to named open problem established"
+    },
+    "B1005": {
+      "novelty": "RELATED",
+      "sources": [
+        "jordan_larson Theorem 1.1",
+        "ty_center Section 4",
+        "fusion_categories"
+      ],
+      "decision": "known classification gives counterexample Z(TY(F3^2 anisotropic)); all boundaries have b=3 but bulk b=3"
+    },
+    "B1006": {
+      "novelty": "RELATED",
+      "sources": [
+        "exponent_paper",
+        "ng_schauenburg",
+        "dimension_fields"
+      ],
+      "decision": "exact gauntlet; significance still unqualified"
+    },
+    "B1007": {
+      "novelty": "RELATED",
+      "sources": [
+        "galois_orbits",
+        "nnw"
+      ],
+      "decision": "exact check on D(S3)"
+    },
+    "B1008": {
+      "novelty": "RELATED",
+      "sources": [
+        "ENO_wgt",
+        "B1008_scholar"
+      ],
+      "decision": "drop at significance gate: assuming existence loses advertised ENO consequence"
+    },
+    "B1009": {
+      "novelty": "RELATED",
+      "sources": [
+        "extended_haagerup Theorem 1.1",
+        "eh_center equation 9"
+      ],
+      "decision": "exact dimension-subset obstruction in EH center"
+    },
+    "B1010": {
+      "novelty": "COROLLARY",
+      "sources": [
+        "fusion_categories",
+        "witt_etale"
+      ],
+      "decision": "drop before exact testing: dominant tensor functor preserves FP dimension"
+    },
+    "B1011": {
+      "novelty": "KNOWN",
+      "sources": [
+        "exponent_paper main Theorem"
+      ],
+      "decision": "drop before exact testing"
+    },
+    "B1012": {
+      "novelty": "RELATED",
+      "sources": [
+        "dimension_fields Section 2",
+        "wzw_primer"
+      ],
+      "decision": "exact SU(2)_11 check"
+    }
+  },
+  "scope": "No NO-PRIOR-FOUND verdict: narrow negative queries do not certify novelty.",
+  "continuation_queries": "results/literature/continuation_queries.json",
+  "corrections": [
+    "B1005 novelty is RELATED, validity is REFUTED by a consequence of existing classification; false statements are not COROLLARY verdicts.",
+    "Empty arXiv search results are not blocked responses; distinguish them from transport errors.",
+    "The withdrawn arXiv:2608.14972 is excluded from mathematical evidence."
+  ],
+  "sequence": "Original novelty gate predates original tests; refreshed network audit completed before continuation-specific exact tests."
+}

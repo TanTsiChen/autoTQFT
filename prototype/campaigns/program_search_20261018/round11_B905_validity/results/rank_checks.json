@@ -1,0 +1,268 @@
+{
+  "binary_detection": [
+    {
+      "rank": 1,
+      "monomials": 1,
+      "evaluation_rank": 1
+    },
+    {
+      "rank": 2,
+      "monomials": 3,
+      "evaluation_rank": 3
+    },
+    {
+      "rank": 3,
+      "monomials": 7,
+      "evaluation_rank": 7
+    },
+    {
+      "rank": 4,
+      "monomials": 14,
+      "evaluation_rank": 14
+    },
+    {
+      "rank": 5,
+      "monomials": 25,
+      "evaluation_rank": 25
+    },
+    {
+      "rank": 6,
+      "monomials": 41,
+      "evaluation_rank": 41
+    },
+    {
+      "rank": 7,
+      "monomials": 63,
+      "evaluation_rank": 63
+    },
+    {
+      "rank": 8,
+      "monomials": 92,
+      "evaluation_rank": 92
+    }
+  ],
+  "monster_types": {
+    "1/2": 0,
+    "1": 0
+  },
+  "sign_code_bounds": [
+    {
+      "l": 2,
+      "multiplicity": 6,
+      "outer": "S5",
+      "profiles": [
+        {
+          "outer_rank": 0,
+          "orbits": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bound": 15
+        },
+        {
+          "outer_rank": 1,
+          "orbits": [
+            1,
+            1,
+            1,
+            1,
+            2
+          ],
+          "bound": 15
+        },
+        {
+          "outer_rank": 1,
+          "orbits": [
+            1,
+            1,
+            2,
+            2
+          ],
+          "bound": 14
+        },
+        {
+          "outer_rank": 1,
+          "orbits": [
+            2,
+            2,
+            2
+          ],
+          "bound": 14
+        },
+        {
+          "outer_rank": 2,
+          "orbits": [
+            1,
+            1,
+            2,
+            2
+          ],
+          "bound": 15
+        },
+        {
+          "outer_rank": 2,
+          "orbits": [
+            1,
+            1,
+            4
+          ],
+          "bound": 11
+        },
+        {
+          "outer_rank": 2,
+          "orbits": [
+            2,
+            2,
+            2
+          ],
+          "bound": 15
+        },
+        {
+          "outer_rank": 2,
+          "orbits": [
+            2,
+            4
+          ],
+          "bound": 11
+        }
+      ],
+      "bound": 15
+    },
+    {
+      "l": 3,
+      "multiplicity": 4,
+      "outer": "A4",
+      "profiles": [
+        {
+          "outer_rank": 0,
+          "orbits": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bound": 14
+        },
+        {
+          "outer_rank": 1,
+          "orbits": [
+            2,
+            2
+          ],
+          "bound": 14
+        },
+        {
+          "outer_rank": 2,
+          "orbits": [
+            4
+          ],
+          "bound": 9
+        }
+      ],
+      "bound": 14
+    },
+    {
+      "l": 4,
+      "multiplicity": 3,
+      "outer": "S3",
+      "profiles": [
+        {
+          "outer_rank": 0,
+          "orbits": [
+            1,
+            1,
+            1
+          ],
+          "bound": 14
+        },
+        {
+          "outer_rank": 1,
+          "orbits": [
+            1,
+            2
+          ],
+          "bound": 14
+        }
+      ],
+      "bound": 14
+    },
+    {
+      "l": 6,
+      "multiplicity": 2,
+      "outer": "C2",
+      "profiles": [
+        {
+          "outer_rank": 0,
+          "orbits": [
+            1,
+            1
+          ],
+          "bound": 13
+        },
+        {
+          "outer_rank": 1,
+          "orbits": [
+            2
+          ],
+          "bound": 14
+        }
+      ],
+      "bound": 14
+    },
+    {
+      "l": 12,
+      "multiplicity": 1,
+      "outer": "1",
+      "profiles": [
+        {
+          "outer_rank": 0,
+          "orbits": [
+            1
+          ],
+          "bound": 13
+        }
+      ],
+      "bound": 13
+    }
+  ],
+  "RM_1_4_weights": {
+    "0": 1,
+    "8": 30,
+    "16": 1
+  },
+  "barnes_wall_projective_commutator": {
+    "dimension": 32,
+    "X_squared": "I",
+    "Z_squared": "I",
+    "commutator": "-I",
+    "limitation": "Verifies matrices only; the VOA link uses Shimakura Lemma 2.8(3)."
+  },
+  "rank15_ark_product": {
+    "ark_rank": 10,
+    "intersection_rank": 5,
+    "product_rank": 15
+  },
+  "lattice_toral_bounds": {
+    "24": 12,
+    "32": 16
+  },
+  "lattice_negation_lower_bounds": {
+    "24": 13,
+    "32": 17
+  },
+  "leech_bounds": {
+    "lower_via_monster_orbifold": 15,
+    "upper": 23,
+    "upper_if_projection_contains_minus_one": 22
+  },
+  "monster_rank": {
+    "lower": 15,
+    "upper": 22,
+    "exact": null,
+    "source": "GLS Table 5.6.1 pp.303,308; MS Lemma 6.11"
+  }
+}

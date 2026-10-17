@@ -1,0 +1,8 @@
+[
+ ["li_delta", "https://arxiv.org/pdf/q-alg/9504026"],
+ ["gannon_riesen", "https://arxiv.org/pdf/2410.00809"],
+ ["smith_classifying_spaces", "https://www.ams.org/books/surv/147/surv147.pdf"],
+ ["openalex_monster_cohomology", "https://api.openalex.org/works?search=Monster%20Quillen%20rank%20elementary%20abelian&per-page=10"],
+ ["ivar_monster_geometry", "https://arxiv.org/pdf/math/0610671"],
+ ["wilson_wayback2", "https://web.archive.org/cdx/search/cdx?url=webspace.maths.qmul.ac.uk/r.a.wilson/fsgs_files/fsgs077.pdf&output=json&filter=statuscode:200&collapse=digest"]
+]

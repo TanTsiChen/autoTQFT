@@ -1,0 +1,7 @@
+[
+ ["huang_arxiv_search", "https://export.arxiv.org/api/query?search_query=ti:nonmeromorphic&max_results=10"],
+ ["huang_home", "https://sites.math.rutgers.edu/~yzhuang/papers/"],
+ ["wilson_sporadic_legacy", "https://webspace.maths.qmul.ac.uk/~raw/fsgs_files/spor.pdf"],
+ ["gls_book_preview", "https://books.google.com/books?vid=ISBN9780821803915&jscmd=SearchWithinVolume2&q=rank"],
+ ["gls_cern_export", "https://cds.cern.ch/record/2122222/export/hm"]
+]

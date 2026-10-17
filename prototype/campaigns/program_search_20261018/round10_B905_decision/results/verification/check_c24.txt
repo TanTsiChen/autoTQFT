@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "double_M12_2_rank": 4,
+  "A2_12_total_rank_bound": 15,
+  "output": "results/c24_checks.json"
+}

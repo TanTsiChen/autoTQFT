@@ -1,0 +1,240 @@
+{
+  "id": "Center_extended_Haagerup",
+  "family": "extended_Haagerup_center",
+  "modular": true,
+  "rank": 22,
+  "invertibles": 1,
+  "invertible_exponent": 1,
+  "fs_exponent": 65,
+  "twist_order": 65,
+  "linear_T_conductor": 65,
+  "central_charge_mod8": "0",
+  "boundary_count": 4,
+  "boundary_source": "Grossman-Morrison-Penneys-Peters-Snyder arXiv:1810.06076 Theorem 1.1 and Section 2.1",
+  "dimension_histogram": [
+    [
+      [
+        "1"
+      ],
+      1
+    ],
+    [
+      [
+        "51",
+        "0",
+        "15",
+        "15",
+        "-40",
+        "0",
+        "-40",
+        "-40",
+        "0",
+        "-40",
+        "15",
+        "15"
+      ],
+      1
+    ],
+    [
+      [
+        "16",
+        "0",
+        "5",
+        "5",
+        "-10",
+        "0",
+        "-10",
+        "-10",
+        "0",
+        "-10",
+        "5",
+        "5"
+      ],
+      1
+    ],
+    [
+      [
+        "34",
+        "0",
+        "10",
+        "10",
+        "-25",
+        "0",
+        "-25",
+        "-25",
+        "0",
+        "-25",
+        "10",
+        "10"
+      ],
+      7
+    ],
+    [
+      [
+        "50",
+        "0",
+        "15",
+        "15",
+        "-40",
+        "0",
+        "-40",
+        "-40",
+        "0",
+        "-40",
+        "15",
+        "15"
+      ],
+      4
+    ],
+    [
+      [
+        "35",
+        "0",
+        "10",
+        "10",
+        "-30",
+        "0",
+        "-30",
+        "-30",
+        "0",
+        "-30",
+        "10",
+        "10"
+      ],
+      4
+    ],
+    [
+      [
+        "15",
+        "0",
+        "5",
+        "5",
+        "-10",
+        "0",
+        "-10",
+        "-10",
+        "0",
+        "-10",
+        "5",
+        "5"
+      ],
+      4
+    ]
+  ],
+  "global_dimension": [
+    "93275",
+    "0",
+    "27625",
+    "27625",
+    "-73125",
+    "0",
+    "-73125",
+    "-73125",
+    "0",
+    "-73125",
+    "27625",
+    "27625"
+  ],
+  "dmax": [
+    "51",
+    "0",
+    "15",
+    "15",
+    "-40",
+    "0",
+    "-40",
+    "-40",
+    "0",
+    "-40",
+    "15",
+    "15"
+  ],
+  "dimension_field_presentation": {
+    "conductor_containing_field": 13,
+    "generator": "z=exp(2*pi*i/13)",
+    "modulus": "Phi_13(z)"
+  },
+  "adjoint_dimension": [
+    "93275",
+    "0",
+    "27625",
+    "27625",
+    "-73125",
+    "0",
+    "-73125",
+    "-73125",
+    "0",
+    "-73125",
+    "27625",
+    "27625"
+  ],
+  "universal_grading_order": 1,
+  "realization": "actual center of realized extended Haagerup fusion category; Gannon-Morrison equation (9)",
+  "galois_orbits": null,
+  "max_fusion_multiplicity": null,
+  "fusion_subcategory_count": 2,
+  "subcategory_certificate": {
+    "dimension_multiset_candidates_tested": 4000,
+    "passing": [
+      {
+        "counts": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rank": 1,
+        "dimension": [
+          "1"
+        ],
+        "quotient": [
+          "93275",
+          "0",
+          "27625",
+          "27625",
+          "-73125",
+          "0",
+          "-73125",
+          "-73125",
+          "0",
+          "-73125",
+          "27625",
+          "27625"
+        ]
+      },
+      {
+        "counts": [
+          1,
+          1,
+          1,
+          7,
+          4,
+          4,
+          4
+        ],
+        "rank": 22,
+        "dimension": [
+          "93275",
+          "0",
+          "27625",
+          "27625",
+          "-73125",
+          "0",
+          "-73125",
+          "-73125",
+          "0",
+          "-73125",
+          "27625",
+          "27625"
+        ],
+        "quotient": [
+          "1"
+        ]
+      }
+    ],
+    "logic": "Every fusion subcategory contains the unit and has algebraic-integer FPdim quotient. Power basis is integral for Q(zeta13). If only trivial/full spectra pass, s=2."
+  }
+}

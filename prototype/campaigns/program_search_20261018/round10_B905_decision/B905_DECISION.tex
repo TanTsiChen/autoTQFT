@@ -1,0 +1,1106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref}
+\usepackage[T1]{fontenc}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Spin}{\operatorname{Spin}}
+\newcommand{\HSpin}{\operatorname{HSpin}}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\PSO}{\operatorname{PSO}}
+\newcommand{\Vect}{\operatorname{Vec}}
+\newcommand{\cmin}{c_{\min}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{B905 DECIDE: the proposed five-eighths law}
+\author{Research audit, round 9, thread B}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Verdict: SURVIVES-OPEN, with PROVED-IN-CASES progress.}
+The formula $\cmin(D(C_2^n))=8\lceil n/5\rceil$ holds for
+$1\leq n\leq15$; its upper bound holds for all $n$.
+We validate the central-charge-eight proof and give a structural
+exclusion of faithful anomaly-free $C_2^{11}$ actions on both
+holomorphic VOAs of central charge sixteen. The first case unresolved
+by this audit is $24\leq\cmin(D(C_2^{16}))\leq32$.
+
+No all-rank theorem or violating action was located in the literature
+inspected; this is not a certified priority claim. At $c=24$ we exclude
+rank sixteen for seven Niemeier lattice VOAs: the types $D_{24}$,
+$A_2^{12}$, $A_4^6$, $A_6^4$, $A_8^3$, $A_{12}^2$, and $A_{24}$.
+We also bound actions permuting the factors of $V_{E_8}^{\otimes3}$
+by fifteen, and inspect Monster subgroups of ranks fourteen and fifteen.
+We do not establish an exclusion of rank sixteen on all Niemeier VOAs
+or all holomorphic VOAs at that charge.
+
+One essential correction to round 9: for elementary abelian binary
+groups, restriction to \emph{all} cyclic subgroups detects the entire
+$H^3$ anomaly, including type III. Checking just generators does not.
+For odd primes the analogous assertion is false. We also prove that
+maximal anomaly-free $3$-ranks at $c=8,16$ are four and eight.
+These finite cases do not establish a universal $p$-rank law.
+\end{abstract}
+
+\section{Scope and evidence}
+Here $D(G)=Z(\Vect_G)$ with trivial associator. For $G=C_2^n$ this is
+the pointed category of a split quadratic space of dimension $2n$
+over $\F_2$. We minimize absolute central charge of a positive, unitary,
+strongly rational bosonic VOA of CFT type, in the standard rational
+extension/orbifold setting. For general unitary extensions the
+completely unitary/Q-system formulation is appropriate \cite{HKL,Gui}.
+The low-charge exclusions also follow from strongly rational
+extensions before imposing their unitary structures.
+
+Since the multiplicative central charge of $D(G)$ is one,
+$c\in8\mathbb Z_{\geq0}$. A unitary CFT-type VOA with $c=0$ is trivial;
+thus $c\geq8$ here and existence makes the infimum a minimum.
+Literature facts carry references with locations.
+A proof given here may use those results and claims no publication
+priority. Exact computations are in \texttt{scripts/check\_b905.py};
+they are not an exhaustive subgroup-classification program.
+All supplied inputs were read-only.
+
+\section{Novelty audit}
+The unrestricted formula receives \textbf{NO-PRIOR-FOUND / unresolved
+novelty}, not KNOWN or COROLLARY. Its seed, extension reformulation,
+small-length coding analogues, and $c=8$ pure-involution classification
+are known. The $c\leq16$ result below is a consequence of existing
+structural ingredients with its anomaly analysis supplied here.
+
+Rayhaun's small-genera paper \cite{Ray} solves the modular bootstrap
+for at most four simple objects and classifies many such genera.
+Our categories have $4^n$ simples. H\"ohn--Rayhaun I \cite{HR1},
+Example 3.19, treats the toric-code genus and quotes H\"ohn--M\"oller;
+Sections 5.1--5.3 discuss orbifold genera and Heisenberg commutants.
+Their sequel \cite{HR2} concerns Witt equivalence and orbifolds.
+No inspected passage states the proposed law. The rank-one
+toric-code case and reconstruction philosophy are established.
+The author follow-up also retrieved Gannon--Rayhaun's September
+2026 $c=1$ classification \cite{GR26}. Its general vacuum-character
+criterion (Theorem 2.18) detects Tannakian VOAs; the classification
+and inspected automorphism discussion do not state a binary
+anomaly-free rank bound at $c\in8\mathbb Z$.
+
+Tener--Wang \cite{TW} study extremal characters, chiefly for at most
+three irreducible modules; that extremality is not minimization of
+$c$ for this unbounded family. Evans--Gannon \cite{EG},
+Gannon--Riesen \cite{GR}, and Dong--Ng--Ren \cite{DNR} supply
+reconstruction and orbifold frameworks, not this optimal charge.
+Griess--H\"ohn \cite{GH}, Yu \cite{Yu}, and
+An--Dietrich--Litterick \cite{ADL} give subgroup data.
+Ordinary $2$-rank cannot replace anomaly-free rank.
+Lam--Shimakura \cite{LS} give the seed and many $c=24$ extensions.
+H\"ohn--M\"oller \cite{HM} classify self-dual superalgebras at
+$c\leq24$, with their stated moonshine-type uniqueness caveat.
+Order-two extension classification does not itself classify
+simultaneous elementary abelian actions.
+Kawasetsu--Lam--Lin \cite{KLL}, Theorem 1.2 and Sections 3--4,
+prove uniqueness for thirteen weight-one Lie types at $c=24$ using
+reverse cyclic orbifolds. This does not classify simultaneous
+elementary actions. Lam--Miyamoto \cite{LM} (not Kawasetsu)
+interpret generalized deep holes in lattice terms; the classification
+there concerns holomorphic VOAs with nonzero weight-one space.
+Neither inspected text supplies the proposed rank bound.
+
+\paragraph{Coding-source qualification.}
+The relevant code $D$ is triply even; if $D=C^\perp$, triply-evenness
+is required of $D$. Kurz \cite{Kurz}, Section 13, explicitly states
+$\dim D\leq5L/16$ and cites Liu 2010. Betsumiya--Munemasa
+\cite{BM}, Remark 13, points to Ward and Liu.
+The downloaded primary text, Liu's thesis \cite{LiuThesis},
+Theorems 4.4 and 4.8, unconditionally proves the needed bounds
+at lengths 32 and 48 and further short lengths.
+Its general induction theorem has a weight-existence hypothesis.
+The publisher abstract of Liu 2010 \cite{Liu2010} likewise states
+that hypothesis and verifies it at relatively short lengths.
+The journal PDF was blocked.
+We therefore record the unrestricted code bound as a
+\emph{survey-sourced statement whose cited primary proof was not
+fully verified here}, not as disproved or as independently proved.
+No global code theorem is needed below. Even such a theorem would
+not cover arbitrary non-code orbifold fixed VOAs.
+
+\section{Extension equivalence and full binary anomalies}
+Let $r_2^0(W)$ be the maximum rank of a faithful anomaly-free
+elementary binary subgroup of $\Aut(W)$.
+
+\begin{proposition}
+In the standard rational extension/orbifold setting, realizing
+$D(C_2^n)$ at charge $c$ is equivalent to a holomorphic VOA at $c$
+with a faithful anomaly-free $C_2^n$ action. The proposed formula
+is equivalent to $r_2^0(W)\leq5c(W)/8$ together with the known upper bound.
+\end{proposition}
+\begin{proof}
+Choose the electric Lagrangian algebra
+$A=\bigoplus_{\chi\in\widehat G}\chi$ in $D(G)$.
+Its twist is trivial. The extension theorem \cite{HKL} realizes
+it as a VOA $W$ extending $V$ with the same conformal vector.
+Its local module category is trivial, hence $W$ is holomorphic.
+The dual character action of $G$ on the summands is faithful and
+has fixed algebra $V$. De-equivariantization with this
+\emph{specified electric algebra} is $\Vect_G$ with trivial associator,
+so the action anomaly is zero. Equivalence of abstract centers
+without tracking the electric algebra would not justify that conclusion.
+Conversely, orbifold representation theory gives
+$\Rep(W^G)=Z(\Vect_G^\omega)$ \cite{DNR,GR}. Solvable orbifold
+regularity applies to these groups; no non-solvable orbifold
+conjecture is needed. With $[\omega]=0$ this is $D(G)$.
+Subgroup restrictions and tensor products preserve anomaly freeness.
+Discreteness of $c$ and the seed below finish the equivalence of bounds.
+\end{proof}
+
+\begin{lemma}\label{binary}
+Restriction to all nontrivial cyclic subgroups is injective on
+$H^3(C_2^r,U(1))$.
+\end{lemma}
+\begin{proof}
+Standard type I, II, III representatives are
+$(-1)^{a_i b_i c_i}$, $(-1)^{a_i b_j c_j}$ ($i<j$), and
+$(-1)^{a_i b_j c_k}$ ($i<j<k$). They give
+$r+\binom r2+\binom r3$ independent binary factors.
+Their restrictions to the line generated by $x$ are respectively
+$x_i$, $x_ix_j$, $x_ix_jx_k$ times the generator of
+$H^3(C_2,U(1))$. These square-free monomials are independent
+as functions on $\F_2^r$ by Boolean M\"obius inversion.
+Their value at zero is zero, so excluding that point changes nothing.
+\end{proof}
+
+For example a type III cocycle on $C_2^3$ is zero on coordinate
+lines but nonzero on $(1,1,1)$.
+Thus round 9's claim that checking all involutions still misses
+type III is incorrect. The script checks full ranks of these
+evaluation matrices for $r=1,\ldots,8$; the proof establishes all $r$.
+
+For an order-$m$ automorphism of a holomorphic VOA,
+the cyclic type is $t(g)=m^2\rho_g\bmod m$, where $\rho_g$ is
+twisted conformal weight \cite{vEMS}.
+For an inner shift $g=\exp(2\pi i h_0)$ on a unimodular lattice
+VOA, with $mh\in L$,
+\begin{equation}\label{shift}
+ \rho_g\equiv(h,h)/2\pmod{1/m},\qquad
+ t(g)\equiv(mh,mh)/2\pmod m .
+\end{equation}
+A shortest coset representative is unnecessary for this congruence.
+For involutions write $a(g)=t(g)\in\F_2$.
+
+\section{Audit at central charge eight}
+Lam--Shimakura \cite{LS}, Proposition 3.1 and Lemma 3.3,
+give $U=V_{\sqrt2E_8}^{+}$ with split ten-dimensional binary
+quadratic fusion space. Hence $\Rep(U)=D(C_2^5)$ at $c=8$.
+Isotropic extensions reduce the hyperbolic dimension; equivalently
+restrict the known pure-$2B$ rank-five action on $V_{E_8}$.
+This realizes $n=1,\ldots,5$ at $c=8$, and tensor products give
+\begin{equation}\label{upper}
+ \cmin(D(C_2^n))\leq8\lceil n/5\rceil\quad(n\geq1).
+\end{equation}
+
+A realization at $c=8$ extends to $V_{E_8}$ by Dong--Mason
+\cite{DM}, Theorem 1. Its automorphism group is $E_8(\mathbb C)$;
+finite subgroups are conjugate into a compact form.
+Its involution data are
+\begin{center}
+\begin{tabular}{c|c|r|r|c}
+\toprule
+class&fixed Lie algebra&fixed dimension&adjoint trace&anomaly\\
+\midrule
+$2A$&$A_1E_7$&136&24&1\\
+$2B$&$D_8$&120&$-8$&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+See \cite{GH}, Propositions 3.2, 3.5, and \cite{ADL}, Table 1.
+The prose of GH Proposition 3.2 transposes the respective
+isomorphism types: the correct assignment is
+$C(2A)=(\mathrm{SL}_2\times E_7)/C_2$,
+$C(2B)=\HSpin(16)$, as its Lie types and spectra also show.
+
+Explicitly, take $h=\beta/2$, where $\beta$ is a root for $2A$
+and $2e_1$ for $2B$. Their norms are 2 and 4, so \eqref{shift}
+gives types one and zero. The fixed lattice VOAs have forms
+$A_1\oplus E_7$ (double semion, weights $0,1/4,3/4,1$)
+and $D_8$ (toric code, weights $0,1/2,1,1$).
+Exact enumeration gives 128 and 112 fixed roots;
+adding the eight-dimensional Cartan verifies the stated dimensions.
+
+Anomaly freeness forces every nonidentity element of $E=C_2^n$
+to be $2B$. Character averaging yields
+\[
+ \dim(V_{E_8})_1^E
+ =\frac{248-8(2^n-1)}{2^n}=2^{8-n}-8\geq0,
+\]
+hence $n\leq5$. Conversely pure-$2B$ groups of ranks one through
+five exist and are unique up to conjugacy \cite{GH}.
+Lemma~\ref{binary} proves their full anomaly vanishes.
+All steps of the claimed $n\leq10$ proof check out.
+
+\section{Central charge sixteen}
+Dong--Mason \cite{DM}, Theorem 2, leaves exactly $V_{E_8}^{\otimes2}$
+and $V_{D_{16}^+}$, with automorphism groups
+$E_8(\mathbb C)^2\rtimes C_2$ and $\HSpin(32,\mathbb C)$.
+The $D_{16}$ diagram involution exchanges spinor modules and
+does not preserve the chosen holomorphic extension.
+The residual central involution acting trivially on the affine
+algebra and as minus one on the spinor extension must be retained.
+
+\subsection{Semispin cyclic types}
+Set $N=2\ell$, $\ell=8,16,$ or $24$, and
+$z=-1\in\Spin(N)/\langle\omega\rangle$,
+$\omega=e_1\cdots e_N$. There is an exact sequence
+\[
+1\longrightarrow\langle z\rangle\longrightarrow\HSpin(N)
+ \longrightarrow\PSO(N)\longrightarrow1.
+\]
+For an involution, an orthogonal representative $R$ squares to $I$
+or $-I$. If $R^2=I$ and its minus-one eigenspace has dimension $k$,
+the Clifford lift squares to $(-1)^{k/2}$.
+The semispin involution condition forces $k\equiv0\pmod4$.
+Its shift has $k/2$ coordinates $1/2$, giving
+\begin{equation}\label{sign}
+ a(g)=k/4\pmod2.
+\end{equation}
+The two lifts differing by $z$ have the same anomaly; scalar
+representatives satisfy this formula as well.
+In particular $z$ itself is represented by the shift $e_1$,
+with $a(z)=4(e_1,e_1)/2=0\bmod2$.
+
+If $R^2=-I$, the shift has quarter-integer coordinates.
+The two lifts differ by a unit vector $e_j$, and
+\[
+4\left((h+e_j,h+e_j)/2-(h,h)/2\right)
+ =4h_j+2\equiv1\pmod2.
+\]
+Their anomalies are opposite, independently of orientation/chirality.
+This applies to $D_\ell^+$, including $D_8^+=E_8$ and its
+$\HSpin(16)$ centralizer.
+
+\begin{lemma}\label{central}
+An anomaly-free elementary subgroup in $\HSpin(N)$ containing $z$
+determines a triply-even sign code of length $N$ whose dimension
+equals the subgroup rank.
+\end{lemma}
+\begin{proof}
+A representative squaring to $-I$ would give $g,zg$ with
+opposite anomalies. Once all representatives square to $I$,
+anticommutation is impossible because their product would square
+to $-I$. Simultaneously diagonalize over the reals. Passing to
+$\PSO(N)$ loses $z$, and the full orthogonal preimage adds
+$-I$, so the code has the original rank.
+Equation~\eqref{sign} makes every sign weight divisible by eight.
+\end{proof}
+
+\subsection{\texorpdfstring{$E_8^2\rtimes C_2$}{E8 squared semidirect C2}: classification criterion and rank bound}
+Yu \cite{Yu}, Section 8, classifies elementary binary subgroups
+of $E_8$; \cite{ADL} corrects and tabulates the data. Ordinary
+maximum rank is nine \cite{Chen}, Theorem 11.1.
+
+Inside $E_8^2$, every elementary subgroup is a Goursat fiber product:
+choose elementary $P_i\leq E_8$, subspaces $K_i\leq P_i$,
+and an isomorphism $P_1/K_1\simeq P_2/K_2$. Conjugacy quotients
+these data by normalizer actions and exchange of factors.
+Define $a_i$ to be one on $2A$ and zero on $2B$ and the identity.
+Full anomaly vanishes if and only if the $a_i$ descend to the
+common quotient and agree. Indeed the cyclic anomaly of $(x,y)$
+is $a_1(x)+a_2(y)$, and Lemma~\ref{binary} gives sufficiency.
+This is a parameterized classification using the known $E_8$ list,
+not a claim to have computed every pair of conjugacy classes.
+
+An elementary group meeting the other component is conjugate to
+$\operatorname{diag}(P)\times\langle s\rangle$ with $s$ exchanging
+factors. Conjugate an outer involution to $s$ and centralize it
+on the kernel to see this. These groups are all anomaly-free:
+diagonal cyclic anomalies occur twice, and every outer involution
+is conjugate to $s$, whose twisted weight is $8/16=1/2$.
+Their rank is at most $9+1=10$.
+
+Suppose $E\leq E_8^2$ were anomaly-free of rank $r\geq11$.
+Both projections have rank at most nine, so $E$ intersects
+each individual factor nontrivially. Choose $(b_1,1),(1,b_2)\in E$;
+both $b_i$ must be $2B$. Then $E\leq\HSpin(16)^2$ and contains
+both central involutions $z_1,z_2$.
+An orthogonal representative of either projection cannot square
+to $-I$: multiplication by the corresponding $z_i$ would change
+the total anomaly. Thus representatives in both factors commute
+and are sign matrices. The full sign preimage of the image in
+$\PSO(16)^2$ is a length-32 code of dimension $r$:
+two central kernels are replaced by two scalar sign matrices.
+Additivity of cyclic anomalies gives $k_1+k_2\equiv0\pmod8$.
+Liu's length-32 bound \cite{LiuThesis}, Theorem 4.4, yields
+$r\leq10$, a contradiction.
+If divisibility level is interpreted as exact in that theorem,
+the higher-level length-32 codes have minimum nonzero weight at
+least 16 and dimension at most six by the Griesmer bound, so
+they present no exception. Independently, the complete short-code
+classification \cite{BM}, Theorems 29--30 and Table 2, gives
+maximum dimensions ten at length 32 and fifteen at length 48.
+
+\subsection{\texorpdfstring{$\HSpin(32)$}{HSpin(32)}: subgroups omitting the center}
+For $z\in E$ use Lemma~\ref{central} and the length-32 bound.
+Otherwise the image $F\leq\PSO(32)$ is isomorphic to $E$.
+Define
+\[
+ R_x^2=(-I)^{\mu(x)},\qquad [R_x,R_y]=(-I)^{b(x,y)}.
+\]
+The function $\mu$ is quadratic with alternating polar form $b$.
+Put $\rk b=2s$, $R=\operatorname{rad}b$, and
+$K=\ker(\mu|_R)$. The orthogonal preimage of $K$ is a commuting
+sign group containing $-I$, of rank $\dim K+1$.
+
+On each sign eigenspace the nondegenerate part of $b$ has
+irreducible complex dimension $2^s$: this is the extraspecial
+group representation with scalar center acting as $-1$.
+Thus its real dimension is divisible by $2^s$. If $\mu|_R\ne0$,
+a central orthogonal complex structure forces conjugate eigenspaces
+to pair, giving divisibility by $2^{s+1}$. Quaternionic cases
+can only strengthen these divisibilities. This is the usual real
+projective representation description; see \cite{Yu}, Section 2.
+
+Set $d=2^s$ or $2^{s+1}$ respectively. Dividing multiplicities
+by $d$ gives a faithful sign code of length $32/d$ and
+dimension $\dim K+1$. Its weights are divisible by
+$8/\gcd(8,d)$ by \eqref{sign}.
+The dimension bounds $B_d$ are 10 for $d=1$, 8 for $d=2$
+(doubly even implies self-orthogonal), 7 for $d=4$ (even
+weight), and $32/d$ for $d\geq8$. Therefore
+\begin{center}
+\begin{tabular}{c|rrrrrr}
+\toprule
+$s$&0&1&2&3&4&5\\
+\midrule
+$\mu|_R=0$: $r\leq2s+B_d-1$&9&9&10&9&9&10\\
+$\mu|_R\ne0$: $r\leq2s+B_d$&8&9&8&8&9&--\\
+\bottomrule
+\end{tabular}
+\end{center}
+The missing case requires real dimension greater than 32.
+This exhausts the cases and excludes rank eleven.
+An apparent rank-eleven Clifford construction that adjoins $z$
+fails because some $g,zg$ have opposite anomalies.
+
+\paragraph{Full classification data and anomaly criterion.}
+For elementary $F\leq\PSO(32)$ retain $(b,\mu)$, real representation
+multiplicities, and orientation. Its inverse image
+$\widehat F\leq\HSpin(32)$ has lifting-square quadratic map
+$Q_F:F\to\langle z\rangle\simeq\F_2$.
+An elementary subgroup surjecting onto $F$ exists exactly when
+$Q_F=0$; polar commutators then vanish and $\widehat F$ is elementary.
+The possibilities are $\widehat F$ or its complements to
+$\langle z\rangle$. With a group section $\sigma$ chosen,
+complements are indexed by linear $\lambda:F\to\F_2$.
+The full anomaly vanishes exactly when
+\[
+ a(\sigma(x))+\lambda(x)\mu(x)=0\quad\hbox{for every }x\in F.
+\]
+The sign and quarter-shift formulas compute $a$.
+Conjugacy further quotients by the oriented normalizer.
+This is an exact structural criterion including type III, rather
+than an unperformed table of residual normalizer orbits.
+Those orbits are unnecessary for the rank exclusion.
+
+\subsection{Weight-one checks and the consequence}
+In $E_8^2$, the allowed nonidentity inner patterns are
+$(B,1)$, $(1,B)$, $(B,B)$ and $(A,A)$.
+Their traces are $240$, $240$, $-16$ and $48$; outer involutions
+have trace zero. In $\HSpin(32)$ a sign involution has trace
+$((32-2k)^2-32)/2$. For anomaly-free $k=0,8,16,24,32$
+these are $496,112,-16,112,496$.
+Complex structures have trace 16 although their two lifts have
+opposite anomalies. Hence constant-trace averaging alone does
+not reproduce the $c=8$ proof.
+
+\begin{theorem}
+The maximal anomaly-free binary ranks at $c=8,16$ are five and ten.
+Consequently
+\[
+ \boxed{\cmin(D(C_2^n))=8\lceil n/5\rceil\quad(1\leq n\leq15).}
+\]
+\end{theorem}
+\begin{proof}
+The exclusions are above, and products of the seed attain the
+ranks. For $11\leq n\leq15$, charges $0,8,16$ are excluded and
+\eqref{upper} attains 24. In particular
+$\cmin(D(C_2^{11}))=24$.
+\end{proof}
+
+
+\section{Central charge twenty-four}
+\subsection{Niemeier, lattice, and code tests}
+For every rank-24 unimodular lattice $L$, toral binary groups
+are subspaces of $L/2L$ with cyclic anomaly
+$q(\beta)=(\beta,\beta)/2\bmod2$. This nonsingular quadratic
+space has dimension 24, so totally singular dimension is at
+most 12. This covers toral actions on every Niemeier VOA,
+but not nontoral or outer actions.
+In fact it is of plus type: the normalized quadratic Gauss
+sum is one by Milgram's formula applied to $\sqrt2L$,
+whose signature is $24\equiv0\bmod8$. A singular toral
+subgroup $S$ of rank twelve therefore exists.
+Let $\theta$ be the standard order-two lift of lattice
+negation. It centralizes the torus $2$-torsion but does not
+belong to that torus, so $\langle S,\theta\rangle$ has rank
+thirteen. Every $s\theta$ is conjugate to $\theta$ by a
+torus element (take a square root of $s$), and the twisted
+weight is $24/16=3/2$, of cyclic type zero: each of the
+twenty-four half-moded Heisenberg oscillators contributes
+$1/16$; see also \cite{ShAut}, Section 3.2.
+Together with $q|_S=0$ and Lemma~\ref{binary}, this proves
+\[
+ r_2^0(V_L)\geq13\quad\hbox{for every Niemeier lattice }L,
+\]
+including the Leech lattice. The same argument gives $c/2+1$
+for any positive-rank even unimodular lattice of rank
+$c\in8\mathbb Z$.
+
+For an even, $2$-elementary, totally even lattice $L$ of rank $c$
+and determinant $2^m$, the standard $V_L^+$ construction has
+elementary fusion-group length $m+2$ \cite{LS}, Section 3.
+Since $m\leq c$, this is at most $c+2$.
+Thus a split group of length $2n$ requires
+$n\leq c/2+1$, which is 13 at $c=24$.
+For code/simple-current families whose grading rank equals the
+dimension of a triply-even length-48 code, \cite{BM} and
+\cite{LiuThesis}, Theorem 4.8, give rank at most 15.
+Having a frame does not turn every subgroup of a holomorphic
+VOA into such a code-grading group.
+
+The semispin proof applies in full to
+$\Aut(V_{D_{24}^+})=\HSpin(48)$.
+Groups containing $z$ have rank at most 15.
+For groups omitting $z$ the two table rows become
+\[
+ (14,13,14,11,10)\quad\hbox{and}\quad(12,13,10,9),
+\]
+using only real block dimensions dividing 48.
+Thus rank sixteen is impossible on this Niemeier VOA.
+Rank fifteen is attained: for $C=\operatorname{RM}(1,4)^3$,
+the Clifford group $\{\pm e_S:S\in C\}$ is elementary, and
+quotient by the volume element has rank $\dim C=15$.
+Triply-evenness gives order two, commutation and zero cyclic
+anomalies, hence zero full anomaly.
+
+\subsection{Six further Niemeier exclusions}
+For a Niemeier lattice with full-rank root lattice $Q$,
+\[
+ \Aut(V_L)/\Aut(V_L)^0 \simeq O(L)/W(Q).
+\]
+Indeed, lattice automorphisms and the connected inner group
+generate $\Aut(V_L)$, the character kernel lies in its torus,
+and the remaining intersection is the Weyl group; see
+\cite{ShAut}, Sections 2.1 and 3.1. The finite quotients are
+listed in \cite{CDH}, Section 2.4, Table 3.
+
+Suppose $Q$ is a sum of even-rank $A$ factors. Then the
+connected group is an odd-order central quotient of a product
+of $\mathrm{SU}(2m+1)$ groups. The inverse image of an elementary
+binary subgroup splits over the odd central kernel. Its
+elementary complement is simultaneously diagonalizable in each
+unitary factor. Thus every elementary binary subgroup of the
+connected group is toral. Its anomaly-free rank is at most twelve.
+If $E$ is any anomaly-free elementary subgroup, write
+$K=E\cap\Aut(V_L)^0$ and $\overline E$ for its finite-quotient image.
+Then $\rk E=\rk K+\rk\overline E$.
+
+\begin{center}
+\begin{tabular}{c|c|c|c}
+\toprule
+root system&$O(L)/W(Q)$&bound on $\rk\overline E$&bound on $\rk E$\\
+\midrule
+$A_{24}$&$C_2$&1&13\\
+$A_{12}^2$&$C_4$&1&13\\
+$A_8^3$&$\operatorname{Dih}_{12}$&2&14\\
+$A_6^4$&$\mathrm{SL}_2(3)$&1&13\\
+$A_4^6$&$\mathrm{GL}_2(5)/\langle-I\rangle$&3&15\\
+$A_2^{12}$&$2.M_{12}$&4&15, using component orbits\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\operatorname{Dih}_{12}$ has order twelve.
+The only involution in $\mathrm{SL}_2(3)$ is $-I$.
+The bound three in the fifth row follows from the central
+$C_2$ quotient to $\mathrm{PGL}_2(5)\simeq S_5$, whose
+elementary binary rank is two. Each row excludes rank sixteen.
+The rank-thirteen construction above makes the bounds exact
+for $A_{24}$, $A_{12}^2$ and $A_6^4$.
+For $A_8^3$ the resulting interval is $[13,14]$; for $A_4^6$
+and $A_2^{12}$ it is $[13,15]$. Attainment of their upper
+endpoints is not claimed.
+
+\paragraph{The $A_2^{12}$ orbit refinement.}
+Let $P$ be the image of $\overline E$ in $M_{12}$, acting on
+the twelve simple factors. Let $f$ be its number of singleton
+orbits and $t$ its number of nonsingleton orbits. Centralization
+of $K$ by $E$ determines all its component projections on an
+orbit from one representative. Each projection into
+$\mathrm{SU}(3)$ has rank at most two.
+The kernel of projection to all nonsingleton orbit representatives
+is supported on the $f$ fixed components. It has anomaly-free
+rank at most $f$: since $[L:Q]$ is odd,
+$Q/2Q\to L/2L$ is an isometry, and the relevant quadratic space
+is a nonsingular direct sum of $f$ two-dimensional $A_2$ spaces.
+Consequently
+\begin{equation}\label{mathieuorbit}
+ \rk K\leq f+2t,\qquad
+ \rk E\leq f+2t+\rk\overline E.
+\end{equation}
+
+For transparency, we check the finite group exactly.
+The ATLAS degree-24 generators for $2.M_{12}$ \cite{AtlasM12}
+generate order $190080$. The script constructs a Sylow
+$2$-subgroup of order $128$ and exhausts its elementary subgroups.
+Their numbers by rank $0,\ldots,4$ are
+$1,31,91,43,3$. The central involution gives twelve blocks
+of size two, realizing the degree-12 quotient action.
+There are only ten resulting rank/orbit profiles; evaluating
+\eqref{mathieuorbit} on each gives maximum fifteen.
+The rank-four subgroups have quotient orbits
+$2,2,2,2,4$, so their bound is actually fourteen.
+These are subgroup counts in a Sylow subgroup, not counts of
+conjugacy classes in $2.M_{12}$.
+Every elementary subgroup of the full group is conjugate into
+that Sylow subgroup, which makes the bound exhaustive.
+The following argument also makes the upper bound independent
+of the choice between the two degree-twelve $M_{12}$ actions.
+
+There is also a short check of why the naive bound sixteen
+cannot occur. The ordinary rank of $2.M_{12}$ is at most four
+(\cite{LaMa}, proof of Proposition 4.1, also verified above).
+A rank-four subgroup projects to rank at least three in $M_{12}$.
+If all its component orbits had size at most two, this would
+give a binary linear code of length at most six and dimension
+at least three. Every nonzero word has weight at least four,
+since a nonidentity element of the sharply five-transitive
+$M_{12}$ fixes at most four of the twelve points.
+The Griesmer bound requires length at least $4+2+1=7$,
+a contradiction. An orbit of size at least four makes
+$f+2t\leq10$, and hence \eqref{mathieuorbit} is at most fourteen.
+For outer rank at most three the original bound is fifteen.
+
+\subsection{Further bounds and the remaining Niemeier gap}
+For $V_{E_8}^{\otimes3}$, an elementary action with nontrivial
+factor permutation has rank at most fifteen, and fifteen is
+attained. Its permutation image in $S_3$ has order two.
+Conjugating in the two exchanged factors puts their projection
+in $\operatorname{diag}(P)\times\langle s\rangle$, where
+$P\leq E_8$ is elementary and $\rk P\leq9$.
+Every element of this two-factor projection has cyclic type zero:
+diagonal anomalies cancel and its outer involutions are conjugate
+to the transposition of twisted weight $1/2$.
+Thus the third-factor projection is pure $2B$, of rank at most
+five. Faithfulness gives $\rk E\leq(9+1)+5=15$.
+The direct product of these rank-ten and rank-five groups attains
+the bound, with full anomaly zero by Lemma~\ref{binary}.
+
+For purely inner actions on $E_8^3$, a coarser unconditional
+bound is eighteen. If $\rk E\geq19$, each individual-factor
+intersection is nontrivial because the other two projections
+have combined ordinary rank at most eighteen. Pick a pure-$2B$
+element in each intersection. The three centralizer arguments
+used at $c=16$ turn $E$ into a triply-even sign code of length
+48 and dimension $\rk E$, contradicting the bound fifteen.
+This does not exclude the inner ranks sixteen through eighteen.
+
+The other root systems still lacking a rank-sixteen exclusion
+in this audit are
+\[
+\begin{gathered}
+A_1^{24},\ A_3^8,\ A_5^4D_4,\ A_7^2D_5^2,\ A_9^2D_6,\
+A_{11}D_7E_6,\ A_{15}D_9,\ A_{17}E_7,\\
+D_4^6,\ D_6^4,\ D_8^3,\ D_{10}E_7^2,\ D_{12}^2,\
+D_{16}E_8,\ E_6^4 .
+\end{gathered}
+\]
+Together with the inner $E_8^3$ case and the Leech VOA these
+are seventeen unresolved Niemeier lattice VOAs.
+The toral bound twelve applies to all of them, as do the
+specified code/lattice-family bounds above when their hypotheses
+hold. No claim about their remaining nontoral or outer actions
+is inferred from those restricted families.
+
+\subsection{Monster actions}
+Both Monster involution classes are cyclically anomaly-free,
+with twisted weights $1/2$ for $2A$ and $1$ for $2B$.
+Equivalently their fixed VOAs have toric-code representation
+categories; see \cite{HR1}, Section 5.3.2, and \cite{HM}.
+Lemma~\ref{binary} therefore proves that every elementary
+binary subgroup of the Monster has trivial full anomaly.
+This is consistent with the global Monster anomaly of
+order 24 \cite{JF}: elementary binary restrictions can vanish.
+
+Following Wilson \cite{Wilson}, we retrieved the original
+Meierfrankenfeld--Shpectorov preprint and sequel \cite{MS,Meier}.
+In \cite{MS}, Section 6, Lemma 6.8 and its following paragraph,
+the maximal elementary subgroups of
+$P_A=2^{10+16}$, the normal $2$-subgroup of an ark normalizer,
+have orders $2^{14}$ and $2^{15}$, denoted $\mathrm{Ab}_2$
+and $\mathrm{Ab}_5$.
+These give actual anomaly-free rank-fifteen actions and exclude
+rank sixteen inside that normal subgroup.
+The notation $2^{10+16}$ does not describe an elementary group
+of rank 26; its quotient $2^{16}$ need not lift to an
+elementary group.
+
+\textbf{Limit of this check.}
+We did not verify a global theorem bounding the Monster's
+ordinary $2$-rank by fifteen from the retrieved texts, nor
+compute all elementary groups in all maximal $2$-locals.
+We therefore do not cite such an exclusion as established here.
+A subgroup $2^{16}$ anywhere in the Monster would immediately
+kill B905 with no further anomaly calculation.
+None was found. The verified rank-fifteen groups are
+consistent with and attain the proposed bound.
+The continuation also inspected the completed maximal-subgroup
+classification \cite{DLP}, especially Lemma 7.1 and its seven
+maximal $2$-local groups. That list does not by itself provide
+the elementary ranks of all its central extensions.
+The primary GLS rank table was sought through the AMS book
+link, but it redirected to institutional authentication.
+No global Monster bound is asserted on the strength of that
+unread table.
+
+Excluding all Niemeier VOAs and $V^\natural$ would not by
+itself settle the full $c=24$ problem: there are other known
+holomorphic VOAs with nonzero weight-one algebra, and general
+moonshine uniqueness must not be assumed. The next unresolved
+case in this audit is
+\[
+ \boxed{24\leq\cmin(D(C_2^{16}))\leq32.}
+\]
+
+\section{Odd-prime test: \texorpdfstring{$p=3$}{p=3}}
+For odd primes cyclic restrictions miss type III.
+For example, $\omega(a,b,c)=\exp(2\pi i a_1b_2c_3/3)$ is
+nontrivial but restricts trivially to every cyclic line:
+its cyclic invariant involves $\sum_{j=0}^{2}j=0\bmod3$.
+Our exclusions below use cyclic restrictions only as necessary
+conditions. The attaining examples are toral; their anomaly
+is the restriction of the level quadratic class and has no
+exterior/type-III part.
+
+\begin{proposition}
+The maximal anomaly-free $3$-ranks at $c=8,16$ are four and eight.
+Hence $\cmin(D(C_3^n))=8\lceil n/4\rceil$ for $1\leq n\leq12$,
+with that expression an upper bound for every $n$.
+\end{proposition}
+\begin{proof}
+On a torus of $E_8$, the anomaly is
+$q(\beta)=(\beta,\beta)/2\bmod3$ on $E_8/3E_8$.
+The eight-dimensional form is split (determinant one), so
+totally singular dimension four is attainable and maximal.
+The script constructs an explicit isotropic basis.
+
+The $E_8$ order-three classes in \cite{ADL}, Tables 1 and 3,
+have types computed from \eqref{shift} as follows:
+\begin{center}
+\begin{tabular}{c|c|r|c}
+\toprule
+class&centralizer Lie algebra&adjoint trace&type mod 3\\
+\midrule
+$3A$&$A_8$&$-4$&1\\
+$3B$&$E_6A_2$&5&0\\
+$3C$&$D_7T_1$&14&2\\
+$3D$&$E_7T_1$&77&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Exact enumeration of the nonzero elements of $E_8/3E_8$
+gives class counts $1920,2240,2160,240$, respectively,
+checking the type assignment.
+Every nontoral elementary $3$-group in $E_8$ has rank at most
+five; both rank-five classes contain $3A$ and are not
+cyclically anomaly-free. Pure-$3B$ rank is at most four.
+This proves the $c=8$ maximum without assuming away type III
+on smaller nontoral groups.
+
+At $c=16$, odd-order groups in $\HSpin(32)$ lift to
+$\Spin(32)$ and are toral by simultaneous orthogonal
+diagonalization. The quadratic form on
+$D_{16}^+/3D_{16}^+$ has dimension sixteen, giving bound eight.
+
+For $E_8^2$, a $3$-group cannot exchange factors.
+If both projections are toral, the joint quadratic form
+gives bound eight. If both are nontoral, ADL Table 3 shows
+their cyclic types lie in $\{0,1\}$, never 2.
+Their sum is zero only when both are zero; thus both images
+are pure $3B$ of rank at most four.
+
+If exactly one projection $P$ is toral, its quadratic form
+takes values only in $\{0,2\}$. A form over $\F_3$ representing
+no 1 has rank at most one: every nonsingular form of rank
+at least two represents 1. If zero, $\dim P\leq4$.
+Otherwise its radical has dimension at most three in the
+split eight-dimensional ambient space, again giving
+$\dim P\leq4$. The kernel of this projection is an
+anomaly-free group in the other $E_8$, of rank at most four.
+Thus total rank is at most eight.
+
+Products of the toral $c=8$ examples attain eight with
+full trivial anomaly. Holomorphic extension and tensor
+products give the statements about $\cmin$; in particular the
+$c=16$ exclusion forces charge 24 for $9\leq n\leq12$.
+\end{proof}
+
+These cases suggest $f(3)=1/2$ alongside $f(2)=5/8$.
+Two charges do not prove either universal slope or determine
+$f(p)$ for other primes. Ordinary $p$-rank tables and
+cyclic conformal weights alone cannot settle general odd-prime
+anomaly-free actions.
+
+\section{Significance and decision}
+\paragraph{Reconstruction.}
+An all-$n$ theorem would give an exact minimum central charge
+for an unbounded family of modular categories, beyond
+existence and small numbers of simples.
+At $n=5k$, a lattice realization requires rank at least
+$2n=10k$, while the known nonlattice construction costs
+$8k$. That improvement is already known; optimality for
+all $k$ would be the substantial new content.
+The finite cases here are consequences of low-charge
+classification, not a solution to general reconstruction.
+
+\paragraph{Finite symmetries.}
+Anomaly-free $p$-rank refines ordinary group-theoretic rank:
+$E_8$ has ordinary binary rank nine versus anomaly-free
+rank five; $\HSpin(32)$ has ordinary rank seventeen
+\cite{Chen}, Theorem 10.4, versus anomaly-free rank ten.
+A universal linear bound would relate central charge to
+symmetries across unrelated holomorphic VOAs.
+Lie rank and a representation on $W_1$ do not prove it;
+$W_1=0$ for the Monster VOA makes weight-one counting
+vacuous. No general anomaly-free rank theorem of the
+proposed form was located.
+The seven Niemeier exclusions illustrate that even the ordinary
+rank of the component group is sometimes too coarse:
+in $A_2^{12}$, the apparent upper bound sixteen drops once the
+component permutations and connected kernel are coupled.
+
+\paragraph{Physics.}
+The minimum is for a purely chiral rational VOA realization
+of a stack of toric-code categories.
+Toric-code topological central charge is zero modulo eight,
+and these bulks admit nonchiral and gapped-boundary descriptions.
+The law does not force thermal Hall response
+$8\lceil n/5\rceil$ on an arbitrary toric-code bulk.
+The positive cost is specific to the chosen chiral
+realization class. The symmetry formulation counts the
+rank of a faithful anomaly-free elementary action, not
+merely a list of involution generators.
+
+\paragraph{Decision.}
+The unrestricted law is meaningful and potentially
+substantial, but remains an open candidate.
+The finite-charge conclusions merit a focused theorem or
+research note if their literature priority is independently
+confirmed. This audit does not support advertising a new
+universal law: its proved progress combines known classifications
+with explicit anomaly and kernel bounds, and leaves substantial
+$c=24$ cases untreated.
+No corrected slope is supplied because no violating action
+was established. The first next target is a complete
+rank-sixteen test at $c=24$, including nontoral and outer
+actions and the other holomorphic VOAs.
+The $p=3$ calculation is a concrete second-prime test,
+not a universal prime-dependent formula.
+
+\section{Search log and reproducibility}
+Requests are preserved with UTC time, URL, parameters,
+status, output path and SHA-256 where available in
+\texttt{results/literature/requests.jsonl}.
+Raw responses and \texttt{*.hits.json} preserve discovery
+results. Query batches are
+\path{scripts/search_batch1.json} through
+\path{scripts/search_batch6.json}; additional targeted
+queries are in the same request log.
+Searches took place on 17 October 2026.
+API hits are discovery aids rather than proof of paper contents.
+
+\begin{longtable}{p{.18\textwidth}p{.39\textwidth}p{.34\textwidth}}
+\toprule
+Target&Queries and follow-up&Finding and limitation\\\midrule
+\endhead
+Exact law / minimal realization&
+arXiv central charge with rank bound, minimal realization,
+five-eighths; OpenAlex Rayhaun/Tener/Gannon; full texts
+\cite{TW,Ray,HR1,HR2,EG,GR}&
+No exact law located. Broad queries also returned irrelevant
+material. Novelty is unresolved.\\
+Binary holomorphic actions&
+Vertex operator AND elementary abelian; Lam/Shimakura
+orbifold queries; \cite{GH,LS,Yu,ADL,Chen}&
+Known seed, pure-subgroup classification and ordinary ranks.
+No unrestricted anomaly-free rank law found.\\
+Orbifold anomaly&
+Anomaly with VOA/moonshine; \cite{vEMS,DNR,GR,JF};
+nonabelian lattice orbifolds arXiv:1909.09626&
+Established framework. Full binary detection proved explicitly.
+Odd-prime type III remains an obstruction.\\
+Genus successors&
+Rayhaun; H\"ohn--Rayhaun I/II; H\"ohn--M\"oller
+and their toric-code genus references; author follow-up through
+Gannon--Rayhaun's $c=1$ paper \cite{GR26}&
+Small-category classification, not arbitrary simultaneous
+elementary rank. Uniqueness caveats retained.\\
+Triply-even codes&
+BM Remark 13; Kurz Section 13; Liu Caltech thesis;
+Crossref and publisher DOI 10.1504/IJICOT.2010.032862&
+Primary length-32/48 bounds verified.
+Global citation chain not fully verified; journal PDF HTTP 403.\\
+Monster&
+Elementary subgroup / rank queries; Shimakura lifts;
+Dong--Griess Appendix D; Wilson; original two-local preprints&
+Actual rank-14/15 groups checked in an ark radical.
+The 2025 maximal-subgroup paper was also inspected.
+No rank-16 example found; no global exclusion claimed.
+GLS book link redirected to authentication; H\"ohn's subgroup
+site failed with a TLS error.\\
+Niemeier / Kawasetsu&
+Niemeier AND abelian; Kawasetsu classification/genus;
+\cite{KLL}, Theorem 1.2; Lam--Shimakura constructions;
+Lam--Miyamoto generalized deep holes \cite{LM}&
+Toral and specified code/lattice families checked.
+Continuation: \cite{CDH}, Table 3, and \cite{ShAut}, Sections
+2.1/3.1, support six additional full Niemeier exclusions.
+Other nontoral and outer actions not exhausted.\\
+Mathieu quotient&
+ATLAS $2.M_{12}$ degree-24 generator files;
+\cite{LaMa}, Proposition 4.1 proof; exact Sylow enumeration&
+Ordinary rank four verified; orbit/kernel bound at most
+fifteen for $A_2^{12}$. This is not Monster enumeration.\\
+Odd primes&
+ADL Table 3; exact $E_8/3E_8$ enumeration;
+orthogonal representation argument&
+Maxima four and eight at $c=8,16$ proved.
+No all-charge slope asserted.\\
+Access failures&
+Semantic Scholar twice; Google twice; Bing RSS;
+DuckDuckGo; journals and repositories&
+Semantic Scholar HTTP 429; Google redirects; Bing irrelevant;
+DuckDuckGo challenge; some HTTP 403.
+Failures are not negative mathematical evidence.\\
+\bottomrule
+\end{longtable}
+
+Run the checks in the required environment:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev
+python scripts/check_b905.py
+python scripts/check_c24.py
+python scripts/modular_probe.py
+python scripts/archive_sources.py
+\end{verbatim}
+For the complete offline audit, including the short final-message
+limit and source hashes, run
+\begin{verbatim}
+python scripts/verify_b905.py --require-pdf
+\end{verbatim}
+The verification record is \texttt{results/verification.json};
+individual script outputs are retained in \texttt{results/verification/}.
+This driver checks calculations and artifacts, not the mathematical
+proofs by a formal proof assistant.
+Output \texttt{results/exact\_checks.json} includes E8 roots
+and order-three class counts, a ternary isotropic basis,
+binary restriction-matrix ranks, the RM weight enumerator,
+semispin dimension tables, and shift/trace checks.
+Computations validate arithmetic and conventions; group
+and VOA structure theorems remain cited inputs.
+The new \texttt{results/c24\_checks.json} records the ATLAS
+generator hashes, explicit Sylow generators, all ten orbit
+profiles and their rank bounds. The script parses permutation
+cycles without executing downloaded GAP code. Its assertion of
+Sylow order and exhaustive subgroup extension make the finite
+enumeration independently reproducible.
+The separate \texttt{scripts/modular\_probe.py} is an exploratory
+orbit-averaged character-positivity calculation, with output in
+\path{results/modular_probe.json}. It discards integrality and
+individual module characters and tests finitely many coefficients.
+Numerical feasibility, including at $(c,n)=(16,11)$ already
+excluded above, cannot imply existence. It supplies no proof
+or counterexample and is not used in the verdict.
+In the continuation, independent rounding initially gave a
+slightly negative rational coefficient in the $(32,21)$
+relaxation. Reconstructing an intersection of active constraints
+in exact arithmetic fixes the certificate. All six reported
+finite relaxations now have directly checked rational
+nonnegative coefficients; this does not restore the omitted
+constraints or imply existence.
+This report documents the major updates. The explicitly requested
+\texttt{final\_message.md} is the short final response; no additional
+summary Markdown is generated.
+
+\paragraph{Typesetting.}
+The local MiKTeX executable stalled, so the report is also built
+with the official Tectonic 0.15.0 macOS binary.
+\texttt{scripts/compile\_report.py --engine /path/to/tectonic}
+uses the production version-33 TeX bundle and confines caches
+to the temporary directory. To prefetch resources in parallel,
+run \texttt{python scripts/prepare\_tex\_bundle.py}, then add
+\texttt{--local-bundle} to the compilation command.
+This downloads an unchanged subset of the same official bundle;
+the file hashes are in \texttt{results/latex\_local\_bundle.json}.
+The alternative loopback-only relay uses Python
+requests with TLS verification enabled to avoid the binary's
+local certificate-configuration error; no personal configuration
+or home directory is changed. The engine hash, TeX/PDF hashes,
+exit status and bundle-request log are recorded under
+\texttt{results/latex\_build.*} and
+\texttt{results/latex\_bundle\_requests.json}.
+A conventional \texttt{pdflatex} installation can instead build
+the source with two passes. The numerical checks are independent
+of either typesetting route.
+
+\begin{thebibliography}{99}
+\bibitem{LS} C.-H. Lam, H. Shimakura,
+\emph{Quadratic spaces and holomorphic framed vertex operator
+algebras of central charge 24},
+\href{https://arxiv.org/abs/1010.5303}{arXiv:1010.5303},
+Proposition 3.1, Lemma 3.3, introduction and Section 4.
+\bibitem{DM} C. Dong, G. Mason,
+\emph{Holomorphic vertex operator algebras of small central charges},
+Pacific J. Math. 213 (2004), 253--266,
+\href{https://arxiv.org/abs/math/0203005}{arXiv:math/0203005},
+Theorems 1--2.
+\bibitem{GH} R. L. Griess Jr., G. H\"ohn,
+\emph{Virasoro frames and their stabilizers for the $E_8$
+lattice type vertex operator algebra},
+\href{https://arxiv.org/abs/math/0101054}{arXiv:math/0101054},
+Propositions 3.2, 3.5 and Table 4.
+\bibitem{HKL} Y.-Z. Huang, A. Kirillov Jr., J. Lepowsky,
+\emph{Braided tensor categories and extensions of vertex
+operator algebras},
+\href{https://arxiv.org/abs/1406.3420}{arXiv:1406.3420},
+Theorems 3.2--3.6.
+\bibitem{Gui} B. Gui, \emph{Q-systems and extensions of
+completely unitary vertex operator algebras},
+\href{https://arxiv.org/abs/1908.03484}{arXiv:1908.03484}.
+\bibitem{vEMS} J. van Ekeren, S. M\"oller, N. R. Scheithauer,
+\emph{Construction and classification of holomorphic
+vertex operator algebras},
+\href{https://arxiv.org/abs/1507.08142}{arXiv:1507.08142},
+Sections 4--5.
+\bibitem{DNR} C. Dong, S.-H. Ng, L. Ren,
+\emph{Orbifolds and minimal modular extensions},
+\href{https://arxiv.org/abs/2108.05225}{arXiv:2108.05225}.
+\bibitem{GR} T. Gannon, A. Riesen, \emph{Orbifolds of pointed
+vertex operator algebras I},
+\href{https://arxiv.org/abs/2410.00809}{arXiv:2410.00809},
+Sections 2--3.
+\bibitem{GR26} T. Gannon, B. C. Rayhaun,
+\emph{Classification of rational $c=1$ vertex operator algebras
+and vertex operator superalgebras},
+\href{https://arxiv.org/abs/2609.00122}{arXiv:2609.00122},
+introduction, Theorem 2.18 and Appendix C.
+\bibitem{EG} D. Evans, T. Gannon,
+\emph{Reconstruction and local extensions for twisted group
+doubles, and permutation orbifolds},
+\href{https://arxiv.org/abs/1804.11145}{arXiv:1804.11145}.
+\bibitem{Yu} J. Yu, \emph{Elementary abelian 2-subgroups
+of compact Lie groups}, Geom. Dedicata 167 (2013), 245--293,
+\href{https://arxiv.org/abs/1108.2398}{arXiv:1108.2398},
+Sections 2 and 8.
+\bibitem{ADL} J. An, H. Dietrich, A. J. Litterick,
+\emph{Elementary abelian subgroups: from algebraic groups to
+finite groups},
+\href{https://arxiv.org/abs/2303.02364}{arXiv:2303.02364},
+Tables 1, 3 and the $E_8$ classification appendix.
+\bibitem{Chen} B.-Y. Chen,
+\emph{The 2-ranks of connected compact Lie groups},
+Taiwanese J. Math. 17 (2013), 815--831,
+\href{https://arxiv.org/abs/1307.1932}{arXiv:1307.1932},
+Theorems 10.4 and 11.1.
+\bibitem{BM} K. Betsumiya, A. Munemasa,
+\emph{On triply even binary codes},
+\href{https://arxiv.org/abs/1012.4134}{arXiv:1012.4134},
+Example 12, Remark 13 and the length-48 classification.
+\bibitem{LiuThesis} X. Liu,
+\emph{On divisible codes over finite fields},
+Caltech PhD thesis (2006),
+\href{https://thesis.caltech.edu/2055/1/thesis.pdf}{primary PDF},
+Theorems 4.4, 4.8; conditional induction in Section 4.2.
+\bibitem{Liu2010} X. Liu,
+\emph{Binary divisible codes of maximum dimension},
+Int. J. Information and Coding Theory 1 (2010), 355--370,
+\href{https://doi.org/10.1504/IJICOT.2010.032862}{doi:10.1504/IJICOT.2010.032862}.
+Publisher abstract inspected; journal PDF not obtained.
+\bibitem{Kurz} S. Kurz, \emph{Divisible codes},
+\href{https://arxiv.org/abs/2112.11763}{arXiv:2112.11763},
+Section 13.
+\bibitem{Ray} B. C. Rayhaun,
+\emph{Bosonic rational conformal field theories in small genera,
+chiral fermionization, and symmetry/subalgebra duality},
+J. Math. Phys. 65 (2024),
+\href{https://arxiv.org/abs/2303.16921}{arXiv:2303.16921}.
+\bibitem{HR1} G. H\"ohn, B. C. Rayhaun,
+\emph{Equivalence relations on vertex operator algebras, I: genus},
+\href{https://arxiv.org/abs/2408.07117}{arXiv:2408.07117},
+Example 3.19 and Sections 5.1--5.3.
+\bibitem{HR2} G. H\"ohn, B. C. Rayhaun,
+\emph{Equivalence relations on vertex operator algebras, II:
+Witt equivalence and orbifolds},
+\href{https://arxiv.org/abs/2410.18166}{arXiv:2410.18166}.
+\bibitem{HM} G. H\"ohn, S. M\"oller,
+\emph{Classification of self-dual vertex operator superalgebras
+of central charge at most 24},
+\href{https://arxiv.org/abs/2303.17190}{arXiv:2303.17190}.
+\bibitem{KLL} K. Kawasetsu, C.-H. Lam, X. Lin,
+\emph{$\mathbb Z_2$-orbifold construction associated with
+$(-1)$-isometry and uniqueness of holomorphic vertex operator
+algebras of central charge 24},
+\href{https://arxiv.org/abs/1611.07655}{arXiv:1611.07655},
+Theorem 1.2 and Sections 3--4.
+\bibitem{LM} C.-H. Lam, M. Miyamoto,
+\emph{A lattice theoretical interpretation of generalized deep
+holes of the Leech lattice vertex operator algebra},
+\href{https://arxiv.org/abs/2205.04681}{arXiv:2205.04681},
+introduction and Main Theorem 1.
+\bibitem{TW} J. E. Tener, Z. Wang,
+\emph{On classification of extremal non-holomorphic conformal
+field theories},
+\href{https://arxiv.org/abs/1611.04071}{arXiv:1611.04071}.
+\bibitem{JF} T. Johnson-Freyd, \emph{The moonshine anomaly},
+Commun. Math. Phys. 365 (2019), 943--970,
+\href{https://arxiv.org/abs/1707.08388}{arXiv:1707.08388}.
+\bibitem{MS} U. Meierfrankenfeld, S. Shpectorov,
+\emph{Maximal 2-local subgroups of the Monster and Baby Monster},
+preprint (6 September 2002),
+\href{https://users.math.msu.edu/users/meierfra/Preprints/2monster/maxmon.pdf}{primary PDF},
+Lemma 6.8 and its following paragraph, pp. 30--31.
+\bibitem{Meier} U. Meierfrankenfeld,
+\emph{The maximal 2-local subgroups of the Monster and Baby Monster, II},
+\href{https://users.math.msu.edu/users/meierfra/Preprints/2monster/2MNC.pdf}{primary PDF},
+Section 3.
+\bibitem{Wilson} R. A. Wilson,
+\emph{Maximal subgroups of sporadic groups},
+\href{https://arxiv.org/abs/1701.02095}{arXiv:1701.02095},
+two-local discussion and references 36--37.
+\bibitem{CDH} M. C. N. Cheng, J. F. R. Duncan, J. A. Harvey,
+\emph{Umbral moonshine and the Niemeier lattices},
+\href{https://arxiv.org/abs/1307.5793}{arXiv:1307.5793},
+Section 2.4, Table 3.
+\bibitem{ShAut} H. Shimakura,
+\emph{Automorphism groups of the holomorphic vertex operator
+algebras associated with Niemeier lattices and the $-1$-isometries},
+\href{https://arxiv.org/abs/1811.05119}{arXiv:1811.05119},
+Sections 2.1 and 3.1. Only the lattice and lattice-VOA
+automorphism preliminaries are used here.
+\bibitem{LaMa} C. Lassueur, N. Mazza,
+\emph{Endotrivial modules for the sporadic simple groups and their covers},
+\href{https://arxiv.org/abs/1502.05896}{arXiv:1502.05896},
+proof of Proposition 4.1, p.~9.
+\bibitem{AtlasM12} ATLAS of Finite Group Representations,
+\href{https://brauer.maths.qmul.ac.uk/Atlas/v3/permrep/2M12G1-p24aB0}
+{$2.M_{12}$ permutation representation on 24 points},
+standard generators \texttt{2M12G1-p24aB0.g1} and
+\texttt{2M12G1-p24aB0.g2}; archived 17 October 2026.
+\bibitem{DLP} H. Dietrich, M. Lee, T. Popiel,
+\emph{The maximal subgroups of the Monster},
+Advances in Mathematics 469 (2025), 110214,
+\href{https://arxiv.org/abs/2304.14646}{arXiv:2304.14646},
+Lemma 7.1 and references 26--27.
+\end{thebibliography}
+\end{document}
+

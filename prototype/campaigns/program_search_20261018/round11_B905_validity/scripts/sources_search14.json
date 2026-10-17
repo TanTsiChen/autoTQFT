@@ -1,0 +1,6 @@
+[
+ ["sidki_elementary", "https://ems.press/content/serial-article-files/1555"],
+ ["ronan_smith_ams", "https://www.ams.org/books/pspum/037/604595/pspum037-604595.pdf"],
+ ["ronan_smith_crossref", "https://api.crossref.org/works?query.title=2-local%20geometries%20for%20some%20sporadic%20groups&rows=3"],
+ ["lam_twisted_crossref", "https://api.crossref.org/works?query.title=Some%20twisted%20modules%20for%20framed%20vertex%20operator%20algebras&rows=2"]
+]

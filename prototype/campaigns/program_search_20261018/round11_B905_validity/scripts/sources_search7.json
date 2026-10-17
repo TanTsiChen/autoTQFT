@@ -1,0 +1,8 @@
+[
+ ["gls_public_archive", "https://archive.org/download/cfsg_20220123/cfsg.zip"],
+ ["wilson_sporadic_chapter", "https://webspace.maths.qmul.ac.uk/r.a.wilson/fsgs_files/spor.pdf"],
+ ["wilson_book_legacy", "https://webspace.maths.qmul.ac.uk/r.a.wilson/fsgs_files/fsgs.pdf"],
+ ["bw_gap", "https://arxiv.org/pdf/2411.13646"],
+ ["openalex_huang", "https://api.openalex.org/works?search=Huang%20nonmeromorphic%20extension%20moonshine%20module&per-page=5"],
+ ["hohn_thesis", "https://arxiv.org/pdf/0706.0236"]
+]

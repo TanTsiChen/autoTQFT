@@ -1,0 +1,769 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref}
+\usepackage[T1]{fontenc}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Inn}{\operatorname{Inn}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Spin}{\operatorname{Spin}}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\cmin}{c_{\min}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{theorem}[proposition]{Theorem}
+\title{B905 VALIDITY: the proposed five-eighths law}
+\author{Primary-source validity audit}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Verdict: SURVIVES (OPEN), not a proof of B905.}
+No counterexample is established. The requested exact determination of
+$m_2(M)$ remains \emph{unresolved in this audit}. The actual primary source
+GLS, Proposition/Table 5.6.1, printed p.~303, gives ``13 to 22'' for the
+Monster, not an exact rank. Meierfrankenfeld--Shpectorov, Lemma 6.11,
+gives a subgroup $2^{15}$, hence the verified interval is
+$15\leq m_2(M)\leq22$.
+
+Both Monster involution classes are anomaly-free: their full twisted
+$L_0$-spectra are half-integral, with minima $1/2$ and $1$ for $2A$ and
+$2B$, respectively. Thus the Monster question in the prompt is the
+correct question, and remains an obstruction to a complete verdict.
+
+At $c=24$, this audit excludes anomaly-free rank sixteen for 23 of the
+46 non-lattice cases in the Betsumiya--Lam--Shimakura tables. Together
+with the seven lattice exclusions supplied as inputs, this covers 30
+of the 70 known cases with $V_1\ne0$. Seventeen lattice cases, 23 other
+nonzero-$V_1$ cases, and the moonshine case are still unresolved at rank
+sixteen here. The Leech VOA satisfies $15\leq r_2^0(V_\Lambda)\leq23$.
+At $c=32$, the Barnes--Wall orbifold's normal elementary $2^{27}$ is
+\emph{anomalous}; this large ordinary subgroup is not a counterexample.
+The universal slope $5/8$ is neither proved nor corrected by these results.
+\end{abstract}
+
+\section{Scope and precise status}
+Write $r_2^0(V)$ for the largest rank of a faithful anomaly-free
+elementary abelian 2-subgroup of $\Aut(V)$, and $m_2(G)$ for ordinary
+elementary 2-rank. We use the positive, strongly rational holomorphic
+VOA and rational orbifold/extension setting of the supplied decision
+report \cite{Input}. In this setting a realization of the untwisted
+double $D(C_2^n)$ is equivalent to such an action on a holomorphic
+extension of the same central charge. Central charges under
+consideration are positive multiples of eight.
+
+The supplied $c=8,16$ results and tensor-product construction give
+\begin{equation}\label{known}
+ \cmin(D(C_2^n))=8\lceil n/5\rceil\quad(1\leq n\leq15),\qquad
+ \cmin(D(C_2^n))\leq8\lceil n/5\rceil\quad(n\geq1).
+\end{equation}
+They are inherited results, not newly claimed classifications in this
+round. In particular the first unresolved value still obeys
+\begin{equation}\label{firstopen}
+ 24\leq\cmin(D(C_2^{16}))\leq32.
+\end{equation}
+``SURVIVES'' means only that this audit has not killed the candidate.
+It does not certify the absence of a counterexample in the unresolved
+cases or in an uninspected source.
+
+\section{Monster 2-rank: what the primary sources actually establish}
+\subsection{GLS and the explicit lower bound}
+Gorenstein--Lyons--Solomon, \emph{The Classification of the Finite Simple
+Groups, Number 3} (1998), Proposition 5.6.1 and Table 5.6.1
+\cite{GLS}, printed pp.~302--303, list the $p$-ranks of sporadic
+groups and specified covers. The Monster is denoted $F_1$; its
+identification with $M$ is also explicit in Table 5.3z. The $m_2$ entry
+of Table 5.6.1 is exactly
+\[
+                    F_1:\quad\text{``13 to 22''}.
+\]
+The proof on printed p.~308 gives the upper bound using a local
+subgroup with a $2^2.{}^2E_6(2)$ section and a Sylow-index estimate:
+$m_2(F_1)\leq2+m_2({}^2E_6(2))+7=22$.
+The OCR's inequality signs are unreliable; the table was also
+visually inspected and archived as \texttt{gls\_table561.png}.
+This is not a table entry asserting rank fifteen.
+
+Here is the explicit rank-fifteen construction from
+Meierfrankenfeld--Shpectorov \cite{MS}. An ``ark'' is an elementary
+$2^{10}$ equipped with its plus-type orthogonal geometry. Choose a
+singular subgroup $U\cong2^5$ of their type $S_{5,2}$. There are three
+arks $A_1,A_2,A_3$ through $U$. Their Lemma 6.11, printed pp.~32--33,
+states, for $i\ne j$, that
+\begin{equation}\label{ark}
+ [A_i,A_j]=1,\qquad A_i\cap A_j=U,\qquad
+ A_iA_j=\mathrm{Ab}_5(U)\cong2^{15},\qquad
+ C_M(\mathrm{Ab}_5(U))=\mathrm{Ab}_5(U).
+\end{equation}
+Indeed the order is $2^{10+10-5}$, and commuting elementary factors
+give exponent two. This is a theorem-backed abstract construction,
+not a list of unverified computer words. Their Lemma 6.8 and the
+following paragraph, pp.~30--31, classify maximal elementary
+subgroups \emph{inside the normal 2-subgroup}
+$P_A=2^{10+16}$: $\mathrm{Ab}_2$ has order $2^{14}$ and
+$\mathrm{Ab}_5$ has order $2^{15}$. The domain of that lemma is
+$P_A$, not all of $M$, nor even its entire normalizer
+$2^{10+16}.\Omega^+_{10}(2)$.
+Consequently the primary-source conclusion established here is
+\begin{equation}\label{Mbound}
+                         15\leq m_2(M)\leq22.
+\end{equation}
+Self-centralizing or maximal-by-inclusion does not mean largest order
+among all elementary subgroups.
+
+\subsection{Other requested sources and the unresolved step}
+The source audit is as follows; no unlocated assertion is treated as
+a theorem.
+\begin{itemize}
+\item The official online ATLAS Monster page \cite{Atlas}, in its
+involution-centralizer and maximal-subgroup data, confirms the relevant
+local structures. No global elementary-rank table was found on that
+page. The printed ATLAS was not independently obtained in this audit.
+\item Meierfrankenfeld--Shpectorov, Theorem 1 \cite{MS}, supplies five
+characteristic-2 maximal 2-local classes. The sequel is by
+\emph{Meierfrankenfeld alone}; its Theorem A \cite{MS2} supplies
+$2.B$ and $2^2.{}^2E_6(2).S_3$. Its Lemma 3.6(b) also shows that a
+pure $2A$ elementary subgroup has order at most four. Thus an elementary
+subgroup of rank at least three contains a $2B$ element.
+\item Dietrich--Lee--Popiel \cite{DLP}, proof of Lemma 7.1,
+pp.~16--17 of the downloaded version, explicitly lists the seven
+maximal 2-locals. The list includes
+$2^{1+24}.Co_1$, $2^{2+11+22}.(M_{24}\times S_3)$,
+$2^{3+6+12+18}.(L_3(2)\times3S_6)$,
+$2^{5+10+20}.(S_3\times L_5(2))$, and
+$2^{10+16}.\Omega^+_{10}(2)$, as well as the preceding two.
+The paper does not supply a rank-fifteen upper bound in the inspected
+passage. Computing ranks of the elementary subgroups of those
+extensions is a further problem; adding exponents in a group shape
+does not solve it.
+\item Wilson's \emph{book} \cite{WilsonBook} was not successfully
+obtained. His author webpage explicitly says the former draft files
+were removed; the attempted chapter/PDF links failed or led to
+publisher access pages. His accessible maximal-subgroup survey
+\cite{WilsonSurvey}, in its local-subgroup discussion, was inspected
+but is not substituted for an unread book or an exact-rank theorem.
+\item Ivanov--Shpectorov \cite{IS}, Main Theorem and Table 1
+(pp.~2--3 of the preprint), classify flag-transitive tilde and
+Petersen-type geometries. Table 1's Monster geometry $T_4$ has
+\emph{geometry rank} five, the number of object types. This is not
+$m_2(M)$. Ronan--Smith's 1980 2-local geometry paper \cite{RS} was
+bibliographically located via Smith's author bibliography; its full
+text and the desired global rank assertion were not verified.
+\end{itemize}
+The exact Monster rank requested in Task 1 therefore remains
+\textbf{unresolved here}. This is a statement about the evidence
+obtained, not a claim that no later exact determination exists.
+No exhaustive Monster search was performed with \texttt{mmgroup}.
+A random search failing to find rank sixteen would not close this gap.
+
+\section{The Monster anomaly claim is correct}
+\subsection{Convention and detection on elementary binary groups}
+Carnahan's \emph{51 constructions}, Section 3 opening, p.~7
+\cite{Carnahan}, defines the type by
+\begin{equation}\label{type}
+ \operatorname{Spec}L_0|_{V(g)}\subseteq
+ \frac{t}{n^2}+\frac1n\mathbb Z,\quad t\in\mathbb Z/n\mathbb Z,
+ \qquad g\text{ anomaly-free }\Longleftrightarrow t=0.
+\end{equation}
+Equivalently $t=n^2\rho_g\bmod n$, with $\rho_g$ the twisted
+conformal weight; see also van Ekeren--M\"oller--Scheithauer
+\cite{vEMS}, the definition immediately after Theorem 5.11 and
+Theorem 5.13. For an involution a half-integral lowest
+weight is compatible with type zero. Integral lowest weight is not
+required.
+
+For completeness, the detection fact supplied in the prompt has a
+short proof. Standard generators of $H^3(C_2^r,U(1))$ have restrictions
+to the line generated by $x\in\F_2^r$ equal to the square-free
+Boolean monomials
+\[
+ x_i,\qquad x_ix_j\ (i<j),\qquad x_ix_jx_k\ (i<j<k).
+\]
+These monomials are linearly independent as functions, by Boolean
+M\"obius inversion. Thus restriction to \emph{all} cyclic subgroups
+is injective, including on the type-III summands. Coordinate
+generators alone would not suffice. The accompanying script checks
+the evaluation ranks for $1\leq r\leq8$; the argument proves the
+statement for every $r$.
+
+\subsection{The full 2A and 2B spectra}
+The paper often informally called the Lam--Yamauchi 2A construction
+in discussions is, in the downloaded source, authored by
+\emph{Hiroshi Yamauchi alone} \cite{Yamauchi}. Its Corollary 5.10
+gives the irreducible $2A$-twisted module as
+\begin{equation}\label{2A}
+ L(1/2,1/2)\otimes VB^0\ \oplus\
+ L(1/2,0)\otimes VB^1\ \oplus\
+ L(1/2,1/16)\otimes VB^T.
+\end{equation}
+H\"ohn's Satz 4.2.8 and equation (4.13), p.~64 of the thesis
+\cite{Hohn}, give the respective lowest $VB$-module weights
+$0$, $3/2$, $31/16$. Each is integrally graded above its lowest
+weight as a module of the even Baby Monster VOA. The three
+summands in \eqref{2A} consequently have spectra contained in
+\[
+ (1/2+\mathbb Z_{\geq0})\ \cup\
+ (3/2+\mathbb Z_{\geq0})\ \cup\
+ (2+\mathbb Z_{\geq0}).
+\]
+The first summand has a nonzero lowest vector. This proves both
+$\rho_{2A}=1/2$ and half-integrality of the \emph{entire} spectrum.
+Yamauchi's Corollary 5.13 says the 2A orbifold returns $V^\natural$;
+Remark 5.11 cites Lam's separate explicit twisted-module construction
+\cite{Lam}, rather than asserting a different anomaly convention.
+
+For $2B$, Huang \cite{Huang}, Theorem 4.3 (pp.~24--25), identifies
+the twisted module for the orbifold grading involution as
+\begin{equation}\label{2B}
+                    V_\Lambda^-\oplus(V_\Lambda^T)^-.
+\end{equation}
+The first summand begins in weight one; the second begins in weight
+$24/16=3/2$ in Huang's sign convention. Theorem 4.9(2) explicitly
+states the half-integral grading. Hence $\rho_{2B}=1$.
+Using \eqref{type},
+\[
+            t(2A)=4(1/2)=0\pmod2,
+            \qquad t(2B)=4(1)=0\pmod2.
+\]
+\begin{proposition}\label{MonsterAnomaly}
+Every elementary abelian 2-subgroup of the Monster is anomaly-free
+on $V^\natural$. In particular
+$r_2^0(V^\natural)=m_2(M)$.
+\end{proposition}
+\begin{proof}
+Every nonidentity element lies in $2A$ or $2B$. The cyclic types
+are zero by the preceding module calculations, so cyclic detection
+annihilates the whole anomaly. The Monster action is faithful.
+\end{proof}
+In particular, the possible nontrivial anomaly of the \emph{whole}
+Monster does not invalidate this restriction calculation. If a
+rank-$r$ Monster subgroup with $r\geq16$ were verified, it would
+immediately imply
+$\cmin(D(C_2^n))=24$ for $11\leq n\leq r$, by the supplied
+$c=16$ exclusion and restriction to subgroups. Such a subgroup has
+not been established in this audit.
+
+\section{Niemeier VOAs and the Leech case}
+\subsection{What the sign group proves, and what it does not}
+Let $L$ be an even unimodular lattice of rank $d=24$ or $32$.
+Its torus 2-torsion identifies with $L/2L$ through
+$s_\beta=\exp(\pi i\beta_0)$, and the cyclic anomaly is
+\begin{equation}\label{latticeq}
+                 q(\bar\beta)=\frac{(\beta,\beta)}2\pmod2.
+\end{equation}
+This follows either from the shifted lattice module $V_{L+\beta/2}$
+or from Li's inner-twist construction \cite{Li}, Proposition 4.1.
+The associated bilinear form is $(\beta,\gamma)\bmod2$;
+unimodularity makes it nonsingular, and the Gauss sum for an even
+unimodular lattice gives plus type. Therefore a totally singular
+toral subgroup has dimension at most $d/2$, with equality possible.
+
+Let $S$ have that dimension and let $\theta$ be the standard lift
+of $-1\in O(L)$. It commutes with $S$, has order two, and
+$S\cap\langle\theta\rangle=1$. Every $s\theta$ is conjugate
+to $\theta$ by the complex torus (take a square root of $s$).
+Its twisted vacuum weight is $d/16$, so it is anomaly-free for
+$d=24,32$. Cyclic detection gives
+\begin{equation}\label{toraltheta}
+                S\times\langle\theta\rangle\cong C_2^{d/2+1}
+                   \quad\hbox{anomaly-free on }V_L.
+\end{equation}
+Thus the sign group bound twelve at $c=24$ is a bound on a toral
+subgroup, not a bound on all lattice-VOA actions.
+
+\subsection{A rank-preserving partial orbifold}
+\begin{lemma}\label{duality}
+Suppose $E\cong C_2^r$ acts faithfully with trivial anomaly on a
+holomorphic VOA $V$, and $1\ne z\in E$. The standard partial
+orbifold of $V$ by $\langle z\rangle$ has a faithful anomaly-free
+elementary action of rank $r$.
+\end{lemma}
+\begin{proof}
+Write $E=\langle z\rangle\oplus F$. In
+$\Rep(V^E)=D(E)$ label simple objects by
+$(g,\chi)\in E\oplus E^*$, with quadratic form $q(g,\chi)=\chi(g)$.
+The original extension uses the electric Lagrangian $E^*$.
+Exchange the electric and magnetic coordinates in the single
+$\langle z\rangle$ hyperbolic plane, fixing the other $r-1$ planes.
+The resulting Lagrangian extension is precisely the partial cyclic
+orbifold. It has the complementary Lagrangian obtained by the same
+exchange from the magnetic one. Consequently the de-equivariantized
+fusion category is the untwisted pointed category for $C_2^r$.
+The dual character action on its extension summands is faithful and
+has zero anomaly. This uses the rational extension/orbifold setting
+already specified, and the split elementary group and zero anomaly
+are essential hypotheses.
+\end{proof}
+The construction \eqref{ark} contains a $2B$ element (its singular
+$U$ consists of such elements). Orbifolding $V^\natural$ by $2B$
+returns $V_\Lambda$: from \eqref{2B}, its integral extension of
+$V_\Lambda^+$ adds $V_\Lambda^-$.
+Lemma~\ref{duality} therefore improves the elementary lower bound
+from thirteen to
+\begin{equation}\label{leechlower}
+                           r_2^0(V_\Lambda)\geq15.
+\end{equation}
+
+For an upper bound, BLS Theorem 1.1/Table 1, No.~1 \cite{BLS},
+gives the torus kernel and quotient $Co_0$ for $\Aut(V_\Lambda)$.
+If $E$ is anomaly-free, its torus intersection has rank at most
+twelve by \eqref{latticeq}. GLS Table 5.6.1 gives
+$m_2(Co_0)=12$ (the $2.Co_1$ entry), so the naive upper bound is
+24. It improves as follows. If the projection of $E$ to $Co_0$
+does not contain $-1$, adjoining that central involution to the
+projection shows that its rank is at most eleven, giving $r(E)\leq23$.
+If the projection contains $-1$, $E$ contains some $t\theta$,
+conjugate to $\theta$. Its partial orbifold is $V^\natural$;
+Lemma~\ref{duality} and \eqref{Mbound} give $r(E)\leq22$.
+Hence
+\begin{equation}\label{leechbounds}
+ 15\leq r_2^0(V_\Lambda)\leq23,
+ \quad r(E)\leq22\text{ when its projection contains }-1.
+\end{equation}
+These bounds leave rank sixteen open, including for actions involving
+other Leech isometries.
+
+\subsection{The exact lattice status inherited from the input}
+The supplied report excludes rank sixteen on the seven lattice types
+\[
+ D_{24},\ A_2^{12},\ A_4^6,\ A_6^4,\ A_8^3,\ A_{12}^2,\ A_{24}.
+\]
+It proves the exact maximum thirteen for $A_6^4,A_{12}^2,A_{24}$.
+No new full lattice exclusion is claimed here. The seventeen
+remaining lattice cases at rank sixteen are
+\begin{gather*}
+ A_1^{24},\ A_3^8,\ A_5^4D_4,\ A_7^2D_5^2,\ A_9^2D_6,
+ \ A_{11}D_7E_6,\ A_{15}D_9,\ A_{17}E_7,\\
+ D_4^6,\ D_6^4,\ D_8^3,\ D_{10}E_7^2,\ D_{12}^2,
+ \ D_{16}E_8,\ E_6^4,\ E_8^3,\ \Lambda.
+\end{gather*}
+For $E_8^3$ the input already excludes actions with nontrivial
+factor permutation. Its purely inner actions remain among the
+unresolved cases; no assertion about them is inferred from the
+factor-permuting calculation.
+
+\section{The other 46 Schellekens VOAs}
+\subsection{A conservative bound from the automorphism tables}
+Betsumiya--Lam--Shimakura \cite{BLS}, Theorem 1.1 and Table 1
+(p.~4), give $K(V)=\ker(\Aut(V)\to\Aut(V_1))\subseteq\Inn(V)$
+and $\Out(V)=\Aut(V)/\Inn(V)$ for every case with $V_1\ne0$.
+Appendix A, Table 26, pp.~40--42, separates the factor-fixing
+subgroup $\Out_1$ from the permutation quotient $\Out_2$.
+For semisimple $V_1=\bigoplus_i\mathfrak g_i$, restriction gives
+\[
+ 1\longrightarrow K(V)\longrightarrow\Inn(V)
+ \longrightarrow\prod_i G_{i,\mathrm{ad}}\longrightarrow1.
+\]
+For any elementary subgroup $E$, taking kernels and images gives
+\begin{equation}\label{rough}
+ r(E)\leq B(V):=m_2(K(V))+\sum_i m_2(G_{i,\mathrm{ad}})
+                         +m_2(\Out(V)).
+\end{equation}
+An upper bound on the last term suffices. No splitting of a central
+extension is assumed, and an ordinary rank bound is only used in the
+upper-bound direction.
+
+The compact adjoint group ranks used are
+\[
+\begin{array}{c|cccccccc}
+\mathfrak g&A_\ell&B_\ell&C_\ell&D_\ell&E_6&E_7&E_8&F_4\quad G_2\\\hline
+m_2(G_{\mathrm{ad}})&\ell^*&2\ell&(\ell+1)^*&2\ell-2&6&8&9&5\quad3
+\end{array}
+\]
+where $A_1,A_3$ have ranks 2,4 and $C_2,C_4$ have ranks 4,6.
+Here $D_\ell$ only occurs for $\ell\geq4$.
+The classical formulas and $E_6,E_8,F_4,G_2$ are recorded in Chen
+\cite{Chen}, Theorems 9.2, 9.3, 9.5, 11.1, 11.2, a survey by an
+author of the underlying rank results. The adjoint $E_7$ value eight
+is in An--Dietrich--Litterick \cite{ADL}, Table 6; it is not the
+simply connected $E_7$ value seven.
+All finite subgroups of the relevant complex reductive groups can
+be conjugated into compact forms.
+
+For the small outer groups we use
+$m_2(S_m)=\lfloor m/2\rfloor$, $m_2(A_4)=2$,
+$m_2(M_{12})=3$ (GLS Table 5.6.1),
+$m_2(D_8)=2$, and kernel--quotient upper bounds such as
+$m_2(2.S_4)\leq3$. For $\mathrm{AGL}_4(2)$ and $W(D_4)$ only
+the exponents of two in their orders, 10 and 6, are used.
+These intentionally coarse bounds are adequate for recording open cases.
+
+\subsection{Two refinements using factor orbits}
+For BLS No.~32, $V_1=E_{6,3}G_{2,1}^3$, Table 26 gives
+$K=1$, $\Out_1=1$, $\Out_2=S_3$. A trivial permutation image
+has rank at most $6+3\cdot3=15$. A nontrivial elementary image
+has rank one and swaps two $G_2$ factors. The inner kernel is
+determined by the $E_6$ projection and one $G_2$ projection per
+orbit: rank at most $6+2\cdot3=12$. Including the image gives
+13. Thus ordinary rank is at most fifteen.
+
+For No.~13, $D_{4,4}A_{2,2}^4$, the kernel $K=3^2$ has odd order;
+$\Out_1=2$, $\Out_2=S_4$, $\Out=2.S_4$.
+If there is no factor permutation, the bound is
+$6+4\cdot2+1=15$. Otherwise the four $A_2$ factors have at most
+three orbits, so the inner kernel has rank at most $6+3\cdot2=12$;
+the outer image has rank at most three. Again the bound is fifteen.
+These orbit arguments allow inner twists in the permutation lifts:
+centralizing such a lift still determines projections on one orbit
+from a representative projection.
+
+\subsection{Level-two B factors and doubly even codes}
+The five cases
+\[
+ B_{2,2}^6,\quad B_{3,2}^4,\quad B_{4,2}^3,
+ \quad B_{6,2}^2,\quad B_{12,2}
+\]
+are BLS Nos.~12,23,29,41,57. In each case $K=C_2$ and
+$\Out_1=1$; the permutation groups $\Out_2$ are respectively
+$S_5,A_4,S_3,C_2,1$. Here the $S_5$ action is on six factors;
+the calculation below safely allows all elementary permutation
+profiles of rank at most two on six points.
+
+Normalize the long roots of $B_\ell$ to squared length two. An
+involution in its adjoint group $\SO(2\ell+1)$ changes signs in
+$w$ vector coordinates, with $w$ even. It is conjugate to a torus
+element with $w/2$ entries $1/2$. Li's Proposition 4.1
+\cite{Li}, applied to the conformal vector, gives
+\begin{equation}\label{LiShift}
+ L_0^{(h)}=L_0+h_0+\tfrac12\langle h,h\rangle,
+ \qquad a(\exp(2\pi i h_0))=2\langle h,h\rangle\pmod2.
+\end{equation}
+The invariant form at level $k$ is $k$ times the normalized root
+form. At level two this yields $a=w/2\bmod2$.
+Changing a lift by the central element shifts a torus coordinate
+by an integer and changes $2\langle h,h\rangle$ by an even
+integer. This also covers central products between factors.
+
+Commuting involutions in a product of odd special orthogonal groups
+are simultaneously diagonalizable in the vector representations.
+Their signs form a binary linear code. If all cyclic anomalies vanish,
+the concatenated weights are divisible by four. A doubly even code
+is self-orthogonal, so its dimension is at most
+\begin{equation}\label{D}
+ D(N)=\begin{cases}
+ 0&N=0,\\
+ N/2-1&N>0\text{ even and }8\nmid N,\\
+ \lfloor N/2\rfloor&\text{otherwise}.
+ \end{cases}
+\end{equation}
+The improvement in the second line follows because a doubly even
+self-dual code requires length divisible by eight. For example the
+finite Fourier sum of $i^{\wt(x)}$ over a self-dual doubly even code
+gives $(1+i)^N=2^{N/2}$, forcing $e^{\pi iN/4}=1$.
+
+For an elementary outer image of rank $d$, let $f$ be the number of
+singleton factor orbits and $t$ the number of nonsingleton orbits.
+Each nonsingleton orbit contributes at most $2\ell$ to the rank of
+the inner kernel. The kernel of its projection on those orbit
+representatives is a doubly even code supported on the singleton
+factors, up to the single central kernel. Consequently
+\begin{equation}\label{Borbits}
+            r(E)\leq1+D(f(2\ell+1))+2\ell t+d.
+\end{equation}
+The orbit sizes are powers of two and $d\leq2$ in these cases.
+Enumerating the possible profiles in
+\texttt{check\_rank\_arguments.py} gives upper bounds
+\[
+\begin{array}{c|ccccc}
+\text{BLS No.}&12&23&29&41&57\\\hline
+r_2^0(V)\text{ at most}&15&14&14&14&13.
+\end{array}
+\]
+For $A_4$ the nontrivial profiles are $(2,2)$ and $(4)$.
+These computations check a short finite list of inequalities; the
+anomaly and code arguments, not an unproved enumeration of VOA
+automorphisms, justify the bounds. For No.~57 there is also an
+ordinary-group proof: $\Out=1$, $K=2$ imply
+$\Aut(V)=\Spin(25)$, which has 2-rank thirteen by Chen,
+Theorem 10.1.
+
+\subsection{No.~62: \texorpdfstring{$B_{8,1}E_{8,2}$}{B8 level 1 and E8 level 2}}
+Here $K=2$ and $\Out=1$, so the connected group is
+$\Spin(17)\times E_8$. Every involution in $E_8$ at level two
+has zero cyclic type: write it as $\exp(2\pi ih_0)$ with
+$2h=\beta$ in the even $E_8$ coroot lattice, then
+$2\langle h,h\rangle=(\beta,\beta)$ is even.
+Hence the $\Spin(17)$ projection of an anomaly-free elementary
+group must itself have zero cyclic anomalies at level one.
+
+Under $\Spin(17)\to\SO(17)$ its sign code has weights divisible
+by four because the lifts have order two. Formula \eqref{LiShift}
+gives $a=w/4\bmod2$, independent of the central lift; thus the
+code is \emph{triply} even. A triply even binary code of length
+17 has dimension at most five, as follows. All nonzero weights
+are 8 or 16, and there is at most one weight-16 word: two such
+words would differ in weight two. If the dimension $k$ were at
+least six and the number of weight-16 words were $b\in\{0,1\}$,
+averaging coordinate weights would give the effective length
+\[
+                  N=16-2^{4-k}(1-b).
+\]
+Integrality forces $b=1,N=16$. The weight-16 word is now the
+all-one vector on the support. Choose one representative from
+each complementary pair of words and replace bits by signs.
+Distinct resulting vectors in $\mathbb R^{16}$ are orthogonal,
+since their difference has weight eight. There are $2^{k-1}$ of
+them, so $2^{k-1}\leq16$, a contradiction.
+The central kernel adds at most one to the spin projection rank;
+ordinary $E_8$ rank adds at most nine. Thus
+\begin{equation}\label{62}
+                         r_2^0(V)\leq(5+1)+9=15.
+\end{equation}
+
+\subsection{Complete accounting of the 46 cases}
+The following table is generated by \texttt{check\_schellekens.py}
+from BLS Table 1. The column $B$ is the conservative ordinary
+upper bound \eqref{rough}; $b$ includes the proved refinements
+above. ``Code'' rows bound anomaly-free rank; the other rows also
+bound ordinary elementary rank. ``Open'' means that this bound
+does not exclude sixteen; it is not an existence assertion.
+\input{results/schellekens_table.tex}
+There are 23 excluded numbers:
+\[
+3,4,6,8,9,10,11,12,13,14,21,22,23,27,28,29,32,35,36,41,45,57,62.
+\]
+The other 23 BLS numbers remain unresolved here:
+\[
+2,5,7,16,17,18,19,20,25,26,31,33,34,38,39,40,44,47,48,50,52,53,56.
+\]
+The corresponding Lie types are recorded in the table, including
+levels. This accounts for every one of the 46 non-lattice cases,
+rather than silently dropping cases with large kernels or outer groups.
+
+\section{Central charge 32: checks and an anomaly obstruction}
+\subsection{The two elementary lower bounds}
+The known anomaly-free rank-five action on $V_{E_8}$ yields a
+faithful anomaly-free rank-twenty action on $V_{E_8}^{\otimes4}$.
+This realizes the predicted boundary but is not a proof that all
+elementary actions on that tensor product have rank at most twenty.
+For $V_{BW_{32}}$, \eqref{toraltheta} gives rank seventeen.
+Actions involving further Barnes--Wall isometries are not fully
+classified here.
+
+\subsection{Why the normal \texorpdfstring{$2^{27}$}{2 to the 27} in the orbifold is anomalous}
+Let $L=BW_{32}$ and $W=\widetilde V_L$ be its standard negation
+orbifold. Shimakura \cite{BW}, Theorem 2.30, proves
+\[
+                      \Aut(W)\text{ has shape }2^{27}.E_6(2).
+\]
+Equation (2.4), Lemma 2.7, and Corollary 2.10(3) construct and
+verify the normal elementary subgroup $A\cong2^{27}$.
+Let $z\in A$ be the orbifold grading involution. For the natural maps
+\[
+ C_{\Aut(W)}(z)\xrightarrow{\nu}\Aut(V_L^+)
+                \xrightarrow{\eta}O(L)/\langle-1\rangle,
+\]
+Lemma 2.8(2),(3) states
+\begin{equation}\label{BWmaps}
+ |\ker((\eta\nu)|_A)|=2^{17},\qquad
+ (\eta\nu)(A)=O_2(O(L)/\langle-1\rangle)\cong2^{10}.
+\end{equation}
+Section 1.1 and Lemma 1.1 identify the preimage of this last group
+in $O(L)$ as the extraspecial group $2_+^{1+10}$ with center
+$\langle-I\rangle$, acting in its real 32-dimensional lattice
+representation.
+
+\begin{proposition}\label{BWa}
+The action of $A\cong2^{27}$ on $W$ has nonzero anomaly.
+If $E\leq A$ is anomaly-free and contains $z$, then $\rk(E)\leq22$.
+\end{proposition}
+\begin{proof}
+Reverse orbifold duality identifies the unique $z$-twisted
+$W$-module, as a $V_L^+$-module, with
+$V_L^-\oplus V_L^{T,\mathrm{half}}$, where the second summand
+is the half-integrally graded eigenspace of the lattice twisted
+module. Here its lowest weight is $32/16+1/2=5/2$.
+The weight-one space of the $z$-twisted module is therefore
+\[
+                         H=\mathbb C\otimes L,\qquad\dim H=32.
+\]
+An element of $A$ acts projectively on this module, preserving $H$.
+On $H$ its projective action is the projectivized lattice isometry
+$(\eta\nu)(a)$: a lattice lift acts on the Heisenberg vectors by
+that isometry, torus characters act trivially there, and the two
+isometries differing by $-I$ give the same projective operator.
+Equivalently, uniqueness of implementers on the irreducible
+$V_L^+$-module $V_L^-$ fixes this identification up to a scalar.
+
+Choose $x,y\in2_+^{1+10}\leq O(L)$ with $[x,y]=-I$.
+By \eqref{BWmaps}, lift their quotient images to $a,b\in A$.
+Although $a$ and $b$ commute in the elementary group $A$, their
+implementers on $H$ satisfy $XY=-YX$. Scalar rephasings do not
+change this commutator. Thus the projective multiplier
+$\alpha_z\in H^2(A,U(1))$ is nonzero.
+The multiplier is the slant of the action anomaly:
+for commuting arguments it can be represented by
+\[
+ \alpha_z(a,b)=\omega(z,a,b)\omega(a,b,z)/\omega(a,z,b).
+\]
+See, for example, Keller--Roberts--Roberts \cite{BWgap},
+equation (2.1.3), for the general centralizer formula.
+If $[\omega]=0$ this multiplier class would vanish, which is
+impossible. This proves the first assertion.
+
+For an anomaly-free $E$ containing $z$, the same argument forces
+its image under $\eta\nu$ to be isotropic for the nondegenerate
+commutator symplectic form on $\F_2^{10}$. Its dimension is at
+most five. The kernel in \eqref{BWmaps} has rank seventeen, so
+$\rk(E)\leq17+5=22$.
+\end{proof}
+The source \cite{BW} proves the group structure, not that its
+elementary radical has zero VOA anomaly. The preceding obstruction
+is a separate deduction. The accompanying 32-dimensional real
+Pauli-matrix calculation checks the anticommutator; it is not used
+as a substitute for the cited VOA and lattice identifications.
+The bound 22 is weaker than the proposed 20, only applies to
+$E\leq A$ containing $z$, and leaves smaller potential violating
+subgroups and other subgroups of $\Aut(W)$ unresolved. We do not
+infer full $c=32$ consistency from the failure of $A$ itself.
+
+\section{Reproducibility and remaining obligations}
+All scripts and outputs are in this directory, and all supplied
+\texttt{inputs/} files were kept read-only. Run the arithmetic checks
+using the required environment:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/check_rank_arguments.py
+python scripts/check_schellekens.py
+python scripts/verify_validity.py
+\end{verbatim}
+The first produces \path{results/rank_checks.json}; the second
+produces \path{results/schellekens_bounds.json} and the TeX table.
+The calculations use exact binary/integer arithmetic, and cover
+cyclic-detection matrices, the finite $B$-factor orbit inequalities,
+the length-16 Reed--Muller weight check, and the extraspecial
+projective-commutator model. They do not enumerate Monster
+subgroups or prove an exclusion that the report marks open.
+The verification wrapper reruns the two finite checks, checks the
+deliverable hashes and references, and compares available supplied
+files with the prior round's manifest. Its PASS is an artifact and
+arithmetic check, not a machine verification of the mathematical proofs.
+The supplied final-message file differs from the older input manifest;
+that discrepancy is recorded without modifying the input. The available
+report, numerical-result, and checked-script hashes match that manifest.
+
+\path{scripts/literature.py} and its JSON batches document the
+retrievals in \path{results/literature/requests.jsonl}, with
+URLs, final URLs, HTTP statuses, and file hashes. Successfully
+downloaded papers have PDF and extracted-text copies; GLS is
+stored as a DjVu source, extracted text, and a table image.
+The exact passages used and access limitations are also recorded in
+\path{results/literature/inspection_manifest.json}.
+Failure/access pages are explicitly recognizable by their status
+and format and are not cited as read primary texts.
+The optional PDF build uses \path{scripts/compile_report.py} and
+the public Tectonic bundle prepared by \path{scripts/prepare_tex_bundle.py}.
+Its cache and bundle are kept under \path{tools/} in this workspace.
+The build log and source/PDF hashes are in \path{results/latex_build.json}.
+
+The remaining mathematical obligations are substantial:
+an exact Monster rank or a sufficient upper bound fifteen;
+rank-sixteen exclusion or construction in the 17 remaining lattice
+and 23 remaining other nonzero-$V_1$ cases; and any general
+argument beyond $c=24$. In addition, BLS's uniqueness statement is
+for $V_1\ne0$ (Introduction, items (a)--(c)); it does not by itself
+identify every hypothetical $V_1=0$ holomorphic VOA with
+$V^\natural$. Even a Monster exclusion must retain that caveat in
+a claim about all $c=24$ holomorphic VOAs.
+No corrected universal law is warranted. The rigorous statement
+retained from this round is \eqref{known}--\eqref{firstopen}, the
+case exclusions above, and the unresolved Monster interval
+\eqref{Mbound}.
+
+\begin{thebibliography}{99}
+\bibitem{Input} Supplied \emph{B905 DECIDE: the proposed five-eighths law},
+17 October 2026, \path{inputs/B905_DECISION.tex}, with supplied scripts
+and results. Inherited $c=8,16$ and seven Niemeier exclusions.
+\bibitem{GLS} D.~Gorenstein, R.~Lyons, R.~Solomon,
+\emph{The Classification of the Finite Simple Groups, Number 3},
+Mathematical Surveys and Monographs 40.3, AMS, 1998.
+Proposition/Table 5.6.1, pp.~302--303; proof p.~308; Table 5.3z.
+Archived scan: \url{https://archive.org/download/cfsg_20220123/cfsg.zip/cfsg_iii.djvu}.
+\bibitem{Atlas} R.~Wilson et al., online \emph{ATLAS of Finite Group
+Representations}, Monster page (unnumbered centralizer and maximal-subgroup
+data). \url{https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/M/}.
+\bibitem{MS} U.~Meierfrankenfeld and S.~V.~Shpectorov,
+\emph{Maximal 2-local subgroups of the Monster and Baby Monster}.
+Theorem 1; Lemmas 5.10, 6.8, 6.11; Proposition 9.1.
+\url{https://users.math.msu.edu/users/meierfra/Preprints/2monster/maxmon.pdf}.
+\bibitem{MS2} U.~Meierfrankenfeld,
+\emph{The maximal 2-local subgroups of the Monster and Baby Monster, II}.
+Theorem A; Lemma 3.6(b).
+\url{https://users.math.msu.edu/users/meierfra/Preprints/2monster/2MNC.pdf}.
+\bibitem{DLP} H.~Dietrich, M.~Lee, T.~Popiel,
+\emph{The maximal subgroups of the Monster},
+Advances in Mathematics 469 (2025), 110214.
+\url{https://arxiv.org/abs/2304.14646}; proof of Lemma 7.1.
+\bibitem{WilsonBook} R.~A.~Wilson, \emph{The Finite Simple Groups},
+Graduate Texts in Mathematics 251, Springer, 2009.
+\emph{Full text not obtained; no rank theorem attributed to it here.}
+Author access page: \url{https://webspace.maths.qmul.ac.uk/r.a.wilson/fsgs.html}.
+\bibitem{WilsonSurvey} R.~A.~Wilson,
+\emph{Maximal subgroups of sporadic groups},
+\url{https://arxiv.org/abs/1701.02095}. Local-subgroup discussion.
+\bibitem{RS} M.~A.~Ronan and S.~D.~Smith,
+\emph{2-local geometries for some sporadic groups},
+Proc. Sympos. Pure Math. 37 (1980), 283--289.
+\emph{Bibliographic identification only; full text not verified.}
+\url{https://homepages.math.uic.edu/~smiths/smithbib.html}.
+\bibitem{IS} A.~A.~Ivanov and S.~V.~Shpectorov,
+\emph{The flag-transitive tilde and Petersen-type geometries are all known},
+Bull. AMS 31 (1994), 173--184.
+\url{https://arxiv.org/abs/math/9410220}, Main Theorem and Table 1.
+\bibitem{Yamauchi} H.~Yamauchi,
+\emph{2A-orbifold construction and the baby-monster vertex operator
+superalgebra}, \url{https://arxiv.org/abs/math/0312164}, v2.
+Corollaries 5.10, 5.13; Remark 5.11.
+\bibitem{Lam} C.~H.~Lam,
+\emph{Some twisted modules for framed vertex operator algebras},
+J. Algebra 231 (2000), 331--341.
+Cited via Yamauchi, Remark 5.11; not used as an independently
+read proof.
+\bibitem{Hohn} G.~H\"ohn, \emph{Selbstduale Vertexoperatorsuperalgebren
+und das Babymonster}, thesis, 1995;
+\url{https://arxiv.org/abs/0706.0236}, Satz 4.2.8 and (4.13).
+\bibitem{Huang} Y.-Z.~Huang,
+\emph{A nonmeromorphic extension of the moonshine module vertex
+operator algebra}, \url{https://arxiv.org/abs/hep-th/9406190}.
+Theorems 4.3 and 4.9(2).
+\bibitem{Carnahan} S.~Carnahan,
+\emph{51 constructions of the moonshine module},
+\url{https://arxiv.org/abs/1707.02954}, Section 3, opening definition.
+\bibitem{vEMS} J.~van Ekeren, S.~M\"oller, N.~R.~Scheithauer,
+\emph{Construction and classification of holomorphic vertex operator
+algebras}, \url{https://arxiv.org/abs/1507.08142}, Section 5.
+\bibitem{BLS} K.~Betsumiya, C.~H.~Lam, H.~Shimakura,
+\emph{Automorphism groups and uniqueness of holomorphic vertex
+operator algebras of central charge 24},
+\url{https://arxiv.org/abs/2203.15992}, v3.
+Theorem 1.1, Table 1, Appendix A Table 26.
+\bibitem{Chen} B.-Y.~Chen,
+\emph{The 2-ranks of connected compact Lie groups},
+\url{https://arxiv.org/abs/1307.1932}.
+Theorems 9.2, 9.3, 9.5, 10.1, 11.1, 11.2.
+\bibitem{ADL} J.~An, H.~Dietrich, A.~J.~Litterick,
+\emph{Elementary abelian subgroups: from algebraic groups to finite groups},
+\url{https://arxiv.org/abs/2303.02364}, Tables 5 and 6.
+\bibitem{Li} H.~Li,
+\emph{The theory of physical superselection sectors in terms of
+vertex operator algebra language},
+\url{https://arxiv.org/abs/q-alg/9504026}, Proposition 4.1;
+the $\Delta$ operator is defined in (2.24).
+\bibitem{BW} H.~Shimakura,
+\emph{The automorphism group of the $\mathbb Z_2$-orbifold of the
+Barnes--Wall lattice vertex operator algebra of central charge 32},
+\url{https://arxiv.org/abs/1310.6832}.
+Section 1.1, Lemma 1.1, Proposition 2.1, (2.4), Lemmas 2.7--2.8,
+Corollary 2.10, Theorem 2.30.
+\bibitem{BWgap} C.~A.~Keller, A.~W.~Roberts, J.~Roberts,
+\emph{CFTs with Large Gap from Barnes--Wall Lattice Orbifolds},
+\url{https://arxiv.org/abs/2411.13646}, equation (2.1.3).
+Only the general anomaly/multiplier formula is used here.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,38 @@
+You are a mathematical physicist working in VOAs, lattices, codes and topological order. You have computing: write code only in this directory, and use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`, then `python`; sympy and numpy are available). Network access is enabled; use it for the literature.
+
+This is the GENERALITY and SIGNIFICANCE round for candidate B905, the five-eighths law. Inputs, read-only, are in inputs/: B905_DECISION.tex, its final message, scripts/ and results/.
+
+  c_min(D(C2^n)) = 8⌈n/5⌉, equivalently: holomorphic VOAs of central charge c have anomaly-free 2-rank ≤ 5c/8.
+
+It is proved for c = 8 and 16. At c = 24 it is open, and a parallel thread is checking it. For p = 3 the report proves anomaly-free 3-rank 4 at c = 8 and 8 at c = 16, so c_min(D(C3^n)) = 8⌈n/4⌉ for n ≤ 12. Note that for odd p, type-III anomalies are NOT detected by cyclic restrictions.
+
+TASKS. Rigor over breadth. Write the final message early and update it often.
+
+1. THE GENERAL LAW. Formulate and test the p-rank law
+
+     anomaly-free p-rank of a holomorphic VOA of central charge c  ≤  α_p · c,
+
+   for every prime p, and find α_p: α_2 = 5/8 and conjecturally α_3 = 1/2.
+   - Compute the maximal anomaly-free p-rank at c = 8 (V_E8) for p = 5 and p = 7. Use toral subgroups (totally singular subspaces of E8/pE8 with q(β) = (β, β)/2) and the non-toral elementary abelian p-subgroups of E8(C): Griess, Borel–Serre, Adams, Yu. Include the full H³ anomaly (types I, II and III) for odd p.
+   - Then do c = 16.
+   - Is there a uniform answer, such as α_p = 1/2 for all odd p, so that p = 2 is special because of √2E8^+ and the triply-even code RM(1,4)? Explain the code side: for p = 2 the bound matches Liu's divisible-code bound dim ≤ 5L/16 for triply-even codes (with L = 2c). What is the p-ary analogue: divisible codes over F_p (Ward's divisible-code theorems) and their framed-VOA or "Z_p-code VOA" counterparts?
+   - State the strongest precise conjecture that survives. Possible forms: a "VOA divisible-code bound", or "c_min(D(C_p^n)) = 8⌈n/(8α_p)⌉".
+2. NOVELTY. Search for any prior bound on the rank of anomaly-free elementary abelian symmetry groups of holomorphic VOAs or chiral CFTs, or on minimal central charge for D(Z_p^n). Cover:
+   - Höhn's genus papers;
+   - Rayhaun, "Bosonic rational CFTs in small genera" and its follow-ups;
+   - "In and around Abelian anyon models" (arXiv:2004.12048), on minimal genus;
+   - Möller–Scheithauer and van Ekeren, on orbifold theory;
+   - the Lam–Shimakura framed-VOA bounds;
+   - the physics literature: symmetries of chiral CFTs, heterotic strings, "maximal anomaly-free symmetry", and orbifold groups of the E8 × E8 heterotic string.
+   Give the graded verdict with the search log.
+3. SIGNIFICANCE. A precise, sober assessment.
+   - Mathematics: a VOA analogue of divisible-code bounds; a new invariant ("anomaly-free p-rank") versus the ordinary p-rank of automorphism groups; minimal realizations of MTCs.
+   - Physics: the minimal chiral central charge needed to realize n toric codes, or Z_p gauge theories, purely chirally. What does this mean for chiral edges of stacked toric codes, and for anomaly-free Z_2^n symmetries of chiral CFTs (orbifold model building)? What is a physical consequence, and what is not?
+   - What would a proof require? What is the smallest open case?
+
+Deliverables, written in this directory:
+- B905_GENERAL.tex, with the general conjecture, evidence tables per prime, novelty audit and significance.
+- Scripts, and results/; keep papers in results/literature/.
+- final_message.md, under 3,500 characters.
+
+Honesty rules: distinguish proved, computed and literature-sourced facts; a failed search is unresolved; do not inflate significance.

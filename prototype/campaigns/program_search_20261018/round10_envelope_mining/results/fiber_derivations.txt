@@ -1,0 +1,53 @@
+All groups in this file are genuine finite groups. D(G) denotes their actual
+untwisted Drinfeld doubles. Delta denotes global dimension, not total dimension.
+
+1. The exact A13 family, including the old 25-coordinate killer.
+Let L=<r,s | r^20=s^2=1, srs=r^-1>, pi(r)=1, pi(s)=0 in C2,
+H=ker(pi)=Dih(20), and G_m=L x_C2 ... x_C2 L.
+The supplied A13 record gives rank D(G_m)=(64^m+7*52^m)/2. This rank formula
+is an inherited exact formula, not an independently rerun hom-count at m=1000.
+Here |G_m|=2*20^m, Z(G_m)=C2^m, and G_m^ab=C2^(m+1), so g=2^(2m+1)
+and e(Inv D(G_m))=2. Diagonal L embeds, so exp(G_m)=20.
+
+Largest double dimension b=10^m, independently derived:
+An element outside H^m has a odd-rotation and m-a odd-reflection coordinates.
+Its centralizer has order 2*10^a*2^(m-a) and is abelian, hence its double
+simples have dimension 2^a*10^(m-a), maximized at 10^m.
+For an element in H^m with at least one even-reflection coordinate, all
+centralizing elements have even parity. Its centralizer is a product of
+H, C10 and V4 factors. With a central, b noncentral-rotation, c reflection
+coordinates, the largest double degree is 2^(1+a+b)*5^c <= 2*5^m <= 10^m.
+If there are no reflection coordinates, the centralizer is an index-two
+extension of H^a x C10^b. Clifford theory bounds its largest character
+degree by 2^(a+1), while the class size is 2^b, giving at most 2^(m+1).
+The all-odd-reflection class attains 10^m. These cases exhaust elements.
+
+Thus r/(g*b^2)=( (4/25)^m + 7*(13/100)^m )/4, decreasing for m>=1;
+at m=1 it is 107/400, less than 3-sqrt(5). N/(4*e*b^2)=5/(2*100^m).
+Both candidate envelopes therefore pass for every m, not merely a cutoff.
+The electric child D(H^m), and magnetic subgroup/quotient examples, are
+ordinary products/finite-group doubles; the A13 genus ratio is not retested.
+
+2. Generalized dihedral fiber products.
+For A=C_n^m (n>=3), G=A:inversion C2, set a=|A| and t=|A[2]|.
+Double dimensions are 1 with multiplicity 2t^2, 2 with multiplicity
+(a^2-t^2)/2, and a/t with multiplicity 2t^2 (combine equal degrees).
+Consequently r=(a^2+7t^2)/2, g=2t^2, b=a/t, N=lcm(n,2), e=2.
+r/(g*b^2)=(1+7*(t/a)^2)/4 <= 11/16 < 3-sqrt(5).
+This includes the common-reflection-parity fibers Dih(2n)^m over C2.
+
+3. Frobenius fiber products.
+For prime q and prime p|q-1, let C_p act by one scalar of order p on F_q^m.
+The action is fixed-point-free off 0. Write a=q^m. Double dimensions are
+1^p, p^((a^2-1)/p), a^(p*(p-1)), giving r=p^2+(a^2-1)/p,
+g=e=p, b=a, N=pq. Since a>=p+1, both tested inequalities follow directly.
+The finite table covers the listed primes and powers through 100; the
+formulas, constructions, and inequalities are not limited to those powers.
+
+4. Products.
+q(C)=r/(g*b^2) multiplies under Deligne products. Pointed factors have q=1;
+products of passing nonpointed factors have q <= (3-sqrt(5))^2 < 3-sqrt(5).
+For B1006, direct-product preservation is NOT assumed:
+R(CxD)=4*R(C)*R(D)*gcd(e_C,e_D)/gcd(N_C,N_D), R=N/(4*e*b^2).
+The explicit product search uses this exact lcm/gcd formula. In particular
+an odd-exponent factor with N>e*b^2 would kill B1006 after stacking Ising.

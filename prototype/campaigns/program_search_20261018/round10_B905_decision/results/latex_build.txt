@@ -1,0 +1,47 @@
+note: "version 2" Tectonic command-line interface activated
+note: Running TeX ...
+warning: B905_DECISION.tex:829: Underfull \hbox (badness 1320) in paragraph at lines 827--829
+warning: B905_DECISION.tex:832: Underfull \hbox (badness 3312) in paragraph at lines 832--832
+warning: B905_DECISION.tex:834: Underfull \hbox (badness 7649) in paragraph at lines 833--834
+warning: B905_DECISION.tex:834: Underfull \hbox (badness 10000) in paragraph at lines 833--834
+warning: B905_DECISION.tex:837: Underfull \hbox (badness 3557) in paragraph at lines 835--837
+warning: B905_DECISION.tex:845: Underfull \hbox (badness 3536) in paragraph at lines 843--845
+warning: B905_DECISION.tex:848: Underfull \hbox (badness 2781) in paragraph at lines 846--848
+warning: B905_DECISION.tex:853: Underfull \hbox (badness 10000) in paragraph at lines 851--853
+warning: B905_DECISION.tex:855: Underfull \hbox (badness 3815) in paragraph at lines 854--855
+warning: B905_DECISION.tex:861: Underfull \hbox (badness 10000) in paragraph at lines 856--861
+warning: B905_DECISION.tex:861: Underfull \hbox (badness 6675) in paragraph at lines 856--861
+warning: B905_DECISION.tex:861: Underfull \hbox (badness 10000) in paragraph at lines 856--861
+warning: B905_DECISION.tex:861: Underfull \hbox (badness 10000) in paragraph at lines 861--861
+warning: B905_DECISION.tex:864: Underfull \hbox (badness 1924) in paragraph at lines 862--864
+warning: B905_DECISION.tex:869: Underfull \hbox (badness 1360) in paragraph at lines 865--869
+warning: B905_DECISION.tex:871: Underfull \hbox (badness 3343) in paragraph at lines 870--871
+warning: B905_DECISION.tex:885: Underfull \hbox (badness 4391) in paragraph at lines 882--885
+warning: B905_DECISION.tex:885: Underfull \hbox (badness 6592) in paragraph at lines 882--885
+warning: B905_DECISION.tex:980: Underfull \hbox (badness 4181) in paragraph at lines 977--980
+note: Rerunning TeX because "B905_DECISION.aux" changed ...
+warning: B905_DECISION.tex:829: Underfull \hbox (badness 1320) in paragraph at lines 827--829
+warning: B905_DECISION.tex:832: Underfull \hbox (badness 3312) in paragraph at lines 832--832
+warning: B905_DECISION.tex:834: Underfull \hbox (badness 7649) in paragraph at lines 833--834
+warning: B905_DECISION.tex:834: Underfull \hbox (badness 10000) in paragraph at lines 833--834
+warning: B905_DECISION.tex:837: Underfull \hbox (badness 3557) in paragraph at lines 835--837
+warning: B905_DECISION.tex:845: Underfull \hbox (badness 3536) in paragraph at lines 843--845
+warning: B905_DECISION.tex:848: Underfull \hbox (badness 2781) in paragraph at lines 846--848
+warning: B905_DECISION.tex:853: Underfull \hbox (badness 10000) in paragraph at lines 851--853
+warning: B905_DECISION.tex:855: Underfull \hbox (badness 3815) in paragraph at lines 854--855
+warning: B905_DECISION.tex:861: Underfull \hbox (badness 10000) in paragraph at lines 856--861
+warning: B905_DECISION.tex:861: Underfull \hbox (badness 6675) in paragraph at lines 856--861
+warning: B905_DECISION.tex:861: Underfull \hbox (badness 10000) in paragraph at lines 856--861
+warning: B905_DECISION.tex:861: Underfull \hbox (badness 10000) in paragraph at lines 861--861
+warning: B905_DECISION.tex:864: Underfull \hbox (badness 1924) in paragraph at lines 862--864
+warning: B905_DECISION.tex:869: Underfull \hbox (badness 1360) in paragraph at lines 865--869
+warning: B905_DECISION.tex:871: Underfull \hbox (badness 3343) in paragraph at lines 870--871
+warning: B905_DECISION.tex:885: Underfull \hbox (badness 4391) in paragraph at lines 882--885
+warning: B905_DECISION.tex:885: Underfull \hbox (badness 6592) in paragraph at lines 882--885
+warning: B905_DECISION.tex:980: Underfull \hbox (badness 4181) in paragraph at lines 977--980
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `results/B905_DECISION.log` (14.74 KiB)
+note: Writing `results/B905_DECISION.pdf` (145.91 KiB)
+note: Writing `results/B905_DECISION.aux` (5.88 KiB)
+note: Writing `results/B905_DECISION.out` (3.52 KiB)

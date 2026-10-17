@@ -49,3 +49,48 @@ recovery path, not numerical science or native-site availability. Existing
 scientific campaigns still use their frozen source snapshots; this change does
 not silently patch them. Their original numerical and feedback obligations, and
 issue #337's live continuation qualification, remain open.
+
+## Review correction: preserve inference accounting across access waits
+
+Correction: `4ba86fc5301c78aa2d62c2f7a28f559307f00c3b`.
+
+The independent reviews reproduced a composition defect: both a normal research
+pause and an access-only observation returned `research_pending`. The latter
+replaced the caller checkpoint without its inference retry count and backoff.
+Alternating provider failures with unavailable access could therefore bypass
+the existing bounded retry allowance. The original isolated recovery tests did
+not cover that sequence.
+
+The host now explicitly reports when no inference was attempted. The existing
+caller preserves its same-stage failure streak and next-review constraint for
+that observation; it neither charges another failure nor resets the allowance.
+Normal research activity still resets the streak, and a different stage does
+not inherit it. This adds no retry controller, command replay or scientific
+policy. Review of the file-role and Worker callers found no other access-only
+return requiring this correction; committed pauses, deliveries, explicit
+interruption and nonretryable errors retain their existing meanings.
+
+Validation on the corrected implementation:
+
+- 71 invocation/host tests and 19 real-subprocess remote-file controls passed.
+  They cover consecutive failures, restart, one-step re-entry, saved deadlines,
+  stage separation, successful-turn reset and exhausted-allowance handling.
+- Both native DSH access controls passed. In the mixed-failure control, one
+  allowed retry still stops after the second failed invocation despite repeated
+  access outages and caller reconstruction. Explicit re-entry resumes the same
+  session and delivers the original file, with exactly one original write.
+  The test observes provider activity rather than assuming the external
+  runtime makes only one stream attempt per invocation.
+- A fresh real `gpt-6-astra` / `max` run on the correction commit passed:
+  four unavailable-access probes made zero model invocations; two native
+  invocations shared one session and delivered the once-written report.
+  The original input was unchanged and no command was submitted.
+- TypeScript compilation, source-lifecycle, ledger and diff checks passed.
+
+Initial local test commands omitted required launcher configuration or used
+the wrong module entrypoint; corrected configured runs passed. The first new
+native assertion also assumed one provider stream per failed invocation; the
+qualified runtime can retry internally. The final control checks the actual
+invariant: probes add no provider activity and the caller's invocation allowance
+remains bounded. These tests do not qualify live-site recovery or a physical
+model, and existing frozen campaigns have not been migrated.

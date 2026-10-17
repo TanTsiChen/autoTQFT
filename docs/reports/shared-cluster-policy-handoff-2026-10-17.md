@@ -195,3 +195,11 @@ Full-chain receiving, implementation, native qualification and publication must
 remain separate statuses in #346 and the existing handoff records. Theory
 continues scientific work and caller qualification without building a competing
 cluster implementation while this repair is received.
+
+## Full-chain receiving
+
+The [receiving report](shared-cluster-admission-receiving-2026-10-17.md) accepts
+this requirements/documentation batch and records the separately implemented
+reservation boundary and real native controls. Initial eligible-pool placement
+and wider controller/profile receiving remain open; the sender validation above
+retains its original scope.

@@ -24,8 +24,8 @@ this work.
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
 | Theory | Develop and qualify the high-rank/multiplicity category research framework: symmetry plus LLM category proposal, candidate-specific methods, exact completion/verification/identity and retained evidence; modularity and maintainability of that owned chain. Research reveals gaps and tests improvements, rather than imposing a parallel case-completion agenda. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data, scoped operations and evidence through public boundaries. Scientific co-review or downstream use does not transfer lattice construction, target comparison, feedback or numerical implementation to theory. Experimental code is not trusted acceptance; complete data is not an implicit physical TQFT interpretation. |
-| Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. |
-| Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; minimal C job/resource tools and durable execution. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. |
+| Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration; maintain common cluster configuration and PBS submission/job controls. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. Common cluster execution does not classify scientific roles. |
+| Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; scientific command drivers, requirement estimates, local command/resource tools and result collection. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. Remote commands use the common PBS boundary. |
 
 These are development assignments. Full-chain owns the numerical agent's
 shared research consumer, allowed inputs, history, comparison and feedback
@@ -120,8 +120,9 @@ role, and deleting hypothesis text cannot make prior informed research blind.
 No central runtime agent is required. Qualified deterministic policies may make
 their declared adaptive choices without an LLM at each step.
 
-E/F/G coordination belongs to full-chain; C/D capability maintenance belongs
-to numerical methods. The temporary independent C compatibility review is
+E/F/G coordination belongs to full-chain; D, scientific execution consumers and
+the local C backend remain with numerical methods. The shared cluster/PBS
+boundary follows the common ownership below. The temporary C compatibility review is
 closed after its accepted handoff. It does not become a fourth permanent session,
 and its closure does not retire execution capability. Full-chain integrates
 the connection of C/D to research workflows, shared consumers and historical

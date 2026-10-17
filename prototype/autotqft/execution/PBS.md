@@ -62,6 +62,11 @@ including different vnodes/CPU pools and original-job reconnection after client
 loss. Separate theory/numerical destination grants remain enforced. Processes
 outside PBS and OS resource caps retain their separate site-level boundaries.
 
+The [shared-admission receiving](../../../docs/reports/shared-cluster-admission-receiving-2026-10-17.md)
+qualifies the optional reservation through seven real native commands on two
+authorized destinations, including cross-pool contention and hosted re-entry.
+Automatic initial node-pool placement and wider deployment remain separate.
+
 Local execution remains the default. Loading or merely having a private cluster
 profile does not route calculations to PBS. The research caller explicitly
 selects an authorized cluster and submits there; no local resource shortage,

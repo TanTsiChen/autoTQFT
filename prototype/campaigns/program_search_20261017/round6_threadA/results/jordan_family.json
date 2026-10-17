@@ -1,0 +1,33 @@
+{
+  "classical_Jordan_degree_two_bound": 60,
+  "faithful_degree": 2,
+  "parametric_degrees": "Rep(Dih(2p)): 1^2, 2^((p-1)/2), p odd prime",
+  "pointed_index": "p, unbounded",
+  "test": {
+    "center_order": 1,
+    "class_sizes": {
+      "1": 1,
+      "2": 30,
+      "61": 1
+    },
+    "degrees_double": {
+      "1": 2,
+      "2": 1860,
+      "61": 2
+    },
+    "degrees_rep": {
+      "1": 2,
+      "2": 30
+    },
+    "element_orders": {
+      "1": 1,
+      "2": 61,
+      "61": 60
+    },
+    "exponent": 122,
+    "name": "Dih(122)",
+    "order": 122,
+    "rank_double": 1864,
+    "rank_rep": 32
+  }
+}

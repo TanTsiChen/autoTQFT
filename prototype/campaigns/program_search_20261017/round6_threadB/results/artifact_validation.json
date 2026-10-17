@@ -1,0 +1,8 @@
+{
+  "python_syntax": "PASS",
+  "card_count": 17,
+  "card_verdicts": "17 REFUTED, 0 SURVIVES",
+  "tex_static_checks": "balanced braces/environments and resolved citation/reference keys",
+  "input_hashes_verified": 24,
+  "pdf_compilation": "MiKTeX pdflatex produced no output or PDF and was interrupted with exit code 130; no PDF compilation claimed."
+}

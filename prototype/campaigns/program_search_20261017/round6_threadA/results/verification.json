@@ -1,0 +1,10 @@
+{
+  "arithmetic": "exact integers, rationals, cyclotomic reduction",
+  "cards": 19,
+  "input_files": 24,
+  "inputs_unchanged": true,
+  "refuted": 16,
+  "survives": 0,
+  "trivial": 2,
+  "unresolved": 1
+}

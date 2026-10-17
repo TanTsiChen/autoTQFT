@@ -1,0 +1,547 @@
+[
+  {
+    "evidence_file": "group_witnesses.json",
+    "evidence_key": "B701",
+    "evidence_level": "realized category",
+    "guess": "For a rational homology sphere M, let a(M) be the minimum number\nof generators of the finite abelian group H1(M;Z), with a=0 for the trivial\ngroup. Then |W_C(M)| <= D^a(M) for every unitary modular C.",
+    "id": "B701",
+    "novelty_claim": false,
+    "title": "Homology generators replace Heegaard genus",
+    "verdict": "REFUTED",
+    "witness": {
+      "D": 60,
+      "G": "A5",
+      "H1_min_generators": 0,
+      "H1_order": 1,
+      "Z": "121/60",
+      "manifold": "Poincare sphere",
+      "proposed_bound_on_W": 1,
+      "raw_hom": 121
+    }
+  },
+  {
+    "evidence_file": "algebraic_witnesses.json",
+    "evidence_key": "B702",
+    "evidence_level": "realized category",
+    "guess": "For a fixed p>0 and gcd(p,q)=1, |Z_C(L(p,q))| is independent of q.",
+    "id": "B702",
+    "novelty_claim": false,
+    "title": "The absolute lens invariant forgets q",
+    "verdict": "REFUTED",
+    "witness": {
+      "lens_absolute_squares": {
+        "L(5,1)": "1",
+        "L(5,2)": "0"
+      },
+      "phase_note": "signature anomaly drops out of norms",
+      "surgery_chains": {
+        "L(5,1)": [
+          5
+        ],
+        "L(5,2)": [
+          3,
+          2
+        ]
+      },
+      "theory": "Fib; squared norm equals TV(Fib)"
+    }
+  },
+  {
+    "evidence_file": "group_witnesses.json",
+    "evidence_key": "B703",
+    "evidence_level": "realized category",
+    "guess": "Two unitary theories agreeing on every oriented lens space also\nagree on every torus bundle.",
+    "id": "B703",
+    "novelty_claim": false,
+    "title": "All lens spaces determine torus-bundle partition functions",
+    "verdict": "REFUTED",
+    "witness": {
+      "double_ranks": [
+        256,
+        88
+      ],
+      "element_order_histogram": {
+        "1": 1,
+        "2": 3,
+        "4": 12
+      },
+      "groups": [
+        "C4 x C4",
+        "Q8 x C2"
+      ],
+      "lens_equality": "all p: orders 1,2,4 have counts 1,3,12",
+      "order": 16
+    }
+  },
+  {
+    "evidence_file": "group_witnesses.json",
+    "evidence_key": "B704",
+    "evidence_level": "realized category",
+    "guess": "If A in SL(2,Z) is hyperbolic and det(A-I)=+/-1, then every\nintegral unitary modular theory has |Z(M_A)|=1=Z(S\u00b2 x S\u00b9).",
+    "id": "B704",
+    "novelty_claim": false,
+    "title": "Hyperbolic homology-circle bundles are invisible",
+    "verdict": "REFUTED",
+    "witness": {
+      "A": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "G": "Dih(10)",
+      "Z": 3,
+      "det_A_minus_I": -1,
+      "raw_hom": 30,
+      "supplement": {
+        "G": "C11:C5",
+        "Z": 5,
+        "raw_hom": 275
+      }
+    }
+  },
+  {
+    "evidence_file": "algebraic_witnesses.json",
+    "evidence_key": "B705_B707",
+    "evidence_level": "realized category",
+    "guess": "In a unitary Turaev-Viro theory,\n|Z(M_(f^(mn)))| >= |Z(M_(f^n))| for positive integers m,n.",
+    "id": "B705",
+    "novelty_claim": false,
+    "title": "Fiber covers monotonically increase the partition function",
+    "verdict": "REFUTED",
+    "witness": {
+      "Dehn_twist_mapping_torus_Z_powers": [
+        "2",
+        "0",
+        "2",
+        "4",
+        "2",
+        "0",
+        "2",
+        "4"
+      ],
+      "primitive_Mobius_counts": {
+        "1": "2",
+        "2": "-1",
+        "3": "0",
+        "4": "1",
+        "5": "0",
+        "6": "0",
+        "7": "0",
+        "8": "0"
+      },
+      "theory": "Z(Vec_C2^omega_nontrivial), double semion",
+      "twists": [
+        "1",
+        "1",
+        "i",
+        "-i"
+      ]
+    }
+  },
+  {
+    "evidence_file": "group_witnesses.json",
+    "evidence_key": "B706_B717",
+    "evidence_level": "realized category",
+    "guess": "For every n>=1, |Z(M_(f^n))| <= |Z(M_f)|^n.",
+    "id": "B706",
+    "novelty_claim": false,
+    "title": "Cover free energy is subextensive",
+    "verdict": "REFUTED",
+    "witness": {
+      "A": [
+        0,
+        -1,
+        1,
+        -1
+      ],
+      "G": "C2",
+      "Z_A": 1,
+      "Z_A_cubed": 4,
+      "mapping_class_image_order": 3,
+      "twist_order": 2
+    }
+  },
+  {
+    "evidence_file": "algebraic_witnesses.json",
+    "evidence_key": "B705_B707",
+    "evidence_level": "realized category",
+    "guess": "For every weakly integral unitary center and mapping class f,\n\n    b_n(f) = (1/n) sum_(d|n) mu(n/d) Z(M_(f^d))\n\nis a nonnegative integer. Here mu is the arithmetic M\u00f6bius function.",
+    "id": "B707",
+    "novelty_claim": false,
+    "title": "Primitive mapping-torus sectors have nonnegative counts",
+    "verdict": "REFUTED",
+    "witness": {
+      "Dehn_twist_mapping_torus_Z_powers": [
+        "2",
+        "0",
+        "2",
+        "4",
+        "2",
+        "0",
+        "2",
+        "4"
+      ],
+      "primitive_Mobius_counts": {
+        "1": "2",
+        "2": "-1",
+        "3": "0",
+        "4": "1",
+        "5": "0",
+        "6": "0",
+        "7": "0",
+        "8": "0"
+      },
+      "theory": "Z(Vec_C2^omega_nontrivial), double semion",
+      "twists": [
+        "1",
+        "1",
+        "i",
+        "-i"
+      ]
+    }
+  },
+  {
+    "evidence_file": "algebraic_witnesses.json",
+    "evidence_key": "B708",
+    "evidence_level": "realized category",
+    "guess": "In an integral unitary modular category, for any closed M and any\ncyclotomic automorphism sigma fixing the simple dimensions and D,\n|sigma(W(M))| <= |W(M)|.",
+    "id": "B708",
+    "novelty_claim": false,
+    "title": "The positive-dimension embedding dominates Galois conjugates",
+    "verdict": "REFUTED",
+    "witness": {
+      "D": 55,
+      "Galois_zeta5_to_zeta5_squared_W": "-11*sqrt(5) - 10",
+      "M": "L(5,1)",
+      "W": "-10 + 11*sqrt(5)",
+      "cocycle_equation_checks": 625,
+      "lens_sector_phase_exponents": [
+        0,
+        1,
+        4,
+        4,
+        1
+      ],
+      "normalized_cocycle_exponent": "a*floor((b+c)/5) modulo 5",
+      "root_sectors": {
+        "0": 1,
+        "1": 11,
+        "2": 11,
+        "3": 11,
+        "4": 11
+      },
+      "squared_magnitude_gap": "440*sqrt(5)",
+      "theory": "D^omega(C11:C5), omega inflated from primitive C5 class"
+    }
+  },
+  {
+    "evidence_file": "algebraic_witnesses.json",
+    "evidence_key": "B709",
+    "evidence_level": "realized category",
+    "guess": "For a weakly integral unitary fusion category F and a closed\nSeifert manifold M, either TV_F(M)=0 or\n\n    |TV_F(M)| >= TV_F(S\u00b3) = 1/FPdim(F).",
+    "id": "B709",
+    "novelty_claim": false,
+    "title": "A nonzero Seifert invariant has the sphere floor",
+    "verdict": "REFUTED",
+    "witness": {
+      "H1_order": 132,
+      "W": "6 - 4*sqrt(2)",
+      "Z": "3/2 - sqrt(2)",
+      "Z_S3": "1/4",
+      "center_D": 4,
+      "fixed_theory_Seifert_family": {
+        "H1_order": "2*(4*r-1)*6^(r-2), r>=2",
+        "TV": "(2-sqrt(2))^(r-1)/4",
+        "all_r_limit": "0 through strictly positive values",
+        "matrix_checks": [
+          {
+            "H1_order": 14,
+            "TV": "1/2 - sqrt(2)/4",
+            "leaf_count": 2
+          },
+          {
+            "H1_order": 132,
+            "TV": "3/2 - sqrt(2)",
+            "leaf_count": 3
+          },
+          {
+            "H1_order": 1080,
+            "TV": "5 - 7*sqrt(2)/2",
+            "leaf_count": 4
+          },
+          {
+            "H1_order": 8208,
+            "TV": "17 - 12*sqrt(2)",
+            "leaf_count": 5
+          },
+          {
+            "H1_order": 59616,
+            "TV": "58 - 41*sqrt(2)",
+            "leaf_count": 6
+          },
+          {
+            "H1_order": 419904,
+            "TV": "198 - 140*sqrt(2)",
+            "leaf_count": 7
+          },
+          {
+            "H1_order": 2892672,
+            "TV": "676 - 478*sqrt(2)",
+            "leaf_count": 8
+          }
+        ],
+        "star": "central 0, one leaf 8, r-1 leaves 6"
+      },
+      "fusion_global_dimension": 4,
+      "minimal_polynomial_Z": "4*x^2-12*x+1",
+      "product_k_W": "(6-4*sqrt(2))^k",
+      "smaller_lens_witness": {
+        "M": "RP3",
+        "TV": "1/2 - sqrt(2)/4",
+        "W": "2-sqrt(2)"
+      },
+      "surgery_star": {
+        "central_framing": 0,
+        "leaf_framings": [
+          8,
+          6,
+          6
+        ]
+      },
+      "theory": "Z(SU(2)_2)"
+    }
+  },
+  {
+    "evidence_file": "mapping_class.json",
+    "evidence_key": "B710",
+    "evidence_level": "realized category",
+    "guess": "Let N be the order of the twists of a weakly integral UMTC.\nFor every g, the projective representation rho_g factors through the action\non H1(Sigma_g;Z/N), hence through Sp(2g,Z/N).",
+    "id": "B710",
+    "novelty_claim": false,
+    "title": "The higher-genus kernel is homological congruence",
+    "verdict": "REFUTED",
+    "witness": {
+      "cycle_histogram": {
+        "1": 89,
+        "3": 9
+      },
+      "dimension": 116,
+      "flat_homomorphisms": 486,
+      "mapping_torus_raw_hom": 534,
+      "trace": 89,
+      "witness": {
+        "flat_tuple": [
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ],
+        "image_tuple": [
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "evidence_file": "physical_witnesses.json",
+    "evidence_key": "B711",
+    "evidence_level": "realized category",
+    "guess": "If a unitary modular category has no nontrivial Deligne tensor\nfactorization, its unpunctured genus-two representation is irreducible.",
+    "id": "B711",
+    "novelty_claim": false,
+    "title": "A prime modular category has irreducible genus-two action",
+    "verdict": "REFUTED",
+    "witness": {
+      "central_parity_trace": 1,
+      "dimension": 9,
+      "even_odd_dimensions": [
+        5,
+        4
+      ],
+      "genus": 2,
+      "reason": "Weil Fourier, quadratic-phase, and linear-change generators commute with x -> -x",
+      "theory": "pointed modular C(Z3,q(a)=exp(2*pi*i*a^2/3))"
+    }
+  },
+  {
+    "evidence_file": "mapping_class.json",
+    "evidence_key": "B712",
+    "evidence_level": "realized category",
+    "guess": "A unitary modular category of prime-power global dimension has\nsolvable finite projective mapping-class images.",
+    "id": "B712",
+    "novelty_claim": false,
+    "title": "Prime-power dimension forces solvable mapping-class images",
+    "verdict": "REFUTED",
+    "witness": {
+      "dimension_D_C2_genus2": 16,
+      "identification": "S6; derived subgroup A6 is nonabelian simple",
+      "image_on_six_forms_order": 720,
+      "odd_quadratic_forms": 6,
+      "order_Sp4_F2": 720
+    }
+  },
+  {
+    "evidence_file": "group_witnesses.json",
+    "evidence_key": "B713",
+    "evidence_level": "realized category",
+    "guess": "For a nontrivial unitary modular category, D>1, equality\n|Z(M)|=D^(g(M)-1), where g(M) is the minimal Heegaard genus, implies\nM is the connected sum of g(M) copies of S\u00b2 x S\u00b9.",
+    "id": "B713",
+    "novelty_claim": false,
+    "title": "Saturating the Heegaard bound is topologically rigid",
+    "verdict": "REFUTED",
+    "witness": {
+      "D": 2,
+      "G": "C2",
+      "M": "L(2,1)",
+      "Z": 1,
+      "heegaard_genus": 1
+    }
+  },
+  {
+    "evidence_file": "physical_witnesses.json",
+    "evidence_key": "B714",
+    "evidence_level": "realized category",
+    "guess": "For a fixed closed surface Sigma, vectors prepared by connected\noriented 3-manifolds N with parametrized boundary Sigma and no embedded\nlabelled ribbon graphs linearly span V_C(Sigma).",
+    "id": "B714",
+    "novelty_claim": false,
+    "title": "Empty bulk geometry spans the ground-state Hilbert space",
+    "verdict": "REFUTED",
+    "witness": {
+      "Aut_C3_orbit_count": 5,
+      "accessible_subspace_upper_bound": 5,
+      "dimension": 9,
+      "fixed_basis_vectors": 1,
+      "reason": "uncolored DW cobordism vectors are invariant under reindexing all flat bundles by Aut(G)",
+      "surface": "T2",
+      "theory": "D(C3)"
+    }
+  },
+  {
+    "evidence_file": "physical_witnesses.json",
+    "evidence_key": "B715",
+    "evidence_level": "realized category",
+    "guess": "Every normalized pure state prepared by an uncolored connected\n3-manifold in an untwisted finite-group theory has a flat nonzero Schmidt\nspectrum across a bipartition of its boundary components.",
+    "id": "B715",
+    "novelty_claim": false,
+    "title": "Finite-gauge geometry produces flat entanglement spectra",
+    "verdict": "REFUTED",
+    "witness": {
+      "M": "pair of pants x S1",
+      "Schmidt_probabilities": [
+        "9/29",
+        "9/29",
+        "9/116",
+        "9/116",
+        "9/116",
+        "9/116",
+        "1/29",
+        "1/29"
+      ],
+      "bipartition": "one torus versus two tori",
+      "flat_purity": "1/8",
+      "purity": "737/3364",
+      "simple_dimensions": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3
+      ],
+      "theory": "D(S3)",
+      "unnormalized_Schmidt_weights": [
+        "36",
+        "36",
+        "9",
+        "9",
+        "9",
+        "9",
+        "4",
+        "4"
+      ]
+    }
+  },
+  {
+    "evidence_file": "group_witnesses.json",
+    "evidence_key": "B716",
+    "evidence_level": "realized category",
+    "guess": "For a connected \u00e9tale algebra A in C, a=dim(A), and local child\nE=C_A^0, every closed connected M satisfies |W_E(M)| <= a |W_C(M)|.",
+    "id": "B716",
+    "novelty_claim": false,
+    "title": "Condensate dimension bounds manifold-amplitude amplification",
+    "verdict": "REFUTED",
+    "witness": {
+      "M": "L(2,1)",
+      "W_child": 20,
+      "W_parent": 4,
+      "all_k_child_roots": "(2^k+6^k)/2",
+      "all_k_parent_roots": "2^k",
+      "all_k_ratio": "(1+3^k)/2",
+      "child_group_order": 32,
+      "kernel": "diagonal C2",
+      "kernel_order": 2,
+      "parent_G": "Q8 x Q8"
+    }
+  },
+  {
+    "evidence_file": "group_witnesses.json",
+    "evidence_key": "B706_B717",
+    "evidence_level": "realized category",
+    "guess": "If N is the twist order of an integral UMTC, then every element\nin every projective mapping-class image has order dividing N.",
+    "id": "B717",
+    "novelty_claim": false,
+    "title": "Twist order bounds every mapping-class element order",
+    "verdict": "REFUTED",
+    "witness": {
+      "A": [
+        0,
+        -1,
+        1,
+        -1
+      ],
+      "G": "C2",
+      "Z_A": 1,
+      "Z_A_cubed": 4,
+      "mapping_class_image_order": 3,
+      "twist_order": 2
+    }
+  }
+]

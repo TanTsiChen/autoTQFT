@@ -1,0 +1,81 @@
+You are a mathematical physicist and quantum topologist working on thread B of a two-thread search (round 7).
+
+THREAD B FOCUS: 3-MANIFOLDS AND MAPPING CLASS GROUPS. The fusion-ring, modular-data and 1+1D-symmetry directions are well mined; see lessons/, which includes round 6's 17 refuted symmetry cards in round6_B_CARDS.md. Turn to what a TQFT does to spaces. Look for sharp LAWS, with equality cases, about:
+- Reshetikhin–Turaev and Turaev–Viro invariants Z(M) of 3-manifolds:
+  - bounds such as |Z(M)| ≤ f(D, Heegaard genus, Seifert data);
+  - lens-space and Seifert-fibred formulas;
+  - growth under finite covers;
+  - integrality and Galois properties;
+  - which 3-manifolds a theory can distinguish.
+- Mapping class group representations: the property F conjecture (finite braid-group images iff weakly integral), the image size or kernel as a function of the modular data, irreducibility, and dimension growth with genus.
+- Dijkgraaf–Witten as the exact laboratory, where Z(M) = |Hom(π1 M, G)| / |G| (or twisted). It is the group-double gauntlet for this thread: lens spaces, Seifert manifolds, torus bundles and surface bundles all have closed hom-count forms.
+- Physical readings: ground states on M, partition functions, and the "topological entanglement" of 3-manifold states.
+
+The ideal card is an inequality or identity between Z on different manifolds, or between Z and simple data (D, rank, the twists), that:
+- is sharp on a natural family;
+- holds for DW theories by group theory;
+- is plausibly true for all modular categories, and false for some admissible modular-data-like input;
+- is tied to an open problem, such as property F, the volume or growth conjectures for quantum invariants, the "TQFTs do not distinguish all 3-manifolds" problem, or rank-finiteness.
+
+Known results are background, not cards:
+- Z(S²×S¹) = rank;
+- Z(S³) = 1/D;
+- the Verlinde formula and genus degeneracies (A13's lesson: avoid fixed-genus growth ratios);
+- known lens-space Gauss-sum formulas;
+- the Kirby–Melvin and Ng–Schauenburg results;
+- Rowell–Wang property F for known cases;
+- the Funar and Masbaum non-finiteness and asymptotic faithfulness results.
+
+Thread A is deciding a separate candidate.
+
+Context in inputs/ (read-only; do not modify):
+- EXEMPLAR_budget_conjecture.html: the flagship standard. An AI agent proposed the multiplicity budget M² + M ≤ FPdim(C) − rank(C) + 2. It is false for fusion rings and plausibly true for fusion categories. It was reduced, machine-checked in Lean, to the open question of near-group categories G + k|G| with k ≥ 3. Its strength: it is new, it uses categorical structure, it survives every test, and it is tied to a genuine open problem.
+- lessons/: all previous rounds (1–6), about 175 cards. Do NOT redraw any card in round*_CARDS.md.
+  - A13_genus_ratio_REFUTED.md and C15_amplification_REFUTED.md: two survivors that passed more than 100 small exact tests, then died to Drinfeld doubles of finite groups. A13 fell to a 25-fold fiber product of D(D_20), of rank about 10^45. C15 fell to D(S6) with A = Fun(S6/S5), multiplicity 40 > 26.
+  - A419_decision_summary.md: the round-4 flagship A419, FPdim(C) ≤ ((5+√5)/2)^(rank−1). It survives, and it is tied to rank-finiteness and to Brauer's k(G) problem. It is already taken: do not redraw it or a trivial variant of it, and do not rescale its base or exponent.
+  - A further lesson from A419: its case for metabelian groups turned out to follow in two lines from Gallagher's inequality k(G) ≥ k(N)/|G:N|. Before calling a case "new", check whether it follows quickly from classical group or character theory.
+- rings/: the exact canon of multiplicity-free fusion rings of rank 1–7 (N-only, not categories).
+- tools/: exact verification code.
+  - dg_maxmult.py computes fusion multiplicities of D(S_n) from centralizer character tables.
+  - verify_kill.py computes Z_g(D(G)) by hom-counting for fiber products.
+  - s6_count.py does permutation counting in (Vec_G)^H.
+  - classcount.py is an independent conjugacy-class counter.
+
+GOAL. Find one or two new FLAGSHIP CONJECTURES of the budget's (and A419's) calibre. A flagship can be a routine, a conjecture, a piece of physics, or a new law of TQFT; it need not be a theorem. It must be:
+1. Precisely stated, with every quantity defined.
+2. Essentially categorical or physical. Ideally it is false for bare fusion rings or bare modular data and true for categories.
+3. True on every exact example, INCLUDING THE GROUP-DOUBLE GAUNTLET below.
+4. Non-trivial: not a known theorem, not a restatement of one, and not a quick corollary of classical results.
+5. Consequential: a proof would settle or reduce a known open problem, or a counterexample would be a new category. Prefer a sharp statement with an identified equality case, as both flagships have.
+
+METHOD. Card drawing, fast. For each card: GUESS, smallest CASE, one cheap exact test, verdict. Draw at least 15 cards; one counterexample refutes.
+
+THE GROUP-DOUBLE GAUNTLET is mandatory before any SURVIVES verdict. Test every surviving card against parametric group-theoretical families, where invariants have closed forms in group data (class sizes, centralizers, character degrees, hom-counts):
+- D(G) and Rep(G) for all groups of order up to about 60, including S_n for n ≤ 6, A_5, SL(2,3), PSL(2,7), dihedral and dicyclic groups, AGL(1,q), and extraspecial groups;
+- groups that are extreme for the relevant invariant (few classes, large character degrees, sporadic and Lie-type groups via known character-table data);
+- twisted doubles D^ω(G) where cheap;
+- condensations by Fun(G/H) and C[N] (sequential electric and magnetic);
+- wall categories (Vec_G)^H, including doubly transitive actions;
+- products AND FIBER PRODUCTS taken to high power k, where a small per-factor effect compounds. Analyse the k → ∞ asymptotics symbolically; do not just test small k.
+
+Small quantum-group and ADE corpora are a weak test bed, so use them only as a supplement, together with known exotics (Haagerup, extended Haagerup, Asaeda–Haagerup, near-groups). Report the gauntlet table for every survivor.
+
+Build your own exact corpus in python with the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`; sympy is available). Literature: check novelty with whatever search you have, and state how thorough the check was.
+
+DELIVERABLES. Write files in this directory, and update the final message early and often so a rate-limit interruption loses nothing.
+- CARDS.md: each card with its verdict (REFUTED with the counterexample, KNOWN with a citation, TRIVIAL, or SURVIVES) and exact data.
+- FLAGSHIP.tex: the best one or two survivors. For each give:
+  - the statement;
+  - the provenance;
+  - the evidence table and the gauntlet table;
+  - the attempted counterexamples;
+  - what a proof would imply and which open problem it connects to;
+  - the smallest open case;
+  - the literature;
+  - non-claims.
+- Scripts, and a results/ directory.
+
+FINAL MESSAGE, under 4,000 characters: one line per card, then the flagship statement or statements, the evidence, the gauntlet outcome, and the most likely way to kill each.
+
+HONESTY RULES. A failed search is unresolved. Distinguish ring-level, modular-data-level and category-level results. Never call something new without a literature check. Do not inflate. If nothing reaches flagship calibre, say so plainly; that is an acceptable result.
+- Round 6 left A619 (|ρ|≤2σ for integral modular categories) under decision in thread A; do not draw it.

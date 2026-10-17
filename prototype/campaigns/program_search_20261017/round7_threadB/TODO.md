@@ -1,0 +1,8 @@
+- [x] Inspect supplied prior-card formulations, later refutations, and budget exemplar.
+- [x] Fix connected RT/DW normalization and separate fusion, modular-data, and category evidence.
+- [x] Draw at least 15 distinct manifold / mapping-class cards and persist exact verdicts (17 REFUTED).
+- [x] Build and run the exact Python corpus in instrMCPdev (167 group records and exact algebraic witnesses).
+- [x] Audit survivor qualification: none survives; document gauntlet coverage and omissions, plus symbolic high powers.
+- [x] Check literature and record successful retrievals and gaps (five primary PDFs; targeted, not exhaustive).
+- [x] Write FLAGSHIP.tex with the no-flagship decision, strongest failed candidates, evidence, and limitations.
+- [x] Verify artifacts and update reproduction documentation (all exact checks pass; 26 inputs unchanged; TeX statically checked, PDF compilation unavailable).

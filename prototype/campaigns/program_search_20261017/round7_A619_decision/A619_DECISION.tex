@@ -1,0 +1,454 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Vec}{\operatorname{Vec}}
+\newcommand{\cs}{\operatorname{cs}}
+\newcommand{\D}{\mathcal D}
+\title{A619 DECIDE: the modular two-prime budget is false}
+\author{Research audit}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an explicit supersoluble metabelian group $G$ for which the
+integral modular category $\Rep D(G)$ has $|\rho|=29$ and $\sigma=13$.
+The mechanism is that for diagonal coprime semidirect products of
+abelian groups, the set of double dimensions equals the set of
+conjugacy-class sizes, including all centralizer-character mixing.
+The literal Casolo--Dolfi construction gives $289/114$, and its family
+has double ratios tending to $3$ unconditionally. Thus any universal
+replacement coefficient is at least $3$. Coefficient $3$ is optimal
+for metanilpotent doubles. A recent all-group class-size theorem has a
+2026 corrigendum whose mathematical text was not accessible here;
+that theorem is not used for the counterexample.
+\end{abstract}
+
+\section{Definitions and the exact group specialization}
+Work over $\mathbb C$. For an integer $d\geq1$, let $\pi(d)$ be its
+prime divisors. For an integral fusion category,
+\[
+ \rho(\mathcal C)=\bigcup_{X\in\Irr(\mathcal C)}\pi(\FPdim X),
+ \qquad \sigma(\mathcal C)=\max_X|\pi(\FPdim X)|.
+\]
+Write $\D(G)=\Rep D(G)$, $\rho^*(G)=\bigcup_g\pi(|g^G|)$ and
+$\sigma^*(G)=\max_g|\pi(|g^G|)|$. The simple dimensions of $\D(G)$ are
+\[
+ d(g,\chi)=[G:C_G(g)]\chi(1),\qquad \chi\in\Irr(C_G(g)).
+\]
+Let $s_D(G)$ be the maximum number of primes in these integers.
+Taking $\chi=1$ or $g=1$ gives
+$s_D(G)\geq\max\{\sigma^*(G),\sigma(G)\}$.
+
+\begin{lemma}\label{rho}
+For every finite group,
+$\rho(\D(G))=\rho^*(G)=\pi(|G:Z(G)|)$.
+\end{lemma}
+\begin{proof}
+If all class sizes are prime to $p$, each element centralizes a Sylow
+$p$-subgroup. Fixing one such subgroup $P$, every class therefore meets
+$C_G(P)$. A proper subgroup cannot meet every class: its transitive
+coset action has a derangement, by the fixed-point average formula.
+Thus $P$ is central. The converse is immediate, giving the second
+equality. A central Sylow subgroup splits off as an abelian direct
+factor $G=P\times L$ with $p\nmid|L|$, by Schur--Zassenhaus.
+Every centralizer is $P$ times a subgroup of $L$, so neither its
+character degrees nor its index have prime divisor $p$.
+Class sizes themselves occur as double dimensions, completing the proof.
+\end{proof}
+The untwisted case of \cite[Proposition 8.3]{NP} also gives this identity;
+it is not a new observation. A619 for doubles is exactly
+\[
+ |\pi(|G:Z(G)|)|\leq
+ 2\max_{g,\chi\in\Irr(C_G(g))}|\pi([G:C_G(g)]\chi(1))|.
+\]
+The statement is false even for supersoluble metabelian groups, as proved
+below; it is not an open consequence of Huppert's character conjecture.
+
+\section{The complete mixing calculation}
+\begin{lemma}\label{diagonal}
+Let $B=\prod_{i\in I}(\mathbb F_{r_i},+)$, with prime $r_i$ and repetitions
+allowed. Let $H$ be abelian, $(|B|,|H|)=1$, and act diagonally through
+$\theta_i:H\to\mathbb F_{r_i}^{\times}$. For $G=B\rtimes H$,
+\[
+ \{\FPdim X:X\in\Irr(\D(G))\}=\cs(G).
+\]
+This is equality of sets, not multiplicities. Hence $s_D(G)=\sigma^*(G)$.
+\end{lemma}
+\begin{proof}
+Fix $h\in H$ and $B_h=C_B(h)$. Conjugation by $B$ deletes all moved
+coordinates, so every element over $h$ is conjugate to $bh$, $b\in B_h$.
+Let $S$ be the coordinate support of $b$ and
+$K=C_H(b)=\bigcap_{i\in S}\ker\theta_i$. The commuting equation,
+separated into fixed and moved coordinates, gives
+\[
+ C_G(bh)=B_h\rtimes K,\qquad |(bh)^G|=[B:B_h][H:K].
+\]
+For $\lambda\in\widehat{B_h}$, let $T$ be its nontrivial coordinate
+support. Since nontrivial additive characters of a prime field are
+fixed only by scalar $1$,
+$K_\lambda=K\cap\bigcap_{i\in T}\ker\theta_i$.
+The invariant $\lambda$ extends to $B_h\rtimes K_\lambda$ by
+$\widetilde\lambda(xk)=\lambda(x)$. Since $K_\lambda$ is abelian,
+the little-group construction gives all irreducible degrees of
+$B_h\rtimes K$ as $[K:K_\lambda]$. Thus every mixed dimension is
+\[
+ [B:B_h][H:K][K:K_\lambda]=[B:B_h][H:K_\lambda].
+\]
+Choose $v\in B_h$ with support $S\cup T$. Then $C_H(v)=K_\lambda$,
+so this integer is $|(vh)^G|$. Conversely every class size occurs
+using the trivial centralizer character.
+\end{proof}
+This includes nonlinear characters of nonabelian centralizers.
+An independent upper bound below does not assume this lemma.
+
+\section{A completely specified counterexample}\label{explicit}
+This is a smaller parameter variant of \cite[Example 2]{CD};
+no minimal-order claim is made. Let $A=(\mathbb Z/8\mathbb Z)^2$.
+Define three blocks $R_\ell$ as products of cyclic prime-order groups:
+\[
+\begin{array}{c|l}
+ \ell&\text{primes in }R_\ell\\\hline
+ (0,1)&3,5,7,11,13\\
+ (1,0)&17,19,23,29,31\\
+ (1,1)&37,41,43,47,53 .
+\end{array}
+\]
+Put $R=\prod_\ell R_\ell$. List these covectors modulo $8$, in this order:
+\begin{align*}
+ (u_1,\ldots,u_{12})={}&((0,1),(1,0),(1,1),(1,2),(1,3),(1,4),\\
+ &(1,5),(1,6),(1,7),(2,1),(4,1),(6,1)).
+\end{align*}
+They represent all primitive covectors up to odd units; their kernels
+are exactly the subgroups with cyclic quotient $C_8$. Let
+\[
+ (q_1,\ldots,q_{12})=(59,61,67,71,73,79,83,89,97,101,103,107),
+\]
+\[
+ Q=\prod_kq_k=78749382847405198105039,\qquad
+ q=48Q+1=3779970376675449509041873.
+\]
+Define $C=\prod_k C_{q_k}$, $N=\prod_k N_k$ with $N_k=(\mathbb F_q,+)$,
+and $B=R\times N$.
+For the scalar action put $F=8Q$, $z=15625\bmod q$,
+$\zeta_8=z^Q$, $\zeta_k=z^{F/q_k}$.
+The certificate below proves $q$ prime and $z$ of order $F$.
+An element $a=(a_1,a_2)\in A$ acts on every coordinate of $R_\ell$
+by $(-1)^{\ell\cdot a}$, and on $N_k$ by $\zeta_8^{u_k\cdot a}$.
+The element $c_k\in C_{q_k}$ acts on $N_k$ by $\zeta_k^{c_k}$
+and trivially on all other coordinates. Define
+\begin{equation}\label{group}
+ G=(R\times N)\rtimes(A\times C).
+\end{equation}
+Multiplication is $(b,h)(b',h')=(b+h\cdot b',h+h')$.
+Its order, a $339$-digit integer, is specified exactly by
+\[
+ |G|=64Qq^{12}\prod_{\substack{3\leq r\leq53\\r\ {\rm prime}}}r.
+\]
+The prime-order coordinate series in $B$, followed by a lifted
+prime-order series of the abelian quotient, proves supersolubility.
+Also $G'\leq B$ is abelian. All coordinate actions are nontrivial;
+the action is faithful because the scalar $2$- and $q_k$-parts cannot
+cancel and $\bigcap_k\ker u_k=1$. Therefore $Z(G)=1$.
+There are $1+15+12+1=29$ group-order primes, so Lemma~\ref{rho}
+gives $|\rho(\D(G))|=29$.
+
+\paragraph{Deterministic primality and scalar certificate.}
+In \texttt{results/counterexample.json}, $F=8Q$ is completely factored.
+For every prime $r\mid F$, the witnesses $a_2=5$, $a_{q_k}=2$ satisfy
+\[
+ a_r^{q-1}=1\pmod q,\qquad
+ \gcd(a_r^{(q-1)/r}-1,q)=1,\qquad F\mid q-1,\quad F^2>q.
+\]
+Pocklington's theorem proves $q$ prime. The independent verifier uses
+trial division for the small factors and exact modular arithmetic for
+$q$, without a probable-prime assumption. It checks $z^F=1$ and
+$z^{F/r}\ne1$ for every prime $r\mid F$.
+
+\section{Exact maximum and independent verification}
+For $h=(a,c)$, $N_k$ is fixed precisely when $u_k\cdot a=0\bmod8$
+and $c_k=0$, since the two scalar orders are coprime.
+Let $f(h)$ count fixed $N$ coordinates and $r(a)$ count moved $R$ primes.
+When $|a|=8$, two $R$ blocks move, so $r(a)=10$, and $a$ lies in
+exactly one of the twelve kernels, so $f(h)\leq1$.
+For $a\in2A$, $r(a)=0$.
+
+Here is an upper bound on every mixed dimension independent of
+Lemma~\ref{diagonal}. Conjugate an element to $bh$, $b\in B_h$.
+The centralizer is $B_h\rtimes C_H(b)$.
+A fixed $R$ coordinate is a normal abelian Sylow subgroup; its prime
+divides neither the class size nor a centralizer character degree,
+by It\^o's theorem. The Sylow $q$-subgroup is normal abelian too;
+$q$ occurs only from the class size, when $f(h)<12$.
+If $N_k$ is moved, $C_{q_k}\leq C_H(b)$ is central in the centralizer,
+acting only on the absent coordinate $N_k$. Thus $q_k$ occurs in
+neither the class size nor a character degree.
+Only $f(h)$ of the $C$ primes can occur, and the only remaining prime
+is $2$. Hence, for every centralizer character,
+\begin{equation}\label{upper}
+ |\pi(d(bh,\chi))|\leq r(a)+f(h)+{\boldsymbol1}_{f(h)<12}+1.
+\end{equation}
+The exhaustive table is
+\[
+\begin{array}{c|r|r|r|r}
+ |a|&\#a&r(a)&f(a,0)&\max\text{ in \eqref{upper}}\\\hline
+ 1&1&0&12&13\\
+ 2&3&0&4&6\\
+ 4&12&0&2&4\\
+ 8&48&10&1&13
+\end{array}
+\]
+because turning on $c$ only decreases $f$.
+For the matching lower bound choose $b\in B$ with every coordinate $1$.
+Then $C_H(b)=1$ and $C_G(b)=B$, so its class size
+\[
+ |b^G|=64Q=5039960502233932678722496
+\]
+is a double dimension supported on $2,q_1,\ldots,q_{12}$.
+\begin{theorem}\label{kill}
+The group \eqref{group} satisfies
+$\sigma(\D(G))=\sigma^*(G)=13$ and
+$|\rho(\D(G))|=29>26=2\sigma(\D(G))$.
+Its ordinary semisimple Drinfeld double is an integral modular
+counterexample to A619.
+\end{theorem}
+
+The independent checker reconstructs kernels as actual subsets of the
+$64$-element group $A$, and checks all $64\cdot2^{12}=262144$ complement
+zero-pattern types. Nonzero $c_k$ values cannot alter the pattern;
+these are exhaustive types, not sampled elements. It verifies the
+lower-bound dimension, Pocklington certificates and scalar orders without
+importing the constructor.
+As a separate control, the supplied exact central commutator-sum
+algorithm computes all centralizer character degrees for diagonal
+groups $(C_3)^3\rtimes(C_2)^2$ of order $108$ and
+$(C_5)^2\rtimes(C_4\times C_2)$ of order $200$.
+Their double dimension sets are $\{1,2,4,9,18\}$ and
+$\{1,4,5,8,20,25\}$, exactly their class-size sets.
+Their full multiplicities satisfy $\sum_Xd_X^2=|G|^2$.
+These checks corroborate, rather than replace, the structural proofs.
+
+\section{The literal Casolo--Dolfi family and sharp coefficient}
+The source is \cite[Example 2, pp.~126--128]{CD}.
+For $n\geq3$ set
+\[
+ v_{n,k}=\frac{2^{nk}-2^{(n-1)k}}{2^{n-1}},\quad
+ \alpha=2^n-1,\quad\gamma=v_{n,n},\quad\delta=v_{n,n-1},\quad
+ \beta=\frac{\gamma-\delta}{2^{n-1}}.
+\]
+Here $\beta$ is integral. Let $A=(C_{2^n})^n$.
+For each maximal subgroup $M$, take a block $R_M$ of $\beta$ fresh
+odd prime-order coordinates, acted on by inversion through $A/M$.
+For each of the $\gamma$ kernels $K$ with quotient $C_{2^n}$,
+choose a fresh prime $q_K$ and $N_K=C_q$, where a further prime
+$q\equiv1\pmod{2^n\prod_Kq_K}$ exists by Dirichlet's theorem.
+Let $A$ act on $N_K$ with kernel $K$, and $C_{q_K}$ act faithfully
+on that coordinate alone. This is
+\[
+ G_n=\left(\prod_MR_M\times\prod_KN_K\right)
+ \rtimes\left(A\times\prod_KC_{q_K}\right).
+\]
+It satisfies Lemma~\ref{diagonal}. A primitive $a\in A$ moves
+$2^{n-1}\beta=\gamma-\delta$ $R$ primes and fixes $\delta$ of the
+$N_K$ before the $C$ action. A nonprimitive $a$ moves no $R$ coordinate.
+The argument of \eqref{upper} gives $s_D(G_n)\leq\gamma+2$.
+A primitive $a$ with nonzero entries in all fixed $B$ coordinates
+attains $(\gamma-\delta)+\delta+2$, including both $2$ and $q$. Thus
+\[
+ |\rho(\D(G_n))|=\alpha\beta+\gamma+2,\qquad
+ s_D(G_n)=\sigma^*(G_n)=\gamma+2.
+\]
+This independently recovers the source's class-size values.
+The count $v_{n,k}$ is obtained by dividing the number
+$2^{nk}-2^{(n-1)k}$ of primitive covectors by the
+$2^{n-1}$ units modulo $2^n$. For primitive $a$, the quotient
+$A/\langle a\rangle\cong(C_{2^n})^{n-1}$ explains the count $\delta$.
+For $n=3$, $(\alpha,\beta,\gamma,\delta)=(7,25,112,12)$, giving
+the literal example $289/114>2$. Concrete primes, scalar certificates,
+covectors and a maximizing dimension in factored form are saved.
+The independent checker enumerates $512$ elements of $A$, finding
+$(\text{moved }R,\text{fixed }N)$ types
+$(100,12),(0,24),(0,48),(0,112)$.
+Since $\delta/\gamma\to0$,
+\[
+ \frac{|\rho(\D(G_n))|}{s_D(G_n)}
+ =\frac{2^n-1}{2^{n-1}}\frac{\gamma-\delta}{\gamma+2}+1\longrightarrow3.
+\]
+This is unconditional; no $c<3$ works universally for doubles or for
+integral modular categories.
+
+Casolo--Dolfi \cite[Theorem 1]{CD} prove
+$|\rho^*(G)|<3\sigma^*(G)$ for nonabelian metanilpotent groups
+(and a stronger smallest-prime-dependent bound). Lemma~\ref{rho} and
+$\sigma^*\leq s_D$ imply
+\[
+ |\rho(\D(G))|\leq3s_D(G)-1
+ \quad\text{for nonabelian metanilpotent }G.
+\]
+Consequently $3$ is the optimal multiplicative coefficient for this
+class of doubles, already forced by supersoluble metabelian groups.
+The $-1$ is attained by $S_3$. No unrestricted upper bound is inferred.
+
+\section{The character-degree construction}
+ArXiv:2103.14316 is by Akhlaghi, Dolfi and Pacifici, not Casolo.
+Example 1.1 recalls a construction from \cite{ADPS}:
+$P=\prod_{i=1}^n\mathrm{PSL}_2(t_i)$, where $t_i=p_i^{f_i}$ with $p_i>5$
+have one private prime on each side $t_i-1,t_i+1$, and different
+factor-order prime sets meet only in $\{2,3\}$.
+It has $|\rho(P)|=3n+2$, $\sigma(P)=n+2$.
+The explicit parameters $29,67,157,227$ give $(14,6)$.
+
+For odd $t>5$, $\epsilon=(-1)^{(t-1)/2}$, the full double dimension set is
+\[
+ \{1,t,t-1,t+1,(t+\epsilon)/2\}\ \cup\
+ \{(t^2-1)/2,t(t-1),t(t+1),t(t+\epsilon)/2\}.
+\]
+Unipotent centralizers are abelian of order $t$, regular semisimple
+centralizers are cyclic tori, and involution centralizers are dihedral,
+with degrees $1,2$. Their degree-$2$ products already appear as regular
+torus class sizes. This includes all mixing.
+Each factor dimension has at most two private primes. The unipotent
+class size $(t_i^2-1)/2$ has both private torus primes and $2,3$, so
+\[
+ |\rho(\D(P))|=3n+2,\qquad s_D(P)=2n+2.
+\]
+The four explicit factors therefore give $(14,10)$, checked exactly.
+This construction does not kill A619.
+The paper reports a finite computation above $2.999$, not reproduced
+here. Existence of its parameter sets for arbitrarily large $n$,
+and thus its asymptotic ratio $3$, is conditional on an unproved
+number-theoretic assertion, unlike the Casolo--Dolfi limit.
+
+\section{Other families and restricted statements}
+The survival-dependent hunt in twisted and non-group examples is
+unnecessary: the counterexample is an ordinary double, the center
+$Z(\Vec_G)$, and the conjugation equivariantization $(\Vec_G)^G$.
+Tensoring with a pointed modular category preserves $\rho,\sigma$.
+No exhaustive nontrivial-cocycle, $Z(\mathrm{TY})$, or non-group
+integral modular search is claimed in this round.
+
+The supplied equalities are correct. For $p\mid q-1$ prime,
+$D(C_q\rtimes C_p)$ has dimensions $1,p,q$ with multiplicities
+$p,(q^2-1)/p,p(p-1)$, giving $(|\rho|,\sigma)=(2,1)$;
+$(p,q)=(2,3)$ gives $S_3$. For $\mathrm{SU}(3)_3$, the formula
+\[
+ d_{a,b}=\frac{[a+1][b+1][a+b+2]}{[2]},\quad
+ [j]=\frac{\sin(j\pi/6)}{\sin(\pi/6)},\quad a,b\geq0,\ a+b\leq3
+\]
+gives $1^3,2^6,3^1$, again $(2,1)$.
+If $G$ is nilpotent, tensoring prime-power witnesses from its nonabelian
+Sylow factors gives $s_D(G)=|\rho(\D(G))|$.
+If $s_D(G)\leq1$, then $\sigma^*(G)\leq1$, and the class-size prime graph
+has no edges. Its at most two components \cite[Theorem 2.5]{NP}
+give $|\rho(\D(G))|\leq2$.
+
+\section{Literature audit and novelty limits}
+The full texts of \cite{CD}, \cite{ADP}, and \cite{NP} were retrieved
+and read. The 2021 paper states Huppert's character conjectures
+$2\sigma$ for solvable groups and $3\sigma$ in general; Theorem B proves
+the solvable bound $3\sigma$. The degrees $1,3,3,4,5$ of $A_5$ attain
+ratio $3$. This verifies the 2021 results, but does not certify the
+absence of later improvements as of 2026.
+
+Natale--Pacheco Rodr\'iguez \cite{NP} is the directly relevant
+prime-graph reference. Theorem 1.1 bounds components by $3$ for integral
+non-degenerate braided categories and by $2$ in the solvable case.
+Theorem 1.2(ii) gives at most two components and diameter at most $3$
+for non-degenerate group-theoretical categories. Section 8 treats
+twisted doubles, with Proposition 8.3 yielding the untwisted prime-set
+identity. These graph bounds do not control primes in one dimension;
+even a clique need not occur in a single dimension.
+Related abstracts were checked: Dong--Natale \cite{DN} concerns
+almost square-free modular categories; Dong--Natale--Sun \cite{DNS}
+concerns tensor-prime $N$-Ising categories, not prime divisors of
+dimensions. Neither is a $\rho$--$\sigma$ bound.
+
+Crossref and publisher metadata verify Bettio's \cite{B},
+J.~Algebra \textbf{691} (2026), 518--525,
+DOI \texttt{10.1016/j.jalgebra.2025.12.007},
+and its corrigendum \cite{Bc}, J.~Algebra \textbf{702} (2026), 302--304,
+DOI \texttt{10.1016/j.jalgebra.2026.04.019}.
+The mathematical full text was blocked; the public API returned
+metadata, while its FULL view required authentication.
+Thus the input's asserted all-group bound $|\rho^*|\leq3\sigma^*-1$
+is \emph{not independently verified here}.
+If it holds in that scope after correction, Lemma~\ref{rho} makes
+$3$ sharp for all ordinary doubles. This implication is conditional.
+
+Targeted arXiv searches for fusion-category $\rho$--$\sigma$,
+Hopf prime graphs and Dong--Natale work are archived.
+Challenges, irrelevant search results and inaccessible papers were
+not treated as absence evidence. No priority claim is made for
+Lemma~\ref{diagonal} or for transferring these known groups to doubles.
+The counterexample has a complete proof independent of novelty
+and of the inaccessible recent theorem.
+
+\section{Reproduction}
+Run in this directory:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/casolo_dolfi.py
+python scripts/verify_decision.py
+python scripts/psl2_extremal.py
+python scripts/check_equalities.py
+python scripts/audit_artifacts.py
+\end{verbatim}
+The constructor saves concrete actions, certificates, the literal
+example and asymptotic parameters. The independent checker does not
+import it. Results are in \texttt{results/verification.json}.
+Input hashes confirm no input changes or new bytecode in
+\texttt{inputs/}. Downloads, URL/status/date/hash metadata and failed
+attempts are under \texttt{results/literature/}.
+The evidence classification is in \texttt{results/literature\_audit.json}.
+The final message is saved in \texttt{final\_message.txt}.
+The installed MiKTeX compiler timed out after 20 seconds without output.
+The TeX source received environment and reference checks, but no successful
+PDF build is claimed; see \texttt{results/tex\_build.json}.
+
+\begin{thebibliography}{9}
+\bibitem{CD} C. Casolo and S. Dolfi,
+\emph{Conjugacy class lengths of metanilpotent groups},
+Rend. Sem. Mat. Univ. Padova \textbf{96} (1996), 121--130.
+\url{https://www.numdam.org/item/RSMUP_1996__96__121_0/}.
+\bibitem{ADP} Z. Akhlaghi, S. Dolfi and E. Pacifici,
+\emph{On Huppert's Rho-Sigma Conjecture} (2021).
+\url{https://arxiv.org/abs/2103.14316}.
+\bibitem{ADPS} Z. Akhlaghi, S. Dolfi, E. Pacifici and L. Sanus,
+\emph{Bounding the number of vertices in the degree graph of a finite group},
+J. Pure Appl. Algebra \textbf{224} (2020), 725--731.
+Construction/bibliography checked through \cite{ADP}, not separately retrieved.
+\bibitem{NP} S. Natale and E. Pacheco Rodr\'iguez,
+\emph{Graphs attached to simple Frobenius-Perron dimensions of an integral
+fusion category}, arXiv:1403.1247v2 (2014).
+\url{https://arxiv.org/abs/1403.1247}.
+\bibitem{DN} J. Dong and S. Natale,
+\emph{On the classification of almost square-free modular categories},
+arXiv:1612.09112v2 (2017). Abstract checked.
+\url{https://arxiv.org/abs/1612.09112}.
+\bibitem{DNS} J. Dong, S. Natale and H. Sun,
+\emph{A class of prime fusion categories of dimension $2^N$},
+arXiv:1910.07034v2 (2019). Abstract checked.
+\url{https://arxiv.org/abs/1910.07034}.
+\bibitem{B} E. Bettio,
+\emph{Huppert's $\rho-\sigma$ conjecture for conjugacy class sizes},
+J. Algebra \textbf{691} (2026), 518--525. Metadata only.
+\url{https://doi.org/10.1016/j.jalgebra.2025.12.007}.
+\bibitem{Bc} E. Bettio, Corrigendum to \cite{B},
+J. Algebra \textbf{702} (2026), 302--304. Metadata only.
+\url{https://doi.org/10.1016/j.jalgebra.2026.04.019}.
+\end{thebibliography}
+
+\paragraph{Final verdict: KILLED.}
+The integral modular category $\Rep D(G)$ of Section~\ref{explicit}
+has $(|\rho|,\sigma)=(29,13)$, with every mixed dimension covered.
+The Casolo--Dolfi family forces a replacement coefficient of at least
+$3$; coefficient $3$ is sharp for metanilpotent doubles.
+No universal coefficient-$3$ theorem for arbitrary integral modular
+categories is claimed.
+\end{document}

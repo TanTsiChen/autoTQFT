@@ -1,0 +1,127 @@
+{
+  "small_primes": {
+    "q_primality": "proved by verified Pocklington certificate",
+    "scalar_generator_exact_order": 629995062779241584840312
+  },
+  "literal_primes": {
+    "q_primality": "proved by verified Pocklington certificate",
+    "scalar_generator_exact_order": 4439144186825808018122194420974110714119858917759078581079741745889654086131500608861318202028689454753013491894413547420976535382081053855340971431654775315364171314539031918578653162941560566982167005118665697446615260105089409796279574492489734079243605462418741130345949130824784373379176264701488512565746266163954253407535344471050356269707406845032
+  },
+  "small_exhaustion": {
+    "complement_zero_patterns_checked": 262144,
+    "maximum_upper_bound": 13,
+    "witness_dimension": 5039960502233932678722496,
+    "upper_bound_histogram": {
+      "2": 13057,
+      "3": 27660,
+      "4": 16962,
+      "5": 3292,
+      "6": 1263,
+      "7": 792,
+      "8": 924,
+      "9": 792,
+      "10": 495,
+      "11": 220,
+      "12": 98370,
+      "13": 98317
+    },
+    "by_A_element_order": {
+      "1": [
+        [
+          0,
+          12
+        ]
+      ],
+      "2": [
+        [
+          0,
+          4
+        ]
+      ],
+      "4": [
+        [
+          0,
+          2
+        ]
+      ],
+      "8": [
+        [
+          10,
+          1
+        ]
+      ]
+    }
+  },
+  "literal_exhaustion": {
+    "A_elements_checked": 512,
+    "maximum_upper_bound": 114,
+    "type_counts": [
+      {
+        "moved_R": 0,
+        "fixed_N": 24,
+        "bound": 26,
+        "count": 56
+      },
+      {
+        "moved_R": 0,
+        "fixed_N": 48,
+        "bound": 50,
+        "count": 7
+      },
+      {
+        "moved_R": 0,
+        "fixed_N": 112,
+        "bound": 113,
+        "count": 1
+      },
+      {
+        "moved_R": 100,
+        "fixed_N": 12,
+        "bound": 114,
+        "count": 448
+      }
+    ]
+  },
+  "small_group_character_checks": [
+    {
+      "order": 108,
+      "class_sizes": [
+        1,
+        2,
+        4,
+        9,
+        18
+      ],
+      "double_spectrum": {
+        "1": 4,
+        "2": 24,
+        "4": 176,
+        "9": 12,
+        "18": 24
+      },
+      "global_dimension": 11664
+    },
+    {
+      "order": 200,
+      "class_sizes": [
+        1,
+        4,
+        5,
+        8,
+        20,
+        25
+      ],
+      "double_spectrum": {
+        "1": 8,
+        "4": 24,
+        "5": 16,
+        "8": 72,
+        "20": 24,
+        "25": 40
+      },
+      "global_dimension": 40000
+    }
+  ],
+  "inputs_unchanged": true,
+  "status": "all exact checks passed"
+}

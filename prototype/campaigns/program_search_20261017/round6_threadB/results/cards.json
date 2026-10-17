@@ -1,0 +1,355 @@
+{
+  "records": [
+    {
+      "id": "F01",
+      "verdict": "REFUTED",
+      "statement": "v_min(Vec_G^omega) <= ord(omega)",
+      "witness": "Hyperbolic C2^4 anomaly",
+      "data": {
+        "order": 2,
+        "vmin": 4
+      },
+      "categorical_or_physical_inputs": [
+        "Pointed module classification"
+      ]
+    },
+    {
+      "id": "F02",
+      "verdict": "REFUTED",
+      "statement": "v_min is Morita invariant",
+      "witness": "Vec_C4 dualized at C2",
+      "data": {
+        "pointed_C4_ranks": [
+          1,
+          2,
+          4
+        ],
+        "twisted_V4_ranks": [
+          2,
+          2,
+          4
+        ],
+        "phase_counts": [
+          3,
+          3
+        ],
+        "min_vacua": [
+          1,
+          2
+        ],
+        "construction": "Dualize Vec_C4 at its subgroup C2; dual associator is (-1)^(chi*q2*q3)."
+      },
+      "categorical_or_physical_inputs": [
+        "Explicit group-extension Morita duality"
+      ]
+    },
+    {
+      "id": "F03",
+      "verdict": "REFUTED",
+      "statement": "v_min(C tensor D)=v_min(C)*v_min(D)",
+      "witness": "Two anomalous C2 factors",
+      "data": {
+        "actual": 2,
+        "proposed": 4
+      },
+      "categorical_or_physical_inputs": [
+        "Pointed module classification"
+      ]
+    },
+    {
+      "id": "F04",
+      "verdict": "REFUTED",
+      "statement": "v_min(C) >= max_X FPdim(X) for anomalous C",
+      "witness": "Fib tensor Rep(S3)",
+      "data": {
+        "vmin": 2,
+        "largest_dimension": "1+sqrt(5)",
+        "action_matrix": [
+          [
+            "0",
+            "2"
+          ],
+          [
+            "2",
+            "2"
+          ]
+        ]
+      },
+      "categorical_or_physical_inputs": [
+        "Fibonacci category",
+        "Rep(S3) forgetful functor"
+      ]
+    },
+    {
+      "id": "F05",
+      "verdict": "REFUTED",
+      "statement": "v_min equals the FP-dimension field degree for anomalous C",
+      "witness": "Ising",
+      "data": {
+        "field_degree": 2,
+        "vmin": 3,
+        "smaller_nimreps": []
+      },
+      "categorical_or_physical_inputs": [
+        "Ising category"
+      ]
+    },
+    {
+      "id": "F06",
+      "verdict": "REFUTED",
+      "statement": "c >= log_2(v_min)/2",
+      "witness": "Primitive anomalous C5 on a compact boson",
+      "data": {
+        "c": 1,
+        "vmin": 5,
+        "exact_comparison": "2^(2c)=4<5"
+      },
+      "categorical_or_physical_inputs": [
+        "Compact-boson shift symmetry and cyclic anomaly identification"
+      ]
+    },
+    {
+      "id": "F07",
+      "verdict": "REFUTED",
+      "statement": "Delta_g <= c/4 for anomalous C2",
+      "witness": "R=2 compact boson",
+      "data": {
+        "n": 2,
+        "R": "2",
+        "c": 1,
+        "anomaly": 1,
+        "min_vacua": 2,
+        "charged_gap": "1/8",
+        "generator_twisted_gap": "17/32",
+        "gap_product": "17/256"
+      },
+      "categorical_or_physical_inputs": [
+        "Compact-boson shift defects"
+      ]
+    },
+    {
+      "id": "F08",
+      "verdict": "REFUTED",
+      "statement": "Anomaly forces a relevant charged scalar",
+      "witness": "Left root shift of diagonal E8_1",
+      "data": {
+        "c": 8,
+        "roots": 240,
+        "even_roots": 128,
+        "odd_roots": 112,
+        "even_weight_one_states": 136,
+        "odd_weight_one_states": 112,
+        "shift_norm_squared": "1/2",
+        "twist_spin": "1/4",
+        "anomaly_C2": 1,
+        "first_charged_scalar_dimension": 2,
+        "construction": "Full diagonal E8_1 lattice CFT; order-two root shift acts on the left only."
+      },
+      "categorical_or_physical_inputs": [
+        "Even self-dual E8 lattice CFT"
+      ]
+    },
+    {
+      "id": "F09",
+      "verdict": "REFUTED",
+      "statement": "Delta_ch*Delta_g <= c/(2N^2) for primitive cyclic anomaly",
+      "witness": "Three-cycle permutation of a current-free holomorphic c=32 seed",
+      "data": {
+        "seed_c": 32,
+        "seed_min_weight": 2,
+        "N": 3,
+        "c": 96,
+        "seed_weight_one": 0,
+        "seed_weight_two": 139504,
+        "lattice_norm_four_vectors": 146880,
+        "fixed_weight_two": 73968,
+        "twisted_ground_multiplicity": 65536,
+        "twisted_gap": "32/9",
+        "charged_gap": 2,
+        "anomaly": 2,
+        "product": "64/9",
+        "proposed_upper": "16/3",
+        "existence_grade": "CITED_CONSTRUCTION_NOT_REBUILT",
+        "seed": "Holomorphic Z2 orbifold of a rootless even unimodular rank-32 lattice VOA, e.g. BW32.",
+        "dependency": "Lattice existence, holomorphic orbifold theorem, and cyclic permutation twisted-module construction."
+      },
+      "categorical_or_physical_inputs": [
+        "Rootless even unimodular BW32 lattice",
+        "Holomorphic minus-one lattice orbifold",
+        "Cyclic permutation twisted-module construction"
+      ]
+    },
+    {
+      "id": "F10",
+      "verdict": "REFUTED",
+      "statement": "Anomalous Kramers-Wannier self-duality forces a continuous transition",
+      "witness": "Self-dual five-state Potts chain",
+      "data": {
+        "q": 5,
+        "coexisting_vacua": 6,
+        "nimrep": {
+          "p": 5,
+          "minimum_vacua": 6,
+          "two_orbit_solutions": [
+            [
+              1,
+              5,
+              1
+            ],
+            [
+              5,
+              1,
+              1
+            ]
+          ],
+          "nimrep": "regular star with p leaves",
+          "categorical_input": "Standard TY construction"
+        }
+      },
+      "categorical_or_physical_inputs": [
+        "Baxter exact first-order q>4 Potts solution",
+        "Potts duality defect construction"
+      ]
+    },
+    {
+      "id": "F11",
+      "verdict": "REFUTED",
+      "statement": "Gaugeability implies an internal self-duality",
+      "witness": "Half-shift orbifold of the R=1 circle",
+      "data": {
+        "N": 2,
+        "R": 1,
+        "orbifold_R": "1/2",
+        "original_gap": "1/2",
+        "orbifold_gap": "1/8",
+        "selfdual_R_squared": 2,
+        "convention": "Delta_(m,w)=(m^2/R^2+w^2 R^2)/2; shift orbifold R->R/N; T duality R->1/R."
+      },
+      "categorical_or_physical_inputs": [
+        "Circle orbifold radius formula"
+      ]
+    },
+    {
+      "id": "F12",
+      "verdict": "REFUTED",
+      "statement": "TY(A) self-duality forces Delta_ch <= 1/(2|A|)",
+      "witness": "Three Ising factors",
+      "data": {
+        "k": 3,
+        "c": "3/2",
+        "TY_group_order": 8,
+        "duality_dimension_squared": 8,
+        "charged_gap": "1/8",
+        "proposed_upper": "1/16"
+      },
+      "categorical_or_physical_inputs": [
+        "Ising CFT",
+        "Full TY subcategory generated by sigma^tensor_k"
+      ]
+    },
+    {
+      "id": "F13",
+      "verdict": "REFUTED",
+      "statement": "A finite f(C,c) bounds the number of invariant elementary Cardy boundaries",
+      "witness": "Ising times U(1)_(2N), all N",
+      "data": {
+        "c": "3/2",
+        "number": "2N",
+        "N3": {
+          "N": 3,
+          "c": "3/2",
+          "invariant_elementary_Cardy_boundaries": 6,
+          "symmetry": "Ising spin flip, identity on U(1)_(2N)",
+          "neutral_spectator_chiral_rank": 6
+        }
+      },
+      "categorical_or_physical_inputs": [
+        "Cardy construction for the product rational chiral algebra"
+      ]
+    },
+    {
+      "id": "F14",
+      "verdict": "REFUTED",
+      "statement": "A primitive anomaly has a unique minimum-vacuum phase",
+      "witness": "Hyperbolic C2^2 anomaly",
+      "data": {
+        "histogram": {
+          "2": 2,
+          "4": 1
+        },
+        "minimizing_phases": 2
+      },
+      "categorical_or_physical_inputs": [
+        "Pointed module classification"
+      ]
+    },
+    {
+      "id": "F15",
+      "verdict": "REFUTED",
+      "statement": "Every phase vacuum count divides FPdim(C) for integral C",
+      "witness": "Regular Rep(D8) module",
+      "data": {
+        "vacua": 5,
+        "dimension": 8,
+        "anomalous_product_vacua": 10,
+        "anomalous_product_dimension": 16
+      },
+      "categorical_or_physical_inputs": [
+        "Regular representation module",
+        "Anomalous C2 pointed category for the strengthened counterexample"
+      ]
+    },
+    {
+      "id": "F16",
+      "verdict": "REFUTED",
+      "statement": "A CFT attaining c_min(C) has no relevant invariant scalar",
+      "witness": "Fibonacci symmetry in tricritical Ising",
+      "data": {
+        "c": "7/10",
+        "generator": [
+          1,
+          3
+        ],
+        "invariant_field": [
+          2,
+          1
+        ],
+        "invariant_field_dimension": "7/8",
+        "defect_eigenvalue": "1/2 + sqrt(5)/2",
+        "c_min_certificate": "Unitary c<1 Virasoro classification plus complete Ising defect category; cited input."
+      },
+      "categorical_or_physical_inputs": [
+        "Unitary c<1 classification",
+        "Complete Ising defect category",
+        "Minimal-model defect action"
+      ]
+    },
+    {
+      "id": "F17",
+      "verdict": "REFUTED",
+      "statement": "Two coprime phase vacuum counts imply a fiber functor",
+      "witness": "A5 and D4 modules of SU(2)_4",
+      "data": {
+        "C": "SU(2)_4",
+        "vacua": [
+          4,
+          5
+        ],
+        "gcd": 1,
+        "irrational_dimension": "sqrt(3)"
+      },
+      "categorical_or_physical_inputs": [
+        "ADE module realization",
+        "Nonintegral FP dimension obstructs fiber functor"
+      ]
+    }
+  ],
+  "counts": {
+    "REFUTED": 17,
+    "KNOWN": 0,
+    "TRIVIAL": 0,
+    "SURVIVES": 0
+  },
+  "flagship_status": "NO_QUALIFIED_FLAGSHIP; search unresolved",
+  "novelty": "No claim of novelty; external retrieval failed."
+}

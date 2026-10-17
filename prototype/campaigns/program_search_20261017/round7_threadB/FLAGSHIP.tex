@@ -1,0 +1,456 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newcommand{\C}{\mathcal C}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathcal E}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\RT}{\operatorname{RT}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Vec}{\operatorname{Vec}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\MCG}{\operatorname{MCG}}
+\newcommand{\ord}{\operatorname{ord}}
+\title{Round 7, thread B: qualification decision for manifold laws}
+\author{Exact card-search record}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+No flagship qualifies. All seventeen cards in this round have category-level
+counterexamples. The search for a new flagship remains unresolved. This report
+records the two most informative failed candidates, the exact evidence and
+gauntlet limitations, and the other fifteen verdicts. It does not assert a
+surviving conjecture, a new category, or novelty of the resulting exclusions.
+The strongest exclusions are an unbounded magnetic-condensation amplification
+on a fixed lens space at fixed condensate dimension, and strictly positive
+Seifert invariants approaching zero in a fixed weakly integral theory.
+\end{abstract}
+
+\section{Conventions and qualification criteria}
+Let $\C$ be a unitary modular tensor category, with simple quantum dimensions
+$d_i>0$ and total quantum dimension
+\[
+ D_\C=\sqrt{\sum_i d_i^2}.
+\]
+Use the connected normalization
+\[
+ Z_\C(S^3)=D_\C^{-1},\qquad Z_\C(S^2\times S^1)=1,
+ \qquad Z_\C(T^3)=\rank(\C).
+\]
+In particular, the brief's assertion that $Z(S^2\times S^1)$ is the rank is
+not used: the rank is the $T^3$ invariant. Put $W_\C(M)=D_\C Z_\C(M)$.
+For the untwisted double $\C=Z(\Vec_G)$,
+\begin{equation}\label{eq:DW}
+ D_\C=|G|,\qquad W_\C(M)=|\Hom(\pi_1(M),G)|.
+\end{equation}
+All manifolds in the closed-manifold cards are connected, oriented, and closed.
+Mapping tori use the canonical anomaly-free lift for centers, so
+$Z(M_f)=\Tr\rho(f)$. Absolute-value surgery calculations discard only framing
+phases; they do not discard nontrivial summand phases.
+
+For a spherical fusion input $\F$, use the standard identity
+$\TV_\F=\RT_{Z(\F)}$ \cite{TV,Balsam}. If $\F$ itself is unitary modular,
+$\TV_\F(M)=|\RT_\F(M)|^2$. The symbol $D_{Z(\F)}$ therefore equals
+$\FPdim(\F)$, not its square root. Representation categories and wall
+categories are used through their centers, not treated as modular when they
+are not. No closed-manifold invariant is assigned to a bare fusion ring.
+
+Integral means that every simple FP dimension is an integer. Weakly integral
+means that the global FP dimension is an integer. The Ising center below is
+weakly integral but not integral. Twisted group doubles are integral.
+
+The supplied files contain 152 explicitly marked guess formulations, extracted
+into \texttt{results/prior\_card\_index.json}; both later refutations and the
+budget exemplar were also inspected. This is a count of supplied formulations,
+not a claim to have recovered every card mentioned in the brief. A419, A619,
+the refuted A13 and C15, and the prior lens-phase boundary diagnostics were
+excluded. The basic Heegaard bound, Verlinde formula, lens formulas, congruence
+theorem, and known property-F results were used as background, not promoted
+as candidate flagships.
+
+\section{Best failed amplitude candidate: magnetic condensation}
+\subsection{Statement and provenance}
+Card B716 guessed that a connected etale algebra $A$ of dimension $a$ in $\C$,
+with local child $\E=\C_A^0$, satisfies
+\begin{equation}\label{eq:failedamp}
+ |W_\E(M)|\leq a\,|W_\C(M)|
+ \qquad\hbox{for every closed connected }M.
+\end{equation}
+This was motivated by exact electric condensation: for $H\leq G$,
+$\Hom(\pi_1 M,H)$ injects into $\Hom(\pi_1 M,G)$, so the stronger inequality
+$W_{D(H)}\leq W_{D(G)}$ holds. This subgroup argument is elementary and is
+not claimed as new. The candidate concerned its extension to general
+categorical condensation, including magnetic quotients.
+
+For $G=Q_8$, $N=Z(Q_8)=C_2$, and $M=\mathbb{RP}^3$, magnetic condensation
+by $\mathbb C[N]$ gives $D(C_2^2)$, and the raw counts change from 2 to 4.
+Thus $a=2$ attains equality in the proposed inequality at its first test.
+The subgroup/quotient condensation identifications are standard background
+and were already supplied in the round-4 B ledger.
+
+\subsection{Exact counterexample and unbounded family}
+Let $G_k=Q_8^k$ and let $N$ be the diagonal central subgroup
+$\{(1,\ldots,1),(-1,\ldots,-1)\}$, of order two. The algebra $\mathbb C[N]$
+is connected etale in $D(G_k)$ and has local child $D(G_k/N)$. In $Q_8$,
+two elements square to $1$ and six square to $-1$. Consequently
+\begin{align}
+ W_{D(G_k)}(\mathbb{RP}^3)&=2^k,\\
+ W_{D(G_k/N)}(\mathbb{RP}^3)&=\frac{2^k+6^k}{2},\\
+ \frac{W_{D(G_k/N)}(\mathbb{RP}^3)}{W_{D(G_k)}(\mathbb{RP}^3)}
+ &=\frac{1+3^k}{2}.\label{eq:magratio}
+\end{align}
+Indeed, $(xN)^2=N$ exactly when $x^2\in N$. All coordinates must then
+square to $1$, or all must square to $-1$; division by $|N|$ counts cosets.
+This is an all-$k$ identity, not a numerical extrapolation.
+
+At $k=2$, the parent group has order 64, the quotient has order 32, and
+the two raw counts are 4 and 20. Thus $20>2\cdot4$. The script constructs
+the quotient multiplication and counts its roots independently of
+\eqref{eq:magratio}. Since the ratio tends to infinity with $a=2$ fixed,
+\emph{no finite function of condensate dimension alone} bounds this
+amplification, even on the fixed prime manifold $\mathbb{RP}^3$.
+
+There is also a fixed-group obstruction: for $G=Q_8$ and the connected sum
+of $m$ copies of $\mathbb{RP}^3$, the parent and child counts are $2^m$ and
+$4^m$. This uses the usual connected-sum multiplication of $W$ and already
+violates \eqref{eq:failedamp} at $m=2$.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Test & Parent $W$ & Child $W$ & Conclusion\\
+\midrule
+Electric $H\leq G$, arbitrary $M$ & $|\Hom(\pi_1M,G)|$ & $|\Hom(\pi_1M,H)|$ & Stronger bound holds\\
+$Q_8\to C_2^2$, $\mathbb{RP}^3$ & 2 & 4 & Equality, $a=2$\\
+$Q_8^2\to Q_8^2/N$, $\mathbb{RP}^3$ & 4 & 20 & Refutation\\
+$Q_8^k\to Q_8^k/N$, $\mathbb{RP}^3$ & $2^k$ & $(2^k+6^k)/2$ & Ratio $\sim3^k/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Qualification, consequences, and open case}
+\textbf{Verdict: REFUTED.} The first open test after the equality case is
+already closed by $k=2$. There is no smallest open case of the universal
+claim. The all-$k$ exclusion is a quick group-theoretical consequence of
+standard condensation, and therefore does not meet the flagship novelty or
+nontriviality requirements. A proof of the original claim cannot connect to
+an open problem because the claim is false. A future amplitude law would
+need data that control lifting of flat bundles, the actual condensate, or
+topological complexity; no such replacement is proposed here.
+
+This does not refute the usual dimension-decrease law for condensation,
+electric monotonicity, or a law restricted to a suitably specified family.
+It does not use wall fusion multiplicities or reproduce A13's fixed-genus
+growth ratio. It uses positive integer DW counts, so cancellations cannot
+explain away the failure.
+
+\section{Best failed arithmetic candidate: a nonzero Seifert floor}
+\subsection{Statement and provenance}
+Card B709 guessed that for weakly integral unitary fusion $\F$ and a
+closed Seifert manifold $M$,
+\begin{equation}\label{eq:floor}
+ \TV_\F(M)\ne0\quad\Longrightarrow\quad
+ |\TV_\F(M)|\geq\TV_\F(S^3)=\frac1{\FPdim(\F)}.
+\end{equation}
+For every untwisted finite-group theory this follows immediately from the
+positive integer in \eqref{eq:DW}; the sphere is an equality case. This
+all-group laboratory is stronger than a finite enumeration but tests only
+untwisted gauge theories. It does not test general categorical interference.
+
+\subsection{Exact Ising counterexample}
+Take $\F=SU(2)_2$ with
+\[
+ S=\frac12\begin{pmatrix}1&\sqrt2&1\\\sqrt2&0&-\sqrt2\\1&-\sqrt2&1\end{pmatrix},
+ \qquad T=\operatorname{diag}(1,e^{3\pi i/8},-1),
+ \qquad \FPdim(\F)=4.
+\]
+Already the lens space $\mathbb{RP}^3=L(2,1)$ gives
+\begin{equation}
+ \TV_\F(\mathbb{RP}^3)=|(ST^2S)_{00}|^2
+ =\frac{2-\sqrt2}{4}<\frac14.
+\end{equation}
+This is a categorified, exact violation. The two Ising fusion-category
+choices should not be silently identified: the displayed $SU(2)_2$ data
+specify the input used in the calculation.
+
+For a star surgery diagram with central framing $b$ and $r$ leaves of
+framings $a_1,\ldots,a_r$, the standard formula in our normalization is,
+up to a unit-modulus anomaly factor,
+\begin{equation}\label{eq:star}
+ \RT_\F(M)=\sum_j S_{0j}^{\,2-r}\theta_j^b
+          \prod_{\ell=1}^r(ST^{a_\ell}S)_{j0}.
+\end{equation}
+This is a specialization of the surgery formula, not a new identity
+\cite{Hansen}. For $b=0$, one leaf 8, and $r-1$ leaves 6, put $z=e^{\pi i/4}$.
+The vacuum and $\sigma$ summands vanish; the $\psi$ summand gives
+\begin{align}
+ \RT_\F(M_r)&\doteq\frac{(1-z)^{r-1}}2,\\
+ \TV_\F(M_r)&=\frac{(2-\sqrt2)^{r-1}}4>0.\label{eq:seifertdecay}
+\end{align}
+Here $\doteq$ means equality up to the framing phase.
+For $r\geq2$, the surgery determinant gives
+\[
+ |H_1(M_r;\mathbb Z)|=2(4r-1)6^{r-2}.
+\]
+For $r\geq3$ the Seifert base orbifold is hyperbolic; these are irreducible
+Seifert rational homology spheres. Since $0<2-\sqrt2<1$, their strictly
+positive invariants tend to zero at \emph{fixed} $\F$.
+Thus no positive floor depending only on this category can hold on all
+prime Seifert manifolds. The genus/complexity is allowed to grow.
+
+At $r=3$, $|H_1|=132$ and
+\[
+ \TV_\F(M_3)=\frac{3-2\sqrt2}{2},\qquad
+ W_{Z(\F)}(M_3)=6-4\sqrt2<1.
+\]
+Direct $3\times3$ matrix multiplication checks the simplified formula;
+the minimal polynomial of this TV value is $4x^2-12x+1$.
+Deligne products give the independent all-$k$ check
+$W_{Z(\F^{\boxtimes k})}(M_3)=(6-4\sqrt2)^k$.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Test & Exact invariant & Floor verdict\\
+\midrule
+Untwisted DW, arbitrary $G,M$ & $|\Hom(\pi_1M,G)|/|G|$ & Pass, sphere equality\\
+$SU(2)_2$, $\mathbb{RP}^3$ & $(2-\sqrt2)/4$ & Refuted\\
+$SU(2)_2$, star $(0;8,6,6)$ & $(3-2\sqrt2)/2$ & Refuted\\
+$SU(2)_2$, $M_r$ & $(2-\sqrt2)^{r-1}/4$ & Tends to zero\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Qualification, consequences, and open case}
+\textbf{Verdict: REFUTED.} There is no smallest open case: a rank-three
+fusion input and the simplest nontrivial lens space suffice. The family
+\eqref{eq:seifertdecay} is a short specialization of a known formula and
+is not claimed as new. It does not settle property F: finite images at
+each fixed genus do not provide a uniform positive lower bound as genus
+or manifold complexity grows. It does not settle volume/growth conjectures,
+whose level-asymptotic regimes differ from this fixed-level calculation.
+The integral-only version is not silently promoted; it was not separately
+drawn or cleared through a new gauntlet.
+
+\section{Complete card register}
+Every line below is REFUTED; \texttt{CARDS.md} gives each precise statement,
+first case, exact test, and provenance. All witnesses are category-level.
+\begin{longtable}{p{.09\textwidth}p{.41\textwidth}p{.42\textwidth}}
+\toprule Card & Guess & Exact obstruction\\\midrule\endhead
+B701 & Replace Heegaard genus by the generator count of finite $H_1$ &
+Poincare sphere into $A_5$: $W=121>1$.\\
+B702 & Absolute lens invariant is independent of $q$ &
+Fibonacci squared norms at $L(5,1),L(5,2)$ are $1,0$.\\
+B703 & All lens values determine all torus-bundle values &
+$C_4^2,Q_8\times C_2$ have equal lens counts; $Z(T^3)=256,88$.\\
+B704 & Hyperbolic $H_1=\mathbb Z$ bundles have $|Z|=1$ &
+$A=\left(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\right)$ into $D_{10}$ gives $Z=3$; into $C_{11}:C_5$ gives 5.\\
+B705 & Mapping-torus fiber covers increase $|Z|$ &
+Double semion: Dehn-twist traces $2,0$.\\
+B706 & $|Z(M_{f^n})|\leq|Z(M_f)|^n$ &
+$D(C_2)$, order-three $A$: traces $1,4$ at $A,A^3$.\\
+B707 & Primitive trace counts are nonnegative integers &
+Double semion: $(Z(M_{T^2})-Z(M_T))/2=-1$.\\
+B708 & Physical dimensions select the largest Galois modulus &
+Twisted $D(C_{11}:C_5)$: $11\sqrt5-10$ versus $-11\sqrt5-10$.\\
+B709 & Nonzero Seifert TV has the sphere floor &
+$SU(2)_2$: $(2-\sqrt2)/4<1/4$ on $\mathbb{RP}^3$.\\
+B710 & Higher-genus kernel is homological congruence &
+$D(S_3)$ separating twist: trace $89<116$, nine 3-cycles.\\
+B711 & Prime category implies genus-two irreducibility &
+Pointed $C_3$: parity splits dimension 9 into $5+4$.\\
+B712 & Prime-power global dimension gives solvable images &
+$D(C_2)$ at genus two: $Sp(4,2)\cong S_6$.\\
+B713 & Heegaard-bound saturation identifies $\#^g(S^2\times S^1)$ &
+$D(C_2)$ on $\mathbb{RP}^3$: genus one, $Z=1$.\\
+B714 & Uncolored geometry spans all ground states &
+$D(C_3)$ torus: automorphism-invariant span has dimension at most 5, space dimension 9.\\
+B715 & Finite-gauge cobordism states have flat Schmidt spectrum &
+$D(S_3)$ pants $\times S^1$: weights $36^2,9^4,4^2$ (multiplicity notation).\\
+B716 & Condensate dimension bounds $W$ amplification &
+Diagonal $C_2\leq Q_8^2$: $W$ changes from 4 to 20.\\
+B717 & Twist order bounds every image-element order &
+$D(C_2)$ has twist order 2 and a torus image element of order 3.\\
+\bottomrule
+\end{longtable}
+
+For B708, the quotient-sector counts for fifth roots in $C_{11}:C_5$ are
+$(1,11,11,11,11)$. Inflation of a primitive $C_5$ cocycle weights sector $a$
+by $\zeta_5^{a^2}$, giving
+$W=1+11\sum_{a=1}^4\zeta_5^{a^2}=11\sqrt5-10$.
+The automorphism $\zeta_5\mapsto\zeta_5^2$ fixes all dimensions and changes
+the squared modulus by $440\sqrt5>0$. This is an integral twisted-double
+counterexample, not a dimension-field artifact of a nonunitary category.
+
+For B710, independent direct hom-counting gives 534 homomorphisms from the
+mapping-torus group into $S_3$, agreeing with $6\cdot89$. The underlying
+obstruction is covered by Fjelstad--Fuchs, Theorem 3.8(ii); their Appendix
+A.4.1 also gives the genus-two dimension 116 \cite{FF}. This result is
+therefore explicitly not claimed as new.
+
+For B715 the normalized eigenvalues are $9/29$ twice, $9/116$ four times,
+and $1/29$ twice, with purity $737/3364\ne1/8$. The pants tensor is the
+fusion tensor; local $S$ transformations give coefficients $1/S_{0i}$.
+This is standard background, consistent with the treatment in \cite{Ent}.
+No claim is made that uncolored states exhaust constructions with inserted
+Wilson lines.
+
+\section{Gauntlet and high-power audit}
+\textbf{No card receives SURVIVES.} The table records completed work and
+explicit gaps, not a certification of an untested general conjecture.
+\begin{longtable}{p{.24\textwidth}p{.41\textwidth}p{.27\textwidth}}
+\toprule Family & Actual evidence & Limitation\\\midrule\endhead
+Small groups & 159 named records of order at most 60; all abelian types;
+lens roots for $p=1,\ldots,60$, class counts, double ranks & Not all nonabelian
+SmallGroups types. Presentations may be isomorphic.\\
+Required named groups & $S_n$ through 6, $A_4,A_5$, $SL(2,3)$, $PSL(2,7)$,
+dihedral orders 6--60, dicyclic orders 8--60 & Selected mapping tori and
+Seifert tests, not every invariant on every group.\\
+Affine and extraspecial & $AGL(1,q)$ for $q=2,3,4,5,7,8,9,11,13$;
+extraspecial orders $8,27,32,125,243$; $C_{11}:C_5$ & No general Lie-type or
+sporadic table enumeration.\\
+$\operatorname{Rep}(G)$ & Morita equivalence identifies its TV with
+untwisted DW for $G$ & No modular structure asserted on $\operatorname{Rep}(G)$.\\
+Twisted doubles & Double semion; inflated primitive $C_5$ class on $C_{11}:C_5$ &
+Not arbitrary cocycles.\\
+Electric / magnetic & All-group inclusion proof; actual quotient tables for
+$Q_8,Q_8^2$; all-$k$ diagonal quotient formula & No universal bound remains
+to clear.\\
+Sequential condensation & In untwisted DW, subgroup followed by permitted
+normal quotient; the magnetic stage already fails & No independent exhaustive
+chain census.\\
+Walls $(\Vec_G)^H$ & Inner-action crossed product $G\rtimes H\cong G\times H$;
+center gives $Z_G(M)Z_H(M)$, also for doubly transitive actions & Structural
+TV identity, not wall fusion tables.\\
+Products & Exact multiplicativity; B706 amplification $4^k$, B709 decay
+$(6-4\sqrt2)^k$ & Formulas for all $k$.\\
+Fiber products & Common-parity $S_3$ fibers, all-$k$ sector formulas below &
+One explicit family, not arbitrary fibers.\\
+Non-group categories & Exact Fibonacci and $SU(2)_2$ & No Haagerup, extended
+Haagerup, Asaeda--Haagerup, or broader near-group audit.\\
+\bottomrule
+\end{longtable}
+
+There are 167 group records in total. The missing exhaustive and exotic
+checks are not disguised as passes. A single realized counterexample ends
+a universal card; it does not require all remaining families to be computed.
+Had a card remained eligible for SURVIVES, these gaps would have prevented
+that verdict without further work.
+
+\subsection{True fiber products, separate from diagonal quotients}
+Let
+\[
+ K_k=S_3\mathop{\times}_{C_2}\cdots\mathop{\times}_{C_2}S_3,
+ \qquad |K_k|=2\cdot3^k,
+\]
+using the sign map. For a torus-bundle presentation, let $n_s$ be the
+number of homomorphisms into $S_3$ with specified parity pattern on the
+three generators. Equality of those quotient maps gives
+\begin{equation}\label{eq:fibers}
+ Z_{D(K_k)}(M)=\frac{\sum_s n_s^k}{2\cdot3^k}.
+\end{equation}
+For $A=\left(\begin{smallmatrix}0&-1\\1&-1\end{smallmatrix}\right)$,
+the nonzero sectors are 9 and 3. For $A^3=I$, they are 27 once and 3 seven
+times. For a Dehn twist, they are 9 once and 3 three times. Therefore
+\[
+ Z(M_A)=\frac{3^k+1}{2},\qquad Z(T^3)=\frac{9^k+7}{2},\qquad
+ Z(M_T)=\frac{3^k+3}{2}.
+\]
+The cover trace ratio grows as $3^k$. Nevertheless this fiber family
+\emph{passes} B706 for $k\geq2$ and attains equality at $k=1$:
+writing $x=3^k\geq3$,
+\[
+ (x+1)^3-4(x^2+7)=(x-3)(x^2+2x+9)\geq0.
+\]
+Its ratio $Z(T^3)/Z(M_A)^3$ tends to zero. The actual B706 counterexamples
+are the direct products $C_2^k$, with trace values $1,4^k$. Keeping these
+two constructions distinct avoids precisely the sum-versus-power error
+that made earlier fiber-product gauntlets important.
+
+\section{Literature check, computation, and non-claims}
+The literature check was targeted, not exhaustive. It used Crossref metadata
+queries and direct primary-source retrieval. Five primary PDFs were retrieved
+and converted to text: Hansen, Fjelstad--Fuchs, Turaev--Virelizier, Funar,
+and Salton--Swingle--Walter. Selected inspected passages include Hansen's
+surgery/Seifert formulas, Fjelstad--Fuchs Theorem 3.8 and the $S_3$ genus-two
+appendix, the TV/center theorem, Funar Theorem 1.1, and the pants tensor in
+the entanglement paper. These are successful source checks, not an assertion
+that every page was read.
+
+Funar already gives infinitely many nonhomeomorphic SOL torus bundles with
+equal TV invariants for every spherical fusion category \cite{Funar}. That
+known universal non-distinguishability result was not redrawn as a card.
+Likewise, the nontrivial Torelli action is known background for interpreting
+B710, not a new counterexample theorem.
+
+The logs also retain failed checks: eight of the eleven batched Crossref
+queries returned HTTP 429; some successful query matches were irrelevant;
+Google supplied a redirect-only page; DuckDuckGo supplied a challenge; the
+arXiv API probe was rate-limited; the Dijkgraaf--Witten DOI page supplied a
+client challenge. One initially mistyped arXiv ID was unrelated and was
+discarded as a citation. The Balsam source was verified to be Part II, not
+Part III. These limitations preclude any exhaustive novelty assertion.
+No candidate is called new.
+
+The exact code is \texttt{scripts/manifold\_corpus.py}; the network retrieval
+code is \texttt{scripts/literature\_check.py}. All testing uses
+\texttt{instrMCPdev} and \texttt{python}. Group arithmetic uses integer
+multiplication tables, integer hom-counts, and fractions. Small algebraic
+identities are certified with SymPy. Associativity is replayed on all triples
+for the main corpus records of order at most 168; larger group constructions
+are explicit but not subjected to that cubic replay. No floating-point
+comparison determines a verdict. Published category constructions and the
+RT/DW/TV formulas are cited mathematical inputs, not consequences of
+building the tables. There is no new $F$-symbol construction or Lean proof.
+
+The results distinguish normalized partition functions from Hilbert-space
+dimensions, category-level evidence from N-only data, and computed examples
+from structural all-group arguments. No exceptional-category coverage,
+full small-group census, modular-data obstruction, or universal gauntlet
+clearance is claimed. These failures settle none of property F,
+rank-finiteness, quantum-volume conjectures, or any remaining manifold
+distinguishability problem. There is no smallest open case of a surviving
+flagship because there is no surviving flagship.
+
+\begin{thebibliography}{99}
+\bibitem{DW} R. Dijkgraaf and E. Witten,
+\emph{Topological gauge theories and group cohomology},
+Commun. Math. Phys. 129 (1990), 393--429.
+\href{https://doi.org/10.1007/BF02096988}{doi:10.1007/BF02096988}.
+\bibitem{FQ} D. S. Freed and F. Quinn,
+\emph{Chern--Simons theory with finite gauge group},
+Commun. Math. Phys. 156 (1993), 435--472. Used as standard background;
+no full-text retrieval of this source was completed here.
+\bibitem{Hansen} S. K. Hansen,
+\emph{Reshetikhin--Turaev invariants of Seifert 3-manifolds and a rational
+surgery formula}, Algebr. Geom. Topol. 1 (2001), 627--686.
+\href{https://doi.org/10.2140/agt.2001.1.627}{doi:10.2140/agt.2001.1.627}.
+\bibitem{TV} V. Turaev and A. Virelizier,
+\emph{On two approaches to 3-dimensional TQFTs},
+\href{https://arxiv.org/abs/1006.3501}{arXiv:1006.3501}.
+\bibitem{Balsam} B. Balsam,
+\emph{Turaev--Viro invariants as an extended TQFT II},
+\href{https://arxiv.org/abs/1010.1222}{arXiv:1010.1222}.
+\bibitem{FF} J. Fjelstad and J. Fuchs,
+\emph{Mapping class group representations from Drinfeld doubles of finite groups},
+\href{https://arxiv.org/abs/1506.03263}{arXiv:1506.03263}.
+\bibitem{ERW} P. Etingof, E. C. Rowell, and S. Witherspoon,
+\emph{Braid group representations from twisted quantum doubles of finite groups},
+Pacific J. Math. 234 (2008), 33--41.
+\href{https://doi.org/10.2140/pjm.2008.234.33}{doi:10.2140/pjm.2008.234.33}.
+Metadata retrieved; used only for the known finite-braid-image background.
+\bibitem{Ent} G. Salton, B. Swingle, and M. Walter,
+\emph{Entanglement from Topology in Chern--Simons Theory},
+\href{https://arxiv.org/abs/1611.01516}{arXiv:1611.01516}.
+\bibitem{Funar} L. Funar,
+\emph{Torus bundles not distinguished by TQFT invariants},
+\href{https://arxiv.org/abs/1101.0509}{arXiv:1101.0509}.
+\end{thebibliography}
+\end{document}

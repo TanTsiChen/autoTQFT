@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "environment": "instrMCPdev",
+  "python": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "input_hashes_verified": 24,
+  "caveats": [
+    "Categorical/VOA construction inputs are cited, not generated.",
+    "No exhaustive nonabelian SmallGroups census.",
+    "No SURVIVES verdict or novelty certification follows from these arithmetic checks."
+  ]
+}

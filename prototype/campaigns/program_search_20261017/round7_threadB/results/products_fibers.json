@@ -1,0 +1,91 @@
+{
+  "connected_sum_magnetic_failure": {
+    "G": "Q8",
+    "G_over_N": "C2^2",
+    "M": "connected sum of m copies of RP3",
+    "W_child": "4^m",
+    "W_parent": "2^m",
+    "ratio": "2^m"
+  },
+  "diagonal_magnetic_failure": {
+    "G": "Q8^k",
+    "M": "RP3",
+    "N": "diagonal central C2",
+    "W_child_over_W_parent": "(1+3^k)/2",
+    "algebra_dimension": 2,
+    "asymptotic_ratio": "3^k/2"
+  },
+  "direct_product_cover_failure": {
+    "G": "C2^k",
+    "Z_A": "1",
+    "Z_A_cubed": "4^k"
+  },
+  "fiber_group": "G_k = S3 x_C2 ... x_C2 S3; |G_k|=2*3^k",
+  "fiber_torus_bundles": {
+    "A": {
+      "Z_at_k": {
+        "1": "2",
+        "100": "257688760366005665518230564882810636351053761001",
+        "2": "5",
+        "25": "423644304722",
+        "5": "122"
+      },
+      "all_k_formula": "sum(sector_count^k)/(2*3^k)",
+      "dominant_sector_count": 9,
+      "nonzero_sector_histogram": {
+        "3": 1,
+        "9": 1
+      },
+      "sectors": {
+        "000": 9,
+        "001": 3
+      }
+    },
+    "A_cubed": {
+      "Z_at_k": {
+        "1": "8",
+        "100": "132806994437937384669390661017889813414616726326697247987287480869546245450651091497192349522004",
+        "2": "44",
+        "25": "358948993845926294385128",
+        "5": "29528"
+      },
+      "all_k_formula": "sum(sector_count^k)/(2*3^k)",
+      "dominant_sector_count": 27,
+      "nonzero_sector_histogram": {
+        "3": 7,
+        "27": 1
+      },
+      "sectors": {
+        "000": 27,
+        "001": 3,
+        "010": 3,
+        "011": 3,
+        "100": 3,
+        "101": 3,
+        "110": 3,
+        "111": 3
+      }
+    },
+    "Dehn_twist": {
+      "Z_at_k": {
+        "1": "3",
+        "100": "257688760366005665518230564882810636351053761002",
+        "2": "6",
+        "25": "423644304723",
+        "5": "123"
+      },
+      "all_k_formula": "sum(sector_count^k)/(2*3^k)",
+      "dominant_sector_count": 9,
+      "nonzero_sector_histogram": {
+        "3": 3,
+        "9": 1
+      },
+      "sectors": {
+        "000": 9,
+        "001": 3,
+        "010": 3,
+        "011": 3
+      }
+    }
+  }
+}

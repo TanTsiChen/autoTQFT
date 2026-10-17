@@ -1,0 +1,13 @@
+KILLED. An explicit supersoluble metabelian group G gives an integral modular category Rep D(G) with |rho|=29 and sigma=13: 29>26.
+
+G=(R x C_q^12) semidirect (C_8^2 x C_Q), where R uses the 15 primes from 3 through 53, Q is the product of the 12 primes from 59 through 107, and q=48Q+1=3779970376675449509041873. The exact action is specified in A619_DECISION.tex and results/counterexample.json.
+
+The decisive lemma proves that for these diagonal coprime abelian semidirect products, the set of double dimensions equals the set of conjugacy-class sizes, including every mixed centralizer-character product. A second proof bounds the mixed supports using centralizer Sylow subgroups.
+
+The literal Casolo–Dolfi example gives 289/114. Their full family has double ratios tending to 3 unconditionally, so no universal replacement coefficient below 3 works. Coefficient 3 is sharp for metanilpotent doubles. The PSL2 character-degree example instead gives double invariants (14,10).
+
+Independent verification passed in instrMCPdev: all 262,144 complement zero-pattern types, an explicit dimension attaining 13 primes, deterministic Pocklington certificates, and complete double spectra for two small control groups. Inputs are unchanged.
+
+Natale–Pacheco Rodriguez's prime-graph results were checked. The recent all-group class-size bound has a 2026 corrigendum whose mathematical text was inaccessible, so its corrected universal statement is not assumed.
+
+Deliverables: A619_DECISION.tex, README.txt, scripts/, and results/. The TeX source passed reference/environment checks; the local PDF compiler timed out, so no successful PDF build is claimed.

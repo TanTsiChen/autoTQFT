@@ -1,0 +1,762 @@
+[
+  {
+    "guess": "rank(C_A^0) <= rank(C)\n**Smallest case / first cheap test.** SO(9)_2 -> pointed Z9: 9 > 8\n**Verdict.** SO(9)_2 -> pointed Z9: 9 > 8\n**Literature.** Standard metaplectic gauging and ADE data\n**Limits.**",
+    "heading": "## A01 \u2014 Rank monotonicity \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "rank(C_A) <= rank(C)\n**Smallest case / first cheap test.** SO(7)_2 -> pointed Z7: 8 > 7\n**Verdict.** SO(7)_2 -> pointed Z7: 8 > 7\n**Literature.** Standard metaplectic gauging and ADE data\n**Limits.**",
+    "heading": "## A02 \u2014 Boundary-sector monotonicity \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "For nontrivial A, confined rank >= local rank\n**Smallest case / first cheap test.** SU(2)_4: confined 1 < local 3\n**Verdict.** SU(2)_4: confined 1 < local 3\n**Literature.** Standard metaplectic gauging and ADE data\n**Limits.**",
+    "heading": "## A03 \u2014 Confinement compensates deconfinement \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "For a connected \u00e9tale A in modular C, rank(C_A)=trace(bb^t), where b is local branching.\n**Smallest case / first cheap test.** SU(2)_4: trace 4, module rank 4\n**Verdict.** The standard type-I modular-invariant / alpha-induction trace identity.\n**Literature.** B\u00f6ckenhauer\u2013Evans\u2013Kawahigashi; alpha induction and type-I modular invariants\n**Limits.** Only explicitly reconstructed local branching / Lagrangian vectors tested.",
+    "heading": "## A04 \u2014 Branching trace law \u2014 KNOWN",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "Every connected \u00e9tale algebra is multiplicity-free as an object.\n**Smallest case / first cheap test.** Electric Lagrangian in D(S3)\n**Verdict.** A=1 + sign + 2 standard in D(S3) is connected \u00e9tale and Lagrangian.\n**Literature.** Canonical induction algebra in a Drinfeld centre\n**Limits.**",
+    "heading": "## A05 \u2014 Multiplicity-free condensate \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "The number of equivalence classes of gapped boundaries is <= rank(C).\n**Smallest case / first cheap test.** Four toric-code layers\n**Verdict.** 270 Lagrangian subgroups > bulk rank 256.\n**Literature.** Pointed braided algebras correspond to Lagrangian subgroups; exact quadratic-space enumeration\n**Limits.** Enumeration counts boundary types without quotienting by bulk autoequivalences.",
+    "heading": "## A06 \u2014 Boundary count bounded by bulk rank \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "c=0 mod 8 implies a gapped boundary.\n**Smallest case / first cheap test.** Pointed Z5 with q(a)=exp(2*pi*i*a\u00b2/5)\n**Verdict.** Pointed algebra dimensions are integers, whereas a Lagrangian would have dimension sqrt(5).\n**Literature.** Finite quadratic Gauss sums; dimension of a Lagrangian\n**Limits.**",
+    "heading": "## A07 \u2014 Thermal Hall sufficiency \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "xi_n=1 for every n coprime to ord(T) implies a Lagrangian algebra.\n**Smallest case / first cheap test.** Fibonacci^20\n**Verdict.** All four higher phases become 1 after 20 copies, but Fibonacci has infinite Witt order.\n**Literature.** DMNO, Witt group, property-S / Fibonacci infinite order; Ng\u2013Schopieray\u2013Wang higher Gauss sums\n**Limits.** No algebra was searched for on 2^20 simples; nonexistence uses the cited categorical theorem.",
+    "heading": "## A08 \u2014 Higher-charge sufficiency without integrality \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "Every connected \u00e9tale algebra in a unitary modular category has integer FP dimension.\n**Smallest case / first cheap test.** SU(2)_10 E6 algebra\n**Verdict.** FPdim(0+6)=3+sqrt(3), nonintegral.\n**Literature.** ADE E6 conformal embedding\n**Limits.** Each tested scalar is reduced in its exact cyclotomic field; product entries are explicitly unclassified, not treated as failures.",
+    "heading": "## A09 \u2014 Integral condensation cost \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "For unitary C and A, gamma(C)-gamma(C_A^0)=log FPdim(A), gamma=log sqrt(FPdim C).\n**Smallest case / first cheap test.** Toric code -> Vec: log 2\n**Verdict.** Immediate from the local-module dimension theorem.\n**Literature.** DMNO / standard local-module FP-dimension formula\n**Limits.** Dimension identities are checked when generating raw WZW data; copied/derived entries are labelled in corpus provenance.",
+    "heading": "## A10 \u2014 Topological entropy cost \u2014 KNOWN",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "A faithful anomaly-free G gauging multiplies global FP dimension by |G|\u00b2.\n**Smallest case / first cheap test.** Vec gauged by C2 -> D(C2), dimension 4\n**Verdict.** Faithful G extension contributes |G| and equivariantization another |G|.\n**Literature.** Standard G-crossed extension and equivariantization dimension formulas\n**Limits.**",
+    "heading": "## A11 \u2014 Gauging dimension amplification \u2014 KNOWN",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "Z_2(C_A^0) <= Z_2(C)\n**Smallest case / first cheap test.** SO(17)_2: 289 > 280\n**Verdict.** SO(17)_2: 289 > 280\n**Literature.** Standard metaplectic gauging and ADE data\n**Limits.**",
+    "heading": "## A12 \u2014 Genus-two monotonicity \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "For every unitary connected \u00e9tale condensation and every integer g>=1: Z_(g+1)(C) Z_g(C_A^0) >= Z_g(C) Z_(g+1)(C_A^0).\n**Smallest case / first cheap test.** Toric code -> Vec; harder: metaplectic rank-increasing cases\n**Verdict.** Passes every recorded g=1,...,5 cross product; exact all-genus certificates are generated separately, using a finite prefix and a dominant-positive-tail bound.\n**Literature.** Targeted searches for condensation/genus/inequality and ground-state-degeneracy monotonicity did not locate this exact statement.\n**Limits.** Novelty NOT established. No reduction of a pre-existing named open problem has been proved; therefore not yet a fully qualified flagship. Yang\u2013Lee diagonal is a separately labelled nonunitary control.",
+    "heading": "## A13 \u2014 Genus growth-ratio law \u2014 SURVIVES",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "If every cyclic restriction of omega in H\u00b3(G,U(1)) is trivial, then omega is trivial.\n**Smallest case / first cheap test.** G=(Z3)^3, omega(a,b,c)=zeta3^(a1*b2*c3)\n**Verdict.** 26 nonzero-generator cyclic tests vanish, but the alternating trilinear invariant is zeta3.\n**Literature.** Standard type-III finite-group 3-cocycle; group-cohomological obstruction to a rank-one module\n**Limits.** This is an associator/rank-one-module obstruction for a pointed fusion symmetry, not a claim that all 2+1D 0-form anomalies lie in H\u00b3.",
+    "heading": "## A14 \u2014 Cyclic tests detect a gauging anomaly \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "Every nontrivial twist-one simple is a summand of some nontrivial connected \u00e9tale algebra.\n**Smallest case / first cheap test.** SU(2)_13 simple 10\n**Verdict.** theta_10=exp(2*pi*i*120/60)=1, but ADE permits no nontrivial connected \u00e9tale algebra at level 13.\n**Literature.** Kirillov\u2013Ostrik ADE classification\n**Limits.**",
+    "heading": "## A15 \u2014 Boson implies condensability \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "The based fusion ring determines whether a pointed fusion category has a rank-one module/fibre functor.\n**Smallest case / first cheap test.** Vec_C2 and Vec_C2^omega1\n**Verdict.** Identical N; nontrivial cyclic cocycle obstruction forbids the second fibre functor.\n**Literature.** Module categories over Vec_G^omega are controlled by subgroups with trivial restricted cocycle\n**Limits.** All 115 canon rings are independently checked; none is counted as an F/R example.",
+    "heading": "## A16 \u2014 Ring-level gaugeability \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "A minimal modular extension of a slightly degenerate category has twice its FP dimension.\n**Smallest case / first cheap test.** sVec -> Ising\n**Verdict.** This is the defining minimality equality, via the M\u00fcger centralizer dimension formula.\n**Literature.** M\u00fcger centralizer formula; minimal nondegenerate extension literature\n**Limits.** No new assertion about the existence or count of all minimal extensions is made.",
+    "heading": "## A17 \u2014 Minimal-extension dimension \u2014 KNOWN",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "A Galois conjugate has the same positive categorical simple dimensions.\n**Smallest case / first cheap test.** Fibonacci -> Yang\u2013Lee\n**Verdict.** The nontrivial categorical dimension becomes (1-sqrt(5))/2; FP dimension stays (1+sqrt(5))/2.\n**Literature.** Exact cyclotomic Galois substitution z -> z\u00b3\n**Limits.** Galois transport preserves algebraic equations, not unitarity or the positive categorical dimension character.",
+    "heading": "## A18 \u2014 Galois keeps physical dimensions \u2014 REFUTED",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "Every unitary weakly integral modular category admits a connected \u00e9tale A with local category pointed or pointed tensor one Ising category.\n**Smallest case / first cheap test.** Integral case: rule out a nonpointed completely anisotropic integral modular category. No smallest unresolved numerical dimension established.\n**Verdict.** Known for weakly group-theoretical categories; universal weakly-integral extension would settle the corresponding Witt-core question.\n**Literature.** Natale, arXiv:1301.6078, Theorem 6.2 and proof; ENO weakly-integral/weakly-group-theoretical question\n**Limits.** This is a conjectural extension of a published theorem and a familiar consequence of ENO\u2019s question. No claim of novelty; every tested example lies in the known range.",
+    "heading": "## A19 \u2014 Weakly integral condensation endpoint \u2014 SURVIVES",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "For every unitary weakly integral modular C, C^tensor16 admits a Lagrangian algebra.\n**Smallest case / first cheap test.** Ising requires 16 copies by its central charge\n**Verdict.** Follows from A19 plus exponent 8 of pointed Witt classes and order 16 of Ising.\n**Literature.** Natale 6.2; DMNO/DNO pointed and Ising Witt classes\n**Limits.** Already known on every tested weakly group-theoretical example; weaker than A19 and not an independent flagship. Do not confuse exponent 16 of this subgroup with exponent 32 of general Witt torsion.",
+    "heading": "## A20 \u2014 Uniform sixteen-copy cancellation \u2014 SURVIVES",
+    "source": "round1_A_CARDS.md"
+  },
+  {
+    "guess": "Every nontrivial connected etale condensation lowers the number of local simple anyons.",
+    "heading": "## B01 \u2014 Rank cooling \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "In a fixed parent C, FPdim(A)=FPdim(B) predicts braided-equivalent local children.",
+    "heading": "## B02 \u2014 Equal-size condensates have equal outputs \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "All completely anisotropic endpoints obtained by maximal connected etale condensation of C are braided equivalent.",
+    "heading": "## B03 \u2014 Confluent condensation endpoints \u2014 KNOWN",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "A local condensate after condensation of A lifts to a single connected etale algebra in C; dimensions multiply.",
+    "heading": "## B04 \u2014 Flatten sequential condensation \u2014 KNOWN",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Any two condensates can be successively condensed in either order without changing the available sectors.",
+    "heading": "## B05 \u2014 Order-free incompatible measurements \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Every simple object with topological twist 1 occurs in a nontrivial connected etale algebra.",
+    "heading": "## B06 \u2014 Condense every boson \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Multiplicative central charge 1 implies the existence of a Lagrangian algebra.",
+    "heading": "## B07 \u2014 Thermally silent means gappable \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "If all xi_n with gcd(n,ord(T))=1 equal 1, then C has a gapped boundary.",
+    "heading": "## B08 \u2014 Coprime lens-space completeness \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "The lcm of orders of nonzero Gauss phases at n with gcd(n,N/gcd(n,N))=1 gives the least identical-layer count admitting a boundary.",
+    "heading": "## B09 \u2014 Prime-saturated lens-space layer counter \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "The symmetry group and its action on the original anyons determine the gauged theory.",
+    "heading": "## B10 \u2014 Forget the gauging cocycle \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "For N normal in G, condensing Fun(G/N) in Z(Vec_G^omega) gives Z(Vec_N^(omega|N)).",
+    "heading": "## B11 \u2014 Predict electric ungauging outputs \u2014 KNOWN",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Every weakly integral UMTC condenses to a pointed modular category in one layer.",
+    "heading": "## B12 \u2014 One-layer bosonic abelianization \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Let E be the square-class dimension grading of a weakly integral UMTC C and H=C_int' its elementary abelian character subgroup. Condensing sum_(h in H) h x h in C x C yields an integral local category.",
+    "heading": "## B13 \u2014 Diagonal dimension-charge integralization \u2014 KNOWN",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "For every weakly integral UMTC C, C x C has a layer-swap-equivariant connected etale algebra A with pointed local modules.",
+    "heading": "## B14 \u2014 Exchange-compatible two-layer abelianization \u2014 SURVIVES",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "The two-layer routine can always use only condensates of invertible anyons.",
+    "heading": "## B15 \u2014 Invertible-only condensation can do the whole job \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Algebraic Galois base change commutes with forming local modules for a connected etale algebra.",
+    "heading": "## B16 \u2014 Galois transport of condensation \u2014 KNOWN",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Changing the associative/ribbon zesting while preserving fusion rules leaves the condensate graph unchanged.",
+    "heading": "## B17 \u2014 Zesting preserves condensation choices \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Nonselective Wilson-loop dephasing is the same physical operation as coherent projection to the vacuum channel.",
+    "heading": "## B18 \u2014 Noise equals coherent condensation \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Two condensations in the same bulk with the same local child have tensor-equivalent boundary excitation categories.",
+    "heading": "## B19 \u2014 The local child determines its wall \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Every conformal-embedding condensation algebra is a sum of invertible parent objects.",
+    "heading": "## B20 \u2014 Conformal embeddings are just simple-current gauging \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Fusion coefficients alone determine which condensations and gauging outputs are physically available.",
+    "heading": "## B21 \u2014 Ring canon predicts the operation graph \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "Every UMTC has a pointed local child after condensing an algebra in two identical layers.",
+    "heading": "## B22 \u2014 Remove weak integrality from the two-layer routine \u2014 REFUTED",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "For a weakly integral UMTC C, let ell_ab(C) be the least positive m such that C^m admits a connected etale algebra with pointed local modules. Then ell_ab(C)=1 if xi(C)^8=1, and ell_ab(C)=2 if xi(C)^8=-1.",
+    "heading": "## B23 \u2014 Thermal switch for the minimal abelianization layer count \u2014 SURVIVES",
+    "source": "round1_B_CARDS.md"
+  },
+  {
+    "guess": "The category of A-A bimodules has at most rank(C) simples.",
+    "heading": "## C01 \u2014 Bimodule-defect rank cap \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "For gapped boundaries with full-center Lagrangian vacuum vectors\nl_i,k_i, the number of simple boundary-changing sectors is sum l_i k_i.",
+    "heading": "## C02 \u2014 Annulus pairing counts changing sectors \u2014 KNOWN",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Inequivalent gapped boundaries have linearly independent vacuum vectors.",
+    "heading": "## C03 \u2014 Independent boundary vacuum states \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "The number of Lagrangian algebra isomorphism classes is at most\nthe number of bulk anyons.",
+    "heading": "## C04 \u2014 Boundary-count rank cap \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Every physical modular invariant Z is positive semidefinite.",
+    "heading": "## C05 \u2014 Physical partition matrices are positive \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "For a physical invariant of an indecomposable module category,\nrank(C_A)=tr Z and rank(_A C_A)=sum Z_ij^2. The first count remains meaningful\nfor noncommutative A, when right modules are only a module category.",
+    "heading": "## C06 \u2014 Trace and norm count sectors \u2014 KNOWN",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Physical modular invariants are in bijection with connected etale\nalgebras in C, with Z=b b^t for local branching b.",
+    "heading": "## C07 \u2014 Physical invariants equal etale algebras \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "A finite projective genus-one image implies finite projective braid\nimages on every anyon fusion space.",
+    "heading": "## C08 \u2014 Finite torus image forces finite braids \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Parent and local child have the same projective torus kernel.",
+    "heading": "## C09 \u2014 Condensation preserves the torus kernel \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "A symmetry-invariant condensate object always admits an equivariant\nalgebra structure.",
+    "heading": "## C10 \u2014 An invariant object gives a symmetric boundary \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "If a bulk has gapped boundaries, every braided anyon permutation\npreserves at least one of them.",
+    "heading": "## C11 \u2014 Every anyon symmetry fixes a boundary \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Every self-dual simple in a unitary defect fusion category has\nsecond FS indicator +1.",
+    "heading": "## C12 \u2014 All self-dual defects are real \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "If condensation from a multiplicity-free parent creates a local\nfusion coefficient above one, a participating orbit has nontrivial stabilizer.",
+    "heading": "## C13 \u2014 Multiplicity requires fixed-point splitting \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "For an isotropic group H of invertibles and its regular algebra,\nM(C_A)<=|H| M(C), including confined sectors and fixed points.",
+    "heading": "## C14 \u2014 Simple-current amplification cap \u2014 KNOWN",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Every connected etale algebra in a UMTC satisfies",
+    "heading": "## C15 \u2014 Algebra-length amplification cap \u2014 SURVIVES",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "A gapped boundary has at most as many simple excitations as the bulk.",
+    "heading": "## C16 \u2014 Right-module boundary rank cap \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Q(A)=dim End_C(A)=sum a_i^2 <= FPdim(A).",
+    "heading": "## C17 \u2014 Vacuum norm budget \u2014 TRIVIAL",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Delta(A)=dim A-Q(A) is zero or at least one.",
+    "heading": "## C18 \u2014 Strict vacuum-deficit gap \u2014 TRIVIAL",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "ord(T_(C_A^0)) divides ord(T_C), for twists normalized by theta_1=1.",
+    "heading": "## C19 \u2014 Child conductor divides parent \u2014 TRIVIAL",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Unitary induction preserves nu_2 for every object, allowing reducible images.",
+    "heading": "## C20 \u2014 Induction preserves FS indicators \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "M(C_A)<=sqrt(dim A) M(C) universally.",
+    "heading": "## C21 \u2014 Square-root amplification cap \u2014 REFUTED",
+    "source": "round2_B2_CARDS.md"
+  },
+  {
+    "guess": "Every integral fusion category satisfies d_X\u00b2 | D.\nThis would strengthen Frobenius/Kaplansky divisibility.",
+    "heading": "## A401 \u2014 Square divisibility without braiding \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "For an integral category with noninvertible simples, let\ns=gcd{d_X:d_X>1} and g=#Inv(C). Then s divides g.",
+    "heading": "## A402 \u2014 Common divisor forces invertibles \u2014 TRIVIAL",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "If d>1 is the largest simple dimension, D>=d\u00b2+d.",
+    "heading": "## A403 \u2014 Integral largest-simple gap \u2014 TRIVIAL",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "For an integral modular category, lcm_X(d_X\u00b2) divides D.",
+    "heading": "## A404 \u2014 Collective modular square divisibility \u2014 KNOWN",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "Every integral modular category satisfies D<=r\u00b3.",
+    "heading": "## A405 \u2014 Cubic modular dimension bound \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "r(Z(F))<=r(F)\u00b2 for every fusion category F.",
+    "heading": "## A406 \u2014 Quadratic rank cost of a center \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "M(F)=1 implies M(Z(F))=1.",
+    "heading": "## A407 \u2014 A multiplicity-free category has a multiplicity-free center \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "In an irrational near-group category G+m with m=k|G|,\nk divides |G|.",
+    "heading": "## A408 \u2014 Near-group quotient divides group order \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "If d is quadratic irrational and d\u00b2 is irrational, its other\nconjugate is at least \u22121.",
+    "heading": "## A409 \u2014 Negative conjugate of a quadratic dimension \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "For weakly integral modular C, the normalized twist order E\nsatisfies E<=2D.",
+    "heading": "## A410 \u2014 Twice-dimension conductor cap \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "A slightly degenerate category determines the rank of all its\nminimal modular extensions.",
+    "heading": "## A411 \u2014 Minimal-extension rank rigidity \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "If M minimally extends B, then r(M)<=2r(B).",
+    "heading": "## A412 \u2014 Rank ceiling for an existing minimal extension \u2014 KNOWN",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "If B has any minimal modular extension, it has one of rank\nat most 7r(B)/4.",
+    "heading": "## A413 \u2014 Ising switch gives a 7/4 ceiling \u2014 KNOWN",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "B(C tensor D)<=B(C)B(D).",
+    "heading": "## A414 \u2014 Boundary count is submultiplicative \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "B(D(G)) is at most the number of conjugacy classes of subgroups.",
+    "heading": "## A415 \u2014 Subgroups alone bound group-double boundaries \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "B(D^omega(G))<=B(D(G)).",
+    "heading": "## A416 \u2014 Twisting cannot increase boundary count \u2014 KNOWN",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "There exists a constant a such that B(C)<=D(C)^a universally.",
+    "heading": "## A417 \u2014 A universal polynomial boundary budget \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "A commutative integral fusion ring of Frobenius type, with\ninteger formal codegrees dividing D and nonnegative Schur sums\nsum_X chi1(X)chi2(X)chi3(X)/d_X, satisfies D<=c^(r\u22121),\nwhere c=(5+sqrt(5))/2.",
+    "heading": "## A418 \u2014 Frobenius and Schur tests force an exponential budget \u2014 REFUTED",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "Every unitary fusion category satisfies",
+    "heading": "## A419 \u2014 Fibonacci exponential rank\u2013dimension bound \u2014 SURVIVES",
+    "source": "round4_A_CARDS.md"
+  },
+  {
+    "guess": "All normalized monodromies M_ab=sqrt(D) S_ab/(d_a d_b), dimensions,\nand spins determine the braided equivalence class of a UMTC.",
+    "heading": "## D01 \u2014 Complete two-anyon interferometry \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "All Z_g=sum_a(D/d_a^2)^(g-1) and all Plancherel R\u00e9nyi moments\nsum_a p_a^alpha, alpha>0, determine a phase even allowing orientation reversal.",
+    "heading": "## D02 \u2014 Complete dimension-entropy fingerprint \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "sum_b p_b M_ab conjugate(M_cb)=delta_ac/(d_a d_c).",
+    "heading": "## D03 \u2014 Plancherel fringe orthogonality \u2014 TRIVIAL",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "Any two simple charges admit certain, zero-error discrimination\nwith no inconclusive outcome by finitely many adaptive two-path\ninterferometers with independent simple probes, arbitrary path phases,\nand only the path readout.",
+    "heading": "## D04 \u2014 Finite perfect Ramsey charge readout \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "When a simple probe has distinct monodromies with all r charges,\nceil(log2 r) independent pointer states suffice to distinguish every\nequal-prior pair with error <=1/4, even allowing collective pointer readout.",
+    "heading": "## D05 \u2014 Logarithmic-shot readout with a faithful probe \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "H2(C_A^0)<=H2(C), with H2=-log(sum p_a^2), the entropy of this\nspecified superselection distribution, not topological entropy log(sqrt(D)).",
+    "heading": "## D06 \u2014 Plancherel R\u00e9nyi-2 cooling under condensation \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "On the flux register C[G], uniform conjugation noise\nT(rho)=|G|^-1 sum_h U_h rho U_h*, U_h|g>=|hgh^-1>, has a commutative fixed algebra.",
+    "heading": "## D07 \u2014 Uniform gauge noise leaves only classical memory \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "A finite gauge-unitary group supplemented with postselected tests\nof subgroup invariance has a finite conditional pure-state orbit.",
+    "heading": "## D08 \u2014 Finite coherent action gives finitely many conditional states \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "For N normal in G, [omega|N]=0 suffices for a dimension-|N|\nmagnetic algebra, supported once on each N-flux and allowing electric\ndressing, that implements a quotient gauge theory.",
+    "heading": "## D09 \u2014 Restriction-trivial cocycles allow magnetic quotienting \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "In untwisted D(G), for H<=G and N normal in G, electric H followed\nby magnetic H intersect N, and magnetic N followed by electric HN/N, both\ngive D(H/(H intersect N)). Both costs are [G:H]*|H intersect N|=|N|*[G:HN].",
+    "heading": "## D10 \u2014 Adaptive electric\u2013magnetic square \u2014 KNOWN",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "Three pairwise annulus counts determine the number of bulk simple\ncharges absorbable at all three boundaries.",
+    "heading": "## D11 \u2014 Pairwise annuli determine simultaneous absorption \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "For inflated-cocycle centers of C_q:C_p, odd primes p|q-1,\nthe colored Borromean tensor together with T distinguishes braided classes.",
+    "heading": "## D12 \u2014 Borromean repair in the pq family \u2014 KNOWN",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "All reduced-density-matrix spectra of all normalized oriented\nlink-complement states, across all multipartite cuts, distinguish a UMTC\nfrom an inequivalent reverse category.",
+    "heading": "## D13 \u2014 Link entropies determine orientation \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "A UMTC including twists fixes the absolute coefficient\nkappa_xy/T=(pi^2*k_B^2/(3h))*c_minus.",
+    "heading": "## D14 \u2014 Absolute thermal Hall response from anyons \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "Composing indecomposable module-category walls preserves\nindecomposability over the exterior phases.",
+    "heading": "## D15 \u2014 Indecomposable walls fuse indecomposably \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "Some absolute g0 distinguishes every inequivalent fixed-bulk\nboundary (G,psi) of untwisted doubles by its background-holonomy-resolved\nclosed-surface responses at genera <=g0.",
+    "heading": "## D16 \u2014 Uniform finite-genus boundary tomography \u2014 REFUTED",
+    "source": "round4_B_CARDS.md"
+  },
+  {
+    "guess": "If a is an integer, then N(C) divides a\u00b3 N(D). A sequence with\ninteger costs a_1,...,a_k would consequently satisfy\nN(C_0) | (product a_i)\u00b3 N(C_k).",
+    "heading": "## E01 \u2014 Cubic arithmetic cost of condensation \u2014 UNRESOLVED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "K(W) subset K(C), where K(F)=Q(d_x : x simple in F). In particular\nthe degree [K(W):Q] divides [K(C):Q]; this applies to local children too.",
+    "heading": "## E02 \u2014 Quantum-dimension fields cannot grow \u2014 TRIVIAL",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "If A has no connected \u00e9tale subalgebra strictly between 1 and A,\nthen its integer dimension is a prime power.",
+    "heading": "## E03 \u2014 Primitive condensations have prime-power cost \u2014 REFUTED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "All saturated chains of connected \u00e9tale subalgebras from 1 to a\nfixed algebra have the same number of primitive steps and the same cost multiset.",
+    "heading": "## E04 \u2014 Jordan\u2013H\u00f6lder length for condensation chains \u2014 REFUTED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "There exists a finite f(k,b), independent of the source theory,\nbounding the number of braided-inequivalent children reachable in at most\nk condensations, each of integer dimension at most b.",
+    "heading": "## E05 \u2014 Cost and step count bound the number of reachable phases \u2014 REFUTED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "If C has property F, meaning finite braid images on all its\nfinite-dimensional fusion spaces for every object, then C_A^0 has property F.",
+    "heading": "## E06 \u2014 Finite braid images descend to local modules \u2014 KNOWN",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "A finite function f(m) bounds the dimension of every simple\ndefect for any anomaly-free anyon permutation of order m, independently\nof the starting theory.",
+    "heading": "## E07 \u2014 Symmetry order bounds defect quantum dimensions \u2014 REFUTED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "Gauging an anomaly-free finite symmetry of an integral UMTC\nalways produces an integral UMTC.",
+    "heading": "## E08 \u2014 Gauging preserves integral quantum dimensions \u2014 REFUTED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "On a finite Heisenberg logical register, composing uniform\ndephasing in two transverse maximal commuting Pauli subgroups gives the\ncompletely depolarizing channel.",
+    "heading": "## E09 \u2014 Transverse complete dephasings erase a logical register \u2014 TRIVIAL",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "Starting from stabilizer states and stabilizer ancillas, any\nadaptive Pauli-measurement/Clifford-feedforward protocol has stabilizer\npure states in each nonzero branch and stabilizer mixtures when records are\ndiscarded. It cannot deterministically prepare a pure T magic state.",
+    "heading": "## E10 \u2014 Pauli measurement and Clifford feedforward cannot supply magic \u2014 KNOWN",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "Every local child of a twisted finite-group double is itself a\ntwisted double Z(Vec_(H/F)^eta), for some H<=G and F normal in H. Its\ncondensation cost is [G:H]|F|.",
+    "heading": "## E11 \u2014 Condensation stays inside finite-group gauge theories \u2014 KNOWN",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "The minimum number of condensations by regular algebras of\nbosonic invertible subgroups needed to take D(G) to Vec equals the derived\nlength of a solvable G.",
+    "heading": "## E12 \u2014 Abelian condensation depth equals gauge-group derived length \u2014 REFUTED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "For an indecomposable semisimple F-module category M, gauging\nin the Morita sense F -> Fun_F(M,M) preserves FSexp.",
+    "heading": "## E13 \u2014 Morita gauging conserves the exponent \u2014 KNOWN",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "In the standard one-round C2 lattice-gauging protocol, projecting\nall plaquette checks to vacuum has success probability at least 1/|C2|,\nindependently of lattice size.",
+    "heading": "## E14 \u2014 Gauge-group size bounds vacuum postselection overhead \u2014 REFUTED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "A dephasing Lindblad semigroup with spectral gap 1 and commutative\nfixed algebra becomes entanglement-breaking after some finite time.",
+    "heading": "## E15 \u2014 A decoherence gap forces finite-time classicalization \u2014 REFUTED",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "Conditional on A419, a UMTC with total quantum dimension\nsqrt(FPdim(C)), topological entanglement constant gamma=log sqrt(FPdim(C)),\nand torus degeneracy r satisfies",
+    "heading": "## E16 \u2014 A419 as an anyon-counting constraint \u2014 TRIVIAL, CONDITIONAL",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "Every condensation has FSexp(C_A)=N(C), independently of A.",
+    "heading": "## E17 \u2014 Confined wall sectors retain the parent exponent \u2014 KNOWN",
+    "source": "round5_B_CARDS.md"
+  },
+  {
+    "guess": "Every nonpointed fusion category has c(C)\u22645/8, extending the\nnonabelian-group commuting-probability bound.",
+    "heading": "## A601 \u2014 A universal five-eighths law \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "Integral fusion categories with 1/2<c(C)<1 have only the values\n1/2+2^\u2212(2m+1), m\u22651, familiar from the finite-group sequence above 1/2.",
+    "heading": "## A602 \u2014 The classical commuting-probability gaps persist \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "Every nonpointed integral modular category satisfies r/D\u226411/32,\nwith equality iff FPdim(C_ad)=8 and all noninvertibles have dimension 2.",
+    "heading": "## A603 \u2014 A sharp modular commuting-triple bound \u2014 TRIVIAL",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "An integral modular category with c(C)=11/32 has a Lagrangian\nalgebra, hence is a Drinfeld center.",
+    "heading": "## A604 \u2014 Equality in A603 forces a center \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "If p|D but p\u2224d_X for every simple of integral C, then C contains\na pointed fusion subcategory of dimension p.",
+    "heading": "## A605 \u2014 An Ito\u2013Michler prime produces a pointed subcategory \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "If every noninvertible dimension is divisible by p, then C_ad\nis a nilpotent fusion category.",
+    "heading": "## A606 \u2014 Thompson divisibility makes the adjoint nilpotent \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "If all dimensions of integral C are powers of one prime p,\nthen C is solvable in the ENO sense.",
+    "heading": "## A607 \u2014 Prime-power degrees imply categorical solvability \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "A fusion category generated by a simple of integer dimension d\nhas D/g\u2264J(d) for some universal finite function J.",
+    "heading": "## A608 \u2014 A categorical Jordan bound on the pointed index \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "For solvable integral C, let F(C) be a nilpotent fusion subcategory\nof greatest dimension. Then D/FPdim(F(C))\u2264b(C)\u00b2, where b=max d_X.",
+    "heading": "## A609 \u2014 A nilpotent-subcategory version of Gluck \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "|\u03c1(C)|\u22642\u03c3(C) for every integral fusion category.",
+    "heading": "## A610 \u2014 A two-prime budget for all integral fusion categories \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "Integral modular categories satisfy |\u03c1|\u2264\u03c3+1.",
+    "heading": "## A611 \u2014 An additive prime-support budget in modular categories \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "For integral fusion C, \u03bd_n(R_C) is an integer divisible by gcd(n,D).\nOn Rep(G) this is the classical Frobenius root-count theorem.",
+    "heading": "## A612 \u2014 Frobenius divisibility for the regular indicator \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "Every regular indicator of an integral modular category is a\nnonnegative integer.",
+    "heading": "## A613 \u2014 Modularity repairs regular-indicator integrality \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "If n|D and \u03bd_n(R_C)=n>0, integral C contains a fusion subcategory\nof dimension n.",
+    "heading": "## A614 \u2014 Frobenius equality produces a fusion subcategory \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "r_(p\u2032)(C)=#{X:p\u2224d_X} is invariant under categorical Morita\nequivalence of integral fusion categories.",
+    "heading": "## A615 \u2014 McKay counts are Morita invariant \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "For a Sylow p-subgroup P\u2264G,\nr_(p\u2032)(D(G))=r_(p\u2032)(D(N_G(P))).",
+    "heading": "## A616 \u2014 McKay counting for group doubles \u2014 TRIVIAL, CONDITIONAL",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "Every integral modular category has a simple with twist order\nequal to E=lcm_X ord(\u03b8_X), its Frobenius\u2013Schur exponent.",
+    "heading": "## A617 \u2014 One twist realizes the whole exponent \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "The graph joining primes occurring in one twist order and the\ngraph joining primes occurring in one d_X have the same number of connected\ncomponents, on their nonempty prime supports, for integral modular C.",
+    "heading": "## A618 \u2014 Twist and degree prime graphs share their components \u2014 REFUTED",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "Every integral modular category satisfies |\u03c1(C)|\u22642\u03c3(C).",
+    "heading": "## A619 \u2014 The modular two-prime budget \u2014 UNRESOLVED; NOT SURVIVES",
+    "source": "round6_A_CARDS.md"
+  },
+  {
+    "guess": "v_min(Vec_G^omega)<=ord([omega]).",
+    "heading": "## F01 \u2014 Anomaly order is a vacuum ceiling \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "Braided-equivalent centers imply equal v_min.",
+    "heading": "## F02 \u2014 The SymTFT alone fixes minimum vacuum degeneracy \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "v_min(C tensor D)=v_min(C)v_min(D).",
+    "heading": "## F03 \u2014 Independent stacking multiplies minimum vacuum counts \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "An anomalous C has v_min(C)>=max_X FPdim(X).",
+    "heading": "## F04 \u2014 A defect dimension is a lower bound on vacua \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "v_min(C)=[Q(FPdim X : X simple):Q] for anomalous C.",
+    "heading": "## F05 \u2014 Dimension-field degree is the exact vacuum floor \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "c >= (1/2) log_2(v_min(C)) for a faithful anomalous symmetry.",
+    "heading": "## F06 \u2014 Vacuum cost forces logarithmic central charge \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "Delta_g<=c/4 for the generator of anomalous C2.",
+    "heading": "## F07 \u2014 An anomalous twisted ground state has a central-charge ceiling \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "Every faithful anomalous finite symmetry has a charged scalar\nprimary with Delta<2.",
+    "heading": "## F08 \u2014 Anomaly forces a relevant charged scalar \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "For faithful C_N with primitive anomaly,\nDelta_ch Delta_g <= c/(2N^2).",
+    "heading": "## F09 \u2014 A linear order/disorder spectral budget \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "Exact anomalous Kramers\u2013Wannier self-duality cannot occur at gapped\nfirst-order coexistence.",
+    "heading": "## F10 \u2014 Anomalous self-duality forces a continuous transition \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "A gaugeable finite G makes a CFT equivalent to its G-orbifold.",
+    "heading": "## F11 \u2014 Gaugeability automatically gives internal self-duality \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "TY(A) symmetry forces Delta_ch<=1/(2|A|), with charge under A.",
+    "heading": "## F12 \u2014 Large duality dimension forces exponentially light order fields \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "A finite f(C,c) uniformly bounds elementary C-invariant Cardy boundaries.",
+    "heading": "## F13 \u2014 Fixed symmetry and c bound invariant Cardy states \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "An anomaly of maximal possible cohomological order has exactly\none phase attaining v_min.",
+    "heading": "## F14 \u2014 A primitive anomaly picks a unique least-broken phase \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "Every phase of integral C satisfies v(M)|FPdim(C).",
+    "heading": "## F15 \u2014 Integral symmetry imposes vacuum divisibility \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "A CFT attaining c_min(C) for anomalous C has no relevant invariant scalar.",
+    "heading": "## F16 \u2014 Minimal c guarantees symmetry-protected stability \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  },
+  {
+    "guess": "Two phases with relatively prime vacuum counts imply a fiber functor.",
+    "heading": "## F17 \u2014 Coprime vacuum counts diagnose anomaly freedom \u2014 REFUTED",
+    "source": "round6_B_CARDS.md"
+  }
+]

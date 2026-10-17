@@ -1,0 +1,477 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Vec}{\mathrm{Vec}}
+\newcommand{\Rep}{\mathrm{Rep}}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\vmin}{v_{\min}}
+\newcommand{\dc}{\Delta_{\rm ch}}
+\newcommand{\dt}{\Delta_g}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathcal C}
+\title{Round 6, Thread B:\\No qualifying flagship}
+\author{Generalized-symmetry card search}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Qualification decision.}
+Seventeen distinct guesses were drawn and refuted. There are no survivors,
+no new category, and no certified-new open-problem reduction. The search for
+a flagship remains unresolved. This required deliverable records the most
+informative failed candidates, exact evidence, and construction dependencies;
+it does not disguise a familiar theorem as a new conjecture.
+
+The complete ledger is \texttt{CARDS.md}. The code runs in the prescribed
+\texttt{instrMCPdev} environment and writes exact JSON evidence. All 24 input
+files remain unchanged. The 116 prior formulations present in the supplied
+ledgers were inspected; earlier probe, entropy, process-cost, and
+rank--dimension cards are not redrawn.
+
+\section{Quantities and scope}
+Let $\C$ be a unitary fusion category. A gapped phase is an indecomposable
+finite semisimple $\C$-module category $\mathcal M$. Define
+\[
+ v(\mathcal M)=\rk\mathcal M,\qquad
+ \vmin(\C)=\min_{\mathcal M}v(\mathcal M).
+\]
+These count thermodynamic vacua, not nearly split finite-chain levels.
+The regular module ensures that the minimum exists. Anomaly here means
+absence of a fiber functor. Symmetry labels are fixed when comparing phases.
+
+Conformal examples are bosonic, unitary, compact full CFTs with a unique
+vacuum, $c_L=c_R=c$, and the stated faithful defect symmetry. Thus $c$ is
+not the sum of left and right central charges. For a specified finite
+invertible subgroup, $\dc$ is the smallest dimension $h+\bar h$ of a charged
+local Virasoro primary. For $g$ in that subgroup, $\dt$ is the bottom of the
+spatially $g$-twisted Hilbert space, before invariant-state projection.
+The scalar version additionally requires $h=\bar h$.
+
+There are three distinct grades of evidence: exact arithmetic; existence
+from a named categorical or CFT construction; and a symbolic all-parameter
+argument. None is silently substituted for another. The supplied based rings
+do not supply associators or physical realizations.
+
+\section{The strongest spectral draw, F09, is false}
+\subsection{Statement, provenance, and apparent sharpness}
+The proposed law was
+\begin{equation}
+ \boxed{\dc\,\dt\ \leq\ \frac{c}{2N^2}}
+ \qquad\text{for a faithful $C_N$ symmetry of primitive anomaly.}
+ \label{eq:failed}
+\end{equation}
+Primitive means order $N$ in $H^3(C_N,U(1))\cong\mathbb Z/N$.
+This was a search-generated guess motivated by an order/disorder tradeoff,
+not a known statement attributed to a source. Its novelty was not certified.
+
+For the compact boson, use
+\begin{equation}
+ \Delta_{m,w}=\frac{m^2/R^2+w^2R^2}{2},\qquad s=mw,
+ \qquad g V_{m,w}=e^{2\pi i(m+w)/N}V_{m,w}.
+ \label{eq:circle}
+\end{equation}
+The twist shifts both integers by $1/N$. Hence
+\begin{align}
+ \dc&=\tfrac12\min(R^2,R^{-2}),&
+ \dt&=\frac{R^2+R^{-2}}{2N^2},\\
+ \dc\dt&=\frac{1+\min(R^4,R^{-4})}{4N^2}
+           \leq\frac{1}{2N^2}.
+\end{align}
+Equality holds at $R=1$. The spin coset is
+$1/N^2+(1/N)\mathbb Z$, identifying anomaly class $1$.
+Changing the winding sign gives class $-1$ and the same gaps.
+
+For diagonal $SU(2)_k$ WZW with $k$ odd, the center is anomalous $C_2$.
+The ordinary charged minimum is the $j=1$ primary, and the twisted partition
+function pairs $j$ with $k-j$. Therefore
+\[
+ c=\frac{3k}{k+2},\quad
+ \dc=\frac{3}{2(k+2)},\quad
+ \dt=\min_j\{h_j+h_{k-j}\}
+     =\frac{k^2+4k+1}{8(k+2)},\qquad
+ h_j=\frac{j(j+2)}{4(k+2)}.
+\]
+Equation~\eqref{eq:failed} reduces to $k^2\geq1$, with equality at $k=1$.
+Thus an infinite exact WZW family as well as a continuous circle family
+supports the wrong inequality.
+
+\begin{center}
+\begin{tabular}{lllll}
+\toprule
+Theory & $c$ & $\dc$ & $\dt$ & $\dc\dt\leq c/(2N^2)$\\
+\midrule
+Circle, $N=2,R=1$ & $1$ & $1/2$ & $1/4$ & equality\\
+Circle, $N=2,R=2$ & $1$ & $1/8$ & $17/32$ & $17/256<1/8$\\
+$SU(2)_3$, center & $9/5$ & $3/10$ & $11/20$ & $33/200<9/40$\\
+All odd $SU(2)_k$ & $3k/(k+2)$ & as above & as above & exact all-$k$ proof\\
+Permutation construction below & $96$ & $2$ & $32/9$ & $64/9>16/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The runner checks 105 rational-radius/cyclic records and 51 odd WZW levels
+through 101. These are exact weight checks, not new CFT constructions.
+
+\subsection{A realized counterexample and its construction audit}
+Let $L$ be a rootless even unimodular lattice of rank 32, for example the
+Barnes--Wall lattice $BW_{32}$ \cite{CS}. Its lattice VOA $V_L$ is holomorphic
+and unitary. The lift $\theta$ of $x\mapsto-x$ acts as minus one on the
+Heisenberg weight-one states. Since $L$ has no roots,
+$(V_L^+)_1=0$. The $\theta$-twisted ground weight is $32/16=2$.
+The standard holomorphic orbifold extends $V_L^+$ by the integer-weight
+twisted component \cite{FLM,EMS}; call the extension $V$. It has
+\[
+ c_V=32,\qquad V_1=0,\qquad V_2\neq0.
+\]
+These are existing construction theorems. The script does not rebuild the
+lattice, VOA, or its intertwining operators.
+
+There is an additional exact consistency check of the lowest weights.
+The rootless rank-32 theta series is $E_4^4-960E_4\Delta$, with coefficient
+$146880$ at norm four. Thus the fixed weight-two dimension is
+$32\cdot33/2+146880/2=73968$. Adding the twisted ground multiplicity
+$2^{16}=65536$ gives
+\[
+ \dim V_2=139504.
+\]
+Independently the character $(E_4/\eta^8)(j-992)$ has weight-one coefficient
+$248+744-992=0$ and weight-two coefficient
+$4124+248(744-992)+196884=139504$.
+Agreement checks the grading arithmetic; it is not an existence proof in place
+of the construction theorem.
+
+Take the full local CFT
+\[
+ \mathcal T=(V^{\otimes3})\otimes\overline{V^{\otimes3}},
+ \qquad c_L=c_R=96,
+\]
+and cyclically permute the left factors only. This is an internal order-three
+symmetry of a nonchiral full CFT. In a three-cycle twisted module the vacuum
+energy is \cite{BDM}
+\[
+ h_g=\frac{c_V}{24}\left(3-\frac13\right)=\frac{32}{9}.
+\]
+The covering-space vacuum and right vacuum attain it. All other left weights
+are higher by nonnegative multiples of $1/3$, so the anomaly class is
+$3^2h_g=32\equiv2\pmod3$, primitive. This checks the crucial anomaly condition:
+a generic permutation example could have been anomaly-free.
+
+There are no weight-one states. The combinations
+$T_1+\zeta T_2+\zeta^2T_3$ and its conjugate, with $\zeta^3=1$, are charged
+weight-two primaries under the total Virasoro algebra: the central terms
+cancel because $1+\zeta+\zeta^2=0$. Thus $\dc=2$. Consequently
+\[
+ \dc\dt=\frac{64}{9}>\frac{96}{18}=\frac{16}{3}.
+\]
+This is a counterexample to F09 using a known CFT construction, not a new category.
+
+\subsection{Qualification and open-problem implications}
+A proof of F09 would have supplied a quantitative anomalous order/disorder
+bootstrap law with an equality case. It cannot be proved: the construction
+above contradicts it. No existing open problem is settled or reduced by this
+failed inequality. There is no ``smallest open case'' of F09 to advertise;
+the displayed failure suffices, and its global minimality was not established.
+There is no survivor gauntlet pass. Arbitrary group-double ranks cannot test
+a conformal gap without specifying a CFT realization.
+
+\section{A second physical draw, F06, also fails parametrically}
+The proposed relation was
+\begin{equation}
+ c\ \geq\ \tfrac12\log_2\vmin(\C).
+ \label{eq:cv}
+\end{equation}
+It was motivated by treating the number of anomaly-forced vacua as a gapless
+complexity cost. On the primitive anomalous $C_4$ circle it is equality.
+For $\Vec_{C_n}^{t}$, indecomposable modules correspond to subgroups $C_h$
+with $h\mid n$ and $t\equiv0\pmod h$; $H^2(C_h,U(1))=0$. Therefore
+\begin{equation}
+ \vmin(\Vec_{C_n}^{t})=\frac{n}{\gcd(n,t)}.
+ \label{eq:cyclic}
+\end{equation}
+Restriction follows directly by substituting $a\mapsto(n/h)a$ in the
+normalized cyclic cocycle, not by assuming a restriction/inflation convention.
+The program checks all 1829 parameters $2\leq n\leq60$, and directly checks
+66957 restriction triples for $n\leq12$.
+
+In~\eqref{eq:circle}, $t=1$, $c=1$, and $\vmin=n$. Already $n=5$ gives
+$2^{2c}=4<5$. As $n\to\infty$, no bound of the form $c\geq f(\vmin)$ with
+$f(v)\to\infty$ can survive. At fixed $n=2$, taking $R\to\infty$ also gives
+$\dt\to\infty$ at fixed $\C,c$, refuting F07. These use established circle
+symmetries and the pointed-module classification \cite{DMS,O,TW,LS}.
+
+The relevant equality cases were real, but did not constrain the parametric
+direction that killed the guesses. Neither failure provides a new universal
+law or a rank-finiteness reduction. The smallest drawn failures are $n=5$
+for F06 and $R=2$ for F07; global optimality is not claimed.
+
+\section{A useful exact family, explicitly not a new flagship}
+The following family explains the vacuum and Morita counterexamples. It is a
+short consequence of standard group cohomology and module classification.
+
+Let $G=\F_2^{2m}$ with coordinates $(x_i,y_i)$, and define
+\begin{align}
+ \omega(a,b,c)&=(-1)^{\sum_i a_{x_i}b_{y_i}c_{y_i}},\\
+ q(v)&=\sum_i x_i y_i\quad\text{in }\F_2.
+\end{align}
+The class has order two. It is a sum of type-II classes, equivalently products
+of integral degree-two classes in $H^4(BG,\mathbb Z)$. Under restriction to an
+elementary abelian subgroup, these remain quadratic classes, without a
+type-III component. Their cyclic restrictions are $(-1)^{q(v)}$; hence
+\[
+ [\omega|_H]=0\quad\Longleftrightarrow\quad q|_H=0.
+\]
+The module classification gives rank $[G:H]$ for an admissible subgroup and
+cochain. The hyperbolic form has Witt index $m$: the polar form is
+nondegenerate, so a totally singular subspace has dimension at most $m$,
+and $x=0$ attains it. Consequently
+\begin{equation}
+ \boxed{\vmin(\Vec_{\F_2^{2m}}^\omega)=2^m,\qquad\operatorname{ord}[\omega]=2.}
+ \label{eq:knownfamily}
+\end{equation}
+This establishes unbounded degeneracy at anomaly order two, refuting F01.
+It is \emph{not} claimed new: the proof is precisely the sort of quick
+classical reduction that disqualifies a flagship under the brief.
+
+\subsection{Counting all phases and checking the normalizer action}
+For $H\cong C_2^d$, multiplication cochains form an
+$H^2(H,U(1))$-torsor of size $2^{d(d-1)/2}$. Even though $G$ is abelian,
+conjugation equivalence can in principle act affinely on this torsor.
+Here the slant two-cocycle is
+\[
+ (i_g\omega)(a,b)=(-1)^{\sum_i g_{x_i}a_{y_i}b_{y_i}}
+      =\delta f_g(a,b),\qquad
+ f_g(a)=i^{\sum_i g_{x_i}a_{y_i}}.
+\]
+It is a coboundary already on $G$, so no extra identifications occur on any
+$H$. This was checked on 266304 triples in the three enumerated groups.
+Normalized three-cocycle identities were checked on 65792 quadruples for
+$m=1,2$; the trilinear formula proves them for every $m$.
+
+The number of maximal totally singular subspaces of this hyperbolic quadratic
+space is $2\prod_{i=1}^{m-1}(2^i+1)$. Thus the number of phases attaining
+the minimum is
+\begin{equation}
+ 2^{m(m-1)/2}\,2\prod_{i=1}^{m-1}(2^i+1).
+ \label{eq:minimizers}
+\end{equation}
+In particular primitive/maximal-order anomalies need not select a unique
+minimum-vacuum phase, refuting F14.
+
+\begin{center}
+\begin{tabular}{rrrrrl}
+\toprule
+$m$ & $|G|$ & all subspaces & admissible & $\vmin$ & phase rank histogram\\
+\midrule
+1 & 4 & 5 & 3 & 2 & $2^2,4^1$\\
+2 & 16 & 67 & 16 & 4 & $4^{12},8^9,16^1$\\
+3 & 64 & 2825 & 171 & 8 & $8^{240},16^{210},32^{35},64^1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here superscripts denote counts of phases, not powers of the rank.
+
+\subsection{Morita equivalence changes vacuum rank}
+Start with the central extension
+$0\to C_2^m\to C_4^m\to C_2^m\to0$. With the usual section its factor set
+is $f(y,z)_i=y_i z_i$. Dualizing $\Vec_{C_4^m}$ at the kernel produces the
+pointed category on $\widehat{C_2^m}\times C_2^m$ with associator
+$\chi(f(y,z))$, exactly $\omega$ above \cite{N,EGNO}. Hence
+\[
+ Z(\Vec_{C_4^m})\simeq Z(\Vec_{C_2^{2m}}^\omega),\qquad
+ \vmin(\Vec_{C_4^m})=1,\qquad
+ \vmin(\Vec_{C_2^{2m}}^\omega)=2^m.
+\]
+This refutes F02 by an arbitrary-power family even with an untwisted group
+double as the common bulk.
+
+As an independent check, the program enumerates every subgroup of $C_4^m$
+for $m=1,2,3$ and evaluates its abelian Schur multiplier. The total number
+of modules agrees with the twisted-side enumeration, as Morita theory requires:
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$m$ & subgroups of $C_4^m$ & total phases on each side & minima pair\\
+\midrule
+1&3&3&$(1,2)$\\
+2&15&22&$(1,4)$\\
+3&129&486&$(1,8)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Equal total phase counts do not imply equal vacuum distributions. This is
+standard Morita theory with a marked symmetry boundary, not a new categorical invariant.
+
+\subsection{Products and fiber products: all powers, not just samples}
+For $k$ independent anomalous $C_2$ factors, the type-I class has restriction
+function $q(a)=\sum_i a_i$. Its parity kernel has index two and the class is
+nonzero, so $\vmin=2$ for every $k$, instead of $2^k$. On the diagonal
+fiber product over $C_2$, the pulled-back class is $k\omega$, and the minimum
+is 2 for odd $k$, 1 for even $k$.
+
+For $k$ independent hyperbolic planes, $\vmin=2^k$.
+Instead form their fiber product over the common first coordinate:
+\[
+ G_k=\{((x,y_1),\ldots,(x,y_k))\}\cong C_2^{k+1},\qquad
+ q_k=x\sum_i y_i.
+\]
+This form has one hyperbolic plane and a radical of dimension $k-1$.
+Its maximum singular dimension is $k$, so $\vmin=2$ for all $k$.
+The ratio of fiber to independent minima is exactly $2^{1-k}\to0$.
+The runner checks $k\leq5$; the rank and radical argument proves the full limit.
+
+\section{Other physical checks that prevent overinterpretation}
+\paragraph{Prime Tambara--Yamagami vacuum bound.}
+For $TY(C_p)$, let $P_a$ be group permutations on a module and $S$ the
+self-dual noninvertible action. Then $S^2=\sum_aP_a$, $SP_a=P_aS=S$.
+The eigenvalues of $S$ lie in $\{0,\sqrt p,-\sqrt p\}$; integrality of its
+trace forces equal multiplicities of the irrational conjugates. Therefore
+the trace is zero and every diagonal entry vanishes. Positivity and the
+block form of $S^2$ force a connected module to have two group orbits.
+Their sizes $s,t$ are in $\{1,p\}$, with constant off-block entry $b$,
+and $p=b^2st$. Thus the rank is $p+1$, attained by the regular star module.
+This is a ring-level lower-bound proof plus a known categorical equality
+case, not an essentially new categorical law. In the five-state self-dual
+Potts chain the six coexistence vacua realize it; first-order behavior is
+the known exact Potts solution \cite{Baxter,AFM}.
+
+\paragraph{Minimal central charge is not stability.}
+Tricritical Ising $M(4,5)$ has a Fib line $(1,3)$. The scalar $(2,1)$ has
+$h=\bar h=7/16$, and its defect eigenvalue is
+\[
+ \frac{S_{(1,3),(2,1)}}{S_{(1,1),(2,1)}}
+ =\frac{\sin(3\pi/5)}{\sin(\pi/5)}
+ =\frac{1+\sqrt5}{2}=d_\tau.
+\]
+It is invariant and relevant, of dimension $7/8$. The known unitary $c<1$
+classification and the complete Ising defect category show that $7/10$ is
+the attained minimum for faithful Fib symmetry. Thus even an attained
+minimum does not remove all invariant relevant perturbations (F16).
+No new minimum-$c$ classification or RG endpoint is claimed.
+
+\paragraph{Arithmetic obstructions are not one universal divisor.}
+The $SU(2)_4$ category has irrational dimension $\sqrt3$, excluding a fiber
+functor. Yet its realized $A_5$ and $D_4$ module categories have coprime
+ranks five and four. Exact ADE recursion checks every fusion product.
+This refutes F17; it does not imply a particular transition between the phases.
+
+\section{Gauntlet: actual scope and gaps}
+No statement was awarded SURVIVES. The survivor gauntlet is consequently
+empty; the table below reports the actual adversarial work, not a pass for
+a speculative universal CFT inequality.
+
+For every finite group $G$, $\Rep(G)$ and $D(G)$ are representations of
+ordinary finite-dimensional Hopf algebras and have rank-one modules via
+forgetful functors. For $H\leq G$ acting by conjugation,
+$(\Vec_G)^H\simeq\Rep(\operatorname{Fun}(G)\mathbin{\#}\mathbb C[H])$
+has the same certificate. These are all-group proofs, covering sporadic,
+Lie-type, product, and fiber-product groups, but only for these untwisted
+vacuum questions. They do not produce conformal spectra.
+
+\small
+\begin{longtable}{p{0.24\linewidth}p{0.30\linewidth}p{0.38\linewidth}}
+\toprule
+Family or operation & Exact finite coverage & Scope and limitation\\
+\midrule\endhead
+Abelian order $\leq60$ & All 102 types & Exact tables and centralizers\\
+Dihedral/dicyclic & 28 / 14 & Orders through 60\\
+Split metacyclic & 134 presentations & Duplicates are not distinct groups\\
+Symmetric/alternating & $S_2$--$S_6$, $A_4,A_5$ & Double ranks computed; hooks through $S_{20}$\\
+Matrix groups & $SL(2,3),PSL(2,7)$ & Exact tables and double ranks\\
+Affine & $q=2,3,4,5,7,8,9,11,13,16,17$ & Exact fields and point stabilizers\\
+Extraspecial & Seven presentations & Orders 8,27,32,125,243; all-parameter character-degree obstruction for F04\\
+All groups order $\leq60$ & Not exhausted & No GAP/SmallGroups; 305 presentations are not a census\\
+Extremes & M11 degree list, squared sum 7920 & ATLAS data input, not reconstructed character values; all-group Hopf proof applies\\
+Twisted cyclic & 1829 $(n,t)$, $n\leq60$ & Module/subgroup formulas, not full double F/R data\\
+Other twists & $C_2^{2m}$, $m\leq3$ & All subspaces and slants; arbitrary nonabelian $H^3$ not enumerated\\
+Electric & 144 subgroup records & Nine groups; child $D(H)$\\
+Magnetic & 36 normal subgroups & Child $D(G/N)$\\
+Sequential & 393 pairs & $N\triangleleft H$, child $D(H/N)$, cost $[G:H]|N|$\\
+Walls & 160 records & Orbit/stabilizer ranks, not fusion tensors\\
+Doubly transitive & Symmetric and 11 affine actions & Coset rank two verified\\
+Products/fibers & All-$k$ formulas above & Exponential ratios and parity effects proved\\
+Conformal/ADE & 47 modules, 18 prime TY actions & Existence from named constructions\\
+Minimal/WZW spectra & 10 minimal models, 51 odd WZW levels & Exact fusion and weights\\
+Orbifold/chain inputs & Circle, rank-32 orbifold, Potts & VOA and thermodynamic theorems cited\\
+Exotics & Not tested for module/CFT data & Haagerup, extended/Asaeda--Haagerup and general near-groups: dimensions alone would not test the cards\\
+N-only ring canon & Not physical evidence & No categorification or F-symbol solver\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+For reference, exact $(|G|,k(G),\rk D(G))$ data include
+\[
+\begin{array}{c|rrrrrrr}
+G&S_3&S_4&S_5&S_6&A_5&SL(2,3)&PSL(2,7)\\\hline
+|G|&6&24&120&720&60&24&168\\
+k(G)&3&5&7&11&5&7&6\\
+\rk D(G)&8&21&39&92&22&42&32.
+\end{array}
+\]
+All constructed group tables of order at most sixty are checked on every
+associativity triple. Larger tables use standard constructors. The separate
+Morita check includes $C_4^3$ beyond the abelian order-sixty window.
+
+\section{Literature, implications, smallest open case, and non-claims}
+Fresh requests to arXiv, its API, and Google failed DNS. The in-app browser
+was unavailable; Chrome's connector rejected the authentication method.
+Native Chrome could open a tab but concurrent-user interruptions prevented
+the searches; no result pages were read. Local prior formulations and
+reference lists were inspected. The references below are standard
+construction/theorem inputs, not freshly inspected full texts. This check
+does not certify novelty or the current status of a proposed bootstrap problem.
+
+There is no surviving assertion with an identified smallest open case.
+F09 has a concrete counterexample; F06 and the bulk-only vacuum assertion
+fail in parametric families. No proof here settles rank-finiteness, a new
+LSM conjecture, or a currently verified open generalized-symmetry problem.
+The correct next question must retain more information than anomaly order,
+unmarked center, or one marginal spectral statistic. This is a limitation
+of the tested formulations, not a proposed replacement flagship.
+
+\begin{itemize}
+\item Known anomaly, module-classification, and bootstrap results are not new cards.
+\item Equality in a family does not establish a universal optimum.
+\item Hopf rank-one modules do not specify a faithful CFT realization or its gaps.
+\item F09's VOA construction and the Potts thermodynamic solution are cited inputs,
+not outputs of the Python runner.
+\item No arbitrary twisted nonabelian corpus, complete exotic module classification,
+or exhaustive small-group census was performed.
+\item No sharp repair coefficient, new category, or certified-new conjecture is claimed.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\bibitem{O} V. Ostrik, \emph{Module categories, weak Hopf algebras and modular invariants},
+\href{https://arxiv.org/abs/math/0111139}{math/0111139}.
+\bibitem{EGNO} P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik,
+\emph{Tensor Categories}, AMS (2015).
+\bibitem{N} D. Naidu, \emph{Categorical Morita equivalence for group-theoretical categories},
+Communications in Algebra 35 (2007).
+\bibitem{TW} R. Thorngren, Y. Wang, \emph{Fusion category symmetry I: Anomaly in-flow and gapped phases},
+\href{https://arxiv.org/abs/1912.02817}{1912.02817} (background).
+\bibitem{DMS} P. Di Francesco, P. Mathieu, D. Senechal, \emph{Conformal Field Theory} (1997).
+\bibitem{LS} Y.-H. Lin, S.-H. Shao, \emph{Anomalies and Bounds on Charged Operators},
+\href{https://arxiv.org/abs/1904.04833}{1904.04833} (background).
+\bibitem{TY} D. Tambara, S. Yamagami, \emph{Tensor categories with fusion rules of
+self-duality for finite abelian groups}, J. Algebra 209 (1998).
+\bibitem{KO} A. Kirillov Jr., V. Ostrik, \emph{On a q-analogue of the McKay correspondence
+and the ADE classification of sl2 conformal field theories},
+\href{https://arxiv.org/abs/math/0101219}{math/0101219}.
+\bibitem{CS} J. H. Conway, N. J. A. Sloane, \emph{Sphere Packings, Lattices and Groups}.
+\bibitem{FLM} I. Frenkel, J. Lepowsky, A. Meurman,
+\emph{Vertex Operator Algebras and the Monster} (1988).
+\bibitem{EMS} J. van Ekeren, S. M\"oller, N. Scheithauer,
+\emph{Construction and classification of holomorphic vertex operator algebras},
+\href{https://arxiv.org/abs/1507.08142}{1507.08142}.
+\bibitem{BDM} K. Barron, C. Dong, G. Mason, \emph{Twisted sectors for tensor product
+vertex operator algebras associated to permutation groups}, CMP 227 (2002), 349--384.
+\bibitem{Baxter} R. Baxter, \emph{Exactly Solved Models in Statistical Mechanics} (1982).
+\bibitem{AFM} D. Aasen, P. Fendley, R. Mong, \emph{Topological Defects on the Lattice:
+Dualities and Degeneracies}, Phys. Rev. B 104 (2021), 064414.
+\bibitem{FQS} D. Friedan, Z. Qiu, S. Shenker, \emph{Conformal invariance, unitarity,
+and critical exponents in two dimensions}, PRL 52 (1984), 1575.
+\bibitem{CLSSWY} C.-M. Chang, Y.-H. Lin, S.-H. Shao, Y. Wang, X. Yin,
+\emph{Topological Defect Lines and Renormalization Group Flows in Two Dimensions},
+\href{https://arxiv.org/abs/1802.04445}{1802.04445} (background).
+\end{thebibliography}
+\end{document}

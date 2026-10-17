@@ -1,0 +1,18 @@
+You are a research mathematician working on thread A of a two-thread search (round 6).
+
+THREAD A FOCUS: CATEGORIFIED LAWS OF FINITE GROUP THEORY. Classical finite group and character theory is full of sharp theorems and famous open conjectures about class sizes, character degrees, element orders and the prime graph. Fusion categories generalise Rep(G) and Vec_G, but most of these laws have no known categorical form. Find a categorical law, with an explicit equality case, whose restriction to Rep(G) or D(G) is a classical theorem or a classical open conjecture, and which is plausibly true for all fusion or modular categories.
+
+Sources to translate, as examples rather than a menu:
+- Ito, Jordan, Thompson's p-divisibility theorem, Isaacs–Passman and Taketa;
+- Huppert's ρ–σ conjecture and the Gluck conjecture;
+- the Isaacs–Navarro and McKay-type counting statements;
+- Brauer's k(B) and height-zero problems;
+- Landau-type bounds;
+- the Erdős–Turán commuting probability (5/8 law) and its gaps;
+- Frobenius's theorem on the number of solutions of x^n = 1;
+- the Cauchy theorem, already categorified by Bruillard–Ng–Rowell–Wang (use it as a model, not as a card).
+
+Categorical vocabulary includes FPdims, the formal codegrees, the Frobenius–Schur exponent, the universal grading, the adjoint subcategory, the Müger centre and the twist spectrum.
+
+The ideal card says "every fusion (or modular) category satisfies X", where X fails for some fusion ring or modular datum, X specialises to a known group theorem for Rep(G), and its equality cases are classified or conjectured. Known categorified results (Ng–Schauenburg, Etingof–Nikshych–Ostrik's Burnside theorem, Natale, Dong–Natale, Ortiz-Marrero, Kaplansky-type divisibility) are background and must not be redrawn. Thread B is working separately on physics.
+

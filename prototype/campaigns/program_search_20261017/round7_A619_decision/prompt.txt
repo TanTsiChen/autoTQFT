@@ -1,0 +1,31 @@
+You are a research mathematician working in finite group theory and modular tensor categories. You have computing: write code only in this directory, and use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`, then `python`; sympy is available). Network access is enabled; use it for the literature (arXiv, journals).
+
+This is the DECIDE round for candidate A619, from round 6 thread A. Inputs, all read-only, are in inputs/: the round-6 CARDS.md, FLAGSHIP.tex, final_message.md, scripts/ and results/, and tools/.
+
+CONJECTURE A619 (the modular two-prime budget). Every integral modular category C satisfies |ρ(C)| ≤ 2σ(C), where:
+- ρ(C) is the set of primes dividing FPdim(X) for some simple object X;
+- σ(C) = max_X |π(FPdim X)|, the largest number of distinct primes dividing a single simple dimension.
+
+Equality holds for D(S3), D(C_q⋊C_p) and SU(3)_3.
+
+Facts the main workflow found (verify them):
+- This is a categorical version of Huppert's ρ–σ conjecture.
+  - For character degrees, the conjecture is |ρ(G)| ≤ 2σ(G) for solvable G (open; best known 3σ) and |ρ(G)| ≤ 3σ(G) in general (open; A5 attains it). Akhlaghi–Casolo–Dolfi–Pacifici et al., arXiv:2103.14316, built groups with ratio above 2.999.
+  - For conjugacy class sizes, Huppert's question |ρ*(G)| ≤ 2σ*(G) is FALSE. Casolo–Dolfi built supersoluble metabelian groups G_n with |ρ*(G_n)|/σ*(G_n) → 3. A recent J. Algebra paper, "Huppert's ρ − σ conjecture for conjugacy class sizes", proves the sharp bound ρ* ≤ 3σ* − 1.
+- For C = D(G), the simple dimensions are |cl(g)|·χ(1) with χ ∈ Irr(C_G(g)).
+  - The main workflow's claim, to be checked: ρ(D(G)) = π(G/Z(G)) = ρ*(G).
+  - σ(D(G)) = max over g and χ ∈ Irr(C_G(g)) of |π(|cl(g)| χ(1))|, which is at least σ*(G) and at least σ(G).
+  - So A619 for doubles reads |π(G/Z(G))| ≤ 2·max_{g, χ} |π(|cl g|·χ(1))|.
+
+TASKS. Rigor over breadth. Write the final message early and update it often.
+1. KILL HUNT, primary target: the Casolo–Dolfi groups, and any other construction with ρ*/σ* > 2 or ρ/σ > 2 (2103.14316). Retrieve the constructions from the literature. Build them explicitly; small members may have very large order, so use structure rather than brute force. Compute σ(D(G)) exactly, including the mixed products |cl g|·χ(1). Decide whether the mixing rescues the 2σ bound or whether the ratio exceeds 2. If the ratio exceeds 2, A619 is KILLED by a concrete double: give it exactly and verify it independently.
+2. If D(G) survives, look for twisted doubles D^ω(G), Deligne products and centers of group-theoretical categories (Vec_G^ω)^H, and for non-group integral modular categories (equivariantizations, Z(TY), SU(N)_k integral cases) that could exceed 2.
+3. If A619 survives the hunt: find the right sharp constant for doubles (2? 3?), prove what you can (for example nilpotent G, σ(D(G)) ≤ 1, groups with abelian centralizers), and formulate the precise group-theoretic statement it is equivalent to for D(G). State whether that statement is known, open or new, with a literature check.
+4. NOVELTY: search for ρ–σ or prime-graph results for fusion categories, Hopf algebras or Drinfeld doubles. Natale, Dong–Natale and others have studied prime graphs of fusion categories; check them.
+
+Deliverables, written in this directory:
+- A619_DECISION.tex, ending in a verdict: KILLED (give the counterexample) / SURVIVES (with the evidence) / PROVED-IN-CASES. Include the corrected constant, if any.
+- Scripts, and results/.
+- The final message, under 3,500 characters.
+
+Honesty rules: a failed search is unresolved; distinguish proved, computed and literature-sourced facts; do not inflate.

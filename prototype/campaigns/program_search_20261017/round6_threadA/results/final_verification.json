@@ -1,0 +1,26 @@
+{
+  "cards": 19,
+  "cyclic_twists": 136,
+  "electric_walls": 163,
+  "explicit_group_presentations": 306,
+  "fresh_literature_retrievals_succeeded": 0,
+  "full_smallgroups_gauntlet_completed": false,
+  "input_files": 24,
+  "inputs_unchanged": true,
+  "magnetic_walls": 31,
+  "mixed_product_tests": 4278,
+  "pdf_compilation": "MiKTeX produced no output/log; interrupted; no successful PDF build claimed",
+  "python": "3.11.14",
+  "rings": 115,
+  "sequential_condensations": 517,
+  "status": "PASS",
+  "survives_claimed": false,
+  "sympy": "1.14.0",
+  "tex_static_validation": "balanced environments, braces, cross-references",
+  "type_III_spectra": 21,
+  "verdicts": {
+    "REFUTED": 16,
+    "TRIVIAL": 2,
+    "UNRESOLVED": 1
+  }
+}

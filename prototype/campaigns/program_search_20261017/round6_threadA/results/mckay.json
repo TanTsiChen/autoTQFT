@@ -1,0 +1,137 @@
+[
+  {
+    "double_normalizer": 4,
+    "double_parent": 4,
+    "group": "S3",
+    "normalizer_order": 2,
+    "p": 2,
+    "rep_normalizer": 2,
+    "rep_parent": 2
+  },
+  {
+    "double_normalizer": 6,
+    "double_parent": 6,
+    "group": "S3",
+    "normalizer_order": 6,
+    "p": 3,
+    "rep_normalizer": 3,
+    "rep_parent": 3
+  },
+  {
+    "double_normalizer": 8,
+    "double_parent": 8,
+    "group": "Dih(8)",
+    "normalizer_order": 8,
+    "p": 2,
+    "rep_normalizer": 4,
+    "rep_parent": 4
+  },
+  {
+    "double_normalizer": 8,
+    "double_parent": 8,
+    "group": "Dic(8)",
+    "normalizer_order": 8,
+    "p": 2,
+    "rep_normalizer": 4,
+    "rep_parent": 4
+  },
+  {
+    "double_normalizer": 8,
+    "double_parent": 8,
+    "group": "A4",
+    "normalizer_order": 12,
+    "p": 2,
+    "rep_normalizer": 4,
+    "rep_parent": 4
+  },
+  {
+    "double_normalizer": 9,
+    "double_parent": 9,
+    "group": "A4",
+    "normalizer_order": 3,
+    "p": 3,
+    "rep_normalizer": 3,
+    "rep_parent": 3
+  },
+  {
+    "double_normalizer": 8,
+    "double_parent": 8,
+    "group": "S4",
+    "normalizer_order": 8,
+    "p": 2,
+    "rep_normalizer": 4,
+    "rep_parent": 4
+  },
+  {
+    "double_normalizer": 6,
+    "double_parent": 6,
+    "group": "S4",
+    "normalizer_order": 6,
+    "p": 3,
+    "rep_normalizer": 3,
+    "rep_parent": 3
+  },
+  {
+    "double_normalizer": 8,
+    "double_parent": 8,
+    "group": "A5",
+    "normalizer_order": 12,
+    "p": 2,
+    "rep_normalizer": 4,
+    "rep_parent": 4
+  },
+  {
+    "double_normalizer": 6,
+    "double_parent": 6,
+    "group": "A5",
+    "normalizer_order": 6,
+    "p": 3,
+    "rep_normalizer": 3,
+    "rep_parent": 3
+  },
+  {
+    "double_normalizer": 14,
+    "double_parent": 14,
+    "group": "A5",
+    "normalizer_order": 10,
+    "p": 5,
+    "rep_normalizer": 4,
+    "rep_parent": 4
+  },
+  {
+    "double_normalizer": 8,
+    "double_parent": 8,
+    "group": "SL(2,3)",
+    "normalizer_order": 24,
+    "p": 2,
+    "rep_normalizer": 4,
+    "rep_parent": 4
+  },
+  {
+    "double_normalizer": 36,
+    "double_parent": 36,
+    "group": "SL(2,3)",
+    "normalizer_order": 6,
+    "p": 3,
+    "rep_normalizer": 6,
+    "rep_parent": 6
+  },
+  {
+    "double_normalizer": 16,
+    "double_parent": 16,
+    "group": "AGL(1,8)",
+    "normalizer_order": 56,
+    "p": 2,
+    "rep_normalizer": 8,
+    "rep_parent": 8
+  },
+  {
+    "double_normalizer": 49,
+    "double_parent": 49,
+    "group": "AGL(1,8)",
+    "normalizer_order": 7,
+    "p": 7,
+    "rep_normalizer": 7,
+    "rep_parent": 7
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "environment": "instrMCPdev",
+  "exact_arithmetic": true,
+  "input_manifest_unchanged": true,
+  "no_F_symbol_reconstruction": true,
+  "python": "3.11.14",
+  "status": "PASS",
+  "sympy": "1.14.0",
+  "tests": "all assertions in manifold_corpus.py"
+}

@@ -1,0 +1,117 @@
+{
+  "parameters": [
+    29,
+    67,
+    157,
+    227
+  ],
+  "factors": [
+    {
+      "q": 29,
+      "character_dimensions": [
+        1,
+        15,
+        28,
+        29,
+        30
+      ],
+      "double_dimensions": [
+        1,
+        15,
+        28,
+        29,
+        30,
+        420,
+        435,
+        812,
+        870
+      ],
+      "unipotent_dimension": 420
+    },
+    {
+      "q": 67,
+      "character_dimensions": [
+        1,
+        33,
+        66,
+        67,
+        68
+      ],
+      "double_dimensions": [
+        1,
+        33,
+        66,
+        67,
+        68,
+        2211,
+        2244,
+        4422,
+        4556
+      ],
+      "unipotent_dimension": 2244
+    },
+    {
+      "q": 157,
+      "character_dimensions": [
+        1,
+        79,
+        156,
+        157,
+        158
+      ],
+      "double_dimensions": [
+        1,
+        79,
+        156,
+        157,
+        158,
+        12324,
+        12403,
+        24492,
+        24806
+      ],
+      "unipotent_dimension": 12324
+    },
+    {
+      "q": 227,
+      "character_dimensions": [
+        1,
+        113,
+        226,
+        227,
+        228
+      ],
+      "double_dimensions": [
+        1,
+        113,
+        226,
+        227,
+        228,
+        25651,
+        25764,
+        51302,
+        51756
+      ],
+      "unipotent_dimension": 25764
+    }
+  ],
+  "rho": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    19,
+    29,
+    67,
+    79,
+    113,
+    157,
+    227
+  ],
+  "sigma_character": 6,
+  "sigma_double": 10,
+  "double_witness": 299252042369280
+}

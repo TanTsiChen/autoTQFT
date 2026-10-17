@@ -1,0 +1,1362 @@
+[
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 1,
+    "n": 1,
+    "rank": 1,
+    "simple_dimensions": "all 1",
+    "twist_order": 1
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 4,
+    "n": 2,
+    "rank": 4,
+    "simple_dimensions": "all 1",
+    "twist_order": 2
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 4,
+    "n": 2,
+    "rank": 4,
+    "simple_dimensions": "all 1",
+    "twist_order": 4
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 9,
+    "n": 3,
+    "rank": 9,
+    "simple_dimensions": "all 1",
+    "twist_order": 3
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 9,
+    "n": 3,
+    "rank": 9,
+    "simple_dimensions": "all 1",
+    "twist_order": 9
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 9,
+    "n": 3,
+    "rank": 9,
+    "simple_dimensions": "all 1",
+    "twist_order": 9
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 16,
+    "n": 4,
+    "rank": 16,
+    "simple_dimensions": "all 1",
+    "twist_order": 4
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 16,
+    "n": 4,
+    "rank": 16,
+    "simple_dimensions": "all 1",
+    "twist_order": 16
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 16,
+    "n": 4,
+    "rank": 16,
+    "simple_dimensions": "all 1",
+    "twist_order": 8
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 16,
+    "n": 4,
+    "rank": 16,
+    "simple_dimensions": "all 1",
+    "twist_order": 16
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 25,
+    "n": 5,
+    "rank": 25,
+    "simple_dimensions": "all 1",
+    "twist_order": 5
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 25,
+    "n": 5,
+    "rank": 25,
+    "simple_dimensions": "all 1",
+    "twist_order": 25
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 25,
+    "n": 5,
+    "rank": 25,
+    "simple_dimensions": "all 1",
+    "twist_order": 25
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 25,
+    "n": 5,
+    "rank": 25,
+    "simple_dimensions": "all 1",
+    "twist_order": 25
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 25,
+    "n": 5,
+    "rank": 25,
+    "simple_dimensions": "all 1",
+    "twist_order": 25
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 36,
+    "n": 6,
+    "rank": 36,
+    "simple_dimensions": "all 1",
+    "twist_order": 6
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 36,
+    "n": 6,
+    "rank": 36,
+    "simple_dimensions": "all 1",
+    "twist_order": 36
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 36,
+    "n": 6,
+    "rank": 36,
+    "simple_dimensions": "all 1",
+    "twist_order": 18
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 36,
+    "n": 6,
+    "rank": 36,
+    "simple_dimensions": "all 1",
+    "twist_order": 12
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 36,
+    "n": 6,
+    "rank": 36,
+    "simple_dimensions": "all 1",
+    "twist_order": 18
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 36,
+    "n": 6,
+    "rank": 36,
+    "simple_dimensions": "all 1",
+    "twist_order": 36
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 49,
+    "n": 7,
+    "rank": 49,
+    "simple_dimensions": "all 1",
+    "twist_order": 7
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 49,
+    "n": 7,
+    "rank": 49,
+    "simple_dimensions": "all 1",
+    "twist_order": 49
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 49,
+    "n": 7,
+    "rank": 49,
+    "simple_dimensions": "all 1",
+    "twist_order": 49
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 49,
+    "n": 7,
+    "rank": 49,
+    "simple_dimensions": "all 1",
+    "twist_order": 49
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 49,
+    "n": 7,
+    "rank": 49,
+    "simple_dimensions": "all 1",
+    "twist_order": 49
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 49,
+    "n": 7,
+    "rank": 49,
+    "simple_dimensions": "all 1",
+    "twist_order": 49
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 49,
+    "n": 7,
+    "rank": 49,
+    "simple_dimensions": "all 1",
+    "twist_order": 49
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 64,
+    "n": 8,
+    "rank": 64,
+    "simple_dimensions": "all 1",
+    "twist_order": 8
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 64,
+    "n": 8,
+    "rank": 64,
+    "simple_dimensions": "all 1",
+    "twist_order": 64
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 64,
+    "n": 8,
+    "rank": 64,
+    "simple_dimensions": "all 1",
+    "twist_order": 32
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 64,
+    "n": 8,
+    "rank": 64,
+    "simple_dimensions": "all 1",
+    "twist_order": 64
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 64,
+    "n": 8,
+    "rank": 64,
+    "simple_dimensions": "all 1",
+    "twist_order": 16
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 64,
+    "n": 8,
+    "rank": 64,
+    "simple_dimensions": "all 1",
+    "twist_order": 64
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 64,
+    "n": 8,
+    "rank": 64,
+    "simple_dimensions": "all 1",
+    "twist_order": 32
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 64,
+    "n": 8,
+    "rank": 64,
+    "simple_dimensions": "all 1",
+    "twist_order": 64
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 9
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 81
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 81
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 27
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 81
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 81
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 27
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 81
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 8,
+    "dimension": 81,
+    "n": 9,
+    "rank": 81,
+    "simple_dimensions": "all 1",
+    "twist_order": 81
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 10
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 100
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 50
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 100
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 50
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 20
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 50
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 100
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 8,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 50
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 9,
+    "dimension": 100,
+    "n": 10,
+    "rank": 100,
+    "simple_dimensions": "all 1",
+    "twist_order": 100
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 11
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 8,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 9,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 10,
+    "dimension": 121,
+    "n": 11,
+    "rank": 121,
+    "simple_dimensions": "all 1",
+    "twist_order": 121
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 12
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 144
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 72
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 48
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 36
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 144
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 24
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 144
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 8,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 36
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 9,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 48
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 10,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 72
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 11,
+    "dimension": 144,
+    "n": 12,
+    "rank": 144,
+    "simple_dimensions": "all 1",
+    "twist_order": 144
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 13
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 8,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 9,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 10,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 11,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 12,
+    "dimension": 169,
+    "n": 13,
+    "rank": 169,
+    "simple_dimensions": "all 1",
+    "twist_order": 169
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 14
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 196
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 98
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 196
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 98
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 196
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 98
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 28
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 8,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 98
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 9,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 196
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 10,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 98
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 11,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 196
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 12,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 98
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 13,
+    "dimension": 196,
+    "n": 14,
+    "rank": 196,
+    "simple_dimensions": "all 1",
+    "twist_order": 196
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 15
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 225
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 225
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 75
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 225
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 45
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 75
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 225
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 8,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 225
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 9,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 75
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 10,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 45
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 11,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 225
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 12,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 75
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 13,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 225
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 14,
+    "dimension": 225,
+    "n": 15,
+    "rank": 225,
+    "simple_dimensions": "all 1",
+    "twist_order": 225
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 0,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 16
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 1,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 256
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 2,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 128
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 3,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 256
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 4,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 64
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 5,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 256
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 6,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 128
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 7,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 256
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 8,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 32
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 9,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 256
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 10,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 128
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 11,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 256
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 12,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 64
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 13,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 256
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 14,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 128
+  },
+  {
+    "A603": "pointed, excluded from nonpointed bound",
+    "A619": "rho=sigma=0",
+    "cocycle": 15,
+    "dimension": 256,
+    "n": 16,
+    "rank": 256,
+    "simple_dimensions": "all 1",
+    "twist_order": 256
+  }
+]

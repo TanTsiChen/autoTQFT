@@ -1,0 +1,191 @@
+[
+  {
+    "category": "Vec_C2^omega0",
+    "cyclotomic_modulus": "z + 1",
+    "n": 2,
+    "regular_indicator": "2"
+  },
+  {
+    "category": "Vec_C2^omega1",
+    "cyclotomic_modulus": "z + 1",
+    "n": 2,
+    "regular_indicator": "0"
+  },
+  {
+    "category": "Vec_C3^omega0",
+    "cyclotomic_modulus": "z**2 + z + 1",
+    "n": 3,
+    "regular_indicator": "3"
+  },
+  {
+    "category": "Vec_C3^omega1",
+    "cyclotomic_modulus": "z**2 + z + 1",
+    "n": 3,
+    "regular_indicator": "2*z + 1"
+  },
+  {
+    "category": "Vec_C3^omega2",
+    "cyclotomic_modulus": "z**2 + z + 1",
+    "n": 3,
+    "regular_indicator": "-2*z - 1"
+  },
+  {
+    "category": "Vec_C5^omega0",
+    "cyclotomic_modulus": "z**4 + z**3 + z**2 + z + 1",
+    "n": 5,
+    "regular_indicator": "5"
+  },
+  {
+    "category": "Vec_C5^omega1",
+    "cyclotomic_modulus": "z**4 + z**3 + z**2 + z + 1",
+    "n": 5,
+    "regular_indicator": "-2*z**3 - 2*z**2 - 1"
+  },
+  {
+    "category": "Vec_C5^omega2",
+    "cyclotomic_modulus": "z**4 + z**3 + z**2 + z + 1",
+    "n": 5,
+    "regular_indicator": "2*z**3 + 2*z**2 + 1"
+  },
+  {
+    "category": "Vec_C5^omega3",
+    "cyclotomic_modulus": "z**4 + z**3 + z**2 + z + 1",
+    "n": 5,
+    "regular_indicator": "2*z**3 + 2*z**2 + 1"
+  },
+  {
+    "category": "Vec_C5^omega4",
+    "cyclotomic_modulus": "z**4 + z**3 + z**2 + z + 1",
+    "n": 5,
+    "regular_indicator": "-2*z**3 - 2*z**2 - 1"
+  },
+  {
+    "category": "Vec_C7^omega0",
+    "cyclotomic_modulus": "z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 7,
+    "regular_indicator": "7"
+  },
+  {
+    "category": "Vec_C7^omega1",
+    "cyclotomic_modulus": "z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 7,
+    "regular_indicator": "2*z**4 + 2*z**2 + 2*z + 1"
+  },
+  {
+    "category": "Vec_C7^omega2",
+    "cyclotomic_modulus": "z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 7,
+    "regular_indicator": "2*z**4 + 2*z**2 + 2*z + 1"
+  },
+  {
+    "category": "Vec_C7^omega3",
+    "cyclotomic_modulus": "z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 7,
+    "regular_indicator": "-2*z**4 - 2*z**2 - 2*z - 1"
+  },
+  {
+    "category": "Vec_C7^omega4",
+    "cyclotomic_modulus": "z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 7,
+    "regular_indicator": "2*z**4 + 2*z**2 + 2*z + 1"
+  },
+  {
+    "category": "Vec_C7^omega5",
+    "cyclotomic_modulus": "z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 7,
+    "regular_indicator": "-2*z**4 - 2*z**2 - 2*z - 1"
+  },
+  {
+    "category": "Vec_C7^omega6",
+    "cyclotomic_modulus": "z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 7,
+    "regular_indicator": "-2*z**4 - 2*z**2 - 2*z - 1"
+  },
+  {
+    "category": "Vec_C11^omega0",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "11"
+  },
+  {
+    "category": "Vec_C11^omega1",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "2*z**9 + 2*z**5 + 2*z**4 + 2*z**3 + 2*z + 1"
+  },
+  {
+    "category": "Vec_C11^omega2",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "-2*z**9 - 2*z**5 - 2*z**4 - 2*z**3 - 2*z - 1"
+  },
+  {
+    "category": "Vec_C11^omega3",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "2*z**9 + 2*z**5 + 2*z**4 + 2*z**3 + 2*z + 1"
+  },
+  {
+    "category": "Vec_C11^omega4",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "2*z**9 + 2*z**5 + 2*z**4 + 2*z**3 + 2*z + 1"
+  },
+  {
+    "category": "Vec_C11^omega5",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "2*z**9 + 2*z**5 + 2*z**4 + 2*z**3 + 2*z + 1"
+  },
+  {
+    "category": "Vec_C11^omega6",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "-2*z**9 - 2*z**5 - 2*z**4 - 2*z**3 - 2*z - 1"
+  },
+  {
+    "category": "Vec_C11^omega7",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "-2*z**9 - 2*z**5 - 2*z**4 - 2*z**3 - 2*z - 1"
+  },
+  {
+    "category": "Vec_C11^omega8",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "-2*z**9 - 2*z**5 - 2*z**4 - 2*z**3 - 2*z - 1"
+  },
+  {
+    "category": "Vec_C11^omega9",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "2*z**9 + 2*z**5 + 2*z**4 + 2*z**3 + 2*z + 1"
+  },
+  {
+    "category": "Vec_C11^omega10",
+    "cyclotomic_modulus": "z**10 + z**9 + z**8 + z**7 + z**6 + z**5 + z**4 + z**3 + z**2 + z + 1",
+    "n": 11,
+    "regular_indicator": "-2*z**9 - 2*z**5 - 2*z**4 - 2*z**3 - 2*z - 1"
+  },
+  {
+    "category": "Vec_(C11:C5)^infl(omega1)",
+    "center_degrees": {
+      "1": 5,
+      "5": 24,
+      "11": 20
+    },
+    "center_dimension": 3025,
+    "coefficient_histogram": {
+      "0": 1,
+      "1": 22,
+      "4": 22
+    },
+    "indicator_polynomial": "-22*z**3 - 22*z**2 - 21",
+    "indicator_radical": "11*sqrt(5)-10",
+    "minimal_polynomial_center_indicator": "_x**2 - 1410*_x + 255025",
+    "modular_center_regular_indicator": "440*z**3 + 440*z**2 + 925",
+    "modular_center_regular_indicator_radical": "705-220*sqrt(5)",
+    "n": 5,
+    "reason_twisted_dimensions_unchanged": "all nonidentity centralizers are cyclic; identity slant cocycle is trivial"
+  }
+]

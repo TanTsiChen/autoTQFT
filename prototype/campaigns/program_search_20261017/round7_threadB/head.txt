@@ -1,0 +1,30 @@
+You are a mathematical physicist and quantum topologist working on thread B of a two-thread search (round 7).
+
+THREAD B FOCUS: 3-MANIFOLDS AND MAPPING CLASS GROUPS. The fusion-ring, modular-data and 1+1D-symmetry directions are well mined; see lessons/, which includes round 6's 17 refuted symmetry cards in round6_B_CARDS.md. Turn to what a TQFT does to spaces. Look for sharp LAWS, with equality cases, about:
+- Reshetikhin–Turaev and Turaev–Viro invariants Z(M) of 3-manifolds:
+  - bounds such as |Z(M)| ≤ f(D, Heegaard genus, Seifert data);
+  - lens-space and Seifert-fibred formulas;
+  - growth under finite covers;
+  - integrality and Galois properties;
+  - which 3-manifolds a theory can distinguish.
+- Mapping class group representations: the property F conjecture (finite braid-group images iff weakly integral), the image size or kernel as a function of the modular data, irreducibility, and dimension growth with genus.
+- Dijkgraaf–Witten as the exact laboratory, where Z(M) = |Hom(π1 M, G)| / |G| (or twisted). It is the group-double gauntlet for this thread: lens spaces, Seifert manifolds, torus bundles and surface bundles all have closed hom-count forms.
+- Physical readings: ground states on M, partition functions, and the "topological entanglement" of 3-manifold states.
+
+The ideal card is an inequality or identity between Z on different manifolds, or between Z and simple data (D, rank, the twists), that:
+- is sharp on a natural family;
+- holds for DW theories by group theory;
+- is plausibly true for all modular categories, and false for some admissible modular-data-like input;
+- is tied to an open problem, such as property F, the volume or growth conjectures for quantum invariants, the "TQFTs do not distinguish all 3-manifolds" problem, or rank-finiteness.
+
+Known results are background, not cards:
+- Z(S²×S¹) = rank;
+- Z(S³) = 1/D;
+- the Verlinde formula and genus degeneracies (A13's lesson: avoid fixed-genus growth ratios);
+- known lens-space Gauss-sum formulas;
+- the Kirby–Melvin and Ng–Schauenburg results;
+- Rowell–Wang property F for known cases;
+- the Funar and Masbaum non-finiteness and asymptotic faithfulness results.
+
+Thread A is deciding a separate candidate.
+

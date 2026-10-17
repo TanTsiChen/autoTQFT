@@ -1,0 +1,27 @@
+{
+  "all_abelian_groups_order_at_most_60": true,
+  "all_groups_order_at_most_60": false,
+  "condensations": "magnetic central C2 quotient of Q8^k, explicit k=1,2 and all-k proof; electric subgroup inclusion proof",
+  "exotics": "not tested; no surviving card requiring clearance",
+  "group_records": 167,
+  "group_records_order_at_most_60": 159,
+  "high_power_tests": "symbolic direct products, common-parity fiber products, diagonal magnetic quotients, and connected sums",
+  "named_families": [
+    "S_n, n<=6 (S1,S2 supplied by abelian records)",
+    "A4,A5",
+    "SL(2,3)",
+    "PSL(2,7)",
+    "dihedral orders 6..60",
+    "dicyclic orders 8..60",
+    "AGL(1,q), q=2,3,4,5,7,8,9,11,13",
+    "extraspecial orders 8,27,32,125,243",
+    "C11:C5"
+  ],
+  "prior_guess_count": 152,
+  "scope_warning": "coverage is a refutation corpus, not a completed gauntlet for any new conjecture",
+  "sporadic_groups": "not enumerated; no surviving card requiring clearance",
+  "survivors": 0,
+  "twists": "exact double semion and inflated C5 cocycle on C11:C5; not all cocycles",
+  "unique_isomorphism_types": "not counted; named presentations can be isomorphic",
+  "walls": "TV of (Vec_G)^H uses its Morita center, Z(Vec_G) x Z(Rep(H)); no independent wall fusion table reconstructed"
+}

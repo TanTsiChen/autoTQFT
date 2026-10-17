@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "environment": "instrMCPdev",
+  "cards": 17,
+  "verdicts": {
+    "REFUTED": 17
+  },
+  "input_files_unchanged": 26,
+  "group_records": 167,
+  "cocycle_equations": 625,
+  "fixed_theory_Seifert_matrix_checks": 7,
+  "tex_static_checks": [
+    "balanced braces",
+    "matched environments",
+    "equation references",
+    "bibliography keys"
+  ],
+  "pdf_compilation": "not completed: local MiKTeX stalled without output and was interrupted"
+}

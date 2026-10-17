@@ -1,0 +1,5114 @@
+{
+  "explicit_and_formula_double_spectra": [
+    {
+      "name": "C1",
+      "stats": {
+        "dimension": 1,
+        "invertibles": 1,
+        "rank": 1,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2",
+      "stats": {
+        "dimension": 4,
+        "invertibles": 4,
+        "rank": 4,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3",
+      "stats": {
+        "dimension": 9,
+        "invertibles": 9,
+        "rank": 9,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2",
+      "stats": {
+        "dimension": 16,
+        "invertibles": 16,
+        "rank": 16,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4",
+      "stats": {
+        "dimension": 16,
+        "invertibles": 16,
+        "rank": 16,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C5",
+      "stats": {
+        "dimension": 25,
+        "invertibles": 25,
+        "rank": 25,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC3",
+      "stats": {
+        "dimension": 36,
+        "invertibles": 36,
+        "rank": 36,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C7",
+      "stats": {
+        "dimension": 49,
+        "invertibles": 49,
+        "rank": 49,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC2",
+      "stats": {
+        "dimension": 64,
+        "invertibles": 64,
+        "rank": 64,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC4",
+      "stats": {
+        "dimension": 64,
+        "invertibles": 64,
+        "rank": 64,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C8",
+      "stats": {
+        "dimension": 64,
+        "invertibles": 64,
+        "rank": 64,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC3",
+      "stats": {
+        "dimension": 81,
+        "invertibles": 81,
+        "rank": 81,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C9",
+      "stats": {
+        "dimension": 81,
+        "invertibles": 81,
+        "rank": 81,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC5",
+      "stats": {
+        "dimension": 100,
+        "invertibles": 100,
+        "rank": 100,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C11",
+      "stats": {
+        "dimension": 121,
+        "invertibles": 121,
+        "rank": 121,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC3",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 144,
+        "rank": 144,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC3",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 144,
+        "rank": 144,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C13",
+      "stats": {
+        "dimension": 169,
+        "invertibles": 169,
+        "rank": 169,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC7",
+      "stats": {
+        "dimension": 196,
+        "invertibles": 196,
+        "rank": 196,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC5",
+      "stats": {
+        "dimension": 225,
+        "invertibles": 225,
+        "rank": 225,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC2xC2",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 256,
+        "rank": 256,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC4",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 256,
+        "rank": 256,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC8",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 256,
+        "rank": 256,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC4",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 256,
+        "rank": 256,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C16",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 256,
+        "rank": 256,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C17",
+      "stats": {
+        "dimension": 289,
+        "invertibles": 289,
+        "rank": 289,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC3xC3",
+      "stats": {
+        "dimension": 324,
+        "invertibles": 324,
+        "rank": 324,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC9",
+      "stats": {
+        "dimension": 324,
+        "invertibles": 324,
+        "rank": 324,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C19",
+      "stats": {
+        "dimension": 361,
+        "invertibles": 361,
+        "rank": 361,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC5",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 400,
+        "rank": 400,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC5",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 400,
+        "rank": 400,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC7",
+      "stats": {
+        "dimension": 441,
+        "invertibles": 441,
+        "rank": 441,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC11",
+      "stats": {
+        "dimension": 484,
+        "invertibles": 484,
+        "rank": 484,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C23",
+      "stats": {
+        "dimension": 529,
+        "invertibles": 529,
+        "rank": 529,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC2xC3",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 576,
+        "rank": 576,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC4xC3",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 576,
+        "rank": 576,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C8xC3",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 576,
+        "rank": 576,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C5xC5",
+      "stats": {
+        "dimension": 625,
+        "invertibles": 625,
+        "rank": 625,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C25",
+      "stats": {
+        "dimension": 625,
+        "invertibles": 625,
+        "rank": 625,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC13",
+      "stats": {
+        "dimension": 676,
+        "invertibles": 676,
+        "rank": 676,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC3xC3",
+      "stats": {
+        "dimension": 729,
+        "invertibles": 729,
+        "rank": 729,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC9",
+      "stats": {
+        "dimension": 729,
+        "invertibles": 729,
+        "rank": 729,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C27",
+      "stats": {
+        "dimension": 729,
+        "invertibles": 729,
+        "rank": 729,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC7",
+      "stats": {
+        "dimension": 784,
+        "invertibles": 784,
+        "rank": 784,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC7",
+      "stats": {
+        "dimension": 784,
+        "invertibles": 784,
+        "rank": 784,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C29",
+      "stats": {
+        "dimension": 841,
+        "invertibles": 841,
+        "rank": 841,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC3xC5",
+      "stats": {
+        "dimension": 900,
+        "invertibles": 900,
+        "rank": 900,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C31",
+      "stats": {
+        "dimension": 961,
+        "invertibles": 961,
+        "rank": 961,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC2xC2xC2",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 1024,
+        "rank": 1024,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC2xC4",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 1024,
+        "rank": 1024,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC8",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 1024,
+        "rank": 1024,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC4xC4",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 1024,
+        "rank": 1024,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC16",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 1024,
+        "rank": 1024,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC8",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 1024,
+        "rank": 1024,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C32",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 1024,
+        "rank": 1024,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC11",
+      "stats": {
+        "dimension": 1089,
+        "invertibles": 1089,
+        "rank": 1089,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC17",
+      "stats": {
+        "dimension": 1156,
+        "invertibles": 1156,
+        "rank": 1156,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C5xC7",
+      "stats": {
+        "dimension": 1225,
+        "invertibles": 1225,
+        "rank": 1225,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC3xC3",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 1296,
+        "rank": 1296,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC9",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 1296,
+        "rank": 1296,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC3xC3",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 1296,
+        "rank": 1296,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC9",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 1296,
+        "rank": 1296,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C37",
+      "stats": {
+        "dimension": 1369,
+        "invertibles": 1369,
+        "rank": 1369,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC19",
+      "stats": {
+        "dimension": 1444,
+        "invertibles": 1444,
+        "rank": 1444,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC13",
+      "stats": {
+        "dimension": 1521,
+        "invertibles": 1521,
+        "rank": 1521,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC2xC5",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 1600,
+        "rank": 1600,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC4xC5",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 1600,
+        "rank": 1600,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C8xC5",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 1600,
+        "rank": 1600,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C41",
+      "stats": {
+        "dimension": 1681,
+        "invertibles": 1681,
+        "rank": 1681,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC3xC7",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 1764,
+        "rank": 1764,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C43",
+      "stats": {
+        "dimension": 1849,
+        "invertibles": 1849,
+        "rank": 1849,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC11",
+      "stats": {
+        "dimension": 1936,
+        "invertibles": 1936,
+        "rank": 1936,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC11",
+      "stats": {
+        "dimension": 1936,
+        "invertibles": 1936,
+        "rank": 1936,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC3xC5",
+      "stats": {
+        "dimension": 2025,
+        "invertibles": 2025,
+        "rank": 2025,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C9xC5",
+      "stats": {
+        "dimension": 2025,
+        "invertibles": 2025,
+        "rank": 2025,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC23",
+      "stats": {
+        "dimension": 2116,
+        "invertibles": 2116,
+        "rank": 2116,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C47",
+      "stats": {
+        "dimension": 2209,
+        "invertibles": 2209,
+        "rank": 2209,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC2xC2xC3",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 2304,
+        "rank": 2304,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC4xC3",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 2304,
+        "rank": 2304,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC8xC3",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 2304,
+        "rank": 2304,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC4xC3",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 2304,
+        "rank": 2304,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C16xC3",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 2304,
+        "rank": 2304,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C7xC7",
+      "stats": {
+        "dimension": 2401,
+        "invertibles": 2401,
+        "rank": 2401,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C49",
+      "stats": {
+        "dimension": 2401,
+        "invertibles": 2401,
+        "rank": 2401,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC5xC5",
+      "stats": {
+        "dimension": 2500,
+        "invertibles": 2500,
+        "rank": 2500,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC25",
+      "stats": {
+        "dimension": 2500,
+        "invertibles": 2500,
+        "rank": 2500,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC17",
+      "stats": {
+        "dimension": 2601,
+        "invertibles": 2601,
+        "rank": 2601,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC13",
+      "stats": {
+        "dimension": 2704,
+        "invertibles": 2704,
+        "rank": 2704,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC13",
+      "stats": {
+        "dimension": 2704,
+        "invertibles": 2704,
+        "rank": 2704,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C53",
+      "stats": {
+        "dimension": 2809,
+        "invertibles": 2809,
+        "rank": 2809,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC3xC3xC3",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 2916,
+        "rank": 2916,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC3xC9",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 2916,
+        "rank": 2916,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC27",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 2916,
+        "rank": 2916,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C5xC11",
+      "stats": {
+        "dimension": 3025,
+        "invertibles": 3025,
+        "rank": 3025,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC2xC7",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 3136,
+        "rank": 3136,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC4xC7",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 3136,
+        "rank": 3136,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C8xC7",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 3136,
+        "rank": 3136,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C3xC19",
+      "stats": {
+        "dimension": 3249,
+        "invertibles": 3249,
+        "rank": 3249,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC29",
+      "stats": {
+        "dimension": 3364,
+        "invertibles": 3364,
+        "rank": 3364,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C59",
+      "stats": {
+        "dimension": 3481,
+        "invertibles": 3481,
+        "rank": 3481,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C2xC2xC3xC5",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 3600,
+        "rank": 3600,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "C4xC3xC5",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 3600,
+        "rank": 3600,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "Dih(6)",
+      "stats": {
+        "dimension": 36,
+        "invertibles": 2,
+        "rank": 8,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(8)",
+      "stats": {
+        "dimension": 64,
+        "invertibles": 8,
+        "rank": 22,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(10)",
+      "stats": {
+        "dimension": 100,
+        "invertibles": 2,
+        "rank": 16,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(12)",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 8,
+        "rank": 32,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(14)",
+      "stats": {
+        "dimension": 196,
+        "invertibles": 2,
+        "rank": 28,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(16)",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 8,
+        "rank": 46,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(18)",
+      "stats": {
+        "dimension": 324,
+        "invertibles": 2,
+        "rank": 44,
+        "ratio": "11/81",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(20)",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 8,
+        "rank": 64,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(22)",
+      "stats": {
+        "dimension": 484,
+        "invertibles": 2,
+        "rank": 64,
+        "ratio": "16/121",
+        "rho": [
+          2,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(24)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 8,
+        "rank": 86,
+        "ratio": "43/288",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dih(26)",
+      "stats": {
+        "dimension": 676,
+        "invertibles": 2,
+        "rank": 88,
+        "ratio": "22/169",
+        "rho": [
+          2,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(28)",
+      "stats": {
+        "dimension": 784,
+        "invertibles": 8,
+        "rank": 112,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(30)",
+      "stats": {
+        "dimension": 900,
+        "invertibles": 2,
+        "rank": 116,
+        "ratio": "29/225",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dih(32)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 8,
+        "rank": 142,
+        "ratio": "71/512",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(34)",
+      "stats": {
+        "dimension": 1156,
+        "invertibles": 2,
+        "rank": 148,
+        "ratio": "37/289",
+        "rho": [
+          2,
+          17
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(36)",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 8,
+        "rank": 176,
+        "ratio": "11/81",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(38)",
+      "stats": {
+        "dimension": 1444,
+        "invertibles": 2,
+        "rank": 184,
+        "ratio": "46/361",
+        "rho": [
+          2,
+          19
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(40)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 8,
+        "rank": 214,
+        "ratio": "107/800",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dih(42)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 2,
+        "rank": 224,
+        "ratio": "8/63",
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dih(44)",
+      "stats": {
+        "dimension": 1936,
+        "invertibles": 8,
+        "rank": 256,
+        "ratio": "16/121",
+        "rho": [
+          2,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(46)",
+      "stats": {
+        "dimension": 2116,
+        "invertibles": 2,
+        "rank": 268,
+        "ratio": "67/529",
+        "rho": [
+          2,
+          23
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(48)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 8,
+        "rank": 302,
+        "ratio": "151/1152",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dih(50)",
+      "stats": {
+        "dimension": 2500,
+        "invertibles": 2,
+        "rank": 316,
+        "ratio": "79/625",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(52)",
+      "stats": {
+        "dimension": 2704,
+        "invertibles": 8,
+        "rank": 352,
+        "ratio": "22/169",
+        "rho": [
+          2,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(54)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 2,
+        "rank": 368,
+        "ratio": "92/729",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(56)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 8,
+        "rank": 406,
+        "ratio": "29/224",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dih(58)",
+      "stats": {
+        "dimension": 3364,
+        "invertibles": 2,
+        "rank": 424,
+        "ratio": "106/841",
+        "rho": [
+          2,
+          29
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(60)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 8,
+        "rank": 464,
+        "ratio": "29/225",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dic(8)",
+      "stats": {
+        "dimension": 64,
+        "invertibles": 8,
+        "rank": 22,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(12)",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 8,
+        "rank": 32,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(16)",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 8,
+        "rank": 46,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(20)",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 8,
+        "rank": 64,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(24)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 8,
+        "rank": 86,
+        "ratio": "43/288",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dic(28)",
+      "stats": {
+        "dimension": 784,
+        "invertibles": 8,
+        "rank": 112,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(32)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 8,
+        "rank": 142,
+        "ratio": "71/512",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(36)",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 8,
+        "rank": 176,
+        "ratio": "11/81",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(40)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 8,
+        "rank": 214,
+        "ratio": "107/800",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dic(44)",
+      "stats": {
+        "dimension": 1936,
+        "invertibles": 8,
+        "rank": 256,
+        "ratio": "16/121",
+        "rho": [
+          2,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(48)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 8,
+        "rank": 302,
+        "ratio": "151/1152",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dic(52)",
+      "stats": {
+        "dimension": 2704,
+        "invertibles": 8,
+        "rank": 352,
+        "ratio": "22/169",
+        "rho": [
+          2,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(56)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 8,
+        "rank": 406,
+        "ratio": "29/224",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dic(60)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 8,
+        "rank": 464,
+        "ratio": "29/225",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(3,2,2,0)",
+      "stats": {
+        "dimension": 36,
+        "invertibles": 2,
+        "rank": 8,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,4,2,0)",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 8,
+        "rank": 32,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,6,2,0)",
+      "stats": {
+        "dimension": 324,
+        "invertibles": 18,
+        "rank": 72,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,8,2,0)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 32,
+        "rank": 128,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,10,2,0)",
+      "stats": {
+        "dimension": 900,
+        "invertibles": 50,
+        "rank": 200,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,12,2,0)",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 72,
+        "rank": 288,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,14,2,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 98,
+        "rank": 392,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,16,2,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 128,
+        "rank": 512,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,18,2,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 162,
+        "rank": 648,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(3,20,2,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 200,
+        "rank": 800,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(4,2,3,0)",
+      "stats": {
+        "dimension": 64,
+        "invertibles": 8,
+        "rank": 22,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(4,4,3,0)",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 32,
+        "rank": 88,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(4,6,3,0)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 72,
+        "rank": 198,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(4,8,3,0)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 128,
+        "rank": 352,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(4,10,3,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 200,
+        "rank": 550,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(4,12,3,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 288,
+        "rank": 792,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(4,14,3,0)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 392,
+        "rank": 1078,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,2,4,0)",
+      "stats": {
+        "dimension": 100,
+        "invertibles": 2,
+        "rank": 16,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,4,2,0)",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 4,
+        "rank": 22,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,4,3,0)",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 4,
+        "rank": 22,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,4,4,0)",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 8,
+        "rank": 64,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,6,4,0)",
+      "stats": {
+        "dimension": 900,
+        "invertibles": 18,
+        "rank": 144,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,8,2,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 16,
+        "rank": 88,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,8,3,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 16,
+        "rank": 88,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,8,4,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 32,
+        "rank": 256,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,10,4,0)",
+      "stats": {
+        "dimension": 2500,
+        "invertibles": 50,
+        "rank": 400,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,12,2,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 36,
+        "rank": 198,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,12,3,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 36,
+        "rank": 198,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(5,12,4,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 72,
+        "rank": 576,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(6,2,5,0)",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 8,
+        "rank": 32,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(6,4,5,0)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 32,
+        "rank": 128,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(6,6,5,0)",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 72,
+        "rank": 288,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(6,8,5,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 128,
+        "rank": 512,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(6,10,5,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 200,
+        "rank": 800,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(7,2,6,0)",
+      "stats": {
+        "dimension": 196,
+        "invertibles": 2,
+        "rank": 28,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(7,3,2,0)",
+      "stats": {
+        "dimension": 441,
+        "invertibles": 3,
+        "rank": 25,
+        "ratio": "25/441",
+        "rho": [
+          3,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(7,3,4,0)",
+      "stats": {
+        "dimension": 441,
+        "invertibles": 3,
+        "rank": 25,
+        "ratio": "25/441",
+        "rho": [
+          3,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(7,4,6,0)",
+      "stats": {
+        "dimension": 784,
+        "invertibles": 8,
+        "rank": 112,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(7,6,2,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 12,
+        "rank": 100,
+        "ratio": "25/441",
+        "rho": [
+          3,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(7,6,3,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 6,
+        "rank": 44,
+        "ratio": "11/441",
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(7,6,4,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 12,
+        "rank": 100,
+        "ratio": "25/441",
+        "rho": [
+          3,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(7,6,5,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 6,
+        "rank": 44,
+        "ratio": "11/441",
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(7,6,6,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 18,
+        "rank": 252,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(7,8,6,0)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 32,
+        "rank": 448,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,2,3,0)",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 8,
+        "rank": 46,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,2,5,0)",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 32,
+        "rank": 88,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,2,7,0)",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 8,
+        "rank": 46,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,4,3,0)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 32,
+        "rank": 184,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,4,5,0)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 128,
+        "rank": 352,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,4,7,0)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 32,
+        "rank": 184,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,6,3,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 72,
+        "rank": 414,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,6,5,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 288,
+        "rank": 792,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(8,6,7,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 72,
+        "rank": 414,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(9,2,8,0)",
+      "stats": {
+        "dimension": 324,
+        "invertibles": 2,
+        "rank": 44,
+        "ratio": "11/81",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(9,3,4,0)",
+      "stats": {
+        "dimension": 729,
+        "invertibles": 27,
+        "rank": 105,
+        "ratio": "35/243",
+        "rho": [
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(9,3,7,0)",
+      "stats": {
+        "dimension": 729,
+        "invertibles": 27,
+        "rank": 105,
+        "ratio": "35/243",
+        "rho": [
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(9,4,8,0)",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 8,
+        "rank": 176,
+        "ratio": "11/81",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(9,6,2,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 6,
+        "rank": 84,
+        "ratio": "7/243",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(9,6,4,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 108,
+        "rank": 420,
+        "ratio": "35/243",
+        "rho": [
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(9,6,5,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 6,
+        "rank": 84,
+        "ratio": "7/243",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(9,6,7,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 108,
+        "rank": 420,
+        "ratio": "35/243",
+        "rho": [
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(9,6,8,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 18,
+        "rank": 396,
+        "ratio": "11/81",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(10,2,9,0)",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 8,
+        "rank": 64,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(10,4,3,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 16,
+        "rank": 88,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(10,4,7,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 16,
+        "rank": 88,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(10,4,9,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 32,
+        "rank": 256,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(10,6,9,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 72,
+        "rank": 576,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(11,2,10,0)",
+      "stats": {
+        "dimension": 484,
+        "invertibles": 2,
+        "rank": 64,
+        "ratio": "16/121",
+        "rho": [
+          2,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(11,4,10,0)",
+      "stats": {
+        "dimension": 1936,
+        "invertibles": 8,
+        "rank": 256,
+        "ratio": "16/121",
+        "rho": [
+          2,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(11,5,3,0)",
+      "stats": {
+        "dimension": 3025,
+        "invertibles": 5,
+        "rank": 49,
+        "ratio": "49/3025",
+        "rho": [
+          5,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(11,5,4,0)",
+      "stats": {
+        "dimension": 3025,
+        "invertibles": 5,
+        "rank": 49,
+        "ratio": "49/3025",
+        "rho": [
+          5,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(11,5,5,0)",
+      "stats": {
+        "dimension": 3025,
+        "invertibles": 5,
+        "rank": 49,
+        "ratio": "49/3025",
+        "rho": [
+          5,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(11,5,9,0)",
+      "stats": {
+        "dimension": 3025,
+        "invertibles": 5,
+        "rank": 49,
+        "ratio": "49/3025",
+        "rho": [
+          5,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(12,2,5,0)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 32,
+        "rank": 128,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(12,2,7,0)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 72,
+        "rank": 198,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(12,2,11,0)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 8,
+        "rank": 86,
+        "ratio": "43/288",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(12,4,5,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 128,
+        "rank": 512,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(12,4,7,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 288,
+        "rank": 792,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(12,4,11,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 32,
+        "rank": 344,
+        "ratio": "43/288",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(13,2,12,0)",
+      "stats": {
+        "dimension": 676,
+        "invertibles": 2,
+        "rank": 88,
+        "ratio": "22/169",
+        "rho": [
+          2,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(13,3,3,0)",
+      "stats": {
+        "dimension": 1521,
+        "invertibles": 3,
+        "rank": 65,
+        "ratio": "5/117",
+        "rho": [
+          3,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(13,3,9,0)",
+      "stats": {
+        "dimension": 1521,
+        "invertibles": 3,
+        "rank": 65,
+        "ratio": "5/117",
+        "rho": [
+          3,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(13,4,5,0)",
+      "stats": {
+        "dimension": 2704,
+        "invertibles": 4,
+        "rank": 58,
+        "ratio": "29/1352",
+        "rho": [
+          2,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(13,4,8,0)",
+      "stats": {
+        "dimension": 2704,
+        "invertibles": 4,
+        "rank": 58,
+        "ratio": "29/1352",
+        "rho": [
+          2,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(13,4,12,0)",
+      "stats": {
+        "dimension": 2704,
+        "invertibles": 8,
+        "rank": 352,
+        "ratio": "22/169",
+        "rho": [
+          2,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(14,2,13,0)",
+      "stats": {
+        "dimension": 784,
+        "invertibles": 8,
+        "rank": 112,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(14,3,9,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 12,
+        "rank": 100,
+        "ratio": "25/441",
+        "rho": [
+          3,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(14,3,11,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 12,
+        "rank": 100,
+        "ratio": "25/441",
+        "rho": [
+          3,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(14,4,13,0)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 32,
+        "rank": 448,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(15,2,4,0)",
+      "stats": {
+        "dimension": 900,
+        "invertibles": 18,
+        "rank": 144,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(15,2,11,0)",
+      "stats": {
+        "dimension": 900,
+        "invertibles": 50,
+        "rank": 200,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(15,2,14,0)",
+      "stats": {
+        "dimension": 900,
+        "invertibles": 2,
+        "rank": 116,
+        "ratio": "29/225",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(15,4,2,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 4,
+        "rank": 86,
+        "ratio": "43/1800",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(15,4,4,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 72,
+        "rank": 576,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(15,4,7,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 36,
+        "rank": 198,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(15,4,8,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 4,
+        "rank": 86,
+        "ratio": "43/1800",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(15,4,11,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 200,
+        "rank": 800,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(15,4,13,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 36,
+        "rank": 198,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(15,4,14,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 8,
+        "rank": 464,
+        "ratio": "29/225",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(16,2,7,0)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 8,
+        "rank": 142,
+        "ratio": "71/512",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(16,2,9,0)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 128,
+        "rank": 352,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(16,2,15,0)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 8,
+        "rank": 142,
+        "ratio": "71/512",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(17,2,16,0)",
+      "stats": {
+        "dimension": 1156,
+        "invertibles": 2,
+        "rank": 148,
+        "ratio": "37/289",
+        "rho": [
+          2,
+          17
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(18,2,17,0)",
+      "stats": {
+        "dimension": 1296,
+        "invertibles": 8,
+        "rank": 176,
+        "ratio": "11/81",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(18,3,7,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 108,
+        "rank": 420,
+        "ratio": "35/243",
+        "rho": [
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(18,3,13,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 108,
+        "rank": 420,
+        "ratio": "35/243",
+        "rho": [
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(19,2,18,0)",
+      "stats": {
+        "dimension": 1444,
+        "invertibles": 2,
+        "rank": 184,
+        "ratio": "46/361",
+        "rho": [
+          2,
+          19
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(19,3,7,0)",
+      "stats": {
+        "dimension": 3249,
+        "invertibles": 3,
+        "rank": 129,
+        "ratio": "43/1083",
+        "rho": [
+          3,
+          19
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(19,3,11,0)",
+      "stats": {
+        "dimension": 3249,
+        "invertibles": 3,
+        "rank": 129,
+        "ratio": "43/1083",
+        "rho": [
+          3,
+          19
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(20,2,9,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 32,
+        "rank": 256,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(20,2,11,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 200,
+        "rank": 550,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(20,2,19,0)",
+      "stats": {
+        "dimension": 1600,
+        "invertibles": 8,
+        "rank": 214,
+        "ratio": "107/800",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(21,2,8,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 98,
+        "rank": 392,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(21,2,13,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 18,
+        "rank": 252,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(21,2,20,0)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 2,
+        "rank": 224,
+        "ratio": "8/63",
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(22,2,21,0)",
+      "stats": {
+        "dimension": 1936,
+        "invertibles": 8,
+        "rank": 256,
+        "ratio": "16/121",
+        "rho": [
+          2,
+          11
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(23,2,22,0)",
+      "stats": {
+        "dimension": 2116,
+        "invertibles": 2,
+        "rank": 268,
+        "ratio": "67/529",
+        "rho": [
+          2,
+          23
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(24,2,5,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 32,
+        "rank": 344,
+        "ratio": "43/288",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(24,2,7,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 72,
+        "rank": 414,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(24,2,11,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 8,
+        "rank": 302,
+        "ratio": "151/1152",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(24,2,13,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 288,
+        "rank": 792,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(24,2,17,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 128,
+        "rank": 512,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(24,2,19,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 72,
+        "rank": 414,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(24,2,23,0)",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 8,
+        "rank": 302,
+        "ratio": "151/1152",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(25,2,24,0)",
+      "stats": {
+        "dimension": 2500,
+        "invertibles": 2,
+        "rank": 316,
+        "ratio": "79/625",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(26,2,25,0)",
+      "stats": {
+        "dimension": 2704,
+        "invertibles": 8,
+        "rank": 352,
+        "ratio": "22/169",
+        "rho": [
+          2,
+          13
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(27,2,26,0)",
+      "stats": {
+        "dimension": 2916,
+        "invertibles": 2,
+        "rank": 368,
+        "ratio": "92/729",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(28,2,13,0)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 32,
+        "rank": 448,
+        "ratio": "1/7",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(28,2,15,0)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 392,
+        "rank": 1078,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(28,2,27,0)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 8,
+        "rank": 406,
+        "ratio": "29/224",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Met(29,2,28,0)",
+      "stats": {
+        "dimension": 3364,
+        "invertibles": 2,
+        "rank": 424,
+        "ratio": "106/841",
+        "rho": [
+          2,
+          29
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(30,2,11,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 200,
+        "rank": 800,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(30,2,19,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 72,
+        "rank": 576,
+        "ratio": "4/25",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Met(30,2,29,0)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 8,
+        "rank": 464,
+        "ratio": "29/225",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "S2",
+      "stats": {
+        "dimension": 4,
+        "invertibles": 4,
+        "rank": 4,
+        "ratio": "1",
+        "rho": [],
+        "sigma": 0
+      }
+    },
+    {
+      "name": "S3",
+      "stats": {
+        "dimension": 36,
+        "invertibles": 2,
+        "rank": 8,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "S4",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 2,
+        "rank": 21,
+        "ratio": "7/192",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "S5",
+      "stats": {
+        "dimension": 14400,
+        "invertibles": 2,
+        "rank": 39,
+        "ratio": "13/4800",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "S6",
+      "stats": {
+        "dimension": 518400,
+        "invertibles": 2,
+        "rank": 92,
+        "ratio": "23/129600",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "A4",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 3,
+        "rank": 14,
+        "ratio": "7/72",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "A5",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 1,
+        "rank": 22,
+        "ratio": "11/1800",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "A6",
+      "stats": {
+        "dimension": 129600,
+        "invertibles": 1,
+        "rank": 44,
+        "ratio": "11/32400",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "SL(2,3)",
+      "stats": {
+        "dimension": 576,
+        "invertibles": 6,
+        "rank": 42,
+        "ratio": "7/96",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "SL(2,5)",
+      "stats": {
+        "dimension": 14400,
+        "invertibles": 2,
+        "rank": 74,
+        "ratio": "37/7200",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,7)",
+      "stats": {
+        "dimension": 28224,
+        "invertibles": 1,
+        "rank": 32,
+        "ratio": "1/882",
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "Extra(2,2,plus)",
+      "stats": {
+        "dimension": 1024,
+        "invertibles": 32,
+        "rank": 184,
+        "ratio": "23/128",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Extra(3,1,plus)",
+      "stats": {
+        "dimension": 729,
+        "invertibles": 27,
+        "rank": 105,
+        "ratio": "35/243",
+        "rho": [
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Extra(5,1,plus)",
+      "stats": {
+        "dimension": 15625,
+        "invertibles": 125,
+        "rank": 745,
+        "ratio": "149/3125",
+        "rho": [
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "AGL(1,4)",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 3,
+        "rank": 14,
+        "ratio": "7/72",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "AGL(1,8)",
+      "stats": {
+        "dimension": 3136,
+        "invertibles": 7,
+        "rank": 58,
+        "ratio": "29/1568",
+        "rho": [
+          2,
+          7
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "AGL(1,9)",
+      "stats": {
+        "dimension": 5184,
+        "invertibles": 8,
+        "rank": 74,
+        "ratio": "37/2592",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "AGL(1,16)",
+      "stats": {
+        "dimension": 57600,
+        "invertibles": 15,
+        "rank": 242,
+        "ratio": "121/28800",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "AGL(1,3)",
+      "stats": {
+        "dimension": 36,
+        "invertibles": 2,
+        "rank": 8,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "AGL(1,5)",
+      "stats": {
+        "dimension": 400,
+        "invertibles": 4,
+        "rank": 22,
+        "ratio": "11/200",
+        "rho": [
+          2,
+          5
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "AGL(1,7)",
+      "stats": {
+        "dimension": 1764,
+        "invertibles": 6,
+        "rank": 44,
+        "ratio": "11/441",
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "AGL(1,11)",
+      "stats": {
+        "dimension": 12100,
+        "invertibles": 10,
+        "rank": 112,
+        "ratio": "28/3025",
+        "rho": [
+          2,
+          5,
+          11
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "AGL(1,13)",
+      "stats": {
+        "dimension": 24336,
+        "invertibles": 12,
+        "rank": 158,
+        "ratio": "79/12168",
+        "rho": [
+          2,
+          3,
+          13
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "Dih(6)xC2",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 8,
+        "rank": 32,
+        "ratio": "2/9",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dih(8)xC2",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 32,
+        "rank": 88,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "Dic(8)xC2",
+      "stats": {
+        "dimension": 256,
+        "invertibles": 32,
+        "rank": 88,
+        "ratio": "11/32",
+        "rho": [
+          2
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "A4xC5",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 75,
+        "rank": 350,
+        "ratio": "7/72",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "SL(2,3)xC2",
+      "stats": {
+        "dimension": 2304,
+        "invertibles": 24,
+        "rank": 168,
+        "ratio": "7/96",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "PSL(2,3)",
+      "stats": {
+        "dimension": 144,
+        "invertibles": 3,
+        "rank": 14,
+        "ratio": "7/72",
+        "rho": [
+          2,
+          3
+        ],
+        "sigma": 1
+      }
+    },
+    {
+      "name": "PSL(2,4)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 1,
+        "rank": 22,
+        "ratio": "11/1800",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "PSL(2,5)",
+      "stats": {
+        "dimension": 3600,
+        "invertibles": 1,
+        "rank": 22,
+        "ratio": "11/1800",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "PSL(2,7)",
+      "stats": {
+        "dimension": 28224,
+        "invertibles": 1,
+        "rank": 32,
+        "ratio": "1/882",
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,8)",
+      "stats": {
+        "dimension": 254016,
+        "invertibles": 1,
+        "rank": 74,
+        "ratio": "37/127008",
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "sigma": 2
+      }
+    },
+    {
+      "name": "PSL(2,9)",
+      "stats": {
+        "dimension": 129600,
+        "invertibles": 1,
+        "rank": 44,
+        "ratio": "11/32400",
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,11)",
+      "stats": {
+        "dimension": 435600,
+        "invertibles": 1,
+        "rank": 58,
+        "ratio": "29/217800",
+        "rho": [
+          2,
+          3,
+          5,
+          11
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,13)",
+      "stats": {
+        "dimension": 1192464,
+        "invertibles": 1,
+        "rank": 74,
+        "ratio": "37/596232",
+        "rho": [
+          2,
+          3,
+          7,
+          13
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,16)",
+      "stats": {
+        "dimension": 16646400,
+        "invertibles": 1,
+        "rank": 274,
+        "ratio": "137/8323200",
+        "rho": [
+          2,
+          3,
+          5,
+          17
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,17)",
+      "stats": {
+        "dimension": 5992704,
+        "invertibles": 1,
+        "rank": 112,
+        "ratio": "7/374544",
+        "rho": [
+          2,
+          3,
+          17
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,19)",
+      "stats": {
+        "dimension": 11696400,
+        "invertibles": 1,
+        "rank": 134,
+        "ratio": "67/5848200",
+        "rho": [
+          2,
+          3,
+          5,
+          19
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,23)",
+      "stats": {
+        "dimension": 36869184,
+        "invertibles": 1,
+        "rank": 184,
+        "ratio": "1/200376",
+        "rho": [
+          2,
+          3,
+          11,
+          23
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,25)",
+      "stats": {
+        "dimension": 60840000,
+        "invertibles": 1,
+        "rank": 212,
+        "ratio": "53/15210000",
+        "rho": [
+          2,
+          3,
+          5,
+          13
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,27)",
+      "stats": {
+        "dimension": 96589584,
+        "invertibles": 1,
+        "rank": 242,
+        "ratio": "121/48294792",
+        "rho": [
+          2,
+          3,
+          7,
+          13
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,29)",
+      "stats": {
+        "dimension": 148352400,
+        "invertibles": 1,
+        "rank": 274,
+        "ratio": "137/74176200",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          29
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,31)",
+      "stats": {
+        "dimension": 221414400,
+        "invertibles": 1,
+        "rank": 308,
+        "ratio": "77/55353600",
+        "rho": [
+          2,
+          3,
+          5,
+          31
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,32)",
+      "stats": {
+        "dimension": 1071645696,
+        "invertibles": 1,
+        "rank": 1058,
+        "ratio": "529/535822848",
+        "rho": [
+          2,
+          3,
+          11,
+          31
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,37)",
+      "stats": {
+        "dimension": 640494864,
+        "invertibles": 1,
+        "rank": 422,
+        "ratio": "211/320247432",
+        "rho": [
+          2,
+          3,
+          19,
+          37
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,41)",
+      "stats": {
+        "dimension": 1186113600,
+        "invertibles": 1,
+        "rank": 508,
+        "ratio": "127/296528400",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          41
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,43)",
+      "stats": {
+        "dimension": 1578631824,
+        "invertibles": 1,
+        "rank": 554,
+        "ratio": "277/789315912",
+        "rho": [
+          2,
+          3,
+          7,
+          11,
+          43
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,47)",
+      "stats": {
+        "dimension": 2692364544,
+        "invertibles": 1,
+        "rank": 652,
+        "ratio": "163/673091136",
+        "rho": [
+          2,
+          3,
+          23,
+          47
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,49)",
+      "stats": {
+        "dimension": 3457440000,
+        "invertibles": 1,
+        "rank": 704,
+        "ratio": "11/54022500",
+        "rho": [
+          2,
+          3,
+          5,
+          7
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,53)",
+      "stats": {
+        "dimension": 5537145744,
+        "invertibles": 1,
+        "rank": 814,
+        "ratio": "407/2768572872",
+        "rho": [
+          2,
+          3,
+          13,
+          53
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,59)",
+      "stats": {
+        "dimension": 10539075600,
+        "invertibles": 1,
+        "rank": 994,
+        "ratio": "497/5269537800",
+        "rho": [
+          2,
+          3,
+          5,
+          29,
+          59
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,61)",
+      "stats": {
+        "dimension": 12873171600,
+        "invertibles": 1,
+        "rank": 1058,
+        "ratio": "529/6436585800",
+        "rho": [
+          2,
+          3,
+          5,
+          31,
+          61
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,64)",
+      "stats": {
+        "dimension": 68685926400,
+        "invertibles": 1,
+        "rank": 4162,
+        "ratio": "2081/34342963200",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          13
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,67)",
+      "stats": {
+        "dimension": 22604521104,
+        "invertibles": 1,
+        "rank": 1262,
+        "ratio": "631/11302260552",
+        "rho": [
+          2,
+          3,
+          11,
+          17,
+          67
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,71)",
+      "stats": {
+        "dimension": 32012366400,
+        "invertibles": 1,
+        "rank": 1408,
+        "ratio": "22/500193225",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          71
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,73)",
+      "stats": {
+        "dimension": 37819358784,
+        "invertibles": 1,
+        "rank": 1484,
+        "ratio": "371/9454839696",
+        "rho": [
+          2,
+          3,
+          37,
+          73
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,79)",
+      "stats": {
+        "dimension": 60752390400,
+        "invertibles": 1,
+        "rank": 1724,
+        "ratio": "431/15188097600",
+        "rho": [
+          2,
+          3,
+          5,
+          13,
+          79
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,81)",
+      "stats": {
+        "dimension": 70585862400,
+        "invertibles": 1,
+        "rank": 1808,
+        "ratio": "113/4411616400",
+        "rho": [
+          2,
+          3,
+          5,
+          41
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,83)",
+      "stats": {
+        "dimension": 81711365904,
+        "invertibles": 1,
+        "rank": 1894,
+        "ratio": "947/40855682952",
+        "rho": [
+          2,
+          3,
+          7,
+          41,
+          83
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,89)",
+      "stats": {
+        "dimension": 124213953600,
+        "invertibles": 1,
+        "rank": 2164,
+        "ratio": "541/31053488400",
+        "rho": [
+          2,
+          3,
+          5,
+          11,
+          89
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,97)",
+      "stats": {
+        "dimension": 208198738944,
+        "invertibles": 1,
+        "rank": 2552,
+        "ratio": "319/26024842368",
+        "rho": [
+          2,
+          3,
+          7,
+          97
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,101)",
+      "stats": {
+        "dimension": 265328010000,
+        "invertibles": 1,
+        "rank": 2758,
+        "ratio": "1379/132664005000",
+        "rho": [
+          2,
+          3,
+          5,
+          17,
+          101
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,103)",
+      "stats": {
+        "dimension": 298456801344,
+        "invertibles": 1,
+        "rank": 2864,
+        "ratio": "179/18653550084",
+        "rho": [
+          2,
+          3,
+          13,
+          17,
+          103
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,107)",
+      "stats": {
+        "dimension": 375117051024,
+        "invertibles": 1,
+        "rank": 3082,
+        "ratio": "1541/187558525512",
+        "rho": [
+          2,
+          3,
+          53,
+          107
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,109)",
+      "stats": {
+        "dimension": 419204451600,
+        "invertibles": 1,
+        "rank": 3194,
+        "ratio": "1597/209602225800",
+        "rho": [
+          2,
+          3,
+          5,
+          11,
+          109
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,113)",
+      "stats": {
+        "dimension": 520406417664,
+        "invertibles": 1,
+        "rank": 3424,
+        "ratio": "107/16262700552",
+        "rho": [
+          2,
+          3,
+          7,
+          19,
+          113
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,121)",
+      "stats": {
+        "dimension": 784499918400,
+        "invertibles": 1,
+        "rank": 3908,
+        "ratio": "977/196124979600",
+        "rho": [
+          2,
+          3,
+          5,
+          11,
+          61
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,125)",
+      "stats": {
+        "dimension": 953552250000,
+        "invertibles": 1,
+        "rank": 4162,
+        "ratio": "2081/476776125000",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          31
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,127)",
+      "stats": {
+        "dimension": 1048838160384,
+        "invertibles": 1,
+        "rank": 4292,
+        "ratio": "1073/262209540096",
+        "rho": [
+          2,
+          3,
+          7,
+          127
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,128)",
+      "stats": {
+        "dimension": 4397509656576,
+        "invertibles": 1,
+        "rank": 16514,
+        "ratio": "8257/2198754828288",
+        "rho": [
+          2,
+          3,
+          43,
+          127
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,131)",
+      "stats": {
+        "dimension": 1263331040400,
+        "invertibles": 1,
+        "rank": 4558,
+        "ratio": "2279/631665520200",
+        "rho": [
+          2,
+          3,
+          5,
+          11,
+          13,
+          131
+        ],
+        "sigma": 5
+      }
+    },
+    {
+      "name": "PSL(2,137)",
+      "stats": {
+        "dimension": 1652787929664,
+        "invertibles": 1,
+        "rank": 4972,
+        "ratio": "1243/413196982416",
+        "rho": [
+          2,
+          3,
+          17,
+          23,
+          137
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,139)",
+      "stats": {
+        "dimension": 1802950707600,
+        "invertibles": 1,
+        "rank": 5114,
+        "ratio": "2557/901475353800",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          23,
+          139
+        ],
+        "sigma": 5
+      }
+    },
+    {
+      "name": "PSL(2,149)",
+      "stats": {
+        "dimension": 2735385210000,
+        "invertibles": 1,
+        "rank": 5854,
+        "ratio": "2927/1367692605000",
+        "rho": [
+          2,
+          3,
+          5,
+          37,
+          149
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,151)",
+      "stats": {
+        "dimension": 2963217960000,
+        "invertibles": 1,
+        "rank": 6008,
+        "ratio": "751/370402245000",
+        "rho": [
+          2,
+          3,
+          5,
+          19,
+          151
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,157)",
+      "stats": {
+        "dimension": 3743714177424,
+        "invertibles": 1,
+        "rank": 6482,
+        "ratio": "3241/1871857088712",
+        "rho": [
+          2,
+          3,
+          13,
+          79,
+          157
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,163)",
+      "stats": {
+        "dimension": 4688489445264,
+        "invertibles": 1,
+        "rank": 6974,
+        "ratio": "3487/2344244722632",
+        "rho": [
+          2,
+          3,
+          41,
+          163
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,167)",
+      "stats": {
+        "dimension": 5422601507904,
+        "invertibles": 1,
+        "rank": 7312,
+        "ratio": "457/338912594244",
+        "rho": [
+          2,
+          3,
+          7,
+          83,
+          167
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,169)",
+      "stats": {
+        "dimension": 5824113422400,
+        "invertibles": 1,
+        "rank": 7484,
+        "ratio": "1871/1456028355600",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          13,
+          17
+        ],
+        "sigma": 5
+      }
+    },
+    {
+      "name": "PSL(2,173)",
+      "stats": {
+        "dimension": 6701740467984,
+        "invertibles": 1,
+        "rank": 7834,
+        "ratio": "3917/3350870233992",
+        "rho": [
+          2,
+          3,
+          29,
+          43,
+          173
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,179)",
+      "stats": {
+        "dimension": 8223015056400,
+        "invertibles": 1,
+        "rank": 8374,
+        "ratio": "4187/4111507528200",
+        "rho": [
+          2,
+          3,
+          5,
+          89,
+          179
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,181)",
+      "stats": {
+        "dimension": 8789920448400,
+        "invertibles": 1,
+        "rank": 8558,
+        "ratio": "4279/4394960224200",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          13,
+          181
+        ],
+        "sigma": 5
+      }
+    },
+    {
+      "name": "PSL(2,191)",
+      "stats": {
+        "dimension": 12137141145600,
+        "invertibles": 1,
+        "rank": 9508,
+        "ratio": "2377/3034285286400",
+        "rho": [
+          2,
+          3,
+          5,
+          19,
+          191
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,193)",
+      "stats": {
+        "dimension": 12919941402624,
+        "invertibles": 1,
+        "rank": 9704,
+        "ratio": "1213/1614992675328",
+        "rho": [
+          2,
+          3,
+          97,
+          193
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,197)",
+      "stats": {
+        "dimension": 14612179017744,
+        "invertibles": 1,
+        "rank": 10102,
+        "ratio": "5051/7306089508872",
+        "rho": [
+          2,
+          3,
+          7,
+          11,
+          197
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,199)",
+      "stats": {
+        "dimension": 15525176040000,
+        "invertibles": 1,
+        "rank": 10304,
+        "ratio": "161/242580875625",
+        "rho": [
+          2,
+          3,
+          5,
+          11,
+          199
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,211)",
+      "stats": {
+        "dimension": 22060493859600,
+        "invertibles": 1,
+        "rank": 11558,
+        "ratio": "5779/11030246929800",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          53,
+          211
+        ],
+        "sigma": 5
+      }
+    },
+    {
+      "name": "PSL(2,223)",
+      "stats": {
+        "dimension": 30743387587584,
+        "invertibles": 1,
+        "rank": 12884,
+        "ratio": "3221/7685846896896",
+        "rho": [
+          2,
+          3,
+          7,
+          37,
+          223
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,227)",
+      "stats": {
+        "dimension": 34204110071184,
+        "invertibles": 1,
+        "rank": 13342,
+        "ratio": "6671/17102055035592",
+        "rho": [
+          2,
+          3,
+          19,
+          113,
+          227
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,229)",
+      "stats": {
+        "dimension": 36052579184400,
+        "invertibles": 1,
+        "rank": 13574,
+        "ratio": "6787/18026289592200",
+        "rho": [
+          2,
+          3,
+          5,
+          19,
+          23,
+          229
+        ],
+        "sigma": 5
+      }
+    },
+    {
+      "name": "PSL(2,233)",
+      "stats": {
+        "dimension": 39999958000704,
+        "invertibles": 1,
+        "rank": 14044,
+        "ratio": "3511/9999989500176",
+        "rho": [
+          2,
+          3,
+          13,
+          29,
+          233
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,239)",
+      "stats": {
+        "dimension": 46592091705600,
+        "invertibles": 1,
+        "rank": 14764,
+        "ratio": "3691/11648022926400",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          17,
+          239
+        ],
+        "sigma": 5
+      }
+    },
+    {
+      "name": "PSL(2,241)",
+      "stats": {
+        "dimension": 48980961849600,
+        "invertibles": 1,
+        "rank": 15008,
+        "ratio": "469/1530655057800",
+        "rho": [
+          2,
+          3,
+          5,
+          11,
+          241
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,243)",
+      "stats": {
+        "dimension": 51471039646224,
+        "invertibles": 1,
+        "rank": 15254,
+        "ratio": "7627/25735519823112",
+        "rho": [
+          2,
+          3,
+          11,
+          61
+        ],
+        "sigma": 3
+      }
+    },
+    {
+      "name": "PSL(2,251)",
+      "stats": {
+        "dimension": 62512742250000,
+        "invertibles": 1,
+        "rank": 16258,
+        "ratio": "8129/31256371125000",
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          251
+        ],
+        "sigma": 4
+      }
+    },
+    {
+      "name": "PSL(2,256)",
+      "stats": {
+        "dimension": 281466386841600,
+        "invertibles": 1,
+        "rank": 65794,
+        "ratio": "32897/140733193420800",
+        "rho": [
+          2,
+          3,
+          5,
+          17,
+          257
+        ],
+        "sigma": 4
+      }
+    }
+  ],
+  "scope": "finite checks and named families only; no general theorem and no SURVIVES verdict",
+  "twisted_abelian_spectra": 21,
+  "twisted_frobenius_55_spectrum": {
+    "dimension": 3025,
+    "invertibles": 5,
+    "rank": 49,
+    "ratio": "49/3025",
+    "rho": [
+      5,
+      11
+    ],
+    "sigma": 1
+  }
+}

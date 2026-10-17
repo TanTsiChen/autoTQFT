@@ -1,0 +1,7 @@
+- [x] Inspect supplied A619 statements and confirm the required Python environment and network access.
+- [x] Retrieve the Casolo–Dolfi 1996 class-size construction and the character-degree construction; identify the 2026 corrigendum to the recent bound.
+- [x] Compute full double prime supports, including centralizer-character mixing, with independent checks: explicit 29/13 kill and literal Casolo–Dolfi 289/114 kill.
+- [x] Resolve the conditional broader hunt: ordinary doubles already kill A619, so its survival-dependent extension is unnecessary; document this scope.
+- [x] Check the relevant Natale–Pacheco Rodríguez prime-graph paper and related Dong–Natale abstracts; prove the exact double specialization, nilpotent case, sigma <= 1 case, and sharp coefficient 3 for metanilpotent doubles.
+- [x] Audit the recent all-group class-size citation: a 2026 corrigendum exists; full mathematical text was inaccessible, so the claimed universal theorem is not assumed.
+- [x] Finish A619_DECISION.tex, README.txt, reproducible scripts/results, and the final message; all exact and artifact checks pass and all 37 inputs are unchanged. TeX compilation timed out; source-only delivery is documented.

@@ -1,0 +1,5526 @@
+{
+  "all_product_certificate": "Every listed spectrum has a two-simple prime cover. Pairing first witnesses and second witnesses proves the bound for arbitrary finite mixed products.",
+  "fixed_power_asymptotic": "For any fixed spectrum, sigma(C^k)=|rho(C)| once k>=|rho(C)|, by choosing at most one prime witness per factor.",
+  "max_rho_over_sigma": "2",
+  "two_cover_certificates": [
+    {
+      "name": "C1",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC2",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC4",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C8",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C9",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C11",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C13",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC2xC2",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC4",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC8",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC4",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C16",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C17",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC3xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC9",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C19",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC11",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C23",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC2xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC4xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C8xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C5xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C25",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC13",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC3xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC9",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C27",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C29",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC3xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C31",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC2xC2xC2",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC2xC4",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC8",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC4xC4",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC16",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC8",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C32",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC11",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC17",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C5xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC3xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC9",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC3xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC9",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C37",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC19",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC13",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC2xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC4xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C8xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C41",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC3xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C43",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC11",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC11",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC3xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C9xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC23",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C47",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC2xC2xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC4xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC8xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC4xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C16xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C7xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C49",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC5xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC25",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC17",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC13",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC13",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C53",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC3xC3xC3",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC3xC9",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC27",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C5xC11",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC2xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC4xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C8xC7",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C3xC19",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC29",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C59",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C2xC2xC3xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "C4xC3xC5",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "Dih(6)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dih(8)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Dih(10)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Dih(12)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dih(14)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Dih(16)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Dih(18)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dih(20)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Dih(22)",
+      "prime_support": [
+        2,
+        11
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Dih(24)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dih(26)",
+      "prime_support": [
+        2,
+        13
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Dih(28)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Dih(30)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Dih(32)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Dih(34)",
+      "prime_support": [
+        2,
+        17
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          17
+        ]
+      ]
+    },
+    {
+      "name": "Dih(36)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dih(38)",
+      "prime_support": [
+        2,
+        19
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          19
+        ]
+      ]
+    },
+    {
+      "name": "Dih(40)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Dih(42)",
+      "prime_support": [
+        2,
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Dih(44)",
+      "prime_support": [
+        2,
+        11
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Dih(46)",
+      "prime_support": [
+        2,
+        23
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          23
+        ]
+      ]
+    },
+    {
+      "name": "Dih(48)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dih(50)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Dih(52)",
+      "prime_support": [
+        2,
+        13
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Dih(54)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dih(56)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Dih(58)",
+      "prime_support": [
+        2,
+        29
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          29
+        ]
+      ]
+    },
+    {
+      "name": "Dih(60)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Dic(8)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Dic(12)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dic(16)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Dic(20)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Dic(24)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dic(28)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Dic(32)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Dic(36)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dic(40)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Dic(44)",
+      "prime_support": [
+        2,
+        11
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Dic(48)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dic(52)",
+      "prime_support": [
+        2,
+        13
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Dic(56)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Dic(60)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,2,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,4,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,6,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,8,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,10,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,12,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,14,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,16,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,18,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(3,20,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(4,2,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(4,4,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(4,6,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(4,8,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(4,10,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(4,12,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(4,14,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,2,4,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,4,2,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,4,3,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,4,4,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,6,4,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,8,2,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,8,3,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,8,4,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,10,4,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,12,2,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,12,3,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(5,12,4,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(6,2,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(6,4,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(6,6,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(6,8,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(6,10,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,2,6,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,3,2,0)",
+      "prime_support": [
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,3,4,0)",
+      "prime_support": [
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,4,6,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,6,2,0)",
+      "prime_support": [
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,6,3,0)",
+      "prime_support": [
+        2,
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,6,4,0)",
+      "prime_support": [
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,6,5,0)",
+      "prime_support": [
+        2,
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,6,6,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(7,8,6,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,2,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,2,5,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,2,7,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,4,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,4,5,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,4,7,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,6,3,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,6,5,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(8,6,7,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,2,8,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,3,4,0)",
+      "prime_support": [
+        3
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,3,7,0)",
+      "prime_support": [
+        3
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,4,8,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,6,2,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,6,4,0)",
+      "prime_support": [
+        3
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,6,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,6,7,0)",
+      "prime_support": [
+        3
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(9,6,8,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(10,2,9,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(10,4,3,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(10,4,7,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(10,4,9,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(10,6,9,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(11,2,10,0)",
+      "prime_support": [
+        2,
+        11
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Met(11,4,10,0)",
+      "prime_support": [
+        2,
+        11
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Met(11,5,3,0)",
+      "prime_support": [
+        5,
+        11
+      ],
+      "two_cover": [
+        [
+          5
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Met(11,5,4,0)",
+      "prime_support": [
+        5,
+        11
+      ],
+      "two_cover": [
+        [
+          5
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Met(11,5,5,0)",
+      "prime_support": [
+        5,
+        11
+      ],
+      "two_cover": [
+        [
+          5
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Met(11,5,9,0)",
+      "prime_support": [
+        5,
+        11
+      ],
+      "two_cover": [
+        [
+          5
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Met(12,2,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(12,2,7,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(12,2,11,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(12,4,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(12,4,7,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(12,4,11,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(13,2,12,0)",
+      "prime_support": [
+        2,
+        13
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Met(13,3,3,0)",
+      "prime_support": [
+        3,
+        13
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Met(13,3,9,0)",
+      "prime_support": [
+        3,
+        13
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Met(13,4,5,0)",
+      "prime_support": [
+        2,
+        13
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Met(13,4,8,0)",
+      "prime_support": [
+        2,
+        13
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Met(13,4,12,0)",
+      "prime_support": [
+        2,
+        13
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Met(14,2,13,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(14,3,9,0)",
+      "prime_support": [
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(14,3,11,0)",
+      "prime_support": [
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(14,4,13,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,2,4,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,2,11,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,2,14,0)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,4,2,0)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,4,4,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,4,7,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,4,8,0)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,4,11,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,4,13,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(15,4,14,0)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(16,2,7,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(16,2,9,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(16,2,15,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(17,2,16,0)",
+      "prime_support": [
+        2,
+        17
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          17
+        ]
+      ]
+    },
+    {
+      "name": "Met(18,2,17,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(18,3,7,0)",
+      "prime_support": [
+        3
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(18,3,13,0)",
+      "prime_support": [
+        3
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(19,2,18,0)",
+      "prime_support": [
+        2,
+        19
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          19
+        ]
+      ]
+    },
+    {
+      "name": "Met(19,3,7,0)",
+      "prime_support": [
+        3,
+        19
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          19
+        ]
+      ]
+    },
+    {
+      "name": "Met(19,3,11,0)",
+      "prime_support": [
+        3,
+        19
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          19
+        ]
+      ]
+    },
+    {
+      "name": "Met(20,2,9,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(20,2,11,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(20,2,19,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(21,2,8,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(21,2,13,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(21,2,20,0)",
+      "prime_support": [
+        2,
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(22,2,21,0)",
+      "prime_support": [
+        2,
+        11
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "Met(23,2,22,0)",
+      "prime_support": [
+        2,
+        23
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          23
+        ]
+      ]
+    },
+    {
+      "name": "Met(24,2,5,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(24,2,7,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(24,2,11,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(24,2,13,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(24,2,17,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(24,2,19,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(24,2,23,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(25,2,24,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(26,2,25,0)",
+      "prime_support": [
+        2,
+        13
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Met(27,2,26,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(28,2,13,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(28,2,15,0)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Met(28,2,27,0)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Met(29,2,28,0)",
+      "prime_support": [
+        2,
+        29
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          29
+        ]
+      ]
+    },
+    {
+      "name": "Met(30,2,11,0)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Met(30,2,19,0)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "Met(30,2,29,0)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "S2",
+      "prime_support": [],
+      "two_cover": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "S3",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "S4",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "S5",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "S6",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "A4",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "A5",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "A6",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "SL(2,3)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "SL(2,5)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,7)",
+      "prime_support": [
+        2,
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7
+        ],
+        [
+          2,
+          3,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "Extra(2,2,plus)",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Extra(3,1,plus)",
+      "prime_support": [
+        3
+      ],
+      "two_cover": [
+        [
+          3
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Extra(5,1,plus)",
+      "prime_support": [
+        5
+      ],
+      "two_cover": [
+        [
+          5
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,4)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,8)",
+      "prime_support": [
+        2,
+        7
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,9)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,16)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,3)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,5)",
+      "prime_support": [
+        2,
+        5
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,7)",
+      "prime_support": [
+        2,
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,11)",
+      "prime_support": [
+        2,
+        5,
+        11
+      ],
+      "two_cover": [
+        [
+          2,
+          5
+        ],
+        [
+          11
+        ]
+      ]
+    },
+    {
+      "name": "AGL(1,13)",
+      "prime_support": [
+        2,
+        3,
+        13
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          13
+        ]
+      ]
+    },
+    {
+      "name": "Dih(6)xC2",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "Dih(8)xC2",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "Dic(8)xC2",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "A4xC5",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "SL(2,3)xC2",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,3)",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,4)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,5)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,7)",
+      "prime_support": [
+        2,
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7
+        ],
+        [
+          2,
+          3,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,8)",
+      "prime_support": [
+        2,
+        3,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,9)",
+      "prime_support": [
+        2,
+        3,
+        5
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,11)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        11
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          11
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,13)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        13
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7
+        ],
+        [
+          2,
+          3,
+          13
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,16)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        17
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          17
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,17)",
+      "prime_support": [
+        2,
+        3,
+        17
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          17
+        ],
+        [
+          2,
+          3,
+          17
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,19)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        19
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          19
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,23)",
+      "prime_support": [
+        2,
+        3,
+        11,
+        23
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          11
+        ],
+        [
+          2,
+          3,
+          23
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,25)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        13
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          13
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,27)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        13
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7
+        ],
+        [
+          2,
+          3,
+          13
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,29)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        29
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7
+        ],
+        [
+          2,
+          3,
+          5,
+          29
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,31)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        31
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          31
+        ],
+        [
+          2,
+          3,
+          5,
+          31
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,32)",
+      "prime_support": [
+        2,
+        3,
+        11,
+        31
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          11
+        ],
+        [
+          2,
+          31
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,37)",
+      "prime_support": [
+        2,
+        3,
+        19,
+        37
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          19
+        ],
+        [
+          2,
+          3,
+          37
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,41)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        41
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7
+        ],
+        [
+          2,
+          3,
+          7,
+          41
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,43)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        11,
+        43
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7,
+          11
+        ],
+        [
+          2,
+          3,
+          7,
+          43
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,47)",
+      "prime_support": [
+        2,
+        3,
+        23,
+        47
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          23
+        ],
+        [
+          2,
+          3,
+          47
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,49)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          7
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,53)",
+      "prime_support": [
+        2,
+        3,
+        13,
+        53
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          13
+        ],
+        [
+          2,
+          3,
+          53
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,59)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        29,
+        59
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          29
+        ],
+        [
+          2,
+          3,
+          5,
+          59
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,61)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        31,
+        61
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          31
+        ],
+        [
+          2,
+          3,
+          5,
+          61
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,64)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        13
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7
+        ],
+        [
+          2,
+          5,
+          13
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,67)",
+      "prime_support": [
+        2,
+        3,
+        11,
+        17,
+        67
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          11,
+          17
+        ],
+        [
+          2,
+          3,
+          11,
+          67
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,71)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        71
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7
+        ],
+        [
+          2,
+          3,
+          71
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,73)",
+      "prime_support": [
+        2,
+        3,
+        37,
+        73
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          37
+        ],
+        [
+          2,
+          3,
+          73
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,79)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        13,
+        79
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          13
+        ],
+        [
+          2,
+          3,
+          13,
+          79
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,81)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        41
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          3,
+          41
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,83)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        41,
+        83
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7,
+          41
+        ],
+        [
+          2,
+          3,
+          7,
+          83
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,89)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        11,
+        89
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          11
+        ],
+        [
+          2,
+          3,
+          5,
+          89
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,97)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        97
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7
+        ],
+        [
+          2,
+          3,
+          97
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,101)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        17,
+        101
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          17
+        ],
+        [
+          2,
+          3,
+          17,
+          101
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,103)",
+      "prime_support": [
+        2,
+        3,
+        13,
+        17,
+        103
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          13,
+          17
+        ],
+        [
+          2,
+          3,
+          17,
+          103
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,107)",
+      "prime_support": [
+        2,
+        3,
+        53,
+        107
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          53
+        ],
+        [
+          2,
+          3,
+          107
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,109)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        11,
+        109
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          11
+        ],
+        [
+          2,
+          3,
+          109
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,113)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        19,
+        113
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7,
+          19
+        ],
+        [
+          2,
+          3,
+          19,
+          113
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,121)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        11,
+        61
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          11
+        ],
+        [
+          2,
+          3,
+          5,
+          61
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,125)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        31
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7
+        ],
+        [
+          2,
+          3,
+          7,
+          31
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,127)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        127
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7,
+          127
+        ],
+        [
+          2,
+          3,
+          7,
+          127
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,128)",
+      "prime_support": [
+        2,
+        3,
+        43,
+        127
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          43
+        ],
+        [
+          2,
+          127
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,131)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        11,
+        13,
+        131
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          11,
+          13
+        ],
+        [
+          2,
+          3,
+          11,
+          131
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,137)",
+      "prime_support": [
+        2,
+        3,
+        17,
+        23,
+        137
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          17,
+          23
+        ],
+        [
+          2,
+          3,
+          23,
+          137
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,139)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        23,
+        139
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7,
+          23
+        ],
+        [
+          2,
+          3,
+          23,
+          139
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,149)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        37,
+        149
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          37
+        ],
+        [
+          2,
+          3,
+          5,
+          149
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,151)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        19,
+        151
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          19
+        ],
+        [
+          2,
+          3,
+          5,
+          151
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,157)",
+      "prime_support": [
+        2,
+        3,
+        13,
+        79,
+        157
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          13,
+          79
+        ],
+        [
+          2,
+          3,
+          13,
+          157
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,163)",
+      "prime_support": [
+        2,
+        3,
+        41,
+        163
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          41
+        ],
+        [
+          2,
+          3,
+          163
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,167)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        83,
+        167
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7,
+          83
+        ],
+        [
+          2,
+          3,
+          7,
+          167
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,169)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        13,
+        17
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7,
+          17
+        ],
+        [
+          2,
+          3,
+          7,
+          13
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,173)",
+      "prime_support": [
+        2,
+        3,
+        29,
+        43,
+        173
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          29,
+          43
+        ],
+        [
+          2,
+          3,
+          29,
+          173
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,179)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        89,
+        179
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          89
+        ],
+        [
+          2,
+          3,
+          5,
+          179
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,181)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        13,
+        181
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7,
+          13
+        ],
+        [
+          2,
+          3,
+          5,
+          181
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,191)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        19,
+        191
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          19
+        ],
+        [
+          2,
+          3,
+          191
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,193)",
+      "prime_support": [
+        2,
+        3,
+        97,
+        193
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          97
+        ],
+        [
+          2,
+          3,
+          193
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,197)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        11,
+        197
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7,
+          11
+        ],
+        [
+          2,
+          3,
+          11,
+          197
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,199)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        11,
+        199
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          11
+        ],
+        [
+          2,
+          3,
+          11,
+          199
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,211)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        53,
+        211
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7,
+          53
+        ],
+        [
+          2,
+          3,
+          5,
+          7,
+          211
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,223)",
+      "prime_support": [
+        2,
+        3,
+        7,
+        37,
+        223
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          7,
+          37
+        ],
+        [
+          2,
+          3,
+          37,
+          223
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,227)",
+      "prime_support": [
+        2,
+        3,
+        19,
+        113,
+        227
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          19,
+          113
+        ],
+        [
+          2,
+          3,
+          19,
+          227
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,229)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        19,
+        23,
+        229
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          19,
+          23
+        ],
+        [
+          2,
+          3,
+          19,
+          229
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,233)",
+      "prime_support": [
+        2,
+        3,
+        13,
+        29,
+        233
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          13,
+          29
+        ],
+        [
+          2,
+          3,
+          13,
+          233
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,239)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        17,
+        239
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7,
+          17
+        ],
+        [
+          2,
+          3,
+          5,
+          239
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,241)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        11,
+        241
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          11
+        ],
+        [
+          2,
+          3,
+          5,
+          241
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,243)",
+      "prime_support": [
+        2,
+        3,
+        11,
+        61
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          11
+        ],
+        [
+          2,
+          3,
+          61
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,251)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        7,
+        251
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          7
+        ],
+        [
+          2,
+          3,
+          7,
+          251
+        ]
+      ]
+    },
+    {
+      "name": "PSL(2,256)",
+      "prime_support": [
+        2,
+        3,
+        5,
+        17,
+        257
+      ],
+      "two_cover": [
+        [
+          2,
+          3,
+          5,
+          17
+        ],
+        [
+          2,
+          257
+        ]
+      ]
+    },
+    {
+      "name": "SO(8)_2",
+      "prime_support": [
+        2
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "name": "SU(3)_3",
+      "prime_support": [
+        2,
+        3
+      ],
+      "two_cover": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    }
+  ],
+  "unique_prime_support_patterns": 92,
+  "unordered_pair_tests_including_self": 4278
+}

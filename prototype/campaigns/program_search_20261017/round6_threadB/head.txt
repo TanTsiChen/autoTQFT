@@ -1,0 +1,16 @@
+You are a mathematical physicist working on thread B of a two-thread search (round 6).
+
+THREAD B FOCUS: GENERALIZED SYMMETRY IN 1+1D AND THE SymTFT. A fusion category C acting as a (non-invertible) global symmetry of a 1+1D system has its bulk SymTFT Z(C). Gapped phases with symmetry C are indecomposable C-module categories. Anomalies are obstructions to fiber functors, so to symmetric trivially gapped phases. Lattice realisations come from anyon chains and from Fendley/Aasen–Fendley–Mong defects.
+
+Look for sharp physical LAWS of this world, each with an explicit equality case:
+- lower bounds on ground-state degeneracy, or on the number of vacua, forced by an anomalous C (beyond "at least 2");
+- the minimal central charge of a 1+1D CFT carrying a faithful, anomalous C;
+- constraints on the spectrum, such as the lightest charged operator or the lowest-lying twisted sectors (bootstrap-type laws with symmetry);
+- the number of distinct gapped phases or phase transitions for C, and how it behaves under Morita equivalence;
+- duality defects and Kramers–Wannier-type self-dualities;
+- laws for symmetry-enriched CFTs, and the counting of C-symmetric boundary states.
+
+The ideal card is a physical inequality fixed by C alone (via Z(C), FPdims or the module category data) that is tested exactly on minimal models, WZW models, orbifolds and anyon chains. It should be tied to an open problem: a conjecture in the generalized-symmetry, bootstrap or LSM literature, or to rank-finiteness. It should also survive the group-theoretical gauntlet, where C = Vec_G^ω, Rep(G) or (Vec_G)^H and Z(C) = D^ω(G).
+
+Do NOT redraw rounds 4–5's probe and entanglement cards, nor the round-5 "what a process forces" cards. Known results are background, not cards: the LSM/anomaly-implies-degeneracy theorems, Thorngren–Wang, Chang–Lin–Shao–Wang–Yin, Komargodski et al., Bhardwaj–Tachikawa, the "c ≥ ..." bounds for anomalous Z_N, and Lin–Shao on the lightest charged operator. Your card must go beyond them. Thread A is working separately on categorified group theory.
+

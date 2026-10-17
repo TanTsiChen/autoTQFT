@@ -1,0 +1,4987 @@
+{
+  "electric": [
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 1,
+      "cost": 4,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "cost": 2,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "cost": 2,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "cost": 2,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 4,
+      "cost": 1,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 1,
+      "cost": 4,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 2,
+      "cost": 2,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 4,
+      "cost": 1,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 1,
+      "cost": 8,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "cost": 4,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "cost": 4,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "cost": 4,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "cost": 4,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "cost": 4,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "cost": 2,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "cost": 2,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "cost": 2,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 8,
+      "cost": 1,
+      "child_double_rank": 22,
+      "child_FPdim": 64,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 1,
+      "cost": 8,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 2,
+      "cost": 4,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "cost": 2,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "cost": 2,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "cost": 2,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 8,
+      "cost": 1,
+      "child_double_rank": 22,
+      "child_FPdim": 64,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 1,
+      "cost": 6,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "cost": 3,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "cost": 3,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "cost": 3,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 3,
+      "cost": 2,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 6,
+      "cost": 1,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 1,
+      "cost": 24,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "cost": 8,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "cost": 8,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "cost": 8,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "cost": 8,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "cost": 4,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "cost": 4,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "cost": 4,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "cost": 4,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "cost": 3,
+      "child_double_rank": 22,
+      "child_FPdim": 64,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "cost": 3,
+      "child_double_rank": 22,
+      "child_FPdim": 64,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "cost": 3,
+      "child_double_rank": 22,
+      "child_FPdim": 64,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 12,
+      "cost": 2,
+      "child_double_rank": 14,
+      "child_FPdim": 144,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 24,
+      "cost": 1,
+      "child_double_rank": 21,
+      "child_FPdim": 576,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 1,
+      "cost": 12,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "cost": 6,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "cost": 6,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "cost": 6,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "cost": 4,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "cost": 4,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "cost": 4,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "cost": 4,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 4,
+      "cost": 3,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 12,
+      "cost": 1,
+      "child_double_rank": 14,
+      "child_FPdim": 144,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 1,
+      "cost": 60,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "cost": 30,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "cost": 20,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "cost": 15,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "cost": 15,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "cost": 15,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "cost": 15,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "cost": 15,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "cost": 12,
+      "child_double_rank": 25,
+      "child_FPdim": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "cost": 12,
+      "child_double_rank": 25,
+      "child_FPdim": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "cost": 12,
+      "child_double_rank": 25,
+      "child_FPdim": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "cost": 12,
+      "child_double_rank": 25,
+      "child_FPdim": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "cost": 12,
+      "child_double_rank": 25,
+      "child_FPdim": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "cost": 12,
+      "child_double_rank": 25,
+      "child_FPdim": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "cost": 10,
+      "child_double_rank": 8,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 100,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 100,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 100,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 100,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 100,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 100,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "cost": 5,
+      "child_double_rank": 14,
+      "child_FPdim": 144,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "cost": 5,
+      "child_double_rank": 14,
+      "child_FPdim": 144,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "cost": 5,
+      "child_double_rank": 14,
+      "child_FPdim": 144,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "cost": 5,
+      "child_double_rank": 14,
+      "child_FPdim": 144,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "cost": 5,
+      "child_double_rank": 14,
+      "child_FPdim": 144,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 60,
+      "cost": 1,
+      "child_double_rank": 22,
+      "child_FPdim": 3600,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 1,
+      "cost": 24,
+      "child_double_rank": 1,
+      "child_FPdim": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 2,
+      "cost": 12,
+      "child_double_rank": 4,
+      "child_FPdim": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "cost": 8,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "cost": 8,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "cost": 8,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "cost": 8,
+      "child_double_rank": 9,
+      "child_FPdim": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "cost": 6,
+      "child_double_rank": 16,
+      "child_FPdim": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "cost": 4,
+      "child_double_rank": 36,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "cost": 4,
+      "child_double_rank": 36,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "cost": 4,
+      "child_double_rank": 36,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "cost": 4,
+      "child_double_rank": 36,
+      "child_FPdim": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 8,
+      "cost": 3,
+      "child_double_rank": 22,
+      "child_FPdim": 64,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 24,
+      "cost": 1,
+      "child_double_rank": 42,
+      "child_FPdim": 576,
+      "child_vmin": 1
+    }
+  ],
+  "magnetic": [
+    {
+      "G": "Abelian(2,2)",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "N_order": 2,
+      "cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "N_order": 2,
+      "cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "N_order": 2,
+      "cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "N_order": 2,
+      "cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 8,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "N_order": 2,
+      "cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "N_order": 8,
+      "cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 8,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "N_order": 2,
+      "cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "N_order": 8,
+      "cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "N_order": 3,
+      "cost": 3,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "N_order": 6,
+      "cost": 6,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 24,
+      "child_double_rank": 21,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "N_order": 12,
+      "cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "N_order": 24,
+      "cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "N_order": 4,
+      "cost": 4,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "N_order": 12,
+      "cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 60,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "N_order": 60,
+      "cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "N_order": 1,
+      "cost": 1,
+      "quotient_order": 24,
+      "child_double_rank": 42,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "N_order": 2,
+      "cost": 2,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "N_order": 8,
+      "cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "N_order": 24,
+      "cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    }
+  ],
+  "sequential": [
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(2,2)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 2,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Abelian(4)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 8,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 8,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 8,
+      "N_order": 2,
+      "total_cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dih(4)",
+      "H_order": 8,
+      "N_order": 8,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 8,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 8,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 8,
+      "N_order": 2,
+      "total_cost": 2,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "Dic(2)",
+      "H_order": 8,
+      "N_order": 8,
+      "total_cost": 8,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 3,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 3,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 3,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 6,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 3,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S3",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 6,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 1,
+      "total_cost": 3,
+      "quotient_order": 8,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 8,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 1,
+      "total_cost": 3,
+      "quotient_order": 8,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 8,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 1,
+      "total_cost": 3,
+      "quotient_order": 8,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 8,
+      "N_order": 8,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 12,
+      "N_order": 1,
+      "total_cost": 2,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 12,
+      "N_order": 4,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 12,
+      "N_order": 12,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 24,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 24,
+      "child_double_rank": 21,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 24,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 24,
+      "N_order": 12,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "S4",
+      "H_order": 24,
+      "N_order": 24,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 3,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 12,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 12,
+      "N_order": 4,
+      "total_cost": 4,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A4",
+      "H_order": 12,
+      "N_order": 12,
+      "total_cost": 12,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 15,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 15,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 15,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 15,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 15,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 5,
+      "child_double_rank": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 5,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 5,
+      "child_double_rank": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 5,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 5,
+      "child_double_rank": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 5,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 5,
+      "child_double_rank": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 5,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 5,
+      "child_double_rank": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 5,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 5,
+      "child_double_rank": 25,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 5,
+      "N_order": 5,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 10,
+      "quotient_order": 6,
+      "child_double_rank": 8,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 10,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 5,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 10,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 10,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 5,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 10,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 10,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 5,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 10,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 10,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 5,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 10,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 10,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 5,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 10,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 10,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 5,
+      "total_cost": 30,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 10,
+      "N_order": 10,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 1,
+      "total_cost": 5,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 4,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 12,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 1,
+      "total_cost": 5,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 4,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 12,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 1,
+      "total_cost": 5,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 4,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 12,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 1,
+      "total_cost": 5,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 4,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 12,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 1,
+      "total_cost": 5,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 4,
+      "total_cost": 20,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 12,
+      "N_order": 12,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 60,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 60,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "A5",
+      "H_order": 60,
+      "N_order": 60,
+      "total_cost": 60,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 1,
+      "N_order": 1,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 2,
+      "N_order": 1,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 2,
+      "N_order": 2,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "N_order": 1,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 3,
+      "N_order": 3,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 1,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 2,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 4,
+      "N_order": 4,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 1,
+      "total_cost": 4,
+      "quotient_order": 6,
+      "child_double_rank": 36,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 2,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 3,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 6,
+      "N_order": 6,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 8,
+      "N_order": 1,
+      "total_cost": 3,
+      "quotient_order": 8,
+      "child_double_rank": 22,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 8,
+      "N_order": 2,
+      "total_cost": 6,
+      "quotient_order": 4,
+      "child_double_rank": 16,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 8,
+      "N_order": 4,
+      "total_cost": 12,
+      "quotient_order": 2,
+      "child_double_rank": 4,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 8,
+      "N_order": 8,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 24,
+      "N_order": 1,
+      "total_cost": 1,
+      "quotient_order": 24,
+      "child_double_rank": 42,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 24,
+      "N_order": 2,
+      "total_cost": 2,
+      "quotient_order": 12,
+      "child_double_rank": 14,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 24,
+      "N_order": 8,
+      "total_cost": 8,
+      "quotient_order": 3,
+      "child_double_rank": 9,
+      "child_vmin": 1
+    },
+    {
+      "G": "SL(2,3)",
+      "H_order": 24,
+      "N_order": 24,
+      "total_cost": 24,
+      "quotient_order": 1,
+      "child_double_rank": 1,
+      "child_vmin": 1
+    }
+  ],
+  "scope": "All subgroups of the nine named groups; N normal in H for every sequential record. Untwisted only.",
+  "all_group_certificate": "Children are D(H), D(G/N), and D(H/N); all admit Hopf fiber functors."
+}

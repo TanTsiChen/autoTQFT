@@ -1,0 +1,1500 @@
+{
+  "name": "counterexample",
+  "rank": 2,
+  "exponent": 3,
+  "beta": 5,
+  "alpha": 3,
+  "gamma": 12,
+  "A_modulus": 8,
+  "R_covectors": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "R_prime_blocks": [
+    [
+      3,
+      5,
+      7,
+      11,
+      13
+    ],
+    [
+      17,
+      19,
+      23,
+      29,
+      31
+    ],
+    [
+      37,
+      41,
+      43,
+      47,
+      53
+    ]
+  ],
+  "N_covectors": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      6,
+      1
+    ]
+  ],
+  "C_primes": [
+    59,
+    61,
+    67,
+    71,
+    73,
+    79,
+    83,
+    89,
+    97,
+    101,
+    103,
+    107
+  ],
+  "q_certificate": {
+    "q": 3779970376675449509041873,
+    "t": 6,
+    "F": 629995062779241584840312,
+    "factors": {
+      "2": 3,
+      "59": 1,
+      "61": 1,
+      "67": 1,
+      "71": 1,
+      "73": 1,
+      "79": 1,
+      "83": 1,
+      "89": 1,
+      "97": 1,
+      "101": 1,
+      "103": 1,
+      "107": 1
+    },
+    "witnesses": {
+      "2": 5,
+      "59": 2,
+      "61": 2,
+      "67": 2,
+      "71": 2,
+      "73": 2,
+      "79": 2,
+      "83": 2,
+      "89": 2,
+      "97": 2,
+      "101": 2,
+      "103": 2,
+      "107": 2
+    },
+    "scalar_generator": 15625,
+    "scalar_generator_order": 629995062779241584840312
+  },
+  "group_order_factorization": {
+    "2": 6,
+    "3": 1,
+    "5": 1,
+    "7": 1,
+    "11": 1,
+    "13": 1,
+    "17": 1,
+    "19": 1,
+    "23": 1,
+    "29": 1,
+    "31": 1,
+    "37": 1,
+    "41": 1,
+    "43": 1,
+    "47": 1,
+    "53": 1,
+    "59": 1,
+    "61": 1,
+    "67": 1,
+    "71": 1,
+    "73": 1,
+    "79": 1,
+    "83": 1,
+    "89": 1,
+    "97": 1,
+    "101": 1,
+    "103": 1,
+    "107": 1,
+    "3779970376675449509041873": 12
+  },
+  "group_order_decimal_digits": 339,
+  "rho": [
+    2,
+    3,
+    5,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23,
+    29,
+    31,
+    37,
+    41,
+    43,
+    47,
+    53,
+    59,
+    61,
+    67,
+    71,
+    73,
+    79,
+    83,
+    89,
+    97,
+    101,
+    103,
+    107,
+    3779970376675449509041873
+  ],
+  "rho_count": 29,
+  "sigma_class": 13,
+  "sigma_double": 13,
+  "ratio": "29/13",
+  "violates_two": true,
+  "element_type_table": [
+    {
+      "a": [
+        0,
+        0
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        0,
+        1
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        1
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        1,
+        5
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        0,
+        3
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        1
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        0,
+        4
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        1,
+        3,
+        5,
+        7
+      ],
+      "maximum_support_for_a": 6
+    },
+    {
+      "a": [
+        0,
+        5
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        1
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        0,
+        6
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        1,
+        5
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        0,
+        7
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        1
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        1,
+        0
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        0
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        1,
+        1
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        8
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        1,
+        2
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        11
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        1,
+        3
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        6
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        1,
+        4
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        10
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        1,
+        5
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        4
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        1,
+        6
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        9
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        1,
+        7
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        2
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        2,
+        0
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        0,
+        10
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        2,
+        1
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        7
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        2,
+        2
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        4,
+        8
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        2,
+        3
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        3
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        2,
+        4
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        9,
+        11
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        2,
+        5
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        7
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        2,
+        6
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        2,
+        6
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        2,
+        7
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        3
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        3,
+        0
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        0
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        3,
+        1
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        6
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        3,
+        2
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        9
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        3,
+        3
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        8
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        3,
+        4
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        10
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        3,
+        5
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        2
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        3,
+        6
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        11
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        3,
+        7
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        4
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        4,
+        0
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        0,
+        9,
+        10,
+        11
+      ],
+      "maximum_support_for_a": 6
+    },
+    {
+      "a": [
+        4,
+        1
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        5
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        4,
+        2
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        3,
+        7
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        4,
+        3
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        5
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        4,
+        4
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "maximum_support_for_a": 6
+    },
+    {
+      "a": [
+        4,
+        5
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        5
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        4,
+        6
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        3,
+        7
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        4,
+        7
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        5
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        5,
+        0
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        0
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        5,
+        1
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        4
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        5,
+        2
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        11
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        5,
+        3
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        2
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        5,
+        4
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        10
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        5,
+        5
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        8
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        5,
+        6
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        9
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        5,
+        7
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        6
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        6,
+        0
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        0,
+        10
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        6,
+        1
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        3
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        6,
+        2
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        2,
+        6
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        6,
+        3
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        7
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        6,
+        4
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        9,
+        11
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        6,
+        5
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        3
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        6,
+        6
+      ],
+      "moved_r_primes": [],
+      "fixed_n_indices": [
+        4,
+        8
+      ],
+      "maximum_support_for_a": 4
+    },
+    {
+      "a": [
+        6,
+        7
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        7
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        7,
+        0
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        0
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        7,
+        1
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        2
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        7,
+        2
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        9
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        7,
+        3
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        4
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        7,
+        4
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        10
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        7,
+        5
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        6
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        7,
+        6
+      ],
+      "moved_r_primes": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "fixed_n_indices": [
+        11
+      ],
+      "maximum_support_for_a": 13
+    },
+    {
+      "a": [
+        7,
+        7
+      ],
+      "moved_r_primes": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31
+      ],
+      "fixed_n_indices": [
+        8
+      ],
+      "maximum_support_for_a": 13
+    }
+  ],
+  "maximizing_class_witness": {
+    "description": "b has all B coordinates equal to 1; h=1",
+    "dimension": 5039960502233932678722496,
+    "support": [
+      2,
+      59,
+      61,
+      67,
+      71,
+      73,
+      79,
+      83,
+      89,
+      97,
+      101,
+      103,
+      107
+    ]
+  }
+}

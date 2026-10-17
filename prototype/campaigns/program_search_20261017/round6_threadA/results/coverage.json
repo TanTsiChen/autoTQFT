@@ -1,0 +1,14 @@
+{
+  "abelian_order_at_most_60": "complete isomorphism types",
+  "all_smallgroups_order_at_most_60": false,
+  "electric_walls": 163,
+  "exact_method": "integer commutator-sum eigenvalues and exact family formulas",
+  "explicit_group_presentations": 306,
+  "explicit_presentations_order_at_most_60": 296,
+  "formula_records": 100,
+  "integral_modular_spectrum_checks": 892,
+  "magnetic_walls": 31,
+  "mckay_checks": 15,
+  "sequential_condensations": 517,
+  "sporadic_double_tables_retrieved": false
+}

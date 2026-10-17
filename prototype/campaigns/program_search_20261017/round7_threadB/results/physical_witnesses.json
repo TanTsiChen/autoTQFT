@@ -1,0 +1,59 @@
+{
+  "B711": {
+    "central_parity_trace": 1,
+    "dimension": 9,
+    "even_odd_dimensions": [
+      5,
+      4
+    ],
+    "genus": 2,
+    "reason": "Weil Fourier, quadratic-phase, and linear-change generators commute with x -> -x",
+    "theory": "pointed modular C(Z3,q(a)=exp(2*pi*i*a^2/3))"
+  },
+  "B714": {
+    "Aut_C3_orbit_count": 5,
+    "accessible_subspace_upper_bound": 5,
+    "dimension": 9,
+    "fixed_basis_vectors": 1,
+    "reason": "uncolored DW cobordism vectors are invariant under reindexing all flat bundles by Aut(G)",
+    "surface": "T2",
+    "theory": "D(C3)"
+  },
+  "B715": {
+    "M": "pair of pants x S1",
+    "Schmidt_probabilities": [
+      "9/29",
+      "9/29",
+      "9/116",
+      "9/116",
+      "9/116",
+      "9/116",
+      "1/29",
+      "1/29"
+    ],
+    "bipartition": "one torus versus two tori",
+    "flat_purity": "1/8",
+    "purity": "737/3364",
+    "simple_dimensions": [
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      3,
+      3
+    ],
+    "theory": "D(S3)",
+    "unnormalized_Schmidt_weights": [
+      "36",
+      "36",
+      "9",
+      "9",
+      "9",
+      "9",
+      "4",
+      "4"
+    ]
+  }
+}

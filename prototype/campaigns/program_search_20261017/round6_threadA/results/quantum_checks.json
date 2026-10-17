@@ -1,0 +1,214 @@
+{
+  "D4_level2": [
+    {
+      "dimension": 1,
+      "highest_weight": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "twist_exponent": "0"
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "twist_exponent": "7/16"
+    },
+    {
+      "dimension": 1,
+      "highest_weight": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "twist_exponent": "0"
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "twist_exponent": "7/16"
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "twist_exponent": "15/16"
+    },
+    {
+      "dimension": 1,
+      "highest_weight": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "twist_exponent": "0"
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "twist_exponent": "3/4"
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "twist_exponent": "7/16"
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "twist_exponent": "15/16"
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "twist_exponent": "15/16"
+    },
+    {
+      "dimension": 1,
+      "highest_weight": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "twist_exponent": "0"
+    }
+  ],
+  "D4_level2_stats": {
+    "dimension": 32,
+    "invertibles": 4,
+    "rank": 11,
+    "ratio": "11/32",
+    "rho": [
+      2
+    ],
+    "sigma": 1
+  },
+  "SU3_level3": [
+    {
+      "dimension": 1,
+      "highest_weight": [
+        0,
+        0
+      ]
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        0,
+        1
+      ]
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        0,
+        2
+      ]
+    },
+    {
+      "dimension": 1,
+      "highest_weight": [
+        0,
+        3
+      ]
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        1,
+        0
+      ]
+    },
+    {
+      "dimension": 3,
+      "highest_weight": [
+        1,
+        1
+      ]
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        1,
+        2
+      ]
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        2,
+        0
+      ]
+    },
+    {
+      "dimension": 2,
+      "highest_weight": [
+        2,
+        1
+      ]
+    },
+    {
+      "dimension": 1,
+      "highest_weight": [
+        3,
+        0
+      ]
+    }
+  ],
+  "SU3_level3_stats": {
+    "dimension": 36,
+    "invertibles": 3,
+    "rank": 10,
+    "ratio": "5/18",
+    "rho": [
+      2,
+      3
+    ],
+    "sigma": 1
+  },
+  "exotics": {
+    "Asaeda_Haagerup": "nonintegral, outside A603/A619 domain; no new data reconstruction",
+    "Haagerup_Izumi": "nonintegral, outside A603/A619 domain",
+    "extended_Haagerup": "nonintegral, outside A603/A619 domain; no new data reconstruction",
+    "irrational_near_groups": "outside A603/A619 domain; not used to claim coverage"
+  },
+  "source": "standard quantum Weyl dimension formula; exact sine radicals, no floating-point comparisons"
+}

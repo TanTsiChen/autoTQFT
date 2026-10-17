@@ -1,0 +1,65 @@
+{
+  "B710": {
+    "cycle_histogram": {
+      "1": 89,
+      "3": 9
+    },
+    "dimension": 116,
+    "flat_homomorphisms": 486,
+    "mapping_torus_raw_hom": 534,
+    "trace": 89,
+    "witness": {
+      "flat_tuple": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ],
+      "image_tuple": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "B712": {
+    "dimension_D_C2_genus2": 16,
+    "identification": "S6; derived subgroup A6 is nonabelian simple",
+    "image_on_six_forms_order": 720,
+    "odd_quadratic_forms": 6,
+    "order_Sp4_F2": 720
+  }
+}

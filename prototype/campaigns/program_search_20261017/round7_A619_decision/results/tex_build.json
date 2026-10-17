@@ -1,0 +1,12 @@
+{
+  "command": [
+    "pdflatex",
+    "--disable-installer",
+    "-interaction=nonstopmode",
+    "-halt-on-error",
+    "-output-directory=results",
+    "A619_DECISION.tex"
+  ],
+  "returncode": -9,
+  "timed_out": true
+}

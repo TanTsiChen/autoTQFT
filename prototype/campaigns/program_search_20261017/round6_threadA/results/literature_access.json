@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-17",
+  "successful_fresh_retrievals": 0,
+  "attempts": [
+    {
+      "method": "curl -IL --max-time 15",
+      "url": "https://arxiv.org",
+      "result": "curl exit 6: Could not resolve host: arxiv.org"
+    },
+    {
+      "method": "browser createBrowserTab",
+      "url": "https://www.google.com/search?q=integral+modular+category+rank+commuting+probability+11+32",
+      "result": "unsupported Codex auth method: apikey"
+    },
+    {
+      "method": "curl -L --max-time 10",
+      "url": "https://www.google.com/search?q=fusion+category+prime+graph+rho+sigma+Natale",
+      "result": "curl exit 6: Could not resolve host: www.google.com"
+    }
+  ],
+  "local_review": "All supplied earlier card formulations and reference anchors inspected; both failure records and flagship exemplar inspected.",
+  "unresolved_literature_targets": [
+    "Current Natale/Dong-Natale prime-graph restrictions for integral braided and modular categories",
+    "Huppert rho-sigma conjecture status and class-size analogues",
+    "Whether a two-simple prime cover is already known in the proposed modular scope",
+    "Prior occurrence of the sharp 11/32 integral modular ratio and its adjoint-dimension proof",
+    "Prior indicator calculations for inflated cocycles on C11:C5"
+  ],
+  "interpretation": "Failed retrieval is not a negative literature search. No novelty claim or verified current open-problem reduction is made."
+}

@@ -1,0 +1,78 @@
+{
+  "independent_type_I": [
+    {
+      "k": 1,
+      "group_order": 2,
+      "min_vacua": 2,
+      "product_of_factor_minima": 2,
+      "diagonal_fiber_min_vacua": 2
+    },
+    {
+      "k": 2,
+      "group_order": 4,
+      "min_vacua": 2,
+      "product_of_factor_minima": 4,
+      "diagonal_fiber_min_vacua": 1
+    },
+    {
+      "k": 3,
+      "group_order": 8,
+      "min_vacua": 2,
+      "product_of_factor_minima": 8,
+      "diagonal_fiber_min_vacua": 2
+    },
+    {
+      "k": 4,
+      "group_order": 16,
+      "min_vacua": 2,
+      "product_of_factor_minima": 16,
+      "diagonal_fiber_min_vacua": 1
+    },
+    {
+      "k": 5,
+      "group_order": 32,
+      "min_vacua": 2,
+      "product_of_factor_minima": 32,
+      "diagonal_fiber_min_vacua": 2
+    }
+  ],
+  "shared_coordinate_type_II": [
+    {
+      "k": 1,
+      "fiber_group_order": 4,
+      "min_vacua": 2,
+      "independent_min_vacua": 2
+    },
+    {
+      "k": 2,
+      "fiber_group_order": 8,
+      "min_vacua": 2,
+      "independent_min_vacua": 4
+    },
+    {
+      "k": 3,
+      "fiber_group_order": 16,
+      "min_vacua": 2,
+      "independent_min_vacua": 8
+    },
+    {
+      "k": 4,
+      "fiber_group_order": 32,
+      "min_vacua": 2,
+      "independent_min_vacua": 16
+    },
+    {
+      "k": 5,
+      "fiber_group_order": 64,
+      "min_vacua": 2,
+      "independent_min_vacua": 32
+    }
+  ],
+  "all_k_proofs": {
+    "type_I": "sum x_i^2=(sum x_i)^2; kernel of parity has index 2, while anomaly is nonzero.",
+    "hyperbolic_products": "q=sum x_i*y_i has Witt index k; minimum index is 2^k.",
+    "shared_coordinate_fiber": "q=x*sum y_i has one hyperbolic plane and a (k-1)-dimensional radical; minimum index 2.",
+    "diagonal_C2_fiber": "Pullback of the sum of k anomalies is k*omega in H^3(C2,U(1)); minima alternate 2,1.",
+    "asymptotic": "Shared-coordinate/independent minimum ratio = 2^(1-k) -> 0. No extrapolation from a finite prefix."
+  }
+}

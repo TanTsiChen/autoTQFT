@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-17",
+  "novelty_certified": false,
+  "local_scope": "116 prior card formulations, two later refutations, A419 decision record, and exemplar inspected; reference lists rather than fresh primary texts.",
+  "initial_arxiv_attempt": {
+    "url": "https://arxiv.org/abs/1912.02817",
+    "exit_code": 6,
+    "error": "Could not resolve host: arxiv.org"
+  },
+  "fresh_attempts": [
+    {
+      "url": "https://export.arxiv.org/api/query?search_query=all%3A%22fusion%20category%22%20AND%20all%3Avacua&max_results=5",
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "8d958b",
+        "wall_time_seconds": 0.000001084,
+        "exit_code": 6,
+        "original_token_count": 13,
+        "output": "curl: (6) Could not resolve host: export.arxiv.org\n"
+      }
+    },
+    {
+      "url": "https://www.google.com/search?q=%22charged%22+%22twisted%22+%22gap%22+%22anomaly%22",
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "13a510",
+        "wall_time_seconds": 7.08e-7,
+        "exit_code": 6,
+        "original_token_count": 13,
+        "output": "curl: (6) Could not resolve host: www.google.com\n"
+      }
+    },
+    {
+      "url": "https://arxiv.org/abs/1507.08142",
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "422f67",
+        "wall_time_seconds": 0.000003125,
+        "exit_code": 6,
+        "original_token_count": 11,
+        "output": "curl: (6) Could not resolve host: arxiv.org\n"
+      }
+    }
+  ],
+  "browser_attempts": [
+    {
+      "surface": "in-app browser",
+      "result": "Browser is not available: iab"
+    },
+    {
+      "surface": "Chrome connector",
+      "result": "unsupported Codex auth method: apikey"
+    },
+    {
+      "surface": "native Chrome",
+      "result": "New tab opened. Two search submissions interrupted by concurrent user interaction. No result pages inspected."
+    }
+  ],
+  "queries_attempted": [
+    "minimum ground state degeneracy Tambara Yamagami symmetry module category",
+    "holomorphic vertex operator algebra central charge 32 no weight one Barnes Wall",
+    "fusion category vacua",
+    "charged twisted gap anomaly"
+  ],
+  "qualification": "No fresh full-text or search-result inspection succeeded. No claim of novelty or verified current open-problem reduction."
+}

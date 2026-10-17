@@ -1,0 +1,16 @@
+{
+  "inputs_unchanged": true,
+  "input_file_count": 37,
+  "latex_references_resolved": true,
+  "latex_environments_balanced": true,
+  "final_message_characters": 1647,
+  "script_files": [
+    "audit_artifacts.py",
+    "casolo_dolfi.py",
+    "check_equalities.py",
+    "fetch_literature.py",
+    "psl2_extremal.py",
+    "verify_decision.py"
+  ],
+  "status": "artifact consistency checks passed"
+}

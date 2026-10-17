@@ -19,6 +19,10 @@ import tempfile
 import time
 
 
+class RemoteControlUnavailable(RuntimeError):
+    """No complete reply from the file owner; remote effects remain unknown."""
+
+
 class Files:
     def __init__(self, config):
         self.workspace = Path(config['workspace']).resolve(strict=True)
@@ -415,13 +419,16 @@ def remote_call(config, operation, arguments):
     def call(verb, args):
         process = subprocess.run(command, input=json.dumps({'operation': verb, 'arguments': args}),
                                  text=True, capture_output=True)
-        if process.returncode and not process.stdout.strip():
+        try:
+            value = json.loads(process.stdout)
+        except json.JSONDecodeError:
+            if not process.returncode:
+                raise
             detail = process.stderr[-4000:].strip()
-            raise RuntimeError(f'Remote file control unavailable (exit {process.returncode}). '
+            raise RemoteControlUnavailable(f'Remote file control unavailable (exit {process.returncode}). '
                                + (f'Native diagnostic: {detail}\n' if detail else '')
                                + 'Resolve control access and inspect the original job; '
-                               'an uncertain submission must not be repeated.')
-        value = json.loads(process.stdout)
+                               'an uncertain submission must not be repeated.') from None
         if process.returncode or 'error' in value:
             raise RuntimeError(value.get('error', process.stderr or 'Remote file control failed.'))
         return value['result']
@@ -528,5 +535,7 @@ if __name__ == '__main__':
     try:
         print(json.dumps({'result': main()}))
     except (ValueError, OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:
-        print(json.dumps({'error': str(error)}))
+        print(json.dumps({'error': str(error),
+                          **({'remote_control_unavailable': True}
+                             if isinstance(error, RemoteControlUnavailable) else {})}))
         sys.exit(1)

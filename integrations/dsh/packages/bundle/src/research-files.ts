@@ -11,6 +11,8 @@ import { inferenceFailure } from './inference-failure.js'
 export const name = 'autotqft-research-files'
 export const inject = ['tools', 'systemPrompt', 'sessions']
 
+export class RemoteControlUnavailable extends Error {}
+
 // Host authentication is never inherited by generated research code or C.
 export function runtimeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const names = ['PATH', 'LANG', 'LC_ALL', 'SDKROOT', 'CPATH', 'LIBRARY_PATH',
@@ -39,7 +41,10 @@ export async function callFiles(operation: string, args: unknown): Promise<unkno
     child.on('error', reject)
     child.on('close', code => {
       try {
-        const answer = JSON.parse(stdout) as { result?: unknown; error?: string }
+        const answer = JSON.parse(stdout) as { result?: unknown; error?: string; remote_control_unavailable?: boolean }
+        if (answer.remote_control_unavailable === true) {
+          reject(new RemoteControlUnavailable(answer.error)); return
+        }
         if (code !== 0 || answer.error !== undefined) reject(new Error(answer.error ?? stderr))
         else resolve(answer.result)
       } catch (error) { reject(new Error(`File operation failed: ${stderr || String(error)}`)) }
@@ -70,7 +75,7 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
     name: { type: 'string', description: 'Original job name. Omit to list this workspace\'s jobs, including after interruption.' }, stop: { type: 'boolean', description: 'Request termination of this job; default false.' },
     destination: { type: 'string', description: 'Optional authorized destination for this original unstarted queued PBS job. Inspect site eligibility, actual occupancy and input availability first. Changes placement through native qalter; keeps the same job and command. Do not stop or resubmit it. After a lost reply, inspect this same name.' },
   } },
-  { operation: 'pause', description: 'Return control for later research review, including waiting for resources before any submission or a remote-access outage. Save useful notes when access permits; the reason itself preserves the next action. This handoff is local to the calling host, which schedules another review even if command output is unchanged. It does not deliver a scientific assessment or stop any job.', parameters: {
+  { operation: 'pause', description: 'Return control for later scientific review, including observing running work or waiting for resources before submission. Save the current observation and next research decision. Remote-access recovery is handled automatically by the runtime, without an agent-selected delay. This handoff schedules another research review even if command output is unchanged. It does not deliver a scientific assessment or stop any job.', parameters: {
     reason: string('Concise handoff: latest observation, original jobs/files, next decision and why this review interval fits the observed stage.'),
     review_after_seconds: { type: 'number', description: 'Positive attention interval in seconds, chosen from observed progress and the next decision or possible intervention. The host interval is a fallback when timing is unknown, not a fixed cadence or computation timeout.' },
   } },
@@ -126,11 +131,30 @@ export function apply(ctx: Context): void {
   ctx.systemPrompt.section({ name: 'autotqft:selected-files', order: 4900,
     text: `Research workspace: ${scientificFiles.workspace}\nSelected read-only originals and API documentation:\n${scientificFiles.read_paths.join('\n')}\nExecution destination: ${destination}. Use research_* tools. Python runs without network or credentials and can read only selected files and its configured runtime. Scientific results remain ordinary files, independent of host sessions and execution records. The task supplies the scientific question and role; these tools impose no research method or phase verdict. Unavailable control observations do not mean failed computation. Inspect original jobs after re-entry; do not duplicate an uncertain submission.` })
   let returned = false
+  let accessFailed = false
   for (const tool of tools) ctx.tools.register(defineTool({
     name: `research_${tool.operation}`, description: tool.description, parameters: tool.parameters,
     output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
     async execute(args, exec) {
-      const value = await callFiles(tool.operation, args)
+      if (returned) throw new Error('This invocation has already returned control.')
+      let value: unknown
+      try { value = await callFiles(tool.operation, args) }
+      catch (error) {
+        if (!(error instanceof RemoteControlUnavailable)) throw error
+        // Do not ask the model to repeatedly diagnose an unavailable file
+        // owner. No operation is replayed, especially a possibly accepted run.
+        // Its original arguments remain in the native conversation.
+        const failure = { operation: tool.operation, error: error.message, observed_at: Date.now() / 1000 }
+        if (!accessFailed) {
+          writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'access-failure.json'), JSON.stringify(failure) + '\n', { flag: 'wx' })
+          accessFailed = true
+        }
+        returned = true
+        exec.concludeTurn()
+        return JSON.stringify({ status: 'remote_access_unavailable', operation: tool.operation,
+          message: 'The runtime will probe access without inference and resume this conversation. '
+            + 'The operation may have completed: inspect original jobs/files before retrying. Do not use research_pause for access recovery.' })
+      }
       if (tool.operation === 'finish' || tool.operation === 'pause') {
         if (returned) throw new Error('This invocation has already returned control.')
         returned = true

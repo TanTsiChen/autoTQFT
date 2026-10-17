@@ -89,7 +89,8 @@ def worker_context(previous):
 def file_context(previous):
     """A native turn or tool handoff commits context; a startup signal does not."""
     for run in reversed(previous):
-        if (run / 'native-session.json').exists() or (run / 'pending.json').exists():
+        if any((run / name).exists() for name in
+               ('native-session.json', 'pending.json', 'access-failure.json')):
             return run
         terminal = run / 'turn.json'
         # The signal observer is installed before session creation. Other
@@ -191,6 +192,28 @@ class Host:
         store(root / 'runtime.json', self.runtime)
         return root
 
+    def remote_access(self, grants):
+        """Observe the original file owner before spending an inference turn.
+
+        This is not a retry of a scientific request or a scheduler observation.
+        The existing caller owns waiting; errors returned by a reachable owner
+        remain actionable configuration/operation failures.
+        """
+        environment = {key: os.environ[key] for key in ('PATH', 'SSH_AUTH_SOCK') if key in os.environ}
+        environment.update(PYTHONPATH=str(REPO / 'prototype'), PYTHONDONTWRITEBYTECODE='1')
+        observed = subprocess.run([sys.executable, '-B', str(REPO / 'integrations/dsh/research_files.py'),
+                                   str(grants)], input=json.dumps({'operation': 'read',
+                                       'arguments': {'path': '.', 'length': 1}}),
+                                  text=True, capture_output=True, env=environment, check=False)
+        answer = json.loads(observed.stdout)
+        if answer.get('remote_control_unavailable') is True:
+            return answer['error']
+        if observed.returncode or 'error' in answer:
+            raise RuntimeError(answer.get('error', 'File-owner access probe failed.'))
+        if not isinstance(answer.get('result', {}).get('entries'), list):
+            raise ValueError('File-owner access probe returned no valid observation.')
+        return None
+
     def _files_role(self, root, role, reads, prompt):
         receipt = root / (role + '-report.json')
         if receipt.exists():
@@ -224,6 +247,7 @@ class Host:
             # A pause can outlive a caller that exits before checkpointing.
             # Honor the latest committed time before launching another model.
             if (pending is not None and handoff.parent == context
+                    and not (context / 'access-failure.json').exists()
                     and 'attention_error' not in pending and pending['review_at'] > time.time()):
                 return {'status': 'research_pending', 'host': str(context), 'stage': role, **pending}
             run = next_attempt(hosts, role, previous)
@@ -240,6 +264,15 @@ class Host:
                     raise ValueError('Continue with the host original file grants.')
             else:
                 store(grants, config)
+            if config.get('remote') is not None:
+                unavailable = self.remote_access(grants)
+                if unavailable is not None:
+                    # No new invocation, conversation or scientific request.
+                    # Retain the original pause/context; the same caller probes
+                    # again at its operational interval without invoking a model.
+                    return {**research_invocation.access_wait(unavailable),
+                            'stage': role, 'inference_attempted': False,
+                            **({'host': str(context)} if context is not None else {})}
             if pending is not None:
                 # Same-role notes, not scientific authority or another role's
                 # target-aware context. Original jobs/output remain the source.
@@ -255,6 +288,8 @@ class Host:
                        'with the next review interval and its reason. Choose the interval from the observed '
                        'stage, progress rate and next decision or possible intervention; review unfamiliar '
                        'initialization sooner. The host interval is a fallback, not a fixed cadence. '
+                       'Remote-access failures are handled by the runtime with fixed-cadence probes '
+                       'without inference. Do not schedule network recovery with research_pause. '
                        'For persistent PBS waiting, inspect the scheduler reason and use research_site to '
                        'review authorized destinations rather than only increasing the interval. '
                        'Distinguish temporary contention from placement/configuration problems. '

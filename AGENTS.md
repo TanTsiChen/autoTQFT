@@ -504,6 +504,12 @@ For batch numerical work, the compute-side scheduler must own the driver and
 solvers independently of agent/SSH lifetime, inference availability and credits.
 Declared deterministic stages must progress without agent heartbeats or LLM
 calls. See the [numerical execution boundary](docs/design/numerical-input.md#execution-lifetime-and-backend-choice).
+Remote-access waiting belongs to the existing caller, not repeated model turns.
+Keep its operational handoff separate from agent-selected scientific pauses;
+probe at a fixed short interval without inference or growing network backoff.
+On recovery inspect original jobs and files
+before any uncertain action is repeated. Preserve native diagnostics for operator
+repair, and keep access loss separate from scheduler state and scientific failure.
 Use a qualified executor for long automatic numerical work; a synchronous
 tool-owned subprocess alone does not satisfy this requirement. The repository
 has no generic durable supervisor.

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 import unittest
+from unittest.mock import patch
 
 from autotqft.execution import local
 from autotqft.realization import research_host
@@ -18,6 +19,152 @@ from autotqft.realization import research_host_test
 from autotqft.realization import research_loop, study_handoff
 from autotqft.realization import proposal_check_feedback_test
 from autotqft.realization import proposal_check_program_test
+
+
+class NativeAccessWaitTest(unittest.TestCase):
+    def test_lost_reply_waits_without_inference_and_resumes_original_context(self):
+        self.access_wait_control()
+
+    def test_provider_failures_and_access_waits_share_one_retry_allowance(self):
+        self.access_wait_control(provider_failures=True)
+
+    def test_explicit_receiving_of_an_old_long_pause_preserves_context_and_files(self):
+        self.access_wait_control(earlier_pause=True)
+
+    def access_wait_control(self, *, provider_failures=False, earlier_pause=False):
+        # Shorten wall time only; production fixes this cadence independently
+        # of both the model's pause and the scientific fallback interval.
+        cadence = patch.object(research_host.research_invocation, 'ACCESS_RETRY_SECONDS', .01)
+        cadence.start()
+        self.addCleanup(cadence.stop)
+        fixture = research_host_test.ResearchHostTest()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        science = fixture.root/'remote-science'
+        science.mkdir()
+        owner = fixture.root/'owner.json'
+        owner.write_text(json.dumps({'workspace': str(science), 'read_paths': [],
+            'runtime_paths': [], 'python': sys.executable, 'pool': str(fixture.root/'unused-pool')}))
+        calls, outage, count = (fixture.root/name for name in ('calls.jsonl', 'outage', 'inference.txt'))
+        adapter = research_host.REPO/'integrations/dsh/research_files.py'
+        transport = fixture.root/'transport.py'
+        transport.write_text('''import json,subprocess,sys
+from pathlib import Path
+owner,adapter,calls,outage = map(Path,sys.argv[1:])
+request=sys.stdin.read();value=json.loads(request)
+with calls.open('a') as out: out.write(json.dumps(value)+'\\n')
+if outage.exists():
+    sys.stderr.write('Connection timed out');sys.exit(255)
+result=subprocess.run([sys.executable,'-B',str(adapter),str(owner)],input=request,text=True,capture_output=True)
+if value['operation']=='write' and value['arguments']['path']=='original.txt':
+    assert result.returncode==0,result.stdout
+    outage.touch();sys.stderr.write('Lost reply after writing original');sys.exit(255)
+sys.stdout.write(result.stdout);sys.stderr.write(result.stderr);sys.exit(result.returncode)
+''')
+        runtime = {**fixture.runtime, 'python': sys.executable, 'review_interval_seconds': .01,
+            'remote': {'workspace': str(science), 'read_paths': [],
+                       'command': [sys.executable, '-B', str(transport), str(owner), str(adapter), str(calls), str(outage)]}}
+        host = research_host.Host(runtime)
+        invocations, fail_inference = [], [False]
+        native = host.launch_native
+        def launch(program, task, run, **options):
+            invocations.append((run, options.get('resume')))
+            execute = subprocess.run
+            def selected(command, **kwargs):
+                command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                    '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-files.patch.yml')]
+                kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_FILES_CONTEXT': 'access-loss',
+                                 'AUTOTQFT_MOCK_FILES_RETURN': 'failure' if fail_inference[0] else '',
+                                 'AUTOTQFT_MOCK_FILES_EARLIER_PAUSE': '1' if earlier_pause and len(invocations) == 1 else '',
+                                 'AUTOTQFT_MOCK_FILES_INFERENCE_COUNT': str(count)}
+                kwargs['timeout'] = 60
+                return execute(command, **kwargs)
+            with patch.object(research_host.subprocess, 'run', side_effect=selected):
+                return native(program, task, run, **options)
+        host.launch = launch
+        root = host.prepare(fixture.root/'access-episode', fixture.candidate, None, fixture.category)
+        step = lambda: host._files_role(root, 'numerical', [], 'Receive the original file.')
+        state = root/'continuation.json'
+        result = research_host.research_invocation.supervise(step, state, follow=False)
+        self.assertEqual(result['status'], 'research_pending',
+                         {'result': result, 'log': invocations[-1][0].with_suffix('.log').read_text()[-5000:]})
+        earlier = None
+        if earlier_pause:
+            earlier = invocations[0][0]
+            saved_pause = (earlier/'pending.json').read_bytes()
+            self.assertGreater(result['review_at']-time.time(), 7100)
+            # An operator explicitly receives the diagnosed old access pause
+            # through the existing native resume entry. Do not infer its cause
+            # from prose, alter its bytes or globally shorten scientific waits.
+            run = root/'hosts/numerical-0002'
+            code = launch('research-files', root/'numerical-0001-grants.json', run,
+                          resume=earlier, prompt='Access is being restored; inspect original work.')
+            result = research_host.research_invocation.supervise(
+                lambda: research_host.research_invocation.returned(run, code), state, follow=False)
+            self.assertEqual((earlier/'pending.json').read_bytes(), saved_pause)
+        initial_count = 2 if earlier_pause else 1
+        self.assertEqual(count.read_text().splitlines(), ['inference']*initial_count)
+        original = invocations[-1][0]
+        self.assertTrue((original/'native-session.json').is_file())
+        self.assertTrue((original/'access-failure.json').is_file())
+        self.assertFalse((original/'pending.json').exists())
+        self.assertEqual(result['wait_for'], 'remote_access')
+        raw = (science/'original.txt').read_bytes()
+        # Reconstruct the caller while access is still absent. Its ordinary
+        # timer revisits only the read-only probe, never another model turn.
+        host = research_host.Host(runtime, launch=launch)
+        step = lambda: host._files_role(root, 'numerical', [], 'Receive the original file.')
+        for _ in range(3):
+            result = research_host.research_invocation.supervise(step, state, follow=False)
+            self.assertEqual(result['status'], 'research_pending')
+        self.assertEqual(count.read_text().splitlines(), ['inference']*initial_count)
+        self.assertEqual(len(invocations), initial_count)
+        outage.unlink()
+        if provider_failures:
+            fail_inference[0] = True
+            for failure in (1, 2):
+                host = research_host.Host(runtime, launch=launch)
+                time.sleep(max(0, result['review_at']-time.time()))
+                result = research_host.research_invocation.supervise(
+                    step, state, follow=False, max_inference_retries=1)
+                self.assertEqual(result['inference_retry']['failures'], failure)
+                self.assertEqual(len(invocations), 1+failure)
+                if failure == 2:
+                    self.assertEqual(result['status'], 'host_unavailable')
+                    self.assertEqual(research_host.research_invocation.supervise(
+                        step, state, follow=False), result)
+                    break
+                retry = result['inference_retry']
+                streams = count.read_bytes()
+                outage.touch()
+                for _ in range(3):
+                    host = research_host.Host(runtime, launch=launch)
+                    time.sleep(max(0, result['review_at']-time.time()))
+                    result = research_host.research_invocation.supervise(step, state, follow=False)
+                    self.assertFalse(result['inference_attempted'])
+                    self.assertEqual(result['inference_retry'], retry)
+                    self.assertEqual(count.read_bytes(), streams)
+                outage.unlink()
+            fail_inference[0] = False
+        last_context = invocations[-1][0]
+        streams_before_resume = len(count.read_text().splitlines())
+        result = research_host.research_invocation.supervise(
+            step, state, follow=False, retry_inference=provider_failures)
+        self.assertEqual(result['status'], 'delivered', result)
+        self.assertNotIn('inference_retry', result)
+        self.assertEqual(len(invocations), 4 if provider_failures else initial_count+1)
+        self.assertEqual(invocations[-1][1], last_context)
+        before = json.loads((original/'native-session.json').read_bytes())
+        after = json.loads((invocations[-1][0]/'native-session.json').read_bytes())
+        self.assertEqual(before['session_id'], after['session_id'])
+        if earlier is not None:
+            self.assertEqual((earlier/'pending.json').read_bytes(), saved_pause)
+            self.assertEqual(before['session_id'], json.loads((earlier/'native-session.json').read_bytes())['session_id'])
+        requests = [json.loads(line) for line in calls.read_text().splitlines()]
+        self.assertEqual(sum(r['operation']=='write' and r['arguments']['path']=='original.txt' for r in requests), 1)
+        self.assertEqual((science/'original.txt').read_bytes(), raw)
+        self.assertEqual(count.read_text().splitlines(), ['inference']*(streams_before_resume+3))
+        self.assertFalse((fixture.root/'unused-pool').exists())
 
 
 class NativeCheckRecoveryTest(unittest.TestCase):

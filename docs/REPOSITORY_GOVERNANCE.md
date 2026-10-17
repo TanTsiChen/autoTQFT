@@ -18,6 +18,44 @@ owner is the [roadmap](ROADMAP.md); the
 order. The [development decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 governs task selection and reconsideration, not a new commit/test gate.
 
+## Remote issue tracking
+
+Every issue identified during development, review or scientific E2E work must
+be tracked in the remote repository. This applies to theory, full-chain/lattice
+proposal and numerical sessions, including defects, operational failures,
+scientific capability or qualification gaps, and consequential performance
+problems. A local note, trajectory, handoff or PR review comment alone is not
+the issue record.
+
+Search existing issues first. Update the existing issue for the same cause and
+scope; open a separate issue for a distinct problem. If an accepted repair does
+not resolve its declared scope, link the new evidence and reopen that issue
+instead of silently treating it as completed. Record newly identified issues
+promptly, before a repair or handoff can lose their evidence, including issues
+fixed in the same work unit. An unconfirmed concern must be identified as such,
+with observed facts separated from the suspected cause; do not report a
+hypothesis as a reproduced defect.
+
+Keep each record concrete: affected subject and source revision, observed versus
+required behavior, evidence or reproduction, scientific/agent impact, owning
+session and affected consumers, and the condition for resolution. Use concise
+links to existing evidence and follow the privacy policy; do not publish local
+credentials, deployment settings or private paths. If publication is unavailable,
+retain a local draft and explicitly carry the pending remote publication into
+the handoff; do not claim that the issue was filed.
+
+Link repairs and validation to the issue. Closing it requires evidence for its
+stated scope, including the affected real E2E path for scientific-core or
+research-loop failures. A focused stage pass, successful push or CI result does
+not establish that an interrupted original study now completes. Preserve
+remaining limitations and link separately owned work before closeout.
+
+An unresolved physical hypothesis or a justified research stop is not by itself
+a software defect. Distinguish scientific uncertainty from a demonstrated
+capability gap. An issue records work; it does not prescribe a design, expand a
+release or block unrelated research. Use GitHub issues and the existing task
+ledger; this rule adds no tracker, automatic issue generator or CI gate.
+
 ## Commits
 
 Commits may be created automatically when a coherent unit is complete. Before

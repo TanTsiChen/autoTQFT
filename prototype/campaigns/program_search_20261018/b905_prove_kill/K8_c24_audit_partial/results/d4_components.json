@@ -1,0 +1,2219 @@
+{
+  "actual_elementary_histogram": {
+    "0": 1,
+    "1": 23,
+    "2": 35,
+    "3": 6
+  },
+  "central_cocode_norm_histogram": {
+    "0": 1,
+    "1": 18,
+    "2": 45
+  },
+  "component_rows": [
+    {
+      "bound": 15,
+      "rank": 0,
+      "reason": "connected triality/code proof"
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 14,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 4
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            4
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            8
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            12
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1,
+            2
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            4,
+            8
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 4,
+      "generators": [
+        1
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            4
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            16
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            64
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        2
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            4
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            768
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2048
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        3
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            12
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            48
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            192
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        4
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            12
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            512
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        5
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            8
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            32
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            128
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        10
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            8
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3072
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        11
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 14,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 4
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            16
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            64
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            32
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            128
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            48
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            192
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            16,
+            32
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            64,
+            128
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 4,
+      "generators": [
+        12
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 14,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 4
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            768
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2048
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3072
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            512
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256,
+            512
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024,
+            2048
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 4,
+      "generators": [
+        13
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            16
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            64
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            768
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2048
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        14
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        15
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            48
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            512
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            192
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        16
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        17
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            32
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3072
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            128
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256
+          ],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 3,
+      "generators": [
+        22
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        23
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 14,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 4
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            768
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2048
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3072
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            512
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256,
+            512
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024,
+            2048
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 4,
+      "generators": [
+        24
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        26
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        28
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        34
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 14,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 4
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            768
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2048
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3072
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            512
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024
+          ],
+          "fixed_annihilator_dimension": 3
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256,
+            512
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024,
+            2048
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 4,
+      "generators": [
+        37
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        39
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        41
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 3
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 3,
+      "generators": [
+        47
+      ],
+      "rank": 1
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            4
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        2
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            12
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        4
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            8
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        10
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 15,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 4
+        }
+      ],
+      "bound": 15,
+      "fixed_code_dimension": 4,
+      "generators": [
+        1,
+        12
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        14
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        16
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        22
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            16
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            64
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        2,
+        12
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        2,
+        13
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        2,
+        24
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        2,
+        37
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        3,
+        12
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            768
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2048
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        3,
+        13
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            48
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            192
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        4,
+        12
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        4,
+        13
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        4,
+        24
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        4,
+        37
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        5,
+        12
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            512
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        5,
+        13
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            32
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            128
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        10,
+        12
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        10,
+        13
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        10,
+        24
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        10,
+        37
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        11,
+        12
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3072
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        11,
+        13
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            768
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            2048
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            3072
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            256
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            512
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 14,
+          "central_generators": [
+            1024
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 15,
+          "central_generators": [
+            256,
+            512
+          ],
+          "fixed_annihilator_dimension": 2
+        },
+        {
+          "bound": 15,
+          "central_generators": [
+            1024,
+            2048
+          ],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 15,
+      "fixed_code_dimension": 2,
+      "generators": [
+        13,
+        24
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        13,
+        26
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        13,
+        28
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        13,
+        34
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        15,
+        24
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        15,
+        26
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        17,
+        24
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        17,
+        28
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        23,
+        24
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 2,
+      "generators": [
+        23,
+        34
+      ],
+      "rank": 2
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 14,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        2,
+        12
+      ],
+      "rank": 3
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 14,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        4,
+        12
+      ],
+      "rank": 3
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 14,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 2
+        }
+      ],
+      "bound": 14,
+      "fixed_code_dimension": 2,
+      "generators": [
+        1,
+        10,
+        12
+      ],
+      "rank": 3
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 1
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 1,
+      "generators": [
+        2,
+        13,
+        24
+      ],
+      "rank": 3
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 1
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 1,
+      "generators": [
+        4,
+        13,
+        24
+      ],
+      "rank": 3
+    },
+    {
+      "alternatives": [
+        {
+          "bound": 13,
+          "central_generators": [],
+          "fixed_annihilator_dimension": 1
+        }
+      ],
+      "bound": 13,
+      "fixed_code_dimension": 1,
+      "generators": [
+        10,
+        13,
+        24
+      ],
+      "rank": 3
+    }
+  ],
+  "full_bound": 15,
+  "full_component_order": 2160,
+  "neighbor_rows": [
+    {
+      "central_representative": 5,
+      "norm_two_words": [
+        2816,
+        5,
+        80
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 6,
+      "norm_two_words": [
+        6,
+        560,
+        1216
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 7,
+      "norm_two_words": [
+        384,
+        7,
+        3104
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 9,
+      "norm_two_words": [
+        9,
+        1072,
+        704
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 10,
+      "norm_two_words": [
+        3328,
+        10,
+        160
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 11,
+      "norm_two_words": [
+        11,
+        784,
+        2112
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 13,
+      "norm_two_words": [
+        3200,
+        13,
+        288
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 14,
+      "norm_two_words": [
+        14,
+        2064,
+        832
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 15,
+      "norm_two_words": [
+        1536,
+        15,
+        240
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 17,
+      "norm_two_words": [
+        3584,
+        17,
+        68
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 18,
+      "norm_two_words": [
+        2060,
+        18,
+        448
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 19,
+      "norm_two_words": [
+        1152,
+        776,
+        19
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 20,
+      "norm_two_words": [
+        1280,
+        20,
+        65
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 67,
+      "norm_two_words": [
+        2056,
+        544,
+        67
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 66,
+      "norm_two_words": [
+        780,
+        3120,
+        66
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 24,
+      "norm_two_words": [
+        771,
+        24,
+        3264
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 76,
+      "norm_two_words": [
+        770,
+        1056,
+        76
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 176,
+      "norm_two_words": [
+        769,
+        2052,
+        176
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 28,
+      "norm_two_words": [
+        640,
+        2050,
+        28
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 72,
+      "norm_two_words": [
+        2051,
+        304,
+        72
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 224,
+      "norm_two_words": [
+        2049,
+        772,
+        224
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 33,
+      "norm_two_words": [
+        268,
+        33,
+        2240
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 34,
+      "norm_two_words": [
+        1792,
+        136,
+        34
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 35,
+      "norm_two_words": [
+        3076,
+        35,
+        576
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 36,
+      "norm_two_words": [
+        3075,
+        36,
+        960
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 112,
+      "norm_two_words": [
+        3074,
+        264,
+        112
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 140,
+      "norm_two_words": [
+        3073,
+        140,
+        528
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 40,
+      "norm_two_words": [
+        2560,
+        130,
+        40
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 131,
+      "norm_two_words": [
+        131,
+        260,
+        1040
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 129,
+      "norm_two_words": [
+        129,
+        3084,
+        816
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 44,
+      "norm_two_words": [
+        257,
+        44,
+        1088
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 132,
+      "norm_two_words": [
+        259,
+        132,
+        2096
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 208,
+      "norm_two_words": [
+        258,
+        3080,
+        208
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 49,
+      "norm_two_words": [
+        896,
+        1032,
+        49
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 50,
+      "norm_two_words": [
+        516,
+        50,
+        3136
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 51,
+      "norm_two_words": [
+        2304,
+        51,
+        204
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 52,
+      "norm_two_words": [
+        2176,
+        514,
+        52
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 96,
+      "norm_two_words": [
+        515,
+        1036,
+        96
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 200,
+      "norm_two_words": [
+        513,
+        3088,
+        200
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 56,
+      "norm_two_words": [
+        1025,
+        56,
+        320
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 144,
+      "norm_two_words": [
+        1027,
+        524,
+        144
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 196,
+      "norm_two_words": [
+        1026,
+        800,
+        196
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 60,
+      "norm_two_words": [
+        3840,
+        60,
+        195
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 194,
+      "norm_two_words": [
+        1028,
+        272,
+        194
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    },
+    {
+      "central_representative": 193,
+      "norm_two_words": [
+        520,
+        2080,
+        193
+      ],
+      "roots": 336,
+      "type": "D8^3"
+    }
+  ],
+  "nontrivial_central_alternatives": 166,
+  "odd_index_cover_order": 48,
+  "rank15_code_weight_histogram": {
+    "0": 1,
+    "8": 90,
+    "16": 2703,
+    "24": 27180,
+    "32": 2703,
+    "40": 90,
+    "48": 1
+  },
+  "rank15_sign_code_dimension": 15
+}

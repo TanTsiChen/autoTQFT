@@ -145,7 +145,7 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     computer-assisted result, and it relies on the standard structure facts stated in the reports.
   - **Consequence.** V♮ satisfies B905 **with equality**: anomaly-free rank 15 = 5·24/8.
 - **c = 24: all 71 holomorphic VOAs excluded at rank 16 (K1, K5, K6, K7; independent audit K8
-  pending).** No counterexample was found.
+  PARTIALLY CONFIRMED).** No counterexample was found.
   - **Non-lattice:** all 46 Schellekens VOAs (validity round plus K6, which also closed
     Nos. 5, 16 and 25).
   - **V♮:** exactly 15, since m₂(M) = 15 (independently audited).
@@ -156,8 +156,16 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
   - **Caveats.**
     - Completeness of the list of 71 depends on uniqueness of the V₁ = 0 holomorphic VOA, the
       FLM moonshine-uniqueness conjecture. The result is unconditional for V₁ ≠ 0 and for V♮.
-    - The K5–K7 exclusions are computer-assisted agent proofs, and their independent audit (K8)
-      is in progress.
+    - The K5–K7 exclusions are computer-assisted agent proofs. The independent audit K8
+      (`K8_c24_audit_partial/`) recomputed, with its own code, the A1^24 and D4^6 maxima (all
+      7,507 and 65 component images, 166 D4 central alternatives and 15,480 A1 phase
+      neighbors), Schellekens Nos. 5, 16 and 25 (new exact certificates), and the D10E7^2
+      neighbor of A7^2D5^2.
+    - The main workflow checked the transport lemma by hand. Orbifolding by an element z of an
+      anomaly-free C2^r preserves anomaly-free rank, because the complementary Lagrangians
+      L = ⟨(z,0)⟩ ⊕ Ann(z) and L′ = U ⊕ ⟨χ_z⟩ split the double.
+    - K8's method-level audit of the uniform central-glue argument was cut off by a provider
+      outage and remains to be done.
     - B905 for c ≥ 32 remains open.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).
@@ -181,4 +189,4 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
 - `round11_B905_validity/`: the Monster 2-rank audit, 23 Schellekens exclusions and the Barnes–Wall check.
 - `round11_B905_generality/`: the odd-prime law, the code analogy, the novelty audit and the significance assessment.
 - `independent_check/`: the main workflow's E8 verification.
-- `b905_prove_kill/`: the prove-or-kill campaign (K1–K7 reports and scripts; the Lean core in `lean_B905/`).
+- `b905_prove_kill/`: the prove-or-kill campaign (K1–K8 reports and scripts; the Lean core in `lean_B905/`).

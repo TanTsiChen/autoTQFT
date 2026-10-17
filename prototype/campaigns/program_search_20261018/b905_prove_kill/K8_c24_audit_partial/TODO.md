@@ -1,0 +1,8 @@
+- [x] Inventory read-only evidence and create the required early final message.
+- [ ] Audit decomposition, central extensions, and full cyclic anomaly formulas.
+- [x] Independently enumerate A1^24 and D4^6 component images and check maxima.
+- [x] Independently spot-check at least three further Niemeier lattices.
+- [x] Audit the A7^2D5^2 orbifold transport and target lattice.
+- [x] Audit K6 exclusions of Nos. 5, 16, and 25.
+- [ ] Resolve the scope of the classification claim.
+- [ ] Write and verify K8_AUDIT.tex, scripts, results, and final_message.md.

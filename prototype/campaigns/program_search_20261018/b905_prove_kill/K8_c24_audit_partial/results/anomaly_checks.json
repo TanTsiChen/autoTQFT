@@ -1,0 +1,200 @@
+{
+  "B2_level1_twisted_minima": [
+    "1/8",
+    "1/8",
+    "3/16"
+  ],
+  "D4_level2_twisted_minima": [
+    {
+      "dynkin_labels": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimum": "1/2"
+    },
+    {
+      "dynkin_labels": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "minimum": "7/16"
+    },
+    {
+      "dynkin_labels": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "minimum": "1/2"
+    },
+    {
+      "dynkin_labels": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "minimum": "7/16"
+    },
+    {
+      "dynkin_labels": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "minimum": "7/16"
+    },
+    {
+      "dynkin_labels": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "minimum": "1/2"
+    },
+    {
+      "dynkin_labels": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "minimum": "1/4"
+    },
+    {
+      "dynkin_labels": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "minimum": "7/16"
+    },
+    {
+      "dynkin_labels": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "minimum": "7/16"
+    },
+    {
+      "dynkin_labels": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "minimum": "7/16"
+    },
+    {
+      "dynkin_labels": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "minimum": "1/2"
+    }
+  ],
+  "Leech_small_fixed_rank_exclusion": [
+    {
+      "gamma_squared_coefficient": "9/16",
+      "rank": 1,
+      "remaining_pi_power": 0
+    },
+    {
+      "gamma_squared_coefficient": "4",
+      "rank": 2,
+      "remaining_pi_power": 2
+    },
+    {
+      "gamma_squared_coefficient": "225/64",
+      "rank": 3,
+      "remaining_pi_power": 2
+    },
+    {
+      "gamma_squared_coefficient": "36",
+      "rank": 4,
+      "remaining_pi_power": 4
+    },
+    {
+      "gamma_squared_coefficient": "11025/256",
+      "rank": 5,
+      "remaining_pi_power": 4
+    },
+    {
+      "gamma_squared_coefficient": "576",
+      "rank": 6,
+      "remaining_pi_power": 6
+    },
+    {
+      "gamma_squared_coefficient": "893025/1024",
+      "rank": 7,
+      "remaining_pi_power": 6
+    }
+  ],
+  "No25_orbifold_weight_one_dimension": 48,
+  "No25_twisted_lower_bound": 1,
+  "cyclic_restriction_injectivity": [
+    {
+      "cohomology_dimension": 1,
+      "rank": 1,
+      "restriction_rank": 1
+    },
+    {
+      "cohomology_dimension": 3,
+      "rank": 2,
+      "restriction_rank": 3
+    },
+    {
+      "cohomology_dimension": 7,
+      "rank": 3,
+      "restriction_rank": 7
+    },
+    {
+      "cohomology_dimension": 14,
+      "rank": 4,
+      "restriction_rank": 14
+    },
+    {
+      "cohomology_dimension": 25,
+      "rank": 5,
+      "restriction_rank": 25
+    },
+    {
+      "cohomology_dimension": 41,
+      "rank": 6,
+      "restriction_rank": 41
+    },
+    {
+      "cohomology_dimension": 63,
+      "rank": 7,
+      "restriction_rank": 63
+    },
+    {
+      "cohomology_dimension": 92,
+      "rank": 8,
+      "restriction_rank": 92
+    },
+    {
+      "cohomology_dimension": 129,
+      "rank": 9,
+      "restriction_rank": 129
+    },
+    {
+      "cohomology_dimension": 175,
+      "rank": 10,
+      "restriction_rank": 175
+    }
+  ],
+  "odd_Pin_conjugations_in_dimension10": 512
+}

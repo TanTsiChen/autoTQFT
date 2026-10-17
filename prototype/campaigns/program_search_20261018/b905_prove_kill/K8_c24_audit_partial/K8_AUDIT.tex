@@ -1,0 +1,905 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\af}{r_2^0}
+\newcommand{\Spin}{\operatorname{Spin}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Inn}{\operatorname{Inn}}
+\newcommand{\wt}{\operatorname{wt}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\title{K8: Independent adversarial audit of the charge-24 rank claim}
+\author{Independent code, exact finite certificates, and proof audit}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Verdict: PARTIALLY CONFIRMED.}
+The delicate finite calculations checked here support the reported bounds,
+including exact maxima fifteen for $A_1^{24}$ and $D_4^6$, and the exclusions
+of Nos.~5, 16 and 25. The central orbifold transport for $A_7^2D_5^2$ is valid
+in the regular orbifold setting, preserves both rank and the full anomaly,
+and has the claimed target $D_{10}E_7^2$. No rank-sixteen action, incorrect
+component group in the recomputed cases, or counterexample to these bounds
+was found.
+
+The universal conclusion in the claim does \emph{not} follow merely by
+checking the 71 known examples. Schellekens' list classifies possible
+weight-one Lie algebras; the uniqueness theorem for VOAs assumes
+$V_1\ne0$. The missing moonshine-uniqueness assertion must remain an
+explicit hypothesis, unless the rank bound is proved independently for
+every hypothetical additional $V_1=0$ VOA. This is a scope error in the
+claim under audit, not a counterexample to the proposed inequality.
+
+The statements below concern strongly regular holomorphic VOAs of CFT
+type, the setting of the cited classification and orbifold theorems.
+They do not extend those theorems to arbitrary VOAs without their
+rationality and finiteness hypotheses.
+
+\section{Findings and exact scope}
+\begin{longtable}{p{.23\linewidth}p{.46\linewidth}p{.23\linewidth}}
+\toprule
+Finding&Assessment&Impact\\\midrule
+\endhead
+Universal classification claim&There are 71 possible $V_1$ structures and
+71 known examples. Uniqueness is proved for the 70 nonzero-$V_1$ cases,
+not for the zero-$V_1$ case.&No listed case reopens. The assertion about
+\emph{every} VOA remains conditional.\\
+Missing final $A_3^8$ artifact&K5 cites
+\path{A3_8_round3_pencils.json}; that file is absent from the supplied
+snapshot. The older \path{A3_8_round3_neighbors.json} still says
+\texttt{OPEN}. K8 independently reconstructed the final 161-image
+calculation.&Repaired for this audit; no $A_3^8$ reopening follows from
+the missing file.\\
+Historical bounds&K5 retains earlier open bounds and the counts 4659
+and 4690. These count exclusions at different stages; neither is an
+enumeration cutoff.&No mathematical error. The full count is 7507.\\
+Finite checks versus theorem inputs&K8 independently rebuilds the
+priority enumerations and K6's three delicate finite reductions. It
+checks all nine $D_6^4$ support LPs but does not rerun K5's entire
+$D_6^4$ global profile optimization.&That global covering calculation,
+the published Lie-group/code classifications, and the supplied Monster
+audit remain identified dependencies.\\
+\bottomrule
+\end{longtable}
+
+No audited worker's script was read, imported, or executed for these
+recomputations. GAP's native Mathieu group and native subgroup algorithms
+were reused from the permitted read-only installation. Mathematical glue
+generators were transcribed from the reports and checked; the No.~16 and
+No.~25 generators were also checked against Shimakura's original paper.
+The nine $D_6^4$ LP \emph{instances} are read as certificate data; their
+recorded answers and dual coefficients are not inputs to the new solves.
+
+The principal independently computed results are:
+\begin{center}
+\begin{tabular}{lrl}\toprule
+case&coverage&result\\\midrule
+$A_1^{24}$&7507 actual Sylow images&maximum $15$\\
+$D_4^6$&65 actual cover images; 166 alternatives&maximum $15$\\
+$A_3^8$ supporting calculation&161 actual cover images&upper bound $15$\\
+No.~5&752 affine-Sylow subgroup classes&maximum $15$\\
+No.~16&212 actual full-outer-group subgroups&inner $\le14$, full $\le15$\\
+No.~25&54 embeddings; 10 new exact LP duals&full $\le15$\\
+$A_7^2D_5^2$ neighbor&432 coordinate roots&$E_7^2D_{10}$\\
+\bottomrule\end{tabular}
+\end{center}
+Here ``maximum'' combines a new explicit lower-bound construction with
+the upper-bound proof and its stated dependencies. It does not mean
+that every elementary subgroup of a compact Lie group was listed as a
+matrix group.
+
+\section{Audit of the uniform central-glue method}
+\subsection{Exact sequences, not an assumed semidirect product}
+For a rootful Niemeier lattice $N$ with root lattice $R$, put
+$C=N/R$ and let $\widetilde G$ be the product of simply connected compact
+root groups. The relevant sequences are
+\[
+ G=\widetilde G/C,\qquad
+ 1\longrightarrow G\longrightarrow\Aut(V_N)\longrightarrow
+ H=O(N)/W(R)\longrightarrow1.
+\]
+The component group is the stabilizer of the \emph{full} glue in diagram
+automorphisms and permutations of equal components. It is not, in
+general, the bare permutation group on the components. For the Leech
+lattice the connected group is instead its 24-dimensional torus and
+the quotient is $\mathrm{Co}_0$.
+
+For an arbitrary elementary $E$ define
+\[
+ E_0=E\cap G,\quad B=E/E_0,\quad
+ K=E_0\cap Z(G),\quad U=E_0/K.
+\]
+Then
+\[
+ \rk E=\rk B+\rk K+\dim U.
+\]
+This identity requires no splitting of $\Aut(V_N)$, no commuting
+section of $H$, and no torality of $E_0$. Abstractly $E$ is a vector
+space, but such an abstract complement does not provide a section of
+the ambient automorphism extension. Non-toral groups are retained in
+the projective local images of $U$.
+
+If a component lift carries one factor to another, centralization of
+$E_0$ identifies their projective images up to a fixed isomorphism.
+Thus projection to one factor per orbit is injective on $U$. Arbitrary
+inner twists of the component lift do not invalidate this injection.
+They can impose additional conditions; discarding those conditions in
+an upper bound is legitimate.
+
+\subsection{Commutators and squares}
+Lifts of $E_0$ to $\widetilde G$ form a class-two group. Their
+commutators are central, and
+\[
+ \beta:U\times U\longrightarrow C[2]
+\]
+is alternating and bilinear. Indeed, a lift has central square, so
+$[x,y]^2=[x^2,y]=1$. Multiplying by a central lift of an element of
+$K$ does not change a commutator. This justifies the descent to $U$.
+
+For a chosen element of $E_0$, its lift square is defined modulo
+$C^2$. It is \emph{not} generally a canonical binary-valued square
+map on $U$: order-four and order-eight glue matter. When the entire
+cover center has exponent two, the square is independent of the
+central representative and gives
+\[
+ q:U\longrightarrow C,\qquad
+ q(u+v)=q(u)+q(v)+\beta(u,v).
+\]
+In this exponent-two situation, centralization by the full $E$ implies
+$q(U)\subseteq C^B$. This explains why fixed \emph{glue} and fixed
+\emph{cocode} spaces both occur, and why they cannot be interchanged.
+In characteristic two their dimensions need not agree. The recomputed
+$A_1^{24}$ bounds compute the two spaces separately.
+
+For $A_3^8$ and the mixed cyclic-center lattices, the reports keep the
+higher-order glue and use only explicitly justified parity or
+commutator quotients. No reduction of an order-four square condition
+to its residue alone is justified in general. K6's central kernels
+also depend on the affine levels; the center of the adjoint Lie group
+alone would give the wrong problem.
+
+The local covering arguments allow reducible projective representations:
+an extraspecial active part is supplemented by all multiplicity signs
+in its commuting radical. Restricting an elementary group to a
+covering model is legitimate. Checking only faithful irreducible
+models would not have been sufficient. K8 constructs the nine
+dimension-eight and twelve dimension-sixteen real, complex and
+quaternionic covers using independent exact signed matrices.
+
+\subsection{The anomaly is a function on every element}
+For an involution, write
+\[
+ f(g)=4\rho_g\pmod2,
+ \qquad \operatorname{Spec}L_0|_{V(g)}\subseteq
+ \rho_g+\tfrac12\mathbb Z.
+\]
+Thus half-integral lowest weight is allowed. Requiring integral lowest
+weight would incorrectly discard type-zero involutions.
+
+For $g=\exp(2\pi i h_0)$ in a lattice VOA, Li's shift formula gives
+\[
+ L_0^{(h)}=L_0+h_0+\frac{(h,h)}2,
+ \qquad f(g)=2(h,h)\pmod2,\quad 2h\in N.
+\]
+The corresponding toral form is $x^2/2$ on $N/2N$; it is the
+nonsingular plus form of dimension 24 and has singular index 12.
+At affine level $k$ the invariant form is multiplied by $k$.
+For a spin involution whose orthogonal negative support has size $w$,
+the order-two condition is $4\mid w$ and the anomaly is
+$kw/4\pmod2$. Central quotients can permit nontrivial local squares,
+so the local contributions must then be added \emph{before} imposing
+integrality and reducing modulo two.
+
+For a central involution represented by a weight $\lambda$,
+\[
+ f(gz)+f(g)+f(z)=4(h,\lambda)\pmod2.
+\]
+In exponent-two discriminant coordinates this is the pairing of the
+central square with the central translation. In particular, for a
+spin vector center $z$, $f(z)=0$ and the derivative is the orthogonal
+square bit $Q_v$. This validates the central-adjoining and saturation
+arguments in their stated settings.
+
+Anomaly cancellation between factors is essential. The projection of
+an anomaly-free subgroup to one factor need not be anomaly-free.
+The reports' kernel bounds use anomaly freeness only on actual
+embedded kernels, while the projective image is bounded by ordinary
+rank or by joint square equations. This distinction survives the
+independent No.~25 computation.
+
+\subsection{Outer lifts: the full twisted-weight formula}
+Let $\nu$ be an involutive lattice isometry on a stable Cartan,
+$\pi=(1+\nu)/2$, and let $s$ include both the actual lift character on
+$N^\nu$ and the invariant inner shift. Bakalov--Kac, the nonstandard-lift
+version in vEMS Theorem~7.6, and M\"oller's discussion give
+\begin{equation}\label{twisted}
+ L_0=\frac{\dim\mathfrak h^-}{16}
+       +\frac{\|s+\pi(\lambda)\|^2}{2}
+       +\sum_j n_j,
+ \qquad \lambda\in N,quad n_j\in\tfrac12\mathbb Z_{\ge0},
+\end{equation}
+with oscillator frequencies appropriate to the eigenspaces. More
+generally the oscillator constant for order $n$ is
+$\frac1{4n^2}\sum_{j=1}^{n-1}j(n-j)\dim\mathfrak h_j$.
+For unimodular $N$, $\pi(N)=(N^\nu)^*$. The minimum norm in the
+shifted momentum coset contributes to the lowest weight.
+
+The oscillator constant alone is not the anomaly of an arbitrary
+outer lift. Nor is the dimension of the negative eigenspace on
+$V_1$ the quantity in \eqref{twisted}: the formula uses the Cartan
+Heisenberg space. A standard lift can also have order four when
+$\nu$ has order two; the order-doubling criterion is the existence
+of $\alpha\in N$ with $(\alpha,\nu\alpha)$ odd. Actual involutions
+must satisfy the lift-order condition as well.
+
+K7's mixed argument avoids these traps by proving conjugacy of the
+relevant central translates and, equivalently, showing that the
+translated weight has zero invariant projection. K5's coarse
+component bounds need no asserted anomaly for the outer lift.
+The arguments that use orbifolding require the anomaly of the
+\emph{entire} elementary group, not just its inner kernel.
+
+M\"oller's general nonnegativity theorem must not be misquoted as a
+general strict-positivity theorem. For the lattice actions used here,
+the oscillator term or a nontrivial inner momentum coset proves
+strict positivity directly. For the specific No.~5 and No.~25
+orbifolds, the affine estimates below give lowest weight at least
+one. Regularity of the solvable fixed-point theories and the
+extension hypotheses are retained throughout.
+
+\section{Why central orbifold transport preserves the full rank}
+For $A=\F^r$, the restrictions of the standard generators of
+$H^3(A,U(1))$ to the line through $x$ are
+\[
+ x_i,\qquad x_ix_j,\qquad x_ix_jx_k\quad(i<j<k).
+\]
+These square-free Boolean monomials are linearly independent.
+Consequently vanishing on \emph{all} involutions implies that the
+entire anomaly class is zero, including its type-III part. Checking
+generators alone would miss even $x_1x_2$. K8 checks the evaluation
+ranks through $r=10$; Boolean inversion proves the assertion for
+every $r$.
+
+In the regular holomorphic orbifold setting, the equivariantization
+results of Carnahan--Miyamoto and McRae identify the zero-anomaly
+orbifold category with the untwisted double. Its metric group is
+\[
+ D=A\oplus A^*,\qquad q(a,\chi)=\chi(a)/2\pmod1.
+\]
+Write $A=\langle z\rangle\oplus U$ and choose $\chi_z$ equal to
+one on $z$ and zero on $U$. The two subspaces
+\[
+ L=\langle(z,0)\rangle\oplus(0\oplus\operatorname{Ann}(z)),
+ \qquad
+ L'=(U\oplus0)\oplus\langle(0,\chi_z)\rangle
+\]
+are complementary isotropic $r$-spaces. The extension associated
+with $L$ is the type-zero cyclic orbifold of $V$ by $z$. Its grading
+characters form $L^*\cong C_2^r$ and act faithfully. The complement
+$L'$ shows that their new anomaly is trivial.
+
+This proves more than retention of an abstract quotient
+$A/\langle z\rangle$: it kills the possible lift squares and
+commutators and supplies an elementary group of the same rank.
+On the untwisted fixed subVOA the transported quotient action is the
+original one; its remaining ambiguity is multiplication by the dual
+grading involution. That ambiguity acts by scalar signs on twisted
+root vectors and does not change their root-ideal permutations.
+This last observation is needed in the $A_1^{24}$ argument.
+
+\section{Detailed audit of the $A_7^2D_5^2$ transport}
+\subsection{The target lattice}
+Use $\mathbb Z/8$ labels on the two $A_7$ factors and
+$\mathbb Z/4=(0,s,v,c)$ on each $D_5$ factor. Independently generated
+glue is
+\[
+ C=\langle(1,1,1,2),(1,3,0,1)\rangle,\qquad |C|=32.
+\]
+The complete diagram/permutation search gives the dihedral group of
+order eight, with elementary-subgroup counts $1,5,2$ in ranks
+$0,1,2$. In particular neither the component group nor its eight
+images is missing a diagram action.
+
+Let $v_i$ be a norm-one vector weight in the $i$th $D_5$ factor,
+$z_i=\exp(2\pi i(v_i)_0)$ and $h=v_1+v_2$. The subgroup
+$Z=\langle z_1,z_2\rangle$ has rank two and zero anomaly. Here
+$h^2=2$, $2h\in N$ and $h\notin N$. Set $z=z_1z_2$. The orbifold
+is the lattice neighbor with glue
+\[
+ C_0=\{(a,b,c,d)\in C:c+d\equiv0\pmod2\},\qquad
+ C'=C_0\cup(C_0+(0,0,2,2)).
+\]
+The orders are $16$ and $32$. Its three norm-two glue words are
+\[
+ (4,0,0,0),\quad(0,4,0,0),\quad(0,0,2,2).
+\]
+They add $70,70,100$ roots, respectively. K8 also constructed all
+432 roots in rational orthonormal coordinates and computed exact
+ranks of their connected root components:
+\[
+ (\rk,\#\text{roots})=(7,126),(7,126),(10,180).
+\]
+Thus the target is $E_7^2D_{10}$, not a lattice inferred merely
+from its total root count. Evenness and unimodularity are checked
+in the full discriminant group.
+
+\subsection{The mixed cosets and the rank calculation}
+For the two spin projections let $Q_i$ distinguish orthogonal
+squares $I$ and $-I$. They are linear on the inner elementary
+image: anticommuting orthogonal representatives in $SO(10)$ are
+impossible. If one squares to $I$, its two eigenspaces would both
+have dimension five and its determinant would be $-1$; if both
+square to $-I$, they would define a quaternionic structure on a
+real space of dimension ten.
+
+On the inner kernel,
+\[
+ f(xz_1^{a_1}z_2^{a_2})-f(x)=a_1Q_1(x)+a_2Q_2(x).
+\]
+For the component that inverts all four discriminant coordinates,
+an orthogonal representative in each $D_5$ factor has determinant
+$-1$ and square $I$. Its two eigenspaces have odd positive
+dimensions. A spin rotation through $\pi$ in a plane meeting the
+two eigenspaces conjugates a lift $g$ to $z_i g$. Therefore
+$f(gz_i)=f(g)$ for every inner twist in this coset. Independent
+Clifford-word arithmetic verifies all 512 odd Pin sign patterns
+in dimension ten. In \eqref{twisted}, the same fact is
+$\pi(v_i)=0$ in a stable Cartan. This is a statement about full
+twisted spectra, not just vacuum energy.
+
+If $t$ exchanges the two spin factors, then
+$z_1tz_1^{-1}=zt$, hence $f(zt)=f(t)$. The full glue fixed by the
+simultaneous inversion has order four; the two relevant swapping
+involutions have fixed glue of order eight, and their joint fixed
+glue has order four. K8 saves the fixed \emph{order-32 glue} for
+all eight images, not merely its two-torsion.
+
+For the inversion image, put
+\[
+ F=E_0\cap\ker Q_1\cap\ker Q_2,
+ \quad k=\rk(Q_1,Q_2),\quad
+ E^\sharp=\langle F,Z,g\rangle.
+\]
+The conjugacy identities and inner derivative show that every
+element of $E^\sharp$ has zero anomaly. Moreover
+$\dim(E_0\cap Z)\le2-k$ and $F\cap Z=E_0\cap Z$, whence
+\[
+ \rk E^\sharp=\rk E_0-k+2-\dim(E_0\cap Z)+1\ge\rk E.
+\]
+For the rank-two image containing the spin swaps, $Q_1=Q_2$ on
+$E_0$. The element $z$ commutes with all of $E$; its derivative
+vanishes in the inner coset, the inversion coset, and both swap
+cosets. Thus $\langle E,z\rangle$ is anomaly-free without rank loss.
+
+In both cases the transport lemma applies to a group containing
+$z$. K7's $D_{10}E_7^2$ upper bound then excludes rank sixteen.
+Its exceptional-group input is not replaced by a component-only
+calculation: Yu's Lemma~7.2 supplies the square-zero subgroup of
+codimension at most two in an adjoint $E_7$ image. The remaining
+spin and exceptional anomaly bounds use the audited $E_8$ models
+and the triply-even length-40 bound eleven. The original statements
+of Yu's lemma and the code bound agree with those uses.
+
+\section{Independent maximum for $D_4^6$}
+K8 constructs the hexacode over $\mathbb F_4$ as
+\[
+ (a,b,c,a+b+c,a+\omega b+\omega^2c,a+\omega^2b+\omega c).
+\]
+Its weight distribution is $0^1 4^{45}6^{18}$. Exhausting the
+semilinear monomial stabilizer gives order $2160=3\cdot720$,
+projecting onto $S_6$ with kernel of order three. The inverse image
+of a Sylow 2-subgroup of $S_6$ has order 48 and odd index 45.
+Every elementary 2-subgroup of the full component group is
+conjugate into this cover. The independent commuting-involution
+extension enumeration gives
+\[
+ \begin{array}{c|rrrr}
+ \text{rank}&0&1&2&3\\\hline
+ \text{actual subgroups}&1&23&35&6.
+ \end{array}
+\]
+These are not full-group conjugacy-class counts.
+
+The dimension-eight signed-matrix constructions verify that, after
+an appropriate triality choice, one of the three central square
+characters is zero or a product of two linear functions. Killing
+one factor for each independent such character and adjoining the
+available vector centers does not lower rank. The center/glue
+ranks cancel when passing to the full orthogonal sign preimage.
+This yields a triply-even code of length 48 and the same rank.
+The published maximum dimension is fifteen \cite[Theorem 29 and
+Table 2]{BM}. Thus the connected upper bound is fifteen.
+
+The 63 nonzero central cocodes comprise 18 of minimum norm one
+and 45 of minimum norm two. All 45 latter neighbors have precisely
+three disjoint weight-two glue supports, giving $D_8^3$. This
+neighbor calculation is rebuilt, as is K5's shorter $D_8^3$ proof:
+all twelve dimension-sixteen projective covers, all four forbidden
+central neighbors, and its scalar rank inequalities are checked.
+The remaining prerequisites there are the stated $E_8^3$ and
+$D_{16}E_8$ exclusions and the published code bound.
+
+A central subgroup avoiding the 45 forbidden cocodes is zero,
+one of 18 lines, or one of six single-factor planes. For each
+nontrivial image $B$ and each fixed allowed $K$, set
+$d=\dim(C^B\cap K^\perp)$. Saturation gives
+\[
+ \dim U+6-d\le15,
+ \qquad\rk E\le\rk B+\rk K+9+d.
+\]
+All 166 alternatives have upper bound at most fifteen; the
+computed values are 13, 14 and 15. A forbidden central cocode
+instead gives the $D_8^3$ bound by full-anomaly transport.
+
+For a new lower bound use $\operatorname{RM}(1,4)^{\oplus3}$ in
+48 coordinates, split into six consecutive blocks of eight.
+Its dimension is fifteen, all 32768 words have weight divisible
+by eight, every block restriction is doubly even, and it contains
+each scalar block word. The full spin preimage has rank $15+6$,
+contains the full center and hence the rank-six glue, and its
+quotient has rank fifteen and zero anomaly. Therefore
+\[
+                         \boxed{\af(V_{D_4^6})=15.}
+\]
+
+\section{Independent maximum for $A_1^{24}$}
+\subsection{All Mathieu images}
+GAP supplies its native $M_{24}$ and a Sylow of order 1024.
+K8 constructs an octad from the orbit of length three of a
+pointwise five-point stabilizer, takes its Mathieu orbit, and
+generates the binary code. This produces the self-dual Golay
+code with distribution $0^1 8^{759}12^{2576}16^{759}24^1$.
+No worker's coordinate realization or subgroup list is reused.
+
+An independent extension enumeration finds the following actual
+subgroups of the Sylow, and separately recalculates the original
+support-form exclusions:
+\begin{center}
+\begin{tabular}{c|rrrrrrr}\toprule
+rank&0&1&2&3&4&5&6\\\midrule
+subgroups&1&191&2091&3643&1449&130&2\\
+original support exclusions&0&0&798&2462&1267&130&2\\\bottomrule
+\end{tabular}
+\end{center}
+The total is 7507; the original support bound excludes 4659.
+
+For nontrivial $B$, K8 computes $d_B=\dim C^B$ by fixing actual
+codewords, and computes fixed even cocodes independently. Every
+nontrivial image has $d_B\le8$. A rank-sixteen candidate has
+central rank at most two, since a larger even cocode space
+contains a tetrad whose neighbor is $D_4^6$. Central saturation
+therefore gives
+\[
+ \rk E\le\rk B+5+d_B.
+\]
+The only image where this expression exceeds fifteen has rank
+six, orbit profile $4^6$, and $d_B=5$. Its original support-form
+bound is thirteen. The other rank-six image has profile $8^3$,
+$d_B=3$, and original bound fifteen. All 7506 nontrivial images
+are excluded without an outer splitting assumption.
+
+\subsection{All phase neighbors and the connected case}
+For an inner involution with noncentral support $S$ and an
+off-support phase $d$, the anomaly is $|S|/4+|d|\pmod2$.
+K8 enumerates every phase class modulo the projected Golay code,
+constructs every norm-two root of the appropriate shifted coset,
+and checks its connected root components. The totals are
+\begin{center}
+\begin{tabular}{rrll}\toprule
+$|S|$&supports&type-zero phases per support&neighbor\\\midrule
+8&759&one zero even phase&$A_1^{24}$\\
+8&759&15 nonzero even phases&$A_3^8$\\
+12&2576&one odd phase&$A_2^{12}$\\
+16&759&one even phase&$A_1^{24}$\\
+24&1&one phase&Leech\\\bottomrule
+\end{tabular}
+\end{center}
+This is 15480 type-zero phases, over all 4095 nonzero supports.
+In particular the octad zero-phase roots include the solutions
+with one odd coordinate of absolute value three; omitting them
+would give the wrong neighbor. The weight-sixteen shortened
+code has dimension five. All $759\cdot32=24288$ translations on
+its new root lines were tested, and the kernel is exactly
+$\{0,S\}$ in every case.
+
+The new $A_3^8$ component computation uses a freshly generated
+octacode, a signed cover of order 128, all 161 elementary images,
+the four local $PU(4)$ profiles, central saturation and the
+quadratic full-anomaly derivative for rank-one outer images.
+It recovers fifteen for every image. Its $D_6^4$ neighbor
+prerequisite is explicit: K8 re-solves all nine polar-support
+LPs with new exact duals, obtaining $4,5,4,5,4,5,4,5,4$, but
+does not claim to rerun the entire global $D_6^4$ optimizer.
+
+To finish the connected proof, suppose rank sixteen remained.
+The central rank is at most two. Excluding the $A_3^8$, $A_2^{12}$
+and Leech neighbors leaves supports of weight eight or sixteen.
+For an octad support, a quaternion commutator is a Golay word
+supported in that octad, hence is either zero or the whole octad.
+For a weight-sixteen support, a commutator outside $\{0,S\}$
+would permute the new root ideals nontrivially after orbifolding.
+It would yield a rank-sixteen group with a nontrivial Mathieu
+image, already excluded. Hence
+\[
+                    \beta(u,U)\subseteq\{0,S(u)\}
+                    \quad\hbox{for every }u.
+\]
+An alternating vector-valued bilinear map with every contraction
+of rank at most one has image of dimension at most one: if
+$\beta(u,v)=c$ and another contraction has different image line
+$\langle d\rangle$, its vector pairs trivially with $u,v$;
+the contraction of its sum with $u$ then takes values on two
+different lines, a contradiction.
+
+If $\beta=0$, all special-unitary lifts commute and the group is
+toral, with anomaly-free rank at most twelve. Otherwise write
+$\beta=cb$ for a scalar alternating form $b$. For a radical
+vector $r$ and any nonradical $u$, the supports of $u$ and
+$u+r$ both equal $c$. Square polarization forces $S(r)=0$,
+so $r=0$ in the adjoint image. At any coordinate of $c$, the
+form $b$ pulls back from the two-dimensional quaternion plane.
+Thus $\dim U\le2$, which is incompatible with rank sixteen
+and central rank at most two. This proves the upper bound.
+
+For a separate lower bound K8 selects three disjoint octads
+partitioning the coordinates, places a quaternion plane on
+each, and adjoins the central cocodes orthogonal to all three.
+The projective rank is six and the central rank is nine.
+Every square and commutator is a union of these octads and lies
+in Golay. All 32768 elements are checked for zero anomaly.
+Consequently
+\[
+                       \boxed{\af(V_{A_1^{24}})=15.}
+\]
+
+\section{K6 Nos.~5, 16 and 25}
+\subsection{No.~5: $A_{1,2}^{16}$}
+Shimakura's construction and the orbit lattice give
+$\Inn(V)=SU(2)^{16}/C$, where
+$R=\operatorname{RM}(1,4)$ and $C=R^\perp=\operatorname{RM}(2,4)$.
+For a projective pair $w=(a,b)$ let $s=a\lor b$,
+$\gamma(w)=(a,b,a+b)$ and $\delta(r)=(r,r,r)$. The order
+condition is $s\in C$ and the anomaly condition is $4\mid\wt(s)$.
+The identity
+\[
+ \wt(\gamma(w)+\delta(r))=
+ 2\wt(s)+3\wt(r)-4\wt(s\cap r)
+\]
+makes $\gamma(W)+\delta(R)$ triply even of dimension $\dim W+5$.
+The length-48 theorem gives $\dim W\le10$, and the central
+rank is at most five. K8 also checks a rank-fifteen example.
+
+The affine Sylow is constructed anew from four translations
+and six upper transvections. GAP gives 752 elementary subgroup
+conjugacy classes. K8 recalculates fixed central ranks, orbit
+support forms and shortened-code bounds. Exactly six classes
+still allow sixteen: five have ranks $(d,k)=(3,3)$ and profile
+$1^4 2^2 4^2$; one has $(d,k)=(6,2)$ and profile $4^4$.
+
+For each of the first five, the fixed four points form an affine
+plane and the shortened $C$ is exactly its all-one line.
+Equality forces a diagonal quaternion-plane kernel there;
+subtracting it would make the other eight projective coordinates
+surjective. A vector on one two-element orbit would then violate
+the minimum weight four of $C$. The last class forces the full
+eight-dimensional orbit image and contains a four-group projecting
+onto a Klein group in every factor.
+
+For this global quaternion four-group, the three $A_{1,2}$
+twisted affine minima are exactly
+$1/8,1/16,1/8$. Therefore the full twist has minimum at least
+one. Since $\dim V_1=48$ and $\dim V_1^g=16$, the extremal
+cyclic dimension formula gives $24+3\cdot16-48=24$; the
+orbifold is the Leech VOA. The other quaternion generator is
+$-1$ on the old sixteen-dimensional weight-one space. The
+Leech involution fixed rank is at most eight and cannot be
+one through seven: the fixed lattice is rootless and
+2-elementary of determinant at most $2^s$, contradicting the
+Blichfeldt bound in those ranks. K8 verifies the required
+inequalities using $\pi>31/10$ and exact rational arithmetic.
+One of that involution and its product with the dual grading
+involution consequently acts as $-1$ on all 24 dimensions.
+Its orbifold is the constructed moonshine VOA. Rank transport
+and the supplied Monster rank bound give fifteen.
+
+This uses the actual lattice construction of moonshine, not
+moonshine uniqueness. It does, however, use the Monster bound
+as a mathematical dependency. The result is
+$\boxed{\af(V_5)=15}$.
+
+\subsection{No.~16: $A_{3,2}^4A_{1,1}^4$}
+The source generators in $C_4^4\times C_2^4$ are
+\[
+ (2000;1111),\ (1100;1100),\ (0101;0101),\ (1111;0000).
+\]
+K8 regenerates their order-128 subgroup and verifies
+\[
+ C\cap(2C_4)^4\times C_2^4
+ =\{(2u_1,\ldots,2u_4;\epsilon^4):
+                         \epsilon=\textstyle\sum u_i\}.
+\]
+The pure $A_1$ center embeds, its anomaly is parity, and its
+free part has rank three. The square-parity image $J$ has
+dimension four; $(j,t)\in J$ with $t=0000$ or $1111$ forces
+$j=0000$ or $1111$.
+
+The $SO(6)$ projective images have no anticommuting orthogonal
+representatives, by the same determinant/quaternionic argument
+as for dimension ten. Their covering profiles are real signs
+of projective dimension four and a complex toral profile of
+dimension three. In the common nonzero $A_1$ commutator
+branch, a real orbit forces all complex-structure characters
+to vanish; a complex profile with that character zero embeds
+in the real-sign cover. Thus replacing all profiles by real
+ones is a valid upper bound, not an omitted third case.
+
+K8 exhausts all signed $A_3$ permutations and $A_1$
+permutations preserving the full glue. The resulting group
+has order 192. Rather than reuse the supplied 42 Sylow
+classes, K8 enumerates every actual elementary subgroup of
+the full group, with histogram
+\[
+                  (1,43,117,48,3),\qquad\text{total }212.
+\]
+All real/complex choices, orbit parity equations and fixed
+anomaly-free central ranks are recomputed. They give
+\[
+            \boxed{\af(\Inn(V_{16}))\le14,
+                    \qquad\af(V_{16})\le15.}
+\]
+The separate toral cap thirteen is used only in the all-complex
+branch. No anomaly is assigned to an outer lift by treating
+it as a permutation.
+
+\subsection{No.~25: $D_{4,2}^2B_{2,1}^4$}
+The level-sensitive center kernel is
+\[
+ C=\langle(v,v;0000),(s,s;0000),(0,0;1111),
+                    (v,0;1100),(s,0;1010)\rangle.
+\]
+Its order is 32 and the remaining center is
+$K\cong\F^4/\langle1111\rangle$. The spectral-flow identification
+of this simple-current glue with the central kernel is compatible
+with the source generators and the stated levels.
+
+For a projective $D_4$ element with spin lift square $Q_D$,
+the level-two anomaly contribution is $1_{Q_D\ne0}$. For
+an even sign word $y$ on five coordinates in $SO(5)$, the
+square bit and anomaly contribution are
+$\wt(y)/2\pmod2$ and $\wt(y)/4\pmod2$. The latter may be
+half-integral separately. The full square vector must lie
+in $C$, and the full anomaly condition is
+\[
+ 4\bigl(1_{Q_D(x_1)\ne0}+1_{Q_D(x_2)\ne0}\bigr)
+                +\sum_{i=1}^4\wt(y_i)\equiv0\pmod8.
+\]
+Central translations do not change this total anomaly.
+
+A balanced involution has two nonidentity square-zero
+$D_4$ projections and four weight-two $B_2$ projections.
+Its fixed Lie algebra has dimension 40. K8 enumerates the
+eleven level-two integrable $D_4$ weights and confirms
+the twisted minimum is at least $1/4$ in each factor.
+The $B_{2,1}$ minima are $1/8,1/8,3/16$. Thus the full
+twist has minimum at least one, and the orbifold has
+weight-one dimension $24+3\cdot40-96=48$. Its possibilities
+are Nos.~5--11, all already excluded in the stated
+dependency order. A hypothetical rank-sixteen action
+must therefore avoid balanced inner vectors.
+
+The independent signed-matrix covers produce all 54
+orientation/center-label profiles. K8 finds injective
+linear embeddings, verifies them on every vector, and
+covers them by three six-dimensional quadratic models
+and one five-dimensional model. This preserves squares,
+anomalies and the distinction between zero and nonzero
+square-zero vectors used in the balanced condition.
+
+K8 then builds its own finite Fourier partitions and
+optimizes \emph{new} duals for all ten model pairs. For
+each dual, its coefficients are converted to exact
+fractions and normalized so that every nonzero allowed
+type satisfies $f(t)\le-1$. Character orthogonality gives
+$\sum_{w\in W}f(t(w))\ge0$, hence $|W|\le1+f(0)$.
+There are 860 allowed type checks in total. The new
+exact bounds are strictly below the following convenient
+integers:
+\[
+\begin{array}{c|rrrr}
+\text{model pair}&R_iR_i&R_iR_j\ (i\ne j)&R_iT&TT\\\hline
+\text{strict upper bound on }|W|&1497&1020&1342&1698.
+\end{array}
+\]
+Every bound is below 2048, proving $\dim W\le10$.
+The floating-point optimizer is not trusted as a
+certificate: every accepted inequality is rechecked
+with rational arithmetic.
+
+Finally all 14 elementary subgroups of $S_4$ are checked
+on $K$. Including the independent outer $C_2$ swap,
+$\dim K^B+\rk B\le5$. Therefore
+$\boxed{\af(V_{25})\le10+5=15}$. No formula for an
+arbitrary mixed outer vacuum is needed; the full anomaly
+is used in the balanced-involution transport.
+
+\section{Additional lattice spot checks}
+The following full diagram stabilizers were reconstructed
+directly from the stated discriminant groups and glue:
+\begin{center}
+\begin{tabular}{lrrl}\toprule
+lattice&component order&elementary images&group\\\midrule
+$A_5^4D_4$&48&20&$GL_2(3)$ as in K7\\
+$A_7^2D_5^2$&8&8&dihedral of order eight\\
+$A_9^2D_6$&4&2&cyclic of order four\\
+$A_{11}D_7E_6$&2&2&$C_2$\\
+$D_{10}E_7^2$&2&2&$C_2$\\
+$D_{12}^2$&2&2&$C_2$, factor swap\\
+$D_8^3$&6&4&$S_3$\\
+$A_{17}E_7$&2&2&$C_2$\\\bottomrule
+\end{tabular}
+\end{center}
+The first row's finite arithmetic verifies its order and
+subgroup counts; it does not claim that those two numbers
+alone establish its abstract group isomorphism type.
+The cyclic nature of the order-four row is additionally
+checked from element orders. No wrong $O(N)/W(R)$ was
+found in these cases.
+
+For $D_{12}^2$, the only diagram/permutation stabilizers
+are identity and pure factor swap: simultaneous spinor
+diagram switches are not extra components. K8 verifies
+the sharp dimension-six triply-even sign code of length
+24 contains the scalar word, and the exceptional
+projective bounds have maximum nine. The saturation
+argument reduces a putative rank-seven spin kernel to
+at most six in an exceptional branch, giving $9+6=15$.
+
+For $A_{17}E_7$, K8 constructs the torus lattice
+$A_{17}+\mathbb Z\omega_6$, obtains an exact Gram
+matrix of determinant two, and evaluates its binary
+quadratic form on all $2^{17}$ elements. Its polar rank
+is sixteen, with a one-dimensional nonzero quadratic
+radical, giving singular index eight. The nonzero
+unitary projective pairing has rank two and projective
+rank at most ten, agreeing with the $10+4+1=15$ branch
+in K5. The exceptional $E_7$ kernel bound is the stated
+audited $E_8$ dependency, not inferred from the torus.
+
+For $D_8^3$, K8's independent short proof certificate
+checks all twelve local covers and the four central
+neighbors, which have root components $E_8^3$ or
+$D_{16}E_8$. In the nontrivial swap case the remaining
+diagonal inequality is
+$2+\min(15-s,11+s)\le15$ for $0\le s\le7$.
+These checks, and the coordinate-root $A_7^2D_5^2$
+neighbor audit, exceed the requested three additional
+lattice spot checks.
+
+\section{What is unconditional}
+BLS states explicitly in its Introduction and
+Theorem~1.1 that its uniqueness and automorphism-group
+results apply to strongly regular holomorphic VOAs
+of central charge 24 with $V_1\ne0$ \cite{BLS}.
+The classification facts are:
+\begin{enumerate}
+\item There are exactly 71 possible weight-one Lie
+algebras: zero, abelian of dimension 24, and the 69
+semisimple possibilities.
+\item Each is realized by a known holomorphic VOA.
+\item For each nonzero possibility, the VOA is unique.
+\item Identifying every $V_1=0$ VOA with the constructed
+moonshine VOA is the remaining FLM uniqueness issue.
+\end{enumerate}
+
+Accordingly, the case-exclusion arguments for the
+70 nonzero-$V_1$ VOAs, together with the separately
+audited actual moonshine VOA, have no dependence on
+FLM uniqueness. K8's new calculations support the
+delicate parts of those arguments and leave no listed
+case reopened. This statement still retains the
+explicit mathematical and computational dependencies
+identified above; K8 is not a fresh formal proof of
+every one of the 71 cases.
+
+The inference to \emph{all} strongly regular
+holomorphic charge-24 VOAs is conditional on FLM
+uniqueness, or on a separate rank bound for any
+additional zero-$V_1$ VOAs. An actual Monster rank
+bound says nothing by itself about the automorphism
+group of such a hypothetical VOA. The present work
+therefore does not certify an unconditional proof of
+B905 for every charge-24 holomorphic VOA. It also
+makes no statement about other central charges.
+
+\section{Reproduction and evidence boundary}
+All code is in \path{scripts/}, generated data and
+logs in \path{results/}, and the required short status
+file is \path{final_message.md}. To run the complete
+finite audit:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/run_audit.py
+\end{verbatim}
+The runner uses the read-only GAP installation at
+\path{../K1/gap}, supplies its root/library paths,
+records versions, logs, script hashes and all input
+hashes, and verifies that the input hashes are
+unchanged. Primary-paper URLs and SHA-256 hashes
+are in \path{results/sources/manifest.json}.
+
+The principal certificates are
+\path{a1_components.json}, \path{a1_neighbors.json},
+\path{d4_components.json}, \path{so8_models.json},
+\path{d8_dependency.json}, \path{a3_dependency.json},
+\path{d6_support_audit.json}, \path{lattice_spotchecks.json},
+\path{no5_independent.json}, \path{no16_independent.json},
+\path{no25_independent.json}, and \path{anomaly_checks.json},
+all under \path{results/}.
+
+Published inputs not machine-proved here include the
+projective compact-group classification, the
+triply-even code classification, rational orbifold
+and extension theory, and nonzero-$V_1$ uniqueness.
+The supplied Monster audit is accepted as instructed.
+The remaining global $D_6^4$ enumeration and the
+other nonpriority case proofs were not all rerun.
+These limitations do not turn successful finite
+checks into a universal classification theorem.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{BLS} K.~Betsumiya, C.~H.~Lam, H.~Shimakura,
+\emph{Automorphism groups and uniqueness of holomorphic vertex
+operator algebras of central charge 24}, arXiv:2203.15992v3,
+Introduction and Theorem~1.1.
+\url{https://arxiv.org/abs/2203.15992v3}.
+\bibitem{Sh} H.~Shimakura, \emph{Automorphism groups of the holomorphic
+vertex operator algebras associated with Niemeier lattices and the
+$-1$-isometries}, arXiv:1811.05119, Sections~6.2.1--6.2.3.
+\url{https://arxiv.org/abs/1811.05119}.
+\bibitem{BK} B.~Bakalov, V.~G.~Kac, \emph{Twisted modules over lattice
+vertex algebras}, arXiv:math/0402315.
+\url{https://arxiv.org/abs/math/0402315}.
+\bibitem{vEMS} J.~van Ekeren, S.~M\"oller, N.~R.~Scheithauer,
+\emph{Construction and classification of holomorphic vertex operator
+algebras}, arXiv:1507.08142, Theorems~4.2, 5.11--5.16, 7.6.
+\url{https://arxiv.org/abs/1507.08142}.
+\bibitem{Moller} S.~M\"oller, \emph{A Cyclic Orbifold Theory for
+Holomorphic Vertex Operator Algebras and Applications},
+arXiv:1611.09843v2, especially Theorem~4.9.6.
+\url{https://arxiv.org/abs/1611.09843v2}.
+\bibitem{MP} S.~M\"oller, \emph{Orbifold vertex operator algebras and
+the positivity condition}, arXiv:1803.03702v1, Theorem~1.4 and
+Section~4. \url{https://arxiv.org/abs/1803.03702v1}.
+\bibitem{CM} S.~Carnahan, M.~Miyamoto, \emph{Regularity of fixed-point
+vertex operator subalgebras}, arXiv:1603.05645.
+\url{https://arxiv.org/abs/1603.05645}.
+\bibitem{McRae} R.~McRae, \emph{Twisted modules and
+$G$-equivariantization in logarithmic conformal field theory},
+arXiv:1910.13226, Theorems~4.15 and 4.17.
+\url{https://arxiv.org/abs/1910.13226}.
+\bibitem{HM} G.~H\"ohn, S.~M\"oller, \emph{Systematic Orbifold
+Constructions of Schellekens' Vertex Operator Algebras from Niemeier
+Lattices}, arXiv:2010.00849, Section~3, Corollary~3.2.
+\url{https://arxiv.org/abs/2010.00849}.
+\bibitem{BM} K.~Betsumiya, A.~Munemasa, \emph{On triply even binary
+codes}, arXiv:1012.4134v3, Theorems~29--30 and Table~2.
+\url{https://arxiv.org/abs/1012.4134v3}.
+\bibitem{Yu} J.~Yu, \emph{Elementary abelian 2-subgroups of compact
+Lie groups}, arXiv:1108.2398v2, Section~2.2 and Lemma~7.2.
+\url{https://arxiv.org/abs/1108.2398v2}.
+\bibitem{Input} Supplied read-only evidence:
+\path{inputs/K1_REPORT.tex}, \path{inputs/K4_AUDIT.tex},
+\path{inputs/B905_VALIDITY.tex}, \path{inputs/K5_REPORT.tex},
+\path{inputs/K6_REPORT.tex}, \path{inputs/K7_REPORT.tex},
+and the supplied JSON certificates. Their exact hashes are
+recorded in \path{results/run.json}.
+\end{thebibliography}
+\end{document}

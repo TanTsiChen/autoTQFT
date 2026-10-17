@@ -1,0 +1,6 @@
+CONTINUATION. Your previous session was interrupted by a rate limit (429). Read prompt.txt, TODO.md, final_message.md, K8_AUDIT.tex (if present), scripts/ and results/. Do NOT redo the finished recomputations (A1^24, D4^6, K6 Nos. 5, 16 and 25, the A7^2D5^2 neighbor root system). Finish:
+(1) the METHOD audit of the uniform central-glue argument (completeness of the decomposition, projective lifts, outer/diagram twisted weights);
+(2) the A7^2D5^2 transport: does it preserve rank and the full anomaly?
+(3) spot-checks of three further lattices with independent code;
+(4) the final dependency review and the final verdict CONFIRMED / ERRORS FOUND / PARTIALLY CONFIRMED, separating "the 71 known VOAs" from "all holomorphic c = 24 VOAs" (which needs uniqueness for V_1 = 0).
+Write K8_AUDIT.tex and final_message.md EARLY and often.

@@ -1,0 +1,8929 @@
+{
+  "actual_images": 161,
+  "all_image_bounds": [
+    {
+      "bound": 15,
+      "rank": 0,
+      "reason": "connected sign-code bound"
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        2
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        3
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        4
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        5
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        6
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        8
+      ],
+      "orbits": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        20
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        23
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        24
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        26
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        28
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        30
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        35
+      ],
+      "orbits": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        41
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        44
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        54
+      ],
+      "orbits": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        64
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        65
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        66
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 3572,
+          "maximizer": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 3424,
+          "maximizer": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 3424,
+          "maximizer": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 3424,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 3424,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 3424,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 3424,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 3424,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 3424,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        68
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        70
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        71
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        76
+      ],
+      "orbits": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        80
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        83
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        88
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        90
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        92
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        94
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        103
+      ],
+      "orbits": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        104
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        109
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        114
+      ],
+      "orbits": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 12,
+      "central_alternatives": [
+        {
+          "bound": 12,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        121
+      ],
+      "orbits": [
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "rank": 1
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        4
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        24
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        28
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        64
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        68
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        88
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        92
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        3,
+        5
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        3,
+        20
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        3,
+        65
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        3,
+        68
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        3,
+        80
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        24
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        26
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        64
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        66
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        88
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        90
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        5,
+        41
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        5,
+        65
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        5,
+        66
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        5,
+        104
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        24
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        26
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        64
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 1,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 8,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        65
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 1,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 8,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            2,
+            1,
+            1,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        66
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        88
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        90
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        23
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          7
+        ],
+        [
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        30
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          3,
+          6
+        ],
+        [
+          2,
+          4,
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        35
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        54
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          3,
+          6
+        ],
+        [
+          2,
+          4,
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          7
+        ],
+        [
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        103
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        20,
+        24
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        20,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        20,
+        71
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        20,
+        92
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        30
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        35
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          4,
+          6
+        ],
+        [
+          1,
+          3,
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        41
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          7
+        ],
+        [
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        71
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        103
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          4,
+          6
+        ],
+        [
+          1,
+          3,
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        24,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        24,
+        66
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            1,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        24,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        24,
+        70
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        24,
+        80
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        26,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        26,
+        66
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            1,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        }
+      ],
+      "generators": [
+        26,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        26,
+        70
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        28,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 4,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 13,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        28,
+        66
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 4,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 13,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        28,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        28,
+        70
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        35
+      ],
+      "orbits": [
+        [
+          0,
+          3,
+          4,
+          7
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        41
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        54
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          3,
+          6
+        ],
+        [
+          2,
+          4,
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        66
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        70
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        103
+      ],
+      "orbits": [
+        [
+          0,
+          3,
+          4,
+          7
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        35,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        35,
+        76
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        35,
+        83
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          4,
+          6
+        ],
+        [
+          1,
+          3,
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        35,
+        90
+      ],
+      "orbits": [
+        [
+          0,
+          3,
+          4,
+          7
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        41,
+        54
+      ],
+      "orbits": [
+        [
+          0,
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        41,
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        41,
+        65
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        41,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        41,
+        76
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        44,
+        65
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 276,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 2,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 7,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 11,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            1,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 14,
+          "feasible_profile_tuples": 249,
+          "maximizer": [
+            1,
+            2,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        44,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 2,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 7,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 11,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 14,
+          "central_representative": 14,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        44,
+        80
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        54,
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        54,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        54,
+        83
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          4,
+          6
+        ],
+        [
+          1,
+          3,
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 13,
+      "central_alternatives": [
+        {
+          "bound": 13,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        61,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        61,
+        90
+      ],
+      "orbits": [
+        [
+          0,
+          3,
+          4,
+          7
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        76,
+        83
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          7
+        ],
+        [
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        76,
+        90
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          3,
+          6
+        ],
+        [
+          2,
+          4,
+          5,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        83,
+        90
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 10,
+      "central_alternatives": [
+        {
+          "bound": 10,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        109,
+        114
+      ],
+      "orbits": [
+        [
+          0,
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rank": 2
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        4,
+        24
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 15,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 1,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 8,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            0,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        4,
+        64
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        4,
+        88
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        24,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 15,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 7,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 14,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        24,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        28,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        28,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 15,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 1,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 4,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 8,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 13,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        3,
+        5,
+        65
+      ],
+      "orbits": [
+        [
+          0
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        3,
+        20,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 15,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 2,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 11,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        24,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          6
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        24,
+        66
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        26,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        4,
+        26,
+        66
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        5,
+        41,
+        65
+      ],
+      "orbits": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        24,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        24,
+        66
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 14,
+      "central_alternatives": [
+        {
+          "bound": 14,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        26,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 15,
+          "central_representative": 0,
+          "feasible_profile_tuples": 172,
+          "maximizer": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 4,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 13,
+          "feasible_profile_tuples": 153,
+          "maximizer": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        6,
+        26,
+        66
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 7,
+      "central_alternatives": [
+        {
+          "bound": 7,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        23,
+        30
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 7,
+      "central_alternatives": [
+        {
+          "bound": 7,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        23,
+        35
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 11,
+      "central_alternatives": [
+        {
+          "bound": 11,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        23,
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          7
+        ],
+        [
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 7,
+      "central_alternatives": [
+        {
+          "bound": 7,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        30,
+        35
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 11,
+      "central_alternatives": [
+        {
+          "bound": 11,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        30,
+        54
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          3,
+          6
+        ],
+        [
+          2,
+          4,
+          5,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 11,
+      "central_alternatives": [
+        {
+          "bound": 11,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        35,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          4,
+          5
+        ],
+        [
+          2,
+          3,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 7,
+      "central_alternatives": [
+        {
+          "bound": 7,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        54,
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 15,
+          "central_representative": 0,
+          "feasible_profile_tuples": 72,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 2,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 7,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 11,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "bound": 15,
+          "central_representative": 14,
+          "feasible_profile_tuples": 68,
+          "maximizer": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "generators": [
+        20,
+        24,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 7,
+      "central_alternatives": [
+        {
+          "bound": 7,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        30,
+        35
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 11,
+      "central_alternatives": [
+        {
+          "bound": 11,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        30,
+        41
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          3,
+          5
+        ],
+        [
+          1,
+          4,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 11,
+      "central_alternatives": [
+        {
+          "bound": 11,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        35,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          2,
+          4,
+          6
+        ],
+        [
+          1,
+          3,
+          5,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 7,
+      "central_alternatives": [
+        {
+          "bound": 7,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        23,
+        41,
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 11,
+      "central_alternatives": [
+        {
+          "bound": 11,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        35,
+        68
+      ],
+      "orbits": [
+        [
+          0,
+          3,
+          4,
+          7
+        ],
+        [
+          1,
+          2,
+          5,
+          6
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 7,
+      "central_alternatives": [
+        {
+          "bound": 7,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        30,
+        41,
+        54
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 7,
+      "central_alternatives": [
+        {
+          "bound": 7,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        35,
+        76,
+        83
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 11,
+      "central_alternatives": [
+        {
+          "bound": 11,
+          "central_representative": 0,
+          "feasible_profile_tuples": 16,
+          "maximizer": [
+            3,
+            3
+          ]
+        }
+      ],
+      "generators": [
+        41,
+        54,
+        61
+      ],
+      "orbits": [
+        [
+          0,
+          5,
+          6,
+          7
+        ],
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ],
+      "rank": 3
+    },
+    {
+      "bound": 15,
+      "central_alternatives": [
+        {
+          "bound": 15,
+          "central_representative": 0,
+          "feasible_profile_tuples": 108,
+          "maximizer": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "generators": [
+        2,
+        4,
+        24,
+        64
+      ],
+      "orbits": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "rank": 4
+    },
+    {
+      "bound": 8,
+      "central_alternatives": [
+        {
+          "bound": 8,
+          "central_representative": 0,
+          "feasible_profile_tuples": 4,
+          "maximizer": [
+            3
+          ]
+        }
+      ],
+      "generators": [
+        8,
+        23,
+        30,
+        35
+      ],
+      "orbits": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "rank": 4
+    }
+  ],
+  "cover_order": 128,
+  "dependency": "D6^4 central neighbors; connected code bound; full quadratic anomaly derivative",
+  "max_bound": 15,
+  "octacode_generators": [
+    [
+      1,
+      0,
+      0,
+      0,
+      2,
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      3,
+      2,
+      1,
+      3
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      3,
+      3,
+      2,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      3,
+      1,
+      3,
+      2
+    ]
+  ]
+}

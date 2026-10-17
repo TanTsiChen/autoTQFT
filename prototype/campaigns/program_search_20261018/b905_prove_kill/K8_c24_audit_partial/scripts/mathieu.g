@@ -1,0 +1,10 @@
+M := MathieuGroup(24);;
+H := M;;
+for i in [1..5] do H := Stabilizer(H,i); od;
+o := First(Orbits(H,[6..24]), x -> Length(x)=3);;
+octad := Union([1..5],o);;
+octads := Orbit(M,octad,OnSets);;
+S := SylowSubgroup(M,2);;
+perms := List(Elements(S),p->List([1..24],i->i^p-1));;
+PrintTo("results/mathieu_native.json","{\"order\":",Size(M),",\"sylow_order\":",Size(S),",\"octads\":",List(octads,x->List(x,i->i-1)),",\"permutations\":",perms,"}\n");
+QUIT;

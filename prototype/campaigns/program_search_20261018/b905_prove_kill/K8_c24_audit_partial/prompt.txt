@@ -1,0 +1,24 @@
+You are an ADVERSARIAL AUDITOR, expert in lattice VOAs, holomorphic VOAs at c = 24, automorphism groups and orbifold anomalies. Write code only in this directory. Use the instrMCPdev environment; GAP is at ../K1/gap (read-only reuse). Network access is enabled. Do NOT reuse the audited agents' scripts for your recomputations: write independent code.
+
+CLAIM UNDER AUDIT. Every holomorphic VOA of central charge 24 (all 71 on Schellekens' list) has anomaly-free elementary abelian 2-rank ≤ 15. Anomaly-free for (Z/2)^r means every involution's twisted module has L0-spectrum in (1/2)Z. This would prove B905 at c = 24.
+
+The evidence, in inputs/ (read-only):
+- K1_REPORT and K4_AUDIT: the Monster, m_2(M) = 15, already independently audited, plus E8^3 and E6^4.
+- B905_VALIDITY: 23 non-lattice VOAs and 7 Niemeier types.
+- K5_REPORT: Leech, D16E8, D12^2, A17E7, A15D9, A1^24, D4^6, A3^8, D6^4, D8^3, via a "uniform central-glue method".
+- K6_REPORT: the remaining 23 non-lattice VOAs, including Nos. 5, 16 and 25.
+- K7_REPORT: A5^4D4, A9^2D6, A11D7E6, D10E7^2, and A7^2D5^2 via a "central orbifold transport" to D10E7^2.
+
+TASKS:
+1. AUDIT THE METHOD. Check the logic of the uniform central-glue method: the splitting of E into an inner part and a component image, projective lifts, the commutator pairing on the central glue, and how the full anomaly is applied to mixed inner and outer involutions, including the correct twisted weights for diagram/outer lifts (Bakalov–Kac; Möller; van Ekeren–Möller–Scheithauer). Look for any missed case: elementary abelian groups not captured by the decomposition, wrong component groups O(N)/W(R), or wrong anomaly formulas.
+2. AUDIT THE MOST DELICATE ARGUMENTS IN DETAIL:
+   (a) the A7^2D5^2 central-orbifold transport to D10E7^2: does the orbifold preserve rank and the full anomaly, and is the target correct?
+   (b) A1^24 (7,507 images) and D4^6 (65 images): recompute independently;
+   (c) K6's exclusions of Schellekens Nos. 5, 16 and 25.
+3. RECOMPUTE INDEPENDENTLY at least the A1^24 and D4^6 maxima, and spot-check three further lattices of your choice by independent code.
+4. Check the classification caveat: completeness of the 71 depends on the uniqueness of the V_1 = 0 VOA (the FLM moonshine-uniqueness conjecture). State exactly what is unconditional.
+
+Deliverables, written in this directory:
+- K8_AUDIT.tex, with the verdict CONFIRMED / ERRORS FOUND (with each error's impact: does any case reopen?) / PARTIALLY CONFIRMED.
+- Scripts, and results/.
+- final_message.md, under 2,500 characters, written early and updated.

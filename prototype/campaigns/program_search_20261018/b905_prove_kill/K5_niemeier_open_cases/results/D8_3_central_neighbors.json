@@ -1,0 +1,77 @@
+{
+  "lattice": "D8^3",
+  "verdict": "OPEN",
+  "central_neighbors": [
+    {
+      "central_cocode": 2,
+      "norm2_representative": 2,
+      "neighbor_glue_basis": [
+        32,
+        8,
+        2
+      ],
+      "new_root_glue_words": [
+        32,
+        8,
+        2
+      ],
+      "neighbor_root_system": "E8^3"
+    },
+    {
+      "central_cocode": 3,
+      "norm2_representative": 3,
+      "neighbor_glue_basis": [
+        40,
+        20,
+        3
+      ],
+      "new_root_glue_words": [
+        20,
+        3
+      ],
+      "neighbor_root_system": "D16E8"
+    },
+    {
+      "central_cocode": 5,
+      "norm2_representative": 5,
+      "neighbor_glue_basis": [
+        48,
+        10,
+        5
+      ],
+      "new_root_glue_words": [
+        48,
+        5
+      ],
+      "neighbor_root_system": "D16E8"
+    },
+    {
+      "central_cocode": 6,
+      "norm2_representative": 12,
+      "neighbor_glue_basis": [
+        34,
+        17,
+        12
+      ],
+      "new_root_glue_words": [
+        17,
+        12
+      ],
+      "neighbor_root_system": "D16E8"
+    }
+  ],
+  "allowed_nonzero_central_cocodes": [
+    1,
+    4,
+    7
+  ],
+  "forbidden_nonzero_central_cocodes": [
+    2,
+    3,
+    5,
+    6
+  ],
+  "rank16_candidate_central_rank_at_most": 1,
+  "central_rank_at_least_two_excluded_for_full_group": true,
+  "scope": "Any elementary anomaly-free group containing one of the four norm-two central cocodes transports with unchanged rank to an already excluded VOA. Other inner and component groups remain open."
+}

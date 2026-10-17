@@ -1,0 +1,311 @@
+{
+  "verdict": "EXCLUDED at rank 16",
+  "exact_anomaly_free_rank": 15,
+  "rank6_E8_functions": [
+    {
+      "family": "F_{0,3}",
+      "number_2A": 14,
+      "degree": 3,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F_{1,2}",
+      "number_2A": 20,
+      "degree": 3,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F_{2,1}",
+      "number_2A": 32,
+      "degree": 3,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F'_{2,2}",
+      "number_2A": 24,
+      "degree": 2,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F'_{0,0,0,2}",
+      "number_2A": 36,
+      "degree": 2,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F_{0,0,1,1}",
+      "number_2A": 20,
+      "degree": 3,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F'_{0,1,0,1}",
+      "number_2A": 28,
+      "degree": 2,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F_{0,1,1,0}",
+      "number_2A": 12,
+      "degree": 3,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F_{1,0,0,1}",
+      "number_2A": 16,
+      "degree": 3,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F'_{1,0,1,1}",
+      "number_2A": 32,
+      "degree": 2,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F_{1,0,2,0}",
+      "number_2A": 16,
+      "degree": 3,
+      "singular_rank5_hyperplanes": 0,
+      "affine_complement_cosets": 0
+    },
+    {
+      "family": "F''_{3,2}",
+      "number_2A": 8,
+      "degree": 3,
+      "singular_rank5_hyperplanes": 4,
+      "affine_complement_cosets": 0
+    }
+  ],
+  "rank5_hyperplanes_tested": 756,
+  "affine_coset_obstruction": "No rank-6 elementary E8 group has zero anomaly on a rank-5 hyperplane and affine anomaly on its other coset.",
+  "projective_orthogonal_cases": [
+    {
+      "kind": "real_plus",
+      "half_polar_rank": 0,
+      "irreducible_real_dimension": 1,
+      "multiplicity_limit": 32,
+      "projective_rank_bound": 31,
+      "proof_route": "q=0: sign-code bound",
+      "anomaly_free_product_rank_bound": 15
+    },
+    {
+      "kind": "real_plus",
+      "half_polar_rank": 1,
+      "irreducible_real_dimension": 2,
+      "multiplicity_limit": 16,
+      "projective_rank_bound": 17,
+      "proof_route": "singular hyperplane plus missing central involution: sign-code bound",
+      "anomaly_free_product_rank_bound": 15
+    },
+    {
+      "kind": "real_plus",
+      "half_polar_rank": 2,
+      "irreducible_real_dimension": 4,
+      "multiplicity_limit": 8,
+      "projective_rank_bound": 11,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 15
+    },
+    {
+      "kind": "real_plus",
+      "half_polar_rank": 3,
+      "irreducible_real_dimension": 8,
+      "multiplicity_limit": 4,
+      "projective_rank_bound": 9,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 14
+    },
+    {
+      "kind": "real_plus",
+      "half_polar_rank": 4,
+      "irreducible_real_dimension": 16,
+      "multiplicity_limit": 2,
+      "projective_rank_bound": 9,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 14
+    },
+    {
+      "kind": "real_plus",
+      "half_polar_rank": 5,
+      "irreducible_real_dimension": 32,
+      "multiplicity_limit": 1,
+      "projective_rank_bound": 10,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 15
+    },
+    {
+      "kind": "quaternion_minus",
+      "half_polar_rank": 1,
+      "irreducible_real_dimension": 4,
+      "multiplicity_limit": 8,
+      "projective_rank_bound": 9,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 14
+    },
+    {
+      "kind": "quaternion_minus",
+      "half_polar_rank": 2,
+      "irreducible_real_dimension": 8,
+      "multiplicity_limit": 4,
+      "projective_rank_bound": 7,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 12
+    },
+    {
+      "kind": "quaternion_minus",
+      "half_polar_rank": 3,
+      "irreducible_real_dimension": 16,
+      "multiplicity_limit": 2,
+      "projective_rank_bound": 7,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 12
+    },
+    {
+      "kind": "quaternion_minus",
+      "half_polar_rank": 4,
+      "irreducible_real_dimension": 32,
+      "multiplicity_limit": 1,
+      "projective_rank_bound": 8,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 13
+    },
+    {
+      "kind": "complex_radical",
+      "half_polar_rank": 0,
+      "irreducible_real_dimension": 2,
+      "multiplicity_limit": 16,
+      "projective_rank_bound": 16,
+      "proof_route": "singular hyperplane plus missing central involution: sign-code bound",
+      "anomaly_free_product_rank_bound": 15
+    },
+    {
+      "kind": "complex_radical",
+      "half_polar_rank": 1,
+      "irreducible_real_dimension": 4,
+      "multiplicity_limit": 8,
+      "projective_rank_bound": 10,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 15
+    },
+    {
+      "kind": "complex_radical",
+      "half_polar_rank": 2,
+      "irreducible_real_dimension": 8,
+      "multiplicity_limit": 4,
+      "projective_rank_bound": 8,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 13
+    },
+    {
+      "kind": "complex_radical",
+      "half_polar_rank": 3,
+      "irreducible_real_dimension": 16,
+      "multiplicity_limit": 2,
+      "projective_rank_bound": 8,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 13
+    },
+    {
+      "kind": "complex_radical",
+      "half_polar_rank": 4,
+      "irreducible_real_dimension": 32,
+      "multiplicity_limit": 1,
+      "projective_rank_bound": 9,
+      "proof_route": "p<=11: kernel<=4, or rank-5 affine-coset lemma",
+      "anomaly_free_product_rank_bound": 14
+    }
+  ],
+  "real_pauli_models": [
+    {
+      "half_polar_rank": 1,
+      "dimension": 2,
+      "projective_elements_checked": 4
+    },
+    {
+      "half_polar_rank": 2,
+      "dimension": 4,
+      "projective_elements_checked": 16
+    },
+    {
+      "half_polar_rank": 3,
+      "dimension": 8,
+      "projective_elements_checked": 64
+    },
+    {
+      "half_polar_rank": 4,
+      "dimension": 16,
+      "projective_elements_checked": 256
+    },
+    {
+      "half_polar_rank": 5,
+      "dimension": 32,
+      "projective_elements_checked": 1024
+    }
+  ],
+  "central_anomaly_derivative_checks": {
+    "rank8_square_plus": 128,
+    "rank8_square_minus": 128,
+    "rank16_square_plus": 32768,
+    "rank16_square_minus": 32768
+  },
+  "charge16_bound": {
+    "semispin32_anomaly_free_rank": 10,
+    "rank11_exception": "real plus, polar rank 4, radical rank 7, eight real 4-dimensional blocks",
+    "radical_classes_exhausted": 128,
+    "radical_anomaly_counts": {
+      "0": 64,
+      "1": 64
+    },
+    "anomalous_radical_sign": 1,
+    "anomalous_orthogonal_negative_dimension": 4,
+    "anomalous_shift": "(1/2,1/2,0^14)",
+    "twisted_weight_mod_half_integers": "1/4",
+    "E8_pure_2B_maximum_rank_in_all_66_families": 5,
+    "proof_dependency": "Yu's projective orthogonal classification and the triply even length-32 bound 10; no separate charge-16 anomaly theorem is assumed."
+  },
+  "rank15_sign_code": {
+    "code": "RM(1,4)^3; first 32 positions in HSpin(32), last 16 in HSpin(16)<=E8",
+    "rank": 15,
+    "generators": [
+      65535,
+      43690,
+      52428,
+      61680,
+      65280,
+      4294901760,
+      2863267840,
+      3435921408,
+      4042260480,
+      4278190080,
+      281470681743360,
+      187647121162240,
+      225176545394688,
+      264913582817280,
+      280375465082880
+    ],
+    "weight_enumerator": {
+      "0": 1,
+      "8": 90,
+      "16": 2703,
+      "24": 27180,
+      "32": 2703,
+      "40": 90,
+      "48": 1
+    },
+    "words_checked": 32768,
+    "all_weights_divisible_by_8": true
+  },
+  "scope": "Exact finite checks of the stated proof; classification and code bounds are cited inputs.",
+  "warning": "The pure-2B rank-5 E8 group is NOT self-centralizing: its centralizer is 2^(5+10). The proof uses the affine-coset lemma instead."
+}

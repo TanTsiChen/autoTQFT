@@ -1,0 +1,27 @@
+{
+  "verdict": "EXCLUDED at rank 16",
+  "exact_anomaly_free_rank": 15,
+  "upper_bound_omitting_minus_one": 14,
+  "upper_bound_containing_minus_one": 15,
+  "ambient_quadratic_profile": {
+    "dimension": 24,
+    "polar_rank": 24,
+    "radical_dimension": 0,
+    "defective": false,
+    "arf": 0,
+    "witt_index": 12
+  },
+  "exact_isometries_checked": 16,
+  "twist_quadratic_coefficients_checked": 300,
+  "audited_conway_maximum_1_plus_rank_plus_witt": 15,
+  "reduction": "K=E intersect T is singular in V^A; rank(E)<=w(V^A)+rank(A)+epsilon, epsilon<=1",
+  "lower_bound_dependency": "K1 Monster rank-15 witness and the supplied rank-preserving 2B partial-orbifold lemma",
+  "enumeration_scope": "The complete Conway enumeration is an input theorem, not rerun by this script.",
+  "input_sha256": {
+    "inputs/K4_AUDIT.tex": "0f3337f0e6ff62b3df239d82dccc82dcef6c81e5171a78893f851a920a6195a6",
+    "inputs/K1_REPORT.tex": "675a979091d0ef8707af430df4440afbf71b596afceba9b8e36471f56d4a56e3",
+    "inputs/B905_VALIDITY.tex": "84a09191b1ef75d41fc8bd6346367b70e1c68cb545f1a3b6bffd5ad538cf029f",
+    "inputs/K1_results/conway_sylow_scan.json": "6369cd4bf9eb27fe297e4f7ed2e08b63930332144251437ca5e962871d0bedef",
+    "inputs/K1_results/monster_sign_bound.json": "8b778d36a24f9bcfed66d7ed3ce5f0afa3df44cec059d4b62efa076c7daa779b"
+  }
+}

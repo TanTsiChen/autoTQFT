@@ -1,0 +1,22 @@
+- [x] Read the supplied K1 and K4 audits and initialize the requested deliverables.
+- [x] Prove and verify the full Leech torus/component reduction (rank at most 15; at most 14 if the image omits minus identity).
+- [x] Complete the projective orthogonal analysis for D16 E8, including the E8 affine-coset obstruction and the rank-15 lower bound.
+- [x] Prove the needed charge-sixteen semispin rank-10 bound directly, including its exceptional rank-11 radical obstruction.
+- [x] Prove the connected D4^6 maximum 15 using all nine projective orthogonal covers and triality.
+- [x] Exclude connected A1^24 groups with central rank at least three via tetrad orbifolds; check all 10,626 tetrads and all weight-two cocode subspaces.
+- [x] Investigate A1^24, D4^6, A3^8, and D6^4 with exact anomaly and group constraints; record complete outer coverings and their unresolved images.
+- [x] Triage the other open Niemeier cases and record the exact scope of each result.
+- [x] Write proof details, computational certificates, and reproduction instructions in K5_REPORT.tex.
+- [x] Complete the original round's verification in instrMCPdev, including GAP and cocodes, and inspect its 10-page PDF.
+- [ ] Resolve the ten cases still marked OPEN in K5_REPORT.tex; no global B905 verdict is claimed.
+- [x] Start the continuation by reading the original task, report, scripts, and existing certificate scope; refresh final_message.md early.
+- [x] Develop and verify the uniform central-glue square/commutator and component fixed-point method.
+- [x] Apply the method first to D4^6 component images, A1^24, A3^8, and D6^4; record unresolved images explicitly.
+- [x] Apply the framework to the remaining nine root systems: exclude D12^2, A17E7, and A15D9, construct the other finite modules, and narrow D8^3.
+- [x] Update the report, verdict certificates, and final message; reproduce all 18 scripts in instrMCPdev, pass independent verification, and inspect the 18-page PDF.
+- [x] Implement the uniform D4^6 fixed-center/square-form bound; reduce the full upper bound to 17 and exclude twelve nontrivial component images.
+- [x] Prove the Spin(24) maximal-kernel center-saturation lemma and use the same reduction to exclude D12^2, including its component extension.
+- [x] Exclude all connected A3^8 groups by the same vector-center replacement, using A3 = D3.
+- [x] Prove the simply connected E7 kernel bound 4 from the verified E8 affine-coset obstruction; exclude A17E7 including its diagram component.
+- [x] Prove the saturated Spin(18) kernel obstruction and exclude A15D9, with connected bound 14 and full bound 15.
+- [x] Construct exact glue and component models for all eight other cases, and narrow D6^4 and D8^3 by central-neighbor exclusions.

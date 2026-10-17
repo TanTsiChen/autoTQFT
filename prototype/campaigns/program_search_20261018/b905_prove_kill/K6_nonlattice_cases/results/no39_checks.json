@@ -1,0 +1,558 @@
+{
+  "status": "PASS: No. 39 finite supporting calculations",
+  "central_quotient": {
+    "candidates": [
+      {
+        "kernel": [
+          0,
+          1,
+          4,
+          5,
+          18,
+          19,
+          22,
+          23
+        ],
+        "dual_glue": [
+          0,
+          8,
+          17,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "3/2",
+          "5/2",
+          "4"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          4,
+          11,
+          15,
+          18,
+          22,
+          25,
+          29
+        ],
+        "dual_glue": [
+          0,
+          11,
+          18,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "3",
+          "3",
+          "4"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          1,
+          4,
+          5,
+          10,
+          11,
+          14,
+          15
+        ],
+        "dual_glue": [
+          0,
+          9,
+          16,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "5/2",
+          "3/2",
+          "4"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          4,
+          10,
+          14,
+          19,
+          23,
+          25,
+          29
+        ],
+        "dual_glue": [
+          0,
+          10,
+          19,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "3",
+          "3",
+          "4"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          1,
+          14,
+          15,
+          18,
+          19,
+          28,
+          29
+        ],
+        "dual_glue": [
+          0,
+          12,
+          21,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "5/2",
+          "7/2",
+          "4"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          5,
+          11,
+          14,
+          18,
+          23,
+          25,
+          28
+        ],
+        "dual_glue": [
+          0,
+          15,
+          22,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "4",
+          "4",
+          "4"
+        ],
+        "U_even": true,
+        "new_norm2_roots": false,
+        "accepted": true
+      },
+      {
+        "kernel": [
+          0,
+          1,
+          10,
+          11,
+          22,
+          23,
+          28,
+          29
+        ],
+        "dual_glue": [
+          0,
+          13,
+          20,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "7/2",
+          "5/2",
+          "4"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          5,
+          10,
+          15,
+          19,
+          22,
+          25,
+          28
+        ],
+        "dual_glue": [
+          0,
+          14,
+          23,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "4",
+          "4",
+          "4"
+        ],
+        "U_even": true,
+        "new_norm2_roots": false,
+        "accepted": true
+      },
+      {
+        "kernel": [
+          0,
+          1,
+          10,
+          11,
+          18,
+          19,
+          24,
+          25
+        ],
+        "dual_glue": [
+          0,
+          4,
+          25,
+          29
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "1",
+          "4",
+          "5"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          5,
+          10,
+          15,
+          18,
+          23,
+          24,
+          29
+        ],
+        "dual_glue": [
+          0,
+          7,
+          25,
+          30
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "5/2",
+          "4",
+          "11/2"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          1,
+          14,
+          15,
+          22,
+          23,
+          24,
+          25
+        ],
+        "dual_glue": [
+          0,
+          5,
+          25,
+          28
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "2",
+          "4",
+          "4"
+        ],
+        "U_even": true,
+        "new_norm2_roots": true,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          5,
+          11,
+          14,
+          19,
+          22,
+          24,
+          29
+        ],
+        "dual_glue": [
+          0,
+          6,
+          25,
+          31
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "5/2",
+          "4",
+          "11/2"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          1,
+          4,
+          5,
+          24,
+          25,
+          28,
+          29
+        ],
+        "dual_glue": [
+          0,
+          1,
+          24,
+          25
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "1",
+          "3",
+          "4"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          4,
+          11,
+          15,
+          19,
+          23,
+          24,
+          28
+        ],
+        "dual_glue": [
+          0,
+          2,
+          25,
+          27
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "3/2",
+          "4",
+          "9/2"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      },
+      {
+        "kernel": [
+          0,
+          4,
+          10,
+          14,
+          18,
+          22,
+          24,
+          28
+        ],
+        "dual_glue": [
+          0,
+          3,
+          25,
+          26
+        ],
+        "minimum_U_coset_norms": [
+          "0",
+          "3/2",
+          "4",
+          "9/2"
+        ],
+        "U_even": false,
+        "new_norm2_roots": false,
+        "accepted": false
+      }
+    ],
+    "outer_fixed_center_rank": 1
+  },
+  "real_kernel_quadratic_space": {
+    "dimension": 17,
+    "polar_rank": 16,
+    "radical_dimension": 1,
+    "gauss_sum": -512,
+    "witt_index": 8
+  },
+  "checked_sign_weight_triples": 28,
+  "OR_linear_restriction_bounds": [
+    {
+      "p": 0,
+      "maximum_linear_restriction_rank": 0,
+      "subspaces_with_linear_restriction": 1
+    },
+    {
+      "p": 1,
+      "maximum_linear_restriction_rank": 2,
+      "subspaces_with_linear_restriction": 5
+    },
+    {
+      "p": 2,
+      "maximum_linear_restriction_rank": 2,
+      "subspaces_with_linear_restriction": 31
+    },
+    {
+      "p": 3,
+      "maximum_linear_restriction_rank": 3,
+      "subspaces_with_linear_restriction": 575
+    }
+  ],
+  "coupled_kernel_profiles": [
+    {
+      "type": "real",
+      "s": 0,
+      "q_nonzero_on_radical": false,
+      "Sp_radical_bound": 3,
+      "B_singular_radical_bound": 3,
+      "sign_anomaly_loss": 1,
+      "bound": 7,
+      "bound_with_fixed_center": 6
+    },
+    {
+      "type": "real",
+      "s": 1,
+      "q_nonzero_on_radical": false,
+      "Sp_radical_bound": 1,
+      "B_singular_radical_bound": 2,
+      "sign_anomaly_loss": 0,
+      "bound": 7,
+      "bound_with_fixed_center": 6
+    },
+    {
+      "type": "quaternionic",
+      "s": 1,
+      "q_nonzero_on_radical": false,
+      "Sp_radical_bound": 3,
+      "B_singular_radical_bound": 1,
+      "sign_anomaly_loss": 1,
+      "bound": 8,
+      "bound_with_fixed_center": 7
+    },
+    {
+      "type": "real",
+      "s": 2,
+      "q_nonzero_on_radical": false,
+      "Sp_radical_bound": 0,
+      "B_singular_radical_bound": 1,
+      "sign_anomaly_loss": 0,
+      "bound": 8,
+      "bound_with_fixed_center": 7
+    },
+    {
+      "type": "quaternionic",
+      "s": 2,
+      "q_nonzero_on_radical": false,
+      "Sp_radical_bound": 1,
+      "B_singular_radical_bound": 0,
+      "sign_anomaly_loss": 0,
+      "bound": 7,
+      "bound_with_fixed_center": 6
+    },
+    {
+      "type": "complex",
+      "s": 0,
+      "q_nonzero_on_radical": true,
+      "Sp_q_zero_radical_bound": 3,
+      "B_singular_radical_bound": 2,
+      "sign_anomaly_loss": 1,
+      "bound": 7,
+      "bound_with_fixed_center": 6
+    },
+    {
+      "type": "complex",
+      "s": 1,
+      "q_nonzero_on_radical": true,
+      "Sp_q_zero_radical_bound": 1,
+      "B_singular_radical_bound": 1,
+      "sign_anomaly_loss": 0,
+      "bound": 8,
+      "bound_with_fixed_center": 7
+    },
+    {
+      "type": "complex",
+      "s": 2,
+      "q_nonzero_on_radical": true,
+      "Sp_q_zero_radical_bound": 0,
+      "B_singular_radical_bound": 0,
+      "sign_anomaly_loss": 0,
+      "bound": 7,
+      "bound_with_fixed_center": 6
+    }
+  ],
+  "PSO12_nonreal_profiles": [
+    {
+      "type": "complex",
+      "s": 0,
+      "rank_bound": 6
+    },
+    {
+      "type": "real",
+      "s": 1,
+      "rank_bound": 7
+    },
+    {
+      "type": "quaternionic",
+      "s": 1,
+      "rank_bound": 4
+    },
+    {
+      "type": "complex",
+      "s": 1,
+      "rank_bound": 5
+    },
+    {
+      "type": "real",
+      "s": 2,
+      "rank_bound": 6
+    }
+  ],
+  "inner_real_bound": 15,
+  "inner_nonreal_bound": 15,
+  "outer_real_bound": 15,
+  "outer_nonreal_bound": 15,
+  "final_upper_bound": 15,
+  "limitation": "Representation-theoretic completeness is proved in K6_REPORT.tex."
+}

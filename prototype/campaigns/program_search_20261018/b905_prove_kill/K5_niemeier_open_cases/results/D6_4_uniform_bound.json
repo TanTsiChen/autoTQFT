@@ -1,0 +1,978 @@
+{
+  "lattice": "D6^4",
+  "verdict": "OPEN",
+  "central_neighbor_certificates": [
+    {
+      "central_cocode": 5,
+      "norm2_representative": 5,
+      "neighbor_glue_basis": [
+        161,
+        74,
+        26,
+        5
+      ],
+      "new_root_glue_words": [
+        80,
+        5
+      ],
+      "neighbor_root_system": "D12^2",
+      "root_count": 528
+    },
+    {
+      "central_cocode": 11,
+      "norm2_representative": 17,
+      "neighbor_glue_basis": [
+        141,
+        68,
+        39,
+        17
+      ],
+      "new_root_glue_words": [
+        68,
+        17
+      ],
+      "neighbor_root_system": "D12^2",
+      "root_count": 528
+    },
+    {
+      "central_cocode": 14,
+      "norm2_representative": 20,
+      "neighbor_glue_basis": [
+        134,
+        65,
+        41,
+        20
+      ],
+      "new_root_glue_words": [
+        65,
+        20
+      ],
+      "neighbor_root_system": "D12^2",
+      "root_count": 528
+    }
+  ],
+  "rank16_candidate_central_rank_at_most": 1,
+  "central_rank_at_least_two_excluded_for_full_group": true,
+  "full_group_upper_bound": 22,
+  "excluded_component_images": 7,
+  "component_images": 14,
+  "subgroups": [
+    {
+      "rank": 0,
+      "generator_indices": [],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "fixed_even_center": [
+        0,
+        1,
+        4,
+        5,
+        10,
+        11,
+        14,
+        15
+      ],
+      "forbidden_D12_neighbor_centers": [
+        5,
+        11,
+        14
+      ],
+      "allowed_nonzero_centers": [
+        1,
+        4,
+        10,
+        15
+      ],
+      "orbit_square_map": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            133,
+            78,
+            47,
+            22
+          ],
+          "inner_rank_bound": 21,
+          "maximizing_profile_index": 340,
+          "total_rank_bound": 21
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 1,
+          "constraint_basis": [
+            133,
+            76,
+            45,
+            20,
+            2
+          ],
+          "inner_rank_bound": 22,
+          "maximizing_profile_index": 340,
+          "total_rank_bound": 22
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 4,
+          "constraint_basis": [
+            133,
+            70,
+            39,
+            22,
+            8
+          ],
+          "inner_rank_bound": 22,
+          "maximizing_profile_index": 3508,
+          "total_rank_bound": 22
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 10,
+          "constraint_basis": [
+            133,
+            65,
+            32,
+            22,
+            15
+          ],
+          "inner_rank_bound": 22,
+          "maximizing_profile_index": 4036,
+          "total_rank_bound": 22
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 15,
+          "constraint_basis": [
+            128,
+            75,
+            42,
+            19,
+            5
+          ],
+          "inner_rank_bound": 22,
+          "maximizing_profile_index": 4080,
+          "total_rank_bound": 22
+        }
+      ],
+      "remaining_center_family_rank_bound": 22,
+      "total_rank_upper_bound": 22,
+      "rank16_excluded_for_this_image": false
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        1
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        1,
+        4,
+        5
+      ],
+      "forbidden_D12_neighbor_centers": [
+        5
+      ],
+      "allowed_nonzero_centers": [
+        1,
+        4
+      ],
+      "orbit_square_map": [
+        1,
+        2,
+        4,
+        8,
+        80,
+        160
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 16,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 17
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 1,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 18
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 4,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 18
+        }
+      ],
+      "remaining_center_family_rank_bound": 18,
+      "total_rank_upper_bound": 18,
+      "rank16_excluded_for_this_image": false
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        1,
+        6
+      ],
+      "orbit_sizes": [
+        2,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        5
+      ],
+      "forbidden_D12_neighbor_centers": [
+        5
+      ],
+      "allowed_nonzero_centers": [],
+      "orbit_square_map": [
+        5,
+        10,
+        80,
+        160
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            8,
+            5,
+            2
+          ],
+          "inner_rank_bound": 12,
+          "maximizing_profile_index": 26,
+          "total_rank_bound": 14
+        }
+      ],
+      "remaining_center_family_rank_bound": 14,
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        2
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        1,
+        14,
+        15
+      ],
+      "forbidden_D12_neighbor_centers": [
+        14
+      ],
+      "allowed_nonzero_centers": [
+        1,
+        15
+      ],
+      "orbit_square_map": [
+        1,
+        2,
+        20,
+        40,
+        64,
+        128
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            32,
+            25,
+            5,
+            2
+          ],
+          "inner_rank_bound": 16,
+          "maximizing_profile_index": 338,
+          "total_rank_bound": 17
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 1,
+          "constraint_basis": [
+            32,
+            25,
+            5,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 338,
+          "total_rank_bound": 18
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 15,
+          "constraint_basis": [
+            32,
+            25,
+            5,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 338,
+          "total_rank_bound": 18
+        }
+      ],
+      "remaining_center_family_rank_bound": 18,
+      "total_rank_upper_bound": 18,
+      "rank16_excluded_for_this_image": false
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        2,
+        21
+      ],
+      "orbit_sizes": [
+        2,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        14
+      ],
+      "forbidden_D12_neighbor_centers": [
+        14
+      ],
+      "allowed_nonzero_centers": [],
+      "orbit_square_map": [
+        20,
+        40,
+        65,
+        130
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            8,
+            5,
+            2
+          ],
+          "inner_rank_bound": 12,
+          "maximizing_profile_index": 26,
+          "total_rank_bound": 14
+        }
+      ],
+      "remaining_center_family_rank_bound": 14,
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        5
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        1,
+        10,
+        11
+      ],
+      "forbidden_D12_neighbor_centers": [
+        11
+      ],
+      "allowed_nonzero_centers": [
+        1,
+        10
+      ],
+      "orbit_square_map": [
+        1,
+        2,
+        16,
+        32,
+        68,
+        200
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 16,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 17
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 1,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 18
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 10,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 18
+        }
+      ],
+      "remaining_center_family_rank_bound": 18,
+      "total_rank_upper_bound": 18,
+      "rank16_excluded_for_this_image": false
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        5,
+        14
+      ],
+      "orbit_sizes": [
+        2,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        11
+      ],
+      "forbidden_D12_neighbor_centers": [
+        11
+      ],
+      "allowed_nonzero_centers": [],
+      "orbit_square_map": [
+        17,
+        50,
+        68,
+        200
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            8,
+            5,
+            2
+          ],
+          "inner_rank_bound": 12,
+          "maximizing_profile_index": 26,
+          "total_rank_bound": 14
+        }
+      ],
+      "remaining_center_family_rank_bound": 14,
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        6
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        5,
+        10,
+        15
+      ],
+      "forbidden_D12_neighbor_centers": [
+        5
+      ],
+      "allowed_nonzero_centers": [
+        10,
+        15
+      ],
+      "orbit_square_map": [
+        5,
+        10,
+        16,
+        32,
+        64,
+        128
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            32,
+            17,
+            8,
+            7
+          ],
+          "inner_rank_bound": 16,
+          "maximizing_profile_index": 602,
+          "total_rank_bound": 17
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 10,
+          "constraint_basis": [
+            32,
+            17,
+            8,
+            7
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 602,
+          "total_rank_bound": 18
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 15,
+          "constraint_basis": [
+            32,
+            17,
+            8,
+            7
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 602,
+          "total_rank_bound": 18
+        }
+      ],
+      "remaining_center_family_rank_bound": 18,
+      "total_rank_upper_bound": 18,
+      "rank16_excluded_for_this_image": false
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        7
+      ],
+      "orbit_sizes": [
+        2,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        5,
+        11,
+        14
+      ],
+      "forbidden_D12_neighbor_centers": [
+        5,
+        11,
+        14
+      ],
+      "allowed_nonzero_centers": [],
+      "orbit_square_map": [
+        5,
+        14,
+        80,
+        224
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            10,
+            5
+          ],
+          "inner_rank_bound": 12,
+          "maximizing_profile_index": 26,
+          "total_rank_bound": 13
+        }
+      ],
+      "remaining_center_family_rank_bound": 13,
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        7,
+        16
+      ],
+      "orbit_sizes": [
+        4
+      ],
+      "fixed_even_center": [
+        0,
+        5,
+        11,
+        14
+      ],
+      "forbidden_D12_neighbor_centers": [
+        5,
+        11,
+        14
+      ],
+      "allowed_nonzero_centers": [],
+      "orbit_square_map": [
+        85,
+        238
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [],
+          "inner_rank_bound": 10,
+          "maximizing_profile_index": 0,
+          "total_rank_bound": 12
+        }
+      ],
+      "remaining_center_family_rank_bound": 12,
+      "total_rank_upper_bound": 14,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        14
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        4,
+        11,
+        15
+      ],
+      "forbidden_D12_neighbor_centers": [
+        11
+      ],
+      "allowed_nonzero_centers": [
+        4,
+        15
+      ],
+      "orbit_square_map": [
+        4,
+        8,
+        17,
+        50,
+        64,
+        128
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            32,
+            25,
+            5,
+            2
+          ],
+          "inner_rank_bound": 16,
+          "maximizing_profile_index": 338,
+          "total_rank_bound": 17
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 4,
+          "constraint_basis": [
+            32,
+            25,
+            5,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 338,
+          "total_rank_bound": 18
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 15,
+          "constraint_basis": [
+            32,
+            25,
+            5,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 338,
+          "total_rank_bound": 18
+        }
+      ],
+      "remaining_center_family_rank_bound": 18,
+      "total_rank_upper_bound": 18,
+      "rank16_excluded_for_this_image": false
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        16
+      ],
+      "orbit_sizes": [
+        2,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        5,
+        11,
+        14
+      ],
+      "forbidden_D12_neighbor_centers": [
+        5,
+        11,
+        14
+      ],
+      "allowed_nonzero_centers": [],
+      "orbit_square_map": [
+        17,
+        34,
+        68,
+        136
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            10,
+            7
+          ],
+          "inner_rank_bound": 12,
+          "maximizing_profile_index": 26,
+          "total_rank_bound": 13
+        }
+      ],
+      "remaining_center_family_rank_bound": 13,
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        21
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        4,
+        10,
+        14
+      ],
+      "forbidden_D12_neighbor_centers": [
+        14
+      ],
+      "allowed_nonzero_centers": [
+        4,
+        10
+      ],
+      "orbit_square_map": [
+        4,
+        8,
+        16,
+        32,
+        65,
+        130
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 16,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 17
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 4,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 18
+        },
+        {
+          "central_rank": 1,
+          "central_representative": 10,
+          "constraint_basis": [
+            37,
+            20,
+            8,
+            2
+          ],
+          "inner_rank_bound": 17,
+          "maximizing_profile_index": 316,
+          "total_rank_bound": 18
+        }
+      ],
+      "remaining_center_family_rank_bound": 18,
+      "total_rank_upper_bound": 18,
+      "rank16_excluded_for_this_image": false
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        23
+      ],
+      "orbit_sizes": [
+        2,
+        2
+      ],
+      "fixed_even_center": [
+        0,
+        5,
+        11,
+        14
+      ],
+      "forbidden_D12_neighbor_centers": [
+        5,
+        11,
+        14
+      ],
+      "allowed_nonzero_centers": [],
+      "orbit_square_map": [
+        20,
+        56,
+        65,
+        194
+      ],
+      "alternatives": [
+        {
+          "central_rank": 0,
+          "central_representative": 0,
+          "constraint_basis": [
+            10,
+            7
+          ],
+          "inner_rank_bound": 12,
+          "maximizing_profile_index": 26,
+          "total_rank_bound": 13
+        }
+      ],
+      "remaining_center_family_rank_bound": 13,
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    }
+  ],
+  "profiles": [
+    {
+      "rank": 0,
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "upper_bound": 22,
+      "count": 1
+    },
+    {
+      "rank": 1,
+      "orbit_sizes": [
+        1,
+        1,
+        2
+      ],
+      "upper_bound": 18,
+      "count": 6
+    },
+    {
+      "rank": 1,
+      "orbit_sizes": [
+        2,
+        2
+      ],
+      "upper_bound": 15,
+      "count": 3
+    },
+    {
+      "rank": 2,
+      "orbit_sizes": [
+        2,
+        2
+      ],
+      "upper_bound": 15,
+      "count": 3
+    },
+    {
+      "rank": 2,
+      "orbit_sizes": [
+        4
+      ],
+      "upper_bound": 14,
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,659 @@
+{
+  "status": "PASS: historical starting bounds, superseded by continuation_bounds.json and no25_verified.json",
+  "no16": {
+    "central_branches": [
+      {
+        "pure_A1_center_kernel_order": 1,
+        "projection_onto_A3_centers_order": 128,
+        "component_group_order": 2,
+        "connected_kernel_anomaly_free_bound": 3,
+        "component_two_rank_upper_bound": 1,
+        "total_kernel_bound": 4
+      },
+      {
+        "pure_A1_center_kernel_order": 2,
+        "projection_onto_A3_centers_order": 64,
+        "component_group_order": 4,
+        "connected_kernel_anomaly_free_bound": 2,
+        "component_two_rank_upper_bound": 2,
+        "total_kernel_bound": 4
+      }
+    ],
+    "kernel_bound": 4,
+    "adjoint_quotient_bound": 16,
+    "inner_bound": 20,
+    "outer_rank": 4,
+    "final_bound": 24
+  },
+  "no25": {
+    "three_spaces_checked": 2667,
+    "compatible_glues": [
+      {
+        "dual_glue": [
+          0,
+          63,
+          89,
+          102,
+          150,
+          169,
+          207,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          59,
+          93,
+          102,
+          150,
+          173,
+          203,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          57,
+          95,
+          102,
+          150,
+          175,
+          201,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          61,
+          91,
+          102,
+          150,
+          171,
+          205,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          63,
+          85,
+          106,
+          154,
+          165,
+          207,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          55,
+          93,
+          106,
+          154,
+          173,
+          199,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          53,
+          95,
+          106,
+          154,
+          175,
+          197,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          61,
+          87,
+          106,
+          154,
+          167,
+          205,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          59,
+          85,
+          110,
+          158,
+          165,
+          203,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          55,
+          89,
+          110,
+          158,
+          169,
+          199,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          53,
+          91,
+          110,
+          158,
+          171,
+          197,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          57,
+          87,
+          110,
+          158,
+          167,
+          201,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          63,
+          86,
+          105,
+          153,
+          166,
+          207,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          59,
+          86,
+          109,
+          157,
+          166,
+          203,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          57,
+          86,
+          111,
+          159,
+          166,
+          201,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          61,
+          86,
+          107,
+          155,
+          166,
+          205,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          63,
+          90,
+          101,
+          149,
+          170,
+          207,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          55,
+          90,
+          109,
+          157,
+          170,
+          199,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          53,
+          90,
+          111,
+          159,
+          170,
+          197,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          61,
+          90,
+          103,
+          151,
+          170,
+          205,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          59,
+          94,
+          101,
+          149,
+          174,
+          203,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          55,
+          94,
+          105,
+          153,
+          174,
+          199,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          53,
+          94,
+          107,
+          155,
+          174,
+          197,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          57,
+          94,
+          103,
+          151,
+          174,
+          201,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          54,
+          95,
+          105,
+          153,
+          175,
+          198,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          54,
+          91,
+          109,
+          157,
+          171,
+          198,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          54,
+          89,
+          111,
+          159,
+          169,
+          198,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          54,
+          93,
+          107,
+          155,
+          173,
+          198,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          58,
+          95,
+          101,
+          149,
+          175,
+          202,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          58,
+          87,
+          109,
+          157,
+          167,
+          202,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          58,
+          85,
+          111,
+          159,
+          165,
+          202,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          58,
+          93,
+          103,
+          151,
+          173,
+          202,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          62,
+          91,
+          101,
+          149,
+          171,
+          206,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          62,
+          87,
+          105,
+          153,
+          167,
+          206,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          62,
+          85,
+          107,
+          155,
+          165,
+          206,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      },
+      {
+        "dual_glue": [
+          0,
+          62,
+          89,
+          103,
+          151,
+          169,
+          206,
+          240
+        ],
+        "pure_C2_center_kernel": [
+          0,
+          240
+        ]
+      }
+    ],
+    "kernel_profiles": [
+      {
+        "type": "real",
+        "s": 0,
+        "radical_bound_per_factor": 1,
+        "ordinary_rank_bound": 7,
+        "anomaly_free_bound": 7
+      },
+      {
+        "type": "complex",
+        "s": 0,
+        "common_square_bit": 1,
+        "ordinary_rank_bound": 8,
+        "anomaly_free_bound": 8
+      },
+      {
+        "type": "real",
+        "s": 1,
+        "radical_bound_per_factor": 0,
+        "ordinary_rank_bound": 5,
+        "anomaly_free_bound": 5
+      },
+      {
+        "type": "quaternionic",
+        "s": 1,
+        "radical_bound_per_factor": 1,
+        "ordinary_rank_bound": 9,
+        "anomaly_free_bound": 8
+      },
+      {
+        "type": "complex",
+        "s": 1,
+        "common_square_bit": 1,
+        "ordinary_rank_bound": 6,
+        "anomaly_free_bound": 6
+      },
+      {
+        "type": "quaternionic",
+        "s": 2,
+        "radical_bound_per_factor": 0,
+        "ordinary_rank_bound": 7,
+        "anomaly_free_bound": 7
+      }
+    ],
+    "kernel_bound": 8,
+    "adjoint_quotient_bound": 12,
+    "inner_bound": 20,
+    "outer_rank": 3,
+    "final_bound": 23
+  },
+  "limitation": "These starting estimates alone do not exclude rank 16; use the continuation certificates."
+}

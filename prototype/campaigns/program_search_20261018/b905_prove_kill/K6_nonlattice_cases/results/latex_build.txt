@@ -1,0 +1,12 @@
+note: "version 2" Tectonic command-line interface activated
+note: Running TeX ...
+warning: K6_REPORT.tex:1544: Underfull \hbox (badness 1231) in paragraph at lines 1528--1544
+warning: K6_REPORT.tex:1544: Underfull \hbox (badness 4660) in paragraph at lines 1528--1544
+note: Rerunning TeX because "K6_REPORT.aux" changed ...
+warning: K6_REPORT.tex:1544: Underfull \hbox (badness 1231) in paragraph at lines 1528--1544
+warning: K6_REPORT.tex:1544: Underfull \hbox (badness 4660) in paragraph at lines 1528--1544
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Running xdvipdfmx ...
+note: Writing `results/K6_REPORT.pdf` (186.81 KiB)
+note: Writing `results/K6_REPORT.log` (21.34 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)

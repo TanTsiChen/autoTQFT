@@ -144,13 +144,15 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
   - **So m₂(M) = 15.** Gorenstein–Lyons–Solomon Table 5.6.1 lists "13 to 22". This is a
     computer-assisted result, and it relies on the standard structure facts stated in the reports.
   - **Consequence.** V♮ satisfies B905 **with equality**: anomaly-free rank 15 = 5·24/8.
-- **More c = 24 exclusions (K1).** E8³ (audited against all 66 Yu / An–Dietrich–Litterick
-  families) and E6⁴. Nine Niemeier types are now fully excluded: D24, A2^12, A4^6, A6^4, A8^3,
-  A12^2, A24, E6^4, E8^3. A1^24 attains rank 15, but rank 16 is not excluded.
-- **Still open at c = 24:**
-  - 15 Niemeier types: A1^24, A3^8, A5^4D4, A7^2D5^2, A9^2D6, A11D7E6, A15D9, A17E7, D4^6,
-    D6^4, D8^3, D10E7^2, D12^2, D16E8 and Leech;
-  - 23 non-lattice Schellekens VOAs.
+- **c = 24 exclusions (K1, K5, K6).** No counterexample was found.
+  - All 46 non-lattice Schellekens VOAs are excluded. K6 closed the last 23, with Nos. 5, 16
+    and 25 bounded by 15 and No. 5 attaining it.
+  - V♮ attains exactly 15.
+  - 14 Niemeier types are excluded: D24, A2^12, A4^6, A6^4, A8^3, A12^2, A24, E6^4, E8^3,
+    Leech, D16E8, D12^2, A17E7 and A15D9.
+  - **Total: 61 of the 71 holomorphic VOAs of central charge 24 verified.**
+  - **Still open: 10 Niemeier types.** A1^24 (rank 15 attained), A3^8 (connected part ≤ 15),
+    D4^6 (in [15,17]), D6^4, A5^4D4, A7^2D5^2, A9^2D6, A11D7E6, D8^3 and D10E7^2.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).
 - **Proof attempt (K3).** No general proof. Assuming positive non-vacuum orbifold modules gives
@@ -173,4 +175,4 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
 - `round11_B905_validity/`: the Monster 2-rank audit, 23 Schellekens exclusions and the Barnes–Wall check.
 - `round11_B905_generality/`: the odd-prime law, the code analogy, the novelty audit and the significance assessment.
 - `independent_check/`: the main workflow's E8 verification.
-- `b905_prove_kill/`: the prove-or-kill campaign (K1–K4 reports and scripts; the Lean core in `lean_B905/`).
+- `b905_prove_kill/`: the prove-or-kill campaign (K1–K6 reports and scripts; the Lean core in `lean_B905/`).

@@ -1,0 +1,15 @@
+You are a VOA classification expert (Schellekens list, orbifold constructions, automorphism groups of holomorphic VOAs of central charge 24). GOAL: KILL candidate B905 at c = 24 via the non-lattice holomorphic VOAs, or exclude them. B905: anomaly-free elementary abelian 2-rank ≤ 15 at c = 24. Write code only in this directory. Use the instrMCPdev environment. GAP 4 is at ../K1/gap (reuse it, read-only). Network access is enabled.
+
+Inputs, read-only, are in inputs/: K1_REPORT.tex and the earlier validity report B905_VALIDITY.tex, which excluded 23 of the 46 non-lattice Schellekens VOAs, together with their scripts and results. The anomaly criterion: for (Z/2)^r it is trivial iff every involution's twisted module has weights in (1/2)Z. The Monster (V♮) is settled at rank 15.
+
+Use Betsumiya–Lam–Shimakura, "Automorphism groups and uniqueness of holomorphic VOAs of central charge 24" (arXiv:2203.15992). It gives Aut(V) = Inn(V).Out(V), with the weight-one Lie algebra V_1 and the outer group K(V) as tables. For each of the 23 open non-lattice VOAs:
+- bound the anomaly-free 2-rank as (rank of elementary abelian 2-subgroups of the inner group, constrained by anomaly) + (2-rank of the outer group), using the connected Lie group structure of V_1 and the level data;
+- find an explicit (Z/2)^16 with all involutions anomaly-free (a KILL), or exclude it.
+Prioritise the cases where V_1 has many A1/A3/D4-type factors at levels that make many involutions anomaly-free, and the cases with large outer 2-groups. Identify the 23 open cases from the validity report's tables.
+
+Deliverables, written in this directory:
+- K6_REPORT.tex, with per-VOA verdicts.
+- Scripts, and results/.
+- final_message.md, under 2,500 characters, written early and updated.
+
+Honesty: an unfinished computation is not an exclusion; cite the exact table entries.

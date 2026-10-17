@@ -1,0 +1,18 @@
+{
+  "command": [
+    "<home>/autoTQFT-data/work/program-search-20261018/A11/tools/tectonic",
+    "-X",
+    "compile",
+    "--bundle",
+    "<home>/autoTQFT-data/work/program-search-20261018/A11/tools/tex-bundle",
+    "--outdir",
+    "results",
+    "--keep-logs",
+    "K6_REPORT.tex"
+  ],
+  "exit_code": 0,
+  "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
+  "tex_sha256": "f27442ac1e25d32a3acee3352d474a0a9e757b37efd4db745eaafdb44d5f9eb3",
+  "pdf_sha256": "018c428d5fe5dba64e59cad4f2172fff2258073b520732b0a2e7711bb3682f09",
+  "pages": 24
+}

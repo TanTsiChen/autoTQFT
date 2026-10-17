@@ -1,0 +1,202 @@
+{
+  "all_checks_passed": true,
+  "environment": "instrMCPdev",
+  "python_version": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "a1_independent_checks": {
+    "cocode_fixed_masks_exhausted": 191,
+    "cocodes_per_mask": 4096,
+    "all_image_bounds_verified": 7507,
+    "quadratic_profiles_checked": 18
+  },
+  "independent_GAP_checks": [
+    {
+      "lattice": "A3^8",
+      "order": 128,
+      "counts": [
+        1,
+        35,
+        89,
+        34,
+        2
+      ]
+    },
+    {
+      "lattice": "D4^6",
+      "order": 48,
+      "counts": [
+        1,
+        23,
+        35,
+        6
+      ]
+    },
+    {
+      "lattice": "D6^4",
+      "order": 24,
+      "counts": [
+        1,
+        9,
+        4
+      ]
+    },
+    {
+      "lattice": "A5^4D4",
+      "order": 48,
+      "counts": [
+        1,
+        13,
+        6
+      ]
+    },
+    {
+      "lattice": "A7^2D5^2",
+      "order": 8,
+      "counts": [
+        1,
+        5,
+        2
+      ]
+    },
+    {
+      "lattice": "A9^2D6",
+      "order": 4,
+      "counts": [
+        1,
+        1
+      ]
+    },
+    {
+      "lattice": "A11D7E6",
+      "order": 2,
+      "counts": [
+        1,
+        1
+      ]
+    },
+    {
+      "lattice": "A15D9",
+      "order": 2,
+      "counts": [
+        1,
+        1
+      ]
+    },
+    {
+      "lattice": "A17E7",
+      "order": 2,
+      "counts": [
+        1,
+        1
+      ]
+    },
+    {
+      "lattice": "D8^3",
+      "order": 6,
+      "counts": [
+        1,
+        3
+      ]
+    },
+    {
+      "lattice": "D10E7^2",
+      "order": 2,
+      "counts": [
+        1,
+        1
+      ]
+    },
+    {
+      "lattice": "D12^2",
+      "order": 2,
+      "counts": [
+        1,
+        1
+      ]
+    }
+  ],
+  "continuation_independent_checks": {
+    "D4_scalar_bounds": {
+      "all_central_alternatives_checked": 881,
+      "distinct_scalar_problems": 73
+    },
+    "local_projective_matrices": {
+      "SO12_elements_checked_by_matching_or_exact_rank": 1328,
+      "U4_elements_checked": 32,
+      "A3_as_D3_vector_square_linear": "PSO(6) has only the commuting-sign and scalar-complex projective types: a noncommuting real type would require an orientation-reversing generator or real dimension divisible by four."
+    },
+    "A1_center_subspaces": {
+      "all_nontrivial_images_checked": 7506,
+      "independent_subspace_bitset_problems": 483,
+      "largest_ambient_center_dimension": 7
+    },
+    "A17_torus_and_A3_rank_exchange": {
+      "all_A17_torus_anomalies_checked": 131072,
+      "polar_rank": 16,
+      "quadratic_radical_is_nonzero": true,
+      "A3_rank_exchange": [
+        4,
+        4
+      ],
+      "A3_scalar_glue_words_checked": 16
+    },
+    "A15_torus_and_kernel": {
+      "all_A15_torus_anomalies_checked": 32768,
+      "independent_affine_hyperplane_supports": 32,
+      "compatible_scalar_phases": 8
+    }
+  },
+  "new_full_exclusions": 5,
+  "open_cases": 10,
+  "B905_fully_resolved": false,
+  "sha256": {
+    "scripts/glue_outer_bounds.py": "72639cf496519f0bc7254f510e2ae28a5633541beae0da13126d053b13859879",
+    "scripts/binary.py": "955fe6379036e8f0fa1aca1a016497a01702c890d7a17fd8365b8e7b34f775f2",
+    "scripts/verify_results.py": "c711cb177794a6e578fe3beb4fd82e2abc1964b62b82be79c0cba90f8088ac1a",
+    "scripts/a3_uniform_bound.py": "13223fc59949a650417c8926192edf08d1da1d1ed66885674bc39b08d0a8ab3d",
+    "scripts/d16e8_bound.py": "9af2f8b984136ee1094c936186763f6b699e9eebf4daad83c2aace1e9fd09f49",
+    "scripts/classical_covers.py": "2aed964c125b918910e627fe39b01148873ffc8ab73c3525180ce3026704d128",
+    "scripts/reproduce.py": "956cf732bdc0c52626ca163f4794641181635a131a8fb01db75dfcfa6f2f1591",
+    "scripts/d6_uniform_bound.py": "955831a1462e960a1e8215a610694d2403ff05ce73587049d7b91869facd3bd4",
+    "scripts/fetch_sources.py": "9b5ced944f838709cf55c1d33eef4eaf6d1b3f9b552b11e2f92a6a2dc93d524e",
+    "scripts/leech_bound.py": "8caa5e189eec25ce2be56aab292311f4c63667c6801c277d1fd108e4c40666a2",
+    "scripts/d8_central_neighbors.py": "d98d7344e5b537a1e3e888c033510773c6eaad24ba7b965af865387246ce37cf",
+    "scripts/a15_uniform_exclusion.py": "97baa77df3f38db963c615ed792f37bbb6f246d798263e8ee485c5848ef32f76",
+    "scripts/d4_triality.py": "54edf561644e768e7daee808222b2c682bc6a8c768fa803d4897848f8fcd37f9",
+    "scripts/d12_uniform_exclusion.py": "fae23b46da993e0fd3b3e9065637d071ad4a32fa0a91d7716c08624860ab6dce",
+    "scripts/a3_neighbor_refinement.py": "a22d3450935a96db22ce28edef983d9e1e8b816c876559687a2926648aa0c90e",
+    "scripts/a1_outer_bound.py": "482501d007f518a1ebdb412805bd5b9ddc6b465961105eb2040e43e499e4515e",
+    "scripts/a1_inner_reduction.py": "86d881ac2152b90b86998993bfb4de2a9ea8720225d85ce4185f426a37d449a9",
+    "scripts/mixed_glue_models.py": "b0113ce4574ea072ad442f3d6c957d9d2dedeb2d0b8f089eafe9638887fec779",
+    "scripts/compile_report.py": "fede57389fc5a87a696a2e1d503e5b77ca8d3a9e9cefbacf12d3250782321f43",
+    "scripts/render_report.py": "01eae1230c25e5c89c1ba87f80a5c26469ff1adcba03169006619e27a579744b",
+    "scripts/a17_uniform_exclusion.py": "979f621794e9b72877582b7415718f0976b096d533d7b3ef560650078a49b160",
+    "scripts/verify_uniform.py": "7a75a776cfd00a1700c755faa398ad697d193f5c452788d14cc07e253cfd8933",
+    "scripts/uniform_glue_bounds.py": "781144fc3654f2a408f2d60e7c6172a33a999da94c400a910553a882f7ab5abf",
+    "scripts/a1_uniform_neighbors.py": "f87bd8f5fa669130ded89335e28267b5b41291cf3be1c8592064734a3ac7456c",
+    "scripts/glue_verify.g": "781f7a1f4a3378eaa31adb02e65cd9dcbc69262b259eaacb58ce67805aea1ed1",
+    "scripts/mathieu_export.g": "044869988cf51dee8a0ff13e2032035314e4aeb3a4c0624b39a656576e128010",
+    "K5_REPORT.tex": "46d754848b5faaa11a376ae2e792c29ed5e9c0a5ed5ba1fe3510038d9a982aed",
+    "results/leech_bound.json": "2204991a9a3d9135331cefa9e3e087214593a57fe46722c824b5d7392496175a",
+    "results/leech_model.json": "bdd05a40d1c80b32c617f2cfa148f8261c45a5c714e2b2c3b18e159b27bb9922",
+    "results/d16e8_bound.json": "80d0ddd668a024db7f45533dbe0209c2873d93f5737661e777d4b2cd975d01a5",
+    "results/a1_outer_bound.json": "bae5b4c40618352cfb2525a0ac43d580edc9d9d63e96dea7e92fb93ce41b0a7c",
+    "results/a1_inner_reduction.json": "fa80b3dde39cdc416f0c19c42969c40939c65f0e97b2dff579cafffdec118e44",
+    "results/d4_triality.json": "f42962963508b18d0be923da639934d57847c8e6be9bd364b6aab9ad718ae76d",
+    "results/A3_8_outer_bound.json": "93d2550e5850f4ed873cb9066453be466b8dcf779d70003e2acf07f0ea8046fc",
+    "results/D4_6_outer_bound.json": "16df8bc9935ce97f3b1d7eed6d9b304e9538f38c01e24e1dde78c7a414589014",
+    "results/D6_4_outer_bound.json": "1b27e46cd4a3434dd45aaa330e49a1fb3f263a78c7193903f2bee4d38ddb0f17",
+    "results/verdicts.json": "f0684068fb5b5d413be35214e34c5c59d31555e347fef990c23b423557b3cf2e",
+    "results/D4_6_uniform_bound.json": "f6dc3963a1538006c11ba0cc6637bf2dfe1b5f5ff0f1159913fc6c5c8f6af4df",
+    "results/D12_2_uniform_exclusion.json": "85b5131cd352b5da1e63b276cace0967b986959a34d4d24b7f7ce81f78f596f9",
+    "results/A17E7_uniform_exclusion.json": "2318c6700262c6975859e49685adb13632ed028497530e6bf87861cebb98ef0a",
+    "results/A15D9_uniform_exclusion.json": "159203963929fe04e78173c63a86555a93f206b7b8a875b0338f94e0507c4ee9",
+    "results/D6_4_uniform_bound.json": "be584d8497b75e55de3098b695aa38e14f366d00030b61ab2e9242dce0f8c300",
+    "results/SO12_projective_covers.json": "e9badf535b41a6540633391e3728acc9274fe24f0bb6a514c6ed92a6f59a6e7e",
+    "results/A3_8_uniform_bound.json": "b9c7ba782594ea2cb96d5fc3c015793e661f42671f1ec4f9668f9f1d06b4a3fa",
+    "results/A3_8_neighbor_refinement.json": "bb2724d8141fe2f062dd1bb39489701531a11c863dc2d23873eb90f9f0a8db25",
+    "results/A1_24_uniform_neighbors.json": "64e4dbf25933fa76ffa46bec8e3b3275aa62c7358d2bbb4cc2476543f3542713",
+    "results/mixed_glue_models.json": "6ab3c203d891f0aa1075df4240894dbceb691343f03bba855397537eecab3d6f",
+    "results/D8_3_central_neighbors.json": "396093e6f9a83ad8a09b92b593343bfccae92c58c7160b73b13b6068f66cabf1",
+    "results/uniform_verification.json": "9783c7fbe3096123208e49dc6f7328f2c6e0605a59b295c5a533c6826bcc2b01"
+  }
+}

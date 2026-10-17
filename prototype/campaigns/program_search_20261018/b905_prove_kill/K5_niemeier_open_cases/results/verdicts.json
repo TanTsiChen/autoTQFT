@@ -1,0 +1,165 @@
+{
+  "KILL": false,
+  "B905_fully_resolved_at_c24": false,
+  "new_full_exclusions": 5,
+  "continuation_full_exclusions": [
+    "D12^2",
+    "A17E7",
+    "A15D9"
+  ],
+  "inherited_full_exclusions": 9,
+  "open_Niemeier_cases": 10,
+  "lattices": [
+    {
+      "lattice": "D24",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "A2^12",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "A4^6",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "A6^4",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "A8^3",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "A12^2",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "A24",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "E6^4",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "E8^3",
+      "verdict": "EXCLUDED",
+      "provenance": "inherited established input"
+    },
+    {
+      "lattice": "Leech",
+      "verdict": "EXCLUDED",
+      "provenance": "K5 proof",
+      "exact_anomaly_free_rank": 15
+    },
+    {
+      "lattice": "D16E8",
+      "verdict": "EXCLUDED",
+      "provenance": "K5 proof",
+      "exact_anomaly_free_rank": 15
+    },
+    {
+      "lattice": "D12^2",
+      "verdict": "EXCLUDED",
+      "provenance": "K5 continuation uniform proof",
+      "anomaly_free_rank_upper_bound": 15
+    },
+    {
+      "lattice": "A17E7",
+      "verdict": "EXCLUDED",
+      "provenance": "K5 continuation uniform proof",
+      "anomaly_free_rank_upper_bound": 15
+    },
+    {
+      "lattice": "A15D9",
+      "verdict": "EXCLUDED",
+      "provenance": "K5 continuation uniform proof",
+      "anomaly_free_rank_upper_bound": 15
+    },
+    {
+      "lattice": "A1^24",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "A3^8",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "A5^4D4",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "A7^2D5^2",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "A9^2D6",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "A11D7E6",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "D4^6",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "D6^4",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "D8^3",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    },
+    {
+      "lattice": "D10E7^2",
+      "verdict": "OPEN",
+      "rank16_excluded": false
+    }
+  ],
+  "restricted_results": {
+    "D4^6": {
+      "connected_exact_rank": 15,
+      "full_group_upper_bound": 17,
+      "excluded_nontrivial_component_images": 12,
+      "unresolved_nontrivial_component_images": 52
+    },
+    "A1^24": {
+      "connected_central_rank_at_least_3_excluded": true,
+      "remaining_connected_rank16_adjoint_rank_at_least": 14,
+      "excluded_component_images_in_M24_Sylow": 4690
+    },
+    "A3^8": {
+      "connected_rank_upper_bound": 15,
+      "excluded_component_images_in_cover": 99,
+      "full_group_rank_upper_bound": 18
+    },
+    "D6^4": {
+      "excluded_component_images": 7,
+      "total_component_images": 14,
+      "rank16_candidate_central_rank_at_most": 1
+    },
+    "D8^3": {
+      "rank16_candidate_central_rank_at_most": 1
+    }
+  }
+}

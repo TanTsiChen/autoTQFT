@@ -1,0 +1,37 @@
+{
+  "pdf": "results/K5_REPORT.pdf",
+  "sha256": "344c300e62129b2861279491c4a53facaded5fcdb648d4668672fa63571d9f20",
+  "pages_rendered": 18,
+  "pages_visually_inspected": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "layout_issues_found": [],
+  "final_message_characters": 1327,
+  "all_certificate_hashes_current": true,
+  "read_only_inputs_unchanged": true,
+  "full_Niemeier_cases_still_open": 10,
+  "continuation_full_exclusions": [
+    "D12^2",
+    "A17E7",
+    "A15D9"
+  ],
+  "reproduction_scripts_passed": 18,
+  "environment": "instrMCPdev"
+}

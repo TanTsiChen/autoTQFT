@@ -1,0 +1,9 @@
+{
+  "exit_code": 0,
+  "engine": "<home>/autoTQFT-data/work/program-search-20261018/A11/tools/tectonic",
+  "bundle": "<home>/autoTQFT-data/work/program-search-20261018/A11/tools/tex-bundle",
+  "engine_read_only": true,
+  "cache": "results/tectonic-cache",
+  "tex_sha256": "46d754848b5faaa11a376ae2e792c29ed5e9c0a5ed5ba1fe3510038d9a982aed",
+  "pdf_sha256": "344c300e62129b2861279491c4a53facaded5fcdb648d4668672fa63571d9f20"
+}

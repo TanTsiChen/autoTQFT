@@ -1,0 +1,22 @@
+- [x] Identify the 23 open cases from the supplied validity results.
+- [x] Write the early final_message.md with the current status.
+- [x] Retrieve and verify BLS's exact table entries; flag the No. 19 discrepancy.
+- [x] Compute complete outer Sylow profiles and finite supporting bounds.
+- [x] Prove 20 new exclusions and record conservative bounds for all 23 rows.
+- [x] Audit the later central-quotient exclusions; add No. 33's toral-kernel check.
+- [x] Exclude No. 39 using its central quotient and two complementary kernel bounds.
+- [x] Improve the unresolved bounds for Nos. 16 and 25 to 24 and 23 using levels and connected kernels.
+- [x] Verify an explicit rank-15 action in No. 5 on all 32,768 elements.
+- [x] Run the explicitly bounded No. 5 extension search; do not call its negative result an exclusion.
+- [x] Write K6_REPORT.tex with per-case verdicts and exact citations.
+- [x] Resolve rank 16 in Nos. 5, 16, 25: all excluded.
+- [x] Start the continuation and record the certified starting status early.
+- [x] Identify and archive explicit orbifold constructions for the three remaining cases.
+- [x] Prove exact anomaly-free inner rank 15 for No. 5 using triply even codes.
+- [x] Exclude No. 5 completely using all 752 outer classes and the full-anomaly orbifold transfer.
+- [x] Exclude No. 16 using its explicit glue and all 42 outer subgroup classes.
+- [x] Exclude No. 25 using 54 projective profiles, exact Fourier certificates, and full-anomaly orbifold transport.
+- [x] Compute projective constraints and handle the full mixed anomaly through rank-preserving orbifold duality.
+- [x] Reproduce the completed continuation and visually inspect the updated 24-page PDF.
+- [x] Run reproducibility checks in instrMCPdev and update final_message.md.
+- [x] Compile and visually inspect the 18-page PDF; retain exact artifact and input hashes.

@@ -1,0 +1,25 @@
+{
+  "status": "BOUNDED SEARCH ONLY; RANK 16 NOT EXCLUDED",
+  "seed": 905006,
+  "attempted_trials": 160,
+  "ranks_reached": {
+    "13": 43,
+    "14": 34,
+    "15": 83
+  },
+  "best_rank": 15,
+  "best_pauli_basis": [
+    65535,
+    43690,
+    52428,
+    61680,
+    65280,
+    4294901760,
+    2863267840,
+    3435921408,
+    4042260480,
+    4278190080
+  ],
+  "rank15_witness_inner_centralizer_rank": 15,
+  "rank15_witness_self_centralizing": true
+}

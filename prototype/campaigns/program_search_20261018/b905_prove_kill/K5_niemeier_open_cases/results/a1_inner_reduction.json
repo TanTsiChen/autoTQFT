@@ -1,0 +1,53 @@
+{
+  "global_A1_24_verdict": "OPEN",
+  "connected_family_excluded": "All anomaly-free inner elementary groups with central intersection rank at least 3; also any group extendible by central anomaly translations to that family.",
+  "proof": "Such a center contains a weight-4 cocode. Its inner shift orbifold has root system D4^6; the transported action remains connected, where the K5 bound is 15.",
+  "tetrad_representative": 15,
+  "neighbor_code_basis": [
+    9438773,
+    5244259,
+    3146582,
+    591443,
+    329014,
+    197477,
+    38502,
+    21845,
+    13107,
+    3840,
+    240,
+    15
+  ],
+  "neighbor_code_weight_enumerator": {
+    "0": 1,
+    "4": 6,
+    "8": 735,
+    "12": 2612,
+    "16": 735,
+    "20": 6,
+    "24": 1
+  },
+  "six_disjoint_tetrads": [
+    15728640,
+    983040,
+    61440,
+    3840,
+    240,
+    15
+  ],
+  "neighbor_root_system": "D4^6",
+  "neighbor_root_count": 144,
+  "tetrad_neighbor_sextets_exhausted": 10626,
+  "minimum_cocode_weights_independently_checked": 4096,
+  "even_cocode_weight2_subspaces_by_rank": {
+    "0": 1,
+    "1": 276,
+    "2": 2024,
+    "3": 0
+  },
+  "remaining_rank16_connected_constraints": {
+    "center_rank_at_most": 2,
+    "adjoint_image_rank_at_least": 14,
+    "span_of_one_and_supports_dimension_at_least": 10
+  },
+  "caveat": "The remaining adjoint quaternion-support embeddings are not exhaustively classified."
+}

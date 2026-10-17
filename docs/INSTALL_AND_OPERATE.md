@@ -3126,6 +3126,20 @@ command receives no model credentials. Reconnection uses the same remote grants,
 workspace and original jobs. A control failure does not authorize another solve.
 This optional transport adds no scheduling or scientific decision layer.
 
+Remote-access waiting does not require inference. Before starting or resuming
+an ordinary-file role, the persistent research caller reads one directory entry
+through the original file-owner interface. If no complete owner reply arrives,
+the existing caller retains an operational wait and probes again at its configured
+review interval, without creating another model invocation. During a model turn,
+the same absent-reply condition records a local pause and concludes the turn
+directly. Authentication/configuration failures can also make the owner unavailable;
+retain their diagnostics for operator repair rather than assuming every outage is
+transient. No failed operation is automatically replayed. Once access returns,
+the original conversation checks original jobs/files before deciding how to proceed,
+including when a submission or write may have succeeded before its reply was lost.
+Errors returned by a reachable owner, PBS query failures and scientific decisions
+remain separate. Already received scientific products need no new connection.
+
 The operator control command owns transport connection and liveness limits. For
 SSH, configure `ConnectTimeout`, `ServerAliveInterval` and `ServerAliveCountMax`
 in the private command or SSH configuration. These detect unavailable access;

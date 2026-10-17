@@ -10,7 +10,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
-from research_files import remote_call
+from research_files import RemoteControlUnavailable, remote_call
 
 
 class RemoteFileControlTest(unittest.TestCase):
@@ -35,6 +35,66 @@ class RemoteFileControlTest(unittest.TestCase):
         self.call('write', path='code.py', text='print("ordinary file")\n')
         self.assertEqual(self.call('read', path='code.py')['text'], 'print("ordinary file")\n')
         self.assertEqual(list(self.receive.iterdir()), [])
+
+    def test_directory_probe_is_read_only_and_needs_no_execution_pool(self):
+        before = list(self.remote.iterdir())
+        self.assertEqual(self.call('read', path='.', length=1), {'entries': [], 'next_offset': None})
+        self.assertEqual(list(self.remote.iterdir()), before)
+        self.assertFalse((self.root/'unused-pool').exists())
+
+    def test_no_reply_is_distinct_from_an_owner_operation_error(self):
+        with self.assertRaises(RuntimeError) as caught:
+            self.call('read', path='absent.txt')
+        self.assertNotIsInstance(caught.exception, RemoteControlUnavailable)
+        for stdout in ('', '{"result":'):
+            self.config['remote']['command'] = [sys.executable, '-B', '-c',
+                f'import sys;sys.stdout.write({stdout!r});sys.stderr.write("Connection lost");sys.exit(255)']
+            with self.subTest(stdout=stdout), self.assertRaises(RemoteControlUnavailable):
+                self.call('read', path='.', length=1)
+
+    def test_lost_write_reply_is_never_replayed_automatically(self):
+        original = self.config['remote']['command']
+        self.config['remote']['command'] = [sys.executable, '-B', '-c',
+            'import subprocess,sys; '
+            f'subprocess.run({original!r},input=sys.stdin.read(),text=True,capture_output=True,check=True); '
+            'sys.stderr.write("Connection lost after request");sys.exit(255)']
+        with self.assertRaises(RemoteControlUnavailable):
+            self.call('write', path='original.txt', text='created exactly once')
+        self.assertEqual((self.remote/'original.txt').read_text(), 'created exactly once')
+        self.config['remote']['command'] = original
+        self.assertEqual(self.call('read', path='.', length=1)['entries'], ['original.txt'])
+        self.assertEqual(self.call('read', path='original.txt')['text'], 'created exactly once')
+
+    def test_lost_submission_reply_keeps_one_original_command(self):
+        from research_pbs_test import fixture
+        profile = fixture(self.root)
+        owner = Path(self.config['remote']['command'][-1])
+        owner.write_text(json.dumps({'workspace': str(self.remote), 'read_paths': [],
+            'runtime_paths': [sys.prefix, sys.base_prefix], 'python': sys.executable, 'pbs': profile,
+            'environment': {'PATH': '/usr/bin:/bin'}}))
+        (self.remote/'command.py').write_text('from pathlib import Path\n'
+                                             'with Path("executions.txt").open("a") as out: out.write("once\\n")\n')
+        original = self.config['remote']['command']
+        self.config['remote']['command'] = [sys.executable, '-B', '-c',
+            'import subprocess,sys; '
+            f'subprocess.run({original!r},input=sys.stdin.read(),text=True,capture_output=True,check=True); '
+            'sys.stderr.write("Connection lost after submission");sys.exit(255)']
+        with self.assertRaises(RemoteControlUnavailable):
+            self.call('run', name='original', script='command.py', memory_bytes=128*1024**2, threads=1)
+        self.config['remote']['command'] = original
+        deadline = time.monotonic()+15
+        while time.monotonic() < deadline:
+            observed = self.call('job', name='original')
+            if observed['status']=='completed':
+                break
+            time.sleep(.05)
+        else:
+            self.call('job', name='original', stop=True)
+            self.fail('Original command did not complete.')
+        self.assertEqual((self.remote/'executions.txt').read_text(), 'once\n')
+        requests = [json.loads(line) for line in (self.root/'calls.jsonl').read_text().splitlines()]
+        self.assertEqual(sum(row[0]=='qsub' for row in requests), 1)
+        self.assertFalse(any(row[0] in ('qdel', 'qalter') for row in requests))
 
     def test_remote_workspace_alias_preserves_final_original_identity(self):
         alias = self.root/'workspace-alias'

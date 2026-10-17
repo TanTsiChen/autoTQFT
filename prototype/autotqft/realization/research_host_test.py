@@ -546,6 +546,54 @@ os._exit(19)
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.assertEqual(visits, ['numerical-0001', 'numerical-0002', 'comparison-0001', 'feedback-0001'])
 
+    def test_unreachable_owner_waits_without_inference_or_new_attempts(self):
+        self.host.runtime['remote'] = {'workspace': '/shared/example/science', 'read_paths': [],
+                                      'command': ['/operator/remote-control']}
+        root = self.prepare()
+        original = root/'hosts/numerical-0001'
+        research_host.store(original/'native-session.json', {'session_id': 'original-context'})
+        research_host.store(original/'pending.json', {'reason': 'Inspect the original solve after access returns.',
+                                                    'review_at': 1})
+        before = (original/'pending.json').read_bytes()
+        with patch.object(self.host, 'remote_access', return_value='Connection timed out') as probe:
+            for _ in range(4):
+                result = self.host.episode(root, follow=False)
+                self.assertEqual(result['status'], 'research_pending')
+                self.assertEqual(result['host'], str(original))
+                self.assertIn('without inference', result['reason'])
+            self.assertEqual(probe.call_count, 4)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(research_host.attempts(root/'hosts', 'numerical'), [original])
+        self.assertEqual((original/'pending.json').read_bytes(), before)
+        def launch(program, task, run, **options):
+            if run.name.startswith('numerical'):
+                self.assertEqual(options['resume'], original)
+                self.assertIn('Inspect the original solve', options['prompt'])
+            return self.launch(program, task, run, **options)
+        self.host.launch = launch
+        with patch.object(self.host, 'remote_access', return_value=None):
+            self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_access_wait_before_first_turn_has_no_fake_context_or_product(self):
+        self.host.runtime['remote'] = {'workspace': '/shared/example/science', 'read_paths': [],
+                                      'command': ['/operator/remote-control']}
+        root = self.prepare()
+        with patch.object(self.host, 'remote_access', return_value='Connection refused'):
+            result = self.host.episode(root, follow=False)
+        self.assertEqual(result['status'], 'research_pending')
+        self.assertNotIn('host', result)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(research_host.attempts(root/'hosts', 'numerical'), [])
+        self.assertFalse((root/'numerical-report.json').exists())
+
+    def test_committed_delivery_does_not_depend_on_remote_availability(self):
+        root = self.prepare()
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.host.runtime['remote'] = {'workspace': '/shared/example/science'}
+        with patch.object(self.host, 'remote_access', side_effect=AssertionError('Delivery needs no remote login')):
+            self.assertEqual(self.host._files_role(root, 'numerical', [], '')['status'], 'delivered')
+
     def test_pause_note_representation_does_not_block_resumed_report_delivery(self):
         for index, note in enumerate([json.dumps({'reason': {'observation': 'Original job completed',
                                                 'next_action': 'Verify retained output'}, 'review_at': 1}), '{']):

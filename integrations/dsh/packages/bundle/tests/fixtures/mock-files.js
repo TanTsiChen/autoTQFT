@@ -1,5 +1,6 @@
 /** Scripted native host control; not scientific or LLM evidence. */
 import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { appendFileSync } from 'node:fs'
 
 class FileMock extends LlmAdapter {
   step = 0
@@ -19,6 +20,8 @@ class FileMock extends LlmAdapter {
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const completed = results.some(r => r.status === 'completed')
     const priorCalls = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-call'))
+    const accessLoss = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'access-loss'
+    if (accessLoss) appendFileSync(process.env.AUTOTQFT_MOCK_FILES_INFERENCE_COUNT, 'inference\n')
     const working = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'working'
     const resumed = working && priorCalls.some(call => call.name === 'research_pause')
     const timeoutControl = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'pbs-timeout'
@@ -30,7 +33,19 @@ class FileMock extends LlmAdapter {
         throw new Error('The remote scheduler timeout lost the original command evidence')
     }
     let operation, args
-    if (timeoutControl && completed && !timeoutRequested) {
+    if (accessLoss) {
+      if (priorCalls.length === 0) {
+        operation = 'write'; args = { path: 'original.txt', text: 'Original acknowledged only by its file.' }
+      } else if (!priorCalls.some(call => call.name === 'research_read')) {
+        operation = 'read'; args = { path: 'original.txt' }
+      } else if (!priorCalls.some(call => call.name === 'research_write' && JSON.parse(call.arguments).path === 'assessment.md')) {
+        if (!results.some(result => result.text === 'Original acknowledged only by its file.'))
+          throw new Error('Original operation was not reconciled after access recovery')
+        operation = 'write'; args = { path: 'assessment.md', text: 'Original file received once. Scripted control; no scientific claim.' }
+      } else {
+        operation = 'finish'; args = { report: 'assessment.md' }
+      }
+    } else if (timeoutControl && completed && !timeoutRequested) {
       operation = 'write'; args = { path: 'request-scheduler-timeout', text: 'Scripted scheduler fixture only.' }
     } else if (timeoutControl && timeoutRequested && !observed) {
       operation = 'job'; args = { name: 'control' }

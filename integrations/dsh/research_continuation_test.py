@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 import unittest
+from unittest.mock import patch
 
 from autotqft.execution import local
 from autotqft.realization import research_host
@@ -18,6 +19,85 @@ from autotqft.realization import research_host_test
 from autotqft.realization import research_loop, study_handoff
 from autotqft.realization import proposal_check_feedback_test
 from autotqft.realization import proposal_check_program_test
+
+
+class NativeAccessWaitTest(unittest.TestCase):
+    def test_lost_reply_waits_without_inference_and_resumes_original_context(self):
+        fixture = research_host_test.ResearchHostTest()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        science = fixture.root/'remote-science'
+        science.mkdir()
+        owner = fixture.root/'owner.json'
+        owner.write_text(json.dumps({'workspace': str(science), 'read_paths': [],
+            'runtime_paths': [], 'python': sys.executable, 'pool': str(fixture.root/'unused-pool')}))
+        calls, outage, count = (fixture.root/name for name in ('calls.jsonl', 'outage', 'inference.txt'))
+        adapter = research_host.REPO/'integrations/dsh/research_files.py'
+        transport = fixture.root/'transport.py'
+        transport.write_text('''import json,subprocess,sys
+from pathlib import Path
+owner,adapter,calls,outage = map(Path,sys.argv[1:])
+request=sys.stdin.read();value=json.loads(request)
+with calls.open('a') as out: out.write(json.dumps(value)+'\\n')
+if outage.exists():
+    sys.stderr.write('Connection timed out');sys.exit(255)
+result=subprocess.run([sys.executable,'-B',str(adapter),str(owner)],input=request,text=True,capture_output=True)
+if value['operation']=='write' and value['arguments']['path']=='original.txt':
+    assert result.returncode==0,result.stdout
+    outage.touch();sys.stderr.write('Lost reply after writing original');sys.exit(255)
+sys.stdout.write(result.stdout);sys.stderr.write(result.stderr);sys.exit(result.returncode)
+''')
+        runtime = {**fixture.runtime, 'python': sys.executable, 'review_interval_seconds': .01,
+            'remote': {'workspace': str(science), 'read_paths': [],
+                       'command': [sys.executable, '-B', str(transport), str(owner), str(adapter), str(calls), str(outage)]}}
+        host = research_host.Host(runtime)
+        invocations = []
+        native = host.launch_native
+        def launch(program, task, run, **options):
+            invocations.append((run, options.get('resume')))
+            execute = subprocess.run
+            def selected(command, **kwargs):
+                command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+                    '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-files.patch.yml')]
+                kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_FILES_CONTEXT': 'access-loss',
+                                 'AUTOTQFT_MOCK_FILES_INFERENCE_COUNT': str(count)}
+                kwargs['timeout'] = 60
+                return execute(command, **kwargs)
+            with patch.object(research_host.subprocess, 'run', side_effect=selected):
+                return native(program, task, run, **options)
+        host.launch = launch
+        root = host.prepare(fixture.root/'access-episode', fixture.candidate, None, fixture.category)
+        step = lambda: host._files_role(root, 'numerical', [], 'Receive the original file.')
+        state = root/'continuation.json'
+        result = research_host.research_invocation.supervise(step, state, follow=False)
+        self.assertEqual(result['status'], 'research_pending',
+                         {'result': result, 'log': invocations[-1][0].with_suffix('.log').read_text()[-5000:]})
+        self.assertEqual(count.read_text().splitlines(), ['inference'])
+        original = invocations[0][0]
+        self.assertTrue((original/'native-session.json').is_file())
+        raw = (science/'original.txt').read_bytes()
+        # Reconstruct the caller while access is still absent. Its ordinary
+        # timer revisits only the read-only probe, never another model turn.
+        host = research_host.Host(runtime, launch=launch)
+        step = lambda: host._files_role(root, 'numerical', [], 'Receive the original file.')
+        for _ in range(3):
+            result = research_host.research_invocation.supervise(step, state, follow=False)
+            self.assertEqual(result['status'], 'research_pending')
+        self.assertEqual(count.read_text().splitlines(), ['inference'])
+        self.assertEqual(len(invocations), 1)
+        outage.unlink()
+        result = research_host.research_invocation.supervise(step, state, follow=False)
+        self.assertEqual(result['status'], 'delivered', result)
+        self.assertEqual(len(invocations), 2)
+        self.assertEqual(invocations[1][1], original)
+        before = json.loads((original/'native-session.json').read_bytes())
+        after = json.loads((invocations[1][0]/'native-session.json').read_bytes())
+        self.assertEqual(before['session_id'], after['session_id'])
+        requests = [json.loads(line) for line in calls.read_text().splitlines()]
+        self.assertEqual(sum(r['operation']=='write' and r['arguments']['path']=='original.txt' for r in requests), 1)
+        self.assertEqual((science/'original.txt').read_bytes(), raw)
+        self.assertEqual(count.read_text().splitlines(), ['inference']*4)
+        self.assertFalse((fixture.root/'unused-pool').exists())
 
 
 class NativeCheckRecoveryTest(unittest.TestCase):

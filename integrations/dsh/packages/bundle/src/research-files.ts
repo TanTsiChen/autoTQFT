@@ -11,6 +11,8 @@ import { inferenceFailure } from './inference-failure.js'
 export const name = 'autotqft-research-files'
 export const inject = ['tools', 'systemPrompt', 'sessions']
 
+export class RemoteControlUnavailable extends Error {}
+
 // Host authentication is never inherited by generated research code or C.
 export function runtimeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const names = ['PATH', 'LANG', 'LC_ALL', 'SDKROOT', 'CPATH', 'LIBRARY_PATH',
@@ -39,7 +41,10 @@ export async function callFiles(operation: string, args: unknown): Promise<unkno
     child.on('error', reject)
     child.on('close', code => {
       try {
-        const answer = JSON.parse(stdout) as { result?: unknown; error?: string }
+        const answer = JSON.parse(stdout) as { result?: unknown; error?: string; remote_control_unavailable?: boolean }
+        if (answer.remote_control_unavailable === true) {
+          reject(new RemoteControlUnavailable(answer.error)); return
+        }
         if (code !== 0 || answer.error !== undefined) reject(new Error(answer.error ?? stderr))
         else resolve(answer.result)
       } catch (error) { reject(new Error(`File operation failed: ${stderr || String(error)}`)) }
@@ -130,7 +135,24 @@ export function apply(ctx: Context): void {
     name: `research_${tool.operation}`, description: tool.description, parameters: tool.parameters,
     output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
     async execute(args, exec) {
-      const value = await callFiles(tool.operation, args)
+      let value: unknown
+      try { value = await callFiles(tool.operation, args) }
+      catch (error) {
+        if (!(error instanceof RemoteControlUnavailable)) throw error
+        // Do not ask the model to repeatedly diagnose an unavailable file
+        // owner. No operation is replayed, especially a possibly accepted run.
+        // Its original arguments remain in the native conversation.
+        const pending = await callFiles('pause', {
+          reason: `Remote control failed during research_${tool.operation}. ${error.message} `
+            + 'On access recovery inspect original jobs/files before deciding whether to retry the operation.',
+        }) as { reason: string; review_at: number }
+        if (!returned) {
+          writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'pending.json'), JSON.stringify(pending) + '\n', { flag: 'wx' })
+          returned = true
+        }
+        exec.concludeTurn()
+        return JSON.stringify({ status: 'research_pending', ...pending })
+      }
       if (tool.operation === 'finish' || tool.operation === 'pause') {
         if (returned) throw new Error('This invocation has already returned control.')
         returned = true

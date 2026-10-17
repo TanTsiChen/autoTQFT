@@ -167,3 +167,67 @@ independent receiving scripts, source bindings and qualified-runtime locators.
 It reuses the existing environment. Temporary check directories were cleaned by
 their runners; no large historical state, environment or execution owner was
 copied or retired. Private runtime/account/site configuration stays outside Git.
+
+## Independent full-chain receiving
+
+The scoped delivery passes independent full-chain receiving at handoff head
+`d96d3ef2584830bd0a8f41ef6c6b3e14a6b61f51`, against main
+`59c6c2238b5452f933dd292b0dbbc9970d113c8c`. No additional scientific
+implementation change is requested. The
+[receiving review](https://github.com/TanTsiChen/autoTQFT/issues/339#issuecomment-6228880050)
+records acceptance and its limits. Publication and merge remain separate.
+
+Executable AST comparison confirms that the production changes in
+`vectors.py` and `translations.py` are docstrings only. All 35 frozen
+scientific source files used by the real-agent control match `0962609e5`.
+The receiver inspected the complete retained trajectory: 39 tool calls and
+39 results, three research commands, actual reading of both changed ED notes,
+and a completed assessment. No expected momenta, target multiplicity or recovery
+recipe was supplied; the complete reference remained outside the research grants.
+
+The receiver submitted the fixed source, unchanged small inputs and actual
+agent-generated arrays through native remote PBS. The original job completed
+with exit 0 on the selected compute host. All 41 affected translation/modular
+controls passed without skips in 4.199 seconds. Independent receiving found:
+
+| Actual generated evidence | Independent remote result |
+| --- | ---: |
+| Recovered dimension | 17 |
+| Projector difference from complete small ED | 6.47e-13 |
+| Maximum H residual | 3.97e-14 |
+| Maximum direct translation residual | 8.54e-15 |
+| Maximum independent total-spin residual | 5.75e-13 |
+
+The physical-rotation and explicit magnetic-partner controls also pass.
+This remote run independently checks the numerical owner's actual agent outputs;
+it is distinct from the disclosed local real-agent control and is not new
+inference or a production-size performance qualification.
+
+The original historical two-layer kagome episode has a different physical
+subject from the one-layer control. Their results were not combined. Its
+numerical report, comparison and lattice proposer decision reopen on the
+handoff head with inference prohibited: the result is `feedback_ready`,
+with the original action `study`. The comparison explicitly supersedes the
+rounded boundary labels with their validation and corrected closure records.
+The lattice proposer retains both corrections and selects a consequential
+energy/accuracy question: do the wider trial state's momentum components
+correspond to comparably low singlets or separated-energy admixtures?
+
+The actual next numerical question matches that decision, retains unrestricted
+physical conditions and spinful competition, and supplies no target category
+answers or assumed ground-manifold rank. Ninety selected original input, source
+and scientific-product files remain byte-identical. The running third episode
+was not restarted or changed.
+
+This receiving combines the new general-role retained-state experiment,
+independent remote computation, and the original consequential comparison and
+lattice proposer trajectory. No new comparison/feedback inference was launched
+for the small control. Neither symmetry completion nor these tests establish
+full low-state coverage, a topological phase, whole-phase E2E or release #136.
+The existing projection/residual tools suffice; no classifier, mandatory
+threshold, automatic window expansion or controller is added.
+
+Issue #339 remains open through publication and independent PR review.
+Numerical #340/#328 and the separate shared-host repairs keep their existing
+ownership. Original arrays and private execution records remain with their
+owners; no large state, environment or active execution owner was copied.

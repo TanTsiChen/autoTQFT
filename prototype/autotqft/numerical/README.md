@@ -88,6 +88,7 @@ just to complete an irrelevant requested window.
 | Native finite MPO directly from an interpreted physical model | `hamiltonian.mpo` |
 | One native finite-DMRG run with explicit initial state and optional reference MPS | `mps.solve` |
 | Native state storage, overlap, regional entropy and cut preparation | `mps` |
+| Optional lower-workspace centered MPS energy variance, using complete native Hamiltonian terms | `mps_moments.variance` |
 | Shared ordinary-translation orbits, explicit momentum blocks and physical expansion/compression | `Hamiltonian.translations(...).sector(momenta)` |
 | One explicit standard Hermitian solve, with optional retained initial columns | `ed.solve` |
 | Selected-method ED workspace, without constructing H or loading the native solver | `ed.solver_workspace_bytes` |

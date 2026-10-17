@@ -531,7 +531,8 @@ def _real_storage(operator):
                mps_unit_cell_width=operator.unit_cell_width)
 
 
-def mpo(model, *, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_TOLERANCE):
+def mpo(model, *, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_TOLERANCE,
+        return_terms=False):
     """Build a native finite TeNPy MPOModel for the current Hermitian methods.
 
     This does not construct ED action, enumerate its basis or prove its global
@@ -552,6 +553,12 @@ def mpo(model, *, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_
     lattice. Obtain physical geometry, boundary conditions and regions from
     the input model.geometry and ProductBasis. Physical periodic couplings
     remain in H_MPO even though its tensor chain has finite open ends.
+
+    With return_terms=True, return (native_model, native_TermList). The terms
+    come from the same charge-homogeneous, JW-complete native containers used
+    to build this MPO; they need no second compilation or JW insertion. Their
+    operator names refer to native_model.H_MPO.sites. This optional small output
+    supports local-product measurements; it does not expand the Hilbert space.
     """
     from tenpy.linalg import np_conserved as npc
     from tenpy.networks.site import Site
@@ -604,4 +611,7 @@ def mpo(model, *, charges=None, moduli=None, hermiticity_tolerance=CONSTRUCTION_
     # Its one artificial unit cell is not a cylinder ring of width L. TeNPy's
     # None convention leaves that undefined instead of imposing its ring cap.
     lattice.N_sites_per_ring = None
-    return MPOModel(lattice, _real_storage(graph.build_MPO()))
+    native = MPOModel(lattice, _real_storage(graph.build_MPO()))
+    if return_terms:
+        return native, onsite.to_TermList() + couplings.to_TermList()
+    return native

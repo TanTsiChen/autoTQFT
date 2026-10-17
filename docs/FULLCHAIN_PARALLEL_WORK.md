@@ -255,6 +255,14 @@ and the unexercised native-solver, MPS and remote-execution scopes.
 
 ### Shared host adapter changes
 
+All three sessions use the same
+[PBS submission owner](../prototype/autotqft/execution/PBS.md#project-wide-submission-boundary).
+Full-chain coordinates shared execution changes and concurrent-caller receiving;
+theory and numerical owners qualify their own commands, environments and host
+grants through that entry. Any session may implement the agreed shared change,
+with one editing owner. Do not build per-domain cluster managers, node locks or
+independent retry policies. Common execution does not merge scientific roles.
+
 Use the useful qualified DSH services through explicit domain bindings; current
 Worker, program and Session packaging is not a required successor interface.
 Scientific operations, necessary domain research state and independently usable

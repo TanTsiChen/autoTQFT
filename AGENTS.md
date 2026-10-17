@@ -377,6 +377,13 @@ watcher state, caches, and checkpoints have no standalone scientific authority.
 
 ## Environment
 
+Theory, lattice/full-chain and numerical callers share the
+[PBS submission owner](prototype/autotqft/execution/PBS.md#project-wide-submission-boundary).
+Keep site configuration and allocation/recovery semantics common; separate
+scientific environments and host grants do not justify domain-specific cluster
+managers. An idle observation is not atomic admission. Qualify concurrency at
+the shared scheduler boundary without adding a second scheduler in the project.
+
 Follow [Install and operate](docs/INSTALL_AND_OPERATE.md). Typical setup:
 
 ```sh

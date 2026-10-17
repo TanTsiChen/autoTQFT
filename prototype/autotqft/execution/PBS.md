@@ -8,14 +8,53 @@ experiments, copy scientific data or implement a second scheduler. Its interface
 does not depend on a particular cluster, model or agent host. Multi-node MPI
 solves and Torque compatibility are not qualified by this backend.
 
-The same interface serves theory and numerical work. A caller can submit an
-existing exact pentagon/hexagon verifier or an ED/DMRG command with its own
+The same interface serves theory, lattice/full-chain and numerical work. A
+caller can submit an existing exact pentagon/hexagon verifier or an ED/DMRG command with its own
 qualified environment and resource estimate. Mathematical runtime adapters,
 proof formats and numerical state formats remain with their scientific owners.
 Read a retained scientific result to determine its meaning; neither a PBS exit
 code nor a log line substitutes for that result. Explicit runtime settings such
 as Julia threads or worker counts belong to the command and must fit its CPU
 request; BLAS environment settings alone do not configure every runtime.
+
+## Project-wide submission boundary
+
+`autotqft.execution.pbs` is the shared owner of PBS command submission, native
+placement requests, job identity, inspection, adjustment, cancellation and
+execution receipts. All scientific roles and direct callers use this owner;
+host integrations expose it without implementing another PBS client or
+per-domain admission/recovery policy. This is one implementation and one native
+scheduler authority per allocation, not a new central agent or project daemon.
+
+Scientific callers supply the command, working directory, selected environment,
+required resources and authorized destination. They own workload estimates,
+method choices and interpretation of results. The common operator configuration
+owns site routes, destination grants and qualified placement rules. Theory and
+numerical environment setup and physical-host assignments remain separate;
+separate profiles do not justify separate submission mechanisms. Shared
+execution does not grant access to another role's scientific inputs or outputs.
+
+An idle-host observation is a snapshot, not a resource acquisition. Concurrent
+callers can both observe idle and submit; the qualified PBS allocation must
+prevent incompatible commands from running together. Apply the same native
+whole-host placement or equivalent shared-resource reservation to every caller
+using that allocation, across queues and CPU pools on the physical host.
+Represent predicted demand, any larger scheduling reservation, actual thread
+settings and observed use distinctly. Do not inflate scientific cost estimates
+to encode isolation, or maintain per-agent host locks and reservation ledgers.
+PBS owns waiting and release; access recovery inspects the original accepted
+job rather than submitting a replacement after a lost reply.
+
+The shared command owner is implemented. Uniform concurrent-admission receiving
+across the actual destinations remains under issue #246. Theory's qualified
+[ordinary reservation](../../../docs/reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
+is site evidence, not automatic qualification of every numerical destination.
+Acceptance uses two independent callers through this common entry, with distinct
+environments/workspaces, submitting harmless commands concurrently to the same
+physical host. Check nonoverlapping execution, release and subsequent progress,
+including different vnodes/CPU pools and original-job reconnection after client
+loss. Separate theory/numerical destination grants remain enforced. Processes
+outside PBS and OS resource caps retain their separate site-level boundaries.
 
 Local execution remains the default. Loading or merely having a private cluster
 profile does not route calculations to PBS. The research caller explicitly

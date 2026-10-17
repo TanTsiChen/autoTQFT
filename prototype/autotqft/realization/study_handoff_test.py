@@ -14,6 +14,8 @@ import json
 import math
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -3076,6 +3078,18 @@ class EpisodeHandoffTest(unittest.TestCase):
         inspected = research_loop.inspect_step(old)
         self.assertTrue(inspected["can_continue_after_numerics"])
         self.assertEqual(inspected["stages"]["target-comparison"]["status"], "not_frozen")
+        self.assertIn('error_message', inspected['stages']['target-comparison'])
+        def failed_preparation(*args, **kwargs):
+            subprocess.run([sys.executable, '-c',
+                "import sys;sys.stderr.write('comparison input staging failed');sys.exit(19)"],
+                capture_output=True, check=True)
+        with patch.object(handoff, 'prepare_comparison_task', side_effect=failed_preparation):
+            failed = research_loop.continue_completed_step(self.root/'preparation-failed', step=old,
+                launch=lambda *_: self.fail('Failed preparation cannot launch a role.'))
+        self.assertEqual(failed['status'], 'stage_incomplete')
+        self.assertEqual(failed['exit_code'], 19)
+        self.assertEqual(failed['error_message'], 'comparison input staging failed')
+        self.assertEqual({p: fixture_file(p).read_bytes() for p in before}, before)
         calls = []
         second = research_loop.continue_completed_step(self.root / "second", step=old,
             launch=self.loop_launcher([], calls, initial=True, failure="lattice-proposal"))

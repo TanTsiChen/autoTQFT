@@ -12,6 +12,7 @@ import logging
 import math
 import os
 from pathlib import Path
+import subprocess
 import time
 
 
@@ -19,6 +20,33 @@ import time
 # Only supervise() may revisit research_pending at its declared review time.
 INCOMPLETE = frozenset({'stage_incomplete', 'host_interrupted', 'host_unavailable',
                         'host_active', 'research_pending'})
+
+
+def failure_details(error):
+    """Bounded diagnosis for private receiving records, without argv/env/stdout.
+
+    Native stderr and validation messages may contain private operational facts;
+    publication still requires a reviewed summary. These facts neither classify
+    retryability nor determine whether an uncertain remote action took effect.
+    """
+    result = {'error_type': type(error).__name__}
+    detail = getattr(error, 'stderr', None)
+    if isinstance(error, subprocess.CalledProcessError):
+        result['exit_code'] = error.returncode
+        fallback = 'Command failed; inspect the original operation and its retained output.'
+    elif isinstance(error, subprocess.TimeoutExpired):
+        result['timeout_seconds'] = error.timeout
+        fallback = 'Operation timed out; its remote effects may be unknown. Inspect original work before re-entry.'
+    elif isinstance(error, OSError):
+        if error.errno is not None:
+            result['errno'] = error.errno
+        fallback = error.strerror or type(error).__name__
+    else:
+        fallback = str(error) or type(error).__name__
+    if isinstance(detail, bytes):
+        detail = detail[-16000:].decode('utf-8', errors='replace')
+    result['error_message'] = (detail if isinstance(detail, str) and detail.strip() else fallback)[-4000:]
+    return result
 
 
 def check_invocation_root(run_root, *, context, extra_outputs=()):
@@ -91,19 +119,19 @@ def invoke(run, launch, read, review_seconds=300):
     except KeyboardInterrupt:
         code = 130
     except OSError as exc:
-        code, launch_error = None, type(exc).__name__
+        code, launch_error = None, failure_details(exc)
     error = None
     try:
         delivery = read()
     except (OSError, ValueError, KeyError) as exc:
-        delivery, error = None, type(exc).__name__
+        delivery, error = None, failure_details(exc)
     outcome = returned(run, code, review_seconds, delivered=delivery is not None)
     if error is not None:
         outcome = {'status': 'host_interrupted' if outcome['status'] == 'host_interrupted'
                    else 'stage_incomplete', 'host': str(run), 'launch_returncode': code,
-                   'error_type': error}
+                   **error}
     if launch_error is not None:
-        outcome['launch_error_type'] = launch_error
+        outcome.update(('launch_' + key, value) for key, value in launch_error.items())
     if code != 0 or error is not None:
         logging.getLogger(__name__).warning(
             'Research invocation %s: returncode=%s, delivery_available=%s, disposition=%s',
@@ -225,7 +253,7 @@ def supervise(step, state_path, *, follow=True, max_inference_retries=5,
         except Exception as exc:
             # Preserve the original exception for diagnosis. A failed caller
             # is not still waiting, and no automatic scientific retry follows.
-            result = {'status': 'stage_incomplete', 'error_type': type(exc).__name__,
+            result = {'status': 'stage_incomplete', **failure_details(exc),
                       'next_action': 'Inspect the caller failure, then resume original research.'}
             raise
         finally:

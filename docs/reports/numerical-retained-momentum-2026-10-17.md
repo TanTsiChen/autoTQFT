@@ -77,11 +77,93 @@ unresolved wider-state accuracy, and does not infer eigenstate degeneracy from
 translated trial rays. This is text/evidence receiving, not a fresh independent
 large-state contraction. Original arrays remain at their owners.
 
-## Remaining receiving
+## Real-agent retained-state control
 
-A general-role retained-state research control on the changed notes is still
-needed before claiming improved agent use. It must make its own applicability,
-label and further-calculation decisions without expected momenta or target rank.
-Independent receiving of that new result and affected downstream use remain
-separate from the passing deterministic controls. Issue #339 stays open until
-the scoped receiving is complete; #328/#340 and release #136 are unaffected.
+Scientific source: `0962609e5f28f3201638e45cc8ca8c7cb422d68d`, clean at
+launch. The actual common research host received the changed scientific notes,
+an anonymized physical lattice contract and 16 retained energy columns. The
+question asked what symmetry and spectral information the supplied evidence
+supports, and whether further calculation would be useful. It supplied no
+expected momenta, manifold rank, target category or recovery recipe. Developer
+tests, complete reference spectra and earlier answers were outside its grants.
+
+The input was one disjoint physical layer of the historical Hamiltonian on a
+2-by-2 periodic cell: 12 spins, with computational zero magnetization and
+dimension 924. New full small ED supplied the developer reference; arbitrary
+complex rotations within degenerate levels and truncation to 16 columns supplied
+the research input. This is a newly generated control, not a claim to have
+recontracted the original remote large states. After the remote readiness probe
+timed out, this lightweight control used local execution; its original retained
+archive was about 0.25 MB.
+
+The agent read the common role and ED notes, then made its own calculations:
+
+- It found accurate original energy eigenpairs, while 11 individual columns
+  lacked joint momentum labels. Complete degenerate triples were closed; the
+  boundary pair leaked by about 0.533 and 0.552 under the two translations.
+- It used existing momentum coordinates, independently checked against finite
+  group projection, to recover a 17-dimensional span. The two boundary columns
+  generated three characters at the same energy, approximately -5.098599938785.
+  It rechecked weights, norms, H and both translation generators, without an
+  additional Hamiltonian eigensolve.
+- It chose a useful small follow-up: physical threefold rotation and total-spin
+  measurements, including explicit magnetic partners. Its report distinguished
+  momentum-star multiplicity from magnetic degeneracy, and microscopic rotation
+  eigenvalues from modular data.
+- It delivered finite labels and measured level differences, preserved missing
+  lowest-state/exterior-gap evidence, and stopped the supplied symmetry inquiry.
+  It described a targeted spectrum audit if a later question needs that coverage;
+  it did not automatically enlarge the requested window or claim a phase verdict.
+
+Independent receiving of the actual generated arrays used complete small SciPy
+diagonalization, direct computational-basis translations and separate local-Pauli
+total-spin contractions:
+
+| Check | Observed result |
+| --- | ---: |
+| Recovered span dimension | 17 |
+| Projector difference from the complete-ED reference | 9.07e-13 |
+| Maximum H eigenray residual | 3.98e-14 |
+| Maximum direct translation residual | 8.54e-15 |
+| Maximum total-spin residual | 5.76e-13 |
+| Full selected-H commutator with the chosen threefold rotation | 0 |
+| Maximum H residual of additional magnetic partners | 6.54e-14 |
+
+The main measurement took 1.67 seconds and about 124 MB peak RSS; the symmetry
+follow-up took 0.63 seconds and about 112 MB. These are small-control execution
+measurements, not scaling claims. There were three successful scientific/script
+commands including text summarization, plus a separate runtime preflight.
+The completed report reopened through the ordinary host reader without another
+inference launch; its selected records and relative links were checked. Original
+inputs and frozen scientific source remained unchanged.
+
+Retained assessment SHA256:
+`ad6c6d5fdd2e914c11c5548e20ea253148df9f25d421500481272b208f2b11ca`.
+Generated measurement SHA256:
+`834f5d486232c6f9283023195f6586d2ad5179fa3e5acc198bbe3ed05e4b1ff2`.
+Recovered-state SHA256:
+`96259d1f5476d3524ad89c3462b7811ca8c6b750bb43a471da6e396fad90cd56`.
+
+## Handoff and remaining boundary
+
+The numerical repair and its scoped real-agent qualification are complete.
+The implementation remains the existing standard mathematics: only function
+help, on-demand notes and regression controls changed. The 41 numerical tests,
+bounded common gate and current-source TypeScript build passed. No C, recovery,
+solver, physical-acceptance threshold or report schema changed.
+
+Full-chain should independently receive the new scoped report and confirm that
+affected comparison/feedback retains corrected labels and their accuracy/coverage
+meaning. Issue #339 remains open for that receiving, rather than equating this
+control with whole-phase E2E or release qualification. The original comparison
+text was checked above; this is not a claim to have rerun its full episode.
+Numerical can next proceed with the distinct #340/#328 preparation questions;
+shared-host #335/#337/#338 and physical-path #293 retain their agreed owners and
+acceptance criteria. Release #136 is unaffected.
+
+The local handoff retains the input contract, small state archives, generated
+scripts and measurements, complete agent trajectory, execution observations,
+independent receiving scripts, source bindings and qualified-runtime locators.
+It reuses the existing environment. Temporary check directories were cleaned by
+their runners; no large historical state, environment or execution owner was
+copied or retired. Private runtime/account/site configuration stays outside Git.

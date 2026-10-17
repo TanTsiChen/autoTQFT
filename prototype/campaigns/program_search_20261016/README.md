@@ -83,6 +83,12 @@ file on Lean v4.28. The local check needed one patch: Mathlib's `TFAE` indices b
     AGL(1,q) and Frobenius groups with abelian kernel and complement;
   - A419 whenever G/Z(G) is metabelian.
 - Still open: `a419_group`, for all finite groups. It is the only `sorry`.
+- Novelty of the metabelian theorem: **not new**. It follows from classical results.
+  Gallagher (Math. Z. 118, 1970) proves k(G) ≥ k(N)/|G:N|. Take N = G′, which is abelian, so
+  k(G) ≥ |G′|/m, and k(G) ≥ k(G/G′) = m, where m = |G:G′|. Hence |G| ≤ k(G)³. The literature
+  also has k(G) > |G|^(1/(2^d − 1)) for solvable groups of derived length d (Israel J. Math.,
+  doi:10.1007/BF02776026), which gives k > |G|^(1/3) when d = 2. What is new here is only the
+  Lean proof.
 
 **Main-workflow independent check** (`independent_check/classcount.py`, its own conjugacy
 counter): A5 1.02, A6 0.98, A7 0.98, M11 1.00, M22 1.182. The workflow also checked the

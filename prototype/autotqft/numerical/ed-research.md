@@ -40,6 +40,23 @@ energy ordering and the relevant unexamined sectors, not just each block's
 requested count. Do not rerun an irrelevant final level solely to make a native
 completion flag positive.
 
+## Symmetry labels of retained states
+
+A solver can return arbitrary combinations inside a degenerate eigenspace. A
+retained window may contain only part of that space. The phase of an expectation
+value or projected translation is then not necessarily a momentum: rounding it
+to the nearest allowed phase does not establish a quantum number. Check the
+actual symmetry action, using the [retained-vector operations](ed-operations.md#translation-analysis-of-retained-columns).
+Subspace closure and each proposed eigenray's residual answer different questions;
+a closed frame need not consist of symmetry eigenrays.
+
+Leave unsupported labels unresolved. Existing symmetry projections can sometimes
+extract useful partners from retained vectors without a new eigensolve. Check
+their weights, norms and Hamiltonian residuals after normalization. They recover
+only components present in those vectors, not all missing low states. A symmetry
+label, orthogonality or equal variational mean energies does not establish
+eigenstate degeneracy or low-energy coverage.
+
 ## Sizes, topology and boundaries
 
 Preserve the bulk interactions, local spaces and intended density when changing

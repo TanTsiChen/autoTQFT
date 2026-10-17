@@ -83,6 +83,20 @@ class InvocationTest(unittest.TestCase):
         self.assertEqual(invocation.supervise(step, state)['status'], 'delivered')
         self.assertGreaterEqual(visits[0], deadline)
 
+    def test_access_failure_is_not_an_agent_selected_research_pause(self):
+        run = self.root/'access'; run.mkdir()
+        failure = {'operation': 'run', 'error': 'Lost submission reply', 'observed_at': 1000}
+        (run/'access-failure.json').write_text(json.dumps(failure))
+        # Even a concurrent long scientific pause cannot hide lost access.
+        (run/'pending.json').write_text(json.dumps({'reason': 'Later review', 'review_at': 8200}))
+        with patch.object(invocation.time, 'time', return_value=1000):
+            outcome = invocation.returned(run, 0, review_seconds=7200)
+        self.assertEqual(outcome['wait_for'], 'remote_access')
+        self.assertEqual(outcome['review_at'], 1030)
+        self.assertEqual(outcome['control_error'], failure)
+        self.assertEqual(invocation.returned(run, 0, delivered=True)['status'], 'delivered')
+        self.assertEqual(invocation.returned(run, 130)['status'], 'host_interrupted')
+
     def test_distinct_review_intervals_survive_a_real_caller_restart(self):
         state = self.root/'continuation.json'
         visits = self.root/'visits.jsonl'

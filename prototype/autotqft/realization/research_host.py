@@ -89,7 +89,8 @@ def worker_context(previous):
 def file_context(previous):
     """A native turn or tool handoff commits context; a startup signal does not."""
     for run in reversed(previous):
-        if (run / 'native-session.json').exists() or (run / 'pending.json').exists():
+        if any((run / name).exists() for name in
+               ('native-session.json', 'pending.json', 'access-failure.json')):
             return run
         terminal = run / 'turn.json'
         # The signal observer is installed before session creation. Other
@@ -246,6 +247,7 @@ class Host:
             # A pause can outlive a caller that exits before checkpointing.
             # Honor the latest committed time before launching another model.
             if (pending is not None and handoff.parent == context
+                    and not (context / 'access-failure.json').exists()
                     and 'attention_error' not in pending and pending['review_at'] > time.time()):
                 return {'status': 'research_pending', 'host': str(context), 'stage': role, **pending}
             run = next_attempt(hosts, role, previous)
@@ -268,12 +270,9 @@ class Host:
                     # No new invocation, conversation or scientific request.
                     # Retain the original pause/context; the same caller probes
                     # again at its operational interval without invoking a model.
-                    return {'status': 'research_pending', 'stage': role, 'inference_attempted': False,
-                            **({'host': str(context)} if context is not None else {}),
-                            'review_at': time.time() + self.review_seconds,
-                            'reason': 'Remote file access is unavailable. Waiting without inference; '
-                                      'restore access, then inspect original jobs before new work.',
-                            'control_error': unavailable}
+                    return {**research_invocation.access_wait(unavailable),
+                            'stage': role, 'inference_attempted': False,
+                            **({'host': str(context)} if context is not None else {})}
             if pending is not None:
                 # Same-role notes, not scientific authority or another role's
                 # target-aware context. Original jobs/output remain the source.
@@ -289,6 +288,8 @@ class Host:
                        'with the next review interval and its reason. Choose the interval from the observed '
                        'stage, progress rate and next decision or possible intervention; review unfamiliar '
                        'initialization sooner. The host interval is a fallback, not a fixed cadence. '
+                       'Remote-access failures are handled by the runtime with fixed-cadence probes '
+                       'without inference. Do not schedule network recovery with research_pause. '
                        'For persistent PBS waiting, inspect the scheduler reason and use research_site to '
                        'review authorized destinations rather than only increasing the interval. '
                        'Distinguish temporary contention from placement/configuration problems. '

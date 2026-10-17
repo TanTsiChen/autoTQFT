@@ -37,7 +37,9 @@ class FileMock extends LlmAdapter {
     }
     let operation, args
     if (accessLoss) {
-      if (priorCalls.length === 0) {
+      if (process.env.AUTOTQFT_MOCK_FILES_EARLIER_PAUSE === '1') {
+        operation = 'pause'; args = { reason: 'Earlier access outage; waiting two hours.', review_after_seconds: 7200 }
+      } else if (!priorCalls.some(call => call.name === 'research_write' && JSON.parse(call.arguments).path === 'original.txt')) {
         operation = 'write'; args = { path: 'original.txt', text: 'Original acknowledged only by its file.' }
       } else if (!priorCalls.some(call => call.name === 'research_read')) {
         operation = 'read'; args = { path: 'original.txt' }

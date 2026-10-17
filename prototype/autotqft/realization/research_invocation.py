@@ -20,6 +20,19 @@ import time
 INCOMPLETE = frozenset({'stage_incomplete', 'host_interrupted', 'host_unavailable',
                         'host_active', 'research_pending'})
 
+# Access is an operational precondition, not an agent-selected review interval.
+# Keep a fixed short cadence; inference failures have their own bounded policy.
+ACCESS_RETRY_SECONDS = 30
+
+
+def access_wait(error):
+    """Schedule a read-only access observation, never a replay of an operation."""
+    return {'status': 'research_pending', 'wait_for': 'remote_access',
+            'review_at': time.time() + ACCESS_RETRY_SECONDS,
+            'reason': 'Remote file access is unavailable. Waiting without inference; '
+                      'on recovery inspect original jobs/files before new work.',
+            'control_error': error}
+
 
 def check_invocation_root(run_root, *, context, extra_outputs=()):
     """Keep recovery outputs outside the original invocation and its parents."""
@@ -132,6 +145,11 @@ def returned(run, code, review_seconds=300, *, delivered=False):
         return {**result, 'status': 'host_interrupted'}
     if delivered:
         return {**result, 'status': 'delivered'}
+    access = run / 'access-failure.json'
+    if access.is_file():
+        # The adapter records an operational failure, not research_pause. The
+        # caller chooses the next probe time; no model-provided delay is read.
+        return {**result, **access_wait(json.loads(access.read_bytes()))}
     if (run / 'pending.json').is_file():
         return {'status': 'research_pending', 'host': str(run),
                 **read_pause(run / 'pending.json', review_seconds)}

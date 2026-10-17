@@ -3129,16 +3129,31 @@ This optional transport adds no scheduling or scientific decision layer.
 Remote-access waiting does not require inference. Before starting or resuming
 an ordinary-file role, the persistent research caller reads one directory entry
 through the original file-owner interface. If no complete owner reply arrives,
-the existing caller retains an operational wait and probes again at its configured
-review interval, without creating another model invocation. During a model turn,
-the same absent-reply condition records a local pause and concludes the turn
-directly. Authentication/configuration failures can also make the owner unavailable;
+the existing caller retains an operational wait and probes again after 30 seconds,
+without creating another model invocation. This fixed access cadence does not
+grow with failures or use the agent's scientific review interval. During a model
+turn, the same absent-reply condition writes `access-failure.json` with the
+operation and original diagnostic, then concludes the turn directly. It does
+not call `research_pause` or create its `pending.json`. The caller interprets
+that access handoff, including after restart; it owns the next probe time.
+Authentication/configuration failures can also make the owner unavailable;
 retain their diagnostics for operator repair rather than assuming every outage is
 transient. No failed operation is automatically replayed. Once access returns,
 the original conversation checks original jobs/files before deciding how to proceed,
 including when a submission or write may have succeeded before its reply was lost.
 Errors returned by a reachable owner, PBS query failures and scientific decisions
 remain separate. Already received scientific products need no new connection.
+
+An older invocation may have an untyped `pending.json` whose reason describes
+an outage. Do not infer execution authority from that prose, rewrite the original,
+or shorten every scientific pause. An operator can receive a specifically
+diagnosed old pause through the existing direct `--resume-run` entry below,
+after stopping its old caller at an idle boundary and obtaining exclusive
+ownership. Keep the original grants, conversation, workspace and jobs, use a
+fresh invocation directory, and return its disposition to the same caller's
+checkpoint before further supervision. New access failures then use the
+operational handoff. Do not relaunch the campaign's preparation script as a new
+inquiry or leave a second sleeping caller able to resume independently.
 
 The operator control command owns transport connection and liveness limits. For
 SSH, configure `ConnectTimeout`, `ServerAliveInterval` and `ServerAliveCountMax`
@@ -3165,7 +3180,7 @@ return without `finish` is not scientific delivery. A pending return names the
 next attention time even when no numerical output has changed. Stopping the
 inference host does not stop an accepted calculation.
 
-The agent chooses the attention interval using actual execution stage, recent
+For scientific review, the agent chooses the attention interval using actual execution stage, recent
 progress duration and the next possible decision or intervention. Review new
 initialization sooner; stable long iterations can justify a longer interval.
 Save the reason with the latest observation, original job/output references and
@@ -3173,6 +3188,8 @@ next action in the existing pause record. The next invocation receives that
 same-role handoff and checks original jobs and changed output first; full notes
 and method help remain available on demand. There is no automatic stage
 classifier, walltime stop or numerical accuracy change in this mechanism.
+Network-access waiting is not a scientific review decision and must not be
+scheduled with `research_pause`.
 
 The file host also continues the same native DSH conversation after an ordinary
 pause, plain return or recoverable inference failure. Each invocation keeps a

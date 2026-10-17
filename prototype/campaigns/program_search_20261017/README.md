@@ -1,4 +1,4 @@
-# Modular ρ–σ law (A619): an AI-proposed conjecture and its refutation (program search rounds 6–7, 2026-10-17)
+# Modular ρ–σ law (A619): an AI-proposed conjecture, its refutation and correction (program search rounds 6–8, 2026-10-17)
 
 These are inert, claim-scoped copies of the records of a two-thread search for a flagship conjecture
 about TQFTs. The search ran gpt-6-astra at maximum reasoning effort through `codex exec`.
@@ -54,9 +54,29 @@ ratios tending to 3, so no coefficient below 3 works for integral modular catego
   centralizer character tables, computed by Burnside's method, for three diagonal groups of
   orders 546, 3822 and 200. In every case the D(G) dimension set equals the class-size set.
 
-**Corrected form (A619′, under decision in round 8).** |ρ(C)| ≤ 3σ(C) − 1 for non-pointed
-integral modular C. The coefficient 3 is forced. For untwisted doubles of metanilpotent groups
-it follows from Casolo–Dolfi's |ρ*| < 3σ*.
+## A619′: the corrected law (round 8 decision, `round8_A619P_decision/`): **PROVED-IN-CASES, open in general**
+
+**Conjecture A619′.** Every NON-POINTED integral modular category satisfies |ρ(C)| ≤ 3σ(C) − 1.
+Pointed categories must be excluded: for D(C2), |ρ| = σ = 0. The coefficient 3 is forced by the
+Casolo–Dolfi doubles. Equality holds for D(S3).
+
+- **Doubles.** Valid class-size bounds |ρ*| ≤ 3σ* − 1 carry over to twisted doubles and to
+  centres of group-theoretical categories.
+  - The metanilpotent case is unconditional, from Casolo–Dolfi.
+  - The all-group case relies on Bettio's class-size theorem (J. Algebra), which has a 2026
+    corrigendum. Its corrected scope could not be retrieved, so the general double case is
+    stated as conditional.
+- **Passes:**
+  - standard integral Tambara–Yamagami examples;
+  - Nikshych's 4p² Hopf-algebra centres;
+  - SU(3)_3, which a cyclotomic-norm argument shows is the only non-pointed integral SU(N)_k,
+    together with its Galois conjugates;
+  - every non-pointed integral modular category of global dimension below 900.
+- **Main-workflow check** (`independent_check/a619p_small.py`, own Burnside character tables).
+  The bound holds for the doubles of S3, D8, A4, S4, D10, F20, A5 and F21. Equality holds for
+  D(S3), D(A4), D(D10), D(F20) and D(F21).
+- **Assessment.** This is a sharp and plausible law, but a modest one: for doubles it largely
+  follows from group theory. It is not of flagship calibre. No novelty claim is made.
 
 ## Other results of these rounds
 
@@ -70,9 +90,24 @@ it follows from Casolo–Dolfi's |ρ*| < 3σ*.
   - lens spaces do not determine T³ partition functions (C4² against Q8 × C2);
   - D(C2) has genus-two mapping-class image Sp(4,2) ≅ S6.
 
+- **Round 8 thread B** (routines: zesting, gauging, extensions, centres): 17 cards, 11 refuted,
+  5 known, 1 unresolved.
+  - The unresolved card is B816: every integral super-modular category has exactly eight
+    integral minimal modular extensions. It reduces to the existence of one integral extension.
+    Ostrik–Yu settle the weakly group-theoretical range. Its novelty is unestablished.
+  - The large regenerable result `cyclic_doubles.json` (15 MB) is omitted from the branch.
+
+**Outcome of rounds 6–8.** No new flagship of the budget's or A419's calibre. The concrete
+products are:
+
+- the A619 refutation, with an explicit verified counterexample and the sharp coefficient 3;
+- the corrected law A619′, proved in cases;
+- the unresolved question B816.
+
 ## Files
 
 - `common.txt`: the shared round-6 brief.
 - `round6_threadA/`, `round6_threadB/`, `round7_threadB/`: the card-drawing runs.
 - `round7_A619_decision/`: the A619 decide run, including the explicit counterexample in `results/counterexample.json`.
+- `round8_A619P_decision/`, `round8_threadB/`: the round-8 runs.
 - `independent_check/`: the main workflow's independent verification.

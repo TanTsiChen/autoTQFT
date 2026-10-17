@@ -1,0 +1,8 @@
+- [x] Read the supplied decision and identify the pointed boundary case.
+- [x] Write an early provisional final message and decision file.
+- [x] Audit available sources for the class-size paper and its corrigendum; record the unresolved corrected scope.
+- [x] Prove the transfer to twisted doubles and group-theoretical centers with precise hypotheses.
+- [x] Analyze Deligne products, including overlapping prime supports and the limit of the scalar argument.
+- [x] Check non-group-theoretical families and integral type-A quantum-group categories.
+- [x] Audit the proposed short corollary arguments and minimal-open-case claims without asserting an unproved minimum.
+- [x] Run exact checks and artifact audits in instrMCPdev; finalize the decision and documentation. TeX build timeout is documented.

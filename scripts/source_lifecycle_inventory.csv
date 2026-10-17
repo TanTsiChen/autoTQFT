@@ -348,6 +348,7 @@ prototype/based_ring_exact_structure.py,claim-scoped
 prototype/based_ring_exact_structure_anyonwiki_integration_test.py,claim-scoped
 prototype/based_ring_exact_structure_independent.py,claim-scoped
 prototype/based_ring_exact_structure_test.py,claim-scoped
+prototype/campaigns/program_search_20261017/independent_check/a619p_small.py,claim-scoped
 prototype/campaigns/program_search_20261017/independent_check/check_a619.py,claim-scoped
 prototype/campaigns/program_search_20261017/independent_check/lemma_bruteforce.py,claim-scoped
 prototype/campaigns/program_search_20261017/round6_threadA/scripts/build_corpus.py,claim-scoped
@@ -368,6 +369,14 @@ prototype/campaigns/program_search_20261017/round7_A619_decision/scripts/verify_
 prototype/campaigns/program_search_20261017/round7_threadB/scripts/literature_check.py,claim-scoped
 prototype/campaigns/program_search_20261017/round7_threadB/scripts/manifold_corpus.py,claim-scoped
 prototype/campaigns/program_search_20261017/round7_threadB/scripts/verify_artifacts.py,claim-scoped
+prototype/campaigns/program_search_20261017/round8_A619P_decision/scripts/audit_artifacts.py,claim-scoped
+prototype/campaigns/program_search_20261017/round8_A619P_decision/scripts/build_tex.py,claim-scoped
+prototype/campaigns/program_search_20261017/round8_A619P_decision/scripts/fetch_sources.py,claim-scoped
+prototype/campaigns/program_search_20261017/round8_A619P_decision/scripts/verify_families.py,claim-scoped
+prototype/campaigns/program_search_20261017/round8_threadB/scripts/check_tex.py,claim-scoped
+prototype/campaigns/program_search_20261017/round8_threadB/scripts/exact_routines.py,claim-scoped
+prototype/campaigns/program_search_20261017/round8_threadB/scripts/group_corpus.py,claim-scoped
+prototype/campaigns/program_search_20261017/round8_threadB/scripts/verify_results.py,claim-scoped
 prototype/category_l0_rank4_a1_level7_even_proposal_test.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped

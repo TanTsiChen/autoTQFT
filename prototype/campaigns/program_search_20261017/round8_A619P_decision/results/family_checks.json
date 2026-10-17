@@ -1,0 +1,6470 @@
+{
+  "pointed_counterexample": {
+    "name": "D(C2)",
+    "multiplicities": {
+      "1": 4
+    },
+    "rank": 4,
+    "global_dimension": 4,
+    "rho": [],
+    "rho_size": 0,
+    "sigma": 0,
+    "literal_bound_holds": false,
+    "repaired_bound_holds": true,
+    "normalized_S": [
+      [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1/2"
+      ],
+      [
+        "1/2",
+        "1/2",
+        "-1/2",
+        "-1/2"
+      ],
+      [
+        "1/2",
+        "-1/2",
+        "1/2",
+        "-1/2"
+      ],
+      [
+        "1/2",
+        "-1/2",
+        "-1/2",
+        "1/2"
+      ]
+    ],
+    "T": [
+      1,
+      1,
+      1,
+      -1
+    ]
+  },
+  "S3_all_twists": {
+    "name": "D^omega(S3)",
+    "multiplicities": {
+      "1": 2,
+      "2": 4,
+      "3": 2
+    },
+    "rank": 8,
+    "global_dimension": 36,
+    "rho": [
+      2,
+      3
+    ],
+    "rho_size": 2,
+    "sigma": 1,
+    "literal_bound_holds": true,
+    "repaired_bound_holds": true
+  },
+  "Rep_A5_control": {
+    "name": "Rep(A5), symmetric",
+    "multiplicities": {
+      "1": 1,
+      "3": 2,
+      "4": 1,
+      "5": 1
+    },
+    "rank": 5,
+    "global_dimension": 60,
+    "rho": [
+      2,
+      3,
+      5
+    ],
+    "rho_size": 3,
+    "sigma": 1,
+    "literal_bound_holds": false,
+    "repaired_bound_holds": false
+  },
+  "TY": {
+    "ZTY": [
+      {
+        "name": "Z(TY), |A|=4",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=9",
+        "multiplicities": {
+          "1": 18,
+          "2": 36,
+          "3": 18
+        },
+        "rank": 72,
+        "global_dimension": 324,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=16",
+        "multiplicities": {
+          "1": 32,
+          "2": 120,
+          "4": 32
+        },
+        "rank": 184,
+        "global_dimension": 1024,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=25",
+        "multiplicities": {
+          "1": 50,
+          "2": 300,
+          "5": 50
+        },
+        "rank": 400,
+        "global_dimension": 2500,
+        "rho": [
+          2,
+          5
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=36",
+        "multiplicities": {
+          "1": 72,
+          "2": 630,
+          "6": 72
+        },
+        "rank": 774,
+        "global_dimension": 5184,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=49",
+        "multiplicities": {
+          "1": 98,
+          "2": 1176,
+          "7": 98
+        },
+        "rank": 1372,
+        "global_dimension": 9604,
+        "rho": [
+          2,
+          7
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=64",
+        "multiplicities": {
+          "1": 128,
+          "2": 2016,
+          "8": 128
+        },
+        "rank": 2272,
+        "global_dimension": 16384,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=81",
+        "multiplicities": {
+          "1": 162,
+          "2": 3240,
+          "9": 162
+        },
+        "rank": 3564,
+        "global_dimension": 26244,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=100",
+        "multiplicities": {
+          "1": 200,
+          "2": 4950,
+          "10": 200
+        },
+        "rank": 5350,
+        "global_dimension": 40000,
+        "rho": [
+          2,
+          5
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=121",
+        "multiplicities": {
+          "1": 242,
+          "2": 7260,
+          "11": 242
+        },
+        "rank": 7744,
+        "global_dimension": 58564,
+        "rho": [
+          2,
+          11
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=144",
+        "multiplicities": {
+          "1": 288,
+          "2": 10296,
+          "12": 288
+        },
+        "rank": 10872,
+        "global_dimension": 82944,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=169",
+        "multiplicities": {
+          "1": 338,
+          "2": 14196,
+          "13": 338
+        },
+        "rank": 14872,
+        "global_dimension": 114244,
+        "rho": [
+          2,
+          13
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=196",
+        "multiplicities": {
+          "1": 392,
+          "2": 19110,
+          "14": 392
+        },
+        "rank": 19894,
+        "global_dimension": 153664,
+        "rho": [
+          2,
+          7
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=225",
+        "multiplicities": {
+          "1": 450,
+          "2": 25200,
+          "15": 450
+        },
+        "rank": 26100,
+        "global_dimension": 202500,
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=256",
+        "multiplicities": {
+          "1": 512,
+          "2": 32640,
+          "16": 512
+        },
+        "rank": 33664,
+        "global_dimension": 262144,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=289",
+        "multiplicities": {
+          "1": 578,
+          "2": 41616,
+          "17": 578
+        },
+        "rank": 42772,
+        "global_dimension": 334084,
+        "rho": [
+          2,
+          17
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=324",
+        "multiplicities": {
+          "1": 648,
+          "2": 52326,
+          "18": 648
+        },
+        "rank": 53622,
+        "global_dimension": 419904,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=361",
+        "multiplicities": {
+          "1": 722,
+          "2": 64980,
+          "19": 722
+        },
+        "rank": 66424,
+        "global_dimension": 521284,
+        "rho": [
+          2,
+          19
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=400",
+        "multiplicities": {
+          "1": 800,
+          "2": 79800,
+          "20": 800
+        },
+        "rank": 81400,
+        "global_dimension": 640000,
+        "rho": [
+          2,
+          5
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=441",
+        "multiplicities": {
+          "1": 882,
+          "2": 97020,
+          "21": 882
+        },
+        "rank": 98784,
+        "global_dimension": 777924,
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=484",
+        "multiplicities": {
+          "1": 968,
+          "2": 116886,
+          "22": 968
+        },
+        "rank": 118822,
+        "global_dimension": 937024,
+        "rho": [
+          2,
+          11
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=529",
+        "multiplicities": {
+          "1": 1058,
+          "2": 139656,
+          "23": 1058
+        },
+        "rank": 141772,
+        "global_dimension": 1119364,
+        "rho": [
+          2,
+          23
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=576",
+        "multiplicities": {
+          "1": 1152,
+          "2": 165600,
+          "24": 1152
+        },
+        "rank": 167904,
+        "global_dimension": 1327104,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=625",
+        "multiplicities": {
+          "1": 1250,
+          "2": 195000,
+          "25": 1250
+        },
+        "rank": 197500,
+        "global_dimension": 1562500,
+        "rho": [
+          2,
+          5
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=676",
+        "multiplicities": {
+          "1": 1352,
+          "2": 228150,
+          "26": 1352
+        },
+        "rank": 230854,
+        "global_dimension": 1827904,
+        "rho": [
+          2,
+          13
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=729",
+        "multiplicities": {
+          "1": 1458,
+          "2": 265356,
+          "27": 1458
+        },
+        "rank": 268272,
+        "global_dimension": 2125764,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=784",
+        "multiplicities": {
+          "1": 1568,
+          "2": 306936,
+          "28": 1568
+        },
+        "rank": 310072,
+        "global_dimension": 2458624,
+        "rho": [
+          2,
+          7
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=841",
+        "multiplicities": {
+          "1": 1682,
+          "2": 353220,
+          "29": 1682
+        },
+        "rank": 356584,
+        "global_dimension": 2829124,
+        "rho": [
+          2,
+          29
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=900",
+        "multiplicities": {
+          "1": 1800,
+          "2": 404550,
+          "30": 1800
+        },
+        "rank": 408150,
+        "global_dimension": 3240000,
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "rho_size": 3,
+        "sigma": 3,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=961",
+        "multiplicities": {
+          "1": 1922,
+          "2": 461280,
+          "31": 1922
+        },
+        "rank": 465124,
+        "global_dimension": 3694084,
+        "rho": [
+          2,
+          31
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1024",
+        "multiplicities": {
+          "1": 2048,
+          "2": 523776,
+          "32": 2048
+        },
+        "rank": 527872,
+        "global_dimension": 4194304,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1089",
+        "multiplicities": {
+          "1": 2178,
+          "2": 592416,
+          "33": 2178
+        },
+        "rank": 596772,
+        "global_dimension": 4743684,
+        "rho": [
+          2,
+          3,
+          11
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1156",
+        "multiplicities": {
+          "1": 2312,
+          "2": 667590,
+          "34": 2312
+        },
+        "rank": 672214,
+        "global_dimension": 5345344,
+        "rho": [
+          2,
+          17
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1225",
+        "multiplicities": {
+          "1": 2450,
+          "2": 749700,
+          "35": 2450
+        },
+        "rank": 754600,
+        "global_dimension": 6002500,
+        "rho": [
+          2,
+          5,
+          7
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1296",
+        "multiplicities": {
+          "1": 2592,
+          "2": 839160,
+          "36": 2592
+        },
+        "rank": 844344,
+        "global_dimension": 6718464,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1369",
+        "multiplicities": {
+          "1": 2738,
+          "2": 936396,
+          "37": 2738
+        },
+        "rank": 941872,
+        "global_dimension": 7496644,
+        "rho": [
+          2,
+          37
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1444",
+        "multiplicities": {
+          "1": 2888,
+          "2": 1041846,
+          "38": 2888
+        },
+        "rank": 1047622,
+        "global_dimension": 8340544,
+        "rho": [
+          2,
+          19
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1521",
+        "multiplicities": {
+          "1": 3042,
+          "2": 1155960,
+          "39": 3042
+        },
+        "rank": 1162044,
+        "global_dimension": 9253764,
+        "rho": [
+          2,
+          3,
+          13
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1600",
+        "multiplicities": {
+          "1": 3200,
+          "2": 1279200,
+          "40": 3200
+        },
+        "rank": 1285600,
+        "global_dimension": 10240000,
+        "rho": [
+          2,
+          5
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1681",
+        "multiplicities": {
+          "1": 3362,
+          "2": 1412040,
+          "41": 3362
+        },
+        "rank": 1418764,
+        "global_dimension": 11303044,
+        "rho": [
+          2,
+          41
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1764",
+        "multiplicities": {
+          "1": 3528,
+          "2": 1554966,
+          "42": 3528
+        },
+        "rank": 1562022,
+        "global_dimension": 12446784,
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "rho_size": 3,
+        "sigma": 3,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1849",
+        "multiplicities": {
+          "1": 3698,
+          "2": 1708476,
+          "43": 3698
+        },
+        "rank": 1715872,
+        "global_dimension": 13675204,
+        "rho": [
+          2,
+          43
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=1936",
+        "multiplicities": {
+          "1": 3872,
+          "2": 1873080,
+          "44": 3872
+        },
+        "rank": 1880824,
+        "global_dimension": 14992384,
+        "rho": [
+          2,
+          11
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2025",
+        "multiplicities": {
+          "1": 4050,
+          "2": 2049300,
+          "45": 4050
+        },
+        "rank": 2057400,
+        "global_dimension": 16402500,
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2116",
+        "multiplicities": {
+          "1": 4232,
+          "2": 2237670,
+          "46": 4232
+        },
+        "rank": 2246134,
+        "global_dimension": 17909824,
+        "rho": [
+          2,
+          23
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2209",
+        "multiplicities": {
+          "1": 4418,
+          "2": 2438736,
+          "47": 4418
+        },
+        "rank": 2447572,
+        "global_dimension": 19518724,
+        "rho": [
+          2,
+          47
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2304",
+        "multiplicities": {
+          "1": 4608,
+          "2": 2653056,
+          "48": 4608
+        },
+        "rank": 2662272,
+        "global_dimension": 21233664,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2401",
+        "multiplicities": {
+          "1": 4802,
+          "2": 2881200,
+          "49": 4802
+        },
+        "rank": 2890804,
+        "global_dimension": 23059204,
+        "rho": [
+          2,
+          7
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2500",
+        "multiplicities": {
+          "1": 5000,
+          "2": 3123750,
+          "50": 5000
+        },
+        "rank": 3133750,
+        "global_dimension": 25000000,
+        "rho": [
+          2,
+          5
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2601",
+        "multiplicities": {
+          "1": 5202,
+          "2": 3381300,
+          "51": 5202
+        },
+        "rank": 3391704,
+        "global_dimension": 27060804,
+        "rho": [
+          2,
+          3,
+          17
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2704",
+        "multiplicities": {
+          "1": 5408,
+          "2": 3654456,
+          "52": 5408
+        },
+        "rank": 3665272,
+        "global_dimension": 29246464,
+        "rho": [
+          2,
+          13
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2809",
+        "multiplicities": {
+          "1": 5618,
+          "2": 3943836,
+          "53": 5618
+        },
+        "rank": 3955072,
+        "global_dimension": 31561924,
+        "rho": [
+          2,
+          53
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=2916",
+        "multiplicities": {
+          "1": 5832,
+          "2": 4250070,
+          "54": 5832
+        },
+        "rank": 4261734,
+        "global_dimension": 34012224,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3025",
+        "multiplicities": {
+          "1": 6050,
+          "2": 4573800,
+          "55": 6050
+        },
+        "rank": 4585900,
+        "global_dimension": 36602500,
+        "rho": [
+          2,
+          5,
+          11
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3136",
+        "multiplicities": {
+          "1": 6272,
+          "2": 4915680,
+          "56": 6272
+        },
+        "rank": 4928224,
+        "global_dimension": 39337984,
+        "rho": [
+          2,
+          7
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3249",
+        "multiplicities": {
+          "1": 6498,
+          "2": 5276376,
+          "57": 6498
+        },
+        "rank": 5289372,
+        "global_dimension": 42224004,
+        "rho": [
+          2,
+          3,
+          19
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3364",
+        "multiplicities": {
+          "1": 6728,
+          "2": 5656566,
+          "58": 6728
+        },
+        "rank": 5670022,
+        "global_dimension": 45265984,
+        "rho": [
+          2,
+          29
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3481",
+        "multiplicities": {
+          "1": 6962,
+          "2": 6056940,
+          "59": 6962
+        },
+        "rank": 6070864,
+        "global_dimension": 48469444,
+        "rho": [
+          2,
+          59
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3600",
+        "multiplicities": {
+          "1": 7200,
+          "2": 6478200,
+          "60": 7200
+        },
+        "rank": 6492600,
+        "global_dimension": 51840000,
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "rho_size": 3,
+        "sigma": 3,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3721",
+        "multiplicities": {
+          "1": 7442,
+          "2": 6921060,
+          "61": 7442
+        },
+        "rank": 6935944,
+        "global_dimension": 55383364,
+        "rho": [
+          2,
+          61
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3844",
+        "multiplicities": {
+          "1": 7688,
+          "2": 7386246,
+          "62": 7688
+        },
+        "rank": 7401622,
+        "global_dimension": 59105344,
+        "rho": [
+          2,
+          31
+        ],
+        "rho_size": 2,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=3969",
+        "multiplicities": {
+          "1": 7938,
+          "2": 7874496,
+          "63": 7938
+        },
+        "rank": 7890372,
+        "global_dimension": 63011844,
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "Z(TY), |A|=4096",
+        "multiplicities": {
+          "1": 8192,
+          "2": 8386560,
+          "64": 8192
+        },
+        "rank": 8402944,
+        "global_dimension": 67108864,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      }
+    ],
+    "standard_modular_Z2_equivariantizations": [
+      {
+        "name": "E(q,+/-), |A|=9",
+        "multiplicities": {
+          "1": 2,
+          "2": 4,
+          "3": 2
+        },
+        "rank": 8,
+        "global_dimension": 36,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=25",
+        "multiplicities": {
+          "1": 2,
+          "2": 12,
+          "5": 2
+        },
+        "rank": 16,
+        "global_dimension": 100,
+        "rho": [
+          2,
+          5
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=49",
+        "multiplicities": {
+          "1": 2,
+          "2": 24,
+          "7": 2
+        },
+        "rank": 28,
+        "global_dimension": 196,
+        "rho": [
+          2,
+          7
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=81",
+        "multiplicities": {
+          "1": 2,
+          "2": 40,
+          "9": 2
+        },
+        "rank": 44,
+        "global_dimension": 324,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=121",
+        "multiplicities": {
+          "1": 2,
+          "2": 60,
+          "11": 2
+        },
+        "rank": 64,
+        "global_dimension": 484,
+        "rho": [
+          2,
+          11
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=169",
+        "multiplicities": {
+          "1": 2,
+          "2": 84,
+          "13": 2
+        },
+        "rank": 88,
+        "global_dimension": 676,
+        "rho": [
+          2,
+          13
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=225",
+        "multiplicities": {
+          "1": 2,
+          "2": 112,
+          "15": 2
+        },
+        "rank": 116,
+        "global_dimension": 900,
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=289",
+        "multiplicities": {
+          "1": 2,
+          "2": 144,
+          "17": 2
+        },
+        "rank": 148,
+        "global_dimension": 1156,
+        "rho": [
+          2,
+          17
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=361",
+        "multiplicities": {
+          "1": 2,
+          "2": 180,
+          "19": 2
+        },
+        "rank": 184,
+        "global_dimension": 1444,
+        "rho": [
+          2,
+          19
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=441",
+        "multiplicities": {
+          "1": 2,
+          "2": 220,
+          "21": 2
+        },
+        "rank": 224,
+        "global_dimension": 1764,
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=529",
+        "multiplicities": {
+          "1": 2,
+          "2": 264,
+          "23": 2
+        },
+        "rank": 268,
+        "global_dimension": 2116,
+        "rho": [
+          2,
+          23
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=625",
+        "multiplicities": {
+          "1": 2,
+          "2": 312,
+          "25": 2
+        },
+        "rank": 316,
+        "global_dimension": 2500,
+        "rho": [
+          2,
+          5
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=729",
+        "multiplicities": {
+          "1": 2,
+          "2": 364,
+          "27": 2
+        },
+        "rank": 368,
+        "global_dimension": 2916,
+        "rho": [
+          2,
+          3
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=841",
+        "multiplicities": {
+          "1": 2,
+          "2": 420,
+          "29": 2
+        },
+        "rank": 424,
+        "global_dimension": 3364,
+        "rho": [
+          2,
+          29
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=961",
+        "multiplicities": {
+          "1": 2,
+          "2": 480,
+          "31": 2
+        },
+        "rank": 484,
+        "global_dimension": 3844,
+        "rho": [
+          2,
+          31
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=1089",
+        "multiplicities": {
+          "1": 2,
+          "2": 544,
+          "33": 2
+        },
+        "rank": 548,
+        "global_dimension": 4356,
+        "rho": [
+          2,
+          3,
+          11
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=1225",
+        "multiplicities": {
+          "1": 2,
+          "2": 612,
+          "35": 2
+        },
+        "rank": 616,
+        "global_dimension": 4900,
+        "rho": [
+          2,
+          5,
+          7
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=1369",
+        "multiplicities": {
+          "1": 2,
+          "2": 684,
+          "37": 2
+        },
+        "rank": 688,
+        "global_dimension": 5476,
+        "rho": [
+          2,
+          37
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=1521",
+        "multiplicities": {
+          "1": 2,
+          "2": 760,
+          "39": 2
+        },
+        "rank": 764,
+        "global_dimension": 6084,
+        "rho": [
+          2,
+          3,
+          13
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=1681",
+        "multiplicities": {
+          "1": 2,
+          "2": 840,
+          "41": 2
+        },
+        "rank": 844,
+        "global_dimension": 6724,
+        "rho": [
+          2,
+          41
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=1849",
+        "multiplicities": {
+          "1": 2,
+          "2": 924,
+          "43": 2
+        },
+        "rank": 928,
+        "global_dimension": 7396,
+        "rho": [
+          2,
+          43
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=2025",
+        "multiplicities": {
+          "1": 2,
+          "2": 1012,
+          "45": 2
+        },
+        "rank": 1016,
+        "global_dimension": 8100,
+        "rho": [
+          2,
+          3,
+          5
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=2209",
+        "multiplicities": {
+          "1": 2,
+          "2": 1104,
+          "47": 2
+        },
+        "rank": 1108,
+        "global_dimension": 8836,
+        "rho": [
+          2,
+          47
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=2401",
+        "multiplicities": {
+          "1": 2,
+          "2": 1200,
+          "49": 2
+        },
+        "rank": 1204,
+        "global_dimension": 9604,
+        "rho": [
+          2,
+          7
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=2601",
+        "multiplicities": {
+          "1": 2,
+          "2": 1300,
+          "51": 2
+        },
+        "rank": 1304,
+        "global_dimension": 10404,
+        "rho": [
+          2,
+          3,
+          17
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=2809",
+        "multiplicities": {
+          "1": 2,
+          "2": 1404,
+          "53": 2
+        },
+        "rank": 1408,
+        "global_dimension": 11236,
+        "rho": [
+          2,
+          53
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=3025",
+        "multiplicities": {
+          "1": 2,
+          "2": 1512,
+          "55": 2
+        },
+        "rank": 1516,
+        "global_dimension": 12100,
+        "rho": [
+          2,
+          5,
+          11
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=3249",
+        "multiplicities": {
+          "1": 2,
+          "2": 1624,
+          "57": 2
+        },
+        "rank": 1628,
+        "global_dimension": 12996,
+        "rho": [
+          2,
+          3,
+          19
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=3481",
+        "multiplicities": {
+          "1": 2,
+          "2": 1740,
+          "59": 2
+        },
+        "rank": 1744,
+        "global_dimension": 13924,
+        "rho": [
+          2,
+          59
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=3721",
+        "multiplicities": {
+          "1": 2,
+          "2": 1860,
+          "61": 2
+        },
+        "rank": 1864,
+        "global_dimension": 14884,
+        "rho": [
+          2,
+          61
+        ],
+        "rho_size": 2,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "name": "E(q,+/-), |A|=3969",
+        "multiplicities": {
+          "1": 2,
+          "2": 1984,
+          "63": 2
+        },
+        "rank": 1988,
+        "global_dimension": 15876,
+        "rho": [
+          2,
+          3,
+          7
+        ],
+        "rho_size": 3,
+        "sigma": 2,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      }
+    ]
+  },
+  "type_A": {
+    "exact_fundamental_scan": {
+      "N_range": [
+        2,
+        16
+      ],
+      "k_range": [
+        2,
+        16
+      ],
+      "pairs_checked": 225,
+      "rational_values": [
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      "scope": "bounded exact check; universal exclusion is proved in the report"
+    },
+    "SU3_level3": {
+      "name": "SU(3)_3",
+      "multiplicities": {
+        "1": 3,
+        "2": 6,
+        "3": 1
+      },
+      "rank": 10,
+      "global_dimension": 36,
+      "rho": [
+        2,
+        3
+      ],
+      "rho_size": 2,
+      "sigma": 1,
+      "literal_bound_holds": true,
+      "repaired_bound_holds": true
+    },
+    "weights": [
+      {
+        "weight": [
+          0,
+          0
+        ],
+        "dimension": 1
+      },
+      {
+        "weight": [
+          0,
+          1
+        ],
+        "dimension": 2
+      },
+      {
+        "weight": [
+          0,
+          2
+        ],
+        "dimension": 2
+      },
+      {
+        "weight": [
+          0,
+          3
+        ],
+        "dimension": 1
+      },
+      {
+        "weight": [
+          1,
+          0
+        ],
+        "dimension": 2
+      },
+      {
+        "weight": [
+          1,
+          1
+        ],
+        "dimension": 3
+      },
+      {
+        "weight": [
+          1,
+          2
+        ],
+        "dimension": 2
+      },
+      {
+        "weight": [
+          2,
+          0
+        ],
+        "dimension": 2
+      },
+      {
+        "weight": [
+          2,
+          1
+        ],
+        "dimension": 2
+      },
+      {
+        "weight": [
+          3,
+          0
+        ],
+        "dimension": 1
+      }
+    ],
+    "Galois_exponents_checked": [
+      1,
+      5,
+      7,
+      11
+    ]
+  },
+  "binary_abelian_twists": {
+    "group": "(C2)^3",
+    "cocycle_basis": "3 type I, 3 type II, 1 type III",
+    "basis_cocycle_equations_checked": 28672,
+    "cocycles_checked": 128,
+    "pointed": 64,
+    "nonpointed": 64,
+    "projective_degree_method": "radical of the slant cocycle commutator",
+    "rows": [
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 64
+        },
+        "rank": 64,
+        "global_dimension": 64,
+        "rho": [],
+        "rho_size": 0,
+        "sigma": 0,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "radical_sizes": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      {
+        "name": "D^omega((C2)^3)",
+        "multiplicities": {
+          "1": 8,
+          "2": 14
+        },
+        "rank": 22,
+        "global_dimension": 64,
+        "rho": [
+          2
+        ],
+        "rho_size": 1,
+        "sigma": 1,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true,
+        "coefficients": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "radical_sizes": [
+          8,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    ]
+  },
+  "Deligne_products": {
+    "real_family_products": [
+      {
+        "m_values": [
+          3,
+          5,
+          7,
+          11
+        ],
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          11
+        ],
+        "rho_size": 5,
+        "sigma": 4,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "m_values": [
+          15,
+          21,
+          35
+        ],
+        "rho": [
+          2,
+          3,
+          5,
+          7
+        ],
+        "rho_size": 4,
+        "sigma": 4,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      {
+        "m_values": [
+          6,
+          15,
+          35,
+          77
+        ],
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          11
+        ],
+        "rho_size": 5,
+        "sigma": 5,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      }
+    ],
+    "formal_support_obstruction": {
+      "warning": "NOT asserted to be fusion categories",
+      "A": {
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31
+        ],
+        "rho_size": 11,
+        "sigma": 4,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      "B": {
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          37,
+          41,
+          43,
+          47,
+          53,
+          59,
+          61
+        ],
+        "rho_size": 11,
+        "sigma": 4,
+        "literal_bound_holds": true,
+        "repaired_bound_holds": true
+      },
+      "product": {
+        "rho": [
+          2,
+          3,
+          5,
+          7,
+          11,
+          13,
+          17,
+          19,
+          23,
+          29,
+          31,
+          37,
+          41,
+          43,
+          47,
+          53,
+          59,
+          61
+        ],
+        "rho_size": 18,
+        "sigma": 6,
+        "literal_bound_holds": false,
+        "repaired_bound_holds": false
+      },
+      "A_dimensions": [
+        1,
+        6,
+        10,
+        14,
+        15,
+        21,
+        22,
+        26,
+        33,
+        34,
+        35,
+        38,
+        39,
+        46,
+        51,
+        55,
+        57,
+        58,
+        62,
+        65,
+        69,
+        77,
+        85,
+        87,
+        91,
+        93,
+        95,
+        115,
+        119,
+        133,
+        143,
+        145,
+        155,
+        161,
+        187,
+        203,
+        209,
+        210,
+        217,
+        221,
+        247,
+        253,
+        299,
+        319,
+        323,
+        341,
+        377,
+        391,
+        403,
+        437,
+        493,
+        527,
+        551,
+        589,
+        667,
+        713,
+        899
+      ],
+      "B_dimensions": [
+        1,
+        6,
+        10,
+        14,
+        15,
+        21,
+        35,
+        74,
+        82,
+        86,
+        94,
+        106,
+        111,
+        118,
+        122,
+        123,
+        129,
+        141,
+        159,
+        177,
+        183,
+        185,
+        205,
+        210,
+        215,
+        235,
+        259,
+        265,
+        287,
+        295,
+        301,
+        305,
+        329,
+        371,
+        413,
+        427,
+        1517,
+        1591,
+        1739,
+        1763,
+        1927,
+        1961,
+        2021,
+        2173,
+        2183,
+        2257,
+        2279,
+        2419,
+        2491,
+        2501,
+        2537,
+        2623,
+        2773,
+        2867,
+        3127,
+        3233,
+        3599
+      ],
+      "both_prime_graphs": "complete on 11 vertices"
+    }
+  },
+  "Nikshych_center_prime_bound": {
+    "status": "proved from global dimension; no full center spectrum computed",
+    "global_dimension": "16*p^4, p odd prime",
+    "rho_subset": [
+      2,
+      "p"
+    ],
+    "rho_size_at_most": 2
+  },
+  "nonpointed_counterexample_dimension_lower_bound": 900
+}

@@ -1,0 +1,11 @@
+{
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "timeout after 30 seconds",
+      "log": "results/tex/compile_1.txt"
+    }
+  ],
+  "pdf_exists": false,
+  "compiled": false
+}

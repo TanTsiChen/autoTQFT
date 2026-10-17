@@ -32,12 +32,13 @@ def degrees(T,sub):
         om=vecs[:,t]/vecs[e0,t]; d=np.sqrt(len(sub)/np.sum(np.abs(om)**2/sizes)); ds.append(int(round(d.real)))
     assert sum(d*d for d in ds)==len(sub)
     return cls, ds
-for name,primes,gens in [("(F7xF13)x|(C2xC3)",[7,13],[(2,[6,1]),(3,[1,3])]),
-                         ("(F7xF7xF13)x|(C6)",[7,7,13],[(6,[3,1,4])]),
-                         ("(F5xF5)x|(C4xC2)",[5,5],[(4,[2,1]),(2,[1,4])])]:
-    T=build(primes,gens); n=len(T); allg=range(n)
-    cls,_=degrees(T,allg); csz={len(c) for c in cls}; dims=set()
-    for c in cls:
-        g=c[0]; C=[x for x in allg if T[g,x]==T[x,g]]
-        _,ds=degrees(T,C); dims|={len(c)*d for d in ds}
-    print(name,"|G|=",n,"class sizes",sorted(csz),"D(G) dims",sorted(dims),"EQUAL" if dims==csz else "DIFFER")
+if __name__=="__main__":
+  for name,primes,gens in [("(F7xF13)x|(C2xC3)",[7,13],[(2,[6,1]),(3,[1,3])]),
+                           ("(F7xF7xF13)x|(C6)",[7,7,13],[(6,[3,1,4])]),
+                           ("(F5xF5)x|(C4xC2)",[5,5],[(4,[2,1]),(2,[1,4])])]:
+      T=build(primes,gens); n=len(T); allg=range(n)
+      cls,_=degrees(T,allg); csz={len(c) for c in cls}; dims=set()
+      for c in cls:
+          g=c[0]; C=[x for x in allg if T[g,x]==T[x,g]]
+          _,ds=degrees(T,C); dims|={len(c)*d for d in ds}
+      print(name,"|G|=",n,"class sizes",sorted(csz),"D(G) dims",sorted(dims),"EQUAL" if dims==csz else "DIFFER")

@@ -1,0 +1,500 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\FPdim}{\operatorname{FPdim}}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Irr}{\operatorname{Irr}}
+\newcommand{\Vec}{\operatorname{Vec}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\C}{\mathcal C}
+\title{A619$'$ DECIDE: a counterexample as stated,\\and the non-pointed repair}
+\author{Research audit}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Verdict: KILLED as stated.} The pointed integral modular category
+$\Rep D(C_2)$ has $|\rho|=\sigma=0$, contradicting $0\leq-1$.
+For the separate non-pointed repair the status established here is
+\textbf{PROVED-IN-CASES}; its unrestricted form remains unresolved in this
+audit, with no non-pointed counterexample found. We prove a transfer from
+class-size bounds to all twisted doubles and group-theoretical centers.
+The metanilpotent case is unconditional. A review confirms Bettio's original
+all-group claim, but the mathematical text of its 2026 corrigendum could
+not be retrieved: the corrected scope is \emph{unresolved here}.
+We prove the repair for standard integral Tambara--Yamagami centers and
+modular equivariantizations, Nikshych's $4p^2$ Hopf-algebra centers,
+all integral $\mathrm{SU}(N)_k$, their Galois conjugates, and specified
+products. These proofs are distinguished from bounded computations.
+\end{abstract}
+
+\section{The literal decision}
+Work over $\mathbb C$. Let $\pi(d)$ denote the prime divisors of an
+integer $d\geq1$, and set
+\[
+ \rho(\C)=\bigcup_{X\in\Irr\C}\pi(\FPdim X),\qquad
+ \sigma(\C)=\max_{X\in\Irr\C}|\pi(\FPdim X)|.
+\]
+These are the input definitions, including $\sigma=0$ for pointed
+categories. The maximum is defined because the unit is simple.
+\begin{theorem}[Counterexample]\label{kill}
+The integral modular category $\Rep D(C_2)$ violates A619$'$.
+\end{theorem}
+\begin{proof}
+Its four simples are indexed by $(a,b)\in\mathbb F_2^2$ and all have
+dimension one. Its normalized modular data are
+\[
+ S_{(a,b),(c,d)}=\tfrac12(-1)^{ad+bc},\qquad
+ T_{(a,b),(a,b)}=(-1)^{ab}.
+\]
+In particular $S$ is invertible. Here $\rho=\varnothing$ and $\sigma=0$,
+whereas $3\sigma-1=-1$. The exact script also checks
+$S^2=I$ and $(ST)^3=S^2$.
+\end{proof}
+Already $\Vec$ gives the same failure; excluding only the trivial
+category would not suffice. Every pointed modular category fails.
+The hunt's condition $|\rho|\geq3\sigma$ holds with $0=0$.
+
+The remainder investigates the \emph{separate} repair
+\begin{equation}\label{repair}
+ |\rho(\C)|\leq3\sigma(\C)-1\quad\text{when }\sigma(\C)\geq1,
+\end{equation}
+equivalently $|\rho|\leq\max\{0,3\sigma-1\}$ without that condition.
+For $D(S_3)$ the dimensions, with multiplicities, are $1^2,2^4,3^2$,
+so $(|\rho|,\sigma)=(2,1)$ and equality holds. The symmetric
+$\Rep(A_5)$ has dimensions $1,3,3,4,5$, giving $(3,1)$; it explains
+why modularity matters. The supplied independently verified
+Casolo--Dolfi family forces coefficient at least $3$ for doubles.
+That computation is background input, not a new recomputation.
+
+\section{Literature: the certification boundary}\label{lit}
+Write $\rho^*(G)=\bigcup_g\pi([G:C_G(g)])$ and
+$\sigma^*(G)=\max_g|\pi([G:C_G(g)])|$. Denote by
+\begin{equation}\label{B}
+ (B_G):\quad |\rho^*(G)|\leq3\sigma^*(G)-1
+ \quad\text{for a nonabelian finite group }G.
+\end{equation}
+The nonabelian qualification is necessary: abelian groups give $0\leq-1$.
+
+\paragraph{Bibliographic facts, independently retrieved.}
+Egle Bettio's \emph{Huppert's $\rho-\sigma$ conjecture for conjugacy
+class sizes} is J.~Algebra \textbf{691} (2026), 518--525,
+DOI \url{https://doi.org/10.1016/j.jalgebra.2025.12.007}.
+The 2025 designation refers to its December 2025 online publication,
+not its print volume year.
+Its corrigendum is J.~Algebra \textbf{702} (2026), 302--304,
+DOI \url{https://doi.org/10.1016/j.jalgebra.2026.04.019}.
+Crossref records creation on 29 April 2026 and explicitly links
+the correction to the original.
+
+\paragraph{The original claim is corroborated; the corrected scope is not.}
+The public zbMATH API, record 8156015, supplies Alexandre Turull's review.
+It explicitly reports $\rho(G)\leq3\sigma(G)-1$ for all finite groups,
+with no assumption of solvability. Its timestamp is 6 February 2026,
+before the corrigendum. This confirms the original advertised scope,
+not the corrected theorem. The review's wording does not remove
+the necessary nonabelian boundary condition.
+
+For the corrigendum, zbMATH record 8222116 supplies metadata but
+withholds its editorial text. Publisher pages returned HTTP 403
+challenge pages; the public Elsevier API returned metadata only and
+its FULL view returned an authentication error. Crossref confirms
+the correction but does not state its mathematical content.
+OpenAlex's citation query found only the corrigendum citing the
+original and no works citing the corrigendum; this is not absence
+evidence for other work. The error and its repaired argument have
+not been read. Thus this audit cannot decide whether the correction
+preserves the all-group theorem, weakens it, or withdraws a step.
+No guess about this issue is used as a premise.
+
+\paragraph{Unconditional scope actually verified.}
+Casolo--Dolfi \cite[Theorem 1 and surrounding discussion]{CD} prove
+$|\rho^*(G)|<3\sigma^*(G)$ for nonabelian metanilpotent groups,
+giving \eqref{B}. Their supplied full text was read.
+Nilpotent groups have the stronger equality $|\rho^*|=\sigma^*$,
+by taking witnesses from separate Sylow factors.
+The older all-group coefficient $5$ of Casolo--Dolfi (2007) is
+confirmed by its retrieved zbMATH review, not reread from its proof
+here; it does not prove \eqref{B}.
+The retrieved review of He's 2008 paper states coefficient $3$
+results under additional structural hypotheses, without the needed
+strict improvement. None establishes \eqref{B} for all solvable
+groups in this audit.
+
+\paragraph{Decision for untwisted doubles.}
+Literally A619$'$ is false for untwisted doubles by Theorem~\ref{kill}.
+For nonabelian groups, its deduction from $(B_G)$ is rigorous.
+It is a \textbf{THEOREM/corollary in the verified metanilpotent scope}.
+For arbitrary nonabelian groups its status \emph{in this audit} is
+\textbf{CONDITIONAL on the corrected all-group theorem}. This is an
+unresolved literature dependency, not a claim that the literature
+declares the group problem open.
+
+\section{Twists and group-theoretical centers}
+Put $\D^\omega(G)=Z(\Vec_G^\omega)$. Its simple dimensions are
+\begin{equation}\label{twist}
+ [G:C_G(g)]\dim V,\quad V\in\Irr_{\alpha_g}(C_G(g)),\qquad
+ \alpha_g(x,y)=\frac{\omega(g,x,y)\omega(x,y,g)}{\omega(x,g,y)}.
+\end{equation}
+For every $g$ a projective irreducible $V$ exists. Each class size
+therefore \emph{divides} some simple dimension even if there is no
+trivial projective character:
+$\sigma(\D^\omega(G))\geq\sigma^*(G)$.
+Untwisted dimensions need not persist unchanged.
+
+We use $\rho^*(G)=\pi(|G:Z(G)|)$: a prime misses all class sizes
+exactly when its Sylow subgroup is central.
+We also use square divisibility $d_X^2\mid\FPdim\C$ for integral
+modular categories, from \cite[Lemma 1.2]{EG} and its
+Frobenius--Perron formulation \cite[Theorem 2.11(i)]{ENO}.
+For a twisted double this gives $d_X\mid|G|$.
+
+\begin{lemma}[Twisted transfer]\label{transfer}
+If a nonabelian $G$ satisfies $(B_G)$, every $\D^\omega(G)$ satisfies
+\eqref{repair}. For abelian $G$, every non-pointed twisted double
+satisfies $|\rho|=\sigma$. Thus an all-group class-size theorem
+implies the repaired bound for all twisted doubles.
+\end{lemma}
+\begin{proof}
+Let $A$ be the product of all central Sylow subgroups of $G$.
+Schur--Zassenhaus gives $G=A\times H$ with coprime orders; $H$
+has no central Sylow subgroup. Write $A=\prod_p A_p$.
+Coprime group cohomology has no mixed terms, so $\omega$ splits
+up to cohomology and
+\[
+ \D^\omega(G)\simeq\D^\eta(H)\boxtimes
+       \mathop{\boxtimes}_{p\mid|A|}\D^{\omega_p}(A_p).
+\]
+This is also the splitting in \cite[Lemma 8.2 and Proposition 8.3]{NP}.
+Each $A_p$ factor has only $p$-power simple dimensions. It contributes
+nothing if pointed, or one prime and one unit of $\sigma$ otherwise.
+Let $r$ count the non-pointed Sylow factors.
+Equation~\eqref{twist} and the class-size criterion give
+$\rho(\D^\eta(H))=\pi(|H|)=\rho^*(G)$; the reverse containment
+uses $d_X\mid|H|$. The factor supports are disjoint, whence
+\[
+ |\rho(\D^\omega(G))|=|\rho^*(G)|+r,\qquad
+ \sigma(\D^\omega(G))=\sigma(\D^\eta(H))+r\geq\sigma^*(G)+r.
+\]
+For nonabelian $G$, $(B_G)$ gives $|\rho|\leq3\sigma-1-2r$.
+For abelian $G$, $H=1$, so $|\rho|=\sigma=r$; if non-pointed,
+$r\geq1$ and $r\leq3r-1$.
+\end{proof}
+Untwisted $A_p$ factors are pointed, recovering
+$\rho(\D(G))=\rho^*(G)$ and $\sigma(\D(G))\geq\sigma^*(G)$.
+Twisting cannot evade a valid class-size bound by removing trivial
+projective characters.
+
+A group-theoretical fusion category $\mathcal F$ is Morita equivalent
+to $\Vec_G^\omega$. Morita invariance gives
+$Z(\mathcal F)\simeq\D^\omega(G)$, so Lemma~\ref{transfer} applies.
+This concerns \emph{centers}; a general non-degenerate braided
+group-theoretical category need not be a full twisted double.
+Embedding it in a double does not automatically transfer a
+$\rho$--$\sigma$ inequality to a subcategory.
+
+\paragraph{Exact twisted checks and their limits.}
+The script checks 128 explicit normalized cocycles on $E=(C_2)^3$,
+using binary combinations of the seven exponent forms
+\[
+ a_i b_i c_i\ (1\leq i\leq3),\qquad
+ a_i b_j c_j\ (i<j),\qquad a_1b_2c_3.
+\]
+Each basis cocycle identity is checked on all $8^4$ quadruples.
+For every combination and flux $g$, it computes the radical $R_g$
+of $\alpha_g(x,y)/\alpha_g(y,x)$. An abelian centralizer has $|R_g|$
+projective irreducibles, each of dimension $\sqrt{|E|/|R_g|}$.
+The outputs are 64 pointed spectra $1^{64}$ and 64 spectra
+$1^8,2^{14}$; every squared-dimension sum is $64$.
+This is a cocycle-family computation, not general twist enumeration.
+For $S_3$, every nonidentity centralizer is cyclic with trivial
+$H^2(-,\mathbb C^\times)$ and $\alpha_1=1$; hence \emph{all} twists
+have spectrum $1^2,2^4,3^2$ by proof.
+
+\section{Deligne products, including prime overlap}\label{products}
+Let $\mathcal S(\C)=\{\pi(d_X):X\in\Irr\C\}$. Always
+\begin{equation}\label{prod}
+ \rho(\C\boxtimes\mathcal E)=\rho(\C)\cup\rho(\mathcal E),\qquad
+ \sigma(\C\boxtimes\mathcal E)=
+ \max_{S\in\mathcal S(\C),T\in\mathcal S(\mathcal E)}|S\cup T|.
+\end{equation}
+For disjoint prime sets, $\sigma$ adds. A product of $t\geq1$
+non-pointed factors satisfying \eqref{repair}, with disjoint supports,
+satisfies $|\rho|\leq3\sigma-t<3\sigma$.
+Pointed factors change neither invariant.
+
+\begin{lemma}[Covering criterion]\label{cover}
+Suppose $\rho(\mathcal E)$ is covered by the supports of at most
+$k$ simples, for some $1\leq k\leq3$. If a non-pointed $\C$ satisfies \eqref{repair},
+then $\C\boxtimes\mathcal E$ does too.
+Categories with covers by two simples are closed under products;
+each non-pointed such category has $|\rho|\leq2\sigma<3\sigma$.
+\end{lemma}
+\begin{proof}
+Put $u=|\rho(\mathcal E)\setminus\rho(\C)|$.
+One covering object has at least $\lceil u/k\rceil$ fresh primes.
+Tensor it with a simple attaining $\sigma(\C)$ to obtain
+$\sigma(\C\boxtimes\mathcal E)\geq\sigma(\C)+\lceil u/k\rceil$.
+Now $3\lceil u/k\rceil\geq u$ proves the first assertion.
+For the second, tensor covering objects in corresponding slots
+and use $|S_1\cup S_2|\leq|S_1|+|S_2|\leq2\sigma$.
+\end{proof}
+The TY examples, $\mathrm{SU}(3)_3$, and the Nikshych centers below
+all have two-simple covers. Arbitrary finite products of them,
+with arbitrary prime overlap, satisfy $2\sigma$.
+They can be adjoined to any proved non-pointed example while
+preserving \eqref{repair}. Products of twisted doubles are twisted
+doubles of product groups. Metanilpotent groups are closed under
+products, so their non-pointed twisted-double products pass
+unconditionally. The arbitrary-group case retains the dependency
+in Section~\ref{lit}.
+
+\paragraph{Scalar factor bounds alone do not prove general closure.}
+Take two formal support families with eleven primes each, sharing
+exactly four primes $P$. Each contains all pairs of its eleven
+primes, the four-set $P$, and the empty set.
+Both have $(|\rho|,\sigma)=(11,4)$, but their union-product family
+has $(18,6)$, so $18\geq3\cdot6$. Both prime graphs are complete.
+The script realizes these as sets of integers and checks the counts.
+They are \textbf{not asserted to be fusion-category spectra}, and
+are not a categorical counterexample. They show why scalar
+inequalities and component/diameter bounds alone do not prove
+arbitrary-overlap closure. General product closure outside the
+proved criteria remains unresolved here.
+
+\section{Non-group-theoretical families}
+\paragraph{Tambara--Yamagami centers: proved.}
+For $n=|A|$, \cite[Proposition 4.1]{GNN} gives the dimensions of
+$Z(\mathrm{TY}(A,\chi,\tau))$, with multiplicities,
+\[
+ 1^{2n},\qquad 2^{n(n-1)/2},\qquad (\sqrt n)^{2n}.
+\]
+It is integral exactly when $n=m^2$. For $m\geq2$, put $t=|\pi(m)|$.
+Then
+\[
+ |\rho|=|\pi(m)\cup\{2\}|\leq t+1,\qquad \sigma=\max\{1,t\}=t,
+\]
+so $|\rho|\leq2\sigma\leq3\sigma-1$.
+The $m=1$ case is pointed. This proof does not depend on
+group-theoreticity. Exact checks use every $2\leq m\leq64$ and
+verify global dimension $4m^4$; the formula proves the entire family.
+
+\paragraph{Standard modular TY equivariantizations: proved.}
+The $\mathbb Z/2$-crossed braided construction of
+\cite[Proposition 5.1 and Section 5.1]{GNN}, for $|A|=n$ odd,
+gives modular $\mathcal E(q,\pm)$ with dimensions
+$1^2,2^{(n-1)/2},(\sqrt n)^2$ and global dimension $4n$.
+The non-pointed integral cases have $n=m^2$, $m\geq3$ odd,
+and invariants $(t+1,t)$, including the non-group-theoretical
+choices in this construction.
+Arbitrary equivariantizations are not automatically modular:
+equivariantizing an ordinary braided category under a braided
+action makes $\Rep(H)$ transparent, whereas this construction
+uses a \emph{crossed} braiding.
+General automorphism-group equivariantizations of TY categories
+and their centers are not exhausted by these formulas.
+
+\paragraph{Nikshych examples: proved for their modular centers.}
+Nikshych \cite[Corollary 4.6]{N} constructs non-group-theoretical
+semisimple Hopf algebras $H_p$ of dimension $4p^2$ for odd primes $p$.
+Their representation categories are not automatically modular.
+Use $Z(\Rep H_p)=\Rep D(H_p)$, of dimension $16p^4$.
+Etingof--Gelaki \cite[Theorem 1.4]{EG} gives $d_X\mid4p^2$ there.
+Thus $\rho\subseteq\{2,p\}$, and if non-pointed,
+$|\rho|\leq2\leq3\sigma-1$.
+No full spectrum or exact $\sigma$ was computed for these centers.
+More generally every non-pointed integral modular category whose
+global dimension has at most two distinct primes passes by square
+divisibility and has a cover by at most two simple supports.
+
+\section{All integral $\mathrm{SU}(N)_k$}
+Here $N\geq2$, $k\geq1$, and the notation means the full type-$A$
+WZW category, not an adjoint subcategory or quotient.
+\begin{theorem}\label{SU}
+The integral $\mathrm{SU}(N)_k$ are the pointed level-one categories
+and $\mathrm{SU}(3)_3$. Every non-pointed integral case and its
+Galois conjugates satisfy \eqref{repair}, with equality.
+\end{theorem}
+\begin{proof}
+Level one is pointed. For $N,k\geq2$, set $M=N+k$. The defining
+representation has Frobenius--Perron dimension
+\[
+ d=\frac{\sin(N\pi/M)}{\sin(\pi/M)}>1.
+\]
+For the strict inequality replace $N$ by $\min(N,k)\in[2,M/2]$.
+Integrality implies $d\in\mathbb Z$, hence $d\geq2$.
+Let $\zeta=e^{2\pi i/M}$ and $h=M/\gcd(N,M)>1$.
+Take the field norm in $\mathbb Q(\zeta)$ of the rational number
+\[
+ d^2=\frac{(1-\zeta^N)(1-\zeta^{-N})}
+             {(1-\zeta)(1-\zeta^{-1})}.
+\]
+The norm of $1-\zeta^N$ is
+$\Phi_h(1)^{\varphi(M)/\varphi(h)}$, so taking positive roots gives
+\begin{equation}\label{norm}
+ d=\frac{\Phi_h(1)^{1/\varphi(h)}}{\Phi_M(1)^{1/\varphi(M)}}\leq2.
+\end{equation}
+Indeed $\Phi_j(1)=\ell$ if $j=\ell^a$ is a prime power, and is $1$
+otherwise ($j>1$). Thus $\Phi_j(1)^{1/\varphi(j)}\leq2$, with equality
+only at $j=2$, and the denominator is at least one.
+It follows that $d=2$ and $h=2$, so $N=M/2=k$.
+Now $2=1/\sin(\pi/M)$ forces $M=6$, hence $N=k=3$.
+
+Conversely the ten weights $(a,b)$, $a,b\geq0$, $a+b\leq3$, give
+\[
+ d_{a,b}=\frac{[a+1][b+1][a+b+2]}{[2]},\qquad
+ [j]=\frac{\sin(j\pi/6)}{\sin(\pi/6)},
+\]
+with multiset $1^3,2^6,3^1$. Hence $(|\rho|,\sigma)=(2,1)$.
+Galois conjugation preserves fusion coefficients and therefore
+Frobenius--Perron dimensions; unitarity of the conjugate ribbon
+structure is not required.
+\end{proof}
+This infinite exclusion uses no unverified classification citation.
+Separately, cyclotomic reduction checks all $2\leq N,k\leq16$
+(225 pairs). The ten level-three dimensions and all four automorphisms
+of $\mathbb Q(e^{\pi i/6})$ are checked exactly.
+The bounded scan corroborates the proof, not replaces it.
+
+\section{The corollary attack and the first unresolved gap}
+\paragraph{The general corollary attack does not close.}
+Ng--Schauenburg \cite[Theorem 8.4]{NS} identifies the primes in
+$\operatorname{FSexp}(\C)$, $\exp(\C)$ and global dimension for
+integral spherical categories. It does not identify these with
+$\rho(\C)$, or put many in a single simple dimension.
+Pointed modular factors can add arbitrarily many global-dimension
+and exponent primes while leaving $\rho,\sigma$ unchanged.
+Square divisibility supplies
+\[
+ d_X^2\mid D:=\FPdim\C,\qquad \rho(\C)\subseteq\pi(D),\qquad
+ \left(\prod_{p\in\rho(\C)}p\right)^2\mid D.
+\]
+It gives no lower bound for how many of those primes occur in one $d_X$.
+
+The directly relevant prime-graph paper is Natale--Pacheco
+Rodr\'iguez \cite{NP}: Theorem 1.1 gives at most three components
+for integral non-degenerate categories and at most two for solvable
+ones; Theorem 1.2(ii) gives at most two components and diameter at
+most three for non-degenerate group-theoretical categories.
+Those results do not put a large clique in one dimension.
+The formal complete graphs in Section~\ref{products} exhibit the gap.
+The Dong--Natale--Vendramin reference \cite{DNV} concerns Frobenius
+divisibility for small integral dimensions, not the missing support
+estimate. No $\rho$--$\sigma$ theorem is attributed to a paper
+merely because it discusses prime graphs or Huppert analogies.
+These verified results yield no derivation of \eqref{repair} in general.
+\textbf{The unrestricted non-pointed statement is not certified as
+COROLLARY.} This is a failed derivation, not a proof that no other
+derivation exists.
+
+\paragraph{Broader scope, not a proved logical strictness.}
+An all-group class-size theorem proves twisted doubles and
+group-theoretical centers by Lemma~\ref{transfer}. General integral
+modular categories need not be such centers, so the categorical
+repair has additional scope.
+A formal converse is not established:
+$\sigma(\D(G))\geq\sigma^*(G)$ prevents recovering $(B_G)$ just
+by substituting $\D(G)$ in the categorical inequality.
+We do not claim strict logical implication on the basis of specialization.
+
+\paragraph{The first non-group-theoretical example is not open.}
+Naidu--Rowell \cite[Proposition 4.13 and Example 4.14]{NR} prove
+that integral modular categories of dimension below $36$ are
+group-theoretical and that $\mathrm{SU}(3)_3$, of dimension $36$,
+is not group-theoretical. Standard TY modular examples also occur
+at dimension $36$. This is the first structural boundary by global
+dimension, but their inequality is proved above.
+Calling $\mathrm{SU}(3)_3$ the smallest open case would be false.
+No globally smallest category with unknown repaired inequality is
+identified or certified here. The literal conjecture is killed,
+so the survival-dependent request has no literal open case.
+
+For the repair, the earliest \emph{numerical} gap left by the
+verified general results is $\sigma=1$, $|\rho|=3$.
+Its prime graph has no edges. Theorems 1.1 and 1.2 of \cite{NP}
+rule this out for solvable and non-degenerate group-theoretical
+categories. Proposition 10.4 rules it out if every Tannakian
+subcategory is pointed. Theorem 1.3 makes any such prime-power
+dimension category weakly group-theoretical.
+A remaining example of this pattern would therefore be non-solvable
+with a non-pointed Tannakian subcategory; no example is asserted
+to exist. Square divisibility gives $D\geq(2\cdot3\cdot5)^2=900$
+for \emph{any} non-pointed counterexample. In particular, every
+non-pointed integral modular category of dimension below $900$ passes.
+This is not an existence or minimality theorem. At $\sigma\geq2$ at least six primes are needed,
+so $D\geq(2\cdot3\cdot5\cdot7\cdot11\cdot13)^2=901800900$.
+
+\section{Evidence and reproduction}
+The proofs establish the literal counterexample, conditional
+transfer, product criteria, infinite TY and Nikshych-center cases,
+and full integral type-$A$ exclusion.
+The metanilpotent theorem, constructions, divisibility and graph
+results are literature-sourced.
+No full corrected Bettio theorem, general cocycle enumeration,
+arbitrary TY-action center classification, or minimum open category
+is claimed. Run from this directory:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/verify_families.py
+python scripts/audit_artifacts.py
+\end{verbatim}
+Exact results are in \texttt{results/family\_checks.json}.
+Literature requests, including failures, are archived under
+\texttt{results/literature/} with URL, timestamp, HTTP status and hash.
+Source classification is in \texttt{results/literature\_audit.json}.
+The exact mathematical checks passed in \texttt{instrMCPdev}.
+The installed MiKTeX compiler timed out after 20 seconds without output;
+no successful PDF build is claimed. TeX environment and reference
+checks passed; see \texttt{results/tex\_build.json} and
+\texttt{results/artifact\_audit.json}.
+Inputs are read-only and their before/after hashes are compared.
+\texttt{REPRODUCE.txt} records reproduction and build status.
+The final message was written early and updated during the audit;
+its final version is \texttt{final\_message.txt}.
+
+\begin{thebibliography}{99}
+\bibitem{B} E. Bettio, \emph{Huppert's $\rho-\sigma$ conjecture for
+conjugacy class sizes}, J. Algebra \textbf{691} (2026), 518--525.
+\url{https://doi.org/10.1016/j.jalgebra.2025.12.007}.
+Review: \url{https://api.zbmath.org/v1/document/8156015}.
+\bibitem{Bc} E. Bettio, corrigendum to \cite{B}, J. Algebra
+\textbf{702} (2026), 302--304.
+\url{https://doi.org/10.1016/j.jalgebra.2026.04.019}.
+\bibitem{CD} C. Casolo and S. Dolfi, \emph{Conjugacy class lengths
+of metanilpotent groups}, Rend. Sem. Mat. Univ. Padova \textbf{96}
+(1996), 121--130.
+\url{https://www.numdam.org/item/RSMUP_1996__96__121_0/}.
+Full text: \texttt{inputs/results/literature/cd1996.pdf}.
+\bibitem{NP} S. Natale and E. Pacheco Rodr\'iguez,
+\emph{Graphs attached to simple Frobenius--Perron dimensions of an
+integral fusion category}, \url{https://arxiv.org/abs/1403.1247}.
+Full text: \texttt{inputs/results/literature/natale\_pacheco.pdf}.
+\bibitem{GNN} S. Gelaki, D. Naidu and D. Nikshych,
+\emph{Centers of graded fusion categories}, Algebra Number Theory
+\textbf{3} (2009), 959--990. \url{https://arxiv.org/abs/0905.3117}.
+\bibitem{N} D. Nikshych, \emph{Non group-theoretical semisimple Hopf
+algebras from group actions on fusion categories},
+\url{https://arxiv.org/abs/0712.0585}.
+\bibitem{NR} D. Naidu and E. C. Rowell,
+\emph{A finiteness property for braided fusion categories},
+\url{https://arxiv.org/abs/0903.4157}.
+\bibitem{EG} P. Etingof and S. Gelaki, \emph{Some properties of
+finite-dimensional semisimple Hopf algebras},
+\url{https://arxiv.org/abs/q-alg/9712033}.
+\bibitem{ENO} P. Etingof, D. Nikshych and V. Ostrik,
+\emph{Weakly group-theoretical and solvable fusion categories},
+Adv. Math. \textbf{226} (2011), 176--205.
+\url{https://arxiv.org/abs/0809.3031}.
+\bibitem{NS} S.-H. Ng and P. Schauenburg,
+\emph{Frobenius--Schur indicators and exponents of spherical categories},
+\url{https://arxiv.org/abs/math/0601012}.
+\bibitem{DNV} J. Dong, S. Natale and L. Vendramin,
+\emph{Frobenius property for fusion categories of small integral dimension},
+J. Algebra Appl. \textbf{14} (2015), 1550011.
+\url{https://arxiv.org/abs/1209.1726}.
+\end{thebibliography}
+\end{document}

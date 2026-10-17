@@ -1,0 +1,727 @@
+{
+  "as_of": "2026-10-17",
+  "critical_status": {
+    "Bettio_original": "Original all-group claim confirmed by Turull zbMATH review; paper body not retrieved.",
+    "Bettio_corrigendum": "Bibliography verified; mathematical correction inaccessible. Corrected scope unresolved.",
+    "all_nonabelian_group_double_case": "Conditional in this audit, not asserted open in the literature.",
+    "metanilpotent_double_case": "Unconditional, including all twists, using Casolo-Dolfi 1996."
+  },
+  "verified_fulltext_sources": [
+    {
+      "file": "inputs/results/literature/cd1996.pdf",
+      "use": "Nonabelian metanilpotent strict coefficient 3; Theorem 1.",
+      "sha256": "0a03aab1e8b8824a312714f619e89cb0e8dc076700c4bfa483a1f0dcf84dc823"
+    },
+    {
+      "file": "inputs/results/literature/natale_pacheco.pdf",
+      "use": "Theorems 1.1-1.3; Lemma 8.2, Proposition 8.3, Proposition 10.4.",
+      "sha256": "f776b62747dbfb82d54ea34eb3f8297d1b12ee5b81d584a3ac0d36852ffc920d"
+    },
+    {
+      "file": "results/literature/gnn.pdf",
+      "use": "TY center dimensions, Proposition 4.1; modular crossed equivariantizations, Proposition 5.1 and Section 5.1.",
+      "sha256": "47b751075e35f12b0b7d5262b9a2c7eab293803b131c6712d471f0d2c590b03f"
+    },
+    {
+      "file": "results/literature/nikshych.pdf",
+      "use": "Non-group-theoretical Hopf examples of dimension 4p^2, Corollary 4.6.",
+      "sha256": "35b47737eae1e53440d0595e9ba63c574036135a25fecd5de513790575729286"
+    },
+    {
+      "file": "results/literature/naidu_rowell.pdf",
+      "use": "Dimension <36 group-theoretical, Proposition 4.13; SU(3)_3 nongroup-theoretical, Example 4.14.",
+      "sha256": "95f85cb02d761e57a8b9d441e9b63f60bf86dc8ff4fa26f4e079488bc876c2e2"
+    },
+    {
+      "file": "results/literature/etingof_gelaki.pdf",
+      "use": "Lemma 1.2 square divisibility; Theorem 1.4 double simple dimensions divide Hopf dimension.",
+      "sha256": "0e609973e9f53a0a339db64c50a9f9a2ab4f53b2f578a04ebfdb7ee87b0c9e59"
+    },
+    {
+      "file": "results/literature/eno_weakly.pdf",
+      "use": "Theorem 2.11(i): FPdim(C)/FPdim(X)^2 integral.",
+      "sha256": "af33219c6299abed438684236d155bc3eee357c4970038c33e0b527539c7c31e"
+    },
+    {
+      "file": "results/literature/ng_schauenburg.pdf",
+      "use": "Theorem 8.4: exponent and global-dimension prime sets.",
+      "sha256": "27060675f02e941ee1443c3b0fa8983e273096fdc6990e06c1bc7165568a6c72"
+    },
+    {
+      "file": "results/literature/dong_natale_vendramin.pdf",
+      "use": "Small-dimension Frobenius results; no support-count deduction used.",
+      "sha256": "e0c7bcfc7b2ba7f2f508ecb0d678cc201b6b11db8e7559947791db5f6c20263b"
+    }
+  ],
+  "secondary_sources": [
+    {
+      "file": "results/literature/bettio_original_zbl_record.html",
+      "use": "Original claim, reviewer Alexandre Turull, timestamp 2026-02-06 before corrigendum.",
+      "sha256": "020b3f249210d606cc2aea5794f1f33190dd75ea85cfcba6ec71453a1e819942"
+    },
+    {
+      "file": "results/literature/bettio_corr_crossref.html",
+      "use": "Corrigendum title, DOI, volume, pages, correction relationship.",
+      "sha256": "4c1fad0e617fb09e4c2c1984503dd9d732dc7e1b5f7228e5e58978d838c563bc"
+    },
+    {
+      "file": "results/literature/bettio_paper_crossref.html",
+      "use": "Original title, DOI, volume, pages.",
+      "sha256": "8be620d9a3c94b4bc8cbd3da7588d51115e63f0f1c61b89f4fefcb726c4d01c5"
+    },
+    {
+      "file": "results/literature/class2007_zbl.html",
+      "use": "Historical all-group coefficient 5, not coefficient 3 minus 1.",
+      "sha256": "2cfb6bece0f8ffc4e32e1cf463496b3ca1eb6e8d02059c8183b85251635f976a"
+    },
+    {
+      "file": "results/literature/he_zb.html",
+      "use": "Restricted coefficient 3 results; not used for strict universal inequality.",
+      "sha256": "44bf7d384816aa3a70bfd05d0aecdccd38d66bbc9d9136c74d95935fb2655fa3"
+    }
+  ],
+  "excluded_or_limited_sources": [
+    {
+      "file": "results/literature/ns.pdf",
+      "reason": "Mistargeted retrieval: Goff-Mason-Ng, not Ng-Schauenburg; not used as NS citation.",
+      "sha256": "e81f413ac57533ea7feb5efbe1c4b2ca10cda929c150cae0425ef2919abc8ee0"
+    },
+    {
+      "file": "results/literature/eg.pdf",
+      "reason": "Mistargeted retrieval: Etingof-Varchenko; not used as EG citation.",
+      "sha256": "5f5f923366748906f39be7a48d44b5301b0b2b1190dfb4b759680e5b911a8d1a"
+    },
+    {
+      "file": "results/literature/subclass2026.pdf",
+      "reason": "Sub-class sizes are different invariants despite similar rho-star notation; not used.",
+      "sha256": "71a945a77734ce625dc0e8da7a2d38dadd862a2de9b17c1ecc109946789a20a3"
+    },
+    {
+      "file": "results/literature/rank_finiteness.pdf",
+      "reason": "Broader Cauchy theorem, redundant for the integral case; not needed.",
+      "sha256": "b0497dfa8b7fea954eb83694ad58c5be73403b44ee176234b3f5401be382e3e4"
+    }
+  ],
+  "honesty_limits": [
+    "Search challenges, unrelated results, empty citation sets and failed retrievals are not absence evidence.",
+    "No full corrected Bettio theorem or corrected scope has been verified.",
+    "The literal conjecture is killed by pointed categories; nonpointed repair is a separate question.",
+    "No general product closure follows merely from the scalar bounds.",
+    "No smallest open integral modular category has been identified.",
+    "No full spectrum of Nikshych centers or general TY-action centers has been computed."
+  ],
+  "retrievals": [
+    {
+      "name": "bettio_arxiv_search",
+      "url": "https://arxiv.org/search/?query=Bettio&searchtype=author&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:42:11.223760+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=Bettio&searchtype=author&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 19635,
+      "sha256": "efc5ad8925c59d4732a7d8d0c541bc118cb0637dde142bcad723093e091cbc62",
+      "file": "results/literature/bettio_arxiv_search.html"
+    },
+    {
+      "name": "bettio_author",
+      "url": "https://www.google.com/search?q=%22Egle+Bettio%22+Huppert&gbv=1",
+      "accessed_utc": "2026-10-17T05:41:51.356229+00:00",
+      "status": 200,
+      "final_url": "https://www.google.com/search?q=%22Egle+Bettio%22+Huppert&gbv=1",
+      "bytes": 92168,
+      "sha256": "6b2ef16c7cc170f8288ac585e9bd97ae91f2dad17320e1ad31cf0c3c049ace3a",
+      "file": "results/literature/bettio_author.html"
+    },
+    {
+      "name": "bettio_brave",
+      "url": "https://search.brave.com/search?q=%22Bettio%22+%22Huppert%22&source=web",
+      "accessed_utc": "2026-10-17T05:42:31.201897+00:00",
+      "status": 429,
+      "final_url": "https://search.brave.com/search?q=%22Bettio%22+%22Huppert%22&source=web",
+      "bytes": 73793,
+      "sha256": "8613eae9138448cd6d79cbfe0e7c9e5c8ee0b24dc8f7dbb050956a5f04b116f0",
+      "file": "results/literature/bettio_brave.html"
+    },
+    {
+      "name": "bettio_core",
+      "url": "https://api.openalex.org/works?search=Huppert%20conjugacy%20class%20sizes&per-page=20",
+      "accessed_utc": "2026-10-17T05:42:11.223928+00:00",
+      "status": 200,
+      "final_url": "https://api.openalex.org/works?search=Huppert%20conjugacy%20class%20sizes&per-page=20",
+      "bytes": 323222,
+      "sha256": "b2702c0310269ecdaba999130a9bafccc596588862d82277b664f6e0b667f3f7",
+      "file": "results/literature/bettio_core.html"
+    },
+    {
+      "name": "bettio_corr_api",
+      "url": "https://api.elsevier.com/content/article/pii/S0021869326002279?httpAccept=text/xml",
+      "accessed_utc": "2026-10-17T05:41:51.355770+00:00",
+      "status": 200,
+      "final_url": "https://api.elsevier.com/content/article/pii/S0021869326002279?httpAccept=text/xml",
+      "bytes": 1864,
+      "sha256": "4168585c96382bcafd4e1556144f65ceb2389274d0462a8fb27588f64bcffbfd",
+      "file": "results/literature/bettio_corr_api.html"
+    },
+    {
+      "name": "bettio_corr_api_full_new",
+      "url": "https://api.elsevier.com/content/article/pii/S0021869326002279?view=FULL&httpAccept=text/xml",
+      "accessed_utc": "2026-10-17T05:45:36.122085+00:00",
+      "status": 401,
+      "final_url": "https://api.elsevier.com/content/article/pii/S0021869326002279?view=FULL&httpAccept=text/xml",
+      "bytes": 133,
+      "sha256": "a199c5505f5d84ca6206475b3a116d509aa4528f154f0d3cdbc57669ec400bb5",
+      "file": "results/literature/bettio_corr_api_full_new.html"
+    },
+    {
+      "name": "bettio_corr_crossref",
+      "url": "https://api.crossref.org/works/10.1016/j.jalgebra.2026.04.019",
+      "accessed_utc": "2026-10-17T05:42:11.223699+00:00",
+      "status": 200,
+      "final_url": "https://api.crossref.org/works/10.1016/j.jalgebra.2026.04.019",
+      "bytes": 5903,
+      "sha256": "4c1fad0e617fb09e4c2c1984503dd9d732dc7e1b5f7228e5e58978d838c563bc",
+      "file": "results/literature/bettio_corr_crossref.html"
+    },
+    {
+      "name": "bettio_corr_mojeek",
+      "url": "https://www.mojeek.com/search?q=%22Bettio%22+%22Corrigendum%22",
+      "accessed_utc": "2026-10-17T05:42:31.201724+00:00",
+      "status": 403,
+      "final_url": "https://www.mojeek.com/search?q=%22Bettio%22+%22Corrigendum%22",
+      "bytes": 363,
+      "sha256": "5344cb4ec209782bda2f4fac5bb88f01f7346bc2fafba69cc83b55b8380cfa80",
+      "file": "results/literature/bettio_corr_mojeek.html"
+    },
+    {
+      "name": "bettio_corr_openalex_cites",
+      "url": "https://api.openalex.org/works?filter=cites:W7159967677&per-page=50",
+      "accessed_utc": "2026-10-17T05:43:59.678747+00:00",
+      "status": 200,
+      "final_url": "https://api.openalex.org/works?filter=cites:W7159967677&per-page=50",
+      "bytes": 909,
+      "sha256": "b83e3b9c94cde25d99e79bca91577685e676aa918dece5cb424278c73063b475",
+      "file": "results/literature/bettio_corr_openalex_cites.html"
+    },
+    {
+      "name": "bettio_corr_pdf_new",
+      "url": "https://api.elsevier.com/content/article/pii/S0021869326002279?httpAccept=application/pdf",
+      "accessed_utc": "2026-10-17T05:45:36.122301+00:00",
+      "status": 406,
+      "final_url": "https://api.elsevier.com/content/article/pii/S0021869326002279?httpAccept=application/pdf",
+      "bytes": 162,
+      "sha256": "8896659c8776e3601cba7215e75d52d13a0aa4cde5150bbf00660945a33f39b7",
+      "file": "results/literature/bettio_corr_pdf_new.html"
+    },
+    {
+      "name": "bettio_corr_publisher",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0021869326002279",
+      "accessed_utc": "2026-10-17T05:41:51.355686+00:00",
+      "status": 403,
+      "final_url": "https://www.sciencedirect.com/science/article/pii/S0021869326002279",
+      "bytes": 832805,
+      "sha256": "351491037ce6c66a8fd5563a8f8628c93a5a06cef068f4045496f170b44874ae",
+      "file": "results/literature/bettio_corr_publisher.html"
+    },
+    {
+      "name": "bettio_corr_sdassets",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0021869326002279/pdfft?isDTMRedir=true&download=true",
+      "accessed_utc": "2026-10-17T05:42:11.224038+00:00",
+      "status": 403,
+      "final_url": "https://www.sciencedirect.com/science/article/pii/S0021869326002279/pdfft?isDTMRedir=true&download=true",
+      "bytes": 832805,
+      "sha256": "e70fad340cc68c6f624ff8684062d5f3d733f41d6d502b2581f1a41baf1f449f",
+      "file": "results/literature/bettio_corr_sdassets.html"
+    },
+    {
+      "name": "bettio_corr_zbl_fullrecord",
+      "url": "https://api.zbmath.org/v1/document/8222116",
+      "accessed_utc": "2026-10-17T05:47:34.775222+00:00",
+      "status": 200,
+      "final_url": "https://api.zbmath.org/v1/document/8222116",
+      "bytes": 3986,
+      "sha256": "376e50cdd5749b715228481d97517b426e7eca9ce9d023cfbaf10b848fa05144",
+      "file": "results/literature/bettio_corr_zbl_fullrecord.html"
+    },
+    {
+      "name": "bettio_ddg",
+      "url": "https://html.duckduckgo.com/html/?q=%22Bettio%22+%22Huppert%22",
+      "accessed_utc": "2026-10-17T05:42:11.223409+00:00",
+      "status": 202,
+      "final_url": "https://html.duckduckgo.com/html/?q=%22Bettio%22+%22Huppert%22",
+      "bytes": 14285,
+      "sha256": "183e49e653e5fa08bcb15b202e20a0f7b4c3df15c895a92cbb0614167802a38e",
+      "file": "results/literature/bettio_ddg.html"
+    },
+    {
+      "name": "bettio_openalex_cites",
+      "url": "https://api.openalex.org/works?filter=cites:W4417125041&per-page=50",
+      "accessed_utc": "2026-10-17T05:43:59.678504+00:00",
+      "status": 200,
+      "final_url": "https://api.openalex.org/works?filter=cites:W4417125041&per-page=50",
+      "bytes": 8670,
+      "sha256": "ca0fe18c8c016d678136746972a6e0221ce358759639c94923f2ad41add76968",
+      "file": "results/literature/bettio_openalex_cites.html"
+    },
+    {
+      "name": "bettio_original_zbl_record",
+      "url": "https://api.zbmath.org/v1/document/8156015",
+      "accessed_utc": "2026-10-17T05:53:52.497144+00:00",
+      "status": 200,
+      "final_url": "https://api.zbmath.org/v1/document/8156015",
+      "bytes": 6677,
+      "sha256": "020b3f249210d606cc2aea5794f1f33190dd75ea85cfcba6ec71453a1e819942",
+      "file": "results/literature/bettio_original_zbl_record.html"
+    },
+    {
+      "name": "bettio_paper_crossref",
+      "url": "https://api.crossref.org/works/10.1016/j.jalgebra.2025.12.007",
+      "accessed_utc": "2026-10-17T05:42:11.224012+00:00",
+      "status": 200,
+      "final_url": "https://api.crossref.org/works/10.1016/j.jalgebra.2025.12.007",
+      "bytes": 6719,
+      "sha256": "8be620d9a3c94b4bc8cbd3da7588d51115e63f0f1c61b89f4fefcb726c4d01c5",
+      "file": "results/literature/bettio_paper_crossref.html"
+    },
+    {
+      "name": "bettio_s2",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/j.jalgebra.2025.12.007?fields=title,abstract,openAccessPdf,url",
+      "accessed_utc": "2026-10-17T05:42:31.202106+00:00",
+      "status": 429,
+      "final_url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/j.jalgebra.2025.12.007?fields=title,abstract,openAccessPdf,url",
+      "bytes": 174,
+      "sha256": "65ab993d12c5c2cc9b68e6da2bb79b326930283e520363ffcdc145f88cd5a148",
+      "file": "results/literature/bettio_s2.html"
+    },
+    {
+      "name": "bettio_search",
+      "url": "https://www.google.com/search?q=%22Egle+Bettio%22+%22corrigendum%22&gbv=1",
+      "accessed_utc": "2026-10-17T05:41:51.355539+00:00",
+      "status": 200,
+      "final_url": "https://www.google.com/search?q=%22Egle+Bettio%22+%22corrigendum%22&gbv=1",
+      "bytes": 92093,
+      "sha256": "fb4f274ae20a1e8b8bbce189177487ba281f4d86dae2009206ebe2358bf7778f",
+      "file": "results/literature/bettio_search.html"
+    },
+    {
+      "name": "bettio_search_bing",
+      "url": "https://www.bing.com/search?q=%22Huppert%22+%22Bettio%22+%22corrigendum%22",
+      "accessed_utc": "2026-10-17T05:41:51.356162+00:00",
+      "status": 200,
+      "final_url": "https://www.bing.com/search?q=%22Huppert%22+%22Bettio%22+%22corrigendum%22",
+      "bytes": 123661,
+      "sha256": "724e003194bbb76599ffadff7a90578219aabc9d532eb75777d57b128389635b",
+      "file": "results/literature/bettio_search_bing.html"
+    },
+    {
+      "name": "bettio_wos",
+      "url": "https://api.crossref.org/works?query.bibliographic=Bettio%20corrigendum%20Huppert&rows=3",
+      "accessed_utc": "2026-10-17T05:45:36.122343+00:00",
+      "status": 200,
+      "final_url": "https://api.crossref.org/works?query.bibliographic=Bettio%20corrigendum%20Huppert&rows=3",
+      "bytes": 8173,
+      "sha256": "b2c7406948f1d940fa3288f44c578b07afe0f59ffdd38139bf2f37627e7a0e15",
+      "file": "results/literature/bettio_wos.html"
+    },
+    {
+      "name": "bettio_zb_page",
+      "url": "https://zbmath.org/8222116",
+      "accessed_utc": "2026-10-17T05:43:17.437559+00:00",
+      "status": 403,
+      "final_url": "https://zbmath.org/8222116",
+      "bytes": 5432,
+      "sha256": "cf452e87c77c6c556d5f39582129d306e052dc2bec68aec6bab943b39f422e74",
+      "file": "results/literature/bettio_zb_page.html"
+    },
+    {
+      "name": "bettio_zbapi",
+      "url": "https://api.zbmath.org/v1/document/_search?search_string=au%3Abettio",
+      "accessed_utc": "2026-10-17T05:42:31.201860+00:00",
+      "status": 200,
+      "final_url": "https://api.zbmath.org/v1/document/_search?search_string=au%3Abettio",
+      "bytes": 54165,
+      "sha256": "8f36c3d7511c9205f672abc4dabacaec640a50419424cc8acf2f5e1b2732bab1",
+      "file": "results/literature/bettio_zbapi.html"
+    },
+    {
+      "name": "bettio_zbmath_new",
+      "url": "https://zbmath.org/?q=ai%3Abettio.egle",
+      "accessed_utc": "2026-10-17T05:41:51.356197+00:00",
+      "status": 403,
+      "final_url": "https://zbmath.org/?q=ai%3Abettio.egle",
+      "bytes": 5504,
+      "sha256": "f7a69c8b8336c04b60248e6927584f80bed19cf9720499858a387adc54771fc1",
+      "file": "results/literature/bettio_zbmath_new.html"
+    },
+    {
+      "name": "casolo1991_zbl",
+      "url": "https://api.zbmath.org/v1/document/14347",
+      "accessed_utc": "2026-10-17T05:47:34.775584+00:00",
+      "status": 200,
+      "final_url": "https://api.zbmath.org/v1/document/14347",
+      "bytes": 2835,
+      "sha256": "5809d5df556cd0755e0157d80c828d468cab4a40fd86615ed260937b2224a0ed",
+      "file": "results/literature/casolo1991_zbl.html"
+    },
+    {
+      "name": "class2007_zbl",
+      "url": "https://api.zbmath.org/v1/document/5198485",
+      "accessed_utc": "2026-10-17T05:47:34.775437+00:00",
+      "status": 200,
+      "final_url": "https://api.zbmath.org/v1/document/5198485",
+      "bytes": 6775,
+      "sha256": "2cfb6bece0f8ffc4e32e1cf463496b3ca1eb6e8d02059c8183b85251635f976a",
+      "file": "results/literature/class2007_zbl.html"
+    },
+    {
+      "name": "corr_abs_new",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0021869326002279",
+      "accessed_utc": "2026-10-17T05:43:45.576855+00:00",
+      "status": 403,
+      "final_url": "https://www.sciencedirect.com/science/article/abs/pii/S0021869326002279",
+      "bytes": 832805,
+      "sha256": "6bd9c334bdebfbe076b9fbcc3f2842f1d3f841cadd46f66c897243c94431941d",
+      "file": "results/literature/corr_abs_new.html"
+    },
+    {
+      "name": "corr_am",
+      "url": "https://www.sciencedirect.com/science/article/am/pii/S0021869326002279",
+      "accessed_utc": "2026-10-17T05:43:45.576984+00:00",
+      "status": 403,
+      "final_url": "https://www.sciencedirect.com/science/article/am/pii/S0021869326002279",
+      "bytes": 832805,
+      "sha256": "9ec0aba5684535aea395e27ef052b94d15615cf869efbd38438c64bbc0c2f8e5",
+      "file": "results/literature/corr_am.html"
+    },
+    {
+      "name": "corr_bing_rss",
+      "url": "https://www.bing.com/search?format=rss&q=%22Bettio%22%20%22Corrigendum%22",
+      "accessed_utc": "2026-10-17T05:43:45.577114+00:00",
+      "status": 200,
+      "final_url": "https://www.bing.com/search?format=rss&q=%22Bettio%22%20%22Corrigendum%22",
+      "bytes": 6461,
+      "sha256": "c998dc55541ee02ed0ce0545bfb4f2477b1e860f0f8ec46c28f23add2434484c",
+      "file": "results/literature/corr_bing_rss.html"
+    },
+    {
+      "name": "corr_google_udm",
+      "url": "https://www.google.com/search?q=%22S0021869326002279%22&udm=14&hl=en",
+      "accessed_utc": "2026-10-17T05:42:31.202171+00:00",
+      "status": 200,
+      "final_url": "https://www.google.com/search?q=%22S0021869326002279%22&hl=en",
+      "bytes": 92278,
+      "sha256": "9c7486f8daeae5e0fec17321912a52c1c394126aef12ceb516bccb2f94dfcd97",
+      "file": "results/literature/corr_google_udm.html"
+    },
+    {
+      "name": "corr_jina_new",
+      "url": "https://r.jina.ai/https://www.sciencedirect.com/science/article/pii/S0021869326002279",
+      "accessed_utc": "2026-10-17T05:43:45.577564+00:00",
+      "status": 200,
+      "final_url": "https://r.jina.ai/https://www.sciencedirect.com/science/article/pii/S0021869326002279",
+      "bytes": 112999,
+      "sha256": "ef933ee5713c3e6192f501524c49aae4fac603f4b7fad9c9c0531b8babcecc3c",
+      "file": "results/literature/corr_jina_new.html"
+    },
+    {
+      "name": "corr_yahoo",
+      "url": "https://search.yahoo.com/search?p=%22Bettio%22+%22Corrigendum%22",
+      "accessed_utc": "2026-10-17T05:43:45.577499+00:00",
+      "status": 500,
+      "final_url": "https://search.yahoo.com/search?p=%22Bettio%22+%22Corrigendum%22",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": "results/literature/corr_yahoo.html"
+    },
+    {
+      "name": "dn_search",
+      "url": "https://arxiv.org/search/?query=Dong+Natale+graphs&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:42:58.276064+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=Dong+Natale+graphs&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 16426,
+      "sha256": "195253c85873e6c1c69274c767553d268c8c0f61c8588e7a076df4cf01ecc342",
+      "file": "results/literature/dn_search.html"
+    },
+    {
+      "name": "dong_natale_vendramin",
+      "url": "https://arxiv.org/pdf/1209.1726",
+      "accessed_utc": "2026-10-17T05:53:52.497294+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/1209.1726",
+      "bytes": 227174,
+      "sha256": "e0c7bcfc7b2ba7f2f508ecb0d678cc201b6b11db8e7559947791db5f6c20263b",
+      "file": "results/literature/dong_natale_vendramin.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "dong_natale_vendramin_search",
+      "url": "https://arxiv.org/search/?query=%22Frobenius+property%22&searchtype=title&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:47:23.173624+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=%22Frobenius+property%22&searchtype=title&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 41620,
+      "sha256": "0fb0fbbfbb2f467a9e980ce349b3e3f6dd318e0a29fac56a07a1ca03db88c779",
+      "file": "results/literature/dong_natale_vendramin_search.html"
+    },
+    {
+      "name": "eg",
+      "url": "https://arxiv.org/pdf/math/9801135",
+      "accessed_utc": "2026-10-17T05:43:59.679003+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/math/9801135",
+      "bytes": 364536,
+      "sha256": "5f5f923366748906f39be7a48d44b5301b0b2b1190dfb4b759680e5b911a8d1a",
+      "file": "results/literature/eg.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "eg_search",
+      "url": "https://arxiv.org/search/?query=%22Some+properties+of+finite-dimensional%22&searchtype=title&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:45:36.121940+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=%22Some+properties+of+finite-dimensional%22&searchtype=title&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 20031,
+      "sha256": "4bd0ff87f4355db0c6d66238fd244c1be2994a2d2065cfe3f716974131936dd0",
+      "file": "results/literature/eg_search.html"
+    },
+    {
+      "name": "eno_weakly",
+      "url": "https://arxiv.org/pdf/0809.3031",
+      "accessed_utc": "2026-10-17T05:47:23.173243+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/0809.3031",
+      "bytes": 415497,
+      "sha256": "af33219c6299abed438684236d155bc3eee357c4970038c33e0b527539c7c31e",
+      "file": "results/literature/eno_weakly.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "etingof_gelaki",
+      "url": "https://arxiv.org/pdf/q-alg/9712033",
+      "accessed_utc": "2026-10-17T05:47:34.775398+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/q-alg/9712033",
+      "bytes": 96823,
+      "sha256": "0e609973e9f53a0a339db64c50a9f9a2ab4f53b2f578a04ebfdb7ee87b0c9e59",
+      "file": "results/literature/etingof_gelaki.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "gnn",
+      "url": "https://arxiv.org/pdf/0905.3117",
+      "accessed_utc": "2026-10-17T05:42:58.275753+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/0905.3117",
+      "bytes": 303059,
+      "sha256": "47b751075e35f12b0b7d5262b9a2c7eab293803b131c6712d471f0d2c590b03f",
+      "file": "results/literature/gnn.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "he2008",
+      "url": "https://www.m-hikari.com/ija/ija-2008/ija-1-4-2008/heIJA1-4-2008.pdf",
+      "accessed_utc": "2026-10-17T05:42:31.202138+00:00",
+      "status": 404,
+      "final_url": "https://www.m-hikari.com/ija/ija-2008/ija-1-4-2008/heIJA1-4-2008.pdf",
+      "bytes": 1251,
+      "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+      "file": "results/literature/he2008.html"
+    },
+    {
+      "name": "he_index",
+      "url": "https://www.m-hikari.com/ija/ija-2008/ija-1-4-2008/index.html",
+      "accessed_utc": "2026-10-17T05:43:17.449966+00:00",
+      "status": 404,
+      "final_url": "https://www.m-hikari.com/ija/ija-2008/ija-1-4-2008/index.html",
+      "bytes": 1251,
+      "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+      "file": "results/literature/he_index.html"
+    },
+    {
+      "name": "he_zb",
+      "url": "https://api.zbmath.org/v1/document/5300008",
+      "accessed_utc": "2026-10-17T05:43:17.441266+00:00",
+      "status": 200,
+      "final_url": "https://api.zbmath.org/v1/document/5300008",
+      "bytes": 2409,
+      "sha256": "44bf7d384816aa3a70bfd05d0aecdccd38d66bbc9d9136c74d95935fb2655fa3",
+      "file": "results/literature/he_zb.html"
+    },
+    {
+      "name": "hikari_2008",
+      "url": "https://www.m-hikari.com/ija/ija-2008/index.html",
+      "accessed_utc": "2026-10-17T05:43:45.577591+00:00",
+      "status": 404,
+      "final_url": "https://www.m-hikari.com/ija/ija-2008/index.html",
+      "bytes": 1251,
+      "sha256": "4c13d452dd5d49671bd93ca32f2b4f85c78e39b6ab0ad1f38d98ed267f8fd896",
+      "file": "results/literature/hikari_2008.html"
+    },
+    {
+      "name": "huppert_fusion_search",
+      "url": "https://arxiv.org/search/?query=Huppert+fusion&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:42:11.223901+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=Huppert+fusion&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 16414,
+      "sha256": "074b29e7a1db5be72fbda8173c7672f6c9cb74ae5ff058776a40bc9b15126385",
+      "file": "results/literature/huppert_fusion_search.html"
+    },
+    {
+      "name": "integral_sun_search",
+      "url": "https://arxiv.org/search/?query=weakly+integral+quantum+group+categories&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:42:11.223640+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=weakly+integral+quantum+group+categories&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 82469,
+      "sha256": "b85ee1bb237099ead509526e5bd70ae857b0c0fc6660a46e240237ebf779229b",
+      "file": "results/literature/integral_sun_search.html"
+    },
+    {
+      "name": "integral_typeA",
+      "url": "https://arxiv.org/search/?query=integral+sl_N+categories&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:43:17.505666+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=integral+sl_N+categories&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 88742,
+      "sha256": "fa423a53e27cc5bc333d0dd32b2f91c0ecd9ea0362ae8793415daed146f32856",
+      "file": "results/literature/integral_typeA.html"
+    },
+    {
+      "name": "modular_pq",
+      "url": "https://arxiv.org/pdf/1303.4748",
+      "accessed_utc": "2026-10-17T05:42:58.276097+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/1303.4748",
+      "bytes": 218432,
+      "sha256": "bd74eea611adb837017d701865e10f381e563c398f07512c7077eae2a6e47f81",
+      "file": "results/literature/modular_pq.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "naidu_rowell",
+      "url": "https://arxiv.org/pdf/0903.4157",
+      "accessed_utc": "2026-10-17T05:42:58.275673+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/0903.4157",
+      "bytes": 295063,
+      "sha256": "95f85cb02d761e57a8b9d441e9b63f60bf86dc8ff4fa26f4e079488bc876c2e2",
+      "file": "results/literature/naidu_rowell.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "ng_schauenburg",
+      "url": "https://arxiv.org/pdf/math/0601012",
+      "accessed_utc": "2026-10-17T05:47:23.173500+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/math/0601012",
+      "bytes": 908084,
+      "sha256": "27060675f02e941ee1443c3b0fa8983e273096fdc6990e06c1bc7165568a6c72",
+      "file": "results/literature/ng_schauenburg.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "nikshych",
+      "url": "https://arxiv.org/pdf/0712.0585",
+      "accessed_utc": "2026-10-17T05:42:58.275464+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/0712.0585",
+      "bytes": 234920,
+      "sha256": "35b47737eae1e53440d0595e9ba63c574036135a25fecd5de513790575729286",
+      "file": "results/literature/nikshych.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "nikshych_search",
+      "url": "https://arxiv.org/search/?query=Nikshych+non+group+theoretical+Hopf&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:42:11.223420+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=Nikshych+non+group+theoretical+Hopf&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 20718,
+      "sha256": "ac46c6486fa436753cf8232546633f140a25cce20b9741e7974491bb05128b8e",
+      "file": "results/literature/nikshych_search.html"
+    },
+    {
+      "name": "ns",
+      "url": "https://arxiv.org/pdf/math/0603191",
+      "accessed_utc": "2026-10-17T05:43:59.678913+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/math/0603191",
+      "bytes": 308156,
+      "sha256": "e81f413ac57533ea7feb5efbe1c4b2ca10cda929c150cae0425ef2919abc8ee0",
+      "file": "results/literature/ns.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "ns_search",
+      "url": "https://arxiv.org/search/?query=%22Frobenius-Schur+indicators+and+exponents%22&searchtype=title&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:45:36.122122+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=%22Frobenius-Schur+indicators+and+exponents%22&searchtype=title&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 20985,
+      "sha256": "29c6be592e1c008ff074a47ce36ce05c903d6f28f68a78c25c22ec33a701128d",
+      "file": "results/literature/ns_search.html"
+    },
+    {
+      "name": "prime_power_search",
+      "url": "https://arxiv.org/search/?query=modular+prime+power+dimensions&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:42:58.275994+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=modular+prime+power+dimensions&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 86296,
+      "sha256": "aeda2fac509c65511e3a28c08a3dbad3e102ed2151871815a2e9d75337004d6f",
+      "file": "results/literature/prime_power_search.html"
+    },
+    {
+      "name": "rank_finiteness",
+      "url": "https://arxiv.org/pdf/1310.7050",
+      "accessed_utc": "2026-10-17T05:47:23.173424+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/1310.7050",
+      "bytes": 328281,
+      "sha256": "b0497dfa8b7fea954eb83694ad58c5be73403b44ee176234b3f5401be382e3e4",
+      "file": "results/literature/rank_finiteness.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "subclass2026",
+      "url": "https://arxiv.org/pdf/2609.29662",
+      "accessed_utc": "2026-10-17T05:43:17.426715+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/pdf/2609.29662",
+      "bytes": 293485,
+      "sha256": "71a945a77734ce625dc0e8da7a2d38dadd862a2de9b17c1ecc109946789a20a3",
+      "file": "results/literature/subclass2026.pdf",
+      "pdftotext_exit": 0
+    },
+    {
+      "name": "ty_search",
+      "url": "https://arxiv.org/search/?query=Tambara+Yamagami+centers&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:42:11.223680+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=Tambara+Yamagami+centers&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 43580,
+      "sha256": "9f2ccfedf4677925c54c350ab83068359e535b243196f1ccc5ad27207b4e696e",
+      "file": "results/literature/ty_search.html"
+    },
+    {
+      "name": "typeA_search2",
+      "url": "https://arxiv.org/search/?query=weakly+integral+Lie+type&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "accessed_utc": "2026-10-17T05:43:59.678720+00:00",
+      "status": 200,
+      "final_url": "https://arxiv.org/search/?query=weakly+integral+Lie+type&searchtype=all&abstracts=show&order=-announced_date_first&size=50",
+      "bytes": 66376,
+      "sha256": "644d4d42ee8e94b03d113685ed82257658e1c84a9c5d9b08bf1c6533fbcbb934",
+      "file": "results/literature/typeA_search2.html"
+    },
+    {
+      "name": "zhang_zb",
+      "url": "https://api.zbmath.org/v1/document/1206862",
+      "accessed_utc": "2026-10-17T05:43:17.445197+00:00",
+      "status": 200,
+      "final_url": "https://api.zbmath.org/v1/document/1206862",
+      "bytes": 8312,
+      "sha256": "23a158b8dc5b17b1ded74e35754ec3703fde972ae2d8b89b8b62b99b82edd193",
+      "file": "results/literature/zhang_zb.html"
+    }
+  ]
+}

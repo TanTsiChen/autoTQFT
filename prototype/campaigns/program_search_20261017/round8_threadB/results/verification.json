@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "environment": "instrMCPdev",
+  "input_files_unchanged": 28,
+  "independent_group_rank_formulas": 156,
+  "verdict_counts": {
+    "REFUTED": 11,
+    "KNOWN": 5,
+    "UNRESOLVED": 1
+  },
+  "rings_checked": 115,
+  "pdf_compiled": false,
+  "limits": "Independent arithmetic/formula checks and TeX source checks; not proofs of cited categorical theorems."
+}

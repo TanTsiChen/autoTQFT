@@ -1,0 +1,46 @@
+All code is local to this directory. inputs/ is read-only.
+
+Use the required environment:
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+
+Public source retrieval:
+python scripts/fetch_sources.py NAME URL [NAME URL ...]
+
+Each request archives the response and URL/status/time/hash metadata in
+results/literature/. A successful HTTP request is not proof of access to
+mathematical text; challenge pages and metadata-only responses are recorded
+as such in the decision. Existing source files in inputs/ are cited explicitly.
+
+A619P_DECISION.tex is the research report. final_message.txt is the evolving
+short final message.
+
+Exact mathematical checks:
+python scripts/verify_families.py
+
+This checks the pointed modular counterexample with exact S,T matrices,
+128 explicit cocycles on (C2)^3 and their projective centralizer spectra,
+TY center and modular equivariantization formulas for m=2,...,64,
+225 type-A defining dimensions by cyclotomic polynomial reduction, the full
+SU(3)_3 spectrum and its four cyclotomic Galois conjugates, and product
+support calculations. The abstract support obstruction is NOT a category.
+Infinite-family claims are proved in the report, not inferred from scans.
+
+Artifact and read-only input audit:
+python scripts/audit_artifacts.py
+
+The corrected scope of Bettio's theorem remains an unresolved literature
+dependency. No unrestricted theorem is inferred from metadata or from the
+original review, which predates the corrigendum.
+
+Optional bounded TeX build:
+python scripts/build_tex.py
+
+Build status in this run: the installed MiKTeX pdflatex timed out after
+20 seconds without output. No PDF build is claimed. TeX environment and
+reference checks passed; the requested .tex deliverable is complete.
+The compiler attempt and timeout are recorded in results/tex_build.json.
+
+Verification completed in instrMCPdev (Python 3.11.14, SymPy 1.14.0).
+All exact family checks passed. The artifact audit confirms that all
+166 input files are unchanged and all 60 source-response hashes match.

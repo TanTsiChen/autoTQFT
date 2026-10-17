@@ -1,0 +1,13 @@
+Verdict: KILLED as stated. D(C2) is integral and modular, with four dimension-one simples. Thus |rho|=sigma=0 and the proposed bound reads 0 <= -1. The repair must exclude pointed categories or use max(0,3 sigma-1).
+
+For the non-pointed repair, the verdict established here is PROVED-IN-CASES:
+
+- Any valid class-size bound transfers to all twisted doubles and centers of group-theoretical categories. Metanilpotent groups are covered unconditionally.
+- Standard integral TY centers and modular TY equivariantizations, Nikshych's 4p^2 Hopf-algebra centers, and their specified products pass.
+- An elementary cyclotomic-norm proof leaves SU(3)_3 as the only non-pointed integral SU(N)_k. It and its Galois conjugates have (|rho|,sigma)=(2,1).
+
+The original Bettio all-group claim is confirmed by its zbMATH review. The 2026 corrigendum's mathematical text remains inaccessible, so its corrected scope is unresolved here. The unrestricted double conclusion is therefore conditional in this audit, not certified as a theorem.
+
+No non-pointed counterexample or general corollary was found. Product closure is proved for disjoint supports and the stated covering criteria; arbitrary overlap is not settled merely by the scalar inequalities. No smallest open category is certified. Every non-pointed integral modular category of dimension below 900 passes by square divisibility.
+
+Deliverables: A619P_DECISION.tex, scripts/, results/, and REPRODUCE.txt. Exact checks include 128 explicit cocycles on (C2)^3 and 225 type-A parameter pairs, all run in instrMCPdev. Inputs remain unchanged.

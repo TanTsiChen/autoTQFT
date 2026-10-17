@@ -1,0 +1,116 @@
+{
+  "TY_K": {
+    "FPdim": 8,
+    "Muger_center_dimension": 4,
+    "alpha_squared": -1,
+    "bicharacter": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        -1,
+        -1
+      ],
+      [
+        1,
+        -1,
+        1,
+        -1
+      ],
+      [
+        1,
+        -1,
+        -1,
+        1
+      ]
+    ],
+    "minimal_target_dimension": 32,
+    "nonexistence_input": "Schopieray 2109.04011, Proposition 3.1.2, K in Figure 4",
+    "q": [
+      1,
+      -1,
+      -1,
+      -1
+    ],
+    "rank": 5,
+    "tau": "1/2"
+  },
+  "Yang_Lee_center": {
+    "FPdim": "5*sqrt(5)/2 + 15/2",
+    "conclusion_input": "Center of braided Yang-Lee is Y x Y^rev; universal grading is trivial, so no alternate pivotal dimension repairs this.",
+    "difference": "-5*sqrt(5)",
+    "spherical_dimension": "15/2 - 5*sqrt(5)/2"
+  },
+  "double_semion_fiber_functor_obstruction": {
+    "normalized_coboundary_at_111": 1,
+    "order_two_semion_associator": -1,
+    "reason": "On C2, delta j(1,1,1)=1 for every normalized 2-cochain j."
+  },
+  "relative_stacking_order_two": {
+    "formula": "k*[O4]=0 iff k even for the certified nonzero class",
+    "obstruction_exponents_mod2": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+    ]
+  },
+  "sVec_extensions": {
+    "Ising": 8,
+    "Ising_rank": 3,
+    "central_charge_exponents_mod16": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "pointed": 8,
+    "pointed_rank": 4,
+    "source": "1603.09294 Proposition 3.11; 1602.05936; 2105.15167"
+  }
+}

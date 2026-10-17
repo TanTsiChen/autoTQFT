@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "time_utc": "2026-10-17T05:56:05.226398+00:00",
+  "conda_environment": "instrMCPdev",
+  "python": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "sympy": "1.14.0",
+  "inputs_unchanged": true,
+  "input_file_count": 166,
+  "final_message_characters": 1582,
+  "tex_environments_balanced": true,
+  "tex_references_resolved": true,
+  "tex_source_sha256": "78be27ab05c8cd331083f67e218806890527166d7ea943c5c464b10edc0dee38",
+  "family_results_sha256": "da4656e3a8eae5ac60bbc3e1b3adc85f64997596fb39268c0c9c36f9a98843e3",
+  "source_retrieval_count": 60,
+  "corrigendum_mathematics_verified": false
+}

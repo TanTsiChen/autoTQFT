@@ -1,0 +1,363 @@
+{
+  "first_fourth_power_witness": {
+    "exceeds_group_order_fourth_power": true,
+    "log_p_H3": 833,
+    "log_p_center_fiber_upper_bound": 714,
+    "log_p_distinct_centers_lower_bound": 119,
+    "n": 17
+  },
+  "rows": [
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 1,
+      "log_p_center_fiber_upper_bound": 2,
+      "log_p_distinct_centers_lower_bound": -1,
+      "n": 1
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 3,
+      "log_p_center_fiber_upper_bound": 9,
+      "log_p_distinct_centers_lower_bound": -6,
+      "n": 2
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 7,
+      "log_p_center_fiber_upper_bound": 21,
+      "log_p_distinct_centers_lower_bound": -14,
+      "n": 3
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 14,
+      "log_p_center_fiber_upper_bound": 38,
+      "log_p_distinct_centers_lower_bound": -24,
+      "n": 4
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 25,
+      "log_p_center_fiber_upper_bound": 60,
+      "log_p_distinct_centers_lower_bound": -35,
+      "n": 5
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 41,
+      "log_p_center_fiber_upper_bound": 87,
+      "log_p_distinct_centers_lower_bound": -46,
+      "n": 6
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 63,
+      "log_p_center_fiber_upper_bound": 119,
+      "log_p_distinct_centers_lower_bound": -56,
+      "n": 7
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 92,
+      "log_p_center_fiber_upper_bound": 156,
+      "log_p_distinct_centers_lower_bound": -64,
+      "n": 8
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 129,
+      "log_p_center_fiber_upper_bound": 198,
+      "log_p_distinct_centers_lower_bound": -69,
+      "n": 9
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 175,
+      "log_p_center_fiber_upper_bound": 245,
+      "log_p_distinct_centers_lower_bound": -70,
+      "n": 10
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 231,
+      "log_p_center_fiber_upper_bound": 297,
+      "log_p_distinct_centers_lower_bound": -66,
+      "n": 11
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 298,
+      "log_p_center_fiber_upper_bound": 354,
+      "log_p_distinct_centers_lower_bound": -56,
+      "n": 12
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 377,
+      "log_p_center_fiber_upper_bound": 416,
+      "log_p_distinct_centers_lower_bound": -39,
+      "n": 13
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 469,
+      "log_p_center_fiber_upper_bound": 483,
+      "log_p_distinct_centers_lower_bound": -14,
+      "n": 14
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 575,
+      "log_p_center_fiber_upper_bound": 555,
+      "log_p_distinct_centers_lower_bound": 20,
+      "n": 15
+    },
+    {
+      "exceeds_group_order_fourth_power": false,
+      "log_p_H3": 696,
+      "log_p_center_fiber_upper_bound": 632,
+      "log_p_distinct_centers_lower_bound": 64,
+      "n": 16
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 833,
+      "log_p_center_fiber_upper_bound": 714,
+      "log_p_distinct_centers_lower_bound": 119,
+      "n": 17
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 987,
+      "log_p_center_fiber_upper_bound": 801,
+      "log_p_distinct_centers_lower_bound": 186,
+      "n": 18
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 1159,
+      "log_p_center_fiber_upper_bound": 893,
+      "log_p_distinct_centers_lower_bound": 266,
+      "n": 19
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 1350,
+      "log_p_center_fiber_upper_bound": 990,
+      "log_p_distinct_centers_lower_bound": 360,
+      "n": 20
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 1561,
+      "log_p_center_fiber_upper_bound": 1092,
+      "log_p_distinct_centers_lower_bound": 469,
+      "n": 21
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 1793,
+      "log_p_center_fiber_upper_bound": 1199,
+      "log_p_distinct_centers_lower_bound": 594,
+      "n": 22
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 2047,
+      "log_p_center_fiber_upper_bound": 1311,
+      "log_p_distinct_centers_lower_bound": 736,
+      "n": 23
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 2324,
+      "log_p_center_fiber_upper_bound": 1428,
+      "log_p_distinct_centers_lower_bound": 896,
+      "n": 24
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 2625,
+      "log_p_center_fiber_upper_bound": 1550,
+      "log_p_distinct_centers_lower_bound": 1075,
+      "n": 25
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 2951,
+      "log_p_center_fiber_upper_bound": 1677,
+      "log_p_distinct_centers_lower_bound": 1274,
+      "n": 26
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 3303,
+      "log_p_center_fiber_upper_bound": 1809,
+      "log_p_distinct_centers_lower_bound": 1494,
+      "n": 27
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 3682,
+      "log_p_center_fiber_upper_bound": 1946,
+      "log_p_distinct_centers_lower_bound": 1736,
+      "n": 28
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 4089,
+      "log_p_center_fiber_upper_bound": 2088,
+      "log_p_distinct_centers_lower_bound": 2001,
+      "n": 29
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 4525,
+      "log_p_center_fiber_upper_bound": 2235,
+      "log_p_distinct_centers_lower_bound": 2290,
+      "n": 30
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 4991,
+      "log_p_center_fiber_upper_bound": 2387,
+      "log_p_distinct_centers_lower_bound": 2604,
+      "n": 31
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 5488,
+      "log_p_center_fiber_upper_bound": 2544,
+      "log_p_distinct_centers_lower_bound": 2944,
+      "n": 32
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 6017,
+      "log_p_center_fiber_upper_bound": 2706,
+      "log_p_distinct_centers_lower_bound": 3311,
+      "n": 33
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 6579,
+      "log_p_center_fiber_upper_bound": 2873,
+      "log_p_distinct_centers_lower_bound": 3706,
+      "n": 34
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 7175,
+      "log_p_center_fiber_upper_bound": 3045,
+      "log_p_distinct_centers_lower_bound": 4130,
+      "n": 35
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 7806,
+      "log_p_center_fiber_upper_bound": 3222,
+      "log_p_distinct_centers_lower_bound": 4584,
+      "n": 36
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 8473,
+      "log_p_center_fiber_upper_bound": 3404,
+      "log_p_distinct_centers_lower_bound": 5069,
+      "n": 37
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 9177,
+      "log_p_center_fiber_upper_bound": 3591,
+      "log_p_distinct_centers_lower_bound": 5586,
+      "n": 38
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 9919,
+      "log_p_center_fiber_upper_bound": 3783,
+      "log_p_distinct_centers_lower_bound": 6136,
+      "n": 39
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 10700,
+      "log_p_center_fiber_upper_bound": 3980,
+      "log_p_distinct_centers_lower_bound": 6720,
+      "n": 40
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 11521,
+      "log_p_center_fiber_upper_bound": 4182,
+      "log_p_distinct_centers_lower_bound": 7339,
+      "n": 41
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 12383,
+      "log_p_center_fiber_upper_bound": 4389,
+      "log_p_distinct_centers_lower_bound": 7994,
+      "n": 42
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 13287,
+      "log_p_center_fiber_upper_bound": 4601,
+      "log_p_distinct_centers_lower_bound": 8686,
+      "n": 43
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 14234,
+      "log_p_center_fiber_upper_bound": 4818,
+      "log_p_distinct_centers_lower_bound": 9416,
+      "n": 44
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 15225,
+      "log_p_center_fiber_upper_bound": 5040,
+      "log_p_distinct_centers_lower_bound": 10185,
+      "n": 45
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 16261,
+      "log_p_center_fiber_upper_bound": 5267,
+      "log_p_distinct_centers_lower_bound": 10994,
+      "n": 46
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 17343,
+      "log_p_center_fiber_upper_bound": 5499,
+      "log_p_distinct_centers_lower_bound": 11844,
+      "n": 47
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 18472,
+      "log_p_center_fiber_upper_bound": 5736,
+      "log_p_distinct_centers_lower_bound": 12736,
+      "n": 48
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 19649,
+      "log_p_center_fiber_upper_bound": 5978,
+      "log_p_distinct_centers_lower_bound": 13671,
+      "n": 49
+    },
+    {
+      "exceeds_group_order_fourth_power": true,
+      "log_p_H3": 20875,
+      "log_p_center_fiber_upper_bound": 6225,
+      "log_p_distinct_centers_lower_bound": 14650,
+      "n": 50
+    }
+  ],
+  "scope": "All odd primes p; count braided-inequivalent actual centers via Morita classification. Bound is deliberately non-sharp.",
+  "symbolic_lower_exponent": "n^3/6 - 5*n^2/2 + 4*n/3"
+}

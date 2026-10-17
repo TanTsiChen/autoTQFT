@@ -1,0 +1,26 @@
+You are a research mathematician working in finite group theory and modular tensor categories. You have computing: write code only in this directory, and use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`, then `python`; sympy is available). Network access is enabled; use it for the literature.
+
+This is the DECIDE round for the CORRECTED candidate A619′. Inputs, all read-only, are in inputs/: the round-6 card file and the round-7 decision run that killed A619 (A619_DECISION.tex, its scripts/ and results/).
+
+BACKGROUND. A619, |ρ(C)| ≤ 2σ(C) for integral modular C, is KILLED. The main workflow verified the kill independently. The counterexample is a supersoluble metabelian double with |ρ| = 29 and σ = 13. The Casolo–Dolfi doubles have ratio |ρ|/σ → 3. For untwisted doubles, ρ(D(G)) = π(G/Z(G)) = ρ*(G) and σ(D(G)) ≥ σ*(G). So a class-size theorem ρ* ≤ 3σ* − 1 would immediately give the double case. Such a theorem was claimed for all finite groups in J. Algebra (2025), and a 2026 corrigendum exists.
+
+CONJECTURE A619′. Every integral modular category C satisfies |ρ(C)| ≤ 3σ(C) − 1. Equality holds for D(S3). Rep(A5) shows that modularity is needed, since there |ρ| = 3 and σ = 1. The coefficient 3 is forced by Casolo–Dolfi.
+
+TASKS. Rigor over breadth. Write the final message early and update it often.
+1. LITERATURE: find the exact status of ρ* ≤ 3σ* − 1, including the J. Algebra paper and its corrigendum, and what exactly is proved (all groups, or only some classes). Decide whether A619′ for untwisted doubles is a THEOREM (a corollary), conditional, or open.
+2. KILL HUNT beyond untwisted doubles:
+   - twisted doubles D^ω(G), where the projective centralizer characters change the degrees;
+   - centers of group-theoretical categories;
+   - Deligne products: does the ratio stay below 3 under products? Prove it.
+   - non-group-theoretical integral modular categories (Nikshych's examples; equivariantizations of Tambara–Yamagami categories; Z(TY));
+   - integral SU(N)_k and the Galois conjugates of integral cases.
+   Look for |ρ| ≥ 3σ.
+3. If it survives: is the integral-modular statement strictly stronger than the group class-size theorem? Identify the smallest open case: the first integral modular category not covered by any proved group result.
+4. Corollary attack: try to derive A619′ for all integral modular categories in at most about a page from known results (Ng–Schauenburg, the Etingof–Gelaki dimension divisibility, Dong–Natale prime graphs, the Natale–Pacheco Huppert-type results for fusion categories). Success means COROLLARY.
+
+Deliverables, written in this directory:
+- A619P_DECISION.tex, with the verdict KILLED / COROLLARY / SURVIVES-OPEN / PROVED-IN-CASES and the evidence.
+- Scripts, and results/.
+- The final message, under 3,000 characters.
+
+Honesty rules: distinguish proved, computed and literature-sourced facts; a failed search is unresolved; do not inflate.

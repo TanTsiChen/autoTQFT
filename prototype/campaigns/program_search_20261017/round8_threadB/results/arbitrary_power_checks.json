@@ -1,0 +1,92 @@
+{
+  "B816_all_k_reason": "Finite-group doubles are integral for any group, including these fiber products. Split super-modular inputs have the known 8/8 extension split.",
+  "limits": {
+    "Yang_Lee_center_spherical_over_FPdim": "((3-sqrt(5))/2)^(2*k) -> 0",
+    "fiber_rank_parent_over_child": "1/2 + (7/2)*(13/16)^k -> 1/2",
+    "gauging_count_log_over_log_group_order_lower": "n^2/6 - 5*n/2 + 4/3 -> infinity",
+    "type_III_rank_over_untwisted": "(11/32)^k -> 0",
+    "unobstructed_independent_block_fraction": "(7/16)^k -> 0"
+  },
+  "rank_formula_source": "Supplied A13 refutation; this is a control family, not a redrawn card.",
+  "rows": [
+    {
+      "child_double_rank": 64,
+      "cost": 2,
+      "electric_subgroup_order": 20,
+      "independent_fractionalization_allowed": 28,
+      "independent_fractionalization_total": 64,
+      "k": 1,
+      "parent_double_rank": 214,
+      "shared_parity_group_order": 40,
+      "split_supermodular_integral_extensions": 8,
+      "type_III_product_rank": 22,
+      "untwisted_product_rank": 64
+    },
+    {
+      "child_double_rank": 4096,
+      "cost": 2,
+      "electric_subgroup_order": 400,
+      "independent_fractionalization_allowed": 784,
+      "independent_fractionalization_total": 4096,
+      "k": 2,
+      "parent_double_rank": 11512,
+      "shared_parity_group_order": 800,
+      "split_supermodular_integral_extensions": 8,
+      "type_III_product_rank": 484,
+      "untwisted_product_rank": 4096
+    },
+    {
+      "child_double_rank": 262144,
+      "cost": 2,
+      "electric_subgroup_order": 8000,
+      "independent_fractionalization_allowed": 21952,
+      "independent_fractionalization_total": 262144,
+      "k": 3,
+      "parent_double_rank": 623200,
+      "shared_parity_group_order": 16000,
+      "split_supermodular_integral_extensions": 8,
+      "type_III_product_rank": 10648,
+      "untwisted_product_rank": 262144
+    },
+    {
+      "child_double_rank": 1152921504606846976,
+      "cost": 2,
+      "electric_subgroup_order": 10240000000000,
+      "independent_fractionalization_allowed": 296196766695424,
+      "independent_fractionalization_total": 1152921504606846976,
+      "k": 10,
+      "parent_double_rank": 1082403623125123072,
+      "shared_parity_group_order": 20480000000000,
+      "split_supermodular_integral_extensions": 8,
+      "type_III_product_rank": 26559922791424,
+      "untwisted_product_rank": 1152921504606846976
+    },
+    {
+      "child_double_rank": 1427247692705959881058285969449495136382746624,
+      "cost": 2,
+      "electric_subgroup_order": 335544320000000000000000000000000,
+      "independent_fractionalization_allowed": 1509909033949224437981629384719597568,
+      "independent_fractionalization_total": 1427247692705959881058285969449495136382746624,
+      "k": 25,
+      "parent_double_rank": 741430686177316618246239313814245860205133824,
+      "shared_parity_group_order": 671088640000000000000000000000000,
+      "split_supermodular_integral_extensions": 8,
+      "type_III_product_rank": 3635524038174209847159494312722432,
+      "untwisted_product_rank": 1427247692705959881058285969449495136382746624
+    },
+    {
+      "child_double_rank": 4149515568880992958512407863691161151012446232242436899995657329690652811412908146399707048947103794288197886611300789182395151075411775307886874834113963687061181803401509523685376,
+      "cost": 2,
+      "electric_subgroup_order": 12676506002282294014967032053760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+      "independent_fractionalization_allowed": 5197603356578053743046457091718238387315570720700158666355787339743938954474733738504301832337506542362159928768916101388187175111771723845861376,
+      "independent_fractionalization_total": 4149515568880992958512407863691161151012446232242436899995657329690652811412908146399707048947103794288197886611300789182395151075411775307886874834113963687061181803401509523685376,
+      "k": 100,
+      "parent_double_rank": 2074757798384979179230276811723392626163481664402809266370764453070810652008316655313688109481836460060866214038497131657557567644251164286293773277331284126779455819577666782101504,
+      "shared_parity_group_order": 25353012004564588029934064107520000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+      "split_supermodular_integral_extensions": 8,
+      "type_III_product_rank": 174690015040882455988354400790170000897162886859579152352704471899874163427116241050767381769631464055938734482112142486751362076901376,
+      "untwisted_product_rank": 4149515568880992958512407863691161151012446232242436899995657329690652811412908146399707048947103794288197886611300789182395151075411775307886874834113963687061181803401509523685376
+    }
+  ],
+  "shared_parity_definition": "G_k={(g_i) in Dih(40)^k: all pi(g_i) equal}, pi(r)=1, pi(s)=0; kernel Dih(20)^k"
+}

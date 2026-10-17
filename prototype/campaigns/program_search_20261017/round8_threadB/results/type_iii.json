@@ -1,0 +1,102 @@
+{
+  "FPdim": 64,
+  "cocycle_quadruples": 4096,
+  "double_dimension_histogram": {
+    "1": 8,
+    "2": 14
+  },
+  "group": "C2^3",
+  "non_braiding_witness": {
+    "alpha_g_x_y": 1,
+    "alpha_g_y_x": 0,
+    "g": 1,
+    "x": 2,
+    "y": 4
+  },
+  "omega": "(-1)^(a_1 b_2 c_3)",
+  "rank": 22,
+  "sectors": [
+    {
+      "flux": 0,
+      "irreducible_count": 8,
+      "projective_degree": 1,
+      "radical": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "flux": 1,
+      "irreducible_count": 2,
+      "projective_degree": 2,
+      "radical": [
+        0,
+        1
+      ]
+    },
+    {
+      "flux": 2,
+      "irreducible_count": 2,
+      "projective_degree": 2,
+      "radical": [
+        0,
+        2
+      ]
+    },
+    {
+      "flux": 3,
+      "irreducible_count": 2,
+      "projective_degree": 2,
+      "radical": [
+        0,
+        3
+      ]
+    },
+    {
+      "flux": 4,
+      "irreducible_count": 2,
+      "projective_degree": 2,
+      "radical": [
+        0,
+        4
+      ]
+    },
+    {
+      "flux": 5,
+      "irreducible_count": 2,
+      "projective_degree": 2,
+      "radical": [
+        0,
+        5
+      ]
+    },
+    {
+      "flux": 6,
+      "irreducible_count": 2,
+      "projective_degree": 2,
+      "radical": [
+        0,
+        6
+      ]
+    },
+    {
+      "flux": 7,
+      "irreducible_count": 2,
+      "projective_degree": 2,
+      "radical": [
+        0,
+        7
+      ]
+    }
+  ],
+  "slant_cocycle_triples": 4096,
+  "untwisted_histogram": {
+    "1": 64
+  }
+}

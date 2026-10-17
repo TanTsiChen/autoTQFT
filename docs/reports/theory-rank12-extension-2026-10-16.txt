@@ -222,3 +222,24 @@ claim is: complete exact N/F for a rank-12, multiplicity-4, non-braided fusion
 category; qualified verification and selected independent checks support its
 validity, and the specified prior-art comparisons support novelty to our
 knowledge, subject to the explicit proof dependencies and comparison limits.
+
+6. Publication-baseline receiving, 17 October 2026
+
+Main 59c6c2238 was received at d0249a5d4 without changing the research inputs,
+audit implementation or any other session's source. The standalone mathematical
+audit passes in 6.978 s from an unrelated directory without repository imports.
+The original-record binding plus audit passes in 13.625 s; all 336 N entries,
+157,952 F entries and 100,572 coefficient values remain bound to the original
+PROVED NF record. This is cold reading, not another full pentagon verification.
+
+The 37 current category-core controls pass, including original-proof retention,
+incomplete/adverse/operational distinctions and proof reuse. A changed exported
+F index is rejected at the original-proof binding; Python -O is refused. The
+embedded half-braiding mutation still rejects 76 blocks. Both decompressed
+publication archives pass the current privacy scanner. Temporary expanded
+records are removed after these checks; original compressed evidence is unchanged.
+
+An initial test invocation named a nonexistent category-record test module;
+the corrected category-core invocation above passes. These are publication and
+consumer checks, not independent review, a new literature search, a full replay
+of the dependencies in section 4, or joint framework-release acceptance.

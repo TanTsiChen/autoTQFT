@@ -3,6 +3,9 @@
 This is the working agreement for three long-lived development sessions:
 theory, full-chain integration and numerical methods. It owns coordination and
 handoff requirements, not a second status or release record.
+All three sessions follow the [remote issue rule](REPOSITORY_GOVERNANCE.md#remote-issue-tracking):
+each identified issue needs a remote record, with its owner, evidence and repair
+validation linked in the handoff; a local finding or PR comment is not enough.
 [Status](../STATUS.md) owns implemented facts; the
 [roadmap](ROADMAP.md#parallel-category-to-lattice-development) owns priority;
 [architecture](ARCHITECTURE.md) and the scientific designs own module boundaries.

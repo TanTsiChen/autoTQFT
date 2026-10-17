@@ -3126,6 +3126,17 @@ command receives no model credentials. Reconnection uses the same remote grants,
 workspace and original jobs. A control failure does not authorize another solve.
 This optional transport adds no scheduling or scientific decision layer.
 
+The operator control command owns transport connection and liveness limits. For
+SSH, configure `ConnectTimeout`, `ServerAliveInterval` and `ServerAliveCountMax`
+in the private command or SSH configuration. These detect unavailable access;
+they are not a deadline for a responsive remote file owner. Each native PBS
+control query and independent occupancy probe retains its own 30-second limit.
+The enclosing file operation has no duplicate total timeout: a site observation
+can compose several queries and a probe, and a job listing can inspect several
+original jobs. Let their results, including timeout diagnostics and retained
+command receipts, return to the caller. Do not replace this with a larger fixed
+whole-operation timeout or a scientific-computation deadline.
+
 ```sh
 node integrations/dsh/packages/bundle/lib/launch.js \
   --program research-files --file-config "$RESEARCH_GRANTS" \

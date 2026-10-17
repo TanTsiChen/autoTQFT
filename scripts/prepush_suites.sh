@@ -57,7 +57,7 @@ if [ "$common" -eq 1 ]; then
     "$PY" scripts/source_lifecycle_inventory_test.py
     echo "suite: privacy self-test"
     ./scripts/test_privacy_scan.sh
-    echo "suite: privacy scan (incremental, verified frontier)"
+    echo "suite: privacy scan (main delta, cached)"
     ./scripts/privacy_scan.sh incremental
     echo "suite: check_environment_test.py"
     "$PY" scripts/check_environment_test.py

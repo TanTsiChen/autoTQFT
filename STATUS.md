@@ -779,9 +779,18 @@ on a 24-site anisotropic interacting HCB model retains useful finite conditional
 S/T without exact rotation symmetry of the initial Hamiltonian. Forty-seven
 physical columns, eight directly checked MES candidates and mesh/action controls
 pass independent receiving. Path, cut and vacuum-label dependence remain
-explicit. This is a mixed rotation operation, not direct Dehn T, autonomous
-adoption or release #136. The selected experiments are complete; #293 remains
-a physical-method qualification duty, not a request to keep refining these meshes.
+explicit. This developer experiment qualifies a mixed rotation operation,
+not direct Dehn T or release #136. The subsequent
+[general-role adoption](docs/reports/numerical-covariant-adoption-2026-10-15.md)
+independently selects and measures MES, checks the physical operation and
+gives a positive finite intrinsic-order assessment with conditional relative
+spins. Direct receiving checks 24 MES rays and all eight transport matrices;
+the largest entropy and matrix differences are below 1.8e-15 and 2.9e-15.
+No target answer, inference correction, new solver or physical threshold is
+supplied. The physical family and site map are inputs, so this is retained-state
+method use rather than autonomous family discovery or fresh preparation.
+The selected experiments are complete; #293 remains a physical-method
+qualification duty, not a request to keep refining these meshes.
 
 The [testset-1 follow-up](docs/reports/numerical-set1-modular-qualification-2026-10-14.md)
 now covers all three interacting models with independent finite controls and

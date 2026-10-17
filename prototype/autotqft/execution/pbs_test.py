@@ -494,11 +494,46 @@ elif name=='qdel': (root/'cancelled').touch()
                             process.wait(timeout=5)
 
     def test_existing_directory_never_resubmits(self):
-        job=self.submit(code='from pathlib import Path; Path("science").write_text("retained")')
-        with self.assertRaises(subprocess.CalledProcessError): self.submit()
+        code='from pathlib import Path; Path("science").open("x").write("retained")'
+        job=self.submit(code=code)
+        self.assertEqual(self.submit(code=code), job)
+        with self.assertRaisesRegex(ValueError, 'changed PBS command'): self.submit()
         self.assertEqual(sum(x[0]=='qsub' for x in self.calls()),1)
         self.assertEqual((self.root/'science').read_text(),'retained')
         self.assertEqual(pbs.inspect(self.cluster,job)['status'],'completed')
+
+    def test_single_host_defaults_are_effectively_equal_without_rewriting(self):
+        for explicit in (False, True):
+            with self.subTest(explicit=explicit):
+                kwargs = {'compute_hosts': [self.hostname]} if explicit else {}
+                job = self.submit(name='explicit' if explicit else 'implicit', **kwargs)
+                original = Path(job, 'request.json').read_bytes()
+                equivalent = self.hostname.upper()+'.example.invalid'
+                opposite = {} if explicit else {'compute_hosts': [equivalent]}
+                self.assertEqual(self.submit(name=Path(job).name, **opposite), job)
+                self.assertEqual(Path(job, 'request.json').read_bytes(), original)
+                with self.assertRaisesRegex(ValueError, 'changed PBS command'):
+                    self.submit(name=Path(job).name, compute_hosts=[self.hostname, 'another.example.invalid'])
+        self.assertEqual(sum(x[0]=='qsub' for x in self.calls()), 2)
+
+    def test_hostname_spellings_do_not_change_original_selected_host(self):
+        job = self.submit()
+        original = Path(job, 'request.json').read_bytes()
+        self.cluster.compute_host = self.hostname.upper().split('.')[0]+'.example.invalid'
+        self.assertEqual(self.submit(), job)
+        self.assertEqual(Path(job, 'request.json').read_bytes(), original)
+        self.assertEqual(sum(x[0]=='qsub' for x in self.calls()), 1)
+
+    def test_changed_authorization_is_not_equivalent(self):
+        job = self.submit(compute_hosts=[self.hostname, 'another.example.invalid'])
+        original = Path(job, 'request.json').read_bytes()
+        self.assertEqual(self.submit(compute_hosts=[
+            'another.example.invalid', self.hostname, 'another.example.invalid']), job)
+        for hosts in ([self.hostname], [self.hostname, 'third.example.invalid']):
+            with self.subTest(hosts=hosts), self.assertRaisesRegex(ValueError, 'changed PBS command'):
+                self.submit(compute_hosts=hosts)
+        self.assertEqual(Path(job, 'request.json').read_bytes(), original)
+        self.assertEqual(sum(x[0]=='qsub' for x in self.calls()), 1)
 
     def test_lost_submission_response_reconnects_without_repeating_science(self):
         original=self.cluster.run
@@ -511,7 +546,7 @@ elif name=='qdel': (root/'cancelled').touch()
             with self.assertRaises(subprocess.TimeoutExpired): self.submit()
         job=str(self.root/'jobs/probe')
         self.assertEqual(pbs.inspect(self.cluster,job)['status'],'completed')
-        with self.assertRaises(subprocess.CalledProcessError): self.submit()
+        self.assertEqual(self.submit(), job)
         self.assertEqual(sum(x[0]=='qsub' for x in self.calls()),1)
 
     def test_command_completion_does_not_hide_scheduler_cleanup(self):
@@ -556,14 +591,66 @@ elif name=='qdel': (root/'cancelled').touch()
         Path(job,'job_id').unlink()
         self.assertEqual(pbs.inspect(self.cluster,job)['status'],'submission_unknown')
 
-    def test_transport_error_cannot_become_a_completed_job(self):
+    def test_transport_error_preserves_exit_without_claiming_scheduler_release(self):
         job=self.submit(); original=self.cluster.run
         def fail(args,**kwargs):
             if Path(args[0]).name=='qstat':
                 return subprocess.CompletedProcess(args,255,'','connection lost')
             return original(args,**kwargs)
         with patch.object(self.cluster,'run',side_effect=fail):
-            with self.assertRaises(subprocess.CalledProcessError): pbs.inspect(self.cluster,job)
+            observed = pbs.inspect(self.cluster,job)
+        self.assertEqual(observed['status'], 'observation_unavailable')
+        self.assertIsNone(observed['native_state'])
+        self.assertEqual(observed['command_exit']['exit_code'], 0)
+        self.assertEqual(observed['control_error']['exit_code'], 255)
+        self.assertEqual(observed['control_error']['message'], 'connection lost')
+        self.assertNotIn('exit_code', observed)
+
+    def test_failed_history_query_preserves_failed_command_receipt(self):
+        job=self.submit(code='raise SystemExit(17)'); original=self.cluster.run
+        def fail_history(args,**kwargs):
+            if Path(args[0]).name=='qstat' and '-x' in args:
+                raise subprocess.TimeoutExpired(['private-transport'],30,stderr=b'history unavailable')
+            return original(args,**kwargs)
+        with patch.object(self.cluster,'run',side_effect=fail_history):
+            observed = pbs.inspect(self.cluster,job)
+        self.assertEqual(observed['status'], 'observation_unavailable')
+        self.assertEqual(observed['command_exit']['exit_code'], 17)
+        self.assertIn('history unavailable', observed['control_error']['message'])
+        self.assertNotIn('private-transport', json.dumps(observed))
+
+    def test_query_failure_does_not_hide_invalid_receipt_or_confirm_deletion(self):
+        job=self.submit(); original=self.cluster.run
+        def fail(args,**kwargs):
+            if Path(args[0]).name=='qstat':
+                return subprocess.CompletedProcess(args,150,'','scheduler unavailable')
+            return original(args,**kwargs)
+        with patch.object(self.cluster,'run',side_effect=fail):
+            receipt = Path(job, 'exit.json')
+            value = json.loads(receipt.read_text()); value['job_id'] = '43.server.example.invalid'
+            receipt.write_text(json.dumps(value))
+            with self.assertRaisesRegex(ValueError, 'different PBS job'):
+                pbs.inspect(self.cluster,job)
+            receipt.unlink()
+            pbs.stop(self.cluster,job)
+            observed = pbs.inspect(self.cluster,job)
+            self.assertEqual(observed['status'], 'observation_unavailable')
+            self.assertTrue(observed['stop_requested'])
+            self.assertNotIn('command_exit', observed)
+            Path(job, 'stop.json').write_text('{"job_id":"43.server.example.invalid"}')
+            with self.assertRaisesRegex(ValueError, 'different PBS job'):
+                pbs.inspect(self.cluster,job)
+
+    def test_control_diagnostics_do_not_include_argv_or_unbounded_output(self):
+        error = subprocess.CalledProcessError(150, ['private-transport', 'credential-argument'],
+                                             output='private-stdout', stderr='x'*5000+'native reason')
+        observed = pbs.control_error(error)
+        self.assertEqual(observed['exit_code'],150)
+        self.assertEqual(len(observed['message']),4000)
+        self.assertTrue(observed['message'].endswith('native reason'))
+        for private in ('private-transport','credential-argument','private-stdout'):
+            self.assertNotIn(private,json.dumps(observed))
+        self.assertIn('timed out', pbs.control_error(subprocess.TimeoutExpired(['private'],30))['message'])
 
     def test_receipt_from_another_job_is_rejected(self):
         job=self.submit(); p=Path(job,'exit.json'); d=json.loads(p.read_text())

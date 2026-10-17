@@ -5,14 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: '17 3 * * 1'   # weekly full-history re-verification of the frontier invariant
 
 permissions:
   contents: read
 
-# Replace obsolete PR checks only. Main pushes and explicit/weekly audits keep
-# independent run identities; none can cancel a different scientific subject.
+# Replace obsolete PR checks only. Main pushes and manual checks retain
+# independent run identities.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -22,8 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Match the cache below; the scanner's local default is in the common Git directory.
       AUTOTQFT_PRIVACY_FRONTIER: .autotqft/privacy_frontier
+      # Main is the maximum scan scope, including on cache misses/rule changes.
+      AUTOTQFT_PRIVACY_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || 'refs/remotes/origin/main' }}
+      # Never cache a disposable PR merge object as the next run's proof tip.
+      AUTOTQFT_PRIVACY_TIP: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,32 +34,30 @@ jobs:
         run: bash -n scripts/privacy_scan.sh scripts/test_privacy_scan.sh
       - name: Test privacy rules including private cluster configuration
         run: ./scripts/test_privacy_scan.sh
-      # Only main publishes this namespace. A PR's temporary merge object is
-      # absent from its next fresh checkout and is not a reusable frontier.
-      # The final restore key accepts an existing verified base cache during
-      # migration; it never treats an unchecked base SHA as a scan result.
-      - name: Restore verified main frontier
-        if: github.event_name == 'push' || github.event_name == 'pull_request'
+      - name: Resolve main baseline
+        id: baseline
+        run: |
+          base=$(git rev-parse --verify "$AUTOTQFT_PRIVACY_BASE^{commit}")
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+      # PR caches remain in their own merge-ref scope. The payload binds the
+      # stable source tip and exact main base, never an unverified base alone.
+      - name: Restore checked main delta
+        id: privacy_cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ env.AUTOTQFT_PRIVACY_FRONTIER }}
-          key: privacy-main-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.event.pull_request.base.sha || github.event.before }}
+          key: privacy-delta-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ steps.baseline.outputs.sha }}-${{ env.AUTOTQFT_PRIVACY_TIP }}
           restore-keys: |
-            privacy-main-${{ hashFiles('scripts/privacy_scan.sh') }}-
-            privacy-frontier-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Scan (incremental against the verified frontier)
-        if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+            privacy-delta-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ steps.baseline.outputs.sha }}-
+      - name: Scan changes relative to main
         run: ./scripts/privacy_scan.sh incremental
-      # The frontier turns per-push full scans into a low-frequency audit; this is that audit.
-      - name: Scan repository and full history (weekly / manual)
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: ./scripts/privacy_scan.sh all
-      - name: Save verified main frontier
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Save checked main delta
+        if: steps.privacy_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ env.AUTOTQFT_PRIVACY_FRONTIER }}
-          key: privacy-main-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ github.sha }}
+          key: privacy-delta-${{ hashFiles('scripts/privacy_scan.sh') }}-${{ steps.baseline.outputs.sha }}-${{ env.AUTOTQFT_PRIVACY_TIP }}
+
   pbs-command-controls:
     runs-on: ubuntu-latest
     steps:

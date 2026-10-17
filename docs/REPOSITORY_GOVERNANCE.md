@@ -18,6 +18,44 @@ owner is the [roadmap](ROADMAP.md); the
 order. The [development decision rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 governs task selection and reconsideration, not a new commit/test gate.
 
+## Remote issue tracking
+
+Every issue identified during development, review or scientific E2E work must
+be tracked in the remote repository. This applies to theory, full-chain/lattice
+proposal and numerical sessions, including defects, operational failures,
+scientific capability or qualification gaps, and consequential performance
+problems. A local note, trajectory, handoff or PR review comment alone is not
+the issue record.
+
+Search existing issues first. Update the existing issue for the same cause and
+scope; open a separate issue for a distinct problem. If an accepted repair does
+not resolve its declared scope, link the new evidence and reopen that issue
+instead of silently treating it as completed. Record newly identified issues
+promptly, before a repair or handoff can lose their evidence, including issues
+fixed in the same work unit. An unconfirmed concern must be identified as such,
+with observed facts separated from the suspected cause; do not report a
+hypothesis as a reproduced defect.
+
+Keep each record concrete: affected subject and source revision, observed versus
+required behavior, evidence or reproduction, scientific/agent impact, owning
+session and affected consumers, and the condition for resolution. Use concise
+links to existing evidence and follow the privacy policy; do not publish local
+credentials, deployment settings or private paths. If publication is unavailable,
+retain a local draft and explicitly carry the pending remote publication into
+the handoff; do not claim that the issue was filed.
+
+Link repairs and validation to the issue. Closing it requires evidence for its
+stated scope, including the affected real E2E path for scientific-core or
+research-loop failures. A focused stage pass, successful push or CI result does
+not establish that an interrupted original study now completes. Preserve
+remaining limitations and link separately owned work before closeout.
+
+An unresolved physical hypothesis or a justified research stop is not by itself
+a software defect. Distinguish scientific uncertainty from a demonstrated
+capability gap. An issue records work; it does not prescribe a design, expand a
+release or block unrelated research. Use GitHub issues and the existing task
+ledger; this rule adds no tracker, automatic issue generator or CI gate.
+
 ## Commits
 
 Commits may be created automatically when a coherent unit is complete. Before
@@ -220,19 +258,21 @@ Whether to promote the development scientific kernel to a required remote CI
 check remains an explicit governance and infrastructure decision; no current
 document may imply that enforcement already exists.
 
-The per-operation content scan is INCREMENTAL against a verified frontier and
-binds the current `HEAD` lineage (only bytes not proved at the prior frontier
-are re-judged; a ruleset change, missing frontier or missing recorded tip
-forces the cold current-lineage rescan automatically). A frontier produced on
-another branch remains safe because the set difference scans every current
-`HEAD` object not reachable from that proved tip. `privacy_scan.sh all`
-deliberately remains the all-ref full audit: CI re-runs it weekly and on manual
-dispatch. This separation prevents a push status from being attributed to an
-unrelated fetched branch without hiding repository-wide debt.
-The standalone `staged` mode means the staged delta relative to `HEAD`, not a
-rescan of every unchanged index entry; for an unborn repository the complete
-index is necessarily that delta. Complete `all` and `incremental` modes retain
-their full worktree/index/history or frontier coverage respectively.
+Every development and CI privacy scan is bounded by the delta from main.
+A PR uses its event's main base commit; a main push uses the previous main tip;
+local development, manual CI and PRs targeting other branches use `origin/main`. The index and working-tree
+checks cover changed file versions and non-ignored new files. New commits and
+blobs are checked even when a leak was subsequently deleted before the tip.
+Unchanged main content and unrelated branches are outside the scan's claim.
+
+Incremental caches remain useful, but can only reduce this main-relative set.
+A changed scanner, missing/corrupt cache or missing cached tip rechecks the main
+delta, never accepted history. Cache records bind the exact main base, scanner
+bytes and checked tip. PRs cache their stable source head; their synthetic
+merge result is still checked on every run. A missing main base or shallow
+history is an actionable setup error, not a trigger for a repository-wide scan.
+There is no scheduled or manual full-history privacy job. A newly discovered
+historical disclosure is a separately scoped incident, not ordinary CI work.
 Review the final diff and documentation links as part of the milestone review.
 There is no generic repository-validator or pre-release compatibility
 framework.
@@ -240,8 +280,8 @@ framework.
 ## Privacy and history
 
 The scanner is a lightweight deterministic lint for common plaintext leaks.
-It checks the working tree, index and reachable history without printing the
-matched value or a physical local path. It is not a general DLP system.
+It checks the main-relative working-tree, index and new-history delta without
+printing the matched value or a physical local path. It is not a general DLP system.
 
 If private information enters a commit, deleting it at the tip is not
 remediation. For an ACTUAL leak (credentials, personal identity, machine
@@ -250,20 +290,17 @@ all current repository checks. Credential rotation and cleanup of remote copies
 are separate incident actions. The repository does not build a universal
 automated history-rewrite service.
 
-For content judged NOT to warrant a rewrite (the lead's ruling, 2026-07-22:
-soft identity signals such as quoted conversation language, where a rewrite's
-graph cost exceeds the signal's harm), the scanner carries a NAMED,
-content-addressed debt list inside its own source (exempt commits/blobs,
-visible in review, scrubbed if a rewrite ever happens for stronger reasons).
-Silent suppression is forbidden; a debt entry is a documented decision.
+Previously accepted historical findings remain documented in their original
+review records. They do not require scanner exemptions: accepted main history
+is outside the development scan. Newly introduced content has no exemption.
 
 ## CI
 
-CI runs on pull requests and pushes to `main`, with manual and weekly audit
-entrypoints. Feature pushes do not also run a duplicate workflow. A PR checks
+CI runs on pull requests and pushes to `main`, with a manual incremental
+entrypoint. Feature pushes do not also run a duplicate workflow. A PR checks
 the synthetic merge result, and a main push checks the actual integrated
 commit. Only an older run for the same PR is cancelled by a newer update;
-main pushes and explicit/weekly audits retain independent run identities.
+main pushes and manual checks retain independent run identities.
 
 CI checks shell syntax, privacy rules and portable PBS command behavior. These
 PBS controls use executable fixtures without cluster credentials; they do not
@@ -271,14 +308,44 @@ qualify native-site deployment or perform numerical scientific computation.
 The workflow does not install the scientific Python/Julia stack or replace
 affected-domain tests and real-agent scientific receiving.
 
-Privacy checks fetch full branch/tag history. Ordinary checks scan the
-triggering `HEAD` and its reachable history; weekly/manual jobs explicitly
-scan every fetched ref. Only successful main push scans publish the reusable
-main-frontier cache. PRs restore that verified cache but do not publish their
-temporary merge tip as the next update's baseline. During migration, an exact
-existing base-commit cache is also eligible. Every cache is scoped by scanner
-content; absent, changed-rule or unavailable-tip proof still causes a complete
-current-lineage scan. A base SHA alone is never proof of a prior scan.
+Privacy checks fetch enough Git history to resolve the complete main-relative
+delta. Fetching history does not authorize scanning it. Every trigger uses the
+same bounded scanner; rule changes and cache state do not change its maximum
+scope. Successful scans save the checked-delta cache for subsequent runs. Cache
+storage and reuse are optimizations, never scan-scope or scientific policy.
+
+### Bounded CI and gate work
+
+CI and automatic development gates are reviewed for correctness, scope and
+whole-run cost. Passing checks do not qualify a change that makes ordinary
+iteration repeat unnecessary work. This applies to theory, numerical and
+full-chain development alike.
+
+- Define each automatic job's trigger, validation subject, inputs and maximum
+  work independently of caching. A missing, invalid or incompatible cache may
+  repeat that declared work; it must not silently expand to accepted history,
+  unrelated domains or a research campaign. Missing inputs needed to determine
+  scope are setup errors. A generous timeout does not repair an excessive scope.
+- Give each trigger a distinct purpose. Avoid duplicate feature-push and PR
+  runs, cancel superseded checks only for that same PR, and retry the failed
+  job without repeating unrelated successful jobs. Expensive audits and
+  scientific qualifications require an explicit affected-domain, milestone or
+  incident scope. Adding a scientific test to a growing module must not silently
+  add its computation to every ordinary push.
+- Qualify material trigger, selection or cache changes with small adverse
+  controls and actual execution timings. Exercise the relevant cold-cache,
+  warm-cache, successive-update and retry paths; include a real hosted run when
+  changing CI behavior. Measure checkout, setup, self-tests, checks and cache
+  transfer, together with trigger frequency and aggregate runner time, not only
+  the optimized inner operation. Reuse evidence for unchanged paths and target
+  reruns; do not repeat this entire matrix after every edit.
+
+Record the scope, measurements and remaining limits in the existing PR or
+validation report. No additional scheduler, cost-management framework or
+per-edit gate is required. Preserve necessary assertions and affected scientific
+regressions/E2E checks when reducing routine work; cost control does not justify
+weaker scientific acceptance. Cache validity, execution availability and a
+scientific result remain separate claims.
 
 ## Project continuity and current state
 

@@ -7,9 +7,9 @@ set -u
 set -o pipefail
 shopt -s nocasematch
 
-mode=${1:-all}
+mode=${1:-incremental}
 case "$mode" in
-  worktree|staged|history|all|incremental) ;;
+  worktree|staged|incremental) ;;
   file)
     [ "$#" -ge 2 ] || {
       printf '%s\n' 'usage: privacy_scan.sh file <path> [<path> ...]' >&2
@@ -17,13 +17,12 @@ case "$mode" in
     }
     ;;
   *)
-    printf '%s\n' 'usage: privacy_scan.sh [worktree|staged|history|all|incremental] | file <path> ...' >&2
+    printf '%s\n' 'usage: privacy_scan.sh [worktree|staged|incremental] | file <path> ...' >&2
     exit 2
     ;;
 esac
 
-# Absolute path to this script BEFORE any cd -- the incremental mode's ruleset hash is the
-# content hash of the scanner itself (rules + engine as one versioned unit).
+# Resolve the scanner before changing directory; its bytes identify cached rules.
 script_self=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/$(basename -- "$0")
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || {
@@ -39,24 +38,28 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# VERIFIED FRONTIER (incremental mode).  The operation being judged is the current HEAD,
-# not every other branch fetched into the same clone.  Invariant preserved: every blob
-# reachable from current HEAD is either (a) judged clean under the CURRENT ruleset at a
-# recorded frontier, or (b) in the delta scanned now -- exactly-once coverage, never
-# truncation.  Blobs are content-addressed and immutable, so a clean verdict for (ruleset,
-# blob) is permanent; re-scanning verified blobs every push is recomputing a pure function.
-# A frontier from another branch is still safe: current-HEAD MINUS reachable-from-old-tips
-# scans every byte not proved at that frontier.  Full rescan triggers (fail CLOSED to
-# completeness): ruleset hash mismatch; frontier missing/corrupt; a recorded tip object no
-# longer present.  History REWRITES need no trigger because replacement commits are new
-# objects.  Only a PASS advances the frontier.  `all` deliberately snapshots every ref and
-# advances a repository-wide frontier; weekly/manual CI re-runs it as an independent audit.
-# Linked worktrees in one clone share immutable Git objects and therefore share
-# the same verified (ruleset, blob) facts.  Keep the default frontier under the
-# common Git directory so an isolated exact-tip gate does not cold-rescan the
-# entire reachable history merely because its worktree has a different root.
-# An explicit override remains available for CI or deliberately isolated scans.
-git_common_dir=$(git rev-parse --git-common-dir 2>/dev/null) || exit 2
+# Main is the scope boundary, independently of cache validity. CI supplies the
+# PR base or the previous main tip for a main push. Local gates use origin/main.
+# Missing history/base is an error, never permission to scan the whole repository.
+base_tip=
+head_snapshot_tip=$(git rev-parse --verify -q HEAD)
+if [ "$mode" != file ]; then
+  base_ref=${AUTOTQFT_PRIVACY_BASE:-refs/remotes/origin/main}
+  base_tip=$(git rev-parse --verify -q "$base_ref^{commit}") || {
+    printf '%s\n' 'privacy_scan=ERROR reason=missing_main_base fetch_main_or_set_AUTOTQFT_PRIVACY_BASE' >&2
+    exit 2
+  }
+  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    printf '%s\n' 'privacy_scan=ERROR reason=shallow_history fetch_complete_main_delta' >&2
+    exit 2
+  fi
+fi
+
+# Cache only successful scans, scoped by BOTH the main base and scanner bytes.
+# A PR stores its durable source head, not the disposable synthetic merge tip.
+# Its merge resolution remains part of every PR check. An absent/corrupt cache
+# or a changed base/ruleset merely rechecks base..HEAD; it never expands scope.
+git_common_dir=$(git rev-parse --git-common-dir) || exit 2
 case "$git_common_dir" in
   /*) ;;
   *) git_common_dir=$root/$git_common_dir ;;
@@ -64,47 +67,39 @@ esac
 frontier_file=${AUTOTQFT_PRIVACY_FRONTIER:-$git_common_dir/autotqft/privacy_frontier}
 frontier_state=cold
 ruleset=$(git hash-object "$script_self") || exit 2
-old_tips=
-
-# Tip snapshot at scan START: a PASS records THESE tips as the new frontier, never the
-# end-of-scan refs -- a commit landing mid-scan must fall in the NEXT delta, not be claimed
-# verified unscanned.  Per-push/PR incremental scans bind current HEAD only.  Explicit `all`
-# scans bind every ref.  For `all`, --all enumeration at T>snapshot covers the snapshot's
-# reachable set provided no ref is deleted mid-scan; local pushes are serialized and CI
-# scans immutable checkouts.
-head_snapshot_tip=$(git rev-parse --verify -q HEAD)
-all_snapshot_tips=$({ git for-each-ref --format='%(objectname)'
-                       git rev-parse --verify -q HEAD; } | sort -u)
-case "$mode" in
-  all) snapshot_tips=$all_snapshot_tips ;;
-  *) snapshot_tips=$head_snapshot_tip ;;
-esac
+old_tip=
+cache_tip=${AUTOTQFT_PRIVACY_TIP:-$head_snapshot_tip}
+if [ "$mode" = incremental ] && [ -n "$cache_tip" ]; then
+  cache_tip=$(git rev-parse --verify -q "$cache_tip^{commit}") &&
+    git merge-base --is-ancestor "$cache_tip" "$head_snapshot_tip" || {
+      printf '%s\n' 'privacy_scan=ERROR reason=cache_tip_outside_checked_history' >&2
+      exit 2
+    }
+fi
 
 read_frontier() {
   [ -f "$frontier_file" ] || return 1
-  grep -q "^ruleset $ruleset\$" "$frontier_file" || return 1
-  local kind val tips=
+  local kind val cached_rules= cached_base= cached_tip=
   while IFS=' ' read -r kind val; do
     case "$kind" in
-      ruleset) [ "$val" = "$ruleset" ] || return 1 ;;
-      tip)
-        git cat-file -e "$val^{commit}" 2>/dev/null || return 1
-        tips="$tips $val"
-        ;;
+      ruleset) cached_rules=$val ;;
+      base) cached_base=$val ;;
+      tip) cached_tip=$val ;;
       *) return 1 ;;
     esac
   done <"$frontier_file"
-  old_tips=$tips
-  return 0
+  [ "$cached_rules" = "$ruleset" ] && [ "$cached_base" = "$base_tip" ] || return 1
+  [ -n "$cached_tip" ] && git cat-file -e "$cached_tip^{commit}" 2>/dev/null || return 1
+  old_tip=$cached_tip
 }
 
 write_frontier() {
-  [ -n "$snapshot_tips" ] || return 0
+  [ -n "$cache_tip" ] || return 0
   mkdir -p "$(dirname "$frontier_file")" 2>/dev/null || return 0
   {
     printf 'ruleset %s\n' "$ruleset"
-    # shellcheck disable=SC2086 -- deliberate word-splitting of the sha snapshot
-    printf 'tip %s\n' $snapshot_tips
+    printf 'base %s\n' "$base_tip"
+    printf 'tip %s\n' "$cache_tip"
   } >"$frontier_file.tmp" 2>/dev/null && mv "$frontier_file.tmp" "$frontier_file"
 }
 
@@ -284,7 +279,7 @@ sub scan_handle {
     my $hop_text = $line;
     while (1) {
       if (!$ssh_hops) {
-        last unless $hop_text =~ /["']?(?:ssh_hops|login_hosts)["']?\s*[:=]\s*\[/g;
+        last unless $hop_text =~ /["']?(?:ssh_hops|login_hosts|compute_hosts)["']?\s*[:=]\s*\[/g;
         $ssh_hops = 1;
       }
       last unless $hop_text =~ /(["'])((?:\\.|(?!\1).)*?)\1|(\])/g;
@@ -416,80 +411,39 @@ scan_blob_file_cached() {
 }
 
 scan_worktree() {
-  git ls-files -co --exclude-standard -z >"$tmp/list" || {
-    errors=$((errors + 1)); return;
-  }
-  while IFS= read -r -d '' path; do
-    items=$((items + 1))
-    scan_name worktree "$path" "$items"
-    if [ -L "$path" ]; then
-      readlink "$path" >"$tmp/blob" 2>/dev/null || {
-        errors=$((errors + 1)); continue;
-      }
-      scan_blob_file_cached worktree "$items"
-    elif [ -f "$path" ]; then
-      cat "./$path" >"$tmp/blob" 2>/dev/null || {
-        errors=$((errors + 1)); continue;
-      }
-      scan_blob_file_cached worktree "$items"
-    fi
-  done <"$tmp/list"
-}
-
-scan_worktree_names() {
-  git ls-files -co --exclude-standard -z >"$tmp/wt_names" || {
-    errors=$((errors + 1)); return;
-  }
-  while IFS= read -r -d '' path; do
-    items=$((items + 1))
-    scan_name worktree "$path" "$items"
-  done <"$tmp/wt_names"
-}
-
-scan_changed_worktree_content() {
-  # Only bytes that differ from the index plus untracked bytes belong to the
-  # worktree content delta. Clean tracked bytes are immutable history blobs and
-  # are scanned there once; staged bytes are scanned by scan_staged.
+  # The standalone mode checks the main-relative tree delta. Incremental mode
+  # checks only uncommitted versions here; committed versions belong to history.
+  local compare_tip=${1:-$base_tip}
   (
-    git diff --name-only -z || exit 9
+    git diff --name-only --no-renames -z "$compare_tip" -- || exit 9
     git ls-files --others --exclude-standard -z || exit 9
-  ) >"$tmp/worktree_changed_raw" || {
-    errors=$((errors + 1)); return;
-  }
-  sort -zu <"$tmp/worktree_changed_raw" >"$tmp/worktree_changed"
+  ) >"$tmp/wt_raw" || { errors=$((errors + 1)); return; }
+  sort -zu <"$tmp/wt_raw" >"$tmp/wt_paths"
   while IFS= read -r -d '' path; do
     if [ -L "$path" ]; then
       items=$((items + 1))
+      scan_name worktree "$path" "$items"
       readlink "$path" >"$tmp/blob" 2>/dev/null || {
         errors=$((errors + 1)); continue;
       }
       scan_blob_file_cached worktree "$items"
     elif [ -f "$path" ]; then
       items=$((items + 1))
+      scan_name worktree "$path" "$items"
       cat "./$path" >"$tmp/blob" 2>/dev/null || {
         errors=$((errors + 1)); continue;
       }
       scan_blob_file_cached worktree "$items"
     fi
-  done <"$tmp/worktree_changed"
+  done <"$tmp/wt_paths"
 }
 
 scan_staged() {
-  # `staged` judges the bytes that this commit would change, not every
-  # unchanged blob already present in the index.  Committed blobs are covered
-  # by the incremental verified-frontier/history proof; rescanning the entire
-  # index here is duplicate work and grows with repository size rather than
-  # with the outbound change.  An unborn repository has no predecessor tree,
-  # so its complete index is the staged delta.
-  if git rev-parse --verify -q HEAD >/dev/null; then
-    git diff --cached --name-only --diff-filter=d -z >"$tmp/list" || {
-      errors=$((errors + 1)); return;
-    }
-  else
-    git ls-files --cached -z >"$tmp/list" || {
-      errors=$((errors + 1)); return;
-    }
-  fi
+  # Include a staged version hidden by a subsequent clean worktree edit.
+  local compare_tip=${1:-$base_tip}
+  git diff --cached --name-only --no-renames --diff-filter=d -z "$compare_tip" -- >"$tmp/index_paths" || {
+    errors=$((errors + 1)); return;
+  }
   while IFS= read -r -d '' path; do
     items=$((items + 1))
     scan_name staged "$path" "$items"
@@ -498,12 +452,11 @@ scan_staged() {
     else
       errors=$((errors + 1))
     fi
-  done <"$tmp/list"
+  done <"$tmp/index_paths"
 }
 
 scan_history() {
-  # Args = the revision set to enumerate: `--all` for the full audit, or the snapshot tips
-  # (optionally `--not <old tips>`) for the incremental delta.
+  # The caller always excludes main; a valid cache can further reduce this set.
   git log "$@" --format= --name-only -z >"$tmp/history_paths" || {
     errors=$((errors + 1)); return;
   }
@@ -526,9 +479,6 @@ scan_history() {
   : >"$tmp/blob_ids"
   while IFS=' ' read -r object_id object_type; do
     [ "$object_type" = blob ] || continue
-    case " $BLOB_DEBT_OBJECTS " in
-      *" $object_id "*) continue ;;                # named historical debt, content-addressed
-    esac
     [ -e "$tmp/seen_blobs/$object_id" ] && continue
     printf '%s\n' "$object_id" >>"$tmp/blob_ids"
   done <"$tmp/object_types"
@@ -586,90 +536,41 @@ scan_file_paths() {
   done
 }
 
-# NAMED historical debt (audit 2026-07-22): five pre-tripwire commits quote lead rulings in
-# Chinese in their message bodies, and six historical BLOB versions of two prototype files
-# carried the same quotes (forward-fixed at HEAD; the old objects persist in history).
-# Both are immutable without a history rewrite, which governance reserves for hard-PII
-# remediation; they are accepted, NAMED (content-addressed), and to be scrubbed if such a
-# rewrite ever happens for stronger reasons.  New commits and new blobs get no exemption.
-MESSAGE_DEBT_COMMITS='82d95e03fcf969ffb11ed7881883c612e3f3cc5e 18f61afebab3578b2a77c3fd3238b3be2777edc4 f54a067619054b1da3d1c11975d296d6e12ff8e5 73140250b39ec543400a9a751fbee1f37d0277f4 dcad48eed9399cc26d86cd07c980929164a42ce4'
-BLOB_DEBT_OBJECTS='78de7b8477804bbc7369ea8bc3959c590d778724 7b7e1b11e4e20fb21a8ab4ae5cd742c05b6861ac 17981a22f58ea9ffe0a5d77b36627b68ca7d9467 57c38419367cf237201696e6215ef291002de877 a437dc27720042df5a662fd0587b4415af96dfc9 501bbf3cf77e7d2cda7479827068ba5b0d2980ce'
-
 scan_commit_messages() {
-  # Commit OBJECTS were a scan blind spot: emails/paths/CJK in a message sailed past a
-  # blob-only scan.  Args = the revision set (--all, or snapshot --not old-tips for the
-  # incremental delta).  One pseudo-blob per call: findings report scope=commits; locate
-  # the offender by grepping `git log --format='%h %B'` for the finding's content class.
+  git log "$@" --format='%B' >"$tmp/blob" || { errors=$((errors + 1)); return; }
+  [ -s "$tmp/blob" ] || return 0
   items=$((items + 1))
-  git log "$@" --format='commit %H%n%B' >"$tmp/msgs_raw" || { errors=$((errors + 1)); return; }
-  awk -v debt="$MESSAGE_DEBT_COMMITS" '
-    BEGIN { n = split(debt, a, " "); for (i = 1; i <= n; i++) skiplist[a[i]] = 1 }
-    /^commit [0-9a-f]{40}$/ { skip = ($2 in skiplist); next }
-    !skip { print }
-  ' <"$tmp/msgs_raw" >"$tmp/blob"
   scan_blob commits "$items" <"$tmp/blob"
 }
 
 scan_incremental() {
-  # NAMES: full sweep (pure-bash check, no subprocess -- cheap at any tree size).
-  # CONTENT: only paths differing from the committed state (unstaged diff, staged diff,
-  # untracked) -- an unmodified tracked file's bytes ARE its committed blob, covered by
-  # frontier-or-delta below.  Same pure-function argument as the history frontier.
-  scan_worktree_names
-  (
-    git diff --name-only -z || exit 9
-    if git rev-parse --verify -q HEAD >/dev/null; then
-      git diff --cached --name-only -z || exit 9
-    else
-      git ls-files --cached -z || exit 9               # unborn HEAD: all of the index is new
-    fi
-    git ls-files --others --exclude-standard -z || exit 9
-  ) >"$tmp/changed_raw" || { errors=$((errors + 1)); return; }
-  sort -zu <"$tmp/changed_raw" >"$tmp/changed"
+  scan_worktree "${head_snapshot_tip:-$base_tip}"
+  scan_staged "${head_snapshot_tip:-$base_tip}"
+  [ -n "$head_snapshot_tip" ] || return 0
+  # A merge can add/rename a sensitive filename without adding any new blob.
+  # Check names in the final main delta even when source content is cached.
+  git diff --name-only --no-renames --diff-filter=d -z "$base_tip" "$head_snapshot_tip" -- >"$tmp/delta_names" || {
+    errors=$((errors + 1)); return;
+  }
   while IFS= read -r -d '' path; do
-    if [ -L "$path" ]; then
-      items=$((items + 1))
-      readlink "$path" >"$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
-      scan_blob_file_cached worktree "$items"
-    elif [ -f "$path" ]; then
-      items=$((items + 1))
-      cat "./$path" >"$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
-      scan_blob_file_cached worktree "$items"
-    fi
-    if git show ":$path" >"$tmp/blob" 2>/dev/null; then  # the STAGED version may differ from
-      items=$((items + 1))                               # the worktree bytes; judge it too
-      scan_blob_file_cached staged "$items"
-    fi
-  done <"$tmp/changed"                                   # deletions land here and skip: legit
-  [ -n "$snapshot_tips" ] || return 0                    # unborn repo: no committed history yet
-  if read_frontier && [ -n "$old_tips" ]; then
+    items=$((items + 1))
+    scan_name history "$path" "$items"
+  done <"$tmp/delta_names"
+  if read_frontier; then
     frontier_state=warm
-    # shellcheck disable=SC2086 -- deliberate word-splitting of validated commit shas
-    scan_history $snapshot_tips --not $old_tips
-    # shellcheck disable=SC2086
-    scan_commit_messages $snapshot_tips --not $old_tips
+    scan_history "$head_snapshot_tip" --not "$base_tip" "$old_tip"
+    scan_commit_messages "$head_snapshot_tip" --not "$base_tip" "$old_tip"
   else
-    frontier_state=cold
-    # shellcheck disable=SC2086
-    scan_history $snapshot_tips
-    # shellcheck disable=SC2086
-    scan_commit_messages $snapshot_tips
+    scan_history "$head_snapshot_tip" --not "$base_tip"
+    scan_commit_messages "$head_snapshot_tip" --not "$base_tip"
   fi
 }
 
 case "$mode" in
   worktree) scan_worktree ;;
   staged) scan_staged ;;
-  history) scan_history --all; scan_commit_messages --all ;;
   file) shift; scan_file_paths "$@" ;;
   incremental) scan_incremental ;;
-  all)
-    scan_worktree_names
-    scan_changed_worktree_content
-    scan_staged
-    scan_history --all
-    scan_commit_messages --all
-    ;;
 esac
 
 suffix=
@@ -682,7 +583,5 @@ if [ "$findings" -ne 0 ]; then
   printf 'privacy_scan=FINDING items=%d findings=%d%s\n' "$items" "$findings" "$suffix" >&2
   exit 1
 fi
-case "$mode" in
-  incremental|all) write_frontier ;;
-esac
+[ "$mode" = incremental ] && write_frontier
 printf 'privacy_scan=PASS items=%d%s\n' "$items" "$suffix"

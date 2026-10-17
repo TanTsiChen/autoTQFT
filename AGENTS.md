@@ -294,6 +294,12 @@ whole chain; do not accumulate local exceptions or compatibility wrappers. Check
 the affected whole path and analogous cases, without turning the repair into
 an unrelated all-repository audit or another permanent review mechanism.
 
+Track every identified issue in the remote repository under the
+[remote issue rule](docs/REPOSITORY_GOVERNANCE.md#remote-issue-tracking).
+Reuse an existing issue for the same problem; retain evidence, ownership,
+repair and affected-path validation there. Local reports and PR comments do
+not replace this obligation for any of the three development sessions.
+
 The three research systems need not have the same software shape. Framework
 and tools describe responsibilities, not mandatory software layers. Reusable
 source and scientific records do not imply a separate memory system. Research
@@ -427,6 +433,12 @@ These options may be combined without repeating shared checks. Preserve all
 needed regressions and adverse controls; neither a common pass nor a slow-test
 label excuses affected-domain validation. Do not rerun every domain on each
 unrelated push or use research campaigns as a generic development gate.
+
+Review CI and development-gate changes for scope and whole-run cost as well as
+correctness. Follow the [bounded-work rule](docs/REPOSITORY_GOVERNANCE.md#bounded-ci-and-gate-work):
+cache failures must not widen the declared work, and relevant cold-cache,
+repeated-update and retry behavior needs measured qualification. Reuse unchanged
+validation; do not turn that review into another automatic test battery.
 
 Accept numerical scientific-core deliveries only with relevant real-agent E2E
 evidence, actual computation and affected consumer use, as specified in the
@@ -632,7 +644,10 @@ agreement, fixed sources, validation and independent review of the actual head.
 
 Do not persist credentials, personal paths, private endpoints, raw conversation
 content, or unnecessary host/process details. Run the privacy self-test and
-scan, and inspect outgoing content and filenames for local configuration that
+scan only changes relative to main. This is the repository-wide development
+policy: cache absence, changed scanner rules and retries must never trigger a
+full-tree or full-history scan. Retain incremental caches within that boundary;
+main pushes use the previous main tip. Inspect outgoing content and filenames for local configuration that
 the scanner cannot recognize. If sensitive content enters history, a later
 deletion commit is not remediation; repair the affected history and rotate
 credentials where needed.

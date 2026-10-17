@@ -94,3 +94,65 @@ qualified runtime can retry internally. The final control checks the actual
 invariant: probes add no provider activity and the caller's invocation allowance
 remains bounded. These tests do not qualify live-site recovery or a physical
 model, and existing frozen campaigns have not been migrated.
+
+## Redesign: access recovery is not scientific attention
+
+Implementation: `9697e91de2e1ad7a3cfe5e9a582fdde45d24907c`.
+
+The live-campaign audit exposed a responsibility error beyond the corrected
+retry accounting: older agents had chosen hour-scale `research_pause` intervals
+for SSH outages, and callers honored those intervals after access returned. The
+previous adapter also encoded automatic access failure as a research pause and
+still advertised outages as an agent-selected pause reason. Passing its bounded
+retry tests did not establish the correct operational boundary.
+
+The resulting chain is now:
+
+```text
+absent file-owner reply
+  -> adapter retains access-failure.json and concludes the native turn
+  -> existing caller probes access every 30 seconds without inference
+  -> original conversation resumes and inspects original jobs/files
+
+scientific research_pause
+  -> pending.json with the agent's next scientific review time
+
+retryable inference failure
+  -> existing bounded provider retry allowance and deadline
+```
+
+The access cadence does not inherit the scientific fallback or grow after
+repeated failures. Failed operations are never automatically replayed. The
+adapter no longer invokes the scientific pause tool on access failure; subsequent
+tools cannot keep acting after the handoff. Scientific pauses, delivered products,
+explicit interruption and provider retry accounting retain their own meanings.
+This changes the file-role adapter and its existing caller, not PBS, numerical
+methods, category acceptance or a new supervision service.
+
+Old untyped pauses require explicit receiving of the selected original context.
+Do not guess their cause from text or shorten all scientific waits. The existing
+`--resume-run` entry supports that receiving with unchanged grants and original
+pause bytes. Stop the old idle caller and acquire exclusive ownership first;
+never rerun preparation or leave two callers able to resume the same work.
+
+Validation on the implementation head:
+
+- 73 invocation/host controls and 19 subprocess remote-file controls passed.
+- Three native DSH recovery controls passed, including explicit receiving of
+  an earlier two-hour pause, same-session continuation, unchanged original
+  files, lost-reply reconciliation and the bounded mixed provider/access sequence.
+- Eighteen TypeScript/native file-role controls, the TypeScript build, lifecycle,
+  ledger and diff checks passed.
+- A fresh actual `gpt-6-astra` / `max` operational run passed with a two-hour
+  scientific fallback: access failure still selected a 30-second probe interval,
+  four failed probes invoked no model, and two native invocations retained one
+  conversation and one report write. The supplied input stayed unchanged and
+  no command was submitted.
+
+The actual-model run used controlled subprocess reply loss, not a numerical
+calculation or deliberate cluster interruption. Initial test invocations used
+an incorrect module name or working directory; corrected configured runs supply
+the passing counts above. A separate read-only probe of an original campaign
+again timed out, so stable live-site recovery is not claimed. Receiving the old
+background callers and completing their original scientific questions remain
+separate obligations under issue #337; this report does not mark them complete.

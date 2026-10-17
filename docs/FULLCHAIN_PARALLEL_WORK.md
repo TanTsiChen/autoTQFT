@@ -496,11 +496,33 @@ removal follows from this handoff closure.
 
 ## Numerical execution and recovery
 
-Numerical methods maintains accepted-job lifetime, resource admission,
-inspection, controls, collection and supported recovery; full-chain integrates
-their research-workflow and historical-reading consumers. Use the existing
+Full-chain owns audit, implementation and maintenance of the common cluster
+configuration, PBS submission/job controls and execution-policy plumbing.
+Theory and numerical owners specify their scientific execution policies and
+qualify their callers; numerical methods also owns its scientific drivers,
+runtime and result collection. This does not create separate remote-execution
+implementations for each side. Use the existing
 [numerical execution contract](design/numerical-input.md#numerical-execution-and-scheduling)
 and scoped backend qualification rather than starting another scheduler.
+
+Maintenance ownership does not make cluster execution numerical-specific.
+Theory, numerical and full-chain callers use the one shared
+[PBS command boundary](../prototype/autotqft/execution/PBS.md) for submission,
+observations and job controls. Each side selects its execution policy as ordinary
+resource/placement requirements; do not embed that policy in scientific kernels,
+add a per-side submitter or make C dispatch on scientific roles. Native PBS owns
+queueing and allocation. Site pool names, topology and optional occupancy
+commands remain one shared, operator-owned private configuration authority,
+not independent copies per session or worktree. Changes to common placement, resource
+accounting or observation behavior must be received through the affected direct
+and agent-host consumers; a theoretical caller fix alone is not shared closeout.
+The current shared pool-placement work is tracked in
+[#346](https://github.com/TanTsiChen/autoTQFT/issues/346), separately from
+[#246](https://github.com/TanTsiChen/autoTQFT/issues/246)'s site qualification.
+This boundary correction does not itself implement native pool placement or
+change existing private host grants.
+The theory sender's [receiving packet](reports/shared-cluster-policy-handoff-2026-10-17.md)
+records current changes, private-reference access, remaining work and acceptance.
 
 Recovery ownership is not a promise of new recovery behavior. State and test
 the supported failure model and reusable unit. Reconnection and collection of

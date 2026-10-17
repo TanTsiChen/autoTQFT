@@ -90,7 +90,8 @@ class Cluster:
     """
 
     def __init__(self, *, work_root, compute_host, login_hosts, ssh_hops=(), pbs_bin='', queue=None,
-                 account=None, project=None, walltime_seconds=None, launcher_python='python3'):
+                 account=None, project=None, walltime_seconds=None, launcher_python='python3',
+                 memory_reservation_bytes=None):
         self.work_root = _absolute(work_root)
         if not isinstance(login_hosts, (list, tuple)) or not login_hosts:
             raise ValueError('Declare the login hosts separately from the compute host.')
@@ -108,6 +109,11 @@ class Cluster:
         if walltime_seconds is not None:
             _positive(walltime_seconds, 'walltime_seconds')
         self.walltime_seconds = walltime_seconds
+        # Operator-selected admission allowance, separate from a command's
+        # estimated demand. For whole-host use the site must qualify that this
+        # consumable covers all CPU pools on every authorized physical host.
+        self.memory_reservation_bytes = (None if memory_reservation_bytes is None else
+            _positive(memory_reservation_bytes, 'memory_reservation_bytes'))
         if (not isinstance(launcher_python, str) or not launcher_python or
                 '\0' in launcher_python or launcher_python.startswith('-')):
             raise ValueError('Select a compute-side Python 3 launcher command or path.')
@@ -225,6 +231,8 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
     request = dict(command=list(command), cwd=cwd, memory_bytes=memory_bytes,
                    threads=threads, env=overrides, walltime_seconds=seconds,
                    compute_host=cluster.compute_host)
+    if cluster.memory_reservation_bytes is not None:
+        request['memory_reservation_bytes'] = max(memory_bytes, cluster.memory_reservation_bytes)
     if compute_hosts is not None:
         if not isinstance(compute_hosts, (list, tuple)) or not compute_hosts:
             raise ValueError('Declare a nonempty list of authorized compute hosts.')
@@ -238,8 +246,9 @@ def _command_request(cluster, command, *, cwd, memory_bytes, threads, env=None,
 
 
 def _effective_request(request):
-    """Compare host permissions by meaning without rewriting original records."""
+    """Compare effective permissions/allocation without rewriting original records."""
     return dict(request, compute_host=_host(request['compute_host']),
+                memory_reservation_bytes=request.get('memory_reservation_bytes', request['memory_bytes']),
                 compute_hosts=sorted({_host(host) for host in
                     request.get('compute_hosts', [request['compute_host']])}))
 
@@ -274,9 +283,10 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     that directory without submitting again. A different request needs a new
     name; an incomplete submission is never overwritten or resubmitted.
     Scientific outputs belong outside this small operational directory.
-    memory_bytes already includes the caller's complete requirement/allowance.
-    Only scheduler-unit rounding is added here. Native PBS memory enforcement
-    remains a site policy; this adapter does not infer numerical feasibility.
+    memory_bytes is the caller's complete requirement/allowance. The selected
+    profile may reserve more memory for admission isolation; the retained request
+    keeps those amounts separate. This is a native PBS reservation, not an
+    estimate of consumption or proof of OS enforcement. No role is inferred.
     compute_hosts optionally grants destinations for later native queued-job
     placement changes. The launch script enforces that fixed authorization;
     PBS owns the current selected host. Omission authorizes only compute_host.
@@ -291,6 +301,7 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
                               threads=threads, env=env, walltime_seconds=walltime_seconds,
                               compute_hosts=compute_hosts)
     cwd, overrides = request['cwd'], request['env']
+    reserved_memory = request.get('memory_reservation_bytes', memory_bytes)
     duration = _duration(request['walltime_seconds'])
     directory = str(PurePosixPath(cluster.work_root)/name)
     retained = _read(cluster, directory, 'request.json')
@@ -301,7 +312,7 @@ def submit(cluster, name, command, *, cwd, memory_bytes, threads, env=None,
     args = [cluster.pbs_command('qsub'), '-f', '-N', name, '-S', '/bin/sh',
             '-C', '', '-m', 'n', '-r', 'n', '-j', 'oe', '-k', 'oe',
             '-l', f'select=1:ncpus={threads}:mpiprocs=1:ompthreads={threads}:'
-                  f'mem={(memory_bytes+1023)//1024}kb:host={cluster.compute_host}',
+                  f'mem={(reserved_memory+1023)//1024}kb:host={cluster.compute_host}',
             '-l', 'walltime='+duration]
     for flag, value in (('-q', cluster.queue), ('-A', cluster.account),
                         ('-P', cluster.project)):

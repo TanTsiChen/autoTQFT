@@ -8,8 +8,8 @@ experiments, copy scientific data or implement a second scheduler. Its interface
 does not depend on a particular cluster, model or agent host. Multi-node MPI
 solves and Torque compatibility are not qualified by this backend.
 
-The same interface serves theory, lattice/full-chain and numerical work. A
-caller can submit an existing exact pentagon/hexagon verifier or an ED/DMRG command with its own
+The same interface serves theory, numerical and full-chain work. A caller can submit an
+existing exact pentagon/hexagon verifier or an ED/DMRG command with its own
 qualified environment and resource estimate. Mathematical runtime adapters,
 proof formats and numerical state formats remain with their scientific owners.
 Read a retained scientific result to determine its meaning; neither a PBS exit
@@ -45,6 +45,12 @@ to encode isolation, or maintain per-agent host locks and reservation ledgers.
 PBS owns waiting and release; access recovery inspects the original accepted
 job rather than submitting a replacement after a lost reply.
 
+Theory's [execution policy](../../../docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
+permits shared-host complete verification under characterized requirements.
+Other theory research keeps whole-host admission. This scientific policy does
+not apply automatically to numerical or full-chain commands; no role or
+algorithm classifier belongs in the common executor.
+
 The shared command owner is implemented. Uniform concurrent-admission receiving
 across the actual destinations remains under issue #246. Theory's qualified
 [ordinary reservation](../../../docs/reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
@@ -63,12 +69,19 @@ failure or resource estimate triggers an automatic remote fallback.
 
 ## Private site configuration
 
-Use one operator-owned JSON file with a `clusters` mapping. All callers can point
-to that same file, including an external path shared by local worktrees. The
-portable format is illustrated in
+Use one operator-owned JSON file with a `clusters` mapping. Theory, numerical
+and full-chain callers must resolve the same local configuration authority for
+a deployment, not independently editable copies in their worktrees. Full-chain
+owns its audit and maintenance together with the shared execution implementation;
+scientific owners supply policy requirements and runtime qualification. Multiple
+profiles within that common source may describe different authorized resources
+or policy selections. The portable format is illustrated in
 [clusters.example.json](../../../.autotqft/clusters.example.json).
-A workspace-local instance is `.autotqft/clusters.local.json`; it is ignored and
-must never be committed, including by force. Restrict its file permissions to
+The existing filename is `.autotqft/clusters.local.json`; it can instead live at
+one external operator-owned path referenced by every worktree. Audit active
+readers before moving it. Existing job requests retain their original settings;
+they are not competing mutable configuration copies. The real file is private
+and must never be committed, including by force. Restrict its file permissions to
 the intended operators. Keys and authentication remain in ordinary SSH setup;
 the profile contains no password or private key material.
 
@@ -82,6 +95,7 @@ the profile contains no password or private key material.
 | `compute_host` | Required physical hostname from PBS node resources. One destination per profile; never an SSH alias or login host. |
 | `account`, `project` | Optional native accounting/project strings. |
 | `work_root` | Absolute shared directory for small operational job records and logs. This is not the numerical state workspace. |
+| `memory_reservation_bytes` | Optional positive minimum PBS memory reservation. Omission reserves only declared command demand. A site-qualified whole shared-memory allowance can serialize commands across CPU pools; this field is neither estimated consumption nor a runtime cap. |
 | `walltime_seconds` | Optional operator-selected PBS walltime request. If absent, supply it for the command. No repository-wide duration is assumed. |
 
 Site names, hops, queues, accounts, paths and actual resource allocations are
@@ -93,18 +107,53 @@ and line identifiers, not the matching value. This plaintext lint cannot prove
 that an arbitrary alias or a binary archive contains no private information;
 review outgoing content as required by the repository privacy policy.
 
+## Admission reservation
+
+The caller's `memory_bytes` estimates the complete command's peak, including
+its headroom. A profile's optional `memory_reservation_bytes` is a minimum
+scheduler allocation. Submission requests the larger amount, rounded up to KiB,
+and retains both amounts separately. A request larger than the profile minimum
+is not clipped. `threads` and the scientific runtime's explicit thread choices
+retain their existing meaning; reserving a host's memory does not ask the code
+to use every CPU or consume that memory.
+
+Whole-host isolation through this field requires a qualified consumable shared
+by all relevant vnodes/CPU pools on every authorized destination. Use the site's
+schedulable allowance, including system headroom, rather than physical nameplate
+memory. Qualification must show a second positive-memory command waits and
+subsequently progresses after release. A smaller reservation merely reserves
+that amount; it cannot be called whole-host isolation. Outside-PBS processes and
+OS hard limits remain separate. Profiles selecting ordinary shared admission
+omit this minimum. The executor neither classifies a verifier nor chooses a
+scientific sharing policy.
+
+Direct `submit` and hosted `research_run` use the same request construction.
+`research_job` exposes declared `requirements` separately from `reservation`
+and native `resources`/`usage`. Job inspection uses the original retained
+request even if a profile later changes. Repeating a name with different
+effective allocation refuses reuse; it never edits, resubmits or terminates the
+old calculation. A no-op minimum equal to or below the declared demand does
+not change effective allocation or rewrite original receipts.
+
+Operator deployment resolves the common profile once into each launch's fixed
+grants; those grants and accepted requests are immutable runtime evidence.
+Updating the common authority is not permission to rewrite running launches.
+Before adding a new profile field to active selections, qualify their controllers;
+older frozen controllers may not accept the new field. Separate selections in
+the same authority can stage the cutover without cloning the authority.
+
 ## Physical host separation
 
 Login/submission nodes only submit and inspect jobs or stage files. Scientific
-programs run in PBS allocations. Theory and numerical computations have
-different physical destinations, configured by the operator in this common
-private file. A different queue, job directory or resource pool is insufficient.
-This remote-host isolation rule does not apply to the local development
-machine; local theory and numerical tasks may share its authorized allocation.
+programs run in PBS allocations. The operator configures authorized destinations
+in the common private file and may require disjoint hosts for different callers.
+Where that policy applies, different queues or directories do not establish
+physical separation. The common adapter does not require theory/numerical host
+partitioning at every site. Existing private assignments remain in force until
+the operator changes them; this distinction grants no additional destinations.
 
-During deployment, owners check that their private theory and numerical host
-assignments are disjoint, resolving physical identities across SSH aliases and
-configuration files. Repeat that check when assignments change. Multiple
+During deployment, check the required separation, resolving physical identities
+across SSH aliases and configuration files. Repeat that check when assignments change. Multiple
 profiles may describe the same assigned host with different queues or command
 settings; their names and grouping in a file do not establish role isolation.
 `load` reads and validates only the selected profile. Its compute destination
@@ -112,8 +161,13 @@ cannot be one of its declared login hosts. Cross-session assignment is a
 deployment responsibility, not a profile-loader check or a role registry in C.
 Owners submit only to their assigned hosts.
 
-Submission includes the native `select=...:host=...` constraint. Research selects
-an idle authorized host before submission as described below. PBS can still
+Current submission includes the native `select=...:host=...` constraint. The
+caller selects an authorized host under its resource and placement policy. The
+optional host list authorizes later queued-job retargeting; it does not yet let
+PBS choose the initial host from that list. The shared pool-placement gap is
+tracked in [#346](https://github.com/TanTsiChen/autoTQFT/issues/346); configuring
+more single-host profiles alone does not resolve concurrent host selection.
+PBS can still
 queue an accepted request if availability changes; it is never replaced with a
 login or other owner's host. Before the scientific command starts, the foreground script requires a
 PBS allocation and checks the actual hostname against the submission's authorized
@@ -135,16 +189,21 @@ environment controls for each submission. Routine reviews check the current
 allocation, occupancy and command progress as needed. Profile loading performs
 no host probing, package installation or scientific qualification.
 
-Before submitting a new remote scientific job, select an actually idle,
-authorized compute node. If a computation is already running there, whether
-inside or outside PBS, do not submit to that node even if resources remain.
-Choose another idle authorized node or wait and inspect again. This refers to
-computation, not routine system services or a requirement for exactly zero load.
-Unavailable host observations leave occupancy unknown; a `free` scheduler state
-alone does not establish an idle host. Resolve that observation through a
-site-permitted source rather than treating unknown occupancy as either idle or
-physical infeasibility. This placement decision belongs to the caller, not a
-new scheduling or process-classification loop in C.
+Supply the command's resource request under the selected execution policy.
+Shared-host and whole-host requests use this same submission interface; C adds
+no scientific estimator or role classifier. Account for all simultaneously
+resident processes and required headroom. A whole-host reservation may exceed
+predicted demand, and neither value proves runtime enforcement.
+
+Use the site's qualified accounting and permitted occupancy observations.
+Native `free` state reports schedulable resources, not absence of outside-PBS
+computation. Site-specific monitoring is optional: a scheduler-managed site
+does not need a bespoke node script merely to submit. On a mixed-use site,
+account for known untracked load and preserve uncertainty when observations
+are unavailable. Do not equate unknown occupancy with either idle capacity or
+physical infeasibility. An occupancy snapshot is not a reservation, and routine
+system services do not require exactly zero host load. Observation and job
+control belong at the shared execution boundary, not in separate lane helpers.
 
 Other users may start processes outside PBS at any time, including after our
 allocation begins. Scheduler reservations and a `free` node status describe
@@ -192,8 +251,9 @@ print(pbs.tail(cluster, job))
 ```
 
 The memory/thread values above are illustrative, not defaults. Requirements
-belong to this command. The adapter requests one PBS chunk with the supplied
-memory rounded up to KiB and thread count; standard numerical thread variables
+belong to this command. The adapter requests one PBS chunk with memory demand
+or the profile's larger admission reservation, rounded up to KiB, and the supplied
+thread count; standard numerical thread variables
 are set before the program starts, including `MKL_NUM_THREADS` and
 `OMP_NUM_THREADS`. Here `threads=N` requests `ncpus=N` and `ompthreads=N` while
 configuring each supported library; it is not proof of a job-wide CPU quota.
@@ -213,7 +273,7 @@ overrides; Python's own startup locale is not exported to the command.
 Startup failures remain failed operational receipts. The parent
 shell writes receipts using its original control environment. This launch
 requirement does not select or combine the theory and numerical environments.
-The supplied memory already includes the scientific caller's reviewed process
+The supplied demand already includes the scientific caller's reviewed process
 allowance; the adapter adds no second margin and runs no estimator. PBS may
 enforce this resource as a memory limit according to site configuration
 ([PBS User Guide, resource limits](https://help.altair.com/2024.1.0/PBS%20Professional/PBSUserGuide2024.1.pdf)).

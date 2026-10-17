@@ -253,6 +253,8 @@ class Files:
         result = {'destination': destination, **facts,
                   'physical_occupancy': {'status': 'unknown',
                      'message': 'PBS observations alone do not show non-PBS computations.'}}
+        if cluster.memory_reservation_bytes is not None:
+            result['memory_reservation_bytes'] = cluster.memory_reservation_bytes
         if self.pbs_observer is not None:
             # The operator owns this short read-only probe, including any site
             # access restrictions. The agent cannot supply a control command.
@@ -322,6 +324,7 @@ class Files:
         result = {key: facts[key] for key in ('status', 'native_state', 'exit_code', 'stop_requested') if key in facts}
         result.update(name=name, script=request['command'][-1],
                       requirements={k: request[k] for k in ('memory_bytes', 'threads', 'walltime_seconds')})
+        result['reservation'] = {'memory_bytes': request.get('memory_reservation_bytes', request['memory_bytes'])}
         result['submitted_destination'] = next((key for key, host in self.pbs_hosts.items()
                                                 if host.lower().split('.')[0]
                                                 == request['compute_host'].lower().split('.')[0]), None)

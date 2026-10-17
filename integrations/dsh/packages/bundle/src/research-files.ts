@@ -64,7 +64,7 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
   } },
   { operation: 'run', description: 'Submit a ready Python script through the independent command runner. Submission order does not establish dependencies: inspect prerequisite jobs and their required outputs before submitting dependent work. Work outlives inference and network interruptions. Name identifies one submission; repeating it observes the same job. Estimate the whole command peak (sequential phases do not add), with runtime allowance. Requirements are occupancy estimates, not a scientific rejection or memory kill threshold. Waiting jobs can be revisited.', parameters: {
     name: string('Unique single job name.'), script: string('Existing Python script in the research workspace.'),
-    memory_bytes: { type: 'integer', required: true, description: 'Estimated whole-command peak memory including runtime and outputs.' },
+    memory_bytes: { type: 'integer', required: true, description: 'Estimated whole-command peak memory including runtime and outputs. A PBS profile may reserve more for isolation; returned reservation is separate from these requirements and actual use.' },
     threads: { type: 'integer', required: true, description: 'Requested CPU occupation and per-library thread setting before imports; aggregate enforcement is site-dependent.' },
     destination: { type: 'string', description: 'Optional authorized PBS destination from research_site; omission uses the configured default. Check queue eligibility, actual occupancy and input availability before changing hosts.' },
   } },

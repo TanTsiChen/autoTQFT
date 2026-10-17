@@ -221,6 +221,34 @@ print(os.environ['OMP_NUM_THREADS'])
 
         self.assertEqual(len(self.files.job()['jobs']), 1)
 
+    def test_host_uses_common_reservation_and_retains_original_requirements(self):
+        self.config['pbs']['memory_reservation_bytes'] = 1024**3
+        files = Files(self.config)
+        files.write('work.py', 'import os\nprint(os.environ["OMP_NUM_THREADS"])\n')
+        files.run('reserved', 'work.py', 64*1024**2, 1)
+        result = self.wait('reserved')
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertEqual(result['requirements']['memory_bytes'], 64*1024**2)
+        self.assertEqual(result['requirements']['threads'], 1)
+        self.assertEqual(result['reservation'], {'memory_bytes': 1024**3})
+        self.assertEqual(result['output_tail'].strip(), '1')
+        self.assertIn('select=1:ncpus=1:mpiprocs=1:ompthreads=1:mem=1048576kb:host='+self.config['pbs']['compute_host'],
+                      self.submissions()[0])
+        # A new profile cannot change the meaning of an accepted command.
+        self.config['pbs']['memory_reservation_bytes'] = 2*1024**3
+        changed = Files(self.config)
+        with self.assertRaisesRegex(ValueError, 'new name'):
+            changed.run('reserved', 'work.py', 64*1024**2, 1)
+        self.assertEqual(changed.job('reserved')['reservation'], result['reservation'])
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_unconfigured_reservation_equals_the_declared_requirement(self):
+        self.files.write('work.py', 'print("done")\n')
+        self.files.run('shared', 'work.py', 64*1024**2, 1)
+        result = self.wait('shared')
+        self.assertEqual(result['status'], 'completed', result)
+        self.assertEqual(result['reservation']['memory_bytes'], result['requirements']['memory_bytes'])
+
     def test_first_submission_creates_the_pbs_operational_root(self):
         self.files.write('work.py', "from pathlib import Path\nPath('once').open('x').write('original')\n")
         # The shared filesystem exists, but only C owns creation of its small

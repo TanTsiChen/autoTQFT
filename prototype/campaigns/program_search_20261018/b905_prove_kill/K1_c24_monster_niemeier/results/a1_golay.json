@@ -1,0 +1,815 @@
+{
+  "scope": "A1^24 rank-15 construction and exclusions for stated families; global rank-16 case remains open.",
+  "inner_group": "SU(2)^24 / C, with C the extended binary Golay code",
+  "octad_trio": [
+    {
+      "vector": 255,
+      "positions_zero_based": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "vector": 65280,
+      "positions_zero_based": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "vector": 16711680,
+      "positions_zero_based": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    }
+  ],
+  "central_sign_basis": [
+    129,
+    130,
+    132,
+    136,
+    144,
+    160,
+    33024,
+    33280,
+    33792
+  ],
+  "generators_quaternion_coordinates": [
+    [
+      0,
+      0,
+      207
+    ],
+    [
+      0,
+      0,
+      1743
+    ],
+    [
+      0,
+      0,
+      1487
+    ],
+    [
+      0,
+      0,
+      1999
+    ],
+    [
+      0,
+      0,
+      1216
+    ],
+    [
+      0,
+      0,
+      64
+    ],
+    [
+      0,
+      0,
+      2035
+    ],
+    [
+      0,
+      0,
+      979
+    ],
+    [
+      0,
+      0,
+      995
+    ],
+    [
+      255,
+      0,
+      0
+    ],
+    [
+      65280,
+      0,
+      0
+    ],
+    [
+      16711680,
+      0,
+      0
+    ],
+    [
+      0,
+      255,
+      0
+    ],
+    [
+      0,
+      65280,
+      0
+    ],
+    [
+      0,
+      16711680,
+      0
+    ]
+  ],
+  "rank": 15,
+  "all_products_distinct": 32768,
+  "all_products_square_to_one": true,
+  "anomaly_counts": {
+    "0": 32768
+  },
+  "independent_dimension_check": {
+    "center_rank": 9,
+    "adjoint_image_rank": 6
+  },
+  "maximum_involution_fixed_cocode_dimension": 8,
+  "maximum_even_fixed_cocode_dimension": 7,
+  "maximality": "No nontrivial outer element centralizes the 9-dimensional central subgroup. Inside the connected group, commuting with the six block quaternions forces both adjoint axis words constant on each octad; an anomaly-free central extension is already D^perp/C.",
+  "outer_profiles": [
+    {
+      "rank": 1,
+      "even_center_bound": 6,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "rank_bound": 31,
+      "count": 102
+    },
+    {
+      "rank": 1,
+      "even_center_bound": 7,
+      "orbits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "rank_bound": 40,
+      "count": 89
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 17,
+      "count": 216
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 22,
+      "count": 420
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 4,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 18,
+      "count": 144
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 5,
+      "orbits": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4
+      ],
+      "rank_bound": 31,
+      "count": 300
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 5,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "rank_bound": 31,
+      "count": 61
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 5,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4
+      ],
+      "rank_bound": 27,
+      "count": 554
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 5,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 23,
+      "count": 317
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 5,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 19,
+      "count": 18
+    },
+    {
+      "rank": 2,
+      "even_center_bound": 6,
+      "orbits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 32,
+      "count": 61
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 18,
+      "count": 270
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        8
+      ],
+      "rank_bound": 16,
+      "count": 600
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        8,
+        8
+      ],
+      "rank_bound": 14,
+      "count": 394
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 3,
+      "orbits": [
+        8,
+        8,
+        8
+      ],
+      "rank_bound": 12,
+      "count": 48
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 27,
+      "count": 102
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        8
+      ],
+      "rank_bound": 27,
+      "count": 24
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4
+      ],
+      "rank_bound": 27,
+      "count": 63
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 25,
+      "count": 424
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 23,
+      "count": 551
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        8
+      ],
+      "rank_bound": 21,
+      "count": 264
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        8,
+        8
+      ],
+      "rank_bound": 19,
+      "count": 93
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 21,
+      "count": 488
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 19,
+      "count": 213
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 4,
+      "orbits": [
+        4,
+        4,
+        8,
+        8
+      ],
+      "rank_bound": 15,
+      "count": 92
+    },
+    {
+      "rank": 3,
+      "even_center_bound": 6,
+      "orbits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        8,
+        8
+      ],
+      "rank_bound": 29,
+      "count": 17
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 3,
+      "orbits": [
+        1,
+        1,
+        1,
+        1,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 25,
+      "count": 6
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 3,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 23,
+      "count": 141
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 3,
+      "orbits": [
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 21,
+      "count": 294
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 19,
+      "count": 280
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        8
+      ],
+      "rank_bound": 17,
+      "count": 150
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        8,
+        8
+      ],
+      "rank_bound": 15,
+      "count": 345
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        16
+      ],
+      "rank_bound": 13,
+      "count": 9
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 3,
+      "orbits": [
+        8,
+        8,
+        8
+      ],
+      "rank_bound": 13,
+      "count": 182
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        8
+      ],
+      "rank_bound": 26,
+      "count": 3
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 4,
+      "orbits": [
+        2,
+        2,
+        2,
+        2,
+        8,
+        8
+      ],
+      "rank_bound": 20,
+      "count": 31
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 4,
+      "orbits": [
+        8,
+        8,
+        8
+      ],
+      "rank_bound": 14,
+      "count": 7
+    },
+    {
+      "rank": 4,
+      "even_center_bound": 6,
+      "orbits": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        16
+      ],
+      "rank_bound": 28,
+      "count": 1
+    },
+    {
+      "rank": 5,
+      "even_center_bound": 2,
+      "orbits": [
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 21,
+      "count": 18
+    },
+    {
+      "rank": 5,
+      "even_center_bound": 2,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 19,
+      "count": 47
+    },
+    {
+      "rank": 5,
+      "even_center_bound": 3,
+      "orbits": [
+        4,
+        4,
+        8,
+        8
+      ],
+      "rank_bound": 16,
+      "count": 23
+    },
+    {
+      "rank": 5,
+      "even_center_bound": 3,
+      "orbits": [
+        8,
+        8,
+        8
+      ],
+      "rank_bound": 14,
+      "count": 42
+    },
+    {
+      "rank": 6,
+      "even_center_bound": 1,
+      "orbits": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "rank_bound": 19,
+      "count": 1
+    },
+    {
+      "rank": 6,
+      "even_center_bound": 3,
+      "orbits": [
+        8,
+        8,
+        8
+      ],
+      "rank_bound": 15,
+      "count": 1
+    }
+  ],
+  "caveat": "Maximal by inclusion is not maximum rank. The outer profile bound uses only center fixed spaces and one SO(3) component per orbit."
+}

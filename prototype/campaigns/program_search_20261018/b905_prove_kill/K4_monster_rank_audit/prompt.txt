@@ -1,0 +1,23 @@
+You are an expert computational group theorist acting as an ADVERSARIAL AUDITOR. Write code only in this directory. Use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`). Network access is enabled. GAP 4 is installed at ../K1/gap (read-only reuse is fine), or install your own. Do NOT use the mmgroup package, and do NOT reuse any of K1's scripts: the point is independence.
+
+CLAIM UNDER AUDIT (from a prior agent, inputs/K1_REPORT.tex with its results summary): the 2-rank of the Monster is 15, i.e. M has no elementary abelian subgroup of order 2^16. Gorenstein–Lyons–Solomon (CFSG No. 3, Table 5.6.1) list m_2(M) only as "13 to 22", so this would be a new result. It decides a conjecture about VOAs, because every elementary abelian 2-subgroup of the Monster acts anomaly-free on V♮.
+
+The prior proof:
+(a) Reduction. With z ∈ 2B, G = C_M(z) = Q.Co1, Q = 2^{1+24}_+, and |M|_2 = 2^46 = |G|_2. So every elementary abelian E can be conjugated into G with z adjoined. Put V = Q/⟨z⟩ ≅ Λ/2Λ (the Leech lattice mod 2) with its quadratic form q (type-2 vectors ↦ 1, type-4 ↦ 0), A = EQ/Q ≤ Co1 and W = (E ∩ Q)/⟨z⟩. Then W ≤ V^A is totally singular, and rank E = 1 + dim W + rank A ≤ 1 + w(V^A) + rank A, where w is the maximal totally singular dimension of q restricted to V^A.
+(b) Exhaustion. Every elementary abelian A ≤ Co1 is conjugate into the Sylow subgroup D:S, with D = 2^11 (Golay signs modulo ±1) and S ∈ Syl_2(M24). The prior agent enumerated all such A via (image B ≤ S, U = A ∩ D ≤ D^B, cocycle classes) and found max over A of (1 + rank A + w(V^A)) = 15. The lower bound is an explicit 2^15.
+
+YOUR TASKS:
+1. Audit the LOGIC of (a) and (b): the Sylow orders; the claim that adjoining z keeps E elementary; the claim that E ∩ Q mod z is totally singular and pointwise fixed by A; whether the identification of the action on Q/⟨z⟩ with Co1 on Λ/2Λ is right; whether the parameterization of elementary abelian subgroups of D:S is complete; and the Witt-index formula. Any gap is a finding.
+2. INDEPENDENTLY RECOMPUTE max_A (1 + rank A + w(V^A)) over all elementary abelian A ≤ Co1, with your own method.
+   - Build Co1, or 2.Co1 = Co0, acting on Λ/2Λ ≅ F_2^24 from an independent source: GAP AtlasRep "Co1" 24-dimensional representation over GF(2), or construct it from the Golay code and the standard generators of Co0 as 24×24 integer matrices reduced mod 2.
+   - Construct q on F_2^24 independently from the Leech lattice (q(v) = (λ·λ)/2 mod 2 for a lift λ, with type-2 vectors giving 1).
+   - Enumerate the elementary abelian subgroups of a Sylow 2-subgroup of Co1 up to conjugacy, using GAP's SubgroupsSolvableGroup or a layered search over elementary abelian subgroups with your own deduplication. A smarter route also works: it suffices to treat maximal elementary abelian subgroups, together with the monotonicity of the bound under enlarging A.
+   - Compute V^A and w(V^A) with your own code.
+   - Report the maximum, the maximizers, and the histogram.
+3. Independently VERIFY the lower bound: exhibit an elementary abelian 2^15 inside 2^{1+24}.Co1 from your construction (via the bound being attained plus a valid lifting), or check the prior witness by a non-mmgroup method if feasible.
+4. Literature: search once more for any published determination of m_2(M) (for example the 2-local geometry literature, Meierfrankenfeld–Shpectorov, Wilson's book, or recent arXiv). If one exists and disagrees, report it.
+
+Deliverables, written in this directory:
+- K4_AUDIT.tex, with the verdict CONFIRMED (independent recomputation agrees on 15) / REFUTED (exhibit an error or a 2^16) / INCONCLUSIVE (state exactly what is missing).
+- Scripts, and results/.
+- final_message.md, under 2,500 characters, written early and updated.

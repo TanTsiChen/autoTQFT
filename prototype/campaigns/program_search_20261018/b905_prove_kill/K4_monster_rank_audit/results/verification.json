@@ -1,0 +1,51 @@
+{
+  "sign_law_checks": 22528,
+  "permutation_law_checks": 10240,
+  "conjugation_checks": 11264,
+  "maximizers_verified": 3868,
+  "sampled_mixed_parameters": 4846,
+  "B_classes_sampled": 751,
+  "sampled_bound_histogram": {
+    "8": 17,
+    "9": 170,
+    "10": 777,
+    "11": 1065,
+    "12": 478,
+    "13": 2319,
+    "14": 20
+  },
+  "direct_enumeration": true,
+  "monotonicity_counterexample": {
+    "increasing_chain": [
+      [],
+      [
+        1
+      ],
+      [
+        1,
+        108
+      ]
+    ],
+    "increasing_values": [
+      13,
+      14,
+      15
+    ],
+    "decreasing_chain": [
+      [
+        1,
+        108
+      ],
+      [
+        1,
+        108,
+        10
+      ]
+    ],
+    "decreasing_values": [
+      15,
+      13
+    ]
+  },
+  "seconds": 5.609543800354004
+}

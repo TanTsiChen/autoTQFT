@@ -1,0 +1,18 @@
+{
+  "command": [
+    "<tmp>",
+    "-X",
+    "compile",
+    "--bundle",
+    "tools/tex-bundle",
+    "--outdir",
+    "results",
+    "--keep-logs",
+    "--keep-intermediates",
+    "K3_REPORT.tex"
+  ],
+  "exit_code": 0,
+  "pdf_exists": true,
+  "tex_sha256": "ecaf5c652f9f57f1beb3ffafcfb322d72e4247fcf202c744dcd133f02a720c18",
+  "pdf_sha256": "33eab745277168675ab1d6a0820f909555b1db6a55902af38498fe2c4229ed70"
+}

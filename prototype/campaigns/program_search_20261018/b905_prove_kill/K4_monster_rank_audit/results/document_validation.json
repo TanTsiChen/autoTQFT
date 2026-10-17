@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "pages": 10,
+  "compiler": "Tectonic 0.17.0",
+  "tex_warnings": 0,
+  "all_pages_visually_inspected": true,
+  "final_message_characters": 2319,
+  "pdf_sha256": "2cb4d6f4d6e324c670e52dbb980ffa2719253689e22830c55eb71660a7c5342a",
+  "tex_sha256": "0f3337f0e6ff62b3df239d82dccc82dcef6c81e5171a78893f851a920a6195a6"
+}

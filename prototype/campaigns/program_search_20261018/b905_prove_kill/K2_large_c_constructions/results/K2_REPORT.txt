@@ -1,0 +1,497 @@
+              K2: asymptotic and higher-charge attack on B905
+                       Exact lattice, orbifold, and modular-character audit
+
+                                             17 October 2026
+
+
+                                                 Abstract
+          Verdict: NOT-KILLED. No certiﬁed action exceeds 5c/8. This report does not claim
+      that 5/8 is globally optimal. For the holomorphic Barnes–Wall lattice family the asymptotic
+      slope is exactly 1/2. Mixed torus/involution anomalies eliminate apparent rank-21 and rank-22
+      constructions at charge 32 within its extraspecial isometry subgroup. An integral modular-form
+      argument gives n ≤ c when the ﬁxed-point VOA has positive nonvacuum modules. This bound
+      is sharp for the relaxation retaining only the vacuum and the two aggregate character sums:
+      formal charge-16, rank-16 data satisfy its positivity and integrality constraints at every order,
+      although no such VOA exists. An exhaustive cubic-polar calculation gives rank at most 18 for
+      anomaly-free subgroups of the Barnes–Wall orbifold’s normal 227 , using the cited classiﬁcation
+      of its E6 (2) module. The ﬁnite-charge and orbifold limitations are stated below.
+
+
+1    Scope and status of the evidence
+The supplied reports in inputs/ are read-only. All new scripts and outputs are local to this
+directory. The general bound remains open in this investigation; a failed search is not evidence
+of its truth. The known c = 8, rank-ﬁve seed and its tensor powers attain 5/8 [2]. The c = 8, 16
+exclusions are taken from the supplied decision and validity reports, not reproved by a ﬁnite search
+here. Ordinary elementary rank is never substituted for anomaly-free rank. For E = C2r , cyclic
+anomalies form a Boolean polynomial of degree at most three, with zero constant term. The type-I,
+II, III basis restricts to xi , xi xj , xi xj xk , respectively. Their independence proves that checking every
+involution detects the full anomaly. The cyclic type convention throughout is a(g) = 4ρg mod 2 [3];
+“zero” means the full twisted spectrum lies in 12 Z.
+
+
+2    Toral kernels and the Barnes–Wall asymptotic limit
+For an even unimodular lattice L of rank c, identify the order-two torus with L/2L using tv =
+exp(πiv0 ). Its anomaly is
+                              a(tv ) = q(v) := (v, v)/2 (mod 2).
+The quadratic space is nonsingular of plus type and dimension c. Thus an anomaly-free toral
+subgroup has dimension at most c/2. Given a maximal singular subspace A, adjoining the standard
+negation lift θ gives an elementary group 2c/2+1 . This veriﬁes every involution: q vanishes on A,
+while every tv θ is conjugate to θ by a torus square root, with twisted weight c/16 ∈ 21 Z. The group
+is faithful, and cyclic detection therefore proves trivial full anomaly.
+    If L is rootless, the full automorphism group of VL has torus kernel and quotient O(L) [4]. For
+an arbitrary elementary anomaly-free group E, its toral kernel K and isometry image P satisfy
+
+                             rank E = rank K + rank P ≤ c/2 + v2 (|O(L)|).                                (1)
+
+                                                      1
+This is an upper bound; it does not assert the existence of commuting order-two lifts of a large
+subgroup of O(L).
+   For L = BW2m with odd m ≥ 5, L is even unimodular and rootless, and
+          O(L) = 21+2m
+                  +    .Ω+ (2m, 2),       v2 (|O(L)|) = 1 + 2m + m(m − 1) = m2 + m + 1
+by the standard order formula and [5]. Hence
+Theorem 1. For holomorphic Barnes–Wall lattice VOAs,
+           1        r0 (VBW m )  1 m2 + m + 1                           r20 (VBW2m )  1
+             + 2−m ≤ 2 m 2      ≤ +           ,                  lim                 = .
+           2             2       2     2m                    m→∞, m odd       2 m     2
+The full lattice route cannot violate B905 for odd m ≥ 11.
+    The last assertion follows from m2 + m + 1 ≤ 2m−3 at m = 11 and induction in steps of two.
+                                                                               m−1
+It does not cover orbifolds of these VOAs. For even m, the determinant is 22       : in particular
+BW64 has determinant 232 , and its lattice VOA is not holomorphic. Passing to a unimodular over-
+lattice would require choosing an isotropic discriminant subgroup and recomputing the surviving
+symmetries; it does not retain the full Barnes–Wall group automatically.
+
+2.1   Exact matrices and speciﬁed projections
+Coordinates of the KRR Appendix A basis are indexed by i ∈ Fm
+                                                            2 . Put di = ⌈(m − wt(i))/2⌉ and
+Bij = 2di if j ⊆ i, otherwise zero. Then
+                                          G = 2−⌈m/2⌉ BB t
+is the integral even Gram matrix used in our scripts. Its determinant is obtained exactly from the
+triangular matrix B. The sign (−1)f (j) , for a Boolean polynomial f of degree at most two, has
+integral matrix B diag((−1)f (j) )B −1 . All generator orders, commutators, and Gram preservation
+are checked over the integers. For a speciﬁed projection P , the toral kernel must lie in the singular
+part of (L/2L)P .
+    For the full quadratic sign group RM(2, m), the common ﬁxed space has dimension one at
+m = 5, 7. Consequently groups projecting onto this entire sign group have rank at most 16 + 1 = 17
+and 29 + 1 = 30, respectively. These are not bounds for all of its subgroups: smaller projections
+can have larger toral centralizers.
+
+
+3     The mixed anomaly that kills the apparent ranks 21 and 22
+The common-ﬁxed-space count alone permits a toral kernel of rank 16 with four or ﬁve independent
+linear signs at c = 32. Including negation gives the apparent ranks 21 or 22. A mixed involution
+imposes an additional constraint.
+    Let σ be an involution admitting an order-two standard lift, and let v ∈ L satisfy σv ≡ v
+(mod 2L). The ﬁxed projection w = (v + σv)/2 belongs to L. For the standard lift, the shift
+formula gives
+                                     b) = d− (σ)/4 + q(w) (mod 2).
+                                a(tv σ                                                       (2)
+This uses the ﬁxed-momentum shift w/2 and the oscillator energy d− /16. For an arbitrary order-
+two lift of the same isometry, the right side changes by a constant and a linear functional of v.
+Therefore the necessary polar constraint on the toral kernel is
+                                                         
+                                 ′      v + σv v ′ + σv ′
+                         Bσ (v, v ) =         ,             = 0 (mod 2).                      (3)
+                                           2        2
+
+                                                  2
+It applies even when no preferred splitting of the lattice-automorphism extension has been chosen.
+The canonical lowest-coordinate linear sign lift used by the script has identically trivial cocycle:
+this is checked from H − σHσ t , where H is the half-Gram matrix of [5], (2.2.1)–(2.2.3).
+    For k independent linear signs, let F = (L/2L)P , with negation omitted since it acts trivially
+modulo two. The exact results are:
+
+                                          m = 5, c = 32                    m = 7, c = 128
+                    k               1      2    3    4    5       1    2     3    4    5  6     7
+                 dim F              24     20   18   17   16     96   80    72   68   66   65   64
+                rank Bσ              8      8    8    8    8     32   32    32   32   32   32   32
+            rank K at most          16     16   14   13   12     64   64    56   52   50   49   48
+        rank E at most, with −1     18     19   18   18   18     66   67    60   57   56   56   56
+
+The kernel bound is the minimum of the toral singular bound and dim F − rank Bσ /2. The other
+orbit of maximal singular spaces in the extraspecial quotient, represented by replacing the last
+Z sign by X, has dim F = 17, 65 and yields bounds 19, 57. These additional representatives are
+checked explicitly.
+
+Proposition 2. If the isometry image of E lies in the extraspecial subgroup 21+2m
+                                                                             +    , then rank E ≤
+19 at c = 32, and rank E ≤ 67 at c = 128. Neither case violates B905.
+
+    Indeed its quotient by the scalar center is a totally singular space in F2m
+                                                                              2 . Witt’s theorem and
+the Ω+ (2m, 2) action reduce it to the displayed k linear signs, with two orbits only when k = m.
+Inner extraspecial conjugations adjust the signs of chosen representatives. Containing the scalar
+center can add at most one to the projected rank. Thus the table covers all such projections,
+including arbitrary torus-shifted lifts. It does not classify projections meeting the Ω quotient.
+
+3.1   Certiﬁed nonproduct witnesses
+The script scripts/bw_witness.py constructs actual groups on VBW32 and VBW128 , using one
+linear coordinate sign σ, negation, and a toral space on which all three quadratic functions
+
+                            q(v),        q((v + σv)/2),        q((v − σv)/2)
+
+vanish identically. Its basis and polar-pair certiﬁcates are recorded in results/bw_witness.
+json. The resulting ranks are 18 at charge 32 and 66 at charge 128, covering 262143 and
+73786976294838206463 nonidentity elements, respectively. The stored projected Gram matrices
+independently certify even pairings and diagonals divisible by four for the actual ambient basis
+vectors. The two partial projection forms are split after quotienting their common radical; their
+complementary singular spaces supply the toral basis. The canonical sign cocycle is trivial, so its
+lift commutes with negation and both have order two. The toral basis is independent modulo two
+and the four projected isometries are distinct, proving faithfulness. Formula (2) checks the two
+partial-sign cosets, while q and conjugacy to negation check the remaining two cosets. This is an
+exact veriﬁcation of every involution by polynomial identities, including mixed products.
+
+
+4     Orbifold chains and the charge-32 normal elementary group
+                                                                                          b×
+If an anomaly-free C2n is orbifolded by a subgroup H, the canonical dual action has group H
+   n
+(C2 /H) and rank n. Thus “dual group plus remaining symmetries” alone does not raise rank.
+
+                                                     3
+Additional automorphisms of the new VOA are a real possibility and require a new anomaly com-
+putation.
+    For VeBW32 , Shimakura proves that the automorphism group has shape 227 .E6 (2) and that its
+normal A = 227 is an irreducible F2 E6 (2) module [7], Proposition 2.11 and Theorem 2.30. Its
+anomaly is nonzero, as follows independently of any ordinary rank count. Let z ∈ A be the orbifold
+grading involution. Its twisted module has weight-one space C ⊗ BW32 . The image of A on this
+space is the projective 210 obtained from 21+10
+                                           +    by dividing its scalar center; see [7], Lemma 2.8. A
+Pauli pair has commutator −I. Hence the centralizer multiplier on the z-twisted module, a slant
+of the H 3 anomaly, is nontrivial.
+
+4.1   Exhaustive cubic-polar obstruction
+Under the standard identiﬁcation with the minimal 27-dimensional E6 (2) module (or its dual), the
+anomaly is an invariant Boolean polynomial a : A → F2 of degree at most three, with a(0) = 0. For
+this identiﬁcation, Lübeck’s complete small-degree list [8], Theorems 2.3 and 4.4, Table 6.51, gives
+just the two dual 27-dimensional modules at characteristic two, and no nontrivial smaller module.
+Thus Shimakura’s irreducible dimension-27 module is absolutely irreducible and is one of this pair.
+The scripts parse the two ATLAS generators [9] as      numerical
+                                                                   matrices; no downloaded code is
+executed. Exact binary elimination on the 27 + 27   2  +  27
+                                                           3   = 3303 nonconstant monomials gives a
+one-dimensional invariant space. Its generator has a nonzero cubic part. Since the VOA anomaly
+is nonzero, it must equal this generator. The dual minimal module gives the same statement after
+the E6 diagram automorphism and a change of coordinates.
+    For x ∈ A let βx (y, z) be the third polarization ∆x ∆y ∆z a(0). An exhaustive computation over
+all 134217728 vectors gives:
+
+                                  Condition          Number of vectors
+                                 a(x) = 1                     64884736
+                           a(x) = 0, rank βx = 0                     1
+                           a(x) = 0, rank βx = 10               139503
+                           a(x) = 0, rank βx ≥ 18             69193488
+
+The last bin intentionally stops elimination at rank 18; no exact rank beyond that threshold is
+needed or claimed.
+
+Proposition 3. Every anomaly-free elementary subgroup of this normal 227 has rank at most 18.
+
+Proof. For E anomaly-free, a|E = 0, so βx |E×E = 0 for every x ∈ E. If dim E ≥ 19, its 219 vectors
+cannot all lie among the 139504 zero-anomaly vectors with polar rank below 18. Choose x ∈ E
+with polar rank at least 18. An isotropic subspace for that alternating form has dimension at most
+27 − 18/2 = 18, a contradiction.
+
+    This is a ﬁnite computation combined with the cited module identiﬁcation and the VOA slant
+calculation, not a computation of twisted modules for every element separately. It proves simulta-
+neous anomaly obstructions via the entire cubic, including type III. Groups projecting nontrivially
+to the E6 (2) quotient remain open.
+
+
+
+
+                                                 4
+5     Other proposed routes
+5.1   Tensor products and permutations
+A swap of two factors of seed charge c0 has twisted weight c0 /16. It is anomaly-free whenever
+8 | c0 , not only when 16 | c0 . If P ≤ Aut(W0 ) is any elementary group, then on 2d copies, d ≥ 1,
+the group
+                                            diag(P ) × C2d
+with the regular permutation action is anomaly-free. Diagonal cyclic anomalies occur an even
+number of times. Each nonidentity translation is a product of 2d−1 swaps; decorating both entries
+of a swap by an involution is conjugate to the undecorated swap. Thus every element of each
+nontrivial permutation coset has twisted weight 2d−1 c0 /16 ∈ 12 Z. Faithfulness and cyclic detection
+prove full anomaly-freeness.
+     For W0 = VE8 , ordinary elementary rank is nine, so this gives rank 9 + d at charge 8 · 2d . The
+largest slope is 10/16 = 5/8 at d = 1; subsequent values are 11/32, 12/64, . . .. This also bounds
+arbitrary elementary groups with a transitive permutation image on that many factors: centralizing
+a transitive lift makes the kernel inject into one factor, of ordinary rank at most nine. A transitive
+elementary permutation image is regular and has rank d. This argument allows twisted permutation
+lifts. For several nonsingleton orbits the bounds add, since 9 + d ≤ 5 · 2d for d ≥ 1. Thus all actions
+whose permutation image has no singleton orbit obey B905. With singleton orbits, the unresolved
+task reduces to the action on their unpermuted tensor product; this is not a classiﬁcation of all E8k
+actions.
+     More generally the doubled-seed construction has slope (r2 (W0 ) + 1)/(2c0 ). It is a genuine
+potential route only if r2 (W0 ) + 1 > 5c0 /4. For the normal rank-27 subgroup at charge 32 it gives
+merely 28/64 = 7/16. No upper theorem for arbitrary seeds is inferred from these examples.
+
+5.2   The Dc+ semispin family
+Let N = 2c with c ∈ 8Z, c ≥ 32, and Aut(VDc+ ) = HSpin(N ). The sign-code and projective-
+representation argument in the supplied decision extends to these dimensions. If the elementary
+group contains the residual central involution, its full sign preimage is a triply-even code of length
+N and dimension equal to its rank. Applying the triply-even bound stated in the question gives
+r ≤ 5N/16 = 5c/8.
+    For a group omitting the center, let its projective orthogonal commutator have rank 2s, and
+let ϵ ∈ {0, 1} indicate whether the lifting-square form is nonzero on its radical. The irreducible
+real block multiplicity is divisible by d = 2s+ϵ . The residual sign code has length N/d, and weights
+divisible by 8/ gcd(8, d), giving
+                                                            
+                                                            
+                                                             5N/16     d = 1,
+                                                            
+                                                            
+                                                            N/4        d = 2,
+                         r ≤ 2s + Bd − (1 − ϵ),      Bd =
+                                                            
+                                                             N/4 − 1 d = 4,
+                                                            
+                                                            
+                                                            N/d        d ≥ 8.
+
+The d = 1 term again uses the stated triply-even bound; the other terms only use self-orthogonality,
+even weight, or dimension. All are at most 5N/16 for N ≥ 64. For d ≥ 16 use 2s ≤ 2 log2 N ≤ N/4;
+d = 2, 4, 8 are immediate separately. The exact table in results/routes.json checks the proposed
+charges and several larger ones. The proof covers all c ≥ 32.
+
+
+
+                                                  5
+   There is a source qualiﬁcation: the supplied reports veriﬁed the all-length triply-even bound in a
+survey, but ﬂagged a hypothesis in the accessible primary thesis/journal abstract. This report uses
+that bound as explicitly supplied in the question; it does not claim to repair the primary-source
+gap. In particular no assertion that every elementary action on every framed VOA is a frame
+grading is used here.
+
+5.3   Codes over larger rings and odd lattices
+The proposed assertion about extremal Type II Z4 residues is false. Residues are generally doubly
+even. Harada [10], Proposition 3.3, proves that every binary doubly-even self-dual code of length
+32 is the residue of some extremal Type II Z4 code. Take RM(1, 3)⊕4 : it has dimension 16 and
+contains weight-four words. The script enumerates RM(1, 3) and records an explicit such word.
+Thus even extremality does not impose triply-even residues.
+     Nevertheless Construction A4 (C) = {x/2 : x mod 4 ∈ C} has the orthogonal norm-four frame
+2ei , so it gives a framed lattice VOA. This observation alone controls neither all its automorphisms
+nor their anomalies. For Z2a Construction A the analogous frame has norm 2a , and for a > 2 it
+need not give an Ising frame. No extra anomaly-free group follows merely from the size of the
+residue or torsion code. Binary Construction A and Golay/Leech-type examples similarly require
+the actual lift and mixed-anomaly checks. Odd unimodular lattices initially give vertex operator
+superalgebras; they are not direct bosonic holomorphic counterexamples. No exhaustive search
+over these code or neighbor families is claimed.
+
+5.4   The Thompson–Smith direction
+The Thompson–Smith lattice is an even unimodular rank-248 lattice with minimum at least ten
+[11]. For actions with isometry image contained in {±1} × Th, the ATLAS order v2 (|Th|) = 15 [12]
+and (1) give
+                               r ≤ 124 + 16 = 140 < 155 = 5 · 248/8.
+This rules out the proposed Thompson symmetries, including arbitrary torus mixing. We did not
+prove that this subgroup exhausts the full isometry group, or classify other rank-248 lattices.
+
+
+6     A modular upper bound and its exact limitation
+Assume V = W E is positive, so that its vacuum is the only simple module of conformal weight zero
+and all other simple modules have positive lowest weights. This holds in the unitary rational-CFT
+setting and in the lattice constructions considered here. If “positive” in B905 is interpreted as
+a condition on W alone without positivity of its twisted sectors, the following theorem explicitly
+needs this additional orbifold-positivity input.
+
+Theorem 4. If Rep(V ) = D(C2n ), c(V ) = 8k, and V has the positivity property above, then
+n ≤ c(V ).
+
+Proof. Let fa be the irreducible characters and put ga = η 8k fa . These form a weight-4k vector-
+valued modular form with Taa = (−1)q(a) , S0a = 2−n , S 2 = T 2 = (ST )3 = 1. Thus the repre-
+sentation factors through SL2 (F2 ), and g0 is a scalar modular form on Γ0 (2). Positivity makes it
+holomorphic at both cusps. Its constant terms at inﬁnity and zero are 1 and 2−n , respectively.
+    Set
+                                                     E4 (τ ) − E4 (2τ )   η(2τ )16
+                    C = 2E2 (2τ ) − E2 (τ ),    D=                      =          .
+                                                             240           η(τ )8
+
+                                                 6
+They have integral expansions, weights two and four, and C = 1 + 24q + · · · , D = q + 8q 2 + · · · .
+The integral triangular basis in weight 4k is
+                                   X
+                                   k
+                            g0 =         aj C 2k−2j Dj ,   aj ∈ Z,     a0 = 1.
+                                   j=0
+
+For completeness, subtract the constant multiple of C 2k and divide by D. This division preserves
+holomorphy: D has a simple zero at inﬁnity and no zeros in the upper half-plane or at the other
+cusp. It also preserves integral Fourier coeﬃcients because D/q ∈ 1 + qZ[[q]]. Induction proves the
+displayed statement. The weight-slash S constants are (C|2 S)(∞) = −1/2 and (D|4 S)(∞) = 1/256.
+Consequently
+                                    X k                    X
+                                                           k
+                              2−n =      aj 2−2k−6j = 2−8k   aj 26(k−j) .
+                                     j=0                      j=0
+The last numerator is a positive integer. Thus n ≤ 8k.
+
+    At c = 8, the same calculation is stronger: g0 = C 2 + a1 D, dim V1 = 56 + a1 ≥ 0, and the
+zero-cusp constant is (64 + a1 )/256 ≥ 1/32. Hence n ≤ 5.
+
+6.1   Why aggregate positivity cannot yield ﬁve-eighths
+Let U be the vacuum character of V√+2E and let X be the character of VE8 . The following identity
+                                      8
+of modular forms can also be checked in the three-dimensional weight-eight space:
+                                                                       η(2τ )32
+                            U 2 = X(2τ ) + 64P (τ ),        P (τ ) =            .
+                                                                       η(τ )32
+              Q
+Here P = q 4/3 j≥1 (1 + q j )32 has nonnegative integral coeﬃcients. For every integer n ≥ 10 deﬁne
+formal vacuum data
+               Fn = X(2τ ) + 216−n P,        η 16 Fn = C 4 − 112C 2 D + (3072 + 216−n )D2 .
+These are not asserted to be VOA characters. Writing N = 2n , let Bn , Cn denote the total nonzero-
+singular and nonsingular character sums reconstructed from modular transformations:
+                        N                                           N
+                 Bn =     (Fn |S + Tb(Fn |S)) − Fn ,        Cn =      (Fn |S − Tb(Fn |S)),
+                        2                                           2
+where Tb is T with the common central-charge phase removed. Q Normalize all series by q 2/3 and set
+t = q . The normalized series of X(τ /2) is H(t) = tE4 (t)/ (1 − tj )8 , which has nonnegative
+      1/2
+
+integral coeﬃcients. Its even and odd parts are He , Ho . Since P |S = 2−16 η(τ /2)32 /η(τ )32 , the
+diﬀerences from the genuine seed-square data at n = 10 are
+                         Bn − B10 = (2n − 1024)He + (64 − 216−n )q 2/3 P,
+                          Cn − C10 = (2n − 1024)Ho .
+All terms on the right have nonnegative coeﬃcients. Thus positivity holds at every order for every
+n ≥ 10, and all three aggregate series are integral for 10 ≤ n ≤ 16. In particular the relaxation
+admits (c, n) = (16, 16) despite the proved nonexistence of such a VOA. Tensor products give slope
+one. The vacuum product and the aggregate fusion rules preserve nonnegativity and integrality.
+Therefore no improvement below one can follow from these aggregate conditions alone; individual
+module characters or additional VOA structure are essential. Without integrality this relaxation
+has no ﬁnite rank bound even at c = 16.
+
+                                                       7
+7    Verdict, asymptotic slopes, and remaining gaps
+The best attained global slope remains 5/8. The following table separates actual witnesses from
+necessary upper bounds.
+
+    Family or restricted action              c   Rank information      Scope
+    VE⊗4
+       8
+                                            32          20 attained    Known seed product; no
+                                                                       global exclusion inferred.
+    VBW32                                   32          18 attained    New exact mixed-action
+                                                                       witness.
+    Extraspecial isometry projections on    32                 ≤ 19    All such projections and
+    VBW32                                                              arbitrary lifts.
+    Full VBW32                              32         18 ≤ r20 ≤ 32   Upper uses Theorem 4; vi-
+                                                                       olating rank 21 remains
+                                                                       unresolved.
+    VBW64                                   64        not applicable   Not holomorphic, determi-
+                                                                       nant 232 .
+    VBW128                                 128          66 attained    New exact mixed-action
+                                                                       witness.
+    Extraspecial isometry projections on   128                 ≤ 67    Below threshold 80.
+    VBW128
+    Full VBW128                            128        66 ≤ r20 ≤ 121   Larger projections not
+                                                                       classiﬁed.
+    Normal 227 in Aut(VeBW32 )              32                 ≤ 18    Entire normal group cov-
+                                                                       ered by its cubic anomaly.
+    Thompson projection plus torus         248                ≤ 140    Projection restricted to
+                                                                       {±1} × Th.
+
+Under the positive-orbifold hypothesis in Theorem 4, the global extremal slope obeys
+
+                   5           R2 (c)
+                     ≤ lim sup        ≤1,        8⌈n/8⌉ ≤ cmin (D(C2n )) ≤ 8⌈n/5⌉.
+                   8     c→∞     c
+
+Here R2 (c) is the maximum over holomorphic VOAs at that charge. Tensor powers show that the
+limsup equals the supremum of attained ﬁnite-charge ratios. A ﬁnite-charge counterexample would
+therefore also disprove asymptotic optimality of 5/8.
+    For the Barnes–Wall lattice sequence alone the limit is 1/2, proved using the full isometry
+groups. For the aggregate modular-character relaxation, slope one is both an upper bound with
+integrality and attained by formal data. Neither fact determines the global VOA slope. Additional
+symmetries in iterated orbifolds, subgroups meeting the E6 (2) quotient at charge 32, larger Barnes–
+Wall isometry projections at m = 5, 7, 9, and general nonframed or larger-ring constructions remain
+potential routes. There is no convincing proof of the optimality of 5/8 here.
+
+
+8    Computational documentation and veriﬁcation
+Run every script with
+
+source ~/miniforge3/etc/profile.d/conda.sh
+
+                                                  8
+conda activate instrMCPdev
+python scripts/verify.py
+
+scripts/exact.py supplies exact binary elimination and Witt decomposition. scripts/barnes_
+wall.py records integer Gram matrices, determinants, toral witnesses, and bounds for speciﬁed
+isometry projections at dimensions 8, 32, 64, 128. scripts/mixed_anomaly.py adds the indepen-
+dent quadratic polar constraints. scripts/modular_constraints.py checks cusp denominators
+and exact Fourier inequalities through weight 24; the all-order claims above are proved by identi-
+ties and positivity, not by ﬁnite truncation. scripts/literature.py archives downloaded sources
+with URLs and SHA-256 hashes. The wrapper also checks the explicit mixed witnesses, code and
+permutation bookkeeping, and the report’s references. Its default run regenerates the ﬁnite results,
+compiles the C checker, and repeats the exhaustive 227 -point polar calculation. It records input
+and artifact hashes in results/verification.json. Its PASS means reproducible arithmetic and
+artifact checks, not a formal proof of the external VOA, group, or modular-form theorems.
+    scripts/e6_invariant.py computes the one-dimensional invariant space, records all 1708
+Boolean monomials, and produces a 16 MiB packed truth table. scripts/e6_polar.c traverses
+every vector in Gray order and performs integer binary elimination on the third-polar matrices.
+The reported invariant dimension is exact; no randomized polynomial identity testing or numerical
+rank tolerance is used. The count includes the zero vector and distinguishes the cutoﬀ bin from
+exact ranks. scripts/bw_witness.py veriﬁes entire groups using quadratic and polar identities,
+so it need not enumerate 266 elements.
+    Optional typesetting uses the oﬃcial Tectonic 0.15 engine and a local copy of its public TeX
+bundle. The helper scripts were adapted from the supplied inputs. All new cache writes are inside
+this directory; no personal TeX conﬁguration is changed. The generated PDF, build log, and hashes
+are stored in results/.
+
+
+References
+ [1] Supplied read-only reports: inputs/B905_DECISION.tex, inputs/B905_VALIDITY.tex,
+     inputs/B905_GENERAL.tex, with their scripts and results.
+
+ [2] C.-H. Lam and H. Shimakura, Quadratic spaces and holomorphic framed vertex operator alge-
+     bras of central charge 24, https://arxiv.org/abs/1010.5303, Proposition 3.1 and Lemma
+     3.3.
+
+ [3] J. van Ekeren, S. Möller and N. R. Scheithauer, Construction and classiﬁcation of holomorphic
+     vertex operator algebras, https://arxiv.org/abs/1507.08142, Sections 4–5.
+
+ [4] C. Dong and K. Nagatomo, Automorphism groups and twisted modules for lattice vertex oper-
+     ator algebras, Contemp. Math. 248 (1999), 117–133.
+
+ [5] C. A. Keller, A. W. Roberts and J. Roberts, CFTs with Large Gap from Barnes–Wall Lattice
+     Orbifolds, https://arxiv.org/abs/2411.13646, Sections 2–3 and Appendix A. Their full
+     extraspecial orbifold at charge 128 is explicitly conjectural in Section 5.3; it is not used as an
+     existing holomorphic VOA in this report.
+
+ [6] R. L. Griess Jr., Involutions on the Barnes–Wall lattices and their ﬁxed point sublattices, I,
+     Pure Appl. Math. Q. 1 (2005), https://doi.org/10.4310/PAMQ.2005.v1.n4.a12.
+
+
+
+                                                  9
+ [7] H. Shimakura, The automorphism group of the Z2 -orbifold of the Barnes–Wall lattice ver-
+     tex operator algebra of central charge 32, https://arxiv.org/abs/1310.6832, Lemma 2.8,
+     Proposition 2.11, Theorem 2.30.
+
+ [8] F. Lübeck, Small degree representations of ﬁnite Chevalley groups in deﬁning character-
+     istic, LMS J. Comput. Math. 4 (2001), 135–169; revised 2016 version, https://www.
+     math.rwth-aachen.de/~Frank.Luebeck/preprints/smdegdefchar_v2.pdf, Theorems 2.3,
+     4.4 and Table 6.51.
+
+ [9] ATLAS of Finite Group Representations, E6 (2), absolutely irreducible 27a representation
+     over F2 , https://brauer.maths.qmul.ac.uk/Atlas/v3/matrep/E62G1-f2r27aB0. The two
+     archived MeatAxe text ﬁles are the input to the cubic check.
+
+[10] M. Harada, On the residue codes of extremal Type II Z4 -codes of lengths 32 and 40, https:
+     //arxiv.org/abs/1104.3925, Proposition 3.3.
+
+[11] G. Nebe, Boris Venkov’s theory of lattices and spherical designs, https://arxiv.org/abs/
+     1201.1834, Section 3 and Corollary 3.10.
+
+[12] ATLAS of Finite Group Representations, Thompson group, https://brauer.maths.qmul.
+     ac.uk/Atlas/v3/spor/Th/.
+
+[13] S. Kurz, Divisible codes, https://arxiv.org/abs/2112.11763, Section 13. The primary-
+     source qualiﬁcation is recorded in the supplied reports.
+
+
+
+
+                                              10
+

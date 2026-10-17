@@ -1,0 +1,27 @@
+You are a mathematical physicist and lattice/VOA/coding theorist. GOAL: KILL candidate B905 asymptotically or at some central charge c ≥ 32, or else explain convincingly why the slope 5/8 is optimal. A physicist suspects B905 is false. Write code only in this directory. Use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`; sympy and numpy are available). Network access is enabled for the literature.
+
+B905: for every holomorphic (positive, strongly rational) VOA W of central charge c, the anomaly-free 2-rank r_2^0(W) ≤ 5c/8. Here r_2^0(W) is the largest n for which (Z/2)^n acts faithfully with trivial full H³ anomaly. Equivalently, c_min(D(C2^n)) = 8⌈n/5⌉, i.e. no purely chiral rational CFT realizes n toric codes at smaller central charge. It is proved at c = 8 and 16; c = 24 is being attacked separately. The extremal seed is V_{√2E8}^+, at c = 8 with fusion group F2^10. Framed VOAs obey the bound through Liu's triply-even code bound dim ≤ 5L/16, attained by RM(1,4). Inputs, read-only, are in inputs/: the decision, validity and generality reports with their scripts and results.
+
+KEY FACT. For (Z/2)^r the anomaly is detected by cyclic restrictions. So it suffices to find an elementary abelian 2-group G ≤ Aut(W) in which EVERY involution g is anomaly-free: the g-twisted module has conformal weights in (1/2)Z.
+
+KILL ROUTES (go beyond framed VOAs and beyond products of the c = 8 seed):
+1. LATTICE VOAs V_L of rank c. Aut(V_L) contains the torus sign group Hom(L, Z/2) and lifts Ô(L).
+   - A torus element e^{2πi h} with h ∈ L*/2... is anomaly-free iff the twisted weight (h,h)/2 ∈ (1/2)Z. For h = v/2, v ∈ L, that means (v,v) ≡ 0 mod 4.
+   - Lifts of lattice involutions σ ∈ O(L): the twisted-module weight is ρ_σ = (rank of the −1 eigenspace)/16 plus the twisting data (Bakalov–Kac; Möller; van Ekeren–Möller–Scheithauer).
+   - Find lattices L with a large elementary abelian G mixing torus and lifted involutions, all anomaly-free, with rank(G) > 5·rank(L)/8. Candidates:
+     - Barnes–Wall BW_{2^m}, whose automorphism group is 2^{1+2m}.Ω^+(2m,2);
+     - E8^k with permutation and diagonal symmetries;
+     - Leech-type and odd/even unimodular lattices from codes (Construction A on doubly even codes; Golay);
+     - lattices with large 2-groups in O(L), such as D_n^+ and the Kneser/Thompson–Smith lattice in dimension 248.
+   - Compute exactly. For BW_{2^m} the asymptotic slope as m → ∞ matters: does the anomaly-free rank exceed 5c/8 for m = 5, 6, 7 (c = 32, 64, 128)?
+2. ORBIFOLD CHAINS. Take a holomorphic W with an anomaly-free G and orbifold by a subgroup to get a new holomorphic W′ whose dual group plus remaining symmetries could be larger (rank-raising via "quantum symmetries").
+3. TENSOR PRODUCT TRICKS. In W^{⊗k} diagonal and permutation involutions: does the swap of two copies (anomaly-free when c ≡ 0 mod 16, twisted weight c/16) combined with other symmetries beat 5/8 per unit central charge?
+4. CODE ROUTE beyond framed: Z4 codes and Z_{2^k} codes, Construction A over larger rings, extremal Type II Z4 codes (residue codes are triply even!).
+5. ASYMPTOTICS. Derive the best asymptotic slope limsup r_2^0/c from known constructions. Also think about a possible PROOF of an upper bound, for instance via modular invariance of the orbifold partition functions Z(g,h), positivity and integrality of the twisted-sector characters, or modular bootstrap/linear programming for chiral CFTs with large Z2^n. If an LP-type argument gives an asymptotic bound r ≤ αc, compute α. That would bound the possible slope from above.
+
+Deliverables, written in this directory:
+- K2_REPORT.tex, with the verdict KILLED (explicit holomorphic VOA and group, with c, n > 5c/8 and the anomaly verification) / NOT-KILLED (best slope found and why) / plus any upper-bound argument.
+- Scripts, and results/.
+- final_message.md, under 3,000 characters, written early and updated.
+
+Honesty: verify anomaly-freeness of every involution in a claimed group exactly; distinguish ordinary 2-rank from anomaly-free 2-rank; a failed search is not evidence of truth.

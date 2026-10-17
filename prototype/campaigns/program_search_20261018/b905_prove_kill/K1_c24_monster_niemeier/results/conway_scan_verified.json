@@ -1,0 +1,20 @@
+{
+  "complete": true,
+  "graphs_checked": 504301,
+  "maximum_bound": 15,
+  "witt_calculations": 1,
+  "bound_histogram": {
+    "7": 11,
+    "8": 383,
+    "9": 6375,
+    "10": 26940,
+    "11": 46150,
+    "12": 25525,
+    "13": 398514,
+    "14": 369,
+    "15": 34
+  },
+  "independent_method": "successive kernels with tracked preimages; actual mmgroup word matrices; Python quadratic_data",
+  "cached_actual_word_matrices": 1206,
+  "elapsed_seconds": 13.442592542036436
+}

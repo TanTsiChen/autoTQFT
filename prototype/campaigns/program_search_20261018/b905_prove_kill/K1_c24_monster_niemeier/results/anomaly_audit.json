@@ -1,0 +1,55 @@
+{
+  "cyclic_detection_checks": [
+    {
+      "rank_E": 1,
+      "cohomology_dimension": 1,
+      "cyclic_evaluation_rank": 1
+    },
+    {
+      "rank_E": 2,
+      "cohomology_dimension": 3,
+      "cyclic_evaluation_rank": 3
+    },
+    {
+      "rank_E": 3,
+      "cohomology_dimension": 7,
+      "cyclic_evaluation_rank": 7
+    },
+    {
+      "rank_E": 4,
+      "cohomology_dimension": 14,
+      "cyclic_evaluation_rank": 14
+    },
+    {
+      "rank_E": 5,
+      "cohomology_dimension": 25,
+      "cyclic_evaluation_rank": 25
+    },
+    {
+      "rank_E": 6,
+      "cohomology_dimension": 41,
+      "cyclic_evaluation_rank": 41
+    },
+    {
+      "rank_E": 7,
+      "cohomology_dimension": 63,
+      "cyclic_evaluation_rank": 63
+    },
+    {
+      "rank_E": 8,
+      "cohomology_dimension": 92,
+      "cyclic_evaluation_rank": 92
+    }
+  ],
+  "proof": "The type I, II and III cocycles restrict to the distinct square-free monomials xi, xi*xj, xi*xj*xk. Boolean monomials are linearly independent for every rank.",
+  "Monster_2A": {
+    "twisted_lowest_weight": "1/2",
+    "source": "Yamauchi Corollary 5.10 plus Hohn Satz 4.2.8 (4.13)",
+    "cyclic_type": 0
+  },
+  "Monster_2B": {
+    "twisted_lowest_weight": "1",
+    "source": "Huang Theorems 4.3 and 4.9(2)",
+    "cyclic_type": 0
+  }
+}

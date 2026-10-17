@@ -1,0 +1,16 @@
+{
+  "sign_group_order": 2048,
+  "Mathieu_sylow_order": 1024,
+  "intersection_order": 1,
+  "faithful_semidirect_product_order": 2097152,
+  "Co1_order": 4157776806543360000,
+  "monomial_index_in_Co1": 8292375,
+  "complete_Sylow_representation_verified": true,
+  "all_1024_permutations_preserve_Golay": true,
+  "sign_multiplication_checks": 22528,
+  "Mathieu_multiplication_checks": 4096,
+  "conjugation_checks": 8192,
+  "cocycle_basis_graphs_verified": 4824,
+  "M24_fusion_partition_verified": true,
+  "source_dependencies": "mmgroup construction of G_x0 and the standard orders |Co1|_2=2^21, |M|_2=2^46"
+}

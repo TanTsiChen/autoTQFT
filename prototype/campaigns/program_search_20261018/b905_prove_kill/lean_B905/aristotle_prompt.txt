@@ -1,0 +1,6 @@
+Fill the sorries in B905.lean. Read the module docstring first. B905.lean holds the finite core of an AI-proposed law about vertex operator algebras. Part I is expected to be provable: c8_count (use Mathlib's average of the character equals the dimension of the invariants), cubic_detect, triplyEven_16, triplyEven_16_sharp (RM(1,4)) and triplyEven_32. Part II, triplyEven_liu, is OPEN and may be false. Either prove it, or prove its NEGATION as a new theorem with an explicit counterexample code; both outcomes are valuable. Rules:
+- Do not change existing statements or definitions.
+- No axiom, admit, opaque, implemented_by or native_decide anywhere in the dependency chain.
+- Only propext, Classical.choice and Quot.sound may appear in #print axioms.
+- Write robust proofs that do not depend on fragile simp sets, because the file will be rechecked on a newer Mathlib.
+If a statement is mis-formalized, explain why and add a corrected NEW theorem. Write B905_STATUS.md listing what is proved and what remains.

@@ -1,0 +1,1213 @@
+{
+  "constraints": [
+    "SL2(Z) covariance for D(C2^n), after eta^c normalization",
+    "holomorphy of eta^c times each character at all Gamma(2) cusps",
+    "unique vacuum of weight zero; all other sectors have strictly positive lowest weight",
+    "correct integral/half-integral T parity",
+    "nonnegative coefficients in every individual sector through conformal weight 24"
+  ],
+  "symmetry_reduction": "Exact equivalence for REAL feasibility; not for integer feasibility",
+  "not_imposed": [
+    "integer multiplicities",
+    "VOA or OPE existence",
+    "Lie algebra classification",
+    "higher-genus sewing"
+  ],
+  "analytic_result": "No finite rank bound from these real conditions, even with all coefficients and a nonzero character in each sector, at c=24,32,40",
+  "records": [
+    {
+      "c": 24,
+      "n": 15,
+      "number_of_sectors": "1073741824",
+      "orbit_sizes": [
+        "1",
+        "536887295",
+        "536854528"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "not certified",
+      "lp_exact_point": null,
+      "lp_exact_feasible": null,
+      "real_variables": 2,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-168",
+        "9408",
+        "-175616"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "24216/17318945"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "3/1082368"
+        }
+      ],
+      "vacuum_integral_basis": true,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "468",
+          "0",
+          "3072"
+        ],
+        [
+          "0",
+          "0",
+          "24216/17318945",
+          "0",
+          "6336/1057",
+          "0",
+          "693248/1057"
+        ],
+        [
+          "0",
+          "3/1082368",
+          "0",
+          "67855/270592",
+          "0",
+          "40605603/541184",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 24,
+      "n": 16,
+      "number_of_sectors": "4294967296",
+      "orbit_sizes": [
+        "1",
+        "2147516415",
+        "2147450880"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "7064991586391037/536870912",
+        "-7064218492277757/4194304"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 2,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        11
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-168",
+        "9376",
+        "-173824"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "504184/715838805"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "157/134215680"
+        }
+      ],
+      "vacuum_integral_basis": true,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "436",
+          "0",
+          "2048"
+        ],
+        [
+          "0",
+          "0",
+          "504184/715838805",
+          "0",
+          "196448/65535",
+          "0",
+          "7163904/21845"
+        ],
+        [
+          "0",
+          "157/134215680",
+          "0",
+          "1401691/11184640",
+          "0",
+          "839141119/22369280",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 24,
+      "n": 21,
+      "number_of_sectors": "4398046511104",
+      "orbit_sizes": [
+        "1",
+        "2199024304127",
+        "2199022206976"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "7065096010922423/536870912",
+        "-7064322916809143/4194304"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 2,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        16
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-168",
+        "9345",
+        "-172088"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "48747624/2199024304127"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "4125/137438887936"
+        }
+      ],
+      "vacuum_integral_basis": true,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "405",
+          "0",
+          "1056"
+        ],
+        [
+          "0",
+          "0",
+          "48747624/2199024304127",
+          "0",
+          "196479/2097151",
+          "0",
+          "21492704/2097151"
+        ],
+        [
+          "0",
+          "4125/137438887936",
+          "0",
+          "134502289/34359721984",
+          "0",
+          "80553702525/68719443968",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 24,
+      "n": 24,
+      "number_of_sectors": "281474976710656",
+      "orbit_sizes": [
+        "1",
+        "140737496743935",
+        "140737479966720"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "1766274739597259/134217728",
+        "-1766081466068939/1048576"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 2,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        19
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-168",
+        "74753/8",
+        "-172039"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 0,
+          "weight": "2",
+          "value": "3233/8"
+        },
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "130019704/46912498914645"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "32797/8796092497920"
+        }
+      ],
+      "vacuum_integral_basis": false,
+      "integral_sector_cusp_bound_satisfied": false,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "3233/8",
+          "0",
+          "1028"
+        ],
+        [
+          "0",
+          "0",
+          "130019704/46912498914645",
+          "0",
+          "1571839/134217720",
+          "0",
+          "7164244/5592405"
+        ],
+        [
+          "0",
+          "32797/8796092497920",
+          "0",
+          "358668251/733007708160",
+          "0",
+          "214809583999/1466015416320",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 24,
+      "n": 64,
+      "number_of_sectors": "340282366920938463463374607431768211456",
+      "orbit_sizes": [
+        "1",
+        "170141183460469231740910675752738881535",
+        "170141183460469231722463931679029329920"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "not certified",
+      "lp_exact_point": null,
+      "lp_exact_feasible": null,
+      "real_variables": 2,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        59
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-168",
+        "82190693199511553/8796093022208",
+        "-189151184349560839/1099511627776"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 0,
+          "weight": "2",
+          "value": "3553621580972033/8796093022208"
+        },
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "142962266571249021304/56713727820156410580303558584246293845"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "36028797018963997/10633823966279326982653995729939333120"
+        }
+      ],
+      "vacuum_integral_basis": false,
+      "integral_sector_cusp_bound_satisfied": false,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "3553621580972033/8796093022208",
+          "0",
+          "281474976710657/274877906944"
+        ],
+        [
+          "0",
+          "0",
+          "142962266571249021304/56713727820156410580303558584246293845",
+          "0",
+          "1728256357003427839/162259276829213363382781917265920",
+          "0",
+          "1969292762059986261/1690200800304305868570644971520"
+        ],
+        [
+          "0",
+          "36028797018963997/10633823966279326982653995729939333120",
+          "0",
+          "394359202570573273051/886151997189943915221166310828277760",
+          "0",
+          "236185589907516666454399/1772303994379887830442332621656555520",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 32,
+      "n": 20,
+      "number_of_sectors": "1099511627776",
+      "orbit_sizes": [
+        "1",
+        "549756338175",
+        "549755289600"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "-134635313411/790692225",
+        "8275630236383/996266231",
+        "0"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 3,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        10
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-224",
+        "18816",
+        "-702464",
+        "9834496"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "9632/3546815085"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "1/277094400"
+        }
+      ],
+      "vacuum_integral_basis": true,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "624",
+          "0",
+          "4096"
+        ],
+        [
+          "0",
+          "0",
+          "9632/3546815085",
+          "0",
+          "8584576/64487547",
+          "0",
+          "1172726920064/17734075425"
+        ],
+        [
+          "0",
+          "1/277094400",
+          "0",
+          "2587/2770944",
+          "0",
+          "111775571/27709440",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 32,
+      "n": 21,
+      "number_of_sectors": "4398046511104",
+      "orbit_sizes": [
+        "1",
+        "2199024304127",
+        "2199022206976"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "-26576200707/156079748",
+        "8299029139133/999128047",
+        "0"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 3,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        11
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-224",
+        "18784",
+        "-698880",
+        "9734144"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "2762720/2199024304127"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "47/34359721984"
+        }
+      ],
+      "vacuum_integral_basis": true,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "592",
+          "0",
+          "3072"
+        ],
+        [
+          "0",
+          "0",
+          "2762720/2199024304127",
+          "0",
+          "146345082784/2199024304127",
+          "0",
+          "72709152981120/2199024304127"
+        ],
+        [
+          "0",
+          "47/34359721984",
+          "0",
+          "4023277/8589930496",
+          "0",
+          "34650923313/17179860992",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 32,
+      "n": 29,
+      "number_of_sectors": "288230376151711744",
+      "orbit_sizes": [
+        "1",
+        "144115188344291327",
+        "144115187807420416"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "-140302469607/823994159",
+        "3782642147051/455416301",
+        "0"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 3,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        19
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-224",
+        "150017/8",
+        "-695310",
+        "9634184"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 0,
+          "weight": "2",
+          "value": "4481/8"
+        },
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "650340320/144115188344291327"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "8207/2251799809490944"
+        }
+      ],
+      "vacuum_integral_basis": false,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "4481/8",
+          "0",
+          "2052"
+        ],
+        [
+          "0",
+          "0",
+          "650340320/144115188344291327",
+          "0",
+          "299669975858687/1152921506754330616",
+          "0",
+          "18613564566619260/144115188344291327"
+        ],
+        [
+          "0",
+          "8207/2251799809490944",
+          "0",
+          "1033382797/562949952372736",
+          "0",
+          "8870762925393/1125899904745472",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 32,
+      "n": 32,
+      "number_of_sectors": "18446744073709551616",
+      "orbit_sizes": [
+        "1",
+        "9223372039002259455",
+        "9223372034707292160"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "-158463947673/930656267",
+        "6605713219213/795303871",
+        "0"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 3,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        22
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-224",
+        "1200129/64",
+        "-2781191/4",
+        "9633841"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 0,
+          "weight": "2",
+          "value": "35841/64"
+        },
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "1040232032/1844674407800451891"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "65551/144115188042301440"
+        }
+      ],
+      "vacuum_integral_basis": false,
+      "integral_sector_cusp_bound_satisfied": false,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "35841/64",
+          "0",
+          "4097/2"
+        ],
+        [
+          "0",
+          "0",
+          "1040232032/1844674407800451891",
+          "0",
+          "3835773725336371/118059162099228921024",
+          "0",
+          "297817034240985343/18446744078004518910"
+        ],
+        [
+          "0",
+          "65551/144115188042301440",
+          "0",
+          "1653431273/7205759402115072",
+          "0",
+          "14193221375453/14411518804230144",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 32,
+      "n": 64,
+      "number_of_sectors": "340282366920938463463374607431768211456",
+      "orbit_sizes": [
+        "1",
+        "170141183460469231740910675752738881535",
+        "170141183460469231722463931679029329920"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "-10046/59",
+        "490048/59",
+        "0"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 3,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        54
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-224",
+        "5154510511013889/274877906944",
+        "-11945094324158471/17179869184",
+        "41376821576466481/4294967296"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 0,
+          "weight": "2",
+          "value": "153931627888641/274877906944"
+        },
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "4467570830351576672/34028236692093846348182135150547776307"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "281474976710671/2658455991569831745663498932484833280"
+        }
+      ],
+      "vacuum_integral_basis": false,
+      "integral_sector_cusp_bound_satisfied": false,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "153931627888641/274877906944",
+          "0",
+          "17592186044417/8589934592"
+        ],
+        [
+          "0",
+          "0",
+          "4467570830351576672/34028236692093846348182135150547776307",
+          "0",
+          "70757531055949275704393216784806707/9353610478917778677010643169475503086341673975808",
+          "0",
+          "5493754614531271990953423143230767103/1461501637330902918282912995230547357240886558720"
+        ],
+        [
+          "0",
+          "281474976710671/2658455991569831745663498932484833280",
+          "0",
+          "7101444777423821801/132922799578491587283174946624241664",
+          "0",
+          "60959422058779802867165/265845599156983174566349893248483328",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 40,
+      "n": 25,
+      "number_of_sectors": "1125899906842624",
+      "orbit_sizes": [
+        "1",
+        "562949970198527",
+        "562949936644096"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "rational reconstruction",
+      "lp_exact_point": [
+        "-4209915/17408",
+        "23306165/1088",
+        "-68219473330761/93368855",
+        "0"
+      ],
+      "lp_exact_feasible": true,
+      "real_variables": 4,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        10
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-280",
+        "31360",
+        "-1756160",
+        "49172480",
+        "-550731776"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "80040/18159676458017"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "5/1134979710976"
+        }
+      ],
+      "vacuum_integral_basis": true,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "780",
+          "0",
+          "5120"
+        ],
+        [
+          "0",
+          "0",
+          "80040/18159676458017",
+          "0",
+          "10777118720/18159676458017",
+          "0",
+          "46906628617920/18159676458017"
+        ],
+        [
+          "0",
+          "5/1134979710976",
+          "0",
+          "636165/283744927744",
+          "0",
+          "41035634033/567489855488",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 40,
+      "n": 26,
+      "number_of_sectors": "4503599627370496",
+      "orbit_sizes": [
+        "1",
+        "2251799847239679",
+        "2251799780130816"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "not certified",
+      "lp_exact_point": null,
+      "lp_exact_feasible": null,
+      "real_variables": 4,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        11
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-280",
+        "31328",
+        "-1750784",
+        "48871424",
+        "-545112064"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "4258904/2251799847239679"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "73/46912495419392"
+        }
+      ],
+      "vacuum_integral_basis": true,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "748",
+          "0",
+          "4096"
+        ],
+        [
+          "0",
+          "0",
+          "4258904/2251799847239679",
+          "0",
+          "668906108960/2251799847239679",
+          "0",
+          "2908196171556160/2251799847239679"
+        ],
+        [
+          "0",
+          "73/46912495419392",
+          "0",
+          "37702619/35184371564544",
+          "0",
+          "848065843877/23456247709696",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 40,
+      "n": 37,
+      "number_of_sectors": "18889465931478580854784",
+      "orbit_sizes": [
+        "1",
+        "9444732965808009904127",
+        "9444732965670570950656"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "not certified",
+      "lp_exact_point": null,
+      "lp_exact_feasible": null,
+      "real_variables": 4,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        22
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-280",
+        "2002945/64",
+        "-13963285/8",
+        "48570515",
+        "-539495096"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 0,
+          "weight": "2",
+          "value": "45825/64"
+        },
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "7282015320/9444732965808009904127"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "262235/590295810354410684416"
+        }
+      ],
+      "vacuum_integral_basis": false,
+      "integral_sector_cusp_bound_satisfied": true,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "45825/64",
+          "0",
+          "6145/2"
+        ],
+        [
+          "0",
+          "0",
+          "7282015320/9444732965808009904127",
+          "0",
+          "87769809333129215/604462909811712633864128",
+          "0",
+          "11911910916207170175/18889465931616019808254"
+        ],
+        [
+          "0",
+          "262235/590295810354410684416",
+          "0",
+          "73653979995/147573952588602671104",
+          "0",
+          "5210492434364783/295147905177205342208",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 40,
+      "n": 40,
+      "number_of_sectors": "1208925819614629174706176",
+      "orbit_sizes": [
+        "1",
+        "604462909807864343166975",
+        "604462909806764831539200"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "not certified",
+      "lp_exact_point": null,
+      "lp_exact_feasible": null,
+      "real_variables": 4,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        25
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-280",
+        "16023553/512",
+        "-111706133/64",
+        "388563091/8",
+        "-539492695"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 0,
+          "weight": "2",
+          "value": "366593/512"
+        },
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "1879070888/19498803542189172360225"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "22551/406225073794868838400"
+        }
+      ],
+      "vacuum_integral_basis": false,
+      "integral_sector_cusp_bound_satisfied": false,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "366593/512",
+          "0",
+          "49153/16"
+        ],
+        [
+          "0",
+          "0",
+          "1879070888/19498803542189172360225",
+          "0",
+          "181202270800577569/9983387413600856248435200",
+          "0",
+          "24592332160624193569/311980856675026757763600"
+        ],
+        [
+          "0",
+          "22551/406225073794868838400",
+          "0",
+          "19007085893/304668805346151628800",
+          "0",
+          "448214402069563/203112536897434419200",
+          "0"
+        ]
+      ]
+    },
+    {
+      "c": 40,
+      "n": 64,
+      "number_of_sectors": "340282366920938463463374607431768211456",
+      "orbit_sizes": [
+        "1",
+        "170141183460469231740910675752738881535",
+        "170141183460469231722463931679029329920"
+      ],
+      "lp_success": true,
+      "lp_message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "lp_exact_certificate_method": "not certified",
+      "lp_exact_point": null,
+      "lp_exact_feasible": null,
+      "real_variables": 4,
+      "nonzero_inequalities": 73,
+      "cutoff_weight": 24,
+      "analytic_tensor_ranks": [
+        10,
+        49
+      ],
+      "analytic_basis_coefficients": [
+        "1",
+        "-280",
+        "268830592991233/8589934592",
+        "-1874117569544213/1073741824",
+        "6519004441084051/134217728",
+        "-9051179719852375/16777216"
+      ],
+      "analytic_exact_truncation_feasible": true,
+      "analytic_all_order_positive": true,
+      "all_order_reason": "Orthogonal averaging of tensor products; analytic proof in K3_REPORT.tex",
+      "first_individual_integrality_failures": [
+        {
+          "orbit": 0,
+          "weight": "2",
+          "value": "6150393167873/8589934592"
+        },
+        {
+          "orbit": 1,
+          "weight": "1",
+          "value": "977281119140101208/170141183460469231740910675752738881535"
+        },
+        {
+          "orbit": 2,
+          "weight": "1/2",
+          "value": "11728124029641/3544607988759775660884665243313111040"
+        }
+      ],
+      "vacuum_integral_basis": false,
+      "integral_sector_cusp_bound_satisfied": false,
+      "individual_coefficients_through_weight_3": [
+        [
+          "1",
+          "0",
+          "0",
+          "0",
+          "6150393167873/8589934592",
+          "0",
+          "824633720833/268435456"
+        ],
+        [
+          "0",
+          "0",
+          "977281119140101208/170141183460469231740910675752738881535",
+          "0",
+          "1581121158006047526476682163650559/1461501637330902918282912995230547357240886558720",
+          "0",
+          "214585909720679063224803173083381759/45671926166590716196341031100954604913777704960"
+        ],
+        [
+          "0",
+          "11728124029641/3544607988759775660884665243313111040",
+          "0",
+          "9885436366452067163/2658455991569831745663498932484833280",
+          "0",
+          "233113484906919402836773/1772303994379887830442332621656555520",
+          "0"
+        ]
+      ]
+    }
+  ]
+}

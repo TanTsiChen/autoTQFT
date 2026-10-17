@@ -1,0 +1,683 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{3em}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Rep}{\operatorname{Rep}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\wt}{\operatorname{wt}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{K3: full-sector modular constraints and the obstruction to B905}
+\author{VOA, modular-form, and coding-theory investigation}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Outcome: NO PROOF of B905; no counterexample.}
+Individual-sector integrality strengthens K2's necessary bound to
+$\boxed{n\le c-3}$, under the positive-orbifold hypothesis. This still
+has asymptotic slope one. For real multiplicities, full-sector modular
+positivity is exactly equivalent to the orthogonally averaged problem.
+At $c=24,32,40$ it has no finite rank bound, even at all Fourier orders;
+the 15 numerical LP probes have explicit exact rational certificates.
+Integrality cannot be averaged. At $c=16$ we reduce the complete
+positive integral character problem to an explicit finite Fourier
+system, with an all-order positive basis, and validate it on all
+$2^{20}$ labels of the genuine rank-ten example. Restricted integer
+searches do not solve that system in general. The missing step in the
+code argument is a bounded-length coordinate structure, not another
+scalar modular-invariance identity. Finally, proving B905 for every
+VOA with $W_1\ne0$ is equivalent to proving it universally, by tensoring
+with the extremal $E_8$ seed.
+\end{abstract}
+
+\section{Scope, conventions, and inherited results}
+We use the extension/orbifold formulation in the question. Let $U$ be
+strongly rational, with $c=8k>0$ and
+$\Rep(U)\simeq D(C_2^n)$. We require the positivity property that the
+vacuum is the only simple module of conformal weight zero, and every
+other simple module has strictly positive lowest weight. The modular
+arguments below require this property for $U=W^G$, not merely CFT type
+for the holomorphic $W$. This is the same qualification as in K2.
+If positivity of $W$ alone is not taken to include the required
+twisted-sector positivity, our new upper bound is explicitly
+conditional on that additional input. No stronger positivity theorem
+is assumed silently.
+
+The supplied decision, validity, generality, and K2 reports were
+treated as read-only inputs \cite{Decision,Validity,General,K2}.
+We inherit the charge-eight and charge-sixteen VOA exclusions, the
+rank-five charge-eight seed, and the stated code bound. We do not
+replace K1's independent charge-24/Monster investigation, or infer
+its results. A formal character vector is never called a VOA.
+
+Write $A=\F_2^n\oplus\F_2^n$, $N=2^n$, and
+\[
+ Q(g,h)=g\cdot h,\qquad
+ B((g,h),(g',h'))=g\cdot h'+g'\cdot h.
+\]
+For irreducible characters $f_a$ put $g_a=\eta^c f_a$.
+Their weight-$4k$ representation is
+\begin{equation}\label{ST}
+ \rho(S)_{ab}=N^{-1}(-1)^{B(a,b)},\qquad
+ \rho(T)_{aa}=(-1)^{Q(a)}.
+\end{equation}
+Thus it factors through $\mathrm{SL}_2(\F_2)\cong S_3$.
+The common character $T$ phase has been removed by $\eta^c$.
+The $g_a$ are holomorphic at all cusps of $\Gamma(2)$, and their
+constant vector at infinity is $e_0$, the unit vector at $a=0$.
+In particular the constant term of every $g_a|_{4k}S$ is $1/N$.
+
+\section{Individual integrality gives an additive improvement}
+Put $t=q^{1/2}$ and define weight-two forms
+\begin{equation}\label{generators}
+ C=2E_2(2\tau)-E_2(\tau)
+   =\frac{\theta_3^4+\theta_4^4}{2},\qquad
+ x=\frac{\theta_2^4}{16},\qquad D=x^2.
+\end{equation}
+Here $C=1+24q+24q^2+\cdots$ and
+$x=t(1+4q+6q^2+\cdots)$ have integral coefficients. Their transformations are
+\begin{equation}\label{thetaS}
+ C|_2T=C,\quad x|_2T=-x,\qquad
+ C|_2S=-C/2-12x,\quad x|_2S=x/2-C/16.
+\end{equation}
+These follow from the theta transformations and
+$\theta_3^4=\theta_2^4+\theta_4^4$.
+
+\begin{lemma}\label{basis}
+Every weight-$4k$ holomorphic modular form on $\Gamma(2)$ has a unique
+expansion $\sum_{j=0}^{2k} b_j x^j C^{2k-j}$. If its $t$-series is
+integral, then all $b_j$ are integers. If its $T$ eigenvalue is
+$(-1)^\epsilon$, only $j\equiv\epsilon\pmod2$ occur.
+\end{lemma}
+\begin{proof}
+The usual valence formula for $\Gamma(2)$, of index six and with cusp
+width two, bounds the vanishing order in $t$ of a nonzero weight-$4k$
+form by $2k$. Consequently the first $2k+1$ coefficients determine
+the form. The $2k+1$ displayed forms have leading terms $t^j$, so
+they are independent and span. Successively subtracting their leading
+coefficients proves integrality by a unitriangular elimination.
+Finally \eqref{thetaS} makes their $T$ eigenvalues $(-1)^j$;
+uniqueness proves the parity assertion.
+\end{proof}
+
+\begin{theorem}\label{additive}
+If $n\ge1$ and $U$ satisfies the hypotheses above, then
+\[
+                         n\le c-3.
+\]
+Equivalently these hypotheses imply $c\ge8\lceil(n+3)/8\rceil$.
+\end{theorem}
+\begin{proof}
+Choose any nonsingular label $a$, so $Q(a)=1$. Integrality of the
+module character and of $\prod_{m\ge1}(1-q^m)^c$ makes $g_a$ integral.
+By Lemma~\ref{basis},
+\[
+ g_a=\sum_{\substack{1\le j\le2k-1\\j\text{ odd}}}
+       b_j x^j C^{2k-j},\qquad b_j\in\Z.
+\]
+Taking the constant term after $S$, using \eqref{thetaS} and the
+even total degree $2k$, gives
+\[
+ 2^{-n}=\sum_{j\text{ odd}} b_j 2^{-2k-3j}.
+\]
+All denominators on the right divide
+$2^{2k+3(2k-1)}=2^{8k-3}$. Thus $2^{c-3-n}$ is an integer.
+It is positive, so $n\le c-3$.
+\end{proof}
+This uses an individual nonsingular character, rather than just the
+vacuum and aggregate sums. At $c=8$ it recovers $n\le5$ without
+Lie classification. At $c=16$ it gives only $n\le13$; the inherited
+VOA theorem $n\le10$ is stronger. At $c=24,32,40$ it gives $21,29,37$.
+It is not a universal slope $\alpha<1$, and tensor powers do not turn
+the fixed saving of three into one.
+
+For subsequent use, write $d=2k$ and $b_j=(b_j(a))_{a\in A}$.
+The full integral modular problem has the finite coefficient description
+\begin{align}
+ g_a&=\sum_{j=0}^d b_j(a)x^j C^{d-j},\label{fullpoly}\\
+ b_0&=e_0,\quad b_j(a)=0\quad(j\not\equiv Q(a)\pmod2),\nonumber\\
+ N^{-1}\mathcal F b_i&=\sum_{j=0}^d P_{ij}b_j,\qquad
+ P_{ij}=[x^iC^{d-i}](x/2-C/16)^j(-12x-C/2)^{d-j},\label{coeffS}
+\end{align}
+where $(\mathcal Fv)(a)=\sum_b(-1)^{B(a,b)}v(b)$ and all $b_j(a)$ are
+integers. Character nonnegativity is imposed after dividing by
+$\eta^c$. The cusp equations in particular are
+\begin{equation}\label{cuspcong}
+ \sum_{j\equiv Q(a)} 8^{d-j}b_j(a)=2^{c-n}
+ \quad\text{for every }a.
+\end{equation}
+This is a concrete integrality constraint, but not a code of length
+$2c$. In general positivity still involves all Fourier orders.
+
+\section{The full real LP cannot improve the aggregate obstruction}
+The orthogonal group $O(A,Q)$ commutes with \eqref{ST}, fixes zero,
+and has three orbits: zero, nonzero singular labels, and nonsingular
+labels. Their sizes are
+\begin{equation}\label{orbits}
+ 1,\qquad s=(N-1)(N+2)/2,\qquad a=N(N-1)/2.
+\end{equation}
+The Gauss sum $\sum_b(-1)^{Q(b)}=N$ proves these counts.
+Completing the square gives the action on a vector whose component
+values on these orbits are $(f_0,f_s,f_a)$:
+\begin{equation}\label{orbitS}
+ S=\frac1N\begin{pmatrix}
+ 1&s&a\\
+ 1&N/2-1&-N/2\\
+ 1&-N/2-1&N/2
+ \end{pmatrix},\qquad T=\operatorname{diag}(1,1,-1).
+\end{equation}
+Transitivity follows by extending a vector of a given quadratic
+type to a hyperbolic basis (Witt extension).
+
+\begin{theorem}\label{realreduction}
+For real coefficient multiplicities, modular covariance, a unique
+vacuum, the specified half-integral grading, and coefficientwise
+nonnegativity in every sector are feasible if and only if their
+three-orbit reduction is feasible. This holds at any Fourier cutoff
+and at all orders.
+\end{theorem}
+\begin{proof}
+Average a feasible character vector over $O(A,Q)$. Every condition
+listed is linear, invariant under this group, or a nonnegative
+coefficient inequality. The average remains feasible and has constant
+component values on the three orbits. Conversely a three-component
+solution of \eqref{orbitS}, repeated on its corresponding orbits,
+satisfies the original $4^n$-component equations and inequalities.
+Its cusp-$0$ constant $1/N$ ensures that no component is identically
+zero. No assumption that these relabelings are actual VOA
+automorphisms is needed: they are symmetries of this relaxation.
+\end{proof}
+\emph{This theorem does not hold with integer multiplicities.}
+Averaging can introduce denominators. In particular it does not
+justify restricting the integer problem to constant orbit values.
+
+\subsection{All-order full rational witnesses}
+Here is the analytic aggregate construction in K2 with its full-sector
+lift. Let
+\[
+ U=\operatorname{ch} V_{\sqrt2E_8}^{+}
+   =\frac{C^2-56D}{\eta^8},\quad
+ X=\frac{E_4}{\eta^8},\quad
+ P=\frac{\eta(2\tau)^{32}}{\eta(\tau)^{32}}=\frac{D^2}{\eta^{16}}.
+\]
+The actual seed $U$ has split fusion space $H^5$; its module minima
+and multiplicities are verified in \cite{LS}, Section 3.1. The
+formula for $U$ also follows from Lemma~\ref{basis}, its zero
+weight-one space, and its cusp constant $1/32$.
+The theta identities give
+\[
+ E_4(2\tau)=C^2-48D,\qquad
+ C^2-64D=\theta_3^4\theta_4^4
+          =\frac{\eta(\tau)^{16}}{\eta(2\tau)^8}.
+\]
+Consequently
+\begin{equation}\label{seedidentity}
+ U^2=X(2\tau)+64P.
+\end{equation}
+For every integer $r\ge10$ set
+\begin{equation}\label{fake}
+ F_r=X(2\tau)+2^{16-r}P
+ =\frac{C^4-112C^2D+(3072+2^{16-r})D^2}{\eta^{16}}.
+\end{equation}
+Its normalized vacuum coefficients are nonnegative rational numbers.
+Its transformed vacuum constant is $2^{-r}$: the cusp numerator is
+$4096-112\cdot64+3072+2^{16-r}=2^{16-r}$.
+
+The three-orbit representation reconstructs the other two total
+characters from the vacuum $F$:
+\begin{equation}\label{reconstruct}
+ B=\frac{2^r}{2}(F|S+\widehat T(F|S))-F,\qquad
+ A=\frac{2^r}{2}(F|S-\widehat T(F|S)).
+\end{equation}
+Here $\widehat T$ removes the common central-charge phase. A
+$\Gamma_0(2)$ vacuum form as in \eqref{fake} produces a vector
+obeying \eqref{orbitS}: substitute the $S_3$ relations into
+\eqref{reconstruct}, or use the three cosets of $\langle T\rangle$
+in $S_3$. This reconstruction imposes the whole modular law.
+
+Normalize by $q^{2/3}$ and write
+$H=q^{2/3}X(\tau/2)=tE_4(t)\prod_{m\ge1}(1-t^m)^{-8}$.
+Let $H_e,H_o$ be its even and odd $t$ parts, both nonnegative integral.
+Since $P|S=2^{-16}\eta(\tau/2)^{32}/\eta(\tau)^{32}$, its contribution
+to $2^r F_r|S$ is independent of $r$. Subtracting the case $r=10$ gives
+\begin{align}
+ q^{2/3}(B_r-B_{10})
+  &=(2^r-1024)H_e+(64-2^{16-r})q^{2/3}P,\label{positiveB}\\
+ q^{2/3}(A_r-A_{10})&=(2^r-1024)H_o.\label{positiveA}
+\end{align}
+All terms are nonnegative. The actual seed square supplies positivity
+of $B_{10},A_{10}$ at all orders. Dividing $B_r,A_r$ by the orbit
+sizes gives a full positive rational character vector for $H^r$ at
+$c=16$. It is generally not integral and is not asserted to come
+from a VOA. Its nonvacuum characters have positive lowest weights.
+
+Tensor these vectors, optionally with the actual charge-eight seed.
+The modular representations tensor to that of the orthogonal sum
+of quadratic spaces. One may then average over the full orthogonal group.
+\begin{proposition}\label{unbounded}
+At $(c,n)=(24,n\ge15),(32,n\ge20),(40,n\ge25)$, the full real
+character conditions of Theorem~\ref{realreduction} have all-order
+positive rational solutions. In particular they give no finite rank
+upper bound at any of these charges.
+\end{proposition}
+\begin{proof}
+Use respectively $UF_{n-5}$, $F_{10}F_{n-10}$, and
+$UF_{10}F_{n-15}$ for the vacuum, and the tensor full vectors just
+constructed. All charge-16 indices are at least ten.
+\end{proof}
+
+\subsection{Exact constraint set and numerical results}
+The computed LP uses the complete weight-$4k$ modular-form basis
+\[
+ \eta^c F=\sum_{j=0}^k a_j C^{2k-2j}D^j,\quad a_0=1,\quad
+ a_k=2^{8k-n}-64^k-\sum_{j=1}^{k-1}64^{k-j}a_j.
+\]
+There are $k-1$ real variables. We impose exact modular covariance,
+holomorphy at the cusps, unique vacuum, correct $T$ parity, and
+nonnegative coefficients through $t^{48}$ (conformal weight 24)
+in every individual sector. By Theorem~\ref{realreduction}, division
+of aggregate coefficients by the positive orbit sizes implements
+exactly those real inequalities. No integrality, Lie classification,
+OPE, or sewing constraint is imposed. An LP with continuous
+variables does not enforce integer multiplicities.
+
+\begin{center}
+\begin{tabular}{c|c|l|c|c}
+\toprule
+$c$ & B905 target & Tested ranks, all real-feasible & Real bound
+ & Integral cusp bound\\\midrule
+24 & 15 & 15, 16, 21, 24, 64 & none & 21\\
+32 & 20 & 20, 21, 29, 32, 64 & none & 29\\
+40 & 25 & 25, 26, 37, 40, 64 & none & 37\\\bottomrule
+\end{tabular}
+\end{center}
+SciPy/HiGHS returned feasible at all 15 points. Several numerical
+solver points failed the attempted exact rational reconstruction;
+they are not used as certificates. At every point the separate
+explicit tensor polynomial passes every finite inequality in exact
+rational arithmetic. Equations \eqref{positiveB}--\eqref{positiveA}
+and the tensor argument supply the additional all-order proof.
+\path{results/bootstrap.json} records the polynomials, statuses,
+cutoff, orbit sizes, and first failed individual integrality
+coefficient. Even at an allowed rank, the full-orthogonal average
+of a genuine vector need not be integral.
+
+
+\section{A finite integer-character problem at charge sixteen}
+The failure of the real LP is not a failure theorem for the integer
+bootstrap. Let $I_0,I_1$ be the indicator vectors of $Q=0,1$,
+including zero in $I_0$, and put $\sigma=I_0-I_1$.
+\begin{theorem}\label{c16criterion}
+For $1\le n\le13$, set $N=2^n$, $t_0=2^{16-n}$.
+A full positive integral formal character vector at $c=16$ with
+the modular data \eqref{ST} and unique vacuum is equivalent to
+nonnegative integers $u$, $p(a)$ on nonsingular labels, and $r(a)$
+on nonzero singular labels, satisfying the following equation.
+Extend $p$ by zero on singular labels, and set $b(0)=u-112$,
+$b(a)=r(a)$ on nonzero singular labels, and $b=0$ on nonsingular labels.
+Then
+\begin{equation}\label{fouriercriterion}
+ \mathcal Fp=8Ne_0+\frac N2p+\frac N{16}b-32I_0.
+\end{equation}
+Every solution has $u\le496$, $p(a)\le63$, $r(a)\le512$.
+Thus this is a finite integer feasibility problem. For $n\ge14$
+there is no full integral formal vector under these hypotheses.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{basis} and \eqref{cuspcong} force the five coefficient
+vectors in \eqref{fullpoly} to be
+\begin{equation}\label{fivevectors}
+ b_0=e_0,\quad b_1=p,\quad b_2=b,\quad
+ b_3=(t_0/8)I_1-64p,\quad
+ b_4=t_0I_0-4096e_0-64b.
+\end{equation}
+The charge-16 matrix $P$ in \eqref{coeffS} is
+\[
+ \begin{pmatrix}
+ 1/16&1/128&1/1024&1/8192&1/65536\\
+ 6&1/2&1/32&0&-1/2048\\
+ 216&9&-1/8&-3/64&3/512\\
+ 3456&0&-6&1/2&-1/32\\
+ 20736&-864&36&-3/2&1/16
+ \end{pmatrix}.
+\]
+Its first nonconstant row, with \eqref{fivevectors} substituted,
+is exactly \eqref{fouriercriterion}; its constant row is already
+the cusp equation. This proves necessity.
+
+For sufficiency of the modular equations, use
+\[
+ \mathcal F^2=N^2,\quad \mathcal Fe_0=I_0+I_1,\quad
+ \mathcal FI_0=(N^2e_0+N\sigma)/2,\quad
+ \mathcal FI_1=(N^2e_0-N\sigma)/2.
+\]
+Applying $\mathcal F$ to \eqref{fouriercriterion} and substituting
+it again gives
+\[
+ \mathcal Fb=192Ne_0+12Np-\frac N2b+384\sigma.
+\]
+This is the third row of the matrix after \eqref{fivevectors}.
+Applying $\mathcal F$ to the last two vectors in \eqref{fivevectors},
+and using the four identities just listed, gives the fourth and
+fifth rows. Thus the entire $S$ law holds; parity gives the $T$ law.
+
+To check all-order positivity and integrality, define
+\[
+ P=\frac{D^2}{\eta^{16}},\quad
+ R=\frac{\eta(2\tau)^8}{\eta(\tau)^8},\quad
+ H=\frac{C}{\eta^4},\quad J=\frac{x^3C}{\eta^{16}}.
+\]
+The characters reconstructed from \eqref{fivevectors} are
+\begin{align}
+ f_0&=X(2\tau)+t_0P+uR,\label{posdecomp}\\
+ f_a&=r(a)R+t_0P &&(a\ne0,\ Q(a)=0),\nonumber\\
+ f_a&=p(a)H+(t_0/8)J &&(Q(a)=1).\nonumber
+\end{align}
+Indeed $C^2-64D=\eta^{16}/\eta(2\tau)^8$ gives
+$(C^2D-64D^2)/\eta^{16}=R$ and
+$xC(C^2-64D)/\eta^{16}=H$; \eqref{seedidentity} gives the vacuum.
+All four functions have nonnegative integral coefficients after
+normalization by $q^{2/3}$. For $P,R$, use
+$q^2\prod(1+q^m)^{32}$ and $q\prod(1+q^m)^8$.
+For $H,J$, use the nonnegative coefficients of $C,x$ and the
+reciprocal eta products. The coefficients of $C$ are positive since
+for $m=2^a v$ with $v$ odd,
+$\sigma_1(m)-2\sigma_1(m/2)=\sigma_1(v)>0$ (taking the second term
+zero when $a=0$). For $n\le13$, $t_0,t_0/8$ are positive integers.
+Also $X(2\tau)$ has nonnegative integral coefficients. Every nonvacuum
+character is nonzero and starts at positive weight.
+Conversely $u,p,r$ are the vacuum weight-one, nonsingular weight-half,
+and nonzero-singular weight-one multiplicities, respectively.
+Their nonnegativity and integrality are necessary.
+Theorem~\ref{additive} rules out $n\ge14$.
+
+Finally put $m=\sum p$. Evaluating \eqref{fouriercriterion} at zero
+and then summing its singular coordinates gives
+\begin{equation}\label{sizes16}
+ m=N(1+u/16)-32,\qquad
+ \sum_{\substack{a\ne0\\Q(a)=0}}r(a)=(N+2)(248-u/2).
+\end{equation}
+For the second identity use
+$\sum_{Q(a)=0}(\mathcal Fp)(a)=-Nm/2$, from the formula for
+$\mathcal FI_0$. Thus $u\le496$. Nonnegativity of $p$ bounds every
+Fourier coefficient above by $m$. At an odd coordinate this gives
+$p(a)\le2m/N\le64-64/N<64$; at a nonzero singular coordinate it
+gives $r(a)\le16(m+32)/N=u+16\le512$.
+\end{proof}
+
+This is an equivalence for formal character constraints, not VOA
+existence. The known nonexistence of a charge-16 rank-eleven VOA
+does not by itself settle \eqref{fouriercriterion} at $n=11$.
+A solution would be a particularly concrete obstruction to deriving
+B905 from genus-one characters alone. A proof of nonexistence
+exploiting integrality could supply part of a code-like mechanism.
+We do not decide this unrestricted integer problem.
+
+\subsection{Independent exact check and restricted searches}
+At $n=10$, decompose $A=H^5\perp H^5$. The actual seed square has
+$u=0$ and $p=1$ on $(a,0),(0,a)$ with $a$ nonsingular, and zero
+elsewhere. Hence $\sum p=2\cdot496=992$. Set $r=8$ on $(s,0),(0,s)$
+with $s\ne0$ singular, $r=1$ on $(a,b)$ with both nonsingular, and
+zero elsewhere. Then $\sum r=2\cdot527\cdot8+496^2=254448$.
+An integer Walsh transform in \path{scripts/full_sector.py}
+checks all $1048576$ labels and all five $S$ equations, independently
+of the three-orbit calculation.
+
+We also ran 19 small mixed-integer programs requiring the characters
+to be constant on the orbits of
+$O(H^{n_1})\times\cdots\times O(H^{n_j})$, for $j=2,3,4$.
+Partition $(5,5)$ gives an exactly verified solution; HiGHS reported
+infeasible for the other 18 tested partitions at ranks 11--13.
+The exact partitions, bounds, and statuses are in
+\path{results/integer_ansatz.json}. No general integer exclusion
+is inferred, and numerical infeasibility is not presented as an
+exact dual certificate.
+
+One restricted exclusion has a short exact proof. For $n=11$,
+partition $(5,6)$, the odd-label orbits of types
+$(\text{odd},\text{nonzero even})$ and
+$(\text{nonzero even},\text{odd})$ have sizes
+$496\cdot2079$ and $527\cdot2016$. Both exceed
+$m\le32N-32=65504$, so their integer $p$ values vanish.
+The odd-coordinate Fourier equations force the remaining values,
+on $(\text{odd},0)$ and $(0,\text{odd})$, to be $2z,z$ for an
+integer $z$. Then $m=3008z$ and \eqref{sizes16} gives
+$u=(94z-63)/4$, which is not integral. This excludes only that
+product-orthogonal invariant ansatz; averaging an unrestricted
+integer solution could destroy integrality.
+
+\section{Why the proposed Gleason transplant has a missing hypothesis}
+For a binary code, coordinatewise multiplication is genuine extra
+data. Writing $vw$ for the intersection of supports gives
+\[
+ \wt(v+w)=\wt(v)+\wt(w)-2\wt(vw).
+\]
+In an eight-divisible code this forces $4\mid\wt(vw)$; the three-term
+inclusion-exclusion formula then forces $2\mid\wt(vwz)$.
+Conversely, on a basis, divisibility by 8 for weights, by 4 for
+pair intersections, and by 2 for triple intersections implies
+eight-divisibility of every linear combination: terms involving
+at least four supports have coefficient divisible by 8.
+This is the concrete polarization mechanism for divisible codes.
+
+General sector labels give a quadratic space $(A,Q)$ and the parity
+$Q(a)=2h_a\bmod2$. They do not supply coordinates with a componentwise
+product, a Hamming weight, or a length $L=2c$ for a rank-$n$ binary
+code. The spaces $H^n$ exist for every $n$, independently of $c$.
+Lemma~\ref{basis} supplies a finite polynomial description, but its
+coefficients are sector-dependent and may have either sign before
+division by $\eta^c$. It is not a nonnegative code enumerator.
+
+There is also an exact loss of information in summing all twisted
+traces. In a compatible trivial-anomaly gauge,
+\[
+ Z(g,h)=\sum_{\chi\in\widehat G}\chi(h)f_{(g,\chi)}.
+\]
+Character orthogonality gives
+\begin{equation}\label{alltraces}
+ \frac1{|G|}\sum_{g,h\in G}Z(g,h)
+       =\sum_{g\in G}f_{(g,0)}.
+\end{equation}
+The right side is the ordinary character of the magnetic Lagrangian
+holomorphic extension in the rational extension setting. It is a
+scalar holomorphic character at charge $c$; the individual label
+information has disappeared. In particular $n$ is not a polynomial
+length parameter in that scalar character. For formal modular
+data the same invariance follows from the Lagrangian sum.
+
+Consequently real modular invariance and positivity cannot prove
+the desired bound, by Proposition~\ref{unbounded}. Full unsymmetrized
+integrality is not ruled out as a route: \eqref{coeffS} and
+\eqref{fouriercriterion} show what it must exploit.
+Alternatively one needs a structural theorem supplying coordinates,
+or constraints from intertwining operators and sewing. Those are
+research directions, not theorems established here.
+
+\section{The sharp seed and the scope of the frame argument}
+For an Ising frame of length $L=2c$, the support of the $1/16$
+factors is the binary structure code $D$. A summand has weight
+congruent to $\wt(d)/16+m/2$ for an integer $m$, so integral
+weights force $8\mid\wt(d)$. The framed-VOA structure theorem makes
+$D$ linear and triply even, and holomorphicity gives $C=D^\perp$
+\cite{LS}, Section 2. The stated Liu bound gives
+\[
+             \dim D\le5L/16=5c/8.
+\]
+This bounds actions identified with the character group of that
+grading, or its subgroups. Kurz's survey \cite{Kurz}, Section 13,
+explicitly states the all-length dimension bound and cites Liu 2010.
+We use it as supplied in the question; the primary-source
+qualification in the input audits is not independently repaired here.
+
+There is a scope distinction in the phrase \emph{for framed VOAs}.
+The code proof directly bounds the specified grading action.
+Merely having some frame does not identify an arbitrary
+$G\le\Aut(W)$ with its grading group: that requires an additional
+equivariant-frame or subgroup reduction. Neither \cite{LS} nor the
+inspected $E_8$ classification in \cite{Yu}, Section 8, is cited
+here for that missing general reduction. If the stronger framed
+assertion in the question is taken as an additional known theorem,
+it can be added to the excluded classes; our new arguments do not
+depend on it.
+
+The sharp code is
+\[
+ \mathrm{RM}(1,4)=\{(a_0+a\cdot x)_{x\in\F_2^4}:
+                          a_0\in\F_2,\ a\in\F_2^4\}.
+\]
+Evaluation is injective, so its dimension is five. Every nonconstant
+affine function is balanced, giving the weight enumerator
+\[
+                   X^{16}+30X^8Y^8+Y^{16}.
+\]
+This gives rank five per sixteen Ising factors, or per charge eight.
+The corresponding $V_{\sqrt2E_8}^{+}$ has fusion space $H^5$,
+with the three minima/multiplicities $(0,1),(1,8),(1/2,1)$.
+Its holomorphic extension is the $E_8$ seed; tensor powers attain
+$5/8$ at every charge $8k$. The script
+\path{scripts/structural_checks.py} verifies the enumerator, the
+intersection divisibilities, and the MacWilliams transform.
+
+\emph{Assessment, not a theorem:} this explains the sharp constant
+within the code mechanism. It does not establish a length-$2c$
+realization for every non-framed action. The real bootstrap leaves
+room above the target, but does not show that any VOA occupies it.
+
+\section{Weight one: an exact obstruction to the proposed split}
+At charge eight the inherited involution trace data give
+\[
+ \dim(W_1)^G=\frac{248-8(2^n-1)}{2^n}=2^{8-n}-8,
+\]
+since every nonidentity anomaly-free involution is $2B$.
+At larger charge anomaly freeness does not determine a single trace:
+already at charge sixteen the allowed inner patterns have traces
+$240,-16,48$, as recorded in the decision report.
+
+\begin{proposition}\label{padding}
+B905 for every holomorphic VOA with nonzero weight-one space
+implies B905 for every holomorphic VOA in the stated class.
+\end{proposition}
+\begin{proof}
+Given $(W,G)$ at charge $c$ and rank $n$, take the known faithful
+anomaly-free rank-five seed $(V_{E_8},H)$. Then
+$W\otimes V_{E_8}$ has charge $c+8$ and nonzero weight-one space,
+and $G\times H$ acts faithfully with trivial anomaly.
+Twisted conformal weights add, so every product involution remains
+half-integral; binary cyclic detection gives the full anomaly claim.
+The asserted inequality for this product is
+$n+5\le5(c+8)/8$, precisely $n\le5c/8$.
+\end{proof}
+The converse is immediate. Thus all VOAs with $W_1\ne0$ do not
+constitute an easier class for a universal theorem without further
+hypotheses. If $W_1=0$, the entire original $G$ acts trivially on
+$(W\otimes V_{E_8})_1$. A Lie argument must control that kernel
+and any commutant, or restrict to actions faithful on, or VOAs
+generated by, weight one. We prove no general $5/8$ result for
+these latter classes. Finite-dimensional subgroup data alone do
+not control VOA levels, extension kernels, and mixed anomalies.
+
+\section{What remains, and where a kill could occur}
+The obstruction to the attempted proof is precise: the scalar
+sum \eqref{alltraces} loses information, the complete real LP is
+unbounded in rank, and a general frame reduction is missing.
+Full-sector integrality remains a live route, now exposed as an
+integer Fourier problem. No new universal slope strictly between
+$5/8$ and $1$ has been proved.
+
+Under the positive-orbifold hypothesis, a violating action at the
+three requested charges must be in the intervals
+\[
+ (c,n)=(24,16\text{--}21),\quad
+ (32,21\text{--}29),\quad (40,26\text{--}37).
+\]
+The inherited $c=8,16$ exclusions remain in force. No unfinished
+K1 computation is used.
+
+At charge 32, K2 leaves open groups meeting the $E_6(2)$ quotient
+of the Barnes--Wall orbifold automorphism group: its normal
+$2^{27}$ alone has anomaly-free rank at most 18. On the Barnes--Wall
+lattice VOA, K2's extraspecial-isometry projections have rank at
+most 19, so a violating rank 21 must evade that restriction.
+These are remaining subgroup targets, not constructions. At charge
+24 the Monster route belongs to K1; our character arguments do not
+exclude rank sixteen. Toral lattice actions cannot violate B905:
+their anomaly-free rank is at most $c/2$ by the supplied lattice
+argument.
+
+A proposed non-code construction must verify every involution's
+half-integrality, including mixed products; ordinary elementary
+rank is insufficient. Conversely, an integer formal character
+solution above the target would obstruct a character-only proof
+but would still need a VOA/action realization. Neither kind of
+violating object is certified here.
+
+\clearpage
+\section{Reproducibility and verification limits}
+All new files are in this directory; supplied inputs remain unchanged.
+Run in the requested environment:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev
+python scripts/bootstrap.py
+python scripts/full_sector.py
+python scripts/integer_ansatz.py
+python scripts/structural_checks.py
+python scripts/verify.py
+\end{verbatim}
+\path{scripts/series.py} performs exact truncated arithmetic.
+The bootstrap output separates floating solver statuses from exact
+certificates. The full-sector script checks polynomial $S_3$
+matrices at charges 8--40, orbit Fourier sums at ranks 1--4,
+positive-basis identities through weight 32, and the million-label
+witness. The integer search is restricted to its listed product-group
+orbits. The verification driver checks the environment, exact
+certificates, hashes, and the 3000-character limit; it is not a
+formal proof checker and cannot certify VOA existence.
+
+This report is the mathematical documentation. The only short response
+Markdown is the explicitly requested \path{final_message.md}; no
+additional summary Markdown is generated. \path{TODO.md} tracks
+milestones. Source retrieval is reproducible with
+\path{scripts/fetch_sources.py}; downloaded source text is never
+executed. The inspection record identifies the passages used, without
+an exhaustive literature or priority claim. Optional compilation with
+\path{scripts/compile_report.py} keeps caches and outputs local.
+
+The accompanying PDF is rendered with Poppler by
+\path{scripts/render_report.py}; \path{results/layout_checks.json}
+records page-boundary checks, supplemented by visual inspection.
+
+\begin{thebibliography}{9}
+\bibitem{Decision} Supplied \emph{B905 decision report},
+\path{inputs/B905_DECISION.tex}, especially the charge-8/16 proofs,
+binary anomaly detection, and frame-action qualification.
+\bibitem{Validity} Supplied \emph{B905 validity report},
+\path{inputs/B905_VALIDITY.tex}; inherited finite-charge and
+Monster status, not a completed K1 result.
+\bibitem{General} Supplied \emph{B905 generality report},
+\path{inputs/B905_GENERAL.tex}, code discussion and proof requirements.
+\bibitem{K2} Supplied \emph{K2 report}, \path{inputs/K2/K2_REPORT.tex};
+aggregate construction, positivity qualification, and restricted
+Barnes--Wall results.
+\bibitem{LS} C.-H. Lam and H. Shimakura,
+\emph{Quadratic spaces and holomorphic framed vertex operator
+algebras of central charge 24},
+\href{https://arxiv.org/abs/1010.5303}{arXiv:1010.5303},
+Sections 2 and 3.1. Source text retrieved and inspected.
+\bibitem{Kurz} S. Kurz, \emph{Divisible codes},
+\href{https://arxiv.org/abs/2112.11763}{arXiv:2112.11763},
+Section 13, the explicit $5n/16$ statement citing Liu 2010.
+The primary Liu proof is not newly verified here.
+\bibitem{Yu} J. Yu, \emph{Elementary abelian 2-subgroups of compact
+Lie groups}, \href{https://arxiv.org/abs/1108.2398}{arXiv:1108.2398},
+Section 8. Used to inspect the subgroup classification's scope,
+not as a theorem about arbitrary framed VOA actions.
+\end{thebibliography}
+\end{document}
+

@@ -1,0 +1,7 @@
+{
+"scope":"All mixed elementary Conway images, parametrised with repetitions by B,U and cocycles; no lifting claim",
+"cases":40287,"graphs_checked":504301,"maximum_bound":15,"candidate_parameters":0,
+"bound_histogram":{"7":11,"8":383,"9":6375,"10":26940,"11":46150,"12":25525,"13":398514,"14":369,"15":34},
+"candidate_counts_by_B_representative":{},
+"histogram_note":"For dimension bounds <=15 no Witt computation is needed; higher bounds use the exact Witt index."
+}

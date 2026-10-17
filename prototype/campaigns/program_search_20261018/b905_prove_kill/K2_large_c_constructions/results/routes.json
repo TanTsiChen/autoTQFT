@@ -1,0 +1,1009 @@
+{
+  "semispin": [
+    {
+      "c": 32,
+      "center_containing_bound": 20,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 19
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 17
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 18
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 13
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 11
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": false,
+          "block_dimension": 32,
+          "upper_bound": 11
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": false,
+          "block_dimension": 64,
+          "upper_bound": 12
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 16
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 17
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 12
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 10
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": true,
+          "block_dimension": 32,
+          "upper_bound": 10
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": true,
+          "block_dimension": 64,
+          "upper_bound": 11
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    },
+    {
+      "c": 40,
+      "center_containing_bound": 25,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 24
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 21
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 22
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 15
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 12
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 20
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 21
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 14
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 11
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    },
+    {
+      "c": 48,
+      "center_containing_bound": 30,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 29
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 25
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 26
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 17
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 13
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": false,
+          "block_dimension": 32,
+          "upper_bound": 12
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 24
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 25
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 16
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 12
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": true,
+          "block_dimension": 32,
+          "upper_bound": 11
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    },
+    {
+      "c": 64,
+      "center_containing_bound": 40,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 39
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 33
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 34
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 21
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 15
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": false,
+          "block_dimension": 32,
+          "upper_bound": 13
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": false,
+          "block_dimension": 64,
+          "upper_bound": 13
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": false,
+          "block_dimension": 128,
+          "upper_bound": 14
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 32
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 33
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 20
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 14
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": true,
+          "block_dimension": 32,
+          "upper_bound": 12
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": true,
+          "block_dimension": 64,
+          "upper_bound": 12
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": true,
+          "block_dimension": 128,
+          "upper_bound": 13
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    },
+    {
+      "c": 128,
+      "center_containing_bound": 80,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 79
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 65
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 66
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 37
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 23
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": false,
+          "block_dimension": 32,
+          "upper_bound": 17
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": false,
+          "block_dimension": 64,
+          "upper_bound": 15
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": false,
+          "block_dimension": 128,
+          "upper_bound": 15
+        },
+        {
+          "symplectic_half_rank": 8,
+          "radical_linear": false,
+          "block_dimension": 256,
+          "upper_bound": 16
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 64
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 65
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 36
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 22
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": true,
+          "block_dimension": 32,
+          "upper_bound": 16
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": true,
+          "block_dimension": 64,
+          "upper_bound": 14
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": true,
+          "block_dimension": 128,
+          "upper_bound": 14
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": true,
+          "block_dimension": 256,
+          "upper_bound": 15
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    },
+    {
+      "c": 248,
+      "center_containing_bound": 155,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 154
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 125
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 126
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 67
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 38
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 124
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 125
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 66
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 37
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    },
+    {
+      "c": 256,
+      "center_containing_bound": 160,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 159
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 129
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 130
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 69
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 39
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": false,
+          "block_dimension": 32,
+          "upper_bound": 25
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": false,
+          "block_dimension": 64,
+          "upper_bound": 19
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": false,
+          "block_dimension": 128,
+          "upper_bound": 17
+        },
+        {
+          "symplectic_half_rank": 8,
+          "radical_linear": false,
+          "block_dimension": 256,
+          "upper_bound": 17
+        },
+        {
+          "symplectic_half_rank": 9,
+          "radical_linear": false,
+          "block_dimension": 512,
+          "upper_bound": 18
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 128
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 129
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 68
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 38
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": true,
+          "block_dimension": 32,
+          "upper_bound": 24
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": true,
+          "block_dimension": 64,
+          "upper_bound": 18
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": true,
+          "block_dimension": 128,
+          "upper_bound": 16
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": true,
+          "block_dimension": 256,
+          "upper_bound": 16
+        },
+        {
+          "symplectic_half_rank": 8,
+          "radical_linear": true,
+          "block_dimension": 512,
+          "upper_bound": 17
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    },
+    {
+      "c": 512,
+      "center_containing_bound": 320,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 319
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 257
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 258
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 133
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 71
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": false,
+          "block_dimension": 32,
+          "upper_bound": 41
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": false,
+          "block_dimension": 64,
+          "upper_bound": 27
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": false,
+          "block_dimension": 128,
+          "upper_bound": 21
+        },
+        {
+          "symplectic_half_rank": 8,
+          "radical_linear": false,
+          "block_dimension": 256,
+          "upper_bound": 19
+        },
+        {
+          "symplectic_half_rank": 9,
+          "radical_linear": false,
+          "block_dimension": 512,
+          "upper_bound": 19
+        },
+        {
+          "symplectic_half_rank": 10,
+          "radical_linear": false,
+          "block_dimension": 1024,
+          "upper_bound": 20
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 256
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 257
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 132
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 70
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": true,
+          "block_dimension": 32,
+          "upper_bound": 40
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": true,
+          "block_dimension": 64,
+          "upper_bound": 26
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": true,
+          "block_dimension": 128,
+          "upper_bound": 20
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": true,
+          "block_dimension": 256,
+          "upper_bound": 18
+        },
+        {
+          "symplectic_half_rank": 8,
+          "radical_linear": true,
+          "block_dimension": 512,
+          "upper_bound": 18
+        },
+        {
+          "symplectic_half_rank": 9,
+          "radical_linear": true,
+          "block_dimension": 1024,
+          "upper_bound": 19
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    },
+    {
+      "c": 1024,
+      "center_containing_bound": 640,
+      "center_omitting_profiles": [
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": false,
+          "block_dimension": 1,
+          "upper_bound": 639
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": false,
+          "block_dimension": 2,
+          "upper_bound": 513
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": false,
+          "block_dimension": 4,
+          "upper_bound": 514
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": false,
+          "block_dimension": 8,
+          "upper_bound": 261
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": false,
+          "block_dimension": 16,
+          "upper_bound": 135
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": false,
+          "block_dimension": 32,
+          "upper_bound": 73
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": false,
+          "block_dimension": 64,
+          "upper_bound": 43
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": false,
+          "block_dimension": 128,
+          "upper_bound": 29
+        },
+        {
+          "symplectic_half_rank": 8,
+          "radical_linear": false,
+          "block_dimension": 256,
+          "upper_bound": 23
+        },
+        {
+          "symplectic_half_rank": 9,
+          "radical_linear": false,
+          "block_dimension": 512,
+          "upper_bound": 21
+        },
+        {
+          "symplectic_half_rank": 10,
+          "radical_linear": false,
+          "block_dimension": 1024,
+          "upper_bound": 21
+        },
+        {
+          "symplectic_half_rank": 11,
+          "radical_linear": false,
+          "block_dimension": 2048,
+          "upper_bound": 22
+        },
+        {
+          "symplectic_half_rank": 0,
+          "radical_linear": true,
+          "block_dimension": 2,
+          "upper_bound": 512
+        },
+        {
+          "symplectic_half_rank": 1,
+          "radical_linear": true,
+          "block_dimension": 4,
+          "upper_bound": 513
+        },
+        {
+          "symplectic_half_rank": 2,
+          "radical_linear": true,
+          "block_dimension": 8,
+          "upper_bound": 260
+        },
+        {
+          "symplectic_half_rank": 3,
+          "radical_linear": true,
+          "block_dimension": 16,
+          "upper_bound": 134
+        },
+        {
+          "symplectic_half_rank": 4,
+          "radical_linear": true,
+          "block_dimension": 32,
+          "upper_bound": 72
+        },
+        {
+          "symplectic_half_rank": 5,
+          "radical_linear": true,
+          "block_dimension": 64,
+          "upper_bound": 42
+        },
+        {
+          "symplectic_half_rank": 6,
+          "radical_linear": true,
+          "block_dimension": 128,
+          "upper_bound": 28
+        },
+        {
+          "symplectic_half_rank": 7,
+          "radical_linear": true,
+          "block_dimension": 256,
+          "upper_bound": 22
+        },
+        {
+          "symplectic_half_rank": 8,
+          "radical_linear": true,
+          "block_dimension": 512,
+          "upper_bound": 20
+        },
+        {
+          "symplectic_half_rank": 9,
+          "radical_linear": true,
+          "block_dimension": 1024,
+          "upper_bound": 20
+        },
+        {
+          "symplectic_half_rank": 10,
+          "radical_linear": true,
+          "block_dimension": 2048,
+          "upper_bound": 21
+        }
+      ],
+      "conditional_input": "Triply-even binary code bound dim <= 5*length/16 for d=1 and center-containing case"
+    }
+  ],
+  "permutation_orbits": [
+    {
+      "seed": "V_E8",
+      "copies": 2,
+      "regular_translation_rank": 1,
+      "rank": 10,
+      "c": 16,
+      "slope": "5/8",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "1/2"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 4,
+      "regular_translation_rank": 2,
+      "rank": 11,
+      "c": 32,
+      "slope": "11/32",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "1"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 8,
+      "regular_translation_rank": 3,
+      "rank": 12,
+      "c": 64,
+      "slope": "3/16",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "2"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 16,
+      "regular_translation_rank": 4,
+      "rank": 13,
+      "c": 128,
+      "slope": "13/128",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "4"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 32,
+      "regular_translation_rank": 5,
+      "rank": 14,
+      "c": 256,
+      "slope": "7/128",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "8"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 64,
+      "regular_translation_rank": 6,
+      "rank": 15,
+      "c": 512,
+      "slope": "15/512",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "16"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 128,
+      "regular_translation_rank": 7,
+      "rank": 16,
+      "c": 1024,
+      "slope": "1/64",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "32"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 256,
+      "regular_translation_rank": 8,
+      "rank": 17,
+      "c": 2048,
+      "slope": "17/2048",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "64"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 512,
+      "regular_translation_rank": 9,
+      "rank": 18,
+      "c": 4096,
+      "slope": "9/2048",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "128"
+    },
+    {
+      "seed": "V_E8",
+      "copies": 1024,
+      "regular_translation_rank": 10,
+      "rank": 19,
+      "c": 8192,
+      "slope": "19/8192",
+      "every_diagonal_involution_type": 0,
+      "every_nontrivial_permutation_coset_twisted_weight": "256"
+    }
+  ],
+  "z4_residue_counterexample": {
+    "length": 32,
+    "dimension": 16,
+    "non_triply_even_word": 170,
+    "code": "RM(1,3)^4",
+    "theorem": "Every doubly-even self-dual binary length-32 code is an extremal Type II Z4 residue (Harada, Proposition 3.3).",
+    "conclusion": "Extremal Type II Z4 residues need not be triply even."
+  },
+  "thompson": {
+    "c": 248,
+    "threshold": 155,
+    "toral_kernel_bound": 124,
+    "v2_order_Th": 15,
+    "v2_order_plus_minus_Th": 16,
+    "upper_bound": 140,
+    "scope": "Projection contained in plus/minus Thompson; no assertion that the entire lattice isometry group is exhausted"
+  },
+  "orbifold_rank_bookkeeping": "Canonical H-dual plus G/H preserves rank(G); extra symmetries require a new anomaly calculation"
+}

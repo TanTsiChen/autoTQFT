@@ -1,0 +1,8 @@
+- [x] Establish task scope and write early final_message.md.
+- [x] Audit supplied arguments and primary literature.
+- [x] Compute lattice involution and mixed torus constraints exactly.
+- [x] Investigate Barnes–Wall and exceptional orbifold symmetry groups.
+- [x] Analyze permutation, code, and orbifold-chain constructions.
+- [x] Assess modular/positivity upper-bound methods and asymptotic slope.
+- [x] Complete K2_REPORT.tex, document scripts, and verify results in instrMCPdev.
+- [x] Update final_message.md with the final verdict and limitations.

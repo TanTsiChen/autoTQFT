@@ -1,0 +1,40 @@
+{
+  "RM_1_4": {
+    "length": 16,
+    "dimension": 5,
+    "weight_enumerator": {
+      "0": 1,
+      "8": 30,
+      "16": 1
+    },
+    "pair_divisibility": 4,
+    "triple_divisibility": 2,
+    "dual_weight_enumerator": {
+      "0": 1,
+      "4": 140,
+      "6": 448,
+      "8": 870,
+      "10": 448,
+      "12": 140,
+      "16": 1
+    }
+  },
+  "padding": {
+    "seed_c": 8,
+    "seed_rank": 5,
+    "defect_identity": "(n+5)-5*(c+8)/8 = n-5*c/8"
+  },
+  "exact_restricted_integer_exclusion": {
+    "partition": [
+      5,
+      6
+    ],
+    "N": 2048,
+    "large_odd_orbit_sizes": [
+      1031184,
+      1062432
+    ],
+    "maximum_sum_p": 65504,
+    "required_vacuum_weight_one": "(94*z-63)/4, never integral for integer z"
+  }
+}

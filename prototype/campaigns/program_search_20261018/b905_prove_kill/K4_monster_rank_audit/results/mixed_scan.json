@@ -1,0 +1,11 @@
+{
+"scope":"All mixed elementary images, unfused B,U,cocycle covering",
+"parameters":2040404,
+"maximum":15,
+"maximizer_parameters":73,
+"exact_bound_histogram":{"7":83,"8":6916,"9":67704,"10":310194,"11":475513,"12":218997,"13":958852,"14":2072,"15":73},
+"dimension_bound_histogram":{"7":83,"8":6916,"9":62132,"10":307380,"11":483899,"12":218997,"13":957986,"14":2696,"15":302,"18":13},
+"rank_histogram":{"1":128,"2":12398,"3":182198,"4":622214,"5":686796,"6":457549,"7":76179,"8":2868,"9":73,"10":1},
+"seconds":4.24462,
+"cached_graph_matrices":2644
+}

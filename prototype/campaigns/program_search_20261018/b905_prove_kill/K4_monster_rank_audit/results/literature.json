@@ -1,0 +1,147 @@
+{
+  "date": "2026-10-17",
+  "sources": [
+    {
+      "file": "results/sources/atlas_co1.html",
+      "url": "https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/Co1/",
+      "status": "Read: order, multiplier, monomial subgroup, representation links",
+      "bytes": 54410,
+      "sha256": "eaa1f00c8982a7c3954d761a689c08a36d5e946cf80cdcd221622aaf071338b4"
+    },
+    {
+      "file": "results/sources/monster_atlas.html",
+      "url": "https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/M/",
+      "status": "Read: group order and 2B centralizer structure",
+      "bytes": 72335,
+      "sha256": "d835edbbd0db42faf9d4fbc3458270538ef1450f17dff2acdadd470134768fcb"
+    },
+    {
+      "file": "results/sources/m24_atlas.html",
+      "url": "https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/M24/",
+      "status": "Read: Mathieu order",
+      "bytes": 37753,
+      "sha256": "99d56a99b0cd96076534d495bd61c54b0e5ffecbb0f5f37fd508724b4286b54d"
+    },
+    {
+      "file": "results/sources/atlas_co0_z_generators.txt",
+      "url": "https://brauer.maths.qmul.ac.uk/Atlas/spor/Co1/gap0/2Co1G1-Zr24B0.g",
+      "status": "Parsed as data, not executed: full integer Co0 generators",
+      "bytes": 2909,
+      "sha256": "8c8c996b5a238fd9662dbb97da053a6fa37636e43c19ea85ff32a6319a199ca8"
+    },
+    {
+      "file": "results/sources/atlas_co1_f2_a.txt",
+      "url": "https://brauer.maths.qmul.ac.uk/Atlas/spor/Co1/mtx/Co1G1-f2r24B0.m1",
+      "status": "Parsed as data: full binary Co1 generator",
+      "bytes": 621,
+      "sha256": "6e8bf98081b3935875e99553a45c0b7349b4a0f15b9e591c1c723836d260dc64"
+    },
+    {
+      "file": "results/sources/atlas_co1_f2_b.txt",
+      "url": "https://brauer.maths.qmul.ac.uk/Atlas/spor/Co1/mtx/Co1G1-f2r24B0.m2",
+      "status": "Parsed as data: full binary Co1 generator",
+      "bytes": 621,
+      "sha256": "8d2b1281690e1823a43d32916e7076b128516a3aa464e433632cc3f34e3eefd7"
+    },
+    {
+      "file": "results/sources/holmes_wilson_monp.pdf",
+      "url": "https://webspace.maths.qmul.ac.uk/r.a.wilson/pubs_files/monp.pdf",
+      "status": "Read Section 2.1: independent pre-mmgroup Leech-module identification and projective 4096 module",
+      "bytes": 253828,
+      "sha256": "b6809bda9687a0e83e5f51f71c7a5865abe0d1b982834d5d2cba473e758a7d75"
+    },
+    {
+      "file": "results/sources/1701.02095.pdf",
+      "url": "https://arxiv.org/pdf/1701.02095",
+      "status": "Wilson survey; relevant local analysis and citations inspected, no exact Monster 2-rank found",
+      "bytes": 195664,
+      "sha256": "afa30a7d69b78362de7c711486a5d933527ccf5ce09faa705421bcae948d858a"
+    },
+    {
+      "file": "results/sources/2503.15857.pdf",
+      "url": "https://arxiv.org/pdf/2503.15857",
+      "status": "Pisani Remark 2.2 explicitly gives an elementary abelian 2^15 lower bound; no upper bound found",
+      "bytes": 157382,
+      "sha256": "314bdbbc5eb6abf136f9db993e308eeeb25927e899b4a8904d186d313d946bec"
+    },
+    {
+      "file": "results/sources/2304.14646.pdf",
+      "url": "https://arxiv.org/pdf/2304.14646",
+      "status": "Recent maximal-subgroup classification; Section 2.4 confirms Leech module; no exact 2-rank assertion found",
+      "bytes": 691845,
+      "sha256": "a4f527fdadc5d02a9ed0a2285e183412fed5f80e441d25904218c50006ceceda"
+    },
+    {
+      "file": "results/sources/2411.12230.pdf",
+      "url": "https://arxiv.org/pdf/2411.12230",
+      "status": "Recent subgroup constructions; elementary-subgroup passages searched, no exact 2-rank assertion found",
+      "bytes": 393130,
+      "sha256": "36215a97c3b0e193474d246d8fd814e8afdee219eba21ab1a55bca792c2841c5"
+    },
+    {
+      "file": "results/sources/2412.12182.pdf",
+      "url": "https://arxiv.org/pdf/2412.12182",
+      "status": "Recent character table verification; no exact 2-rank assertion found",
+      "bytes": 171924,
+      "sha256": "a04e16e032990c4572dd809492a67d14ac88f1c3fd502adcb0f642fa867edb91"
+    },
+    {
+      "file": "results/sources/math_0610671.pdf",
+      "url": "https://arxiv.org/pdf/math/0610671",
+      "status": "Shimakura VOA normalizer constructions; no exact Monster 2-rank found",
+      "bytes": 271100,
+      "sha256": "4627759249ec6a8cc84240b9d3793b55880be3b12b4677011fd6bcac38c40cca"
+    },
+    {
+      "file": "results/sources/cambridge_ms.html",
+      "url": "https://doi.org/10.1017/9781009338073.005",
+      "status": "Metadata only: publication pp. 200-245, print 2023, online Jan 2024; full text unavailable",
+      "bytes": 710718,
+      "sha256": "57e2a2a7fdec8d7fceb3e69d4a7fb2567dd1ce71d50c70e5a1d592d43c259f83"
+    },
+    {
+      "file": "results/sources/maxmon_unavailable.html",
+      "url": "https://users.math.msu.edu/users/meierfra/Preprints/2monster/maxmon.pdf",
+      "status": "Unavailable: security HTML, not a PDF; Lemma 6.11 NOT reread",
+      "bytes": 212,
+      "sha256": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d"
+    },
+    {
+      "file": "results/sources/2MNC_unavailable.html",
+      "url": "https://users.math.msu.edu/users/meierfra/Preprints/2monster/2MNC.pdf",
+      "status": "Unavailable: security HTML, not a PDF",
+      "bytes": 212,
+      "sha256": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d"
+    },
+    {
+      "file": "results/sources/wilson_fsgs.html",
+      "url": "https://webspace.maths.qmul.ac.uk/r.a.wilson/fsgs.html",
+      "status": "Book landing page read; linked draft PDFs returned 404, full book NOT checked",
+      "bytes": 3955,
+      "sha256": "19b9884ab6d053d1f57912848b1af2a0405ed80d114e2d6f65112c5a09405b20"
+    }
+  ],
+  "searches": [
+    "Monster \"2-rank\"",
+    "Monster \"elementary abelian\"",
+    "all:Monster AND (all:\"2-rank\" OR all:\"elementary abelian\" OR all:\"2-local\")",
+    "au:Meierfrankenfeld AND all:Monster",
+    "au:Wilson AND all:Monster",
+    "ti:\"maximal subgroups\" AND ti:Monster"
+  ],
+  "search_services": [
+    "arXiv API",
+    "Crossref API",
+    "Google (script-only pages)",
+    "DuckDuckGo/Brave (challenge pages)",
+    "Bing (irrelevant results, not relied upon)"
+  ],
+  "finding": "No published exact Monster 2-rank determination or conflicting value found in accessible inspected sources",
+  "limitations": [
+    "MSU preprints blocked",
+    "Cambridge chapter full text unavailable",
+    "Wilson book draft PDFs missing",
+    "GLS table supplied by task, not freshly authenticated",
+    "Search is bounded and does not establish novelty"
+  ]
+}

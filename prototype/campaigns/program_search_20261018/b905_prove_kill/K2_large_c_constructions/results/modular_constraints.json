@@ -1,0 +1,681 @@
+{
+  "theorem": "n <= c, provided the fixed-point VOA has positive nonvacuum modules",
+  "asymptotic_upper_slope": 1,
+  "denominator_checks": [
+    {
+      "c": 8,
+      "basis_cusp_constants": [
+        "1/4",
+        "1/256"
+      ],
+      "integral_bound_n": 8
+    },
+    {
+      "c": 16,
+      "basis_cusp_constants": [
+        "1/16",
+        "1/1024",
+        "1/65536"
+      ],
+      "integral_bound_n": 16
+    },
+    {
+      "c": 24,
+      "basis_cusp_constants": [
+        "1/64",
+        "1/4096",
+        "1/262144",
+        "1/16777216"
+      ],
+      "integral_bound_n": 24
+    },
+    {
+      "c": 32,
+      "basis_cusp_constants": [
+        "1/256",
+        "1/16384",
+        "1/1048576",
+        "1/67108864",
+        "1/4294967296"
+      ],
+      "integral_bound_n": 32
+    },
+    {
+      "c": 40,
+      "basis_cusp_constants": [
+        "1/1024",
+        "1/65536",
+        "1/4194304",
+        "1/268435456",
+        "1/17179869184",
+        "1/1099511627776"
+      ],
+      "integral_bound_n": 40
+    },
+    {
+      "c": 48,
+      "basis_cusp_constants": [
+        "1/4096",
+        "1/262144",
+        "1/16777216",
+        "1/1073741824",
+        "1/68719476736",
+        "1/4398046511104",
+        "1/281474976710656"
+      ],
+      "integral_bound_n": 48
+    },
+    {
+      "c": 56,
+      "basis_cusp_constants": [
+        "1/16384",
+        "1/1048576",
+        "1/67108864",
+        "1/4294967296",
+        "1/274877906944",
+        "1/17592186044416",
+        "1/1125899906842624",
+        "1/72057594037927936"
+      ],
+      "integral_bound_n": 56
+    },
+    {
+      "c": 64,
+      "basis_cusp_constants": [
+        "1/65536",
+        "1/4194304",
+        "1/268435456",
+        "1/17179869184",
+        "1/1099511627776",
+        "1/70368744177664",
+        "1/4503599627370496",
+        "1/288230376151711744",
+        "1/18446744073709551616"
+      ],
+      "integral_bound_n": 64
+    },
+    {
+      "c": 72,
+      "basis_cusp_constants": [
+        "1/262144",
+        "1/16777216",
+        "1/1073741824",
+        "1/68719476736",
+        "1/4398046511104",
+        "1/281474976710656",
+        "1/18014398509481984",
+        "1/1152921504606846976",
+        "1/73786976294838206464",
+        "1/4722366482869645213696"
+      ],
+      "integral_bound_n": 72
+    },
+    {
+      "c": 80,
+      "basis_cusp_constants": [
+        "1/1048576",
+        "1/67108864",
+        "1/4294967296",
+        "1/274877906944",
+        "1/17592186044416",
+        "1/1125899906842624",
+        "1/72057594037927936",
+        "1/4611686018427387904",
+        "1/295147905179352825856",
+        "1/18889465931478580854784",
+        "1/1208925819614629174706176"
+      ],
+      "integral_bound_n": 80
+    },
+    {
+      "c": 88,
+      "basis_cusp_constants": [
+        "1/4194304",
+        "1/268435456",
+        "1/17179869184",
+        "1/1099511627776",
+        "1/70368744177664",
+        "1/4503599627370496",
+        "1/288230376151711744",
+        "1/18446744073709551616",
+        "1/1180591620717411303424",
+        "1/75557863725914323419136",
+        "1/4835703278458516698824704",
+        "1/309485009821345068724781056"
+      ],
+      "integral_bound_n": 88
+    },
+    {
+      "c": 96,
+      "basis_cusp_constants": [
+        "1/16777216",
+        "1/1073741824",
+        "1/68719476736",
+        "1/4398046511104",
+        "1/281474976710656",
+        "1/18014398509481984",
+        "1/1152921504606846976",
+        "1/73786976294838206464",
+        "1/4722366482869645213696",
+        "1/302231454903657293676544",
+        "1/19342813113834066795298816",
+        "1/1237940039285380274899124224",
+        "1/79228162514264337593543950336"
+      ],
+      "integral_bound_n": 96
+    },
+    {
+      "c": 104,
+      "basis_cusp_constants": [
+        "1/67108864",
+        "1/4294967296",
+        "1/274877906944",
+        "1/17592186044416",
+        "1/1125899906842624",
+        "1/72057594037927936",
+        "1/4611686018427387904",
+        "1/295147905179352825856",
+        "1/18889465931478580854784",
+        "1/1208925819614629174706176",
+        "1/77371252455336267181195264",
+        "1/4951760157141521099596496896",
+        "1/316912650057057350374175801344",
+        "1/20282409603651670423947251286016"
+      ],
+      "integral_bound_n": 104
+    },
+    {
+      "c": 112,
+      "basis_cusp_constants": [
+        "1/268435456",
+        "1/17179869184",
+        "1/1099511627776",
+        "1/70368744177664",
+        "1/4503599627370496",
+        "1/288230376151711744",
+        "1/18446744073709551616",
+        "1/1180591620717411303424",
+        "1/75557863725914323419136",
+        "1/4835703278458516698824704",
+        "1/309485009821345068724781056",
+        "1/19807040628566084398385987584",
+        "1/1267650600228229401496703205376",
+        "1/81129638414606681695789005144064",
+        "1/5192296858534827628530496329220096"
+      ],
+      "integral_bound_n": 112
+    },
+    {
+      "c": 120,
+      "basis_cusp_constants": [
+        "1/1073741824",
+        "1/68719476736",
+        "1/4398046511104",
+        "1/281474976710656",
+        "1/18014398509481984",
+        "1/1152921504606846976",
+        "1/73786976294838206464",
+        "1/4722366482869645213696",
+        "1/302231454903657293676544",
+        "1/19342813113834066795298816",
+        "1/1237940039285380274899124224",
+        "1/79228162514264337593543950336",
+        "1/5070602400912917605986812821504",
+        "1/324518553658426726783156020576256",
+        "1/20769187434139310514121985316880384",
+        "1/1329227995784915872903807060280344576"
+      ],
+      "integral_bound_n": 120
+    },
+    {
+      "c": 128,
+      "basis_cusp_constants": [
+        "1/4294967296",
+        "1/274877906944",
+        "1/17592186044416",
+        "1/1125899906842624",
+        "1/72057594037927936",
+        "1/4611686018427387904",
+        "1/295147905179352825856",
+        "1/18889465931478580854784",
+        "1/1208925819614629174706176",
+        "1/77371252455336267181195264",
+        "1/4951760157141521099596496896",
+        "1/316912650057057350374175801344",
+        "1/20282409603651670423947251286016",
+        "1/1298074214633706907132624082305024",
+        "1/83076749736557242056487941267521536",
+        "1/5316911983139663491615228241121378304",
+        "1/340282366920938463463374607431768211456"
+      ],
+      "integral_bound_n": 128
+    }
+  ],
+  "low_charge": {
+    "c": 8,
+    "dim_V1": "a1+56",
+    "cusp_numerator": "a1+64",
+    "positivity_minimum_cusp_numerator": 8,
+    "resulting_n_upper": 5
+  },
+  "aggregate_relaxation_sharpness": "c=16,n=16 fake aggregate characters and their tensor powers satisfy all-order positivity and integrality; NOT VOAs",
+  "independently_checked_identity": "U^2 = X(2tau)+64*eta(2tau)^32/eta(tau)^32, through weight 24; identity proof by the modular basis",
+  "probes": [
+    {
+      "c": 16,
+      "n": 10,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-112"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-112",
+        "3136"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        10
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 16,
+      "n": 11,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-112"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-112",
+        "3104"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        11
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 16,
+      "n": 16,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-112"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-112",
+        "3073"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        16
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 16,
+      "n": 24,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": false,
+      "rational_point": [
+        "-112"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": false,
+      "basis_coefficients": [
+        "1",
+        "-112",
+        "786433/256"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        24
+      ],
+      "all_order_aggregate_integrality": false
+    },
+    {
+      "c": 24,
+      "n": 16,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-168",
+        "9376"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-168",
+        "9376",
+        "-173824"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        11
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 24,
+      "n": 24,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-168",
+        "74753/8"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": false,
+      "basis_coefficients": [
+        "1",
+        "-168",
+        "74753/8",
+        "-172039"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        19
+      ],
+      "all_order_aggregate_integrality": false
+    },
+    {
+      "c": 32,
+      "n": 20,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-224",
+        "18816",
+        "-702464"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-224",
+        "18816",
+        "-702464",
+        "9834496"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        10,
+        10
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 32,
+      "n": 21,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-224",
+        "18784",
+        "-698880"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-224",
+        "18784",
+        "-698880",
+        "9734144"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        10,
+        11
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 32,
+      "n": 24,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-224",
+        "18720",
+        "-691712"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-224",
+        "18720",
+        "-691712",
+        "9535744"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        12,
+        12
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 32,
+      "n": 32,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-224",
+        "18690",
+        "-688352"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-224",
+        "18690",
+        "-688352",
+        "9443329"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        16,
+        16
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 32,
+      "n": 48,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": false,
+      "rational_point": [
+        "-224",
+        "2392065/128",
+        "-5505031/8"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": false,
+      "basis_coefficients": [
+        "1",
+        "-224",
+        "2392065/128",
+        "-5505031/8",
+        "618476863489/65536"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        24,
+        24
+      ],
+      "all_order_aggregate_integrality": false
+    },
+    {
+      "c": 64,
+      "n": 41,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-448",
+        "87776",
+        "-9823744",
+        "686909440",
+        "-30728585216",
+        "858826866688",
+        "-13711018295296"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-448",
+        "87776",
+        "-9823744",
+        "686909440",
+        "-30728585216",
+        "858826866688",
+        "-13711018295296",
+        "95730400231424"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        10,
+        10,
+        10,
+        11
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 64,
+      "n": 64,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": true,
+      "rational_point": [
+        "-448",
+        "87556",
+        "-9749824",
+        "676584454",
+        "-29961209152",
+        "826820113924",
+        "-13000668807616"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": true,
+      "basis_coefficients": [
+        "1",
+        "-448",
+        "87556",
+        "-9749824",
+        "676584454",
+        "-29961209152",
+        "826820113924",
+        "-13000668807616",
+        "89176462602241"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "all_order_aggregate_integrality": true
+    },
+    {
+      "c": 64,
+      "n": 80,
+      "truncation_conformal_weight": 24,
+      "numerical_feasible": null,
+      "numerical_message": "Analytic tensor certificate; LP not needed",
+      "cusp_denominator_bound_satisfied": false,
+      "rational_point": [
+        "-448",
+        "350209/4",
+        "-9748564",
+        "86580322307/128",
+        "-119792791573/4",
+        "846111040788481/1024",
+        "-831281525932039/64"
+      ],
+      "rational_exact_feasible": true,
+      "minimum_exact_coefficient": "0",
+      "integral_vacuum_basis_coefficients": false,
+      "basis_coefficients": [
+        "1",
+        "-448",
+        "350209/4",
+        "-9748564",
+        "86580322307/128",
+        "-119792791573/4",
+        "846111040788481/1024",
+        "-831281525932039/64",
+        "5837140120591073281/65536"
+      ],
+      "all_order_aggregate_positivity_certificate": "Tensor products of F_n at c=16 and optionally the c=8 seed; proof in report",
+      "c16_block_ranks": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "all_order_aggregate_integrality": false
+    }
+  ],
+  "omitted": [
+    "all higher Fourier coefficients",
+    "individual module characters",
+    "fusion and OPE consistency",
+    "integrality not imposed by the real LP"
+  ]
+}

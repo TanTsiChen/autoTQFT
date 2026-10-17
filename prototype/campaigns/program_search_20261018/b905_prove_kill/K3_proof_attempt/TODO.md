@@ -1,0 +1,6 @@
+- [x] Inventory supplied inputs and create the requested early status file.
+- [x] Audit the aggregate argument and formulate the full-sector modular problem.
+- [x] Compute reproducible bootstrap feasibility results at c = 24, 32, 40.
+- [x] Investigate the divisible-code and weight-one obstructions.
+- [x] Write complete proofs for the additive bound, real-bootstrap obstruction, and charge-16 Fourier criterion in K3_REPORT.tex.
+- [x] Verify scripts, results, and report; update final_message.md.

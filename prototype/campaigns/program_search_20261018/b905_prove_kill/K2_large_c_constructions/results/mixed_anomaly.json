@@ -1,0 +1,246 @@
+{
+  "scope": "Exact polar obstructions missed by counting torus fixed points alone.\n\nFor a standard involution sigma and a commuting toral t_v, the cyclic\ntype is d_minus/4 + q((v+sigma(v))/2). For an arbitrary order-two lift,\nlinear terms can change, but this quadratic form's polar form cannot.\nOnly the polar rank is used for the lift-independent upper bounds.\n",
+  "cases": [
+    {
+      "m": 3,
+      "c": 8,
+      "canonical_first_sign_has_trivial_lift_cocycle": true,
+      "profiles": [
+        {
+          "independent_linear_signs": 1,
+          "fixed_dimension": 6,
+          "toral_singular_max": 4,
+          "additional_polar_rank": 2,
+          "polar_pencil_dimension": 2,
+          "polar_pencil_max_rank": 4,
+          "toral_radical_additional_polar_rank": 0,
+          "radical_refined_kernel_bound": 4,
+          "kernel_rank_upper": 4,
+          "total_rank_upper_without_negation": 5,
+          "total_rank_upper_with_negation": 6
+        },
+        {
+          "independent_linear_signs": 2,
+          "fixed_dimension": 5,
+          "toral_singular_max": 4,
+          "additional_polar_rank": 2,
+          "polar_pencil_dimension": 3,
+          "polar_pencil_max_rank": 2,
+          "toral_radical_additional_polar_rank": 0,
+          "radical_refined_kernel_bound": 4,
+          "kernel_rank_upper": 4,
+          "total_rank_upper_without_negation": 6,
+          "total_rank_upper_with_negation": 7
+        },
+        {
+          "independent_linear_signs": 3,
+          "fixed_dimension": 4,
+          "toral_singular_max": 4,
+          "additional_polar_rank": 2,
+          "polar_pencil_dimension": 3,
+          "polar_pencil_max_rank": 2,
+          "toral_radical_additional_polar_rank": 2,
+          "radical_refined_kernel_bound": 3,
+          "kernel_rank_upper": 3,
+          "total_rank_upper_without_negation": 6,
+          "total_rank_upper_with_negation": 7
+        }
+      ],
+      "other_maximal_singular_orbit": {
+        "fixed_dimension": 5,
+        "additional_polar_rank": 2,
+        "toral_polar_rank": 2,
+        "toral_radical_additional_polar_rank": 0,
+        "kernel_rank_upper": 4,
+        "total_rank_upper_with_negation": 8
+      }
+    },
+    {
+      "m": 5,
+      "c": 32,
+      "canonical_first_sign_has_trivial_lift_cocycle": true,
+      "profiles": [
+        {
+          "independent_linear_signs": 1,
+          "fixed_dimension": 24,
+          "toral_singular_max": 16,
+          "additional_polar_rank": 8,
+          "polar_pencil_dimension": 2,
+          "polar_pencil_max_rank": 16,
+          "toral_radical_additional_polar_rank": 0,
+          "radical_refined_kernel_bound": 16,
+          "kernel_rank_upper": 16,
+          "total_rank_upper_without_negation": 17,
+          "total_rank_upper_with_negation": 18
+        },
+        {
+          "independent_linear_signs": 2,
+          "fixed_dimension": 20,
+          "toral_singular_max": 16,
+          "additional_polar_rank": 8,
+          "polar_pencil_dimension": 3,
+          "polar_pencil_max_rank": 8,
+          "toral_radical_additional_polar_rank": 0,
+          "radical_refined_kernel_bound": 16,
+          "kernel_rank_upper": 16,
+          "total_rank_upper_without_negation": 18,
+          "total_rank_upper_with_negation": 19
+        },
+        {
+          "independent_linear_signs": 3,
+          "fixed_dimension": 18,
+          "toral_singular_max": 16,
+          "additional_polar_rank": 8,
+          "polar_pencil_dimension": 4,
+          "polar_pencil_max_rank": 8,
+          "toral_radical_additional_polar_rank": 4,
+          "radical_refined_kernel_bound": 14,
+          "kernel_rank_upper": 14,
+          "total_rank_upper_without_negation": 17,
+          "total_rank_upper_with_negation": 18
+        },
+        {
+          "independent_linear_signs": 4,
+          "fixed_dimension": 17,
+          "toral_singular_max": 16,
+          "additional_polar_rank": 8,
+          "polar_pencil_dimension": 5,
+          "polar_pencil_max_rank": 8,
+          "toral_radical_additional_polar_rank": 6,
+          "radical_refined_kernel_bound": 13,
+          "kernel_rank_upper": 13,
+          "total_rank_upper_without_negation": 17,
+          "total_rank_upper_with_negation": 18
+        },
+        {
+          "independent_linear_signs": 5,
+          "fixed_dimension": 16,
+          "toral_singular_max": 16,
+          "additional_polar_rank": 8,
+          "polar_pencil_dimension": 5,
+          "polar_pencil_max_rank": 8,
+          "toral_radical_additional_polar_rank": 8,
+          "radical_refined_kernel_bound": 12,
+          "kernel_rank_upper": 12,
+          "total_rank_upper_without_negation": 17,
+          "total_rank_upper_with_negation": 18
+        }
+      ],
+      "other_maximal_singular_orbit": {
+        "fixed_dimension": 17,
+        "additional_polar_rank": 8,
+        "toral_polar_rank": 2,
+        "toral_radical_additional_polar_rank": 6,
+        "kernel_rank_upper": 13,
+        "total_rank_upper_with_negation": 19
+      }
+    },
+    {
+      "m": 7,
+      "c": 128,
+      "canonical_first_sign_has_trivial_lift_cocycle": true,
+      "profiles": [
+        {
+          "independent_linear_signs": 1,
+          "fixed_dimension": 96,
+          "toral_singular_max": 64,
+          "additional_polar_rank": 32,
+          "polar_pencil_dimension": 2,
+          "polar_pencil_max_rank": 64,
+          "toral_radical_additional_polar_rank": 0,
+          "radical_refined_kernel_bound": 64,
+          "kernel_rank_upper": 64,
+          "total_rank_upper_without_negation": 65,
+          "total_rank_upper_with_negation": 66
+        },
+        {
+          "independent_linear_signs": 2,
+          "fixed_dimension": 80,
+          "toral_singular_max": 64,
+          "additional_polar_rank": 32,
+          "polar_pencil_dimension": 3,
+          "polar_pencil_max_rank": 32,
+          "toral_radical_additional_polar_rank": 0,
+          "radical_refined_kernel_bound": 64,
+          "kernel_rank_upper": 64,
+          "total_rank_upper_without_negation": 66,
+          "total_rank_upper_with_negation": 67
+        },
+        {
+          "independent_linear_signs": 3,
+          "fixed_dimension": 72,
+          "toral_singular_max": 64,
+          "additional_polar_rank": 32,
+          "polar_pencil_dimension": 4,
+          "polar_pencil_max_rank": 32,
+          "toral_radical_additional_polar_rank": 16,
+          "radical_refined_kernel_bound": 56,
+          "kernel_rank_upper": 56,
+          "total_rank_upper_without_negation": 59,
+          "total_rank_upper_with_negation": 60
+        },
+        {
+          "independent_linear_signs": 4,
+          "fixed_dimension": 68,
+          "toral_singular_max": 64,
+          "additional_polar_rank": 32,
+          "polar_pencil_dimension": 5,
+          "polar_pencil_max_rank": 32,
+          "toral_radical_additional_polar_rank": 24,
+          "radical_refined_kernel_bound": 52,
+          "kernel_rank_upper": 52,
+          "total_rank_upper_without_negation": 56,
+          "total_rank_upper_with_negation": 57
+        },
+        {
+          "independent_linear_signs": 5,
+          "fixed_dimension": 66,
+          "toral_singular_max": 64,
+          "additional_polar_rank": 32,
+          "polar_pencil_dimension": 6,
+          "polar_pencil_max_rank": 32,
+          "toral_radical_additional_polar_rank": 28,
+          "radical_refined_kernel_bound": 50,
+          "kernel_rank_upper": 50,
+          "total_rank_upper_without_negation": 55,
+          "total_rank_upper_with_negation": 56
+        },
+        {
+          "independent_linear_signs": 6,
+          "fixed_dimension": 65,
+          "toral_singular_max": 64,
+          "additional_polar_rank": 32,
+          "polar_pencil_dimension": 7,
+          "polar_pencil_max_rank": 32,
+          "toral_radical_additional_polar_rank": 30,
+          "radical_refined_kernel_bound": 49,
+          "kernel_rank_upper": 49,
+          "total_rank_upper_without_negation": 55,
+          "total_rank_upper_with_negation": 56
+        },
+        {
+          "independent_linear_signs": 7,
+          "fixed_dimension": 64,
+          "toral_singular_max": 64,
+          "additional_polar_rank": 32,
+          "polar_pencil_dimension": 7,
+          "polar_pencil_max_rank": 32,
+          "toral_radical_additional_polar_rank": 32,
+          "radical_refined_kernel_bound": 48,
+          "kernel_rank_upper": 48,
+          "total_rank_upper_without_negation": 55,
+          "total_rank_upper_with_negation": 56
+        }
+      ],
+      "other_maximal_singular_orbit": {
+        "fixed_dimension": 65,
+        "additional_polar_rank": 32,
+        "toral_polar_rank": 2,
+        "toral_radical_additional_polar_rank": 30,
+        "kernel_rank_upper": 49,
+        "total_rank_upper_with_negation": 57
+      }
+    }
+  ],
+  "limitation": "Bounds for displayed sign projections. Extension to conjugate extraspecial projections uses the orthogonal group conjugacy argument in the report."
+}

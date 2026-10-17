@@ -1,0 +1,591 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Co}{\mathrm{Co}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Arf}{\operatorname{Arf}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\input{results/witness_data.tex}
+\title{K4: Independent adversarial audit of the Monster 2-rank computation}
+\author{Independent Golay--Leech and extraspecial-group calculation}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Verdict: CONFIRMED.}
+The independent computation gives
+\[
+ \boxed{\max_{A\leq\Co_1\text{ elementary abelian}}
+       \bigl(1+\rk A+w((\Lambda/2\Lambda)^A)\bigr)=15.}
+\]
+An independent lifting argument and explicit finite calculation give an
+elementary abelian subgroup of order $2^{15}$ in $2^{1+24}_+.\Co_1$.
+Consequently, using the standard Monster-centralizer structure,
+\(\boxed{m_2(M)=15}\).
+No \texttt{mmgroup} package, K1 script, K1 representation matrix, saved
+K1 permutation, or K1 witness was used in these calculations.
+Only the permitted GAP installation was reused. The supplied report and
+JSON summaries were read as claims to audit.
+
+This is a computer-assisted result, with the structural facts and software
+dependencies stated below. It is not a claim of literature priority or a
+new independent audit of the VOA anomaly assertions in the supplied report.
+
+\section{Adversarial findings and logical audit}
+
+\subsection{Reduction to the \texorpdfstring{$2B$}{2B} centralizer}
+The ATLAS orders give
+\[
+ |M|_2=2^{46},\qquad |\Co_1|_2=2^{21},\qquad |M_{24}|_2=2^{10}.
+\]
+For $z\in2B$, the standard structure is
+\[
+ G=C_M(z)=Q.\Co_1,\qquad Q=2_+^{1+24},\quad Z(Q)=\langle z\rangle.
+\]
+Thus $|G|_2=2^{25+21}=2^{46}$, so a Sylow subgroup of $G$ is
+a Sylow subgroup of $M$. Every elementary abelian $E\leq M$ is contained
+in a Sylow subgroup, which can be conjugated into $G$.
+\emph{After this conjugation}, $z$ centralizes $E$, and
+$\langle E,z\rangle$ is elementary abelian. Its rank is either $\rk E$
+or $\rk E+1$. The order of these operations matters: an arbitrary
+prescribed $2B$ element need not centralize the original $E$.
+This part of the supplied proof is correct.
+
+Assume now $z\in E\leq G$, and put
+\[
+ V=Q/\langle z\rangle,\quad A=EQ/Q,\quad
+ W=(E\cap Q)/\langle z\rangle.
+\]
+The squaring map on $Q$ defines $q:V\to\F$, and its polar form is the
+commutator form. Every element of $E\cap Q$ squares to one, so $W$ is
+totally singular. Every element of $E$ centralizes $E\cap Q$, so the
+image $A$ fixes $W$ pointwise. This action is well defined because inner
+automorphisms of $Q$ act trivially on $Q/Z(Q)$. The exact sequence with
+kernel $E\cap Q$ gives
+\begin{equation}\label{eq:bound}
+ \rk E=1+\dim W+\rk A\leq1+w(V^A)+\rk A.
+\end{equation}
+There is no lifting assumption in this upper bound.
+
+The identification of the outer $\Co_1$ action on $V$ with its action
+on $\Lambda/2\Lambda$ is correct. It is explicitly used in
+Holmes--Wilson \cite[Section 2.1, pp.~3--4 of the archived preprint]{HW},
+well before \texttt{mmgroup}; see also \cite[Section 2.4]{DLP}.
+The lattice form is
+\begin{equation}\label{eq:q}
+ q(\lambda+2\Lambda)=\frac{(\lambda,\lambda)}2\pmod2.
+\end{equation}
+It is well defined since replacing $\lambda$ by $\lambda+2\mu$ changes
+the expression by $2(\lambda,\mu)+2(\mu,\mu)$. It is the invariant
+quadratic refinement of the extraspecial commutator form. The independent
+ATLAS calculation below finds a one-dimensional invariant quadratic-form
+space on this module. Thus the nonzero extraspecial and lattice forms
+agree under the known module identification. In particular,
+the assertion in the \emph{task statement} that standard Leech type-2
+vectors have $q=1$ is incorrect: their norm is 4, so $q=0$.
+Types 2, 3, and 4 have values $0,1,0$, respectively.
+The supplied K1 report defines $q$ by extraspecial squares and does not
+make this erroneous type-2 assertion. This correction does not refute K1.
+
+\subsection{Full Conway Sylow and extension parameters}
+The monomial subgroup $D:M_{24}$, where $D=C/\langle\mathbf1\rangle
+\cong2^{11}$ for the extended binary Golay code $C$, has odd index
+\[
+ [\Co_1:D:M_{24}]=8\,292\,375.
+\]
+Consequently $P=D:S$ with $S\in\operatorname{Syl}_2(M_{24})$ has order
+$2^{21}$ and is a full Conway Sylow subgroup. The action constructed
+below verifies this model directly, including faithfulness and the
+semidirect-product relations.
+
+For elementary abelian $A\leq D:S$, its projection $B\leq S$ is
+elementary abelian, and $U=A\cap D\leq D^B$.
+As a vector space $A$ has a complement to $U$. This complement projects
+isomorphically onto $B$, hence is the graph of a cocycle $f:B\to D$.
+For a basis $b_1,\ldots,b_b$ of $B$, writing $v_i=f(b_i)$, the necessary
+and sufficient equations are
+\begin{equation}\label{eq:cocycles}
+ (1+b_i)v_i=0,\qquad
+ (1+b_j)v_i+(1+b_i)v_j=0\quad(i<j).
+\end{equation}
+They impose precisely the order-two and commuting relations in a
+presentation of $B$. A change of complement adds a member of
+$\operatorname{Hom}(B,U)$; conjugation by $D$ adds a coboundary.
+Therefore
+\begin{equation}\label{eq:parameters}
+ B,\quad U\leq D^B,\quad
+ Z^1(B,D)/(B^1(B,D)+\operatorname{Hom}(B,U))
+\end{equation}
+is a complete covering. The two subspaces in the denominator really
+are contained in $Z^1(B,D)$, since $B$ acts trivially on $U$.
+The quotient need not yield distinct $P$- or $\Co_1$-conjugacy classes.
+K1 makes the appropriate covering claim; its parameterization is sound.
+
+\subsection{Witt formula and two reporting pitfalls}
+Suppose the polar form on a space $F$ has rank $2h$ and radical of
+dimension $d$. The maximal totally singular dimension is
+\begin{equation}\label{eq:witt}
+ w(F)=\begin{cases}
+ h+d-\Arf(q_{\rm nd}),&q|_{\rm rad}=0,\\
+ h+d-1,&q|_{\rm rad}\ne0.
+ \end{cases}
+\end{equation}
+In the first case the radical contributes $d$ dimensions and the
+nonsingular quotient contributes $h-\Arf$. In the second case its
+singular kernel has dimension $d-1$. A radical vector of value one
+can correct the quadratic values on a polar-isotropic $h$-space,
+giving $h+d-1$. A polar-isotropic space of dimension $h+d$ would contain
+the whole radical and cannot be totally singular. This proves both
+the lower and upper bounds in the second case. K1's formula is correct.
+
+The suggested shortcut in the task, restricting to maximal elementary
+abelian groups by monotonicity, is \emph{not valid}. In our sign coordinates,
+\[
+ 0<\langle\AuditSignFirst\rangle<\langle\AuditSignFirst,\AuditSignSecond\rangle
+ <\langle\AuditSignFirst,\AuditSignSecond,\AuditDodecad\rangle
+\]
+has successive values of $1+\rk A+w(V^A)$ equal to
+\[
+ 13,\quad14,\quad15,\quad13.
+\]
+The indices denote sign matrices in \path{results/leech_model.json},
+not permutations. In particular the function is monotone in neither
+direction. Our enumeration never uses this shortcut; neither does K1's
+stated full covering.
+
+Finally, K1's printed histogram is a histogram of the bounds its code
+used: many entries use $\dim V^A$ in place of $w(V^A)$.
+It should not be called an exact histogram of
+$1+\rk A+w(V^A)$. Such overestimates are safe for its upper bound.
+Our histograms below use the exact Witt index in every case.
+
+\section{Independent representations and quadratic form}
+
+\subsection{Golay and Leech construction}
+GAP's built-in \texttt{MathieuGroup(24)} supplies a permutation group of
+order $244\,823\,040$; no saved K1 permutation is read. An involution
+moving 16 points in its Sylow subgroup fixes an octad. Its orbit under
+$M_{24}$ has size 759. The binary span of these octads is 12-dimensional,
+self-dual, and has weight enumerator
+\[
+ 1+759x^8+2576x^{12}+759x^{16}+x^{24}.
+\]
+These assertions are computed and checked.
+
+In coordinates $x/\sqrt8$, the Leech lattice is generated over $\mathbb Z$
+by $4D_{24}$, the vectors $2c$ for a Golay basis, and
+$(-3,1,\ldots,1)$. Equivalently its integer vectors satisfy
+\[
+ x_i\equiv m\pmod2,\qquad
+ ((x_i-m)/2\bmod2)_{i=1}^{24}\in C,\qquad
+ \sum_i x_i\equiv4m\pmod8.
+\]
+An integer Hermite normal form gives a row basis $L$ with
+$|\det L|=2^{36}$. Its Gram matrix is
+\[
+ J=LL^{\mathsf T}/8,
+\]
+which is integral, even, and has determinant one. The defining conditions
+exclude vectors of norm two: the even case uses the Golay minimum weight
+8 or the minimum norm of $D_{24}$; an odd vector with all entries $\pm1$
+fails the sum congruence. Thus this is the standard rootless even
+unimodular Leech lattice. We compute \eqref{eq:q} as
+\[
+ q(v)=\sum_i (J_{ii}/2)v_i+\sum_{i<j}J_{ij}v_iv_j\pmod2.
+\]
+Its polar form has rank 24 and its Arf invariant is zero.
+
+For each Golay sign and each Mathieu Sylow permutation we transform
+the integer lattice basis first, then convert back to lattice
+coordinates, then reduce modulo 2. Reducing coordinate sign matrices
+modulo 2 \emph{before} this basis conversion would incorrectly make
+all signs trivial. All resulting integer matrices preserve $J$ exactly.
+The 2,048 sign matrices and 1,024 permutation matrices are distinct,
+and their intersection is the identity. The verification additionally
+checks 22,528 sign multiplication laws, 10,240 permutation multiplication
+laws, and 11,264 sign-conjugation laws. Hence the model is a faithful
+$D:S$ of order $2^{21}$; $S$ itself is not elementary abelian.
+
+The explicit lattice basis, Gram matrix, signs, permutations, and
+11-dimensional sign-module actions are in
+\path{results/leech_model.json}; the independent permutation and octad
+data are in \path{results/mathieu.json}.
+
+\subsection{Full ATLAS generators}
+We also downloaded the full standard generators
+\texttt{2Co1G1-Zr24B0} and \texttt{Co1G1-f2r24B0} directly from the
+ATLAS \cite{Atlas}. Thus full $\Co_0$ integer and $\Co_1$ binary
+representations are available independently of the monomial construction.
+For the integer generators, a proposed invariant Gram matrix is recovered
+and then certified by exact integer equations, determinant one, even
+diagonal, and positive principal minors. Its reduction gives the same
+quadratic-space type, and the standard-generator orders modulo 2 are
+$2,3,40,6$ for $a,b,ab,abab^2$.
+The proposal uses floating-point SVD; the certificate does not.
+The subgroup search uses the separate Golay construction, so no numerical
+basis identification between these two models is assumed. In both ATLAS
+binary models, exact linear equations show that the space of invariant
+quadratic forms is one-dimensional, confirming uniqueness of the
+nonzero invariant quadratic form.
+See \path{scripts/atlas_model.py} and \path{results/atlas_model.json}.
+
+\section{Complete enumeration and exact results}
+
+\subsection{Mixed images}
+GAP's \texttt{SubgroupsSolvableGroup} computes \emph{all} subgroup
+classes of the order-1,024 Mathieu Sylow, after conversion to a pc group.
+We then explicitly filter for elementary abelian groups. The resulting
+752 classes, weighted by their Sylow conjugacy-class sizes, give
+\begin{center}
+\begin{tabular}{c|rrrrrrr}
+rank&0&1&2&3&4&5&6\\\hline
+actual subgroups&1&191&2091&3643&1449&130&2
+\end{tabular}
+\end{center}
+Their sum is 7,507. We use all 751 nontrivial $B$ classes and perform
+no fusion under $M_{24}$. Independent binary equations
+\eqref{eq:cocycles} construct the cocycle spaces. Every $U\leq D^B$ is
+enumerated by a unique reduced-echelon basis, and a basis of the
+quotient in \eqref{eq:parameters} is constructed by reduction modulo
+its denominator. This gives
+\[
+ 499\,961\ (B,U)\text{ pairs},\qquad
+ 2\,040\,404\text{ cocycle parameters}.
+\]
+For dimensions zero through seven, our subspace enumerator gives
+\[
+ 1,\quad2,\quad5,\quad16,\quad67,\quad374,\quad2825,\quad29212.
+\]
+Every resulting fixed space is evaluated exactly by the C++ program.
+
+\begin{center}
+\begin{tabular}{r|r}
+\toprule
+$1+\rk A+w(V^A)$&mixed covering multiplicity\\\midrule
+7&83\\8&6,916\\9&67,704\\10&310,194\\11&475,513\\
+12&218,997\\13&958,852\\14&2,072\\15&73\\\bottomrule
+\end{tabular}
+\end{center}
+These are covering multiplicities, \emph{not} $\Co_1$ conjugacy-class
+counts or counts of all actual subgroups of $P$.
+All maximizers in this covering have totally singular fixed spaces:
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$\rk A$&$\dim V^A=w(V^A)$&bound&multiplicity\\\midrule
+2&12&15&28\\5&9&15&20\\8&6&15&25\\\bottomrule
+\end{tabular}
+\end{center}
+\path{results/mixed_maximizers.jsonl} records all 73 representatives,
+including $U$, graph generators, fixed bases, and quadratic profiles.
+They form a complete list of maximizing mixed \emph{parameters};
+no assertion that these are 73 distinct conjugacy classes is made.
+
+\subsection{All pure sign images: exact counts without billions of iterations}
+Let $H$ be the image of $4D_{24}$ in $V$. It is a totally singular
+12-space. The computation verifies a line $\langle e\rangle\leq H$
+and an injective linear map $a\mapsto\ell_a$ such that
+\[
+ a(h)=h+\ell_a(h)e,\qquad \dim H^U=12-\dim U
+ \quad(U\leq D).
+\]
+The two $M_{24}$ orbits on nonzero signs have sizes 759 and 1,288,
+corresponding to octads modulo complements and dodecads modulo complements.
+These orbits are obtained directly by orbit enumeration on the code.
+
+Fix one representative of each orbit and test every other nonzero sign.
+For the octad representative there are 1,736 partners with
+$(\dim V^{\langle a,b\rangle},w)=(10,10)$, 280 with $(12,10)$,
+and 30 with $(12,12)$. For the dodecad representative all 2,046
+partners have $(10,10)$. Thus every plane has fixed-space image in
+$V/H$ of dimension at most two. For every $r$-space $U\leq D$, $r\geq2$,
+\[
+ \dim V^U\leq(12-r)+2,\qquad1+r+w(V^U)\leq15.
+\]
+Ranks zero and one are bounded by 13 and 14 using the ambient Witt
+index 12.
+
+More precisely, if $U$ contains a dodecad and $r\geq2$, choose a plane
+$T\leq U$ containing that dodecad. The computed equality
+$V^T=H^T$ implies $V^U=H^U$, so its bound is exactly 13.
+A dodecad line also has bound 13: its fixed space is a 12-dimensional
+polar radical on which $q$ is a nonzero linear form, hence $w=11$.
+All these subspaces can therefore be counted using Gaussian binomials.
+
+It remains to enumerate subspaces every nonzero word of which is an
+octad sign. A separate C++ backtracking search gives each one a unique
+reduced-echelon basis and checks every newly adjoined coset. The counts
+by dimension $0,1,\ldots,5$ are
+\[
+ 1,\ 759,\ 39215,\ 117645,\ 25300,\ 759;
+\]
+there are none in higher dimension. Their exact fixed-space profiles are
+retained in \path{results/pure_octad_profiles.csv}.
+Combining them with the Gaussian counts covers \emph{every actual}
+subgroup of $D$ once, giving
+\begin{center}
+\begin{tabular}{r|r}
+\toprule
+bound&number of actual sign subgroups\\\midrule
+13&8,933,445,481\\14&39,468\\15&3,795\\\midrule
+total&8,933,488,744\\\bottomrule
+\end{tabular}
+\end{center}
+The 3,795 maximizers are precisely the rank-two sign planes whose three
+nonzero vectors correspond to a partition into three disjoint octads.
+All are recorded in \path{results/pure_sign_maximizers.jsonl}.
+
+\subsection{Combined covering and verification}
+Adding the actual sign-subgroup counts to the mixed covering gives
+the following explicitly defined complete covering histogram:
+\begin{center}
+\begin{tabular}{r|r}
+\toprule
+bound&covering multiplicity\\\midrule
+7&83\\8&6,916\\9&67,704\\10&310,194\\11&475,513\\
+12&218,997\\13&8,934,404,333\\14&41,540\\15&3,868\\\bottomrule
+\end{tabular}
+\end{center}
+The total is 8,935,529,148. This combines two different, stated counting
+conventions and must not be interpreted as a conjugacy-class histogram.
+Every maximizing elementary subgroup of $\Co_1$ is conjugate to a
+representative in the two maximizing files. In particular the possible
+ranks of a maximizing image are exactly $2,5,8$.
+
+The independent Python verifier checks every one of the 3,868 maximizing
+entries, the elementary relations of its generators, and its fixed
+space. It also checks 4,846 additional mixed parameters, including a
+representative for every nontrivial $B$ class and a deterministic random
+sample of 4,096 records. For these checks it enumerates $q$ on the
+fixed space directly, rather than using the C++ Witt routine. If $n$ is
+the dimension, $d$ the polar radical dimension, and
+$s=\sum_{v\in F}(-1)^{q(v)}$, it obtains
+\[
+ w=(n+d)/2-1\ (s=0),\qquad
+ w=(n+d)/2-\mathbf1_{s<0}\ (s\ne0).
+\]
+All checks pass. This verifier is explicitly a full extremizer check
+and a further sample; it is not advertised as a second complete mixed scan.
+
+\section{An independent, valid rank-fifteen lift}\label{sec:lift}
+
+A fixed totally singular space alone does not prove a lift. We construct
+the needed lift and account for the central-extension ambiguity.
+This does not assume $Q.\Co_1$ splits.
+
+\subsection{Explicit commuting operators}
+In the coordinates above choose signs \AuditSignFirst{} and \AuditSignSecond{},
+arising from the octad trio
+\begin{align*}
+ O_1&=\{\AuditOctadOne\},\\
+ O_2&=\{\AuditOctadTwo\},\\
+ O_3&=\{\AuditOctadThree\}.
+\end{align*}
+Their fixed space $W$ is totally singular of dimension 12.
+The script constructs a basis $w_0,\ldots,w_{11}$ and a totally
+singular dual basis $x_0,\ldots,x_{11}$ with
+$b(w_i,x_j)=\delta_{ij}$. Both bases, expressed in the original lattice
+coordinates, are saved in \path{results/lower_bound.json}.
+Since each sign $a_k$ fixes $W$ pointwise, its action is
+\[
+ x_i\longmapsto x_i+\sum_j C^{(k)}_{ij}w_j.
+\]
+Preservation of $q$ makes each $C^{(k)}$ symmetric with zero diagonal.
+The computed rows, encoded as $\sum_j C_{ij}2^j$, are
+\begin{align*}
+ C^{(1)}:&\quad\AuditCOne;\\
+ C^{(2)}:&\quad\AuditCTwo.
+\end{align*}
+On the real vector space with basis $e_t$, $t\in\F^{12}$, define
+\[
+ Z_i e_t=(-1)^{t_i}e_t,\quad X_i e_t=e_{t+e_i},\quad
+ T_k e_t=(-1)^{f_k(t)}e_t,\qquad
+ f_k(t)=\sum_{i<j} C^{(k)}_{ij}t_it_j.
+\]
+The matrices $\langle-I,Z_i,X_i\rangle$ form the extraspecial group
+$Q_0=2_+^{1+24}$. Moreover $T_k$ fixes every $Z_i$ and conjugates
+$X_i$ to $X_i\prod_j Z_j^{C^{(k)}_{ij}}$, so its induced outer action
+on $Q_0/Z(Q_0)$ is exactly $a_k$.
+Consequently
+\[
+ E_0=\langle-I,Z_0,\ldots,Z_{11},T_1,T_2\rangle
+\]
+is elementary abelian. The 15 Boolean phase polynomials are linearly
+independent, so $|E_0|=2^{15}$. The script additionally enumerates all
+32,768 distinct diagonal-sign patterns and checks all translation
+conjugation identities on all 4,096 basis vectors. Squares and
+commutators are trivial because every generator is diagonal with entries
+$\pm1$. Its intersection with $Q_0$ has rank 13 and its Conway image
+has rank two.
+
+\subsection{Why these operators give a subgroup of the Monster extension}
+Let $\mathcal N$ be the normalizer of the standard real extraspecial
+$Q_0$ in $O(4096,\mathbb R)$. The faithful irreducible real
+representation of $Q_0$ is unique and has scalar commutant $\mathbb R$.
+Every automorphism of $Q_0$ is implemented by an orthogonal intertwiner,
+unique up to sign. Also $\Aut(Q_0)\to O^+_{24}(2)$ is onto with kernel
+the inner automorphisms. Hence
+\[
+ 1\longrightarrow Q_0\longrightarrow\mathcal N
+ \longrightarrow O^+_{24}(2)\longrightarrow1.
+\]
+Take the inverse image $\mathcal C$ of the given $\Co_1$ in this
+normalizer. It and the actual Monster centralizer $G$ induce the same
+outer action on the same extraspecial kernel.
+
+For completeness, extensions with a fixed outer action on $Q_0$ form,
+when nonempty, a torsor for $H^2(\Co_1,Z(Q_0))$. Indeed choose sections
+in two extensions and adjust them by kernel elements so their
+conjugation actions on $Q_0$ coincide. Their factor sets then differ
+by a central 2-cocycle; changing sections changes that cocycle by a
+coboundary. This is the only ambiguity relevant here.
+Since $\Co_1$ is perfect with Schur multiplier $C_2$ \cite{Atlas},
+\[
+ H^2(\Co_1,C_2)\cong C_2,
+\]
+and its nonzero element is the Schur cover $\Co_0\to\Co_1$.
+
+The restriction of this cover to our sign plane $A$ splits. The
+coordinate sign changes for the two chosen Golay words are commuting
+involutions in $\Co_0$; their span does not contain the all-one sign
+$-I$. They therefore form an actual subgroup $\widetilde A\cong A$
+mapping isomorphically onto $A$. This independence is checked in
+\path{results/lower_bound.json}. In fact the cover splits on the whole
+abstract sign group $D$, by choosing any complement to the all-one word
+in the Golay code.
+
+Thus the difference class between $\mathcal C$ and $G$ restricts to zero
+on $A$, whichever of the two classes it is. Their inverse images of $A$
+are equivalent extensions of $Q_0$ by $A$. The explicitly constructed
+$E_0$ therefore embeds in the actual Monster centralizer.
+This is the required valid lifting step, rather than an inference from
+the fixed-space bound alone. No K1 Monster-word witness was needed.
+
+\begin{theorem}
+The computation and lifting argument establish $m_2(M)=15$.
+\end{theorem}
+\begin{proof}
+The complete Conway covering gives an upper bound of 15 in
+\eqref{eq:bound} for every elementary Monster subgroup after adjoining
+the central $2B$ involution. Section~\ref{sec:lift} supplies a subgroup
+of rank 15. Both bounds agree.
+\end{proof}
+
+\section{Literature search and its limits}
+The source archive records fresh ATLAS downloads, arXiv API searches,
+Crossref metadata, retrieved papers, and unavailable-source responses.
+The searches included \emph{Monster 2-rank}, \emph{Monster elementary
+abelian}, \emph{Monster 2-local}, Meierfrankenfeld, and Wilson.
+No accessible source examined here states a conflicting exact value of
+$m_2(M)$, and no published exact determination was located. This bounded
+search is not a proof that no such theorem exists.
+
+In particular:
+\begin{itemize}
+\item Wilson's 2017 survey \cite[Section 2.2]{Wilson} discusses local
+enumeration and the Meierfrankenfeld--Shpectorov work. It does not give
+an exact Monster 2-rank in the inspected text.
+\item Pisani's 2025 paper \cite[Remark 2.2, p.~3]{Pisani} explicitly
+constructs a normal elementary abelian subgroup of order $2^{15}$ in
+$2^{5+10+20}.(S_3\times L_5(2))$. This is a lower-bound statement in a
+public preprint, not an upper bound on all elementary subgroups. Its software
+uses \texttt{mmgroup}, but no software or data from it is used here.
+\item The recent maximal-subgroup classification and construction
+papers \cite{DLP,MaxConstruct}, and the character-table verification
+\cite{CharTable}, were searched for 2-rank assertions and their
+elementary-subgroup passages inspected. No exact-rank theorem was found.
+\item The Meierfrankenfeld--Shpectorov work is now a Cambridge book
+chapter, pp.~200--245. Its DOI is \path{10.1017/9781009338073.005}. The
+publisher metadata gives print year 2023 and online date January 2024.
+Only metadata/access pages were retrieved; the old MSU preprints
+returned a web-security page. The reported Lemma 6.11 was therefore
+\emph{not independently reread} in this audit and is not a dependency
+of our lower bound.
+\item Wilson's book page was located, but its linked old draft PDFs
+returned HTTP 404. No claim to have checked the full book is made.
+The GLS interval ``13 to 22'' is the supplied task's source statement;
+we do not treat it as an exact theorem or independently reauthenticate
+the GLS scan here.
+\end{itemize}
+In view of these access limitations, no novelty or priority claim is made.
+
+\section{Reproducibility, evidence, and dependencies}
+All testing is performed after
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/reproduce.py
+\end{verbatim}
+The script regenerates the permutation data, lattice, parameter file,
+exact scans, lower-bound witness, and verification data. Downloaded
+ATLAS files are cached, so the mathematical reproduction need not use
+the network. The dependencies are GAP 4.14.0, Python with NumPy/SymPy/SciPy,
+and a C++17 compiler. The mathematical dependencies are the standard
+Monster $2B$ centralizer and its Leech-module action, the monomial
+Conway subgroup, the known orders, and the Schur multiplier of $\Co_1$.
+The lifting section spells out how the last fact is used.
+
+\begingroup\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{.46\linewidth}>{\raggedright\arraybackslash}p{.47\linewidth}}
+\toprule
+File(s), relative to this directory&Purpose\\\midrule
+\endhead
+\path{scripts/export_mathieu.g}&GAP subgroup classes and independent octad/permutation data.\\
+\path{scripts/build_leech.py}, \path{scripts/binary.py}&Exact lattice construction and binary quadratic algebra.\\
+\path{scripts/prepare_search.py}, \path{scripts/evaluate.cpp}&Complete mixed parameters and exact Witt scan.\\
+\path{scripts/audit_signs.py}, \path{scripts/pure_signs.cpp}&Flag/plane certificate and all octad-only sign subspaces.\\
+\path{scripts/aggregate.py}&Exact sign counts and explicitly scoped combined histogram.\\
+\path{scripts/atlas_model.py}&Full independently downloaded ATLAS representations.\\
+\path{scripts/lower_bound.py}&Explicit Clifford witness and checks for the valid transfer argument.\\
+\path{scripts/verify.py}&Independent direct-value Witt and group-action verification.\\
+\path{results/mixed_scan.json}, \path{results/pure_sign_scan.json}, \path{results/combined_scan.json}&Exact histograms and maximum.\\
+\path{results/mixed_maximizers.jsonl}, \path{results/pure_sign_maximizers.jsonl}&Complete extremizing covering representatives.\\
+\path{results/lower_bound.json}, \path{results/verification.json}&Rank-15 witness and verification counts.\\
+\path{results/sources/}, \path{results/literature.json}, \path{results/manifest.json}&Source archive, access limitations, and reproducibility hashes.\\
+\bottomrule
+\end{longtable}
+\endgroup
+
+No uncomputed lifting obstruction is being silently ignored: the upper
+bound needs no lifts, while the lower bound has its own extension
+comparison. No unproved monotonicity is used. No covering count is
+represented as a conjugacy-class count.
+
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Atlas} R.~A.~Wilson et al., \emph{ATLAS of Finite Group
+Representations}, Monster, $\Co_1$, and $M_{24}$ pages and standard matrices.
+\url{https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/Co1/};
+\url{https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/M/};
+\url{https://brauer.maths.qmul.ac.uk/Atlas/v3/spor/M24/}.
+\bibitem{HW} P.~E.~Holmes and R.~A.~Wilson,
+\emph{A new computer construction of the Monster using 2-local subgroups},
+J. London Math. Soc. 67 (2003), 349--364.
+\url{https://webspace.maths.qmul.ac.uk/r.a.wilson/pubs_files/monp.pdf}.
+\bibitem{Wilson} R.~A.~Wilson, \emph{Maximal subgroups of sporadic groups},
+Contemp. Math. 694 (2017), 57--72.
+\url{https://arxiv.org/abs/1701.02095}.
+\bibitem{Pisani} A.~Pisani, \emph{Computing the Character Table of a
+2-local Maximal Subgroup of the Monster}, 2025, Remark 2.2.
+\url{https://arxiv.org/abs/2503.15857}.
+\bibitem{DLP} H.~Dietrich, M.~Lee and T.~Popiel,
+\emph{The maximal subgroups of the Monster}, Adv. Math. (2025),
+article 110214; arXiv version inspected.
+\url{https://arxiv.org/abs/2304.14646}.
+\bibitem{MaxConstruct} H.~Dietrich, M.~Lee, A.~Pisani and T.~Popiel,
+\emph{Explicit construction of the maximal
+subgroups of the Monster}, 2024.
+\url{https://arxiv.org/abs/2411.12230}.
+\bibitem{CharTable} T.~Breuer, K.~Magaard and R.~A.~Wilson,
+\emph{Verification of the conjugacy classes and
+ordinary character table of the Monster}, 2024.
+\url{https://arxiv.org/abs/2412.12182}.
+\end{thebibliography}
+\end{document}

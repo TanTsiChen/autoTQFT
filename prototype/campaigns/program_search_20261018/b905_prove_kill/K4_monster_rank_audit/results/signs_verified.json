@@ -1,0 +1,86 @@
+{
+  "H_basis": [
+    2048,
+    1024,
+    512,
+    256,
+    128,
+    64,
+    32,
+    16,
+    8,
+    4,
+    2,
+    1
+  ],
+  "central_line": 1,
+  "H_description": "image of 4 D24 in Lambda/2 Lambda",
+  "action_on_H": "h -> h + ell_a(h) z; a -> ell_a injective linear",
+  "H_fixed_formula": "12-rank(U)",
+  "sign_orbits": [
+    759,
+    1288
+  ],
+  "plane_checks": [
+    {
+      "first_sign": 1,
+      "single": {
+        "dimension": 16,
+        "polar_rank": 8,
+        "radical_dimension": 8,
+        "radical_nonsingular": false,
+        "arf": 0,
+        "w": 12
+      },
+      "plane_profiles": [
+        {
+          "dimension": 10,
+          "polar_rank": 0,
+          "radical_nonsingular": 0,
+          "w": 10,
+          "count": 1736,
+          "second_example": 10
+        },
+        {
+          "dimension": 12,
+          "polar_rank": 0,
+          "radical_nonsingular": 0,
+          "w": 12,
+          "count": 30,
+          "second_example": 108
+        },
+        {
+          "dimension": 12,
+          "polar_rank": 4,
+          "radical_nonsingular": 0,
+          "w": 10,
+          "count": 280,
+          "second_example": 2
+        }
+      ]
+    },
+    {
+      "first_sign": 10,
+      "single": {
+        "dimension": 12,
+        "polar_rank": 0,
+        "radical_dimension": 12,
+        "radical_nonsingular": true,
+        "arf": 0,
+        "w": 11
+      },
+      "plane_profiles": [
+        {
+          "dimension": 10,
+          "polar_rank": 0,
+          "radical_nonsingular": 0,
+          "w": 10,
+          "count": 2046,
+          "second_example": 1
+        }
+      ]
+    }
+  ],
+  "all_signs_upper_bound": 15,
+  "dodecad_subspace_formula": "rank>=2: V^U=H^U, w=12-rank(U), bound=13"
+}

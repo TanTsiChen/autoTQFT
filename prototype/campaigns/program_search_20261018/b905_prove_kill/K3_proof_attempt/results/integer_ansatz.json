@@ -1,0 +1,358 @@
+{
+  "interpretation": "Exact feasible points are formal full-character data, NOT VOAs. Numerical infeasibility is only for the stated symmetry ansatz.",
+  "records": [
+    {
+      "partition": [
+        5,
+        5
+      ],
+      "c": 16,
+      "n": 10,
+      "orbit_count": 9,
+      "status": 0,
+      "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "elapsed_seconds": 0.006,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only",
+      "exact_feasible": true,
+      "orbits": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "point": [
+        0,
+        8,
+        1,
+        8,
+        0,
+        0,
+        1,
+        0,
+        1
+      ],
+      "vacuum_weight_one": 0,
+      "orbit_sizes": [
+        "1",
+        "527",
+        "496",
+        "527",
+        "277729",
+        "261392",
+        "496",
+        "261392",
+        "246016"
+      ],
+      "all_order_integral_positive_formal_characters": true,
+      "all_order_reason": "c=16 Fourier criterion and positive eta-quotient decomposition, proved in K3_REPORT.tex"
+    },
+    {
+      "partition": [
+        5,
+        6
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 9,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.001,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        1,
+        5,
+        5
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.001,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        2,
+        4,
+        5
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.007,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        3,
+        4,
+        4
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.0,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        3,
+        3,
+        5
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.0,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        2,
+        3,
+        6
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.0,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        1,
+        1,
+        4,
+        5
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 81,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.001,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        1,
+        2,
+        4,
+        4
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 81,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.001,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        1,
+        3,
+        3,
+        4
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 81,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.002,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        2,
+        2,
+        3,
+        4
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 81,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.004,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        2,
+        3,
+        3,
+        3
+      ],
+      "c": 16,
+      "n": 11,
+      "orbit_count": 81,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.004,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        1,
+        5,
+        6
+      ],
+      "c": 16,
+      "n": 12,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.001,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        2,
+        5,
+        5
+      ],
+      "c": 16,
+      "n": 12,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.0,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        4,
+        4,
+        4
+      ],
+      "c": 16,
+      "n": 12,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.0,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        3,
+        4,
+        5
+      ],
+      "c": 16,
+      "n": 12,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.0,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        1,
+        1,
+        5,
+        5
+      ],
+      "c": 16,
+      "n": 12,
+      "orbit_count": 81,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.001,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        1,
+        6,
+        6
+      ],
+      "c": 16,
+      "n": 13,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.001,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    },
+    {
+      "partition": [
+        3,
+        5,
+        5
+      ],
+      "c": 16,
+      "n": 13,
+      "orbit_count": 27,
+      "status": 2,
+      "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+      "elapsed_seconds": 0.0,
+      "global_nonexistence_claim": false,
+      "scope": "Product-orthogonal invariant integer characters only"
+    }
+  ]
+}

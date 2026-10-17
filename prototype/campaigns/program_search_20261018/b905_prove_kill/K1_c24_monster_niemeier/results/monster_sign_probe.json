@@ -1,0 +1,259 @@
+[
+  {
+    "rank_A": 0,
+    "sample_count": 40,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 24,
+      "polar_rank": 24,
+      "radical_dimension": 0,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 12,
+      "bound": 13,
+      "A_basis": []
+    }
+  },
+  {
+    "rank_A": 1,
+    "sample_count": 40,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 16,
+      "polar_rank": 8,
+      "radical_dimension": 8,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 12,
+      "bound": 14,
+      "A_basis": [
+        709
+      ]
+    }
+  },
+  {
+    "rank_A": 2,
+    "sample_count": 40,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 10,
+      "polar_rank": 0,
+      "radical_dimension": 10,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 10,
+      "bound": 13,
+      "A_basis": [
+        1904,
+        128
+      ]
+    }
+  },
+  {
+    "rank_A": 3,
+    "sample_count": 40,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 9,
+      "polar_rank": 0,
+      "radical_dimension": 9,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 9,
+      "bound": 13,
+      "A_basis": [
+        1460,
+        957,
+        110
+      ]
+    }
+  },
+  {
+    "rank_A": 4,
+    "sample_count": 40,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 8,
+      "polar_rank": 0,
+      "radical_dimension": 8,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 8,
+      "bound": 13,
+      "A_basis": [
+        1057,
+        788,
+        184,
+        110
+      ]
+    }
+  },
+  {
+    "rank_A": 5,
+    "sample_count": 40,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 7,
+      "polar_rank": 0,
+      "radical_dimension": 7,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 7,
+      "bound": 13,
+      "A_basis": [
+        1114,
+        582,
+        263,
+        158,
+        61
+      ]
+    }
+  },
+  {
+    "rank_A": 6,
+    "sample_count": 39,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 6,
+      "polar_rank": 0,
+      "radical_dimension": 6,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 6,
+      "bound": 13,
+      "A_basis": [
+        1027,
+        640,
+        325,
+        36,
+        21,
+        8
+      ]
+    }
+  },
+  {
+    "rank_A": 7,
+    "sample_count": 39,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 5,
+      "polar_rank": 0,
+      "radical_dimension": 5,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 5,
+      "bound": 13,
+      "A_basis": [
+        1030,
+        519,
+        256,
+        134,
+        100,
+        19,
+        14
+      ]
+    }
+  },
+  {
+    "rank_A": 8,
+    "sample_count": 35,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 4,
+      "polar_rank": 0,
+      "radical_dimension": 4,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 4,
+      "bound": 13,
+      "A_basis": [
+        1029,
+        516,
+        269,
+        136,
+        73,
+        32,
+        24,
+        2
+      ]
+    }
+  },
+  {
+    "rank_A": 9,
+    "sample_count": 28,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 3,
+      "polar_rank": 0,
+      "radical_dimension": 3,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 3,
+      "bound": 13,
+      "A_basis": [
+        1028,
+        517,
+        256,
+        133,
+        68,
+        36,
+        21,
+        9,
+        2
+      ]
+    }
+  },
+  {
+    "rank_A": 10,
+    "sample_count": 27,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 2,
+      "polar_rank": 0,
+      "radical_dimension": 2,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 2,
+      "bound": 13,
+      "A_basis": [
+        1024,
+        513,
+        257,
+        128,
+        64,
+        33,
+        16,
+        9,
+        5,
+        2
+      ]
+    }
+  },
+  {
+    "rank_A": 11,
+    "sample_count": 11,
+    "min_bound": 13,
+    "maximum_sampled_bound": {
+      "dimension": 1,
+      "polar_rank": 0,
+      "radical_dimension": 1,
+      "q_nonzero_on_radical": false,
+      "arf_of_symplectic_part": 0,
+      "max_singular_dimension": 1,
+      "bound": 13,
+      "A_basis": [
+        1024,
+        512,
+        256,
+        128,
+        64,
+        32,
+        16,
+        8,
+        4,
+        2,
+        1
+      ]
+    }
+  }
+]

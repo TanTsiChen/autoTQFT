@@ -1,0 +1,221 @@
+{
+  "status": "PASS: exact arithmetic, exhaustive finite check, and artifact integrity; not formal verification of external mathematical theorems",
+  "timestamp_utc": "2026-10-17T09:48:53.089826+00:00",
+  "conda_environment": "instrMCPdev",
+  "python": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "script_runs": [
+    {
+      "command": [
+        "<home>/miniforge3/envs/instrMCPdev/bin/python",
+        "scripts/barnes_wall.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 3.822,
+      "log": "results/verification/barnes_wall.py.txt",
+      "log_sha256": "23cae7b3413a3b71d8a9c454b299e97f2c02748eb513ac70ca5e42725c276014"
+    },
+    {
+      "command": [
+        "<home>/miniforge3/envs/instrMCPdev/bin/python",
+        "scripts/mixed_anomaly.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.199,
+      "log": "results/verification/mixed_anomaly.py.txt",
+      "log_sha256": "5fadd87fe71ccdb77912d39f70a0cf6745f3331a56f85a3f51a3fa2f6269e49a"
+    },
+    {
+      "command": [
+        "<home>/miniforge3/envs/instrMCPdev/bin/python",
+        "scripts/bw_witness.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.452,
+      "log": "results/verification/bw_witness.py.txt",
+      "log_sha256": "0b7f49671e4064101d64d97024338500129dcdba47fe9106866f760cd8e000b8"
+    },
+    {
+      "command": [
+        "<home>/miniforge3/envs/instrMCPdev/bin/python",
+        "scripts/routes.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.043,
+      "log": "results/verification/routes.py.txt",
+      "log_sha256": "58bed4cfa02b353aa0853e54a31c924e38285a102dcb85de8eb1f1866626d0c7"
+    },
+    {
+      "command": [
+        "<home>/miniforge3/envs/instrMCPdev/bin/python",
+        "scripts/modular_constraints.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.881,
+      "log": "results/verification/modular_constraints.py.txt",
+      "log_sha256": "a85e6d9aca341c8166f943647fa13e359ba6c298ce122ee1451e660a23185856"
+    },
+    {
+      "command": [
+        "<home>/miniforge3/envs/instrMCPdev/bin/python",
+        "scripts/e6_invariant.py"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 6.688,
+      "log": "results/verification/e6_invariant.py.txt",
+      "log_sha256": "ff94c3e0876019de9d4b0010a4bfebfdee438ec4354f280ec88a810fb7bd462d"
+    },
+    {
+      "command": [
+        "clang",
+        "-O3",
+        "-Wall",
+        "-Wextra",
+        "scripts/e6_polar.c",
+        "-o",
+        "results/e6_polar"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.447,
+      "log": "results/verification/c_compile.txt",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "results/e6_polar",
+        "results/e6_cubic_values.bin",
+        "results/e6_polar_slices.bin",
+        "results/e6_polar_counts.json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 24.271,
+      "log": "results/verification/e6_exhaustive.txt",
+      "log_sha256": "e4f339af85c629203a846a1dea62b20e66f909f11d05bdb2e4189c1ca0997ef3"
+    }
+  ],
+  "final_message_characters": 1757,
+  "input_files_unchanged_during_verification": 79,
+  "literature_files_hash_checked": 30,
+  "mathematical_verdict": "NOT-KILLED",
+  "cubic_sample_cross_checks": 200,
+  "cubic_exhaustive_points": 134217728,
+  "claimed_group_witnesses": [
+    {
+      "c": 32,
+      "rank": 18,
+      "involutions": 262143
+    },
+    {
+      "c": 128,
+      "rank": 66,
+      "involutions": 73786976294838206463
+    }
+  ],
+  "limitations": [
+    "No classification of the full charge-32 or charge-128 automorphism groups' anomaly-free elementary subgroups",
+    "No proof that the global slope 5/8 is optimal",
+    "The modular n<=c theorem requires positivity of the fixed-point VOA modules",
+    "The all-length D_c^+ code case uses the triply-even bound stated in the question"
+  ],
+  "artifacts": [
+    {
+      "path": "K2_REPORT.tex",
+      "sha256": "1941d133bd24f390661ee2bd22562ac6ac8eeae6a5cce23466daca813c130ec0"
+    },
+    {
+      "path": "final_message.md",
+      "sha256": "b03d782af31e328f1b4c5ded80a08bd8146e437aac0a20bbf6650dd575e50bd7"
+    },
+    {
+      "path": "TODO.md",
+      "sha256": "f1eecb0095163228b9eb2c7e2340d7fcfcdfb95a9bbbd7769ac418e7cc97a55c"
+    },
+    {
+      "path": "scripts/barnes_wall.py",
+      "sha256": "e80484ce8ab1d898e53680153757b532f32b5ccd45133305f4141d86a06986e9"
+    },
+    {
+      "path": "scripts/bw_witness.py",
+      "sha256": "61db37874d03bf285a6ab796d312b3abd15fb4b94bbe06d884d0076776c7e397"
+    },
+    {
+      "path": "scripts/compile_report.py",
+      "sha256": "491b4a8c4d8edfab19f1ff59ddab36e3419427767c4703173a60f589f4a5ad1a"
+    },
+    {
+      "path": "scripts/e6_invariant.py",
+      "sha256": "cf608670a1603673c7b6a5316de7572a1dd82ac744fbb9b9741fbaf9a7027c12"
+    },
+    {
+      "path": "scripts/exact.py",
+      "sha256": "04471b9443dc06859827bd80e0004ed7401c617ca34e6fe07ae9d94667273f50"
+    },
+    {
+      "path": "scripts/literature.py",
+      "sha256": "0ebdf1740bcdc43ed5f68de31587d3dfc0f6bec0f4e36a81953a7ac4df2df014"
+    },
+    {
+      "path": "scripts/mixed_anomaly.py",
+      "sha256": "61fead137727072e6433dcd2de9354a76f9e520f8692d7ee65c8a6f4175c0aac"
+    },
+    {
+      "path": "scripts/modular_constraints.py",
+      "sha256": "5ed1d447887e307719e4c3e34dbf6d173f2c93104645063ddea64011e6733d3a"
+    },
+    {
+      "path": "scripts/prepare_tex_bundle.py",
+      "sha256": "274e3214fe7eef6504cf296b3e2b7c5384ebad3e18e0f9293e0f11db46a063b4"
+    },
+    {
+      "path": "scripts/routes.py",
+      "sha256": "e856300c0315990d4e94a1b06ba30d061313763169bb10f467a3993acd8258f2"
+    },
+    {
+      "path": "scripts/verify.py",
+      "sha256": "4cdc0d484dc389fb7cbee94737bb5ed5f533ebda5b066ba34e4aae9d099c341b"
+    },
+    {
+      "path": "scripts/e6_polar.c",
+      "sha256": "0a600dbb0e457f6b618e6b0c885b459ce38a9a158dceb2c52a77062ec4d013ef"
+    },
+    {
+      "path": "results/barnes_wall.json",
+      "sha256": "074171f06464cce67c7820b2497c3b6112c66e2e8e9b1369f65b7c8d4f1c0410"
+    },
+    {
+      "path": "results/mixed_anomaly.json",
+      "sha256": "b104f90610b159853b26576843faa72a7c0bcdec3e07b196b62ef7622e61d853"
+    },
+    {
+      "path": "results/bw_witness.json",
+      "sha256": "6b4ea9889fcd76a37b6070819a60f9180cc335fdffbd66e04a44e8c443aff3ba"
+    },
+    {
+      "path": "results/modular_constraints.json",
+      "sha256": "ae1090cb08d9611a1ef27626a027fceab457e76e21c8bcfff8966dd31933d07f"
+    },
+    {
+      "path": "results/routes.json",
+      "sha256": "d594009f04aaf0f91ae213059f9ff717cc5a3b4d95a81f855b54bf0d165168af"
+    },
+    {
+      "path": "results/e6_invariant.json",
+      "sha256": "fa6be4508d0a21e18926aa32a1eb5eb19b2d7a821209faf229e1af89b8a48f9f"
+    },
+    {
+      "path": "results/e6_polar_counts.json",
+      "sha256": "08091a6adc58ede30117991f5b4c4382e1f869dfa4d1e2937b32c04ad618a009"
+    },
+    {
+      "path": "results/e6_cubic_values.bin",
+      "sha256": "f498e61cffd6068fa7a0c9ceb9f72b2eebdb8f93bdbbefc7569ff87358aeae8d"
+    },
+    {
+      "path": "results/e6_polar_slices.bin",
+      "sha256": "b13d91b76f05fb8001636fcfea346e6705e95da9196856ca17364cd2a0549723"
+    },
+    {
+      "path": "results/K2_REPORT.pdf",
+      "sha256": "61d3d9dc6ea9dec9252193911c6e7b3914ec55029feb59f3da50d746361c4496"
+    }
+  ]
+}

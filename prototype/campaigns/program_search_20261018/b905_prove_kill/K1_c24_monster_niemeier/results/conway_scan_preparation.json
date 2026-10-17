@@ -1,0 +1,16 @@
+{
+  "M24_classes_including_trivial": 54,
+  "kernel_cases": 40287,
+  "graphs_to_check": 504301,
+  "maximum_quotient_cocycle_dimension": 18,
+  "subspace_counts": {
+    "0": 1,
+    "1": 2,
+    "2": 5,
+    "3": 16,
+    "4": 67,
+    "5": 374,
+    "6": 2825,
+    "7": 29212
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "maximum": 15,
+  "histogram_scope": "Every sign subgroup once + the unfused mixed covering; NOT Co1 classes",
+  "covering_size": 8935529148,
+  "exact_bound_histogram": {
+    "7": 83,
+    "8": 6916,
+    "9": 67704,
+    "10": 310194,
+    "11": 475513,
+    "12": 218997,
+    "13": 8934404333,
+    "14": 41540,
+    "15": 3868
+  },
+  "mixed_maximizer_profiles": [
+    {
+      "rank": 2,
+      "fixed_dimension": 12,
+      "w": 12,
+      "count": 28
+    },
+    {
+      "rank": 5,
+      "fixed_dimension": 9,
+      "w": 9,
+      "count": 20
+    },
+    {
+      "rank": 8,
+      "fixed_dimension": 6,
+      "w": 6,
+      "count": 25
+    }
+  ],
+  "maximizers_in_covering": 3868
+}

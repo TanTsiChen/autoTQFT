@@ -1,0 +1,282 @@
+{
+  "rank": 15,
+  "order": 32768,
+  "model": "real Pauli/Clifford extension, transferred to Monster by Schur-cover splitting",
+  "conway_sign_generators": [
+    1,
+    108
+  ],
+  "golay_sign_words": [
+    8391797,
+    3539848
+  ],
+  "W_basis": [
+    1,
+    4845570,
+    4,
+    520,
+    16,
+    32,
+    64,
+    640,
+    768,
+    1024,
+    2048,
+    3538944
+  ],
+  "complementary_X_basis": [
+    15815169,
+    3,
+    1917443,
+    5779981,
+    6603275,
+    4821513,
+    2437659,
+    2675445,
+    4039540,
+    7873411,
+    1856267,
+    1740
+  ],
+  "forms": [
+    {
+      "alternating_rows": [
+        2442,
+        1,
+        1648,
+        1,
+        1636,
+        1620,
+        1588,
+        1,
+        1,
+        1140,
+        628,
+        1
+      ],
+      "quadratic_terms": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          0,
+          11
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    },
+    {
+      "alternating_rows": [
+        2696,
+        0,
+        600,
+        565,
+        1804,
+        392,
+        1668,
+        1633,
+        1072,
+        1245,
+        976,
+        1
+      ],
+      "quadratic_terms": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          11
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  ],
+  "phase_polynomial_bitmasks": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096,
+    75786545259532191834112,
+    98230767984701596008448
+  ],
+  "phase_polynomial_convention": "bit 0 constant; bits 1..12 t_i; bits 13..78 t_i t_j in lexicographic order",
+  "faithful_diagonal_degree": 4096,
+  "all_products_distinct": 32768,
+  "all_products_square_to_identity": true,
+  "all_generators_commute": true,
+  "all_translation_conjugations_checked": true,
+  "extraspecial_intersection_rank": 13,
+  "conway_image_rank": 2,
+  "Co0_cover_splits": true,
+  "theoretical_dependencies": [
+    "Co1 is perfect with Schur multiplier C2",
+    "Monster extraspecial outer action is the Leech mod-2 action",
+    "extensions with fixed extraspecial outer action form an H^2(Co1,C2)-torsor"
+  ]
+}

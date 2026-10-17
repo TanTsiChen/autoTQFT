@@ -1,0 +1,21 @@
+{
+  "command": [
+    "<tmp>",
+    "-X",
+    "compile",
+    "--bundle",
+    "tools/tex-bundle",
+    "--outdir",
+    "results",
+    "--keep-logs",
+    "--keep-intermediates",
+    "K2_REPORT.tex"
+  ],
+  "exit_code": 0,
+  "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
+  "production_bundle": "https://relay.fullyjustified.net/default_bundle_v33.tar",
+  "local_bundle_subset": true,
+  "tex_sha256": "1941d133bd24f390661ee2bd22562ac6ac8eeae6a5cce23466daca813c130ec0",
+  "pdf_exists": true,
+  "pdf_sha256": "61d3d9dc6ea9dec9252193911c6e7b3914ec55029feb59f3da50d746361c4496"
+}

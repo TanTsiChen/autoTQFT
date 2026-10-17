@@ -1,0 +1,10 @@
+{
+  "vectors_exhaustively_checked": 134217728,
+  "rank_cutoff":18,
+  "zero_cubic_vectors_by_polar_rank":{
+    "0":1,
+    "10":139503,
+    ">=18":69193488
+  },
+  "meaning":"The 18 bin includes every rank at least 18. Exact finite computation, not a VOA construction."
+}

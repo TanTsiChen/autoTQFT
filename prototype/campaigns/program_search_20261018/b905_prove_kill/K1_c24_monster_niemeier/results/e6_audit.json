@@ -1,0 +1,52 @@
+{
+  "E6_toral_quadratic_space": {
+    "dimension": 6,
+    "polar_rank": 6,
+    "radical_dimension": 0,
+    "q_nonzero_on_radical": false,
+    "arf_of_symplectic_part": 1,
+    "max_singular_dimension": 2
+  },
+  "toral_2A_count": 36,
+  "classification": "Yu Section 6 and ADL Table 5: toral, or contained in F2^2 x F2^3 with anomaly OR3.",
+  "alternating_three_form": {
+    "dimension": 9,
+    "codimension_two_spaces_checked": 43435,
+    "all_have_nonzero_restriction": true,
+    "max_isotropic_dimension": 6,
+    "witness_basis": [
+      1,
+      2,
+      8,
+      16,
+      64,
+      128
+    ]
+  },
+  "even_weight_F8_length4": {
+    "Krawtchouk_coefficients": {
+      "1": [
+        28,
+        12,
+        -4
+      ],
+      "3": [
+        1372,
+        -84,
+        -4
+      ]
+    },
+    "inequality": "B1>=0 gives A2>=N/4-2; B3>=0 gives A2<=(344-N)/20; hence N<=64.",
+    "maximum_binary_dimension": 6
+  },
+  "E6_squared_anomaly_free_bound": 7,
+  "E6_fourth_inner_bounds_by_nontoral_factors": {
+    "0": 12,
+    "1": 13,
+    "2": 14,
+    "3": 14,
+    "4": 14
+  },
+  "E6_fourth_full_VOA_bound": 15,
+  "outer_argument": "GL2(3) has elementary rank 2 and permutation kernel C2. Single-transposition image gives inner bound 6+7=13; other nontrivial images have at most 2 component orbits."
+}

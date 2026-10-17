@@ -115,6 +115,48 @@ in each report's search log.
 **Smallest open cases:** n = 16 at c = 24 (m₂(M) = 15? and the 17 remaining Niemeier VOAs), and
 n = 13 for odd p.
 
+
+## Prove-or-kill campaign (`b905_prove_kill/`, gpt-6-astra and Aristotle)
+
+The proposer of this campaign expected B905 to be false. The campaign tried hard to kill it, and
+in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in general.**
+
+- **Lean (`lean_B905/`).** Aristotle proved the whole finite core:
+  - the c = 8 character count `c8_count` (a 248-dimensional representation whose nonidentity
+    traces are all −8 forces |G| ≤ 32);
+  - the cubic-form identity behind detecting anomalies by cyclic restrictions;
+  - triply-even code bounds at length 16 (sharp, by RM(1,4)) and length 32;
+  - **Liu's general bound 16·dim C ≤ 5n for triply-even codes of every length.** The proof is
+    a strong induction on a `master_bound`.
+
+  Aristotle built on Lean v4.28. A gpt-6-astra port compiles on Lean/Mathlib v4.35.0-rc3. The
+  main workflow recompiled it: only `propext`, `Classical.choice` and `Quot.sound` appear, and
+  all eight frozen statements are byte-identical.
+- **The Monster 2-rank is 15** (`K1_c24_monster_niemeier/`, `K4_monster_rank_audit/`).
+  - **Method.** Conjugate into C(2B) = 2^{1+24}.Co1, which gives rank E ≤ 1 + rank A + w(V^A)
+    for the Conway image A and the totally singular fixed space in Λ/2Λ. Then exhaust all
+    elementary abelian A in the Conway Sylow subgroup 2^11:Syl(M24). K1 covered 504,301
+    parameters with Mathieu fusion and 2,040,404 without, using two implementations with
+    `mmgroup`.
+  - **Independent audit (K4).** An adversarial audit without `mmgroup` or K1's code rebuilt the
+    Leech lattice from GAP's Mathieu group, recomputed the maximum 15, and gave an independent
+    rank-15 lift.
+  - **So m₂(M) = 15.** Gorenstein–Lyons–Solomon Table 5.6.1 lists "13 to 22". This is a
+    computer-assisted result, and it relies on the standard structure facts stated in the reports.
+  - **Consequence.** V♮ satisfies B905 **with equality**: anomaly-free rank 15 = 5·24/8.
+- **More c = 24 exclusions (K1).** E8³ (audited against all 66 Yu / An–Dietrich–Litterick
+  families) and E6⁴. Nine Niemeier types are now fully excluded: D24, A2^12, A4^6, A6^4, A8^3,
+  A12^2, A24, E6^4, E8^3. A1^24 attains rank 15, but rank 16 is not excluded.
+- **Still open at c = 24:**
+  - 15 Niemeier types: A1^24, A3^8, A5^4D4, A7^2D5^2, A9^2D6, A11D7E6, A15D9, A17E7, D4^6,
+    D6^4, D8^3, D10E7^2, D12^2, D16E8 and Leech;
+  - 23 non-lattice Schellekens VOAs.
+- **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
+  c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).
+- **Proof attempt (K3).** No general proof. Assuming positive non-vacuum orbifold modules gives
+  n ≤ c − 3. The full real-sector bootstrap gives no finite bound at c = 24, 32 or 40, so the
+  integrality of individual sectors is the unresolved obstruction.
+
 ## Other results of these rounds
 
 - **Round 9 thread A** (structural open problems): 12 cards, no flagship. Example: SU(2)₈ has
@@ -131,3 +173,4 @@ n = 13 for odd p.
 - `round11_B905_validity/`: the Monster 2-rank audit, 23 Schellekens exclusions and the Barnes–Wall check.
 - `round11_B905_generality/`: the odd-prime law, the code analogy, the novelty audit and the significance assessment.
 - `independent_check/`: the main workflow's E8 verification.
+- `b905_prove_kill/`: the prove-or-kill campaign (K1–K4 reports and scripts; the Lean core in `lean_B905/`).

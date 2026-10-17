@@ -1,0 +1,1 @@
+{"status": "PASS", "semispin_c": [32, 40, 48, 64, 128, 248, 256, 512, 1024], "permutation_orbits": 10, "z4_correction": true, "thompson_projected_upper": 140}

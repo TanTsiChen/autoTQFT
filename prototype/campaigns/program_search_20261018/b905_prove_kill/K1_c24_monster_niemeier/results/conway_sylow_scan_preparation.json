@@ -1,0 +1,17 @@
+{
+  "B_classes_including_trivial": 752,
+  "fusion_used": false,
+  "kernel_cases": 499961,
+  "graphs_to_check": 2040404,
+  "maximum_quotient_cocycle_dimension": 18,
+  "subspace_counts": {
+    "0": 1,
+    "1": 2,
+    "2": 5,
+    "3": 16,
+    "4": 67,
+    "5": 374,
+    "6": 2825,
+    "7": 29212
+  }
+}

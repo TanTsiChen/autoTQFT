@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "seconds": 25.76530885696411,
+  "independent_upper_bound": 15,
+  "independent_lower_bound": 15,
+  "gap_runtime_only": "../K1/gap",
+  "mmgroup_used": false,
+  "K1_scripts_used": false
+}

@@ -1,0 +1,71 @@
+{
+  "scope": "Every elementary Conway image contained in the normal sign group D=2^11",
+  "invariant_H_basis": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    8388608
+  ],
+  "fixed_line": 8388608,
+  "H_fixed_dimension_formula": "12-rank(A)",
+  "all_nonzero_sign_orbits": [
+    {
+      "representative": 1,
+      "size": 759
+    },
+    {
+      "representative": 17,
+      "size": 1288
+    }
+  ],
+  "plane_checks": [
+    {
+      "first_sign": 1,
+      "orbit_size": 759,
+      "fixed_dimension_counts": {
+        "12": 310,
+        "10": 1736
+      },
+      "example_second_signs": {
+        "12": 2045,
+        "10": 2047
+      }
+    },
+    {
+      "first_sign": 17,
+      "orbit_size": 1288,
+      "fixed_dimension_counts": {
+        "10": 2046
+      },
+      "example_second_signs": {
+        "10": 2047
+      }
+    }
+  ],
+  "higher_rank_argument": "For rank r>=2, projection of F(A) to V/H has dimension <=2, hence dim F(A)<=14-r.",
+  "rank_bounds": {
+    "0": 13,
+    "1": 14,
+    "2": 15,
+    "3": 15,
+    "4": 15,
+    "5": 15,
+    "6": 15,
+    "7": 15,
+    "8": 15,
+    "9": 15,
+    "10": 15,
+    "11": 15
+  },
+  "maximum_rank": 15,
+  "attained_by": "results/monster_rank15.json",
+  "global_consequence": "Since D:M24 contains a Sylow 2-subgroup of Co1, m2(M)<=15+6=21 (using the source reduction to G_x0)."
+}

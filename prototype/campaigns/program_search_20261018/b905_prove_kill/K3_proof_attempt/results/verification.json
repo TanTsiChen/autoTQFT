@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "environment": "instrMCPdev",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "sympy": "1.14.0"
+  },
+  "exact_lp_certificates_checked": 15,
+  "full_sector_labels_checked": 1048576,
+  "final_message_characters": 1890,
+  "input_files_checked": 120,
+  "report_sha256": "ecaf5c652f9f57f1beb3ffafcfb322d72e4247fcf202c744dcd133f02a720c18",
+  "limitations": [
+    "No proof of B905 or VOA existence",
+    "No unrestricted integer-bootstrap exclusion",
+    "Finite q-series tests supplement, not replace, the written all-order proofs"
+  ]
+}

@@ -1,0 +1,1223 @@
+{
+  "classification_source": "Yu arXiv:1108.2398v2 Section 8; ADL arXiv:2303.02364 Appendix B.1",
+  "family_count": 66,
+  "families": [
+    {
+      "family": "F_{0,0}",
+      "rank": 3,
+      "number_2A": 7,
+      "number_2B": 0,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{0,1}",
+      "rank": 4,
+      "number_2A": 8,
+      "number_2B": 7,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{0,2}",
+      "rank": 5,
+      "number_2A": 10,
+      "number_2B": 21,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{0,3}",
+      "rank": 6,
+      "number_2A": 14,
+      "number_2B": 49,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F'_{0,0}",
+      "rank": 2,
+      "number_2A": 3,
+      "number_2B": 0,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        3,
+        13
+      ]
+    },
+    {
+      "family": "F'_{0,1}",
+      "rank": 3,
+      "number_2A": 4,
+      "number_2B": 3,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        3,
+        7,
+        11
+      ]
+    },
+    {
+      "family": "F'_{0,2}",
+      "rank": 4,
+      "number_2A": 6,
+      "number_2B": 9,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        3,
+        13,
+        7,
+        11
+      ]
+    },
+    {
+      "family": "F_{1,0}",
+      "rank": 4,
+      "number_2A": 14,
+      "number_2B": 1,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{1,1}",
+      "rank": 5,
+      "number_2A": 16,
+      "number_2B": 15,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{1,2}",
+      "rank": 6,
+      "number_2A": 20,
+      "number_2B": 43,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{1,3}",
+      "rank": 7,
+      "number_2A": 28,
+      "number_2B": 99,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F'_{1,0}",
+      "rank": 3,
+      "number_2A": 6,
+      "number_2B": 1,
+      "translation_rank": 1,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        12,
+        52
+      ]
+    },
+    {
+      "family": "F'_{1,1}",
+      "rank": 4,
+      "number_2A": 8,
+      "number_2B": 7,
+      "translation_rank": 1,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        12,
+        28,
+        44
+      ]
+    },
+    {
+      "family": "F'_{1,2}",
+      "rank": 5,
+      "number_2A": 12,
+      "number_2B": 19,
+      "translation_rank": 1,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        12,
+        52,
+        28,
+        44
+      ]
+    },
+    {
+      "family": "F_{2,0}",
+      "rank": 5,
+      "number_2A": 28,
+      "number_2B": 3,
+      "translation_rank": 2,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{2,1}",
+      "rank": 6,
+      "number_2A": 32,
+      "number_2B": 31,
+      "translation_rank": 2,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{2,2}",
+      "rank": 7,
+      "number_2A": 40,
+      "number_2B": 87,
+      "translation_rank": 2,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F_{2,3}",
+      "rank": 8,
+      "number_2A": 56,
+      "number_2B": 199,
+      "translation_rank": 2,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F_{2,3}, translation rank 2"
+    },
+    {
+      "family": "F'_{2,0}",
+      "rank": 4,
+      "number_2A": 12,
+      "number_2B": 3,
+      "translation_rank": 2,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        4,
+        48,
+        208
+      ]
+    },
+    {
+      "family": "F'_{2,1}",
+      "rank": 5,
+      "number_2A": 16,
+      "number_2B": 15,
+      "translation_rank": 2,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        4,
+        48,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F'_{2,2}",
+      "rank": 6,
+      "number_2A": 24,
+      "number_2B": 39,
+      "translation_rank": 2,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        4,
+        48,
+        208,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F_{0,0,0,0}",
+      "rank": 3,
+      "number_2A": 3,
+      "number_2B": 4,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "contained in the s=1 group by Yu Sections 6.2 and 8.1; restrict its function model",
+      "quadratic_model_H4_embedding": [
+        3,
+        13
+      ]
+    },
+    {
+      "family": "F_{0,0,0,1}",
+      "rank": 5,
+      "number_2A": 10,
+      "number_2B": 21,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "function embeds into (1+t)H_4; index-two subgroup toral",
+      "quadratic_model_H4_embedding": [
+        1,
+        2,
+        12,
+        52
+      ]
+    },
+    {
+      "family": "F'_{0,0,0,1}",
+      "rank": 4,
+      "number_2A": 10,
+      "number_2B": 5,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        2,
+        12,
+        52
+      ]
+    },
+    {
+      "family": "F_{0,0,0,2}",
+      "rank": 7,
+      "number_2A": 36,
+      "number_2B": 91,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "function embeds into (1+t)H_4; index-two subgroup toral",
+      "quadratic_model_H4_embedding": [
+        1,
+        2,
+        4,
+        8,
+        48,
+        208
+      ]
+    },
+    {
+      "family": "F'_{0,0,0,2}",
+      "rank": 6,
+      "number_2A": 36,
+      "number_2B": 27,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        2,
+        4,
+        8,
+        48,
+        208
+      ]
+    },
+    {
+      "family": "F_{0,0,1,0}",
+      "rank": 4,
+      "number_2A": 6,
+      "number_2B": 9,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        12,
+        52
+      ]
+    },
+    {
+      "family": "F_{0,0,1,1}",
+      "rank": 6,
+      "number_2A": 20,
+      "number_2B": 43,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        4,
+        8,
+        48,
+        208
+      ]
+    },
+    {
+      "family": "F'_{0,0,1,1}",
+      "rank": 5,
+      "number_2A": 20,
+      "number_2B": 11,
+      "translation_rank": 1,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        4,
+        8,
+        48,
+        208
+      ]
+    },
+    {
+      "family": "F_{0,0,2,0}",
+      "rank": 5,
+      "number_2A": 12,
+      "number_2B": 19,
+      "translation_rank": 2,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        4,
+        48,
+        208
+      ]
+    },
+    {
+      "family": "F_{0,1,0,0}",
+      "rank": 5,
+      "number_2A": 6,
+      "number_2B": 25,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "contained in the s=1 group by Yu Sections 6.2 and 8.1; restrict its function model",
+      "quadratic_model_H4_embedding": [
+        3,
+        13,
+        7,
+        11
+      ]
+    },
+    {
+      "family": "F_{0,1,0,1}",
+      "rank": 7,
+      "number_2A": 28,
+      "number_2B": 99,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "function embeds into (1+t)H_4; index-two subgroup toral",
+      "quadratic_model_H4_embedding": [
+        1,
+        2,
+        12,
+        52,
+        28,
+        44
+      ]
+    },
+    {
+      "family": "F'_{0,1,0,1}",
+      "rank": 6,
+      "number_2A": 28,
+      "number_2B": 35,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        2,
+        12,
+        52,
+        28,
+        44
+      ]
+    },
+    {
+      "family": "F_{0,1,0,2}",
+      "rank": 9,
+      "number_2A": 120,
+      "number_2B": 391,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "function embeds into (1+t)H_4; index-two subgroup toral",
+      "quadratic_model_H4_embedding": [
+        1,
+        2,
+        4,
+        8,
+        48,
+        208,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F'_{0,1,0,2}",
+      "rank": 8,
+      "number_2A": 120,
+      "number_2B": 135,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        2,
+        4,
+        8,
+        48,
+        208,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F_{0,1,1,0}",
+      "rank": 6,
+      "number_2A": 12,
+      "number_2B": 51,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        12,
+        52,
+        28,
+        44
+      ]
+    },
+    {
+      "family": "F_{0,1,1,1}",
+      "rank": 8,
+      "number_2A": 56,
+      "number_2B": 199,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        4,
+        8,
+        48,
+        208,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F'_{0,1,1,1}",
+      "rank": 7,
+      "number_2A": 56,
+      "number_2B": 71,
+      "translation_rank": 1,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        4,
+        8,
+        48,
+        208,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F_{0,1,2,0}",
+      "rank": 7,
+      "number_2A": 24,
+      "number_2B": 103,
+      "translation_rank": 2,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        4,
+        48,
+        208,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F_{1,0,0,0}",
+      "rank": 4,
+      "number_2A": 4,
+      "number_2B": 11,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "contained in the s=1 group by Yu Sections 6.2 and 8.1; restrict its function model",
+      "quadratic_model_H4_embedding": [
+        3,
+        7,
+        11
+      ]
+    },
+    {
+      "family": "F_{1,0,0,1}",
+      "rank": 6,
+      "number_2A": 16,
+      "number_2B": 47,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "function embeds into (1+t)H_4; index-two subgroup toral",
+      "quadratic_model_H4_embedding": [
+        1,
+        2,
+        12,
+        28,
+        44
+      ]
+    },
+    {
+      "family": "F'_{1,0,0,1}",
+      "rank": 5,
+      "number_2A": 16,
+      "number_2B": 15,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        2,
+        12,
+        28,
+        44
+      ]
+    },
+    {
+      "family": "F_{1,0,0,2}",
+      "rank": 8,
+      "number_2A": 64,
+      "number_2B": 191,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "function embeds into (1+t)H_4; index-two subgroup toral",
+      "quadratic_model_H4_embedding": [
+        1,
+        2,
+        4,
+        8,
+        48,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F'_{1,0,0,2}",
+      "rank": 7,
+      "number_2A": 64,
+      "number_2B": 63,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        2,
+        4,
+        8,
+        48,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F_{1,0,1,0}",
+      "rank": 5,
+      "number_2A": 8,
+      "number_2B": 23,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        12,
+        28,
+        44
+      ]
+    },
+    {
+      "family": "F_{1,0,1,1}",
+      "rank": 7,
+      "number_2A": 32,
+      "number_2B": 95,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        4,
+        8,
+        48,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F'_{1,0,1,1}",
+      "rank": 6,
+      "number_2A": 32,
+      "number_2B": 31,
+      "translation_rank": 1,
+      "algebraic_degree": 2,
+      "proof_route": "toral: t=0 in (1+t)H_4",
+      "H4_embedding": [
+        1,
+        4,
+        8,
+        48,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F_{1,0,2,0}",
+      "rank": 6,
+      "number_2A": 16,
+      "number_2B": 47,
+      "translation_rank": 2,
+      "algebraic_degree": 3,
+      "proof_route": "nonzero translations: Yu Proposition 8.5(3) gives translation rank r",
+      "quadratic_model_H4_embedding": [
+        1,
+        4,
+        48,
+        112,
+        176
+      ]
+    },
+    {
+      "family": "F''_{0,0}",
+      "rank": 1,
+      "number_2A": 1,
+      "number_2B": 0,
+      "translation_rank": 0,
+      "algebraic_degree": 1,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{0,1}",
+      "rank": 2,
+      "number_2A": 1,
+      "number_2B": 2,
+      "translation_rank": 0,
+      "algebraic_degree": 2,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{0,2}",
+      "rank": 3,
+      "number_2A": 1,
+      "number_2B": 6,
+      "translation_rank": 0,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{1,0}",
+      "rank": 2,
+      "number_2A": 2,
+      "number_2B": 1,
+      "translation_rank": 1,
+      "algebraic_degree": 1,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{1,1}",
+      "rank": 3,
+      "number_2A": 2,
+      "number_2B": 5,
+      "translation_rank": 1,
+      "algebraic_degree": 2,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{1,2}",
+      "rank": 4,
+      "number_2A": 2,
+      "number_2B": 13,
+      "translation_rank": 1,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{2,0}",
+      "rank": 3,
+      "number_2A": 4,
+      "number_2B": 3,
+      "translation_rank": 2,
+      "algebraic_degree": 1,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{2,1}",
+      "rank": 4,
+      "number_2A": 4,
+      "number_2B": 11,
+      "translation_rank": 2,
+      "algebraic_degree": 2,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{2,2}",
+      "rank": 5,
+      "number_2A": 4,
+      "number_2B": 27,
+      "translation_rank": 2,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{3,0}",
+      "rank": 4,
+      "number_2A": 8,
+      "number_2B": 7,
+      "translation_rank": 3,
+      "algebraic_degree": 1,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{3,1}",
+      "rank": 5,
+      "number_2A": 8,
+      "number_2B": 23,
+      "translation_rank": 3,
+      "algebraic_degree": 2,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F''_{3,2}",
+      "rank": 6,
+      "number_2A": 8,
+      "number_2B": 55,
+      "translation_rank": 3,
+      "algebraic_degree": 3,
+      "proof_route": "contained in F''_{3,s}, translation rank 3"
+    },
+    {
+      "family": "F'_0",
+      "rank": 0,
+      "number_2A": 0,
+      "number_2B": 0,
+      "translation_rank": 0,
+      "algebraic_degree": 0,
+      "proof_route": "contained in the pure-2B F'_5"
+    },
+    {
+      "family": "F'_1",
+      "rank": 1,
+      "number_2A": 0,
+      "number_2B": 1,
+      "translation_rank": 1,
+      "algebraic_degree": 0,
+      "proof_route": "contained in the pure-2B F'_5"
+    },
+    {
+      "family": "F'_2",
+      "rank": 2,
+      "number_2A": 0,
+      "number_2B": 3,
+      "translation_rank": 2,
+      "algebraic_degree": 0,
+      "proof_route": "contained in the pure-2B F'_5"
+    },
+    {
+      "family": "F'_3",
+      "rank": 3,
+      "number_2A": 0,
+      "number_2B": 7,
+      "translation_rank": 3,
+      "algebraic_degree": 0,
+      "proof_route": "contained in the pure-2B F'_5"
+    },
+    {
+      "family": "F'_4",
+      "rank": 4,
+      "number_2A": 0,
+      "number_2B": 15,
+      "translation_rank": 4,
+      "algebraic_degree": 0,
+      "proof_route": "contained in the pure-2B F'_5"
+    },
+    {
+      "family": "F'_5",
+      "rank": 5,
+      "number_2A": 0,
+      "number_2B": 31,
+      "translation_rank": 5,
+      "algebraic_degree": 0,
+      "proof_route": "contained in the pure-2B F'_5"
+    }
+  ],
+  "witt_extension_checks": [
+    {
+      "dimension": 0,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 0,
+      "radical": 0,
+      "defective": false,
+      "witt": 0
+    },
+    {
+      "dimension": 1,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 0,
+      "radical": 1,
+      "defective": false,
+      "witt": 1
+    },
+    {
+      "dimension": 1,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 0,
+      "radical": 1,
+      "defective": true,
+      "witt": 0
+    },
+    {
+      "dimension": 2,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 0,
+      "radical": 2,
+      "defective": false,
+      "witt": 2
+    },
+    {
+      "dimension": 2,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 0,
+      "radical": 2,
+      "defective": true,
+      "witt": 1
+    },
+    {
+      "dimension": 3,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 0,
+      "radical": 3,
+      "defective": false,
+      "witt": 3
+    },
+    {
+      "dimension": 3,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 0,
+      "radical": 3,
+      "defective": true,
+      "witt": 2
+    },
+    {
+      "dimension": 2,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 1,
+      "radical": 0,
+      "defective": false,
+      "witt": 0
+    },
+    {
+      "dimension": 3,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 1,
+      "radical": 1,
+      "defective": false,
+      "witt": 1
+    },
+    {
+      "dimension": 3,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 1,
+      "radical": 1,
+      "defective": true,
+      "witt": 1
+    },
+    {
+      "dimension": 4,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 1,
+      "radical": 2,
+      "defective": false,
+      "witt": 2
+    },
+    {
+      "dimension": 4,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 1,
+      "radical": 2,
+      "defective": true,
+      "witt": 2
+    },
+    {
+      "dimension": 5,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 1,
+      "radical": 3,
+      "defective": false,
+      "witt": 3
+    },
+    {
+      "dimension": 5,
+      "hyperbolic_pairs": 0,
+      "elliptic_pairs": 1,
+      "radical": 3,
+      "defective": true,
+      "witt": 3
+    },
+    {
+      "dimension": 2,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 0,
+      "radical": 0,
+      "defective": false,
+      "witt": 1
+    },
+    {
+      "dimension": 3,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 0,
+      "radical": 1,
+      "defective": false,
+      "witt": 2
+    },
+    {
+      "dimension": 3,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 0,
+      "radical": 1,
+      "defective": true,
+      "witt": 1
+    },
+    {
+      "dimension": 4,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 0,
+      "radical": 2,
+      "defective": false,
+      "witt": 3
+    },
+    {
+      "dimension": 4,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 0,
+      "radical": 2,
+      "defective": true,
+      "witt": 2
+    },
+    {
+      "dimension": 5,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 0,
+      "radical": 3,
+      "defective": false,
+      "witt": 4
+    },
+    {
+      "dimension": 5,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 0,
+      "radical": 3,
+      "defective": true,
+      "witt": 3
+    },
+    {
+      "dimension": 4,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 1,
+      "radical": 0,
+      "defective": false,
+      "witt": 1
+    },
+    {
+      "dimension": 5,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 1,
+      "radical": 1,
+      "defective": false,
+      "witt": 2
+    },
+    {
+      "dimension": 5,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 1,
+      "radical": 1,
+      "defective": true,
+      "witt": 2
+    },
+    {
+      "dimension": 6,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 1,
+      "radical": 2,
+      "defective": false,
+      "witt": 3
+    },
+    {
+      "dimension": 6,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 1,
+      "radical": 2,
+      "defective": true,
+      "witt": 3
+    },
+    {
+      "dimension": 7,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 1,
+      "radical": 3,
+      "defective": false,
+      "witt": 4
+    },
+    {
+      "dimension": 7,
+      "hyperbolic_pairs": 1,
+      "elliptic_pairs": 1,
+      "radical": 3,
+      "defective": true,
+      "witt": 4
+    },
+    {
+      "dimension": 4,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 0,
+      "radical": 0,
+      "defective": false,
+      "witt": 2
+    },
+    {
+      "dimension": 5,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 0,
+      "radical": 1,
+      "defective": false,
+      "witt": 3
+    },
+    {
+      "dimension": 5,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 0,
+      "radical": 1,
+      "defective": true,
+      "witt": 2
+    },
+    {
+      "dimension": 6,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 0,
+      "radical": 2,
+      "defective": false,
+      "witt": 4
+    },
+    {
+      "dimension": 6,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 0,
+      "radical": 2,
+      "defective": true,
+      "witt": 3
+    },
+    {
+      "dimension": 7,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 0,
+      "radical": 3,
+      "defective": false,
+      "witt": 5
+    },
+    {
+      "dimension": 7,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 0,
+      "radical": 3,
+      "defective": true,
+      "witt": 4
+    },
+    {
+      "dimension": 6,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 1,
+      "radical": 0,
+      "defective": false,
+      "witt": 2
+    },
+    {
+      "dimension": 7,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 1,
+      "radical": 1,
+      "defective": false,
+      "witt": 3
+    },
+    {
+      "dimension": 7,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 1,
+      "radical": 1,
+      "defective": true,
+      "witt": 3
+    },
+    {
+      "dimension": 8,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 1,
+      "radical": 2,
+      "defective": false,
+      "witt": 4
+    },
+    {
+      "dimension": 8,
+      "hyperbolic_pairs": 2,
+      "elliptic_pairs": 1,
+      "radical": 2,
+      "defective": true,
+      "witt": 4
+    },
+    {
+      "dimension": 6,
+      "hyperbolic_pairs": 3,
+      "elliptic_pairs": 0,
+      "radical": 0,
+      "defective": false,
+      "witt": 3
+    },
+    {
+      "dimension": 7,
+      "hyperbolic_pairs": 3,
+      "elliptic_pairs": 0,
+      "radical": 1,
+      "defective": false,
+      "witt": 4
+    },
+    {
+      "dimension": 7,
+      "hyperbolic_pairs": 3,
+      "elliptic_pairs": 0,
+      "radical": 1,
+      "defective": true,
+      "witt": 3
+    },
+    {
+      "dimension": 8,
+      "hyperbolic_pairs": 3,
+      "elliptic_pairs": 0,
+      "radical": 2,
+      "defective": false,
+      "witt": 5
+    },
+    {
+      "dimension": 8,
+      "hyperbolic_pairs": 3,
+      "elliptic_pairs": 0,
+      "radical": 2,
+      "defective": true,
+      "witt": 4
+    },
+    {
+      "dimension": 8,
+      "hyperbolic_pairs": 3,
+      "elliptic_pairs": 1,
+      "radical": 0,
+      "defective": false,
+      "witt": 3
+    }
+  ],
+  "conclusion": "Both alternatives cover all 66 families; the proof in K1_REPORT.tex excludes rank 16 on E8^3."
+}

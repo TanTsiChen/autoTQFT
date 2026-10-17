@@ -1,0 +1,32 @@
+You are a VOA theorist and analytic number theorist working on modular forms, the modular bootstrap and coding theory. GOAL: PROVE B905, or find the obstruction to a proof that would point to a kill. Write code only in this directory, and use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`; sympy, numpy and scipy are available). Network access is enabled for the literature.
+
+B905: for every holomorphic (positive, strongly rational) VOA W of central charge c, any faithful elementary abelian G = (Z/2)^n ≤ Aut(W) with trivial anomaly has n ≤ 5c/8. The anomaly is trivial exactly when every involution's twisted module has L0-spectrum in (1/2)Z. Equivalently: a strongly rational VOA U = W^G with Rep(U) ≅ D(C2^n) has c ≥ 8⌈n/5⌉.
+
+Inputs, read-only, are in inputs/:
+- the decision, validity and generality reports;
+- K2's report and results (K2_REPORT.tex). K2 proves n ≤ c from orbifold positivity, shows that aggregate character constraints cannot beat slope 1, and finds Barnes–Wall slope 1/2 and non-product ranks 18 at c = 32 and 66 at c = 128;
+- K1 (in progress elsewhere) is attacking c = 24 and the Monster 2-rank.
+
+Known proofs:
+- c = 8: every involution is 2B with adjoint trace −8, and the fixed weight-one dimension 2^(8−n) − 8 ≥ 0.
+- c = 16: a reduction to triply-even codes of length 32, with Liu's bound dim ≤ 10.
+For framed VOAs the bound follows from Liu's divisible-code theorem dim ≤ 5L/16, L = 2c.
+
+IDEAS TO PURSUE, and develop your own:
+1. A "divisible code" structure for general W. For G = (Z/2)^n anomaly-free, the twisted sectors W(g) have weights in (1/2)Z and the fusion/orbifold data form a quadratic form on G × Ĝ. Ward's divisible-code theorems are proved via the weight enumerator and the MacWilliams/Gleason identities, which are the analogue of modular invariance. Try a Gleason-type theorem: the vector of characters {Z(g,h)} transforms under SL2(Z), and anomaly-freeness plus integrality forces divisibility conditions on the "weight enumerator" Σ_{g,h} Z(g,h)(q). Can the Ward–Liu argument be transplanted, with codewords replaced by the 2^{2n} sectors and weight divisibility replaced by conformal-weight half-integrality?
+2. Linear programming / modular bootstrap with the full set of constraints: nonnegative integer multiplicities in EVERY sector of U = W^G, not just in aggregate. Compute the LP bound on n for c = 24, 32, 40 numerically. Does it reach 5c/8 (n ≤ 15 at c = 24)?
+3. Lie-theoretic weight-one arguments when W_1 ≠ 0 (generalizing c = 8), combined with the Monster and V_1 = 0 cases. Identify exactly which VOAs evade them.
+4. Why would 5/8 be sharp? Explain the RM(1,4)/E8 extremality, for example through the 1/16-code of a frame, and assess whether non-framed VOAs plausibly exceed it.
+
+Outcome categories:
+- PROVED for all c (a full proof, carefully written);
+- PROVED a weaker universal slope α with 5/8 < α < 1 (state α);
+- PROVED for a natural class, such as all VOAs with W_1 ≠ 0, or all framed or lattice-orbifold VOAs;
+- NO PROOF, with the precise obstruction, which would point toward where a counterexample must live.
+
+Deliverables, written in this directory:
+- K3_REPORT.tex.
+- Scripts, and results/.
+- final_message.md, under 3,000 characters, written early and updated.
+
+Honesty: label heuristics as heuristics; every claimed theorem needs a complete proof; numeric LP bounds must state their exact constraint set.

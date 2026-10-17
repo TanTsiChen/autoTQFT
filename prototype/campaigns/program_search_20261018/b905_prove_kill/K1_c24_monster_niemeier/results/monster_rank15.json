@@ -1,0 +1,113 @@
+{
+  "mmgroup_version": "1.0.8",
+  "rank": 15,
+  "order": 32768,
+  "generators": [
+    "M<x_1000h>",
+    "M<d_3h>",
+    "M<d_8h>",
+    "M<d_10h>",
+    "M<d_20h>",
+    "M<d_40h>",
+    "M<d_80h>",
+    "M<d_100h>",
+    "M<d_200h>",
+    "M<d_400h>",
+    "M<x_3h*d_403h>",
+    "M<x_4h*d_0bh>",
+    "M<x_800h>",
+    "M<y_3h>",
+    "M<y_7h>"
+  ],
+  "generator_atoms": [
+    [
+      805310464
+    ],
+    [
+      268435459
+    ],
+    [
+      268435464
+    ],
+    [
+      268435472
+    ],
+    [
+      268435488
+    ],
+    [
+      268435520
+    ],
+    [
+      268435584
+    ],
+    [
+      268435712
+    ],
+    [
+      268435968
+    ],
+    [
+      268436480
+    ],
+    [
+      805306371,
+      268436483
+    ],
+    [
+      805306372,
+      268435467
+    ],
+    [
+      805308416
+    ],
+    [
+      1073741827
+    ],
+    [
+      1073741831
+    ]
+  ],
+  "W_basis": [
+    3,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    12288,
+    16384,
+    8388608
+  ],
+  "A_y_parameters": [
+    3,
+    7
+  ],
+  "fixed_space": {
+    "dimension": 12,
+    "polar_rank": 0,
+    "radical_dimension": 12,
+    "q_nonzero_on_radical": false,
+    "arf_of_symplectic_part": 0,
+    "max_singular_dimension": 12
+  },
+  "Q_intersection_order": 8192,
+  "conway_image_order": 4,
+  "all_products_distinct": 32768,
+  "all_products_square_to_one": true,
+  "character_counts": {
+    "196883": 1,
+    "275": 31279,
+    "4371": 1488
+  },
+  "sign_quotient_fixing_W": [
+    0,
+    3,
+    4,
+    7
+  ],
+  "scope": "Explicit rank 15 only. No claim to global rank 15 or to excluding rank 16."
+}

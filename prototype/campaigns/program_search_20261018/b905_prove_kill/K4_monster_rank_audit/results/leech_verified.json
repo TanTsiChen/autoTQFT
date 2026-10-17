@@ -1,0 +1,35 @@
+{
+  "construction": "Golay Construction A; integer HNF basis x/sqrt(8)",
+  "golay_weights": {
+    "0": 1,
+    "8": 759,
+    "12": 2576,
+    "16": 759,
+    "24": 1
+  },
+  "lattice_determinant": 1,
+  "scaled_basis_determinant": 68719476736,
+  "quadratic_space": {
+    "dimension": 24,
+    "polar_rank": 24,
+    "radical_dimension": 0,
+    "radical_nonsingular": false,
+    "arf": 0,
+    "w": 12
+  },
+  "sign_order": 2048,
+  "mathieu_sylow_order": 1024,
+  "conway_sylow_order": 2097152,
+  "fixed_sign_group": {
+    "dimension": 1,
+    "polar_rank": 0,
+    "radical_dimension": 1,
+    "radical_nonsingular": false,
+    "arf": 0,
+    "w": 1
+  },
+  "norm4_q": 0,
+  "norm6_q": 1,
+  "norm8_q": 0,
+  "all_actions_integral_isometries": true
+}

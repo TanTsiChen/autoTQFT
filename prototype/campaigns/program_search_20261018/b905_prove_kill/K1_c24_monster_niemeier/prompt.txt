@@ -1,0 +1,29 @@
+You are a finite group theorist with computational expertise (the Monster, Conway groups, GAP, mmgroup), working with VOA theory. GOAL: KILL, or else decisively bound, candidate B905 at central charge 24. A physicist expects B905 to be false, so try hard to kill it. Write code only in this directory. Use the instrMCPdev environment (`source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev`). Network access is enabled: you may `pip install --target ./pydeps mmgroup` (Seysen's Monster package) and download and build GAP 4 in ./gap (or use any binary GAP distribution).
+
+B905: a holomorphic VOA W of central charge c has a faithful anomaly-free (Z/2)^n action only if n ≤ 5c/8. Equivalently, c_min(D(C2^n)) = 8⌈n/5⌉. It is PROVED for c = 8 and 16. At c = 24, B905 predicts anomaly-free 2-rank ≤ 15 for EVERY holomorphic VOA.
+
+Inputs, read-only, are in inputs/: the validity report B905_VALIDITY.tex and the decision report B905_DECISION.tex, with their scripts and results.
+
+Established facts (verify them):
+- For (Z/2)^r the full H³ anomaly is detected by its cyclic restrictions.
+- In V♮ both Monster involution classes, 2A and 2B, are cyclically anomaly-free, with twisted weights 1/2 and 1. Hence B905 at V♮ ⇔ m_2(M) ≤ 15.
+- Gorenstein–Lyons–Solomon, CFSG No. 3, Table 5.6.1, lists m_2(Monster) only as "13 to 22".
+- Meierfrankenfeld–Shpectorov, Lemma 6.11, give an elementary abelian 2^15 (= A_i A_j for arks).
+- 7 Niemeier and 23 non-lattice Schellekens VOAs are excluded at rank 16; 17 Niemeier VOAs and V♮ remain.
+
+TASKS (kill first):
+
+1. MONSTER 2-RANK. Determine whether the Monster contains an elementary abelian 2^16.
+   - Reduction: every elementary abelian E of rank ≥ 3 contains a 2B involution (Meierfrankenfeld's sequel, Lemma 3.6(b): pure-2A groups have order ≤ 4). So E ≤ C(z) = 2^{1+24}.Co1 = G_x0.
+   - With Q = 2^{1+24}: E ∩ Q is Z times a lift of a totally singular subspace W of Λ/2Λ (Leech mod 2, with the type-2/type-4 quadratic form). E/(E ∩ Q) embeds in an elementary abelian A ≤ Co1, and A must centralise E ∩ Q. Thus rank(E) ≤ 1 + dim W + rank A, with W totally singular inside the fixed space of A on Λ/2Λ, plus the lifting conditions for A into Q·A to be elementary abelian and to commute.
+   - Make this an exact computation. Enumerate the conjugacy classes of elementary abelian 2-subgroups A of Co1 (or of Co0 = 2.Co1 acting on Λ), using GAP and its character table library/AtlasRep for Co1 and its 2-locals, or a smarter search over the 2-local structure. For each A compute the fixed space on Λ/2Λ, the maximal totally singular subspaces, and the lifting obstruction (whether the preimage of A in 2^{1+24}.A contains a complement that commutes elementwise with the chosen lift of W). Use mmgroup to construct explicit elements and verify commutation and orders in the actual Monster.
+   - Output either an explicit 2^16 in the Monster, which is a KILL (V♮ gives c_min(D(C2^16)) = 24; give the generators as mmgroup words and verify them), or a computer-assisted proof that m_2(M) = 15, which would itself be a new result. In that case document every step for independent checking.
+2. REMAINING NIEMEIER VOAs. For each of the 17 open Niemeier lattices N, Aut(V_N) = G_N ⋊ (O(N)/W(N)), where G_N is the inner group (torus and root-system parts). Search for an anomaly-free elementary abelian 2^16. Anomaly-freeness for inner elements e^{2πi h}, h ∈ N*/2... is given by (h,h) and cyclic twisted weights; combine with outer elements (diagram automorphisms and the glue code automorphism group, for example M24 for A1^24). Prioritise A1^24, A3^8, D4^6, A5^4D4, D6^4, A7^2D5^2, D8^3, A9^2D6, D10E7^2, A15D9, D12^2, A11D7E6, E6^4, A17E7, D16E8, D24, E8^3 and Leech, depending on which are listed as open in the inputs. A1^24 (with M24 acting on the glue code, the binary Golay code) is the most promising for a kill.
+3. If no kill: state exactly what is excluded and the precise remaining open cases.
+
+Deliverables, written in this directory:
+- K1_REPORT.tex, with the verdict KILLED (explicit counterexample) / NOT-KILLED (with exact exclusions) / PROVED m_2(M)=15 (if achieved).
+- Scripts, and results/.
+- final_message.md, under 3,000 characters, written early and updated.
+
+Honesty: a computation that did not finish is not an exclusion. Cite exact sources. Verify any claimed counterexample with two independent methods.

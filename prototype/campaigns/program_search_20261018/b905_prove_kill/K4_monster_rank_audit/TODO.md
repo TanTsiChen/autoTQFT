@@ -1,0 +1,11 @@
+- [x] Read the supplied claim, report, and result summaries without using K1 scripts.
+- [x] Write the provisional final_message.md early.
+- [x] Audit the reduction, subgroup parameterization, and quadratic formulas.
+- [x] Construct a Golay/Leech model and its quadratic form independently.
+- [x] Verify a full Conway Sylow action and enumerate elementary images.
+- [x] Compute exact fixed-space Witt indices, maximum, maximizers, and a clearly scoped histogram.
+- [x] Verify a rank-15 lower bound by a method independent of mmgroup.
+- [x] Search primary literature for a published Monster 2-rank determination.
+- [x] Write and verify K4_AUDIT.tex and update reproducibility documentation.
+- [x] Pass a fresh full reproduction in instrMCPdev and remove hard-coded witness labels.
+- [x] Compile the 10-page PDF, inspect every page, and verify the final layout without TeX warnings.

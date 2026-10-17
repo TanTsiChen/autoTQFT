@@ -1,0 +1,65 @@
+{
+  "pages": 10,
+  "renderer": "Poppler pdftoppm, 90 dpi",
+  "checks": [
+    {
+      "page": 1,
+      "text_blocks": 12,
+      "outside_page": []
+    },
+    {
+      "page": 2,
+      "text_blocks": 21,
+      "outside_page": []
+    },
+    {
+      "page": 3,
+      "text_blocks": 27,
+      "outside_page": []
+    },
+    {
+      "page": 4,
+      "text_blocks": 27,
+      "outside_page": []
+    },
+    {
+      "page": 5,
+      "text_blocks": 26,
+      "outside_page": []
+    },
+    {
+      "page": 6,
+      "text_blocks": 22,
+      "outside_page": []
+    },
+    {
+      "page": 7,
+      "text_blocks": 13,
+      "outside_page": []
+    },
+    {
+      "page": 8,
+      "text_blocks": 16,
+      "outside_page": []
+    },
+    {
+      "page": 9,
+      "text_blocks": 7,
+      "outside_page": []
+    },
+    {
+      "page": 10,
+      "text_blocks": 13,
+      "outside_page": []
+    }
+  ],
+  "visual_review": {
+    "all_pages_reviewed": true,
+    "pages": 10,
+    "detail_pages_reviewed": [
+      5,
+      10
+    ],
+    "issues": "No clipping, overlaps, missing references, or broken tables observed."
+  }
+}

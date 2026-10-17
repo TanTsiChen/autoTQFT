@@ -1,0 +1,60 @@
+{
+  "complete_reproduction": true,
+  "environment": "instrMCPdev",
+  "inputs_unchanged": true,
+  "steps": [
+    {
+      "step": "d8_uniform_exclusion",
+      "exit_code": 0,
+      "seconds": 1.136
+    },
+    {
+      "step": "d4_central_neighbors",
+      "exit_code": 0,
+      "seconds": 0.208
+    },
+    {
+      "step": "d4_component_exclusion",
+      "exit_code": 0,
+      "seconds": 0.094
+    },
+    {
+      "step": "round3_d_even",
+      "exit_code": 0,
+      "seconds": 52.262
+    },
+    {
+      "step": "round3_a3_neighbors",
+      "exit_code": 0,
+      "seconds": 0.182
+    },
+    {
+      "step": "round3_a3",
+      "exit_code": 0,
+      "seconds": 36.815
+    },
+    {
+      "step": "a1_component_saturation",
+      "exit_code": 0,
+      "seconds": 0.255
+    },
+    {
+      "step": "a1_orbifold_exclusion",
+      "exit_code": 0,
+      "seconds": 2.521
+    },
+    {
+      "step": "verify_round3",
+      "exit_code": 0,
+      "seconds": 3.1
+    },
+    {
+      "step": "sync_round3_verdicts",
+      "exit_code": 0,
+      "seconds": 0.037
+    }
+  ],
+  "five_assigned_cases_excluded": true,
+  "KILL": false,
+  "B905_fully_resolved_at_c24": false
+}

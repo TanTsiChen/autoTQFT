@@ -1,0 +1,933 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Spin}{\operatorname{Spin}}
+\newcommand{\SU}{\operatorname{SU}}
+\newcommand{\PU}{\operatorname{PU}}
+\newcommand{\PSO}{\operatorname{PSO}}
+\title{K7: Five mixed Niemeier cases for B905}
+\author{Exact central-glue and anomaly calculations}
+\date{17 October 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Current verdict.}
+All five cases are excluded: every anomaly-free elementary abelian
+two-subgroup in each full automorphism group has rank at most fifteen.
+The final $A_7^2D_5^2$ obstruction is a rank-preserving central orbifold
+to the already excluded $D_{10}E_7^2$ lattice. It handles both formerly
+open component images and the full mixed involution anomaly. No KILL
+of B905 is claimed. Exact glue, component, Gram-matrix, cocycle-lift,
+neighbor-lattice, and independent twisted-character checks accompany
+the proofs.
+
+\begin{center}
+\begin{tabular}{lcll}\toprule
+root system&component group&verdict&proved full bound\\\midrule
+$A_5^4D_4$&$\mathrm{GL}_2(3)$&Excluded&$15$\\
+$A_7^2D_5^2$&$D_8$&Excluded&$15$; all eight images\\
+$A_9^2D_6$&$C_4$&Excluded&$15$\\
+$A_{11}D_7E_6$&$C_2$&Excluded&$15$\\
+$D_{10}E_7^2$&$C_2$&Excluded&$15$\\\bottomrule
+\end{tabular}
+\end{center}
+Here $D_8$ denotes the dihedral group of order eight. No work on the
+five cases assigned to the other worker is used as a new input.
+
+\section{The groups and the anomaly being bounded}
+Let $R$ be the root lattice, $D=R^*/R$, and $C=N/R\leq D$ its
+maximal isotropic glue. Identify the center of the simply connected
+compact root group $\widetilde G$ with $D$ by central weights. Then
+\[
+ G=\operatorname{Aut}(V_N)^0=\widetilde G/C,
+ \qquad 1\longrightarrow G\longrightarrow\operatorname{Aut}(V_N)
+       \longrightarrow H\longrightarrow1,
+\]
+where $H$ is the stabilizer of $C$ in the product of diagram groups
+and permutations of equal components. The same finite-subgroup problem
+can be studied in the compact form of the complex inner group.
+The five covers $\widetilde G$ are, respectively,
+\[
+ \begin{gathered}
+ \SU(6)^4\times\Spin(8),\quad
+ \SU(8)^2\times\Spin(10)^2,\quad
+ \SU(10)^2\times\Spin(12),\\
+ \SU(12)\times\Spin(14)\times E_{6,\mathrm{sc}},\quad
+ \Spin(20)\times E_{7,\mathrm{sc}}^2.
+ \end{gathered}
+\]
+
+For $A_{n-1}$ use $\mathbb Z/n$ with label $k$ represented by
+$\omega_k$. For even $D_n$ use $(0,v,s,c)=(0,1,2,3)$, with addition
+by bitwise xor and norms $0,1,n/4,n/4$. For odd $D_n$ use
+$\mathbb Z/4$ with labels $(0,s,v,c)$ and the corresponding norms.
+The $E_6,E_7$ discriminants are $\mathbb Z/3,\mathbb Z/2$.
+\begin{center}\small
+\begin{tabular}{lp{.55\linewidth}rr}\toprule
+type&glue generators&$|C|$&$|H|$\\\midrule
+$A_5^4D_4$&$(0,1,1,2,v),(0,1,4,5,s),(1,0,1,4,s)$&72&48\\
+$A_7^2D_5^2$&$(1,1,1,2),(1,3,0,1)$&32&8\\
+$A_9^2D_6$&$(1,2,s),(1,7,v)$&20&4\\
+$A_{11}D_7E_6$&$(1,1,1)$&12&2\\
+$D_{10}E_7^2$&$(v,1,1),(s,0,1)$&4&2\\\bottomrule
+\end{tabular}\end{center}
+Every nonzero glue word has minimum norm at least four; thus these
+extensions have precisely the stated root systems. Closure, evenness,
+and $|C|^2=|D|$ certify even unimodularity. The rootless-glue construction
+and complete diagram stabilizer search reproduce K5. There are
+$20,8,2,2,2$ actual elementary subgroups in the respective component
+groups, including the identity image.
+
+\subsection{Concrete component lifts, without a splitting assumption}
+The file \path{results/lattice_models.json} gives an integral Gram
+matrix $Q$ of each $N$, its basis in rational simple-root coordinates,
+and every component representative as an integral matrix $A$ with
+$AQA^t=Q$. Let $M$ be lower triangular with $M_{ii}=Q_{ii}/2$ and
+$M_{ij}=Q_{ij}$ for $i>j$, interpreted modulo two. Use
+$\epsilon(x,y)=(-1)^{xMy^t}$ on the lattice group algebra. The matrix
+$D_A=AMA^t-M$ is symmetric with zero diagonal modulo two. The saved
+lift is
+\[
+ s_A(e^x)=(-1)^{\eta_A(x)}e^{xA},\qquad
+ \eta_A(x)=\sum_{i<j}(D_A)_{ij}x_ix_j.
+\]
+It acts by $A$ on Heisenberg oscillators. The quadratic polarization
+identity verifies the vertex-algebra cocycle condition. Together with
+the inner root groups these operators generate $\operatorname{Aut}(V_N)$;
+their products determine any torus-valued factor set. This specifies
+the full extension concretely and does not silently replace it by
+$G\rtimes H$.
+
+\subsection{Central squares and all involution anomalies}
+Write $E_0=E\cap G$, $B=E/E_0$, $K=E_0\cap Z(G)$, and
+$U=E_0/K$. Then $\rk E=\rk E_0+\rk B$. The projective local
+projections of $U$ have central commutator pairing
+\[
+ \beta:U\times U\longrightarrow C[2]\subseteq Z(\widetilde G)[2].
+\]
+The square of a lift belongs to $C$ and is well defined modulo $C^2$.
+For higher cyclic glue, neither $C$ nor this square condition may be
+replaced by its binary residue.
+
+For any inner involution conjugate to $\exp(2\pi i h_0)$, with
+$2h_0\in N$, its complete cyclic anomaly is
+\[
+ f(g)=2(h_0,h_0)\pmod2.
+\]
+The twisted momenta lie in $N+h_0$, so all weights have the same
+class modulo $\tfrac12\mathbb Z$; $f=0$ is precisely the criterion in
+the question. We require this function to vanish on the entire
+elementary group, not merely on a set of generators. In particular a
+maximal toral elementary group has anomaly $x^2/2$ on $N/2N$, the
+nonsingular plus form of dimension 24, and its singular rank is 12.
+
+The vector-square function on a projective orthogonal image is
+$Q_v(g)=0,1$ according as its orthogonal representative squares to
+$I,-I$. If $z$ is the spin-kernel involution, represented by a
+norm-one vector weight, then
+\begin{equation}\label{derivative}
+ f(gz)+f(g)=Q_v(g),\qquad f(z)=0.
+\end{equation}
+If $Q_v$ has a singular hyperplane, restriction to that hyperplane
+and adjoining $z$ preserves anomaly freeness and does not decrease
+rank: when $Q_v\ne0$, equation~\eqref{derivative} implies $z\notin E_0$.
+This replacement is used only for connected bounds. Nontrivial
+component images are treated separately when needed.
+
+We use two small classification inputs from K5/Yu. A projective
+unitary elementary image in $\PU(n)$ with commutator rank $2s$ has
+rank at most $2s+n/2^s-1$, with radical rank at most $n/2^s-1$.
+For $\PSO(d)$, the covering types are real plus, quaternion minus,
+and complex radical; their irreducible real dimensions are
+$2^s,2^{s+1},2^{s+1}$. K5's nine $d=8$ models show that a triality
+choice makes $Q_v$ zero or a product of two linear forms.
+
+\section{Small spin kernels and a saturation certificate}
+An elementary subgroup of $\Spin(n)$ has simultaneously diagonalizable
+orthogonal image. Its sign code is doubly even, and its anomaly is
+the weight divided by four modulo two. An anomaly-free subgroup
+therefore gives a triply even code, and the spin kernel contributes
+at most one rank.
+
+At length $n<16$, every nonzero word of a triply even code has weight
+eight. A dimension-$d$ constant-weight-eight code has each nonzero
+character with multiplicity $2^{4-d}$, by Fourier inversion on $\F^d$.
+Its nonzero support has length $16-2^{4-d}$. Thus
+\[
+ r_2^0(\Spin(12))\leq3,\qquad r_2^0(\Spin(14))\leq4.
+\]
+
+\begin{lemma}\label{spin14}
+If $K\leq\Spin(14)$ is anomaly-free of rank four, no commuting
+involution has constant anomaly one on its coset of $K$.
+Consequently a quadratic anomaly restriction in $\Spin(14)$ cannot
+have singular index four and a nondefective minus form.
+\end{lemma}
+\begin{proof}
+The sign code of $K$ is the dimension-three simplex code with each
+of its seven nonzero characters repeated twice. The central spin
+kernel is in $K$. An orthogonal involution centralizing this code
+preserves the seven real character spaces of dimension two. After
+diagonalization within them its negative dimensions are
+$a_j\in\{0,1,2\}$, $1\leq j\leq7$. Being a spin involution requires
+$\sum_j a_j=0\pmod4$. Constancy of the anomaly on the $K$-coset requires
+\[
+ \sum_{j:\,u\cdot j=1}a_j=0\pmod4\quad\text{for all }u\in\F^3.
+\]
+All $3^7=2187$ possibilities are checked exactly. The only eight
+solutions are twice the simplex words; their weights are zero or
+eight and their anomalies are zero. This is a finite exhaustive
+certificate on all possible character spaces, not a sampling of
+matrices. In a nondefective minus quadratic space, the orthogonal
+complement of a maximal singular space contains an anisotropic
+plane modulo that singular space. An anisotropic vector supplies
+exactly the forbidden constant-one coset.
+\end{proof}
+
+\section{The full \texorpdfstring{$A_9^2D_6$}{A9 squared D6} exclusion}
+\begin{theorem}\label{a9}
+The connected anomaly-free rank for $A_9^2D_6$ is at most fourteen,
+and the full rank is at most fifteen.
+\end{theorem}
+\begin{proof}
+First divide the pure unitary odd glue
+$C_5=\langle(2,4)\rangle$. The remaining binary glue is
+\[
+ C_2=\{(0,0,0),(0,5,c),(5,0,s),(5,5,v)\}.
+\]
+It projects isomorphically onto the spin center. The kernel of the
+projection $G\to\PSO(12)$ is
+$H=(\SU(10)^2)/C_5$. Its elementary subgroups lift across an odd
+cover and are toral. Their torus cocharacter lattice has rank 18,
+determinant four, and binary form with polar rank 16 and a
+two-dimensional radical on which the quadratic form is nonzero.
+Its singular index is nine. Its singular radical line is represented
+by $(-I,-I)$, which equals the global vector center $z$.
+Every singular nine-space contains this line, since otherwise it
+could be enlarged by it.
+
+First suppose $Q_v=0$. The glue commutator equation says that the
+two unitary pairings are equal, say $m$. For $\PU(10)$ a nonzero
+pairing has rank two. If $m\ne0$, the joint unitary image has
+dimension at most $2+4+4=10$: the symplectic plane is shared, and
+only the two radicals vary independently. The elementary kernel
+lies in the embedded $\Spin(12)$; the leftover component index in
+the unitary centers is odd. Its anomaly-free rank is at most three.
+This gives thirteen.
+
+If $m=0$, conjugate both unitary images into tori. The full inverse
+image of $E_0$ is abelian because the binary glue projects injectively
+onto the unitary centers. Its square map has image of rank at most
+two. Its two-torsion $F$ therefore has
+$\rk F\geq\rk E_0$ (two kernel generators offset the square-map
+codimension). It embeds in $T_H[2]\times\Spin(12)$ and is anomaly-free.
+The spin anomaly on its projection must be quadratic, since its
+pullback is the negative of a toral quadratic form and a linear
+section of the projection exists. Its singular index is at most
+three. Summing with the defective toral form above gives singular
+index at most $9+3+1=13$. Thus $\rk E_0\leq13$ in this branch too.
+
+The real projective covering classification in dimension 12 has
+only three types without a singular hyperplane for $Q_v$: plus
+type $s=2$, minus type $s=1$, and complex type $s=1$. Their ranks
+are respectively $6,4,5$. The other types reduce to $Q_v=0$ by
+central adjoining. In a remaining type with $Q_v\ne0$, the vector
+center $z$ cannot belong to $E_0$. Hence its kernel in $H$ has rank
+at most eight by the saturated singular-line observation. The total
+connected rank is at most $6+8=14$. The elementary rank of $C_4$
+is one, so the full rank is at most fifteen.
+\end{proof}
+
+\section{The full \texorpdfstring{$A_{11}D_7E_6$}{A11 D7 E6} exclusion}
+The level-one $E_6$ input from K1 is as follows. Every elementary
+subgroup is toral, with anomaly a minus form of dimension six, or
+contained in a rank-five model with anomaly
+$\operatorname{OR}(x_1,x_2,x_3)$ and two zero coordinates. Restriction
+of the latter three coordinates to a plane costs at most one rank
+and gives an elliptic plane plus two zero lines.
+
+\begin{lemma}\label{mixedkernel}
+The anomaly-free rank in $\Spin(14)\times E_{6,\mathrm{sc}}$ is at
+most eight.
+\end{lemma}
+\begin{proof}
+For toral $E_6$, the spin projection has quadratic anomaly. A spin
+quadratic form has singular index at most four. Combining it with
+the minus six-space gives index at most seven: the only profiles
+that would give eight are the nondefective minus profiles with
+singular index four, forbidden by Lemma~\ref{spin14}. For nontoral
+$E_6$, restrict its OR coordinates to a plane. The resulting minus
+plane plus two zero lines also gives index at most seven when
+combined with the spin form. Restoring the possible one lost rank
+gives eight. The script checks all possible dimensions at most seven,
+polar ranks, radicals, and Arf invariants; it does not assume that
+two elliptic Arf obstructions add without cancellation.
+\end{proof}
+
+\begin{theorem}\label{a11}
+The connected anomaly-free rank for $A_{11}D_7E_6$ is at most fourteen,
+and the full rank is at most fifteen.
+\end{theorem}
+\begin{proof}
+The order-twelve glue has odd generator $(4,0,1)$ and two-primary
+generator $d=(3,3,0)$ of order four. An elementary two-group lifts
+uniquely across the odd cover, so work in
+\[
+ (\SU(12)\times\Spin(14)\times E_{6,\mathrm{sc}})/\langle d\rangle.
+\]
+Here the unique central order-two element of the spin group is $z$,
+with zero anomaly. Every vector-square function in $\PSO(14)$ is
+linear. Indeed any nonzero orthogonal commutator would require a
+real Pauli block of dimension two repeated seven times; its generating
+reflections have determinant minus one. Larger real and quaternion
+blocks do not divide fourteen. Thus central adjoining reduces to
+$Q_v=0$ without losing rank.
+
+First let the $\PU(12)$ commutator vanish. The inverse image over
+the unitary torus is abelian, since no nontrivial glue element has
+trivial unitary coordinate. The condition $Q_v=0$ makes every square
+a member of $\langle d^2\rangle$. Multiplication by $d$ changes
+the square by $d^2$, so the two-torsion $F$ of this inverse image
+surjects onto $E_0$, with kernel $\langle d^2\rangle$. Therefore
+$\rk F=\rk E_0+1$.
+
+The $A_{11}$ toral form is a minus ten-space plus a zero line.
+For toral $E_6$ its sum with the minus six-space is a plus
+sixteen-space plus a zero line, of singular index nine. The spin
+projection then has quadratic anomaly, and index at most four;
+the sum has index at most thirteen. For nontoral $E_6$, restrict
+one OR coordinate. The $A_{11}$ form plus the remaining elliptic
+plane and two zero lines is a plus twelve-space plus three zero
+lines, again of index nine. Thus $\rk F\leq14$, allowing the
+one restriction, and $\rk E_0\leq13$.
+
+If the unitary pairing has rank two, pass to a hyperplane on which
+it vanishes; the preceding bound gives $\rk E_0\leq14$. If it has
+rank four, the projective unitary image has dimension at most
+$4+12/4-1=6$. Its elementary kernel lies in
+$\Spin(14)\times E_{6,\mathrm{sc}}$: any remaining scalar unitary
+component has odd order. Lemma~\ref{mixedkernel} gives $6+8=14$.
+These are all possibilities because $2^s$ divides twelve. Finally
+the full diagram component contributes at most one rank.
+\end{proof}
+
+\section{The full \texorpdfstring{$A_5^4D_4$}{A5 fourth power D4} exclusion}
+\begin{lemma}\label{spin8}
+In $\Spin(8)$ every elementary subgroup is contained in a rank-five
+model whose anomaly is $\operatorname{OR}_3$ plus two zero coordinates.
+The two zero directions are the full spin center. A linear restriction
+of this function has dimension at most three; equality contains the
+full center. An abelian subgroup whose orthogonal image has exponent
+two is either toral or has exponent two in the spin cover.
+\end{lemma}
+\begin{proof}
+The sign code of an elementary spin group is doubly even of length
+eight. All such codes extend to one of the thirty maximal codes,
+each the extended Hamming code: its weights are $0,4^{14},8$.
+Quotienting its all-one word gives OR on three coordinates; the
+spin kernel supplies the other zero direction. OR restricts linearly
+only to a space of dimension at most one. These statements are
+verified on every code, not one chosen maximal code.
+
+For the last assertion the orthogonal sign code is self-orthogonal.
+If all weights are divisible by four, all spin lifts are involutions.
+Otherwise adjoin the scalar sign, producing a word of weight two
+if necessary by complementation. Self-orthogonality pairs these
+two coordinates. On the remaining six coordinates every
+self-orthogonal code has each character with even multiplicity;
+this is exhaustively checked, and also follows by successively
+splitting weight-two words. All sign characters can consequently
+be paired into rotation planes, proving torality.
+\end{proof}
+
+Divide the odd order-nine glue, which is pure unitary. The remaining
+binary glue projects injectively onto the even-weight code in four
+unitary center bits. Its projection onto the spin center has kernel
+the all-one word. Explicitly its central bit masks are
+\[
+ 0000\mapsto0,\quad1111\mapsto0,\quad
+ 1001,0110\mapsto v,\quad
+ 1010,0101\mapsto s,\quad
+ 1100,0011\mapsto c,
+\]
+where bit order follows the four listed factors.
+
+\begin{lemma}\label{a5toral}
+An anomaly-free connected group with all four unitary projective
+images toral and with a chosen spin vector square $Q_v=0$ has
+rank at most twelve.
+\end{lemma}
+\begin{proof}
+Divide the pure unitary all-one binary glue as well. Over the
+unitary tori the group has the form
+$(T\times\Spin(8))/C'$, where $C'\cong2^2$ projects isomorphically
+onto the full spin center and injectively into $T$. Its full inverse
+image is abelian, since a commutator cannot have nontrivial torus
+coordinate. Its orthogonal spin image has exponent two by $Q_v=0$.
+If its spin projection is toral, so is the original group.
+Otherwise Lemma~\ref{spin8} makes its spin projection elementary.
+Injectivity of the projection $C'\to Z(\Spin(8))$ then makes every
+lift an involution. Call this elementary inverse image $F$.
+The spin anomaly pulled back to $F$ equals a toral quadratic function,
+so its OR projection has dimension at most two, by third polarization.
+Every such subspace containing the spin center is toral: the
+corresponding Hamming-code hyperplanes containing the scalar word
+have paired character columns. Thus this branch too is toral.
+The Niemeier toral anomaly bound is twelve.
+\end{proof}
+
+\begin{theorem}\label{a5}
+The connected anomaly-free rank for $A_5^4D_4$ is at most fourteen,
+and the full rank is at most fifteen.
+\end{theorem}
+\begin{proof}
+For a connected group choose the triality representation whose
+vector square has a singular hyperplane and normalize to $Q_v=0$.
+The binary glue then says that the four unitary pairings agree in
+two pairs. Each has rank zero or two, since $2^s$ divides six.
+Killing these at a cost of at most two ranks reduces to
+Lemma~\ref{a5toral}, giving fourteen.
+
+Every elementary component subgroup of $\mathrm{GL}_2(3)$ has rank
+at most two. If its permutation action is trivial, its rank is at
+most one, and the preceding bound suffices. Every other elementary
+image has a single transposition on the four $A_5$ factors. Its
+diagram action on $D_4$ is a transposition fixing one central label
+$v$. Because the square of a spin lift is unchanged by a binary
+glue adjustment, it is fixed by the component image. Hence it lies
+in $\{0,v\}$ and this choice has $Q_v=0$ without any replacement.
+The pair of fixed $A_5$ factors has one shared commutator form;
+the exchanged pair contributes one further form. This assertion,
+including all diagram monodromies, is checked for all eighteen
+component images with nontrivial permutation action.
+
+If at most one of the two forms is nonzero, a restriction of
+codimension at most one and Lemma~\ref{a5toral} give inner rank at
+most thirteen. If both are nonzero, the joint unitary image is
+determined by the two fixed projections and one exchanged projection.
+Its dimension is at most $(2+2+2)+(2+2)=10$.
+
+The kernel of the projection onto all unitary adjoint factors has,
+up to odd components, the form $\Spin(8)\times C_2$, where the
+extra central generator is a single unitary $-I$ and has anomaly
+one. An anomaly-free elementary subgroup projects injectively to
+$\Spin(8)$ and has linear spin anomaly. By Lemma~\ref{spin8} its
+rank is at most three; at rank three it contains the full spin center.
+That center is not pointwise fixed by the outer triality
+transposition, so the elementary kernel here has rank at most two.
+The two-form branch consequently has inner rank at most twelve.
+Adding the component rank, at most two, gives fifteen in all cases.
+\end{proof}
+
+\section{The full \texorpdfstring{$D_{10}E_7^2$}{D10 E7 squared} exclusion}
+\begin{lemma}\label{e7models}
+The anomaly function on an elementary subgroup of $E_{7,\mathrm{sc}}$
+embeds linearly in one of the following two function spaces:
+\[
+ T_7:\quad t+q_+(x),\quad x\in\F^6;\qquad
+ N_6:\quad t+\operatorname{OR}(y),\quad y\in\F^3,
+ \quad\text{with two zero coordinates}.
+\]
+Consequently $r_2^0(E_{7,\mathrm{sc}})\leq3$ and
+$r_2^0(E_{7,\mathrm{sc}}^2)\leq8$.
+\end{lemma}
+\begin{proof}
+Adjoin the central involution $z$, whose anomaly is one. Its central
+weight has norm $3/2$, and for every involution $k=\exp(2\pi i h)$
+of the simply connected group, $2h$ is a root-lattice vector. Thus
+$4(h,\lambda_z)$ is even and $f(kz)=f(k)+1$. Embed this elementary
+group in $E_8$. Apply the 66 audited $E_8$ function families of K1,
+using the corrected double-prime indexing. Exactly thirteen families
+admit a direction with constant derivative one, agreeing with Yu's
+Proposition 8.12 after that indexing correction.
+
+In the OR-pair family $\operatorname{OR}_s+\operatorname{OR}_3$
+such a direction exists precisely for $s=1$, giving $N_6$ or a
+restriction. The primed quadratic families with such a direction are
+defective forms, and their symplectic half-rank plus zero radical
+dimension is at most three, so they embed in $T_7$. The unprimed
+indexed functions $(1+t)q(v)$ admit no constant-one derivative:
+on the zero $t=1$ layer such a derivative would make $q$ constant
+one on an entire affine space. The double-prime functions
+$t\mathbf1_{y=0}$ admit it only when $y$ has dimension zero;
+these also embed in $T_7$. Pure-$2B$ functions admit none.
+The script checks every direction in every one of the 66 functions
+and cross-checks all twelve rank-six functions against K5.
+
+Both $T_7$ and $N_6$ have singular index three. For $N_6$, the
+singular subspace projects to a subspace on which OR is linear,
+of dimension at most one, and has at most two further zero
+directions. The sum $T_7+T_7$ has singular index seven. For
+$T_7+N_6$, third polarization forces the OR projection of a singular
+subspace into a plane; the resulting quadratic space again has
+singular index seven.
+
+For $N_6+N_6$, the kernel of projection onto the two OR blocks
+has singular dimension five. A subspace $L\leq\F^3\oplus\F^3$
+on which the sum of the two OR functions is linear has dimension
+at most three. Indeed a four-space meets both summands nontrivially.
+For $0\ne a\in L\cap(\F^3\oplus0)$, constancy of the derivative
+in direction $a$ forces the first projection to lie in $\langle a\rangle$,
+since $\Delta_a\operatorname{OR}(x)=1$ only for $x=0,a$.
+The other summand gives the same restriction, a contradiction.
+All subspaces of $\F^6$ are also checked directly.
+The bound is $5+3=8$.
+\end{proof}
+
+The next input is explicit: Betsumiya--Munemasa, Theorem 30 and
+Table 2, give maximum triply even dimensions six at length 24 and
+eleven at length 40. Padding a length-20 code with four zero
+coordinates shows that its dimension is at most five: a
+dimension-six code of length 24 would be maximal, hence contain
+the all-one word. Therefore $r_2^0(\Spin(20))\leq6$.
+
+\begin{lemma}\label{spin20e7}
+The anomaly-free rank of $\Spin(20)\times E_{7,\mathrm{sc}}^2$
+is at most fifteen.
+\end{lemma}
+\begin{proof}
+Use the function embeddings of Lemma~\ref{e7models}. In the $T_7+T_7$
+case the toral part is defective, of dimension 14, polar rank 12,
+and singular index seven. The spin projection must have quadratic
+anomaly with singular index at most six; their sum has index at
+most fourteen. For $T_7+N_6$, restrict the OR block to a plane,
+at cost at most one. The remaining defective quadratic part has
+dimension 12, polar rank eight, and index seven, giving at most
+fourteen after restriction and fifteen before it.
+
+For $N_6+N_6$, represent each OR block and its two zero coordinates
+by the rank-five elementary group of $\Spin(8)$ from
+Lemma~\ref{spin8}. There are two additional linear anomaly bits
+$t_1,t_2$. The orthogonal sign word has length $20+8+8=36$, with
+each local weight divisible by four. Append four equal coordinates
+$t_1+t_2$. The anomaly equation makes the resulting length-40
+binary code triply even. Its dimension is at most eleven. The
+kernel of this code map has at most the three spin-kernel
+directions and the one direction $t_1=t_2$, hence rank four.
+Thus the elementary rank is at most $11+4=15$.
+\end{proof}
+
+\begin{theorem}\label{d10}
+Every anomaly-free elementary subgroup of
+$\operatorname{Aut}(V_{D_{10}E_7^2})$ has rank at most fifteen.
+\end{theorem}
+\begin{proof}
+The glue is $\{(0,0,0),(v,1,1),(s,0,1),(c,1,0)\}$.
+Write the spin square as $a v+b s$. The two exceptional square
+functions are then $a$ and $a+b$, while $Q_v=b$.
+Suppose first that $Q_v=0$. The two exceptional square functions
+coincide. By Yu's Lemma 7.2 their common zero set is a subgroup
+of codimension at most two: the square-zero adjoint involutions
+are exactly the identity and class $\sigma_1$; the quotient has
+rank at most two. On this subgroup every local square is zero,
+so its full inverse image $F$ in the simply connected product
+is elementary. The glue adds two ranks, offsetting the restriction:
+$\rk E_0\leq\rk F$. Lemma~\ref{spin20e7} gives fifteen.
+
+The dimension-20 projective orthogonal types whose vector square
+has no singular hyperplane have ranks $8,6,7$ (plus $s=2$, minus
+$s=1$, complex $s=1$). All other types reduce to $Q_v=0$ by
+central adjoining. In a remaining type with $Q_v\ne0$, project to
+$\PSO(20)$. The kernel is the embedded $E_{7,\mathrm{sc}}^2$.
+Its anomaly-free rank is at most eight. At rank eight it must
+contain $(z_1,z_2)$: this central element has zero anomaly and
+zero anomaly derivative on the product, so otherwise adjoining
+it would produce rank nine. It equals the global spin vector
+center, forbidden by $Q_v\ne0$. Thus the kernel has rank at most
+seven and the connected bound is $8+7=15$.
+
+For the nontrivial component image, the two exceptional adjoint
+projections are identified, up to an inner twist, by the component
+swap. Their joint image is determined by one adjoint $E_7$
+projection of rank at most eight. The kernel embeds in $\Spin(20)$,
+since the glue projects isomorphically onto the two exceptional
+centers. Its anomaly-free rank is at most six. Adding the
+component rank gives $8+6+1=15$.
+\end{proof}
+
+\section{The full \texorpdfstring{$A_7^2D_5^2$}{A7 squared D5 squared} exclusion}
+\noindent\textbf{Continuation scope.} Only this lattice remains in the
+current task. The statement that seventy of the seventy-one holomorphic
+cases have been excluded is supplied externally; this report certifies
+only its own five lattice cases. The final argument below uses the
+$D_{10}E_7^2$ exclusion proved in this report and is independent of
+the other sixty-six cases.
+
+\textbf{Verdict: excluded, with full upper bound fifteen.}
+The following inherited reductions excluded the connected case and six
+of the eight component images. The two formerly unresolved images are the simultaneous diagram
+involution and the rank-two image generated by a spin-factor swap
+and that diagram involution. Their indices in the exact component
+enumeration are respectively $[3]$ and $[1,2]$.
+Theorem~\ref{a7final} closes both. The older bound tables are retained
+as intermediate certificates, not as the current verdict.
+
+The binary glue is
+\[
+ C[2]=\{(0,0,0,0),(0,4,2,2),(4,0,2,2),(4,4,0,0)\}.
+\]
+The order-eight glue is retained in all square arguments. In
+$\PSO(10)$ the vector-square function is linear, by the same
+determinant argument used for dimension fourteen. For connected
+bounds, simultaneously adjoining the two zero-anomaly vector
+centers normalizes both vector-square functions to zero without
+decreasing rank. Their linear functions may be dependent; one
+kills a basis of their span and adjoins the corresponding center
+space, as in K5's central-adjoining argument.
+
+Under this normalization each toral $\PU(8)$ projection has rank
+at most six: square-glue words with even spin labels have even
+unitary labels, imposing the nonzero sign-parity functional on
+the usual seven-dimensional toral projective group. The local
+projective bounds for half-commutator rank $s=0,1,2,3$ are thus
+$d_s=6,5,5,6$. The elementary kernel of projection onto both
+unitary adjoint factors embeds in $\Spin(10)^2$, with anomaly-free
+rank at most seven by the length-20 code bound above.
+
+If both unitary projections are toral, divide the pure unitary
+glue $\langle(4,4)\rangle$. The torus lattice
+$A_7^2+\mathbb Z(\omega_4,\omega_4)$ has determinant 16 and binary
+form $H^6\perp0^2$, of singular index eight. The remaining glue
+is $C_4^2$, projecting isomorphically onto the spin centers. The
+inverse image is abelian, and zero vector square permits every
+lift to be corrected by glue to an involution. Its two-torsion
+$F$ has $\rk F=\rk E_0+2$. The combined spin anomaly is quadratic
+on its projection and has singular index at most seven. Hence
+$\rk F\leq8+7=15$ and $\rk E_0\leq13$.
+
+For arbitrary unitary types, toralization gives
+$13+s_1+s_2$. A second bound uses the commutators. Each spin
+projective sign space is symplectic of dimension eight, and its
+commutator is $m_1+m_2$, the sum of the unitary pairings. If this
+form has rank $2t$, the spin kernel has rank at most
+$\min(7,10-2t)$. Indeed its two projective images lie in radicals
+of dimension at most $4-t$, and its two spin kernels add two.
+For a unitary image of dimension $p$, let
+$\ell_s=d_s-s=(6,4,3,3)_s$. Then
+\[
+ t\geq\max(0,p-\ell_{s_1}-\ell_{s_2}),\qquad
+ \rk E_0\leq p+\min(7,10-2t).
+\]
+The finite maximization, combined with toralization, gives at most
+fifteen except initially $(s_1,s_2)=(0,3)$. In that case $t=3$
+exactly, and the only possible rank-sixteen equality requires
+$p=12$ and a rank-four spin kernel. Equality forces this kernel
+to contain both spin centers and a pure weight-eight word in each
+length-ten block. Constancy of the anomaly on each such coset
+forces every spin sign support to meet that eight-set in a multiple
+of four positions. The remaining two positions have even support.
+Polarization makes each spin commutator zero, contradicting $t=3$.
+Thus the connected bound is fifteen in every branch.
+
+For a unitary transposition component image, both spin vector
+centers are fixed, so the same normalization preserves centralization
+by the component lifts. The unitary image is determined by one
+projection of rank at most six. The spin kernel has rank at most
+seven, giving at most $6+7+\rk B\leq15$.
+
+For a spin transposition image, the two vector-square functions
+coincide. If nonzero, the single projective spin orbit has rank
+at most five (complex type). The unitary kernel
+\[
+ H_A=(\SU(8)^2)/\langle(-I,-I)\rangle
+\]
+has anomaly-free rank at most nine. For shared pairing rank two its maximal elementary cover
+has dimension ten and anomaly $L(1+x)(1+y)$; all other projective
+types and the toral type have rank at most eight. Every singular
+nine-space in that cover contains its entire central two-space.
+The spin swap does not fix that two-space pointwise, so the kernel
+here has rank at most eight. This gives $5+8+\rk B\leq15$.
+
+If the common vector square is zero, the fixed global center has
+rank at most one. On the product of two unitary covers and one
+eight-dimensional spin sign space, the scalar commutator equation
+is $m_1+m_2+m_D=0$. Its isotropic bound is
+\[
+ \rk E_0\leq1+\ell_{s_1}+\ell_{s_2}+4.
+\]
+Combining it with the connected and toralization bounds excludes
+both rank-one spin-swap images. For the rank-two image, only one
+toral and one nontoral unitary projection can still reach the
+upper bound sixteen. The simultaneous diagram image separately
+has bound $15+1=16$. Neither bound constructs a group. The
+remaining need in the inherited calculation was a full anomaly or
+centralizer obstruction for these two images. The following central
+orbifold argument supplies that obstruction without enumerating
+uncertified candidate subgroups.
+
+\subsection{Anomaly-free central orbifold transport}\label{a7transport}
+\begin{lemma}\label{transport}
+Let an elementary group $A\cong C_2^r$ act faithfully and anomaly-freely
+on a holomorphic VOA in the regular orbifold setting, and let
+$1\ne z\in A$. The type-zero orbifold by $\langle z\rangle$ admits a
+faithful anomaly-free elementary group of rank $r$.
+\end{lemma}
+\begin{proof}
+The cyclic restrictions of the anomaly class in $H^3(A,U(1))$ are
+the square-free monomials of degrees one, two, and three. Their linear
+independence shows that the hypothesis on \emph{all} involutions makes
+the entire class zero. In particular all projective multipliers of
+the twisted sectors can be trivialized coherently.
+
+Regularity follows from Carnahan--Miyamoto \cite{CM}, since $A$ is
+solvable. The twisted-sector category and equivariantization theorem
+\cite[Theorems 4.15 and 4.17]{McRae} identify the holomorphic
+orbifold category with the twisted group double. With the anomaly
+trivialized, the fusion group of $V^A$ is consequently
+\[
+ D=A\oplus A^*,\qquad q(a,\chi)=\frac{\chi(a)}2\pmod1.
+\]
+Here characters take values in $\F$, and $V$ is the extension by
+$0\oplus A^*$. Choose $A=\langle z\rangle\oplus U$, and let
+$\chi_z(z)=1$, $\chi_z(U)=0$. The two subgroups
+\[
+ L=\langle(z,0)\rangle\oplus(0\oplus\operatorname{Ann}(z)),\qquad
+ L'= (U\oplus0)\oplus\langle(0,\chi_z)\rangle
+\]
+are complementary totally isotropic $r$-spaces. The extension by $L$
+is precisely $V^{\operatorname{orb}(z)}$: its untwisted part is $V^z$
+and its other part is the integral-weight half of $V(z)$.
+Its grading characters $L^*$ give a faithful $C_2^r$ action. The
+complement $L'$ supplies twisted-sector representatives of integral
+conformal weight, so this action has trivial anomaly.
+
+This also proves the required projective lifting assertion: the
+transported group is elementary, not an unspecified central extension
+of $A/\langle z\rangle$. The complementary isotropic space kills both
+the commutators and squares of the lifts. The regularity assumptions
+hold here for finite solvable orbifolds of the lattice VOA. Positivity
+can also be checked in a stable Cartan: a nonidentity lattice part
+has positive oscillator energy, and a nontrivial pure inner torus
+shift has positive minimum coset norm. Thus the nonvacuum sectors
+have positive weights. The simple-current extension statement is
+\cite[Theorem 4.2]{vEMS}. No conjecture about nonsolvable orbifolds
+is used.
+\end{proof}
+
+\subsection{The explicit \texorpdfstring{$D_{10}E_7^2$}{D10 E7 squared} neighbor}\label{a7neighbor}
+Use orthonormal coordinates for each $D_5$ lattice and write $v_i$ for
+a norm-one vector weight in its $i$th factor. Put
+\[
+ z_i=\exp(2\pi i(v_i)_0),\quad Z=\langle z_1,z_2\rangle,
+ \quad h=v_1+v_2,\quad z=z_1z_2.
+\]
+The four elements of $Z$ are distinct: the full glue contains no
+nonzero word supported only on the two vector labels. Each has
+zero cyclic anomaly, and the mutual anomaly derivative is zero.
+For $h$, $h^2=2$, $2h\in N$, and $h\notin N$.
+
+Let $M=\{x\in N:(h,x)\in\mathbb Z\}$. The $z$-twisted module is
+$V_{N+h}$, and its integral-weight part is $V_{M+h}$. Hence
+\[
+ V_N^{\operatorname{orb}(z)}=V_{N'},\qquad
+ N'=M\cup(M+h).
+\]
+In the original discriminant coordinates the exact glue codes are
+\[
+ C_0=\{(a,b,c,d)\in C:c+d\equiv0\pmod2\},\qquad
+ C'=C_0\cup\bigl(C_0+(0,0,2,2)\bigr).
+\]
+Their orders are $16$ and $32$. The new norm-two glue cosets are
+exactly
+\[
+ (4,0,0,0),\quad(0,4,0,0),\quad(0,0,2,2).
+\]
+The first two extend each $A_7$ to $E_7$; the third extends
+$D_5\oplus D_5$ to $D_{10}$. There are respectively $70$, $70$,
+and $100$ new roots, giving $126+126+180=432$ roots. The new
+lattice is even unimodular and therefore is $N(D_{10}E_7^2)$.
+This identification is checked by both discriminant cosets and
+an independent coordinate-root calculation.
+
+\subsection{The full mixed anomaly and the fixed glue}\label{a7mixed}
+For an inner involution $x$ let $Q_i(x)\in\F$ record whether an
+orthogonal representative of its $i$th $D_5$ projection squares to
+$I$ or $-I$. Equation~\eqref{derivative} gives
+\begin{equation}\label{a7innerderiv}
+ f(xz_1^{a_1}z_2^{a_2})-f(x)=a_1Q_1(x)+a_2Q_2(x).
+\end{equation}
+The $Q_i$ are linear on $E_0$. Indeed, suppose two projective
+orthogonal involutions had anticommuting representatives $A,B$ in
+$SO(10)$. If either representative squares to $I$, its two
+eigenspaces must both have dimension five, making its determinant
+$-1$. If both square to $-I$, they give a quaternionic structure,
+which requires the real dimension to be divisible by four. Both
+possibilities are impossible. Thus the orthogonal commutator is
+trivial and its square map is linear. This argument includes
+projective lifts and does not assume that the spin lifts commute.
+
+Let $g$ be an involution with component image $3$. Its action on each $D_5$ factor is
+outer. An orthogonal representative $T$ has determinant $-1$ and
+$T^2=I$: an orthogonal complex structure would have determinant $+1$.
+Both its eigenspaces have odd positive dimension. A rotation by $\pi$
+in a plane with one vector from each eigenspace has a spin lift $y$
+for which $ygy^{-1}=z_i g$. This calculation is within that single
+spin factor; every other factor is unchanged. It survives the
+quotient by the \emph{full} glue, and holds for every inner twist of
+$g$ that is an involution. Consequently
+\begin{equation}\label{a7outerderiv}
+ \operatorname{ch}V(gz_i)=\operatorname{ch}V(g),\qquad
+ f(gz_i)=f(g)\quad(i=1,2).
+\end{equation}
+
+For completeness this equality also follows directly from the
+Bakalov--Kac twisted-weight construction \cite{BK}, in the nonstandard-lift
+form of \cite[Theorem 7.6]{vEMS}. Choose a stable Cartan with one
+reflected coordinate in this $D_5$ factor. If $\nu$ is the induced
+lattice involution, $\pi_\nu=(1+\nu)/2$, and $s$ includes the actual
+lift character and invariant inner shift, the weights are
+\[
+ \frac{\dim\mathfrak h^-}{16}
+ +\frac{\|s+\pi_\nu(\lambda)\|^2}{2}
+ +\sum n_j,\qquad \lambda\in N.
+\]
+The vector weight representing $z_i$ may be taken in the reflected
+coordinate, so $\pi_\nu(v_i)=0$. Multiplication by $z_i$ changes
+neither the momentum coset, oscillator term, nor multiplicity.
+Thus \eqref{a7outerderiv} is an equality of full twisted characters,
+not a generator-only or vacuum-only anomaly test. It does not assume
+that a component lift is standard or that the component extension
+splits.
+
+Image $3$ inverts every coordinate of the glue group:
+$C^{\langle3\rangle}=C[2]$, of order four. It fixes both elements
+$z_i$. The two swapping involutions each have fixed glue of order
+eight, while $C^{\langle1,2\rangle}=C[2]$. Thus no higher-order
+fixed glue word is silently replaced by a binary word. Images $1$
+and $2$ exchange $z_1,z_2$, so the fixed subgroup
+of $Z$ for $\langle1,2\rangle$ is exactly $\langle z\rangle$.
+For any element $t$ in either swapping coset,
+\begin{equation}\label{a7swapderiv}
+ z_1t z_1^{-1}=zt,
+ \qquad \operatorname{ch}V(zt)=\operatorname{ch}V(t).
+\end{equation}
+These identities account for the mixed anomalies in all four cosets
+of the rank-two image. The exact fixed subgroups of the order-32
+glue, as well as of its two-torsion, are saved in the new certificate.
+
+\subsection{Closure of both remaining images}
+\begin{theorem}\label{a7final}
+Every anomaly-free elementary abelian two-subgroup of
+$\operatorname{Aut}(V_{N(A_7^2D_5^2)})$ has rank at most fifteen.
+\end{theorem}
+\begin{proof}
+Six component images were already excluded above. Suppose first
+that the image is $\langle3\rangle$, and write
+$E=\langle E_0,g\rangle$. Set
+\[
+ F=E_0\cap\ker Q_1\cap\ker Q_2,\qquad
+ k=\rk(Q_1,Q_2),\qquad E^\sharp=\langle F,Z,g\rangle.
+\]
+All these generators commute and have order two. Equations
+\eqref{a7innerderiv} and \eqref{a7outerderiv} show that
+\emph{every} element of $E^\sharp$ has zero anomaly. If
+$z_1^{a_1}z_2^{a_2}\in E_0$, anomaly freeness on its entire
+$E_0$-coset implies $a_1Q_1+a_2Q_2=0$. Hence
+$\dim(E_0\cap Z)\leq2-k$. Since $Q_i$ vanish on $Z$,
+$F\cap Z=E_0\cap Z$, and
+\[
+ \rk E^\sharp=\rk E_0-k+2-\dim(E_0\cap Z)+1
+ \ \geq\ \rk E.
+\]
+In particular $z\in E^\sharp$. Lemma~\ref{transport} transfers this
+rank to an anomaly-free elementary group on $V_{N(D_{10}E_7^2)}$.
+Theorem~\ref{d10} bounds it by fifteen.
+
+Now let the image be $\langle1,2\rangle=\{0,1,2,3\}$.
+The spin swap identifies the two vector-square functions on $E_0$,
+so $Q_1=Q_2$. The element $z$ centralizes all of $E$. On $E_0$
+equation~\eqref{a7innerderiv} gives $f(xz)=f(x)$. On the diagram
+coset use \eqref{a7outerderiv}, and on the two swapping cosets use
+\eqref{a7swapderiv}. Thus $\langle E,z\rangle$ is anomaly-free and
+has rank at least $\rk E$. Orbifold transport and Theorem~\ref{d10}
+again give $\rk E\leq15$.
+
+No enumeration cutoff occurs in either argument. The linear
+normalization, conjugacy identities, and orbifold lifting lemma
+apply to arbitrary projective inner lifts and every mixed involution.
+\end{proof}
+
+\section{Reproduction and proof dependencies}
+Run all scripts in the requested environment:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+PYTHONDONTWRITEBYTECODE=1 python scripts/reproduce.py
+\end{verbatim}
+The optional command \texttt{python scripts/check\_report.py} checks the
+TeX source by compiling it to XDV with K5's read-only Tectonic engine
+and bundle, using a local cache. The arithmetic reproduction does not
+depend on that external TeX installation or on network access.
+The independent checks are recorded in
+\path{results/independent_verification.json}; the consolidated scope
+and verdicts are in \path{results/verdicts.json}. In particular,
+\texttt{all\_five\_cases\_excluded} is true. The closing certificate is
+\path{results/A7_2D5_2_exclusion.json}; the independent coordinate,
+theta-series, and Clifford-matrix checks are in
+\path{results/A7_orbifold_independent.json}. The file with suffix
+\texttt{partial.json} records the inherited intermediate bounds only.
+The report and scripts are written only in K7. Supplied inputs are
+read-only. GAP at \path{../K1/gap} is reused read-only for independent
+component verification. The exact Gram and cocycle calculations
+specify the lattices and their lifts, not only their group orders.
+The logical dependencies are the lattice-VOA inner group and cyclic
+anomaly formula, Yu's projective unitary and real representation
+classification, K5's nine triality covers, and K1's audited $E_6$
+anomaly models. The $D_{10}E_7^2$ proof additionally uses K1's
+audited $E_8$ function families, Yu's square-zero lemma for adjoint
+$E_7$, and the published length-24 and length-40 triply even code
+bounds. These are stated classification inputs, not computations
+silently claimed to have been redone. The small spin-code and
+saturation steps are proved here and exhaustively checked. For
+the original four exclusions, necessary inner anomaly and component
+rank bounds already rule out rank sixteen. The final $A_7^2D_5^2$
+argument additionally uses the full outer twisted-character equality,
+the exact central neighbor, and anomaly-zero orbifold transport.
+The neighbor is independently reconstructed in the original integral
+lattice coordinates and has root components of ranks $7,7,10$ and
+sizes $126,126,180$. A direct theta-series calculation verifies
+\[
+ \operatorname{ch}V_{N'}=q^{-1}+456+196884q+O(q^2),
+ \qquad \rho(V_N(z))=1.
+\]
+The Clifford conjugacy calculation is independently checked on all
+$512$ odd supports using exact monomial $32\times32$ matrices.
+These finite checks support the universal proof; no claim of a
+rank-sixteen witness or of an exhaustive search through Lie subgroup
+embeddings is made.
+
+\begin{thebibliography}{9}
+\bibitem{K5} Supplied \emph{K5 REPORT}, \path{inputs/K5_REPORT.tex},
+and its scripts and results.
+\bibitem{K1} Supplied \emph{K1 REPORT}, \path{inputs/K1_REPORT.tex},
+especially the audited $E_6$ anomaly models.
+\bibitem{Yu} J.~Yu, \emph{Elementary abelian 2-subgroups of compact
+Lie groups}, Sections 2, 6--8,
+\url{https://arxiv.org/abs/1108.2398v2}.
+\bibitem{ADL} J.~An, H.~Dietrich, A.~J.~Litterick,
+\emph{Elementary abelian subgroups of algebraic groups},
+\url{https://arxiv.org/abs/2303.02364}.
+\bibitem{BM} K.~Betsumiya, A.~Munemasa,
+\emph{On triply even binary codes},
+\url{https://arxiv.org/abs/1012.4134}.
+\bibitem{BK} B.~Bakalov, V.~G.~Kac,
+\emph{Twisted modules over lattice vertex algebras}, Section 4,
+\url{https://arxiv.org/abs/math/0402315}.
+\bibitem{vEMS} J.~van Ekeren, S.~M\"oller, N.~R.~Scheithauer,
+\emph{Construction and classification of holomorphic vertex operator
+algebras}, Theorems 4.2, 5.16, and 7.6,
+\url{https://arxiv.org/abs/1507.08142}.
+\bibitem{CM} S.~Carnahan, M.~Miyamoto,
+\emph{Regularity of fixed-point vertex operator subalgebras},
+\url{https://arxiv.org/abs/1603.05645}.
+\bibitem{McRae} R.~McRae,
+\emph{Twisted modules and $G$-equivariantization in logarithmic
+conformal field theory}, Theorems 4.15 and 4.17,
+\url{https://arxiv.org/abs/1910.13226}.
+\end{thebibliography}
+\end{document}

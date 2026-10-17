@@ -17,8 +17,10 @@ The Leech and $D_{16}E_8$ cases are fully excluded, both with exact
 anomaly-free rank fifteen. The continuation also excludes $D_{12}^2$,
 $A_{17}E_7$, and $A_{15}D_9$ by Theorems~\ref{thm:d12uniform},
 \ref{thm:a17uniform}, and~\ref{thm:a15uniform} below.
-Together with the nine inherited exclusions, fourteen of the 24
-Niemeier cases are excluded and ten remain open.
+Round 3 fully excludes all five assigned cases: $A_1^{24}$, $A_3^8$,
+$D_4^6$, $D_6^4$, and $D_8^3$; see Section~\ref{sec:round3}.
+Together with the nine inherited exclusions, nineteen of the 24
+Niemeier cases are excluded and five remain outside this round's scope.
 The read-only inputs are \path{inputs/K1_REPORT.tex},
 \path{inputs/K4_AUDIT.tex}, and \path{inputs/B905_VALIDITY.tex}.
 
@@ -27,11 +29,24 @@ The continuation develops a common square/commutator calculation in the
 simply connected cover, with its central glue quotient, followed by
 component fixed-point bounds. Its first targets are the nontrivial
 $D_4^6$ images, $A_1^{24}$, $A_3^8$, and $D_6^4$.
-The new uniform calculation improves the full $D_4^6$ interval to
+The earlier uniform calculation improved the full $D_4^6$ interval to
 $[15,17]$, proves the connected $A_3^8$ bound fifteen, and excludes
 $D_{12}^2$, $A_{17}E_7$, and $A_{15}D_9$. The other ten previously open
-verdicts remain open; the finite checks are recorded separately from
-the original-round certificates.
+verdicts were left open by that calculation. The historical finite
+checks below are retained separately from the round-3 certificates.
+
+\paragraph{Round 3 status.}
+The present round is restricted to $A_1^{24}$, $A_3^8$, $D_4^6$,
+$D_6^4$, and $D_8^3$. The other five open types are assigned elsewhere.
+All 7507 Mathieu images had already been enumerated: ``4690 done'' meant
+4690 exclusions, not an interrupted enumeration. Central saturation now
+excludes all 7506 nontrivial images. The remaining connected image is
+excluded by an inner-orbifold argument, checking all 15480 anomaly-free
+noncentral phase classes. The other four assigned cases are also fully
+excluded, including every component image. The exact maxima for
+$A_1^{24}$ and $D_4^6$ are fifteen. No rank-sixteen example or KILL is
+claimed. Independent arithmetic audits are recorded in
+\path{results/round3_verification.json}.
 
 \section{The full Leech exclusion}
 Write $V=\Lambda/2\Lambda$ and
@@ -302,7 +317,8 @@ These are checks of a proof using stated classification theorems, not
 a brute-force enumeration of all compact Lie-group embeddings.
 
 \section[A1 to the 24: original exhaustive component-image bounds]{$A_1^{24}$: exhaustive component-image bounds}
-This section gives restricted exclusions and leaves the full case open.
+This section records the original restricted exclusions. The full case
+is excluded in Theorem~\ref{thm:a1round3} below.
 Let $C\leq\F^{24}$ be the Golay code and
 $G=\operatorname{SU}(2)^{24}/C$. For elementary $E\leq G.M_{24}$,
 write $B$ for its component image, $E_0=E\cap G$, and
@@ -352,15 +368,15 @@ excluded by \eqref{eq:a1bound}&0&0&798&2462&1267&130&2\\
 unresolved by this bound&1&191&1293&1181&182&0&0\\\bottomrule
 \end{tabular}
 \end{center}
-Thus 4659 images are excluded and 2848 remain. These are actual
+Thus this bound excludes 4659 images and does not settle 2848. These are actual
 subgroup counts in one Sylow, not $M_{24}$ conjugacy-class counts.
 In particular every image of rank at least five is excluded.
 The two rank-six images have orbit sizes $4^6$ and $8^3$, and bounds
 13 and 15 respectively. The $4^6$ case improves K1's bound 19:
 the all-six-orbits support check is a plus twelve-space, forcing
 $\dim U\leq6$. None of this excludes the trivial component image.
-The inherited rank-fifteen example remains maximal by inclusion;
-it is not asserted to have maximum rank on this VOA.
+The inherited rank-fifteen example is maximal by inclusion;
+Theorem~\ref{thm:a1round3} now proves that its rank is maximum.
 All records are in \path{results/a1_outer_bound.json}.
 
 \section[A connected D4 to the sixth exclusion and an inner A1 to the 24 reduction]{A connected $D_4^6$ exclusion and an inner $A_1^{24}$ reduction}
@@ -413,9 +429,8 @@ factors for the chosen function. Restriction to $P$ proves the lemma.
 \begin{theorem}\label{thm:d4inner}
 The largest anomaly-free elementary rank in the connected group
 $\operatorname{Spin}(8)^6/C$ of $V_{D_4^6}$ is fifteen.
-This argument alone gives the full-group interval $[15,18]$;
-Section~\ref{sec:uniform} improves its upper endpoint to seventeen
-and excludes twelve nontrivial component images.
+This argument alone gives the full-group interval $[15,18]$.
+The full-group equality is proved in Theorem~\ref{thm:d4round3}.
 \end{theorem}
 \begin{proof}
 Choose in each factor the orthogonal representation supplied by
@@ -505,12 +520,14 @@ Consequently a remaining rank-sixteen inner candidate must satisfy
 \[
  \rk(E\cap Z)\leq2,\qquad \dim U\geq14,\qquad\dim D\geq10.
 \]
-These remaining quaternion-support embeddings are not classified here.
+These quaternion-support embeddings are not classified by this reduction;
+Theorem~\ref{thm:a1round3} excludes their rank-sixteen possibilities.
 The exact cocode and neighbor data are in
 \path{results/a1_inner_reduction.json}.
 
 \section[Glue models for A3 to the eighth, D4 to the sixth, and D6 to the fourth]{Glue models for $A_3^8$, $D_4^6$, and $D_6^4$}
-The remaining three priority cases also remain globally open.
+The following is the original calculation for these three priority cases;
+their full exclusions are proved in Section~\ref{sec:round3}.
 The original component calculation below constructs their glue modules
 and obtains complete, reproducible
 coverings of their elementary component images.
@@ -683,7 +700,8 @@ $\rk B$&component orbit sizes&number of images&bound on $\rk E$\\\midrule
 \end{center}
 Therefore twelve nontrivial images are now excluded and
 $15\leq r_2^0(V_{D_4^6})\leq17$. The 52 other nontrivial images
-remain unresolved. These bounds use necessary conditions; the
+are unresolved by this bound and are closed in Theorem~\ref{thm:d4round3}.
+These bounds use necessary conditions; the
 remaining upper bounds are not constructed groups. Mixed
 commutators between component lifts and inner lifts, and their cyclic
 anomalies, may impose further restrictions.
@@ -841,7 +859,8 @@ Their quotient is toral, so has anomaly-free rank at most twelve.
 All these bounds are combined with Lemma~\ref{lem:a3inner}.
 The 161 images and every fixed central subspace are exhausted in
 \path{scripts/a3_uniform_bound.py}; 99 images are excluded, including
-the connected case, and 62 remain. The full-group upper bound is 18.
+the connected case, and does not settle 62. Its full-group bound is 18;
+Theorem~\ref{thm:a3round3} improves this to fifteen.
 The seven nonzero even Hamming cocodes give $D_6^4$ neighbors, each
 with four disjoint duads; transporting their component actions is
 also checked by \path{scripts/a3_neighbor_refinement.py}. This
@@ -878,7 +897,8 @@ $\rk B$&orbit sizes&number of images&bound on $\rk E$\\\midrule
 \end{tabular}
 \end{center}
 Thus seven of fourteen images are excluded. The connected case and
-the six transposition images remain open. Bounds for the family
+the six transposition images are not settled by this bound; all are
+closed in Theorem~\ref{thm:d6round3}. Bounds for the family
 avoiding the forbidden centers are sometimes smaller; the displayed
 bounds also include the transported groups, whose bound is fifteen.
 See \path{scripts/d6_uniform_bound.py} and
@@ -894,8 +914,9 @@ $3.S_6$. Whenever that bound is at most fifteen the tetrad is forbidden
 in $K$ for a rank-sixteen candidate. Exhausting subspaces of each
 fixed even cocode space, together with the previous support-form
 bound, now excludes 4690 of the 7507 Mathieu Sylow images, an increase
-of 31. There are 2817 unresolved images, including the connected
-small-center cases. The 1771 sextets and all image transports are
+of 31. This calculation leaves 2817 images, including the connected
+small-center cases, for the full treatment in Theorem~\ref{thm:a1round3}.
+The 1771 sextets and all image transports are
 recorded in \path{results/A1_24_uniform_neighbors.json}.
 
 For $D_8^3$, the center is a zero-anomaly three-space. Four nonzero
@@ -1144,30 +1165,462 @@ of their projective inner subgroups. The ordinary local adjoint bounds
 alone exclude none of these images. The additional kernel proof above
 closes $A_{17}E_7$ and $A_{15}D_9$, and the central-neighbor argument
 narrows $D_8^3$;
-the other listed inner problems remain unresolved.
+the other listed inner problems were left for the subsequent round.
+$D_8^3$ is now closed by Theorem~\ref{thm:d8round3}; the five unassigned
+mixed cases retain their earlier status.
+
+\section{Round 3: full exclusions of all five assigned cases}\label{sec:round3}
+The dependency order in this section is $D_8^3$, $D_4^6$, $D_6^4$,
+$A_3^8$, then $A_1^{24}$. In particular, the orbifold arguments below
+do not use their own conclusions as inputs. The five other open types
+are not adjudicated by this round.
+
+\subsection{Central replacement and saturation}
+Call a binary quadratic function \emph{replaceable} if it vanishes on
+a hyperplane, allowing the zero function. Equivalently, it is a product
+of two linear functions, where the factors may coincide.
+Suppose $z$ is a zero-anomaly central involution and $E$ is elementary
+and anomaly-free. If $z\notin E$ and
+$e\mapsto f(ez)$ is replaceable, restrict $E$ to a hyperplane on which
+this function is zero and adjoin $z$. The resulting elementary
+anomaly-free group has rank at least $\rk E$.
+Thus a central involution leading to an excluded orbifold also excludes
+every such replaceable derivative. This strengthens merely forbidding
+that involution in $E$.
+
+For inner groups the derivative is the discriminant pairing
+\eqref{eq:uniformderivative}. There is also a useful full-group version.
+For an elementary binary group, the cyclic anomaly function is a Boolean
+polynomial of degree at most three: its monomials are precisely the
+degree-one, degree-two, and degree-three restrictions of the standard
+$H^3$ generators, as proved in the supplied validity audit.
+Consequently, on $\langle E,z\rangle$ the derivative $e\mapsto f(ez)$
+is quadratic. If it is zero on a hyperplane $E_0\leq E$, it has the form
+$t(\ell+at)$, where $E_0=\ker t$, and is replaceable. This observation
+will be used for a rank-one component image in $A_3^8$.
+
+For saturation, let a zero-anomaly central space have dimension $z_0$,
+and let $D$ be the span of the square functions paired with that space.
+The available central translations have dimension $z_0-\dim D$.
+Adjoining all of them to the inner kernel gives
+\begin{equation}\label{eq:saturation3}
+ \dim U+z_0-\dim D\leq r_2^0(G).
+\end{equation}
+For $D_4^6$ the right side is fifteen and $z_0=6$; for $A_3^8$ it is
+fifteen and $z_0=4$. No fixedness under the component group is needed
+for this adjoining step, which is performed only on $E_0$.
+
+\subsection[The full D8 cubed exclusion]{The full $D_8^3$ exclusion}
+Write a local square as $(Q_s,Q_v)$ in the central labels $(v,s)$.
+The verified glue model is
+\[
+ C=\{(A+B_1s,A+B_2s,A+B_3s): B_1+B_2+B_3=A\},
+ \qquad A,B_i\in\F.
+\]
+Here $A$ in a coordinate denotes $A v$. Therefore on $U$
+\begin{equation}\label{eq:d8square3}
+ Q_{s,1}=Q_{s,2}=Q_{s,3}=A,\qquad
+ Q_{v,1}+Q_{v,2}+Q_{v,3}=A.
+\end{equation}
+The four forbidden central cocodes of the previous neighbor calculation
+have derivatives $A$ and $A+Q_{v,i}=Q_{c,i}$, for $i=1,2,3$.
+Their neighbors are $E_8^3$ or $D_{16}E_8$, already fully excluded.
+
+\begin{lemma}\label{lem:d8local3}
+For an elementary $P\leq\operatorname{PSO}(16)$, either $Q_v=0$ or
+one of $Q_s,Q_c$ is replaceable. If $Q_c=0$ then $\dim P\leq8$.
+Every nondiagonal projective cover has rank at most nine.
+\end{lemma}
+\begin{proof}
+The same real projective-representation construction used earlier gives
+twelve covers in dimension sixteen: real plus with $s=0,1,2,3,4$;
+quaternion minus with $s=1,2,3$; and complex with $s=0,1,2,3$.
+Their ranks are respectively
+\[
+ (14,9,7,7,8),\qquad (5,5,6),\qquad (8,6,6,7).
+\]
+In the diagonal cover $Q_v=0$ and $Q_s=Q_c$ is nonsingular plus of
+dimension fourteen. In real plus $s=1$, all three functions have plus
+polar rank two. In complex $s=0$, they are linear. In every other cover
+one of $Q_s,Q_c$ is zero, including both orientations.
+These statements persist under restriction. The largest singular index
+of either spinor function over all twelve covers and both orientations
+is eight, proving the second assertion. Exact signed matrices and all
+18048 elements are checked independently in
+\path{scripts/verify_round3.py}.
+\end{proof}
+
+\begin{theorem}\label{thm:d8round3}
+Every anomaly-free elementary group on $V_{D_8^3}$ has rank at most fifteen.
+\end{theorem}
+\begin{proof}
+For a connected rank-sixteen candidate, none of the four forbidden
+derivatives may be replaceable. Lemma~\ref{lem:d8local3} and
+\eqref{eq:d8square3} consequently force all three vector square forms
+to vanish. The glue has trivial intersection with the three vector
+kernel centers, and projects bijectively onto the three scalar
+orthogonal signs. Adjoining the vector centers and passing to orthogonal
+signs therefore preserves rank, exactly as in the connected $D_4^6$
+proof. The resulting length-48 triply even code has dimension at most
+fifteen, a contradiction.
+
+The full component group is $S_3$. A nontrivial elementary image has
+rank one and swaps two factors. For a rank-sixteen candidate its central
+intersection has rank at most one, by the four forbidden neighbors.
+Let $P$ be the projection on the fixed factor and $Q$ that on one swapped
+factor. The square labels on the swapped factors agree, even for inner
+twists, so \eqref{eq:d8square3} gives $Q_c=0$ on $P$ and
+$\dim P\leq8$.
+
+The kernel of $U\to Q$ has rank at most four. Indeed it is supported
+on the single fixed factor. No nonzero glue word has such support,
+so its spin lifts square to one. All centers have zero anomaly, and
+the associated sign code of length sixteen is triply even. Its
+dimension is at most five; quotienting its scalar word gives the
+adjoint bound four.
+
+If $Q$ lies in a nondiagonal cover, $\dim U\leq9+4=13$.
+Otherwise its spinor form is the restriction of a nonsingular
+fourteen-dimensional form. Write $2s$ for its rank on $Q$.
+Then $\dim Q\leq7+s$ and its radical has dimension at most $7-s$.
+The relation $Q_s|_P=Q_s|_Q$ implies that the kernel of $U\to P$
+maps into that radical: polarize the relation and use surjectivity onto
+$Q$. Therefore
+\[
+ \dim U\leq\min(8+7-s,\ 7+s+4)\leq13.
+\]
+Adding the central rank one and component rank one gives fifteen.
+This covers all three transposition images and the connected image.
+\end{proof}
+The short proof certificate is
+\path{results/D8_3_uniform_exclusion.json}; it is independent of the
+larger profile optimization in \path{scripts/round3_d_even.py}.
+
+\subsection[The full D4 to the sixth exclusion]{The full $D_4^6$ exclusion}
+The 63 nonzero hexacode cocodes consist of eighteen norm-one cocodes
+and 45 norm-two cocodes. For every norm-two representative $z$, the
+neighbor glue $(C\cap z^\perp)+\langle z\rangle$ has exactly three
+norm-two words, supported on three disjoint pairs of factors. Each pair
+joins two $D_4$ factors to $D_8$, with 64 new roots; the root count is
+$6\cdot24+3\cdot64=336$. Thus all 45 neighbors are $D_8^3$ and are
+excluded by Theorem~\ref{thm:d8round3}. These checks are exhausted in
+\path{scripts/d4_central_neighbors.py}.
+
+Two distinct allowed norm-one cocodes sum to an allowed cocode exactly
+when all three are the nonzero labels in one factor. Thus a central
+subspace avoiding the forbidden cocodes is zero, one of eighteen lines,
+or one of six planes.
+
+\begin{theorem}\label{thm:d4round3}
+The full anomaly-free elementary rank of $V_{D_4^6}$ is exactly fifteen.
+\end{theorem}
+\begin{proof}
+The connected bound and lower bound are Theorem~\ref{thm:d4inner}.
+For each nontrivial elementary component image $B$, enumerate the
+allowed central subspaces $K$ fixed by $B$. Put
+\[
+ d=\dim(C^B\cap K^\perp),\qquad b=\rk B,\quad k=\rk K.
+\]
+The square-span dimension is at most $d$. Saturation
+\eqref{eq:saturation3} gives $\dim U\leq9+d$, hence
+\[
+ \rk E\leq b+k+9+d.
+\]
+Direct enumeration of the 64 glue words for all 64 nontrivial images
+in the previously verified odd-index cover gives at most fifteen in
+each of the 166 allowed central alternatives. If $K$ contains a
+forbidden cocode, its $D_8^3$ neighbor gives the same bound instead.
+This proves the full upper bound, with no assumption that component
+lifts split or commute in the simply connected cover.
+\end{proof}
+\path{scripts/d4_component_exclusion.py} is the short certificate.
+The independent verifier computes fixedness from the action on the glue
+and the dual pairing directly, without the orbit-transport or profile
+optimizer used in the exploratory calculation.
+
+\subsection[Joint polar support and the full D6 to the fourth exclusion]{Joint polar support and the full $D_6^4$ exclusion}
+The scalar Witt bound loses information when several local forms agree
+or have a common radical. The following refinement retains it.
+For a local projection $P_i$, record its rank $r_i$, the three scalar
+polar ranks, the dimension $t_i$ of their common radical, the image of
+the square map on that radical, and all zero or replaceable characters.
+The projection from $U$ onto $P_i$ is surjective, so the pulled-back
+scalar forms have exactly their recorded local ranks.
+
+Let $F$ be the formal space of polar forms, modulo the glue equations
+and recorded zero forms. For a subspace $S\leq F$, let $d(S)$ be the
+dimension of the span of the images of its alternating matrices on $U$.
+This function is monotone and submodular. For two alternating matrices,
+\begin{equation}\label{eq:jointpolar3}
+ 2\dim(\operatorname{im} A+\operatorname{im} B)
+ \leq\rk A+\rk B+\rk(A+B).
+\end{equation}
+To prove this, embed the diagonal copy of $U$ into the symplectic space
+$(U/\ker A)\oplus(U/\ker B)$. Its image has dimension
+$\dim(\operatorname{im} A+\operatorname{im} B)$, while the restricted
+form has rank $\rk(A+B)$. The ordinary symplectic subspace inequality
+gives \eqref{eq:jointpolar3}.
+
+On each local line, $d$ is its scalar polar rank; on each local pencil,
+$d=r_i-t_i$. These exact data, submodularity, and
+\eqref{eq:jointpolar3} bound $d(F)$. The common radical of all pulled-back
+forms injects into the product of the local radicals, with the remaining
+linear square equations imposed. If the latter solution space has
+dimension $t$, then
+\begin{equation}\label{eq:jointubound3}
+ \dim U\leq t+d(F).
+\end{equation}
+This is combined with every scalar Witt bound and the earlier
+vector-center replacement bound fifteen.
+
+There is also a small-support kernel bound. The $D_6^4$ glue has minimum
+support three. A kernel supported on one or two factors therefore has
+zero local squares. After taking the full spin preimage, its anomaly
+is linear: central factors outside the support contribute only a linear
+function, and adjoining local centers preserves linearity. Its sign
+code has dimension $u+m$, where $u$ is the adjoint kernel rank and
+$m=1$ or $2$. The kernel of its anomaly is triply even. At length twelve
+such a code has dimension at most two: all nonzero words have weight
+eight, and averaging their weights gives this bound. At length 24 the
+bound is six. Hence $u\leq2$ for a single factor and $u\leq5$ for two
+fixed factors. A repeated two-factor orbit has local square-zero
+projective rank at most four instead.
+
+\begin{theorem}\label{thm:d6round3}
+Every anomaly-free elementary group on $V_{D_6^4}$ has rank at most fifteen.
+\end{theorem}
+\begin{proof}
+The three forbidden central neighbors are $D_{12}^2$, as established
+earlier. A rank-sixteen candidate has $K=0$ or one of four allowed
+central lines. The six complete local projective covers have ranks
+$10,7,6,4,6,5$. Restricting their square pencils, with both orientations,
+gives 27 sufficient profiles for the upper-bound calculation.
+The diagonal cover is handled by all quadratic restriction parameters;
+for every other cover, quotient its zero quadratic radical and enumerate
+every subspace. Adding that radical only increases rank and common
+radical dimension. Domination retains the exact scalar ranks, common
+polar-support dimension, zero characters and radical image; it does not
+replace actual ranks by incompatible larger ones.
+
+First, for each of the four nonzero allowed $K$, exhaust all local
+profile tuples with the fixed square equations and central pairing.
+Use the scalar bounds, \eqref{eq:jointubound3}, the small-support kernels,
+and replacement by a forbidden $D_{12}^2$ center whenever its derivative
+is replaceable. Each branch gives rank at most fifteen.
+Only after these four branches are proved, treat $K=0$. Every nonzero
+even center now leads to a group already bounded by fifteen: either
+one of these four branches, or a forbidden neighbor. Accordingly a
+replaceable derivative for any even center is forbidden in this last
+branch. Exhausting the same tuples again gives at most fifteen.
+This order avoids circular use of a central replacement.
+
+For a nontrivial component image the same fixed-square equations and
+small-support kernels give at most fifteen for all six transpositions.
+The three double transpositions and three intransitive Klein four
+images were already bounded by fifteen; the transitive Klein four
+image has bound fourteen. Thus all fourteen images are excluded.
+\end{proof}
+
+\path{results/D6_4_round3_pencils.json} records every central branch,
+the 27 local profiles, and all nine joint-support certificates needed
+in the maximization. The independent audit enumerates 70656 local
+restriction/orientation profiles using reduced-row-echelon subspaces
+and Gauss sums. It also formulates the nine support calculations as
+linear programs and checks their dual bounds with exact rational
+arithmetic. The bounds are $4,5,4,5,4,5,4,5,4$; no floating-point
+optimization result is accepted without its exact dual inequality.
+
+\subsection[The full A3 to the eighth exclusion]{The full $A_3^8$ exclusion}
+The seven nonzero even Hamming cocodes have $D_6^4$ neighbors, now fully
+excluded. A remaining central intersection is zero or an odd cocode
+line. Every actual local projection is covered by one of the following
+four profiles; $\ell$ denotes square parity and $t$ the commutator radical:
+\[
+\begin{array}{c|cccc}
+ &r&\text{polar rank}&t&\ell\\\hline
+\text{toral, zero parity}&2&0&2&0\\
+\text{toral}&3&0&3&\ne0\\
+\text{one Pauli pair}&3&2&1&0\\
+\text{two Pauli pairs}&4&4&0&0.
+\end{array}
+\]
+Restrictions of the three original covers are included: an isotropic
+restriction of a Pauli cover has rank at most two; a rank-two polar
+restriction has rank at most three. These statements are independently
+checked on all 99 subspaces of the three local covers.
+
+\begin{theorem}\label{thm:a3round3}
+Every anomaly-free elementary group on $V_{A_3^8}$ has rank at most fifteen.
+\end{theorem}
+\begin{proof}
+The connected case is Lemma~\ref{lem:a3inner}. For each of the 161
+component images, impose the Hamming commutator equations and the
+linear square-parity equations, including the central derivative checks.
+Only the toral profile has nonzero parity. Reject a tuple if its stated
+nonzero local parity or commutator is forced to vanish; actual local
+projections are surjective.
+
+Let $p$ be the scalar alternating-form bound after the linear parity
+equations, $t$ the remaining common radical dimension, and $c$ the
+least cost of a basis of commutator forms, assigning cost half its
+polar rank. Killing this basis costs at most $c$ dimensions and leaves
+a toral group. Let $d$ bound the span of the parity functions after
+all their relations. With $b=\rk B$ and $k=\rk K$, combine
+\[
+ \rk E\leq b+\min\{k+p,\ k+t+2c,\ 12+c,\ 15,\ k+11+d\}.
+\]
+The last term is central saturation \eqref{eq:saturation3}.
+
+For $b=1$, also test each fixed forbidden even central cocode $z$.
+If its derivative vanishes on $E_0$, the full quadratic derivative
+vanishes on the hyperplane $E_0\leq E$. The replacement at the start
+of this section preserves the full rank and produces a group containing
+$z$, whose $D_6^4$ neighbor is excluded. This supplies the necessary
+additional bound fifteen for those tuples.
+
+Enumerating all four local-profile choices and all fixed central
+subspaces gives at most fifteen for every image. Branches containing
+an even nonzero central cocode use the neighbor bound directly.
+\end{proof}
+The certificate is \path{results/A3_8_round3_pencils.json}, produced by
+\path{scripts/round3_a3.py} after the updated neighbor calculation.
+Order-four glue is retained throughout; only its justified parity and
+commutator quotients enter these necessary equations.
+
+\subsection[The full A1 to the 24 exclusion]{The full $A_1^{24}$ exclusion}
+First finish the Mathieu images. Since $D_4^6$ is now fully excluded,
+any rank-sixteen group on $A_1^{24}$ has $\rk K\leq2$, regardless of
+its component image. For a nontrivial image $B$, let $d_B=\dim C^B$,
+now referring to fixed \emph{Golay codewords}, not fixed cocodes.
+Set $D=\langle\mathbf1,S(u):u\in U\rangle\leq C^B$.
+The available even central translations have dimension $12-\dim D$.
+For every nontrivial image in the Sylow enumeration, $d_B\leq8$.
+Thus these translations contain a tetrad cocode. Adjoin all of them
+to $E_0$ and use its $D_4^6$ neighbor to obtain
+\[
+ \dim U+12-\dim D\leq15,\qquad
+ \rk E\leq\rk B+2+3+d_B.
+\]
+This is at most fifteen except for one rank-six image, already excluded
+by the original stronger support bound. Consequently all 7506
+nontrivial Mathieu images are excluded. The independent checker
+intersects the fixed sets of all 4096 Golay words for every image and
+confirms the fixed-code dimensions directly.
+
+It remains to exclude a connected rank-sixteen group. For an inner
+involution with noncentral support $S$, conjugate its local noncentral
+entries to $i\in\operatorname{SU}(2)$ and write its central phase off
+$S$ as a binary vector $d$. Multiplication by glue and local conjugation
+identify phases modulo the punctured Golay code. Its anomaly is
+$|S|/4+|d|\pmod2$. The complete type-zero neighbor calculation is:
+\[
+\begin{array}{c|c|c|c}
+|S|&\text{phase classes}&\text{neighbor}&\text{number of supports}\\\hline
+8&\text{zero even class}&A_1^{24}&759\\
+8&15\text{ nonzero even classes}&A_3^8&759\\
+12&\text{one odd class}&A_2^{12}&2576\\
+16&\text{one even class}&A_1^{24}&759\\
+24&\text{one class}&\Lambda&1.
+\end{array}
+\]
+Here is an explicit verification of the neighbor identification.
+Use coordinates $y/(2\sqrt2)$, with shift
+$y=\mathbf1_S+2d$ and lattice coordinates $2x$, $x\bmod2\in C$.
+A root has squared numerator sixteen. Outside $S$ the fixed roots
+are $\pm4e_j$.
+For $|S|=8$, the punctured code on its complement is the extended
+Hamming code of dimension eleven. Each nonzero even phase has eight
+disjoint duad representatives. On each duad, the two old roots and
+the new roots give an $A_3$ system; the eight sign vectors on $S$
+are mutually orthogonal. There are 96 roots in total.
+For $|S|=12$, the punctured code is the even-weight twelve-space.
+Its twelve sign vectors on $S$ are mutually orthogonal, each joining
+one old root to an $A_2$ system, for 72 roots total.
+For $|S|=16$, the shortened code has dimension five and weights
+$0^1,8^{30},16^1$. Its 32 signed vectors give sixteen orthogonal new
+$A_1$ root lines, besides the eight old factors.
+For $|S|=24$, the least possible squared numerator is 24, so neither
+fixed nor twisted roots exist and the neighbor is Leech.
+The even part of the shifted coset is used in each lattice orbifold;
+no assumption of integral lowest twisted weight is made.
+
+\begin{theorem}\label{thm:a1round3}
+The full anomaly-free elementary rank of $V_{A_1^{24}}$ is exactly fifteen.
+\end{theorem}
+\begin{proof}
+Suppose $\rk E=16$. The completed Mathieu enumeration forces $E$
+to be connected, and the tetrad neighbors force $\rk K\leq2$.
+The preceding table and the full exclusions of $A_3^8$, $A_2^{12}$,
+and Leech leave only supports of weights eight and sixteen.
+
+Let $\beta:U\times U\to C$ be the vector of local quaternion
+commutators. For an element $u$ supported on an octad, $\beta(u,v)$
+is supported there, so Golay minimum weight forces it to be $0$ or
+$S(u)$. For a weight-sixteen support, take its $A_1^{24}$ orbifold.
+An element centralizing $u$ acts on its sixteen-dimensional Cartan
+by the sign word $\delta=\beta(u,v)$, which belongs to the shortened
+code on $S(u)$. On the new root lines, labeled by shortened words
+modulo their all-one word, this action is
+\[
+ [w]\longmapsto[w+\delta].
+\]
+Its kernel is exactly $\{0,S(u)\}$. If $\delta$ were outside that
+kernel, the rank-preserving orbifold group would have a nontrivial
+Mathieu component image, already excluded. Phases of lifts do not
+change this permutation of root ideals. Therefore in every case
+\begin{equation}\label{eq:a1breadth3}
+ \beta(u,U)\subseteq\{0,S(u)\}.
+\end{equation}
+
+An alternating vector-valued bilinear map whose contractions all have
+rank at most one has image of dimension at most one. Indeed choose
+$\beta(u,v)=c\ne0$. If another contraction has image $\langle d\rangle$
+with $d\ne c$, its vector $w$ pairs trivially with $u,v$.
+But $\beta(u+w,v)=c$, while for some $x$ the value
+$\beta(u+w,x)$ is $d$ or $c+d$, a contradiction.
+
+If $\beta=0$, all special-unitary lifts commute and $E$ is toral,
+of anomaly-free rank at most twelve. Otherwise write $\beta=cb$ for
+a nonzero scalar alternating form $b$. Every nonradical $u$ has
+$S(u)=c$ by \eqref{eq:a1breadth3}. For $r\in\operatorname{rad}b$,
+both $u$ and $u+r$ have support $c$, and square polarization gives
+$S(r)=S(u+r)+S(u)+\beta(u,r)=0$. Thus $r=0$ in the adjoint image.
+At a coordinate in $c$, $b$ is the pullback of the local rank-two
+quaternion form, so its rank is at most two. Being nonsingular, it
+forces $\dim U\leq2$. Then $\rk E\leq2+2=4$, again contradicting
+sixteen. The inherited rank-fifteen example proves attainment.
+\end{proof}
+
+\path{scripts/a1_orbifold_exclusion.py} checks all 4095 nonzero Golay
+supports, all 15480 type-zero phase classes, 121992 orthogonal neighbor
+blocks, and all 24288 shortened-code actions for the weight-sixteen
+neighbors. The last argument is a proof about arbitrary-rank bilinear
+maps, not a sampled search. Its certificate is
+\path{results/A1_24_uniform_exclusion.json}.
 
 \section{Per-lattice verdicts and the remaining gap}
 All toral elementary actions on every Niemeier VOA have rank at most
 twelve: their anomaly is the nonsingular plus form on $N/2N$.
-This does not exclude arbitrary non-toral connected actions, and the
-component-image bounds above do not remove that gap.
+The five round-3 exclusions also handle nontoral connected actions and
+every component image. The five unassigned mixed cases retain their
+earlier open verdicts.
 \begin{longtable}{p{.21\linewidth}lp{.60\linewidth}}
 \toprule
 root system&verdict&scope or unresolved issue\\\midrule
 \endhead
 $\Lambda$&Excluded&New: Theorem~\ref{thm:leech}; exact rank 15.\\
 $D_{16}E_8$&Excluded&New: Theorem~\ref{thm:d16}; exact rank 15.\\
-$A_1^{24}$&Open&4690 of 7507 Sylow component images excluded. Inner candidates require central rank at most two and adjoint rank at least fourteen.\\
-$A_3^8$&Open&Connected rank at most 15; 99 of 161 component images excluded, 62 unresolved. Full upper bound 18.\\
-$D_4^6$&Open&Connected maximum 15. Full-group interval $[15,17]$; twelve nontrivial component images now excluded, 52 unresolved.\\
-$D_6^4$&Open&7 of 14 images excluded. A rank-sixteen candidate has central rank at most one; connected and six transposition images remain.\\
+$A_1^{24}$&Excluded&Round 3: Theorem~\ref{thm:a1round3}; all 7507 images, exact rank 15.\\
+$A_3^8$&Excluded&Round 3: Theorem~\ref{thm:a3round3}; all 161 component images, full bound 15.\\
+$D_4^6$&Excluded&Round 3: Theorem~\ref{thm:d4round3}; all 65 component images, exact rank 15.\\
+$D_6^4$&Excluded&Round 3: Theorem~\ref{thm:d6round3}; all 14 component images, full bound 15.\\
 $A_5^4D_4$&Open&Even central glue and mixed classical projective lifts not classified here; outer group $\operatorname{GL}_2(3)$.\\
 $A_7^2D_5^2$&Open&Even central glue and its dihedral component extension not exhausted.\\
 $A_9^2D_6$&Open&Projective inner kernels unresolved; outer group $C_4$. An elementary outer image has rank at most one.\\
 $A_{11}D_7E_6$&Open&Mixed central quotient and its diagram $C_2$ extension unresolved.\\
 $A_{15}D_9$&Excluded&Continuation: Theorem~\ref{thm:a15uniform}; connected bound 14, full bound 15.\\
 $A_{17}E_7$&Excluded&Continuation: Theorem~\ref{thm:a17uniform}, using the simply connected $E_7$ kernel bound four and the full component rank one.\\
-$D_8^3$&Open&A rank-sixteen candidate has central rank at most one; four central cocodes transfer to excluded neighbors. Other inner and component cases remain.\\
+$D_8^3$&Excluded&Round 3: Theorem~\ref{thm:d8round3}; the connected case and all three transposition images, full bound 15.\\
 $D_{10}E_7^2$&Open&Central spinor/exceptional coupling and component $C_2$ unresolved.\\
 $D_{12}^2$&Excluded&Continuation: Theorem~\ref{thm:d12uniform}, including every projective inner type and the nontrivial component image.\\\midrule
 $D_{24}$&Excluded&Inherited established input; not recomputed here.\\
@@ -1193,6 +1646,12 @@ conda activate instrMCPdev
 PYTHONDONTWRITEBYTECODE=1 python scripts/reproduce.py
 \end{verbatim}
 All new code and outputs are in this directory. Inputs are read-only.
+For the round-3 additions, run
+\texttt{python scripts/reproduce\_round3.py} in the same environment.
+This runs the five new proofs in dependency order and the independent
+audits, and writes \path{results/round3_reproduction.json}.
+The original eighteen-step reproduction above remains the dependency
+reproduction for the historical certificates.
 The existing GAP installation at \path{../K1/gap} and the existing
 \texttt{mmgroup} package at \path{../K1/pydeps} are reused read-only.
 \path{scripts/fetch_sources.py} archives the four primary papers;

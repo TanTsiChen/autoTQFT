@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "engine": "<home>/autoTQFT-data/work/program-search-20261018/A11/tools/tectonic",
+  "bundle": "<home>/autoTQFT-data/work/program-search-20261018/A11/tools/tex-bundle",
+  "output_format": "xdv",
+  "tex_sha256": "ce70bb8994ce5f095a3e8599e7044c36d14783bfd03d30601aa3468616d5b131",
+  "diagnostics": "note: \"version 2\" Tectonic command-line interface activated\nnote: Running TeX ...\nnote: Rerunning TeX because \"K7_REPORT.out\" changed ...\nnote: Rerunning TeX because \"K7_REPORT.aux\" changed ...\nnote: Writing `results/K7_REPORT.out` (3.52 KiB)\nnote: Writing `results/K7_REPORT.aux` (3.90 KiB)\nnote: Writing `results/K7_REPORT.xdv` (75.06 KiB)\nnote: Writing `results/K7_REPORT.log` (12.13 KiB)\n",
+  "warnings": [],
+  "all_checks_passed": true
+}

@@ -1,14 +1,14 @@
 {
   "KILL": false,
   "B905_fully_resolved_at_c24": false,
-  "new_full_exclusions": 5,
+  "new_full_exclusions": 10,
   "continuation_full_exclusions": [
     "D12^2",
     "A17E7",
     "A15D9"
   ],
   "inherited_full_exclusions": 9,
-  "open_Niemeier_cases": 10,
+  "open_Niemeier_cases": 5,
   "lattices": [
     {
       "lattice": "D24",
@@ -87,13 +87,20 @@
     },
     {
       "lattice": "A1^24",
-      "verdict": "OPEN",
-      "rank16_excluded": false
+      "verdict": "EXCLUDED",
+      "rank16_excluded": true,
+      "anomaly_free_rank_upper_bound": 15,
+      "provenance": "K5 round 3 proof",
+      "certificate": "results/A1_24_uniform_exclusion.json",
+      "exact_anomaly_free_rank": 15
     },
     {
       "lattice": "A3^8",
-      "verdict": "OPEN",
-      "rank16_excluded": false
+      "verdict": "EXCLUDED",
+      "rank16_excluded": true,
+      "anomaly_free_rank_upper_bound": 15,
+      "provenance": "K5 round 3 proof",
+      "certificate": "results/A3_8_round3_pencils.json"
     },
     {
       "lattice": "A5^4D4",
@@ -117,18 +124,28 @@
     },
     {
       "lattice": "D4^6",
-      "verdict": "OPEN",
-      "rank16_excluded": false
+      "verdict": "EXCLUDED",
+      "rank16_excluded": true,
+      "anomaly_free_rank_upper_bound": 15,
+      "provenance": "K5 round 3 proof",
+      "certificate": "results/D4_6_component_exclusion.json",
+      "exact_anomaly_free_rank": 15
     },
     {
       "lattice": "D6^4",
-      "verdict": "OPEN",
-      "rank16_excluded": false
+      "verdict": "EXCLUDED",
+      "rank16_excluded": true,
+      "anomaly_free_rank_upper_bound": 15,
+      "provenance": "K5 round 3 proof",
+      "certificate": "results/D6_4_round3_pencils.json"
     },
     {
       "lattice": "D8^3",
-      "verdict": "OPEN",
-      "rank16_excluded": false
+      "verdict": "EXCLUDED",
+      "rank16_excluded": true,
+      "anomaly_free_rank_upper_bound": 15,
+      "provenance": "K5 round 3 proof",
+      "certificate": "results/D8_3_uniform_exclusion.json"
     },
     {
       "lattice": "D10E7^2",
@@ -138,28 +155,36 @@
   ],
   "restricted_results": {
     "D4^6": {
-      "connected_exact_rank": 15,
-      "full_group_upper_bound": 17,
-      "excluded_nontrivial_component_images": 12,
-      "unresolved_nontrivial_component_images": 52
+      "full_case_excluded": true,
+      "full_group_rank_upper_bound": 15,
+      "certificate": "results/D4_6_component_exclusion.json"
     },
     "A1^24": {
-      "connected_central_rank_at_least_3_excluded": true,
-      "remaining_connected_rank16_adjoint_rank_at_least": 14,
-      "excluded_component_images_in_M24_Sylow": 4690
+      "full_case_excluded": true,
+      "full_group_rank_upper_bound": 15,
+      "certificate": "results/A1_24_uniform_exclusion.json"
     },
     "A3^8": {
-      "connected_rank_upper_bound": 15,
-      "excluded_component_images_in_cover": 99,
-      "full_group_rank_upper_bound": 18
+      "full_case_excluded": true,
+      "full_group_rank_upper_bound": 15,
+      "certificate": "results/A3_8_round3_pencils.json"
     },
     "D6^4": {
-      "excluded_component_images": 7,
-      "total_component_images": 14,
-      "rank16_candidate_central_rank_at_most": 1
+      "full_case_excluded": true,
+      "full_group_rank_upper_bound": 15,
+      "certificate": "results/D6_4_round3_pencils.json"
     },
     "D8^3": {
-      "rank16_candidate_central_rank_at_most": 1
+      "full_case_excluded": true,
+      "full_group_rank_upper_bound": 15,
+      "certificate": "results/D8_3_uniform_exclusion.json"
     }
-  }
+  },
+  "round3_full_exclusions": [
+    "A1^24",
+    "A3^8",
+    "D4^6",
+    "D6^4",
+    "D8^3"
+  ]
 }

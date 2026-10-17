@@ -1,0 +1,14 @@
+You are a lattice/VOA/finite-group computational expert. GOAL: KILL candidate B905 at c = 24, or exclude its remaining Niemeier cases. B905: a holomorphic VOA of central charge c has anomaly-free elementary abelian 2-rank ≤ 5c/8, which is 15 at c = 24. Anomaly-free for (Z/2)^r means every involution's twisted module has weights in (1/2)Z. Write code only in this directory. Use the instrMCPdev environment; GAP is at ../K1/gap (read-only reuse). Network access is enabled.
+
+Inputs, read-only, are in inputs/: K5_REPORT.tex with its scripts and results (a "uniform central-glue method" that has excluded Leech, D16E8, D12^2, A17E7 and A15D9), and earlier reports.
+
+YOUR SCOPE is only these five Niemeier cases: A5^4D4 (outer group GL2(3)), A7^2D5^2 (dihedral component), A9^2D6 (outer C4), A11D7E6 (diagram C2) and D10E7^2 (component C2). Another agent handles A1^24, A3^8, D4^6, D6^4 and D8^3.
+
+For each case: build Aut(V_N) concretely (the inner group G_R modulo the glue center, plus the component group from the glue code). Bound elementary abelian E by splitting into the inner part, including projective lifts through the commutator pairing on central glue, and the component image. Apply the full anomaly criterion. Either exhibit an anomaly-free 2^16 (KILL, verified by two methods) or give a complete exclusion; reuse and extend K5's scripts.
+
+Deliverables, written in this directory:
+- K7_REPORT.tex, with per-lattice verdicts.
+- Scripts, and results/.
+- final_message.md, under 2,500 characters, written early and updated.
+
+Honesty: an unfinished computation is not an exclusion.

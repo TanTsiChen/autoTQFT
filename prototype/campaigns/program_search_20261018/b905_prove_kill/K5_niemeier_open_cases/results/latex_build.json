@@ -4,6 +4,6 @@
   "bundle": "<home>/autoTQFT-data/work/program-search-20261018/A11/tools/tex-bundle",
   "engine_read_only": true,
   "cache": "results/tectonic-cache",
-  "tex_sha256": "46d754848b5faaa11a376ae2e792c29ed5e9c0a5ed5ba1fe3510038d9a982aed",
-  "pdf_sha256": "344c300e62129b2861279491c4a53facaded5fcdb648d4668672fa63571d9f20"
+  "tex_sha256": "5bbf51f1d2f4cc22ab7803ad8d8686376117778a05553ec32072b697610f4225",
+  "pdf_sha256": "3741e6f8498fa74c89dc511849a8c649069817f0dad4e8c6fd19c135fc4b0359"
 }

@@ -1,0 +1,351 @@
+{
+  "lattice": "A5^4D4",
+  "verdict": "EXCLUDED",
+  "glue_2_primary": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      3,
+      3,
+      3
+    ],
+    [
+      0,
+      3,
+      0,
+      3,
+      2
+    ],
+    [
+      0,
+      3,
+      3,
+      0,
+      1
+    ],
+    [
+      3,
+      0,
+      0,
+      3,
+      1
+    ],
+    [
+      3,
+      0,
+      3,
+      0,
+      2
+    ],
+    [
+      3,
+      3,
+      0,
+      0,
+      3
+    ],
+    [
+      3,
+      3,
+      3,
+      3,
+      0
+    ]
+  ],
+  "commutator_pair_partitions": {
+    "1": [
+      6,
+      9
+    ],
+    "2": [
+      5,
+      10
+    ],
+    "3": [
+      3,
+      12
+    ]
+  },
+  "Spin8_certificates": {
+    "self_orthogonal_length6_codes": 122,
+    "doubly_even_length8_codes": 902,
+    "maximal_length8_codes": 30,
+    "maximal_spin8_anomaly": "OR_3 plus two zero coordinates",
+    "linear_restriction_maximum_dimension": 3,
+    "maximal_linear_restriction_contains_full_spin_center": true
+  },
+  "connected_rank_bound": 14,
+  "full_rank_bound": 15,
+  "component_images": 20,
+  "excluded_component_images": 20,
+  "subgroups": [
+    {
+      "generator_indices": [],
+      "component_rank": 0,
+      "inner_branch_bounds": {
+        "connected_normalization_and_two_Pauli_forms": 14
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        1
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        1,
+        2
+      ],
+      "component_rank": 2,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 15,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        2
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        3
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "connected_normalization_and_two_Pauli_forms": 14
+      },
+      "full_rank_bound": 15,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        3,
+        4
+      ],
+      "component_rank": 2,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 15,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        3,
+        8
+      ],
+      "component_rank": 2,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 15,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        3,
+        17
+      ],
+      "component_rank": 2,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 15,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        3,
+        25
+      ],
+      "component_rank": 2,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 15,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        3,
+        35
+      ],
+      "component_rank": 2,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 15,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        4
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        7
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        8
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        11
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        17
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        18
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        25
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        31
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        35
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        37
+      ],
+      "component_rank": 1,
+      "inner_branch_bounds": {
+        "no_Pauli_form": 12,
+        "one_Pauli_form": 13,
+        "two_Pauli_forms": 12
+      },
+      "full_rank_bound": 14,
+      "rank16_excluded": true
+    }
+  ],
+  "proof": "K7_REPORT.tex, theorem for A5^4D4"
+}

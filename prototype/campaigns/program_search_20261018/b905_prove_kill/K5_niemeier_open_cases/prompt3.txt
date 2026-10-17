@@ -1,0 +1,5 @@
+CONTINUATION ROUND 3. Read prompt.txt, prompt2.txt, K5_REPORT.tex, final_message.md, scripts/ and results/. Excluded so far include D12^2, A17E7 and A15D9. YOUR SCOPE NOW is only these five open cases: A1^24, A3^8, D4^6 (currently in [15,17]), D6^4 and D8^3. Another agent is handling A5^4D4, A7^2D5^2, A9^2D6, A11D7E6 and D10E7^2.
+- For A1^24, finish the remaining component cases (4,690 of 7,507 done) by exhaustive computation over the M24 Sylow images with your central-glue method.
+- For D4^6, close the interval [15,17]: handle the nontrivial component images (S3 wr S? / the glue group).
+- For A3^8, D6^4 and D8^3, handle the remaining component images.
+Find an explicit anomaly-free 2^16 (KILL, verified by two methods) or exclude each case. Update K5_REPORT.tex and write final_message.md EARLY and often.

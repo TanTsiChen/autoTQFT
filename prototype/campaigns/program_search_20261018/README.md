@@ -144,15 +144,21 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
   - **So m₂(M) = 15.** Gorenstein–Lyons–Solomon Table 5.6.1 lists "13 to 22". This is a
     computer-assisted result, and it relies on the standard structure facts stated in the reports.
   - **Consequence.** V♮ satisfies B905 **with equality**: anomaly-free rank 15 = 5·24/8.
-- **c = 24 exclusions (K1, K5, K6).** No counterexample was found.
-  - All 46 non-lattice Schellekens VOAs are excluded. K6 closed the last 23, with Nos. 5, 16
-    and 25 bounded by 15 and No. 5 attaining it.
-  - V♮ attains exactly 15.
-  - 14 Niemeier types are excluded: D24, A2^12, A4^6, A6^4, A8^3, A12^2, A24, E6^4, E8^3,
-    Leech, D16E8, D12^2, A17E7 and A15D9.
-  - **Total: 61 of the 71 holomorphic VOAs of central charge 24 verified.**
-  - **Still open: 10 Niemeier types.** A1^24 (rank 15 attained), A3^8 (connected part ≤ 15),
-    D4^6 (in [15,17]), D6^4, A5^4D4, A7^2D5^2, A9^2D6, A11D7E6, D8^3 and D10E7^2.
+- **c = 24: all 71 holomorphic VOAs excluded at rank 16 (K1, K5, K6, K7; independent audit K8
+  pending).** No counterexample was found.
+  - **Non-lattice:** all 46 Schellekens VOAs (validity round plus K6, which also closed
+    Nos. 5, 16 and 25).
+  - **V♮:** exactly 15, since m₂(M) = 15 (independently audited).
+  - **Niemeier:** all 24 lattice types. A1^24 and D4^6 attain exactly 15. A7^2D5^2, the last
+    case, is closed by transporting a hypothetical rank-16 group through a central orbifold to
+    D10E7^2.
+  - **If correct, B905 holds at c = 24**, and c_min(D(C2ⁿ)) = 8⌈n/5⌉ is proved for all n ≤ 20.
+  - **Caveats.**
+    - Completeness of the list of 71 depends on uniqueness of the V₁ = 0 holomorphic VOA, the
+      FLM moonshine-uniqueness conjecture. The result is unconditional for V₁ ≠ 0 and for V♮.
+    - The K5–K7 exclusions are computer-assisted agent proofs, and their independent audit (K8)
+      is in progress.
+    - B905 for c ≥ 32 remains open.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).
 - **Proof attempt (K3).** No general proof. Assuming positive non-vacuum orbifold modules gives
@@ -175,4 +181,4 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
 - `round11_B905_validity/`: the Monster 2-rank audit, 23 Schellekens exclusions and the Barnes–Wall check.
 - `round11_B905_generality/`: the odd-prime law, the code analogy, the novelty audit and the significance assessment.
 - `independent_check/`: the main workflow's E8 verification.
-- `b905_prove_kill/`: the prove-or-kill campaign (K1–K6 reports and scripts; the Lean core in `lean_B905/`).
+- `b905_prove_kill/`: the prove-or-kill campaign (K1–K7 reports and scripts; the Lean core in `lean_B905/`).

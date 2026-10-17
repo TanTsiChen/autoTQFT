@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 from binary import basis, span
+from component_signature import action_signature, elementary_group
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / "K1/pydeps"))
@@ -38,12 +39,24 @@ def maximum_allowed_subspace(allowed):
     return best
 
 
-def main():
+def main(d4_file="D4_6_uniform_bound.json", output_file="A1_24_uniform_neighbors.json", exact_actions=False):
     assert os.environ.get("CONDA_DEFAULT_ENV") == "instrMCPdev"
     raw = json.loads((ROOT / "results/mathieu_sylow.json").read_text())
     old = json.loads((ROOT / "results/a1_outer_bound.json").read_text())
-    d4 = json.loads((ROOT / "results/D4_6_uniform_bound.json").read_text())
-    bounds = {(r["rank"], tuple(r["orbit_sizes"])): r["upper_bound"] for r in d4["profiles"]}
+    d4 = json.loads((ROOT / "results" / d4_file).read_text())
+    bounds = {}
+    for r in d4["profiles"]:
+        key = (r["rank"], tuple(r["orbit_sizes"]))
+        bounds[key] = max(bounds.get(key, 0), r["upper_bound"])
+    exact_bounds = {}
+    if exact_actions:
+        d4raw = json.loads((ROOT / "results/D4_6_outer_bound.json").read_text())
+        size = len(d4raw["glue_code"])
+        d4perms = [[p[size+i]-size for i in range(6)] for p in d4raw["group_elements"]]
+        for r in d4["subgroups"]:
+            group = elementary_group([d4perms[g] for g in r["generator_indices"]], 6)
+            key = action_signature(tuple(sorted(group)))
+            exact_bounds[key] = max(exact_bounds.get(key, 0), r["total_rank_upper_bound"])
     sextets = defaultdict(list)
     for four in combinations(range(24), 4):
         w = sum(1 << i for i in four)
@@ -85,7 +98,8 @@ def main():
                 remaining -= orbit
                 sizes.append(len(orbit))
             sizes.sort()
-            upper = bounds[b, tuple(sizes)]
+            upper = (exact_bounds[action_signature(tuple(sorted(group)))] if exact_actions
+                     else bounds[b, tuple(sizes)])
             neighbor_bounds.append({"central_cocode": d, "component_rank": b,
                                     "orbit_sizes": sizes, "rank_bound": upper})
             if upper <= 15:
@@ -119,7 +133,8 @@ def main():
            "profiles": [dict(rank=k[0], upper_bound=k[1], count=v) for k, v in sorted(Counter(
                (r["rank"], r["total_rank_upper_bound"]) for r in rows).items())],
            "subgroups": rows}
-    (ROOT / "results/A1_24_uniform_neighbors.json").write_text(json.dumps(out, indent=2)+"\n")
+    out["D4_component_action_matched_up_to_conjugacy"] = exact_actions
+    (ROOT / "results" / output_file).write_text(json.dumps(out, indent=2)+"\n")
     print(json.dumps({k: v for k, v in out.items() if k != "subgroups"}, indent=2))
 
 

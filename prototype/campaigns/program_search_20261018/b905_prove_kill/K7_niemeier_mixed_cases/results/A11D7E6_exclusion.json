@@ -1,0 +1,517 @@
+{
+  "lattice": "A11D7E6",
+  "verdict": "EXCLUDED",
+  "odd_glue_generator": [
+    4,
+    0,
+    1
+  ],
+  "two_primary_glue_generator": [
+    3,
+    3,
+    0
+  ],
+  "A11_torus_profile": {
+    "d": 11,
+    "s": 5,
+    "rad": 1,
+    "defect": 0,
+    "arf": 1,
+    "w": 5
+  },
+  "E6_torus_profile": {
+    "d": 6,
+    "s": 3,
+    "rad": 0,
+    "defect": 0,
+    "arf": 1,
+    "w": 2
+  },
+  "E6_nontoral_quadratic_hyperplane_profile": {
+    "d": 4,
+    "s": 1,
+    "rad": 2,
+    "defect": 0,
+    "arf": 1,
+    "w": 2
+  },
+  "Spin14_anomaly_free_rank_bound": 4,
+  "SO14_projective_types": [
+    {
+      "kind": "plus",
+      "half_polar_rank": 0,
+      "block": 1,
+      "multiplicity": 14,
+      "adjoint_rank_bound": 12,
+      "square_singular_codimension": 0,
+      "square_has_singular_hyperplane": true
+    },
+    {
+      "kind": "complex",
+      "half_polar_rank": 0,
+      "block": 2,
+      "multiplicity": 7,
+      "adjoint_rank_bound": 7,
+      "square_singular_codimension": 1,
+      "square_has_singular_hyperplane": true
+    }
+  ],
+  "Spin14_saturation_certificate": {
+    "character_spaces": 7,
+    "negative_dimension_tuples_checked": 2187,
+    "constant_anomaly_cosets": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2
+      ],
+      [
+        0,
+        2,
+        2,
+        0,
+        0,
+        2,
+        2
+      ],
+      [
+        0,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      [
+        2,
+        0,
+        2,
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        0,
+        2,
+        0,
+        0,
+        2
+      ]
+    ],
+    "constant_anomaly_one_cosets": 0
+  },
+  "Spin14_allowed_quadratic_profiles": [
+    {
+      "d": 0,
+      "s": 0,
+      "rad": 0,
+      "defect": 0,
+      "arf": 0,
+      "w": 0
+    },
+    {
+      "d": 1,
+      "s": 0,
+      "rad": 1,
+      "defect": 0,
+      "arf": 0,
+      "w": 1
+    },
+    {
+      "d": 1,
+      "s": 0,
+      "rad": 1,
+      "defect": 1,
+      "arf": 0,
+      "w": 0
+    },
+    {
+      "d": 2,
+      "s": 0,
+      "rad": 2,
+      "defect": 0,
+      "arf": 0,
+      "w": 2
+    },
+    {
+      "d": 2,
+      "s": 0,
+      "rad": 2,
+      "defect": 1,
+      "arf": 0,
+      "w": 1
+    },
+    {
+      "d": 2,
+      "s": 1,
+      "rad": 0,
+      "defect": 0,
+      "arf": 0,
+      "w": 1
+    },
+    {
+      "d": 2,
+      "s": 1,
+      "rad": 0,
+      "defect": 0,
+      "arf": 1,
+      "w": 0
+    },
+    {
+      "d": 3,
+      "s": 0,
+      "rad": 3,
+      "defect": 0,
+      "arf": 0,
+      "w": 3
+    },
+    {
+      "d": 3,
+      "s": 0,
+      "rad": 3,
+      "defect": 1,
+      "arf": 0,
+      "w": 2
+    },
+    {
+      "d": 3,
+      "s": 1,
+      "rad": 1,
+      "defect": 0,
+      "arf": 0,
+      "w": 2
+    },
+    {
+      "d": 3,
+      "s": 1,
+      "rad": 1,
+      "defect": 0,
+      "arf": 1,
+      "w": 1
+    },
+    {
+      "d": 3,
+      "s": 1,
+      "rad": 1,
+      "defect": 1,
+      "arf": 0,
+      "w": 1
+    },
+    {
+      "d": 3,
+      "s": 1,
+      "rad": 1,
+      "defect": 1,
+      "arf": 1,
+      "w": 1
+    },
+    {
+      "d": 4,
+      "s": 0,
+      "rad": 4,
+      "defect": 0,
+      "arf": 0,
+      "w": 4
+    },
+    {
+      "d": 4,
+      "s": 0,
+      "rad": 4,
+      "defect": 1,
+      "arf": 0,
+      "w": 3
+    },
+    {
+      "d": 4,
+      "s": 1,
+      "rad": 2,
+      "defect": 0,
+      "arf": 0,
+      "w": 3
+    },
+    {
+      "d": 4,
+      "s": 1,
+      "rad": 2,
+      "defect": 0,
+      "arf": 1,
+      "w": 2
+    },
+    {
+      "d": 4,
+      "s": 1,
+      "rad": 2,
+      "defect": 1,
+      "arf": 0,
+      "w": 2
+    },
+    {
+      "d": 4,
+      "s": 1,
+      "rad": 2,
+      "defect": 1,
+      "arf": 1,
+      "w": 2
+    },
+    {
+      "d": 4,
+      "s": 2,
+      "rad": 0,
+      "defect": 0,
+      "arf": 0,
+      "w": 2
+    },
+    {
+      "d": 4,
+      "s": 2,
+      "rad": 0,
+      "defect": 0,
+      "arf": 1,
+      "w": 1
+    },
+    {
+      "d": 5,
+      "s": 0,
+      "rad": 5,
+      "defect": 1,
+      "arf": 0,
+      "w": 4
+    },
+    {
+      "d": 5,
+      "s": 1,
+      "rad": 3,
+      "defect": 0,
+      "arf": 0,
+      "w": 4
+    },
+    {
+      "d": 5,
+      "s": 1,
+      "rad": 3,
+      "defect": 0,
+      "arf": 1,
+      "w": 3
+    },
+    {
+      "d": 5,
+      "s": 1,
+      "rad": 3,
+      "defect": 1,
+      "arf": 0,
+      "w": 3
+    },
+    {
+      "d": 5,
+      "s": 1,
+      "rad": 3,
+      "defect": 1,
+      "arf": 1,
+      "w": 3
+    },
+    {
+      "d": 5,
+      "s": 2,
+      "rad": 1,
+      "defect": 0,
+      "arf": 0,
+      "w": 3
+    },
+    {
+      "d": 5,
+      "s": 2,
+      "rad": 1,
+      "defect": 0,
+      "arf": 1,
+      "w": 2
+    },
+    {
+      "d": 5,
+      "s": 2,
+      "rad": 1,
+      "defect": 1,
+      "arf": 0,
+      "w": 2
+    },
+    {
+      "d": 5,
+      "s": 2,
+      "rad": 1,
+      "defect": 1,
+      "arf": 1,
+      "w": 2
+    },
+    {
+      "d": 6,
+      "s": 1,
+      "rad": 4,
+      "defect": 1,
+      "arf": 0,
+      "w": 4
+    },
+    {
+      "d": 6,
+      "s": 1,
+      "rad": 4,
+      "defect": 1,
+      "arf": 1,
+      "w": 4
+    },
+    {
+      "d": 6,
+      "s": 2,
+      "rad": 2,
+      "defect": 0,
+      "arf": 0,
+      "w": 4
+    },
+    {
+      "d": 6,
+      "s": 2,
+      "rad": 2,
+      "defect": 0,
+      "arf": 1,
+      "w": 3
+    },
+    {
+      "d": 6,
+      "s": 2,
+      "rad": 2,
+      "defect": 1,
+      "arf": 0,
+      "w": 3
+    },
+    {
+      "d": 6,
+      "s": 2,
+      "rad": 2,
+      "defect": 1,
+      "arf": 1,
+      "w": 3
+    },
+    {
+      "d": 6,
+      "s": 3,
+      "rad": 0,
+      "defect": 0,
+      "arf": 0,
+      "w": 3
+    },
+    {
+      "d": 6,
+      "s": 3,
+      "rad": 0,
+      "defect": 0,
+      "arf": 1,
+      "w": 2
+    },
+    {
+      "d": 7,
+      "s": 2,
+      "rad": 3,
+      "defect": 1,
+      "arf": 0,
+      "w": 4
+    },
+    {
+      "d": 7,
+      "s": 2,
+      "rad": 3,
+      "defect": 1,
+      "arf": 1,
+      "w": 4
+    },
+    {
+      "d": 7,
+      "s": 3,
+      "rad": 1,
+      "defect": 0,
+      "arf": 0,
+      "w": 4
+    },
+    {
+      "d": 7,
+      "s": 3,
+      "rad": 1,
+      "defect": 0,
+      "arf": 1,
+      "w": 3
+    },
+    {
+      "d": 7,
+      "s": 3,
+      "rad": 1,
+      "defect": 1,
+      "arf": 0,
+      "w": 3
+    },
+    {
+      "d": 7,
+      "s": 3,
+      "rad": 1,
+      "defect": 1,
+      "arf": 1,
+      "w": 3
+    }
+  ],
+  "Spin14_times_E6_kernel_bound": 8,
+  "SU12_projective_cases": [
+    {
+      "s": 0,
+      "rank": 11
+    },
+    {
+      "s": 1,
+      "rank": 7
+    },
+    {
+      "s": 2,
+      "rank": 6
+    }
+  ],
+  "connected_bounds": {
+    "unitary_pairing_rank0": 13,
+    "unitary_pairing_rank2": 14,
+    "unitary_pairing_rank4": 14
+  },
+  "elementary_lift_rank_increase": 1,
+  "connected_rank_bound": 14,
+  "component_rank_bound": 1,
+  "full_rank_bound": 15,
+  "proof": "K7_REPORT.tex, theorem for A11D7E6"
+}

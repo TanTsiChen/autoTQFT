@@ -1,0 +1,961 @@
+{
+  "lattice": "D4^6",
+  "central_neighbors": [
+    {
+      "central_cocode": 5,
+      "norm2_representative": 5,
+      "neighbor_glue_basis": [
+        2075,
+        1297,
+        795,
+        170,
+        80,
+        5
+      ],
+      "new_root_glue_words": [
+        2816,
+        80,
+        5
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 6,
+      "norm2_representative": 6,
+      "neighbor_glue_basis": [
+        2123,
+        1081,
+        560,
+        299,
+        249,
+        6
+      ],
+      "new_root_glue_words": [
+        560,
+        1216,
+        6
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 7,
+      "norm2_representative": 7,
+      "neighbor_glue_basis": [
+        2073,
+        1081,
+        611,
+        298,
+        170,
+        7
+      ],
+      "new_root_glue_words": [
+        3104,
+        384,
+        7
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 9,
+      "norm2_representative": 9,
+      "neighbor_glue_basis": [
+        2071,
+        1072,
+        566,
+        369,
+        246,
+        9
+      ],
+      "new_root_glue_words": [
+        1072,
+        704,
+        9
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 10,
+      "norm2_representative": 10,
+      "neighbor_glue_basis": [
+        2594,
+        1541,
+        295,
+        160,
+        85,
+        10
+      ],
+      "new_root_glue_words": [
+        3328,
+        160,
+        10
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 11,
+      "norm2_representative": 11,
+      "neighbor_glue_basis": [
+        2069,
+        1171,
+        566,
+        294,
+        85,
+        11
+      ],
+      "new_root_glue_words": [
+        784,
+        2112,
+        11
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 13,
+      "norm2_representative": 13,
+      "neighbor_glue_basis": [
+        2118,
+        1121,
+        566,
+        288,
+        167,
+        13
+      ],
+      "new_root_glue_words": [
+        288,
+        3200,
+        13
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 14,
+      "norm2_representative": 14,
+      "neighbor_glue_basis": [
+        2064,
+        1079,
+        658,
+        391,
+        85,
+        14
+      ],
+      "new_root_glue_words": [
+        2064,
+        832,
+        14
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 15,
+      "norm2_representative": 15,
+      "neighbor_glue_basis": [
+        2355,
+        1078,
+        566,
+        165,
+        85,
+        15
+      ],
+      "new_root_glue_words": [
+        1536,
+        240,
+        15
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 17,
+      "norm2_representative": 17,
+      "neighbor_glue_basis": [
+        2338,
+        1285,
+        551,
+        170,
+        68,
+        17
+      ],
+      "new_root_glue_words": [
+        3584,
+        68,
+        17
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 18,
+      "norm2_representative": 18,
+      "neighbor_glue_basis": [
+        2060,
+        1067,
+        611,
+        301,
+        237,
+        18
+      ],
+      "new_root_glue_words": [
+        2060,
+        448,
+        18
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 19,
+      "norm2_representative": 19,
+      "neighbor_glue_basis": [
+        2123,
+        1066,
+        549,
+        301,
+        170,
+        19
+      ],
+      "new_root_glue_words": [
+        776,
+        1152,
+        19
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 20,
+      "norm2_representative": 20,
+      "neighbor_glue_basis": [
+        2600,
+        1069,
+        301,
+        170,
+        65,
+        20
+      ],
+      "new_root_glue_words": [
+        1280,
+        65,
+        20
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 22,
+      "norm2_representative": 67,
+      "neighbor_glue_basis": [
+        2056,
+        1071,
+        544,
+        315,
+        170,
+        67
+      ],
+      "new_root_glue_words": [
+        2056,
+        544,
+        67
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 23,
+      "norm2_representative": 66,
+      "neighbor_glue_basis": [
+        2078,
+        1070,
+        566,
+        314,
+        189,
+        66
+      ],
+      "new_root_glue_words": [
+        3120,
+        780,
+        66
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 24,
+      "norm2_representative": 24,
+      "neighbor_glue_basis": [
+        2123,
+        1132,
+        558,
+        301,
+        231,
+        24
+      ],
+      "new_root_glue_words": [
+        771,
+        3264,
+        24
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 25,
+      "norm2_representative": 76,
+      "neighbor_glue_basis": [
+        2078,
+        1056,
+        559,
+        301,
+        170,
+        76
+      ],
+      "new_root_glue_words": [
+        1056,
+        770,
+        76
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 26,
+      "norm2_representative": 176,
+      "neighbor_glue_basis": [
+        2052,
+        1081,
+        566,
+        311,
+        176,
+        85
+      ],
+      "new_root_glue_words": [
+        2052,
+        769,
+        176
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 28,
+      "norm2_representative": 28,
+      "neighbor_glue_basis": [
+        2050,
+        1061,
+        554,
+        356,
+        170,
+        28
+      ],
+      "new_root_glue_words": [
+        2050,
+        640,
+        28
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 29,
+      "norm2_representative": 72,
+      "neighbor_glue_basis": [
+        2051,
+        1081,
+        555,
+        304,
+        183,
+        72
+      ],
+      "new_root_glue_words": [
+        2051,
+        304,
+        72
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 31,
+      "norm2_representative": 224,
+      "neighbor_glue_basis": [
+        2049,
+        1062,
+        553,
+        301,
+        181,
+        85
+      ],
+      "new_root_glue_words": [
+        2049,
+        772,
+        224
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 33,
+      "norm2_representative": 33,
+      "neighbor_glue_basis": [
+        2078,
+        1101,
+        535,
+        268,
+        222,
+        33
+      ],
+      "new_root_glue_words": [
+        268,
+        2240,
+        33
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 34,
+      "norm2_representative": 34,
+      "neighbor_glue_basis": [
+        2321,
+        1051,
+        795,
+        136,
+        85,
+        34
+      ],
+      "new_root_glue_words": [
+        1792,
+        136,
+        34
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 35,
+      "norm2_representative": 35,
+      "neighbor_glue_basis": [
+        2078,
+        1050,
+        533,
+        391,
+        85,
+        35
+      ],
+      "new_root_glue_words": [
+        3076,
+        576,
+        35
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 36,
+      "norm2_representative": 36,
+      "neighbor_glue_basis": [
+        2078,
+        1053,
+        583,
+        348,
+        219,
+        36
+      ],
+      "new_root_glue_words": [
+        3075,
+        960,
+        36
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 37,
+      "norm2_representative": 112,
+      "neighbor_glue_basis": [
+        2107,
+        1081,
+        566,
+        264,
+        170,
+        112
+      ],
+      "new_root_glue_words": [
+        3074,
+        264,
+        112
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 38,
+      "norm2_representative": 140,
+      "neighbor_glue_basis": [
+        2078,
+        1055,
+        528,
+        301,
+        140,
+        85
+      ],
+      "new_root_glue_words": [
+        3073,
+        528,
+        140
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 40,
+      "norm2_representative": 40,
+      "neighbor_glue_basis": [
+        2078,
+        1300,
+        542,
+        130,
+        85,
+        40
+      ],
+      "new_root_glue_words": [
+        2560,
+        130,
+        40
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 41,
+      "norm2_representative": 131,
+      "neighbor_glue_basis": [
+        2103,
+        1040,
+        543,
+        260,
+        131,
+        85
+      ],
+      "new_root_glue_words": [
+        1040,
+        260,
+        131
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 43,
+      "norm2_representative": 129,
+      "neighbor_glue_basis": [
+        2101,
+        1081,
+        541,
+        301,
+        129,
+        126
+      ],
+      "new_root_glue_words": [
+        3084,
+        816,
+        129
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 44,
+      "norm2_representative": 44,
+      "neighbor_glue_basis": [
+        2200,
+        1045,
+        538,
+        257,
+        85,
+        44
+      ],
+      "new_root_glue_words": [
+        257,
+        1088,
+        44
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 46,
+      "norm2_representative": 132,
+      "neighbor_glue_basis": [
+        2096,
+        1047,
+        566,
+        259,
+        132,
+        123
+      ],
+      "new_root_glue_words": [
+        2096,
+        259,
+        132
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 47,
+      "norm2_representative": 208,
+      "neighbor_glue_basis": [
+        2078,
+        1046,
+        537,
+        258,
+        170,
+        122
+      ],
+      "new_root_glue_words": [
+        3080,
+        258,
+        208
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 49,
+      "norm2_representative": 49,
+      "neighbor_glue_basis": [
+        2078,
+        1032,
+        594,
+        329,
+        155,
+        49
+      ],
+      "new_root_glue_words": [
+        1032,
+        896,
+        49
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 50,
+      "norm2_representative": 50,
+      "neighbor_glue_basis": [
+        2182,
+        1171,
+        516,
+        287,
+        85,
+        50
+      ],
+      "new_root_glue_words": [
+        516,
+        3136,
+        50
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 51,
+      "norm2_representative": 51,
+      "neighbor_glue_basis": [
+        2078,
+        1551,
+        286,
+        153,
+        85,
+        51
+      ],
+      "new_root_glue_words": [
+        2304,
+        204,
+        51
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 52,
+      "norm2_representative": 52,
+      "neighbor_glue_basis": [
+        2078,
+        1112,
+        514,
+        281,
+        158,
+        52
+      ],
+      "new_root_glue_words": [
+        514,
+        2176,
+        52
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 53,
+      "norm2_representative": 96,
+      "neighbor_glue_basis": [
+        2091,
+        1036,
+        515,
+        301,
+        159,
+        96
+      ],
+      "new_root_glue_words": [
+        1036,
+        515,
+        96
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 55,
+      "norm2_representative": 200,
+      "neighbor_glue_basis": [
+        2089,
+        1081,
+        513,
+        282,
+        157,
+        85
+      ],
+      "new_root_glue_words": [
+        3088,
+        513,
+        200
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 56,
+      "norm2_representative": 56,
+      "neighbor_glue_basis": [
+        2078,
+        1025,
+        668,
+        277,
+        85,
+        56
+      ],
+      "new_root_glue_words": [
+        1025,
+        320,
+        56
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 58,
+      "norm2_representative": 144,
+      "neighbor_glue_basis": [
+        2078,
+        1027,
+        524,
+        279,
+        144,
+        111
+      ],
+      "new_root_glue_words": [
+        1027,
+        524,
+        144
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 59,
+      "norm2_representative": 196,
+      "neighbor_glue_basis": [
+        2085,
+        1026,
+        566,
+        278,
+        170,
+        110
+      ],
+      "new_root_glue_words": [
+        1026,
+        800,
+        196
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 60,
+      "norm2_representative": 60,
+      "neighbor_glue_basis": [
+        2319,
+        1300,
+        795,
+        150,
+        85,
+        60
+      ],
+      "new_root_glue_words": [
+        3840,
+        195,
+        60
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 61,
+      "norm2_representative": 194,
+      "neighbor_glue_basis": [
+        2078,
+        1028,
+        566,
+        272,
+        151,
+        85
+      ],
+      "new_root_glue_words": [
+        1028,
+        272,
+        194
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    },
+    {
+      "central_cocode": 62,
+      "norm2_representative": 193,
+      "neighbor_glue_basis": [
+        2080,
+        1081,
+        520,
+        301,
+        170,
+        107
+      ],
+      "new_root_glue_words": [
+        2080,
+        520,
+        193
+      ],
+      "neighbor_root_system": "D8^3",
+      "root_count": 336
+    }
+  ],
+  "allowed_nonzero_central_cocodes": [
+    1,
+    2,
+    3,
+    4,
+    8,
+    12,
+    16,
+    21,
+    27,
+    30,
+    32,
+    39,
+    42,
+    45,
+    48,
+    54,
+    57,
+    63
+  ],
+  "forbidden_nonzero_central_cocodes": [
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24,
+    25,
+    26,
+    28,
+    29,
+    31,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    40,
+    41,
+    43,
+    44,
+    46,
+    47,
+    49,
+    50,
+    51,
+    52,
+    53,
+    55,
+    56,
+    58,
+    59,
+    60,
+    61,
+    62
+  ],
+  "allowed_central_planes": [
+    [
+      1,
+      2,
+      3
+    ],
+    [
+      4,
+      8,
+      12
+    ],
+    [
+      16,
+      32,
+      48
+    ],
+    [
+      21,
+      42,
+      63
+    ],
+    [
+      27,
+      45,
+      54
+    ],
+    [
+      30,
+      39,
+      57
+    ]
+  ],
+  "rank16_candidate_central_rank_at_most": 2,
+  "dependency": "Full D8^3 exclusion in D8_3_uniform_exclusion.json"
+}

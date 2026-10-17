@@ -1,0 +1,798 @@
+{
+  "lattice": "A7^2D5^2",
+  "verdict": "OPEN",
+  "glue_2_torsion": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      4,
+      2,
+      2
+    ],
+    [
+      4,
+      0,
+      2,
+      2
+    ],
+    [
+      4,
+      4,
+      0,
+      0
+    ]
+  ],
+  "glue_words_with_even_spin_labels": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      4,
+      2,
+      2
+    ],
+    [
+      2,
+      2,
+      2,
+      0
+    ],
+    [
+      2,
+      6,
+      0,
+      2
+    ],
+    [
+      4,
+      0,
+      2,
+      2
+    ],
+    [
+      4,
+      4,
+      0,
+      0
+    ],
+    [
+      6,
+      2,
+      0,
+      2
+    ],
+    [
+      6,
+      6,
+      2,
+      0
+    ]
+  ],
+  "pure_unitary_glue": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      4,
+      4,
+      0,
+      0
+    ]
+  ],
+  "torus_gram": [
+    [
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1
+    ],
+    [
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1
+    ],
+    [
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      1,
+      -1,
+      1,
+      -1,
+      1,
+      -1,
+      4
+    ]
+  ],
+  "torus_quadratic_profile": {
+    "dimension": 14,
+    "polar_rank": 12,
+    "radical_dimension": 2,
+    "defective": false,
+    "arf": 0,
+    "witt_index": 8
+  },
+  "Spin10_squared_anomaly_free_rank_bound": 7,
+  "toral_unitary_connected_bound": 13,
+  "connected_projective_branches": [
+    {
+      "s": [
+        0,
+        0
+      ],
+      "normalized_local_ranks": [
+        6,
+        6
+      ],
+      "commutator_bound": 19,
+      "toralization_bound": 13,
+      "connected_bound": 13,
+      "certificate": "minimum of commutator and toralization bounds"
+    },
+    {
+      "s": [
+        0,
+        1
+      ],
+      "normalized_local_ranks": [
+        6,
+        5
+      ],
+      "commutator_bound": 18,
+      "toralization_bound": 14,
+      "connected_bound": 14,
+      "certificate": "minimum of commutator and toralization bounds"
+    },
+    {
+      "s": [
+        0,
+        2
+      ],
+      "normalized_local_ranks": [
+        6,
+        5
+      ],
+      "commutator_bound": 17,
+      "toralization_bound": 15,
+      "connected_bound": 15,
+      "certificate": "minimum of commutator and toralization bounds"
+    },
+    {
+      "s": [
+        0,
+        3
+      ],
+      "normalized_local_ranks": [
+        6,
+        6
+      ],
+      "commutator_bound": 17,
+      "toralization_bound": 16,
+      "connected_bound": 15,
+      "certificate": "rank-six common pairing; saturated rank-four spin kernel forbidden"
+    },
+    {
+      "s": [
+        1,
+        1
+      ],
+      "normalized_local_ranks": [
+        5,
+        5
+      ],
+      "commutator_bound": 16,
+      "toralization_bound": 15,
+      "connected_bound": 15,
+      "certificate": "minimum of commutator and toralization bounds"
+    },
+    {
+      "s": [
+        1,
+        2
+      ],
+      "normalized_local_ranks": [
+        5,
+        5
+      ],
+      "commutator_bound": 15,
+      "toralization_bound": 16,
+      "connected_bound": 15,
+      "certificate": "minimum of commutator and toralization bounds"
+    },
+    {
+      "s": [
+        1,
+        3
+      ],
+      "normalized_local_ranks": [
+        5,
+        6
+      ],
+      "commutator_bound": 15,
+      "toralization_bound": 17,
+      "connected_bound": 15,
+      "certificate": "minimum of commutator and toralization bounds"
+    },
+    {
+      "s": [
+        2,
+        2
+      ],
+      "normalized_local_ranks": [
+        5,
+        5
+      ],
+      "commutator_bound": 14,
+      "toralization_bound": 17,
+      "connected_bound": 14,
+      "certificate": "minimum of commutator and toralization bounds"
+    },
+    {
+      "s": [
+        2,
+        3
+      ],
+      "normalized_local_ranks": [
+        5,
+        6
+      ],
+      "commutator_bound": 14,
+      "toralization_bound": 18,
+      "connected_bound": 14,
+      "certificate": "minimum of commutator and toralization bounds"
+    },
+    {
+      "s": [
+        3,
+        3
+      ],
+      "normalized_local_ranks": [
+        6,
+        6
+      ],
+      "commutator_bound": 14,
+      "toralization_bound": 19,
+      "connected_bound": 14,
+      "certificate": "minimum of commutator and toralization bounds"
+    }
+  ],
+  "connected_rank_bound": 15,
+  "SU8_squared_diagonal_quotient_bound": 9,
+  "saturated_unitary_kernel_hyperplanes": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "component_images": 8,
+  "excluded_component_images": 6,
+  "full_rank_upper_bound": 16,
+  "unresolved_component_generator_indices": [
+    [
+      1,
+      2
+    ],
+    [
+      3
+    ]
+  ],
+  "subgroups": [
+    {
+      "generator_indices": [],
+      "component_rank": 0,
+      "kind": "connected",
+      "full_rank_bound": 15,
+      "rank16_excluded": true
+    },
+    {
+      "generator_indices": [
+        1
+      ],
+      "component_rank": 1,
+      "kind": "spin_transposition",
+      "full_rank_bound": 15,
+      "rank16_excluded": true,
+      "nonzero_vector_square_bound": 14,
+      "zero_vector_square_bounds": [
+        {
+          "s": [
+            0,
+            0
+          ],
+          "full_rank_bound": 14
+        },
+        {
+          "s": [
+            0,
+            1
+          ],
+          "full_rank_bound": 15
+        },
+        {
+          "s": [
+            0,
+            2
+          ],
+          "full_rank_bound": 15
+        },
+        {
+          "s": [
+            0,
+            3
+          ],
+          "full_rank_bound": 15
+        },
+        {
+          "s": [
+            1,
+            1
+          ],
+          "full_rank_bound": 14
+        },
+        {
+          "s": [
+            1,
+            2
+          ],
+          "full_rank_bound": 13
+        },
+        {
+          "s": [
+            1,
+            3
+          ],
+          "full_rank_bound": 13
+        },
+        {
+          "s": [
+            2,
+            2
+          ],
+          "full_rank_bound": 12
+        },
+        {
+          "s": [
+            2,
+            3
+          ],
+          "full_rank_bound": 12
+        },
+        {
+          "s": [
+            3,
+            3
+          ],
+          "full_rank_bound": 12
+        }
+      ]
+    },
+    {
+      "generator_indices": [
+        1,
+        2
+      ],
+      "component_rank": 2,
+      "kind": "spin_transposition",
+      "full_rank_bound": 16,
+      "rank16_excluded": false,
+      "nonzero_vector_square_bound": 15,
+      "zero_vector_square_bounds": [
+        {
+          "s": [
+            0,
+            0
+          ],
+          "full_rank_bound": 15
+        },
+        {
+          "s": [
+            0,
+            1
+          ],
+          "full_rank_bound": 16
+        },
+        {
+          "s": [
+            0,
+            2
+          ],
+          "full_rank_bound": 16
+        },
+        {
+          "s": [
+            0,
+            3
+          ],
+          "full_rank_bound": 16
+        },
+        {
+          "s": [
+            1,
+            1
+          ],
+          "full_rank_bound": 15
+        },
+        {
+          "s": [
+            1,
+            2
+          ],
+          "full_rank_bound": 14
+        },
+        {
+          "s": [
+            1,
+            3
+          ],
+          "full_rank_bound": 14
+        },
+        {
+          "s": [
+            2,
+            2
+          ],
+          "full_rank_bound": 13
+        },
+        {
+          "s": [
+            2,
+            3
+          ],
+          "full_rank_bound": 13
+        },
+        {
+          "s": [
+            3,
+            3
+          ],
+          "full_rank_bound": 13
+        }
+      ]
+    },
+    {
+      "generator_indices": [
+        2
+      ],
+      "component_rank": 1,
+      "kind": "spin_transposition",
+      "full_rank_bound": 15,
+      "rank16_excluded": true,
+      "nonzero_vector_square_bound": 14,
+      "zero_vector_square_bounds": [
+        {
+          "s": [
+            0,
+            0
+          ],
+          "full_rank_bound": 14
+        },
+        {
+          "s": [
+            0,
+            1
+          ],
+          "full_rank_bound": 15
+        },
+        {
+          "s": [
+            0,
+            2
+          ],
+          "full_rank_bound": 15
+        },
+        {
+          "s": [
+            0,
+            3
+          ],
+          "full_rank_bound": 15
+        },
+        {
+          "s": [
+            1,
+            1
+          ],
+          "full_rank_bound": 14
+        },
+        {
+          "s": [
+            1,
+            2
+          ],
+          "full_rank_bound": 13
+        },
+        {
+          "s": [
+            1,
+            3
+          ],
+          "full_rank_bound": 13
+        },
+        {
+          "s": [
+            2,
+            2
+          ],
+          "full_rank_bound": 12
+        },
+        {
+          "s": [
+            2,
+            3
+          ],
+          "full_rank_bound": 12
+        },
+        {
+          "s": [
+            3,
+            3
+          ],
+          "full_rank_bound": 12
+        }
+      ]
+    },
+    {
+      "generator_indices": [
+        3
+      ],
+      "component_rank": 1,
+      "kind": "simultaneous_diagram",
+      "full_rank_bound": 16,
+      "rank16_excluded": false
+    },
+    {
+      "generator_indices": [
+        3,
+        4
+      ],
+      "component_rank": 2,
+      "kind": "unitary_transposition",
+      "full_rank_bound": 15,
+      "rank16_excluded": true,
+      "normalized_unitary_orbit_rank": 6,
+      "Spin10_squared_kernel_bound": 7
+    },
+    {
+      "generator_indices": [
+        4
+      ],
+      "component_rank": 1,
+      "kind": "unitary_transposition",
+      "full_rank_bound": 14,
+      "rank16_excluded": true,
+      "normalized_unitary_orbit_rank": 6,
+      "Spin10_squared_kernel_bound": 7
+    },
+    {
+      "generator_indices": [
+        7
+      ],
+      "component_rank": 1,
+      "kind": "unitary_transposition",
+      "full_rank_bound": 14,
+      "rank16_excluded": true,
+      "normalized_unitary_orbit_rank": 6,
+      "Spin10_squared_kernel_bound": 7
+    }
+  ],
+  "missing": "Full anomaly/centralizer refinement for the simultaneous diagram involution and the rank-two spin-transposition image (zero vector square, one toral and one non-toral unitary projection).",
+  "dependencies": [
+    "Betsumiya--Munemasa length-24 dimension bound 6; maximal codes contain the all-one word",
+    "Yu projective unitary/orthogonal classifications"
+  ],
+  "superseded_by": "results/A7_2D5_2_exclusion.json",
+  "scope": "Historical intermediate bounds only. The closing central-orbifold certificate supersedes this OPEN verdict."
+}

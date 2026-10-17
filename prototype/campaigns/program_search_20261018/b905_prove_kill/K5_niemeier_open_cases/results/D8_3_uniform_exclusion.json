@@ -1,0 +1,201 @@
+{
+  "lattice": "D8^3",
+  "verdict": "EXCLUDED",
+  "full_group_rank_upper_bound": 15,
+  "connected_rank_upper_bound": 15,
+  "component_group": "S3",
+  "component_images_checked": 4,
+  "local_covers": [
+    {
+      "kind": "plus",
+      "half_polar_rank": 0,
+      "rank": 14,
+      "vector_square_zero": true,
+      "singular_hyperplane_characters": [
+        2
+      ],
+      "spinor_zero_rank_bound": 7
+    },
+    {
+      "kind": "plus",
+      "half_polar_rank": 1,
+      "rank": 9,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1,
+        2,
+        3
+      ],
+      "spinor_zero_rank_bound": 8
+    },
+    {
+      "kind": "plus",
+      "half_polar_rank": 2,
+      "rank": 7,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 7
+    },
+    {
+      "kind": "plus",
+      "half_polar_rank": 3,
+      "rank": 7,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 7
+    },
+    {
+      "kind": "plus",
+      "half_polar_rank": 4,
+      "rank": 8,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 8
+    },
+    {
+      "kind": "minus",
+      "half_polar_rank": 1,
+      "rank": 5,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 5
+    },
+    {
+      "kind": "minus",
+      "half_polar_rank": 2,
+      "rank": 5,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 5
+    },
+    {
+      "kind": "minus",
+      "half_polar_rank": 3,
+      "rank": 6,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 6
+    },
+    {
+      "kind": "complex",
+      "half_polar_rank": 0,
+      "rank": 8,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1,
+        2,
+        3
+      ],
+      "spinor_zero_rank_bound": 7
+    },
+    {
+      "kind": "complex",
+      "half_polar_rank": 1,
+      "rank": 6,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 6
+    },
+    {
+      "kind": "complex",
+      "half_polar_rank": 2,
+      "rank": 6,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 6
+    },
+    {
+      "kind": "complex",
+      "half_polar_rank": 3,
+      "rank": 7,
+      "vector_square_zero": false,
+      "singular_hyperplane_characters": [
+        1
+      ],
+      "spinor_zero_rank_bound": 7
+    }
+  ],
+  "central_neighbor_derivatives": [
+    "A",
+    "A+B1",
+    "A+B2",
+    "A+B3"
+  ],
+  "glue_relations": [
+    "Qs1=Qs2=Qs3=A",
+    "Qv1+Qv2+Qv3=A"
+  ],
+  "nontrivial_image_central_rank_bound": 1,
+  "single_factor_adjoint_kernel_bound": 4,
+  "fixed_factor_projection_rank_bound": 8,
+  "non_diagonal_orbit_projection_bound": 9,
+  "diagonal_orbit_bounds": [
+    {
+      "half_polar_rank": 0,
+      "projection_radical_bound": 15,
+      "single_factor_kernel_bound": 11,
+      "adjoint_bound": 11
+    },
+    {
+      "half_polar_rank": 1,
+      "projection_radical_bound": 14,
+      "single_factor_kernel_bound": 12,
+      "adjoint_bound": 12
+    },
+    {
+      "half_polar_rank": 2,
+      "projection_radical_bound": 13,
+      "single_factor_kernel_bound": 13,
+      "adjoint_bound": 13
+    },
+    {
+      "half_polar_rank": 3,
+      "projection_radical_bound": 12,
+      "single_factor_kernel_bound": 14,
+      "adjoint_bound": 12
+    },
+    {
+      "half_polar_rank": 4,
+      "projection_radical_bound": 11,
+      "single_factor_kernel_bound": 15,
+      "adjoint_bound": 11
+    },
+    {
+      "half_polar_rank": 5,
+      "projection_radical_bound": 10,
+      "single_factor_kernel_bound": 16,
+      "adjoint_bound": 10
+    },
+    {
+      "half_polar_rank": 6,
+      "projection_radical_bound": 9,
+      "single_factor_kernel_bound": 17,
+      "adjoint_bound": 9
+    },
+    {
+      "half_polar_rank": 7,
+      "projection_radical_bound": 8,
+      "single_factor_kernel_bound": 18,
+      "adjoint_bound": 8
+    }
+  ],
+  "nontrivial_image_adjoint_bound": 13,
+  "nontrivial_image_total_bound": 15,
+  "dependency_boundary": "The rank-preserving orbifold lemma and the published length-16 and length-48 triply-even code bounds are explicit inputs. The full proof is in K5_REPORT.tex."
+}

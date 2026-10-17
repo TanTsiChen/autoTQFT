@@ -1,0 +1,4177 @@
+{
+  "lattice": "D4^6",
+  "verdict": "EXCLUDED",
+  "exact_anomaly_free_rank": 15,
+  "full_group_rank_upper_bound": 15,
+  "component_images": 65,
+  "excluded_component_images": 65,
+  "subgroups": [
+    {
+      "rank": 0,
+      "generator_indices": [],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true,
+      "source": "inherited connected proof"
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        1
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        795,
+        846,
+        2078,
+        2123,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            795,
+            846,
+            2078,
+            2123,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            16
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            795,
+            846,
+            2078,
+            2123,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            21
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            795,
+            846,
+            2078,
+            2123,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            27
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            795,
+            846,
+            2078,
+            2123,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            30
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            795,
+            846,
+            2078,
+            2123,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        1,
+        4
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            27
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            30
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 3,
+      "generator_indices": [
+        1,
+        4,
+        7
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        1,
+        7
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            16
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            21
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        1,
+        24
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        2
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        566,
+        713,
+        1081,
+        1222,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            566,
+            713,
+            1081,
+            1222,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            48
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            566,
+            713,
+            1081,
+            1222,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            54
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            566,
+            713,
+            1081,
+            1222,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            57
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            566,
+            713,
+            1081,
+            1222,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            63
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            566,
+            713,
+            1081,
+            1222,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        2,
+        5
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            54
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            57
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 3,
+      "generator_indices": [
+        2,
+        5,
+        8
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        2,
+        8
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            48
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            63
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        2,
+        24
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        3
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        301,
+        391,
+        3111,
+        3213,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            301,
+            391,
+            3111,
+            3213,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            32
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            301,
+            391,
+            3111,
+            3213,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            301,
+            391,
+            3111,
+            3213,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            42
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            301,
+            391,
+            3111,
+            3213,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            301,
+            391,
+            3111,
+            3213,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        3,
+        6
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            39
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 3,
+      "generator_indices": [
+        3,
+        6,
+        9
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        3,
+        9
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            32
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            42
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        3,
+        24
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        4
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        945,
+        996,
+        2228,
+        2273,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            945,
+            996,
+            2228,
+            2273,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            1
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            945,
+            996,
+            2228,
+            2273,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            4
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            945,
+            996,
+            2228,
+            2273,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            27
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            945,
+            996,
+            2228,
+            2273,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            30
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            945,
+            996,
+            2228,
+            2273,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        4,
+        7
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            1
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            4
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        4,
+        18
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        5
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        611,
+        668,
+        1132,
+        1171,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            611,
+            668,
+            1132,
+            1171,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            3
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            611,
+            668,
+            1132,
+            1171,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            12
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            611,
+            668,
+            1132,
+            1171,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            54
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            611,
+            668,
+            1132,
+            1171,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            57
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            611,
+            668,
+            1132,
+            1171,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        5,
+        8
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            3
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            12
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        5,
+        18
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        6
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        376,
+        466,
+        3186,
+        3288,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            376,
+            466,
+            3186,
+            3288,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            2
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            376,
+            466,
+            3186,
+            3288,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            8
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            376,
+            466,
+            3186,
+            3288,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            376,
+            466,
+            3186,
+            3288,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            376,
+            466,
+            3186,
+            3288,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        6,
+        9
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            2
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            8
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        6,
+        18
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        7
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        1300,
+        1345,
+        2821,
+        2896,
+        3601,
+        3652
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1300,
+            1345,
+            2821,
+            2896,
+            3601,
+            3652
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            1
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1300,
+            1345,
+            2821,
+            2896,
+            3601,
+            3652
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            4
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1300,
+            1345,
+            2821,
+            2896,
+            3601,
+            3652
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            16
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1300,
+            1345,
+            2821,
+            2896,
+            3601,
+            3652
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            21
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1300,
+            1345,
+            2821,
+            2896,
+            3601,
+            3652
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        7,
+        10
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        3601,
+        3652
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            3601,
+            3652
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 3,
+      "generator_indices": [
+        7,
+        10,
+        15
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        85
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85
+          ],
+          "square_span_rank_bound": 1,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        7,
+        15
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        2821,
+        2896
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2821,
+            2896
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        7,
+        36
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        1300,
+        1345
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1300,
+            1345
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        8
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776,
+        2355,
+        2508,
+        3900,
+        4035
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2355,
+            2508,
+            3900,
+            4035
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            3
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2355,
+            2508,
+            3900,
+            4035
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            12
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2355,
+            2508,
+            3900,
+            4035
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            48
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2355,
+            2508,
+            3900,
+            4035
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            63
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2355,
+            2508,
+            3900,
+            4035
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        8,
+        10
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        2355,
+        2508
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            2355,
+            2508
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 3,
+      "generator_indices": [
+        8,
+        10,
+        15
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        255
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255
+          ],
+          "square_span_rank_bound": 1,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        8,
+        15
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        8,
+        36
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        3900,
+        4035
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            3900,
+            4035
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        9
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        1826,
+        1928,
+        2600,
+        2690,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1826,
+            1928,
+            2600,
+            2690,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            2
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1826,
+            1928,
+            2600,
+            2690,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            8
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1826,
+            1928,
+            2600,
+            2690,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            32
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1826,
+            1928,
+            2600,
+            2690,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            42
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1826,
+            1928,
+            2600,
+            2690,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        9,
+        10
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        1826,
+        1928
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1826,
+            1928
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 3,
+      "generator_indices": [
+        9,
+        10,
+        15
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        170
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170
+          ],
+          "square_span_rank_bound": 1,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        9,
+        15
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        9,
+        36
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        2600,
+        2690
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            2600,
+            2690
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        10
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        170,
+        255,
+        1826,
+        1911,
+        1928,
+        2013,
+        2355,
+        2406,
+        2457,
+        2508,
+        3601,
+        3652,
+        3771,
+        3822
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1826,
+            1911,
+            1928,
+            2013,
+            2355,
+            2406,
+            2457,
+            2508,
+            3601,
+            3652,
+            3771,
+            3822
+          ],
+          "square_span_rank_bound": 4,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            27
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1826,
+            1911,
+            1928,
+            2013
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            30
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            2355,
+            2406,
+            2457,
+            2508
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            3601,
+            3652,
+            3771,
+            3822
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            2355,
+            2406,
+            2457,
+            2508
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            54
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            3601,
+            3652,
+            3771,
+            3822
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            57
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1826,
+            1911,
+            1928,
+            2013
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45,
+            27
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39,
+            30
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        10,
+        15
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        170,
+        255
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        },
+        {
+          "central_representatives": [
+            27
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            30
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            54
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            57
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45,
+            27
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 15
+        },
+        {
+          "central_representatives": [
+            39,
+            30
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 15
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        10,
+        33
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        3771,
+        3822
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            3771,
+            3822
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        10,
+        34
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        2406,
+        2457
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            2406,
+            2457
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        10,
+        35
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        1911,
+        2013
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1911,
+            2013
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        15
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        170,
+        255,
+        1551,
+        1626,
+        1701,
+        1776,
+        2821,
+        2896,
+        2991,
+        3066,
+        3338,
+        3423,
+        3488,
+        3573
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1551,
+            1626,
+            1701,
+            1776,
+            2821,
+            2896,
+            2991,
+            3066,
+            3338,
+            3423,
+            3488,
+            3573
+          ],
+          "square_span_rank_bound": 4,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            27
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            2821,
+            2896,
+            2991,
+            3066
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            30
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            2821,
+            2896,
+            2991,
+            3066
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            3338,
+            3423,
+            3488,
+            3573
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            3338,
+            3423,
+            3488,
+            3573
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            54
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1551,
+            1626,
+            1701,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            57
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1551,
+            1626,
+            1701,
+            1776
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45,
+            27
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39,
+            30
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        15,
+        18
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        170,
+        255,
+        1551,
+        1626,
+        1701,
+        1776,
+        2821,
+        2896,
+        2991,
+        3066,
+        3338,
+        3423,
+        3488,
+        3573
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1551,
+            1626,
+            1701,
+            1776,
+            2821,
+            2896,
+            2991,
+            3066,
+            3338,
+            3423,
+            3488,
+            3573
+          ],
+          "square_span_rank_bound": 4,
+          "saturation_bound": 15
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        15,
+        30
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        2991,
+        3066
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            2991,
+            3066
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        15,
+        31
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1626,
+        1701
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1626,
+            1701
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        15,
+        32
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        3423,
+        3573
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            3423,
+            3573
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        18
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        170,
+        255,
+        1551,
+        1626,
+        1701,
+        1776,
+        2821,
+        2896,
+        2991,
+        3066,
+        3338,
+        3423,
+        3488,
+        3573
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1551,
+            1626,
+            1701,
+            1776,
+            2821,
+            2896,
+            2991,
+            3066,
+            3338,
+            3423,
+            3488,
+            3573
+          ],
+          "square_span_rank_bound": 4,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            16
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1551,
+            1626,
+            2821,
+            2896,
+            3338,
+            3423
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            21
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1551,
+            1626,
+            2821,
+            2896,
+            3338,
+            3423
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            32
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1551,
+            1701,
+            2821,
+            2991,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            42
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1551,
+            1701,
+            2821,
+            2991,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            48
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2821,
+            3066,
+            3338,
+            3573
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            63
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2821,
+            3066,
+            3338,
+            3573
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            32,
+            16
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            1551,
+            2821,
+            3338
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            42,
+            21
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            1551,
+            2821,
+            3338
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        24
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        170,
+        255,
+        1551,
+        1626,
+        1701,
+        1776,
+        2821,
+        2896,
+        2991,
+        3066,
+        3338,
+        3423,
+        3488,
+        3573
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1551,
+            1626,
+            1701,
+            1776,
+            2821,
+            2896,
+            2991,
+            3066,
+            3338,
+            3423,
+            3488,
+            3573
+          ],
+          "square_span_rank_bound": 4,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            1
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1701,
+            1776,
+            2821,
+            2896,
+            3488,
+            3573
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            2
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1626,
+            1776,
+            2896,
+            3066,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            3
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2896,
+            2991,
+            3423,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            4
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1701,
+            1776,
+            2821,
+            2896,
+            3488,
+            3573
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            8
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1626,
+            1776,
+            2896,
+            3066,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            12
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2896,
+            2991,
+            3423,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            2,
+            1
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            1776,
+            2896,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            8,
+            4
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            1776,
+            2896,
+            3488
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        30
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        1470,
+        1515,
+        2991,
+        3066,
+        3601,
+        3652
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1470,
+            1515,
+            2991,
+            3066,
+            3601,
+            3652
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        30,
+        33
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        1470,
+        1515
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1470,
+            1515
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        31
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1626,
+        1701,
+        2355,
+        2508,
+        3945,
+        3990
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1626,
+            1701,
+            2355,
+            2508,
+            3945,
+            3990
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        31,
+        34
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        3945,
+        3990
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            3945,
+            3990
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        32
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        1826,
+        1928,
+        2685,
+        2775,
+        3423,
+        3573
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1826,
+            1928,
+            2685,
+            2775,
+            3423,
+            3573
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 2,
+      "generator_indices": [
+        32,
+        35
+      ],
+      "orbit_sizes": [
+        2,
+        4
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        2685,
+        2775
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            2685,
+            2775
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        33
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        1470,
+        1515,
+        2821,
+        2896,
+        3771,
+        3822
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1470,
+            1515,
+            2821,
+            2896,
+            3771,
+            3822
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        34
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1551,
+        1776,
+        2406,
+        2457,
+        3945,
+        3990
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1551,
+            1776,
+            2406,
+            2457,
+            3945,
+            3990
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        35
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        1911,
+        2013,
+        2685,
+        2775,
+        3338,
+        3488
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1911,
+            2013,
+            2685,
+            2775,
+            3338,
+            3488
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        36
+      ],
+      "orbit_sizes": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        170,
+        255,
+        1300,
+        1345,
+        1470,
+        1515,
+        2600,
+        2685,
+        2690,
+        2775,
+        3900,
+        3945,
+        3990,
+        4035
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1300,
+            1345,
+            1470,
+            1515,
+            2600,
+            2685,
+            2690,
+            2775,
+            3900,
+            3945,
+            3990,
+            4035
+          ],
+          "square_span_rank_bound": 4,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            27
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            3900,
+            3945,
+            3990,
+            4035
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            30
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            2600,
+            2685,
+            2690,
+            2775
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            3900,
+            3945,
+            3990,
+            4035
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1300,
+            1345,
+            1470,
+            1515
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            54
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            2600,
+            2685,
+            2690,
+            2775
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            57
+          ],
+          "central_rank": 1,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255,
+            1300,
+            1345,
+            1470,
+            1515
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            45,
+            27
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        },
+        {
+          "central_representatives": [
+            39,
+            30
+          ],
+          "central_rank": 2,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            170,
+            255
+          ],
+          "square_span_rank_bound": 2,
+          "saturation_bound": 14
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        45
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        85,
+        1300,
+        1345,
+        2991,
+        3066,
+        3771,
+        3822
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            85,
+            1300,
+            1345,
+            2991,
+            3066,
+            3771,
+            3822
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        46
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        255,
+        1626,
+        1701,
+        2406,
+        2457,
+        3900,
+        4035
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            255,
+            1626,
+            1701,
+            2406,
+            2457,
+            3900,
+            4035
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    },
+    {
+      "rank": 1,
+      "generator_indices": [
+        47
+      ],
+      "orbit_sizes": [
+        2,
+        2,
+        2
+      ],
+      "fixed_glue": [
+        0,
+        170,
+        1911,
+        2013,
+        2600,
+        2690,
+        3423,
+        3573
+      ],
+      "alternatives": [
+        {
+          "central_representatives": [],
+          "central_rank": 0,
+          "fixed_annihilated_glue": [
+            0,
+            170,
+            1911,
+            2013,
+            2600,
+            2690,
+            3423,
+            3573
+          ],
+          "square_span_rank_bound": 3,
+          "saturation_bound": 13
+        }
+      ],
+      "total_rank_upper_bound": 15,
+      "rank16_excluded_for_this_image": true
+    }
+  ],
+  "method": "dim U + (6-dim span q(U)) <= 15; exclude all 45 norm-two central cocodes through D8^3; enumerate the remaining 18 lines and six planes directly."
+}

@@ -12,12 +12,15 @@ from uniform_glue_bounds import reduce_vector
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main():
+def main(target_file="D6_4_uniform_bound.json", output_file="A3_8_neighbor_refinement.json"):
     assert os.environ.get("CONDA_DEFAULT_ENV") == "instrMCPdev"
     raw = json.loads((ROOT / "results/A3_8_outer_bound.json").read_text())
     original = json.loads((ROOT / "results/A3_8_uniform_bound.json").read_text())
-    target = json.loads((ROOT / "results/D6_4_uniform_bound.json").read_text())
-    bounds = {(r["rank"], tuple(r["orbit_sizes"])): r["upper_bound"] for r in target["profiles"]}
+    target = json.loads((ROOT / "results" / target_file).read_text())
+    bounds = {}
+    for r in target["subgroups"]:
+        key = (r["rank"], tuple(r["orbit_sizes"]))
+        bounds[key] = max(bounds.get(key, 0), r["total_rank_upper_bound"])
     hb = basis(original["residue_and_2torsion_code_basis"])
     code = raw["glue_code"]
     duads = defaultdict(list)
@@ -81,7 +84,7 @@ def main():
            "full_group_upper_bound": max(r["total_rank_upper_bound"] for r in records),
            "profiles": [dict(rank=k[0], orbit_sizes=k[1], upper_bound=k[2], count=v) for k, v in sorted(Counter(
                (r["rank"], tuple(r["orbit_sizes"]), r["total_rank_upper_bound"]) for r in records).items())]}
-    (ROOT / "results/A3_8_neighbor_refinement.json").write_text(json.dumps(out, indent=2)+"\n")
+    (ROOT / "results" / output_file).write_text(json.dumps(out, indent=2)+"\n")
     print(json.dumps({k: v for k, v in out.items() if k not in ("subgroups", "central_neighbor_certificates")}, indent=2))
 
 

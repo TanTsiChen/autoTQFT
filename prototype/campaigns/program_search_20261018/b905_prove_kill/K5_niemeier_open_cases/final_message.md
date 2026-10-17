@@ -1,9 +1,11 @@
-**New full exclusions: D12², A17E7, and A15D9. No KILL; ten cases remain OPEN.**
+All five assigned cases are **excluded at rank 16**:
 
-The uniform method also proves connected A3⁸ rank ≤15, improves D4⁶ to **[15,17]**, and strengthens the priority-case component bounds.
+- **A1²⁴:** exact maximum 15; all 7,507 images resolved.
+- **D4⁶:** exact maximum 15, closing [15,17]; all 65 images resolved.
+- **A3⁸, D6⁴, D8³:** full rank bounds ≤15; every component image resolved.
 
-All 18 reproduction steps passed in `instrMCPdev`, including independent checks. Inputs remained unchanged.
+All ten reproduction steps and independent checks passed in `instrMCPdev`. Input hashes are unchanged.
 
-Updated [report](K5_REPORT.tex), [final message](final_message.md), TODO, scripts, and results.
+Updated `K5_REPORT.tex`, `final_message.md`, `TODO.md`, scripts, and certificates. **No KILL.** The other agent’s five cases remain outside scope; no global B905 conclusion is claimed.
 
 :codex-file-citation{path="results/K5_REPORT.pdf" purpose="output"}

@@ -1,0 +1,21 @@
+- [x] Inspect the supplied K5 report and identify the five assigned glue models.
+- [x] Write an early final_message.md with an honest initial status.
+- [x] Reproduce the five glue codes and enumerate every elementary component image in Python.
+- [x] Independently verify the glue stabilizers and component groups in GAP.
+- [x] Construct exact integral Gram matrices and cocycle-corrected component lifts for all five cases.
+- [x] Implement full exclusion proofs and finite certificates for A5^4D4, A9^2D6, and A11D7E6.
+- [x] Implement the full D10E7^2 exclusion, including all 66 E8 anomaly functions and the length-40 code reduction.
+- [x] Extend the central-glue/projective-lift bounds for all five cases.
+- [x] Exclude the A7^2D5^2 connected case and six of eight component images.
+- [x] Apply the full involution anomaly criterion to every surviving branch.
+- [x] Resolve the A7^2D5^2 simultaneous diagram image [3].
+- [x] Resolve the A7^2D5^2 rank-two spin-transposition image [1,2].
+- [x] Write K7_REPORT.tex with proofs, exact dependency boundaries, and per-lattice verdicts.
+- [x] Run reproducible checks in instrMCPdev and update final_message.md.
+- [x] Check the final TeX compilation (no layout warnings) and refresh artifact hashes.
+- [x] Read the continuation request and record the inherited certified bounds before further calculation.
+- [x] Audit fixed glue and projective lifting for the two remaining component images.
+- [x] Certify mixed inner/outer involution anomalies in every rank-16 candidate branch.
+- [x] Prove rank-preserving anomaly-free central orbifold transport with complementary isotropic spaces.
+- [x] Independently verify the D10E7^2 neighbor, its 432 roots and theta series, and all 512 odd Pin conjugacies.
+- [x] Integrate the closing certificate into full reproduction and refresh TeX diagnostics and artifact hashes.

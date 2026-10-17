@@ -8,7 +8,7 @@
 - [x] Triage the other open Niemeier cases and record the exact scope of each result.
 - [x] Write proof details, computational certificates, and reproduction instructions in K5_REPORT.tex.
 - [x] Complete the original round's verification in instrMCPdev, including GAP and cocodes, and inspect its 10-page PDF.
-- [ ] Resolve the ten cases still marked OPEN in K5_REPORT.tex; no global B905 verdict is claimed.
+- [ ] Resolve the five cases outside round 3 (A5^4D4, A7^2D5^2, A9^2D6, A11D7E6, D10E7^2); assigned to another agent. No global B905 verdict is claimed.
 - [x] Start the continuation by reading the original task, report, scripts, and existing certificate scope; refresh final_message.md early.
 - [x] Develop and verify the uniform central-glue square/commutator and component fixed-point method.
 - [x] Apply the method first to D4^6 component images, A1^24, A3^8, and D6^4; record unresolved images explicitly.
@@ -20,3 +20,10 @@
 - [x] Prove the simply connected E7 kernel bound 4 from the verified E8 affine-coset obstruction; exclude A17E7 including its diagram component.
 - [x] Prove the saturated Spin(18) kernel obstruction and exclude A15D9, with connected bound 14 and full bound 15.
 - [x] Construct exact glue and component models for all eight other cases, and narrow D6^4 and D8^3 by central-neighbor exclusions.
+- [x] Start round 3: read the inherited task and status, limit work to A1^24, A3^8, D4^6, D6^4, and D8^3, and refresh final_message.md early.
+- [x] Finish all 7507 A1^24 images: central saturation excludes 7506 nontrivial images; the exhaustive inner-neighbor and root-frame argument excludes the connected image.
+- [x] Resolve all 65 D4^6 component images using D8^3 central neighbors and saturation; prove exact maximum 15.
+- [x] Resolve all A3^8, D6^4, and D8^3 component images and their connected cases; prove full upper bounds 15.
+- [x] Verify the round-3 certificates and update K5_REPORT.tex and final_message.md; all ten reproduction steps and independent checks pass in instrMCPdev, with inputs unchanged and the 25-page PDF visually inspected.
+- [x] Implement exact local-square restrictions, subdirect polar-rank constraints, and small-support anomaly bounds; write preliminary D4^6, D6^4, D8^3, and A3^8 certificates.
+- [x] Write complete round-3 proofs in K5_REPORT.tex, including the noncircular dependency order and exact computational boundaries.

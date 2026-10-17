@@ -1,0 +1,56 @@
+{
+  "all_checks_passed": true,
+  "environment": "instrMCPdev",
+  "independent_coordinate_neighbor": {
+    "index_of_fixed_lattice": 2,
+    "neighbor_determinant": 1,
+    "change_of_neighbor_basis_determinant": 1,
+    "coordinate_roots_checked": 432,
+    "root_components": [
+      {
+        "roots": 126,
+        "rank": 7
+      },
+      {
+        "roots": 126,
+        "rank": 7
+      },
+      {
+        "roots": 180,
+        "rank": 10
+      }
+    ]
+  },
+  "independent_theta_orbifold": {
+    "exponent_convention": "eight times norm; character exponent = exponent/16 - 1",
+    "original_theta": {
+      "0": 1,
+      "16": 192,
+      "32": 191952
+    },
+    "fixed_theta": {
+      "0": 1,
+      "16": 192,
+      "32": 93648
+    },
+    "twisted_theta": {
+      "16": 240,
+      "24": 4096,
+      "32": 92544
+    },
+    "neighbor_theta": {
+      "0": 1,
+      "16": 432,
+      "32": 186192
+    },
+    "neighbor_character_through_q": "q^(-1) + 456 + 196884 q + O(q^2)",
+    "twisted_lowest_weight": "1",
+    "orbifold_character_identity_verified": true
+  },
+  "independent_Clifford_matrices": {
+    "dimension": 32,
+    "exact_odd_Pin_conjugations": 512,
+    "arithmetic": "monomial matrices with entries 0, +/-1, +/-i; exact comparisons"
+  },
+  "proof_scope": "Finite ingredients independently verified; the universal anomaly and transport proof is in K7_REPORT.tex."
+}

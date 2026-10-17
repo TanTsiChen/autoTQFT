@@ -1,0 +1,5 @@
+CONTINUATION. Read prompt.txt, K7_REPORT.tex, final_message.md, scripts/ and results/. A5^4D4, A9^2D6, A11D7E6 and D10E7^2 are excluded. ONLY A7^2D5^2 remains, and it is now the LAST open holomorphic VOA at c = 24: 70 of the 71 cases are excluded, the Monster included. Its connected rank is ≤ 15, and six of the eight component images are excluded; two remain, with full upper bound 16.
+Settle it completely:
+- Either construct an explicit anomaly-free elementary abelian 2^16 in Aut(V_{N(A7^2D5^2)}), which would be a KILL of B905. Verify all 65,535 involutions by two independent methods: the twisted-weight formula, and an independent computation of the twisted characters or an orbifold check.
+- Or prove rank ≤ 15 for the two remaining component images. Use the full anomaly on mixed inner and outer involutions (outer/diagram twisted weights via Bakalov–Kac / Möller), the fixed-point subgroup of the component involution acting on the glue code, and the projective lifting constraints.
+Be exhaustive where needed: an unfinished computation is not an exclusion. Update K7_REPORT.tex and write final_message.md EARLY and often.

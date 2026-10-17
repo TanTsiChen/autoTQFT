@@ -1,0 +1,859 @@
+{
+  "lattice": "D10E7^2",
+  "verdict": "EXCLUDED",
+  "E7_function_audit": {
+    "E8_families_checked": 66,
+    "rank6_functions_cross_checked_with_K5": 12,
+    "all_family_derivative_checks": [
+      {
+        "family": "F_{0,0}",
+        "dimension": 3,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,1}",
+        "dimension": 4,
+        "degree": 3,
+        "constant_one_derivatives": [
+          1
+        ],
+        "dominating_E7_function": "N6: OR3 + linear + two zero lines"
+      },
+      {
+        "family": "F_{0,2}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,3}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0,0}",
+        "dimension": 2,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0,1}",
+        "dimension": 3,
+        "degree": 2,
+        "constant_one_derivatives": [
+          1
+        ],
+        "quadratic_profile": {
+          "dimension": 3,
+          "polar_rank": 2,
+          "radical_dimension": 1,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 1
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F'_{0,2}",
+        "dimension": 4,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{1,0}",
+        "dimension": 4,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{1,1}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": [
+          2,
+          3
+        ],
+        "dominating_E7_function": "N6: OR3 + linear + two zero lines"
+      },
+      {
+        "family": "F_{1,2}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{1,3}",
+        "dimension": 7,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{1,0}",
+        "dimension": 3,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{1,1}",
+        "dimension": 4,
+        "degree": 2,
+        "constant_one_derivatives": [
+          2,
+          3
+        ],
+        "quadratic_profile": {
+          "dimension": 4,
+          "polar_rank": 2,
+          "radical_dimension": 2,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 2
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F'_{1,2}",
+        "dimension": 5,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{2,0}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{2,1}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "dominating_E7_function": "N6: OR3 + linear + two zero lines"
+      },
+      {
+        "family": "F_{2,2}",
+        "dimension": 7,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{2,3}",
+        "dimension": 8,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{2,0}",
+        "dimension": 4,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{2,1}",
+        "dimension": 5,
+        "degree": 2,
+        "constant_one_derivatives": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "quadratic_profile": {
+          "dimension": 5,
+          "polar_rank": 2,
+          "radical_dimension": 3,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 3
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F'_{2,2}",
+        "dimension": 6,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,0,0,0}",
+        "dimension": 3,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,0,0,1}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0,0,0,1}",
+        "dimension": 4,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,0,0,2}",
+        "dimension": 7,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0,0,0,2}",
+        "dimension": 6,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,0,1,0}",
+        "dimension": 4,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,0,1,1}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0,0,1,1}",
+        "dimension": 5,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,0,2,0}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,1,0,0}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,1,0,1}",
+        "dimension": 7,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0,1,0,1}",
+        "dimension": 6,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,1,0,2}",
+        "dimension": 9,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0,1,0,2}",
+        "dimension": 8,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,1,1,0}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,1,1,1}",
+        "dimension": 8,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0,1,1,1}",
+        "dimension": 7,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{0,1,2,0}",
+        "dimension": 7,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{1,0,0,0}",
+        "dimension": 4,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{1,0,0,1}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{1,0,0,1}",
+        "dimension": 5,
+        "degree": 2,
+        "constant_one_derivatives": [
+          4
+        ],
+        "quadratic_profile": {
+          "dimension": 5,
+          "polar_rank": 4,
+          "radical_dimension": 1,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 2
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F_{1,0,0,2}",
+        "dimension": 8,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{1,0,0,2}",
+        "dimension": 7,
+        "degree": 2,
+        "constant_one_derivatives": [
+          16
+        ],
+        "quadratic_profile": {
+          "dimension": 7,
+          "polar_rank": 6,
+          "radical_dimension": 1,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 3
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F_{1,0,1,0}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F_{1,0,1,1}",
+        "dimension": 7,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{1,0,1,1}",
+        "dimension": 6,
+        "degree": 2,
+        "constant_one_derivatives": [
+          8,
+          9
+        ],
+        "quadratic_profile": {
+          "dimension": 6,
+          "polar_rank": 4,
+          "radical_dimension": 2,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 3
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F_{1,0,2,0}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F''_{0,0}",
+        "dimension": 1,
+        "degree": 1,
+        "constant_one_derivatives": [
+          1
+        ],
+        "quadratic_profile": {
+          "dimension": 1,
+          "polar_rank": 0,
+          "radical_dimension": 1,
+          "defective": true,
+          "arf": 0,
+          "witt_index": 0
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F''_{0,1}",
+        "dimension": 2,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F''_{0,2}",
+        "dimension": 3,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F''_{1,0}",
+        "dimension": 2,
+        "degree": 1,
+        "constant_one_derivatives": [
+          2,
+          3
+        ],
+        "quadratic_profile": {
+          "dimension": 2,
+          "polar_rank": 0,
+          "radical_dimension": 2,
+          "defective": true,
+          "arf": 0,
+          "witt_index": 1
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F''_{1,1}",
+        "dimension": 3,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F''_{1,2}",
+        "dimension": 4,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F''_{2,0}",
+        "dimension": 3,
+        "degree": 1,
+        "constant_one_derivatives": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "quadratic_profile": {
+          "dimension": 3,
+          "polar_rank": 0,
+          "radical_dimension": 3,
+          "defective": true,
+          "arf": 0,
+          "witt_index": 2
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F''_{2,1}",
+        "dimension": 4,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F''_{2,2}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F''_{3,0}",
+        "dimension": 4,
+        "degree": 1,
+        "constant_one_derivatives": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "quadratic_profile": {
+          "dimension": 4,
+          "polar_rank": 0,
+          "radical_dimension": 4,
+          "defective": true,
+          "arf": 0,
+          "witt_index": 3
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F''_{3,1}",
+        "dimension": 5,
+        "degree": 2,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F''_{3,2}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{0}",
+        "dimension": 0,
+        "degree": 0,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{1}",
+        "dimension": 1,
+        "degree": 0,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{2}",
+        "dimension": 2,
+        "degree": 0,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{3}",
+        "dimension": 3,
+        "degree": 0,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{4}",
+        "dimension": 4,
+        "degree": 0,
+        "constant_one_derivatives": []
+      },
+      {
+        "family": "F'_{5}",
+        "dimension": 5,
+        "degree": 0,
+        "constant_one_derivatives": []
+      }
+    ],
+    "eligible_E7_families": [
+      {
+        "family": "F_{0,1}",
+        "dimension": 4,
+        "degree": 3,
+        "constant_one_derivatives": [
+          1
+        ],
+        "dominating_E7_function": "N6: OR3 + linear + two zero lines"
+      },
+      {
+        "family": "F'_{0,1}",
+        "dimension": 3,
+        "degree": 2,
+        "constant_one_derivatives": [
+          1
+        ],
+        "quadratic_profile": {
+          "dimension": 3,
+          "polar_rank": 2,
+          "radical_dimension": 1,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 1
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F_{1,1}",
+        "dimension": 5,
+        "degree": 3,
+        "constant_one_derivatives": [
+          2,
+          3
+        ],
+        "dominating_E7_function": "N6: OR3 + linear + two zero lines"
+      },
+      {
+        "family": "F'_{1,1}",
+        "dimension": 4,
+        "degree": 2,
+        "constant_one_derivatives": [
+          2,
+          3
+        ],
+        "quadratic_profile": {
+          "dimension": 4,
+          "polar_rank": 2,
+          "radical_dimension": 2,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 2
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F_{2,1}",
+        "dimension": 6,
+        "degree": 3,
+        "constant_one_derivatives": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "dominating_E7_function": "N6: OR3 + linear + two zero lines"
+      },
+      {
+        "family": "F'_{2,1}",
+        "dimension": 5,
+        "degree": 2,
+        "constant_one_derivatives": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "quadratic_profile": {
+          "dimension": 5,
+          "polar_rank": 2,
+          "radical_dimension": 3,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 3
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F'_{1,0,0,1}",
+        "dimension": 5,
+        "degree": 2,
+        "constant_one_derivatives": [
+          4
+        ],
+        "quadratic_profile": {
+          "dimension": 5,
+          "polar_rank": 4,
+          "radical_dimension": 1,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 2
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F'_{1,0,0,2}",
+        "dimension": 7,
+        "degree": 2,
+        "constant_one_derivatives": [
+          16
+        ],
+        "quadratic_profile": {
+          "dimension": 7,
+          "polar_rank": 6,
+          "radical_dimension": 1,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 3
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F'_{1,0,1,1}",
+        "dimension": 6,
+        "degree": 2,
+        "constant_one_derivatives": [
+          8,
+          9
+        ],
+        "quadratic_profile": {
+          "dimension": 6,
+          "polar_rank": 4,
+          "radical_dimension": 2,
+          "defective": true,
+          "arf": 1,
+          "witt_index": 3
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F''_{0,0}",
+        "dimension": 1,
+        "degree": 1,
+        "constant_one_derivatives": [
+          1
+        ],
+        "quadratic_profile": {
+          "dimension": 1,
+          "polar_rank": 0,
+          "radical_dimension": 1,
+          "defective": true,
+          "arf": 0,
+          "witt_index": 0
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F''_{1,0}",
+        "dimension": 2,
+        "degree": 1,
+        "constant_one_derivatives": [
+          2,
+          3
+        ],
+        "quadratic_profile": {
+          "dimension": 2,
+          "polar_rank": 0,
+          "radical_dimension": 2,
+          "defective": true,
+          "arf": 0,
+          "witt_index": 1
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F''_{2,0}",
+        "dimension": 3,
+        "degree": 1,
+        "constant_one_derivatives": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "quadratic_profile": {
+          "dimension": 3,
+          "polar_rank": 0,
+          "radical_dimension": 3,
+          "defective": true,
+          "arf": 0,
+          "witt_index": 2
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      },
+      {
+        "family": "F''_{3,0}",
+        "dimension": 4,
+        "degree": 1,
+        "constant_one_derivatives": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "quadratic_profile": {
+          "dimension": 4,
+          "polar_rank": 0,
+          "radical_dimension": 4,
+          "defective": true,
+          "arf": 0,
+          "witt_index": 3
+        },
+        "dominating_E7_function": "T7: H^3 + one nonzero linear line"
+      }
+    ],
+    "E7_sc_anomaly_free_rank_bound": 3,
+    "two_OR_linear_subspaces_by_dimension": {
+      "0": 1,
+      "1": 63,
+      "2": 343,
+      "3": 168,
+      "4": 0,
+      "5": 0,
+      "6": 0
+    },
+    "E7_sc_squared_anomaly_free_rank_bound": 8
+  },
+  "Spin20_anomaly_free_rank_bound": 6,
+  "SO20_projective_types": [
+    {
+      "kind": "plus",
+      "half_polar_rank": 0,
+      "block": 1,
+      "multiplicity": 20,
+      "adjoint_rank_bound": 18,
+      "square_singular_codimension": 0,
+      "square_has_singular_hyperplane": true
+    },
+    {
+      "kind": "plus",
+      "half_polar_rank": 1,
+      "block": 2,
+      "multiplicity": 10,
+      "adjoint_rank_bound": 11,
+      "square_singular_codimension": 1,
+      "square_has_singular_hyperplane": true
+    },
+    {
+      "kind": "plus",
+      "half_polar_rank": 2,
+      "block": 4,
+      "multiplicity": 5,
+      "adjoint_rank_bound": 8,
+      "square_singular_codimension": 2,
+      "square_has_singular_hyperplane": false
+    },
+    {
+      "kind": "minus",
+      "half_polar_rank": 1,
+      "block": 4,
+      "multiplicity": 5,
+      "adjoint_rank_bound": 6,
+      "square_singular_codimension": 2,
+      "square_has_singular_hyperplane": false
+    },
+    {
+      "kind": "complex",
+      "half_polar_rank": 0,
+      "block": 2,
+      "multiplicity": 10,
+      "adjoint_rank_bound": 10,
+      "square_singular_codimension": 1,
+      "square_has_singular_hyperplane": true
+    },
+    {
+      "kind": "complex",
+      "half_polar_rank": 1,
+      "block": 4,
+      "multiplicity": 5,
+      "adjoint_rank_bound": 7,
+      "square_singular_codimension": 2,
+      "square_has_singular_hyperplane": false
+    }
+  ],
+  "product_Spin20_E7_E7_bounds": {
+    "T_T": 14,
+    "T_N": 15,
+    "N_N": 15
+  },
+  "code40_conversion": {
+    "original_length": 36,
+    "appended_repetitions": 4,
+    "triply_even_length40_dimension_bound": 11,
+    "kernel_rank_bound": 4
+  },
+  "connected_bounds": {
+    "vector_square_zero": 15,
+    "singular_hyperplane_normalization": 15,
+    "other_projective_types": 15
+  },
+  "connected_rank_bound": 15,
+  "nontrivial_component_bound": 15,
+  "full_rank_bound": 15,
+  "component_images": 2,
+  "excluded_component_images": 2,
+  "additional_dependencies": [
+    "Yu Lemma 7.2: E7 adjoint square-zero set has codimension at most two",
+    "K1 audited 66 E8 anomaly families and corrected double-prime indexing",
+    "Betsumiya--Munemasa Theorem 30/Table 2: lengths 24 and 40"
+  ],
+  "proof": "K7_REPORT.tex, theorem for D10E7^2"
+}

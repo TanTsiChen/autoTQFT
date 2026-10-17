@@ -1,0 +1,41 @@
+{
+  "KILL": false,
+  "all_five_cases_excluded": true,
+  "new_full_exclusions": 5,
+  "new_full_exclusions_this_continuation": 1,
+  "lattices": [
+    {
+      "lattice": "A5^4D4",
+      "verdict": "EXCLUDED",
+      "full_rank_upper_bound": 15,
+      "result_file": "results/A5_4D4_exclusion.json"
+    },
+    {
+      "lattice": "A7^2D5^2",
+      "verdict": "EXCLUDED",
+      "full_rank_upper_bound": 15,
+      "result_file": "results/A7_2D5_2_exclusion.json"
+    },
+    {
+      "lattice": "A9^2D6",
+      "verdict": "EXCLUDED",
+      "full_rank_upper_bound": 15,
+      "result_file": "results/A9_2D6_exclusion.json"
+    },
+    {
+      "lattice": "A11D7E6",
+      "verdict": "EXCLUDED",
+      "full_rank_upper_bound": 15,
+      "result_file": "results/A11D7E6_exclusion.json"
+    },
+    {
+      "lattice": "D10E7^2",
+      "verdict": "EXCLUDED",
+      "full_rank_upper_bound": 15,
+      "result_file": "results/D10E7_2_exclusion.json"
+    }
+  ],
+  "unresolved_images": {},
+  "scope": "Five complete full-group exclusions. The last A7 images close by central orbifold transport to D10E7^2.",
+  "external_context": "The other 66 holomorphic c=24 exclusions are supplied by the user, not reverified in K7."
+}

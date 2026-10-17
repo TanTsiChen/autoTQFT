@@ -23,6 +23,12 @@ from autotqft.realization import proposal_check_program_test
 
 class NativeAccessWaitTest(unittest.TestCase):
     def test_lost_reply_waits_without_inference_and_resumes_original_context(self):
+        self.access_wait_control()
+
+    def test_provider_failures_and_access_waits_share_one_retry_allowance(self):
+        self.access_wait_control(provider_failures=True)
+
+    def access_wait_control(self, *, provider_failures=False):
         fixture = research_host_test.ResearchHostTest()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
@@ -51,7 +57,7 @@ sys.stdout.write(result.stdout);sys.stderr.write(result.stderr);sys.exit(result.
             'remote': {'workspace': str(science), 'read_paths': [],
                        'command': [sys.executable, '-B', str(transport), str(owner), str(adapter), str(calls), str(outage)]}}
         host = research_host.Host(runtime)
-        invocations = []
+        invocations, fail_inference = [], [False]
         native = host.launch_native
         def launch(program, task, run, **options):
             invocations.append((run, options.get('resume')))
@@ -60,6 +66,7 @@ sys.stdout.write(result.stdout);sys.stderr.write(result.stderr);sys.exit(result.
                 command = [*command, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
                     '--dsh-patch', str(research_host.REPO/'integrations/dsh/packages/bundle/tests/fixtures/mock-files.patch.yml')]
                 kwargs['env'] = {**kwargs['env'], 'AUTOTQFT_MOCK_FILES_CONTEXT': 'access-loss',
+                                 'AUTOTQFT_MOCK_FILES_RETURN': 'failure' if fail_inference[0] else '',
                                  'AUTOTQFT_MOCK_FILES_INFERENCE_COUNT': str(count)}
                 kwargs['timeout'] = 60
                 return execute(command, **kwargs)
@@ -86,17 +93,47 @@ sys.stdout.write(result.stdout);sys.stderr.write(result.stderr);sys.exit(result.
         self.assertEqual(count.read_text().splitlines(), ['inference'])
         self.assertEqual(len(invocations), 1)
         outage.unlink()
-        result = research_host.research_invocation.supervise(step, state, follow=False)
+        if provider_failures:
+            fail_inference[0] = True
+            for failure in (1, 2):
+                host = research_host.Host(runtime, launch=launch)
+                time.sleep(max(0, result['review_at']-time.time()))
+                result = research_host.research_invocation.supervise(
+                    step, state, follow=False, max_inference_retries=1)
+                self.assertEqual(result['inference_retry']['failures'], failure)
+                self.assertEqual(len(invocations), 1+failure)
+                if failure == 2:
+                    self.assertEqual(result['status'], 'host_unavailable')
+                    self.assertEqual(research_host.research_invocation.supervise(
+                        step, state, follow=False), result)
+                    break
+                retry = result['inference_retry']
+                streams = count.read_bytes()
+                outage.touch()
+                for _ in range(3):
+                    host = research_host.Host(runtime, launch=launch)
+                    time.sleep(max(0, result['review_at']-time.time()))
+                    result = research_host.research_invocation.supervise(step, state, follow=False)
+                    self.assertFalse(result['inference_attempted'])
+                    self.assertEqual(result['inference_retry'], retry)
+                    self.assertEqual(count.read_bytes(), streams)
+                outage.unlink()
+            fail_inference[0] = False
+        last_context = invocations[-1][0]
+        streams_before_resume = len(count.read_text().splitlines())
+        result = research_host.research_invocation.supervise(
+            step, state, follow=False, retry_inference=provider_failures)
         self.assertEqual(result['status'], 'delivered', result)
-        self.assertEqual(len(invocations), 2)
-        self.assertEqual(invocations[1][1], original)
+        self.assertNotIn('inference_retry', result)
+        self.assertEqual(len(invocations), 4 if provider_failures else 2)
+        self.assertEqual(invocations[-1][1], last_context)
         before = json.loads((original/'native-session.json').read_bytes())
-        after = json.loads((invocations[1][0]/'native-session.json').read_bytes())
+        after = json.loads((invocations[-1][0]/'native-session.json').read_bytes())
         self.assertEqual(before['session_id'], after['session_id'])
         requests = [json.loads(line) for line in calls.read_text().splitlines()]
         self.assertEqual(sum(r['operation']=='write' and r['arguments']['path']=='original.txt' for r in requests), 1)
         self.assertEqual((science/'original.txt').read_bytes(), raw)
-        self.assertEqual(count.read_text().splitlines(), ['inference']*4)
+        self.assertEqual(count.read_text().splitlines(), ['inference']*(streams_before_resume+3))
         self.assertFalse((fixture.root/'unused-pool').exists())
 
 

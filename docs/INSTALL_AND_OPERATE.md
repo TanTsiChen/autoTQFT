@@ -3224,6 +3224,10 @@ applies. The initial wait uses the configured fallback review interval. Differen
 retryable error codes share the same allowance, so alternating transport and
 capacity errors cannot create an unlimited loop. A successful research turn
 resets the streak; its requested scientific review time is not extended.
+An access-only observation does not invoke inference and neither consumes nor
+resets this allowance. The same caller preserves the current role's failure
+count and backoff across these waits and restarts, without shortening a saved
+retry deadline. A different research stage starts its own streak.
 After five automatic retries, a further inference failure returns
 `host_unavailable` with the original diagnostic and requires operator action.
 Restarting the caller or polling with `--once` preserves the allowance and wait.

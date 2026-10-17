@@ -268,7 +268,7 @@ class Host:
                     # No new invocation, conversation or scientific request.
                     # Retain the original pause/context; the same caller probes
                     # again at its operational interval without invoking a model.
-                    return {'status': 'research_pending', 'stage': role,
+                    return {'status': 'research_pending', 'stage': role, 'inference_attempted': False,
                             **({'host': str(context)} if context is not None else {}),
                             'review_at': time.time() + self.review_seconds,
                             'reason': 'Remote file access is unavailable. Waiting without inference; '

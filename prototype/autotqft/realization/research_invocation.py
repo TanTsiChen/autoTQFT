@@ -167,12 +167,21 @@ def inference_backoff(result, previous, *, max_retries, max_delay_seconds):
     The adapter owns retryability. Retain the failure and its deadline in the
     caller checkpoint, so a restarted caller cannot create a fresh retry budget.
     Different transient error codes share the same consecutive allowance.
+    An access-only observation is neither an inference failure nor a successful
+    research turn; the same caller retains its streak and deadline unchanged.
     """
-    if result.get('status') != 'research_pending' or not result.get('failure', {}).get('retryable'):
+    if result.get('status') != 'research_pending':
         return result
     prior = previous.get('inference_retry', {})
     if previous.get('stage') != result.get('stage'):
         prior = {}
+    if result.get('inference_attempted') is False:
+        if prior:
+            return {**result, 'inference_retry': prior,
+                    'review_at': max(result['review_at'], previous['review_at'])}
+        return result
+    if not result.get('failure', {}).get('retryable'):
+        return result
     failures = prior.get('failures', 0) + 1
     now = time.time()
     base = interval(result['retry_delay_seconds'])

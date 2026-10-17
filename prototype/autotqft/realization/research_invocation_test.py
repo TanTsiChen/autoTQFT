@@ -207,6 +207,57 @@ supervise(step, state, follow=count > 0)
                 clock[0] = result['review_at']
         self.assertEqual(calls, [1000, 1002, 1006])
 
+    def test_access_waits_preserve_retries_across_restarts(self):
+        state = self.root/'access-backoff.json'
+        clock, calls = [1000.0], []
+        def fail():
+            calls.append(clock[0])
+            return {'status': 'research_pending', 'stage': 'numerical',
+                    'failure': {'retryable': True}, 'retry_delay_seconds': 2,
+                    'review_at': clock[0]+2}
+        def wait():
+            return {'status': 'research_pending', 'stage': 'numerical',
+                    'inference_attempted': False, 'review_at': clock[0]+1}
+        with patch.object(invocation.time, 'time', side_effect=lambda: clock[0]):
+            for count in (1, 2):
+                result = invocation.supervise(fail, state, follow=False, max_inference_retries=2)
+                retry = result['inference_retry']
+                self.assertEqual(retry, {'failures': count, 'first_failed_at': 1000.0,
+                                         'backoff_seconds': 2**count})
+                for _ in range(3):
+                    # Even explicit re-entry cannot shorten a pending wait.
+                    self.assertEqual(invocation.supervise(wait, state, follow=False,
+                                                         retry_inference=True), result)
+                    clock[0] = result['review_at']
+                    result = invocation.supervise(wait, state, follow=False)
+                    self.assertEqual(result['inference_retry'], retry)
+                    self.assertNotIn('failure', result)
+                    self.assertEqual(len(calls), count)
+                clock[0] = result['review_at']
+            result = invocation.supervise(fail, state, follow=False, max_inference_retries=2)
+            self.assertEqual(result['status'], 'host_unavailable')
+            self.assertEqual(result['inference_retry']['failures'], 3)
+            self.assertEqual(result['inference_retry']['backoff_seconds'], 8)
+            self.assertEqual(len(calls), 3)
+            # Access observation cannot revive an exhausted allowance.
+            self.assertEqual(invocation.supervise(wait, state, follow=False), result)
+
+    def test_access_observation_keeps_deadline_and_respects_stage_boundary(self):
+        retry = {'failures': 2, 'first_failed_at': 1000.0, 'backoff_seconds': 4}
+        previous = {'stage': 'numerical', 'inference_retry': retry, 'review_at': 1050.0}
+        observation = {'status': 'research_pending', 'stage': 'numerical',
+                       'inference_attempted': False, 'review_at': 1002.0}
+        for stage in ('numerical', 'comparison'):
+            with self.subTest(stage=stage):
+                result = invocation.inference_backoff({**observation, 'stage': stage}, previous,
+                                                     max_retries=5, max_delay_seconds=4)
+                if stage == 'numerical':
+                    self.assertEqual(result['inference_retry'], retry)
+                    self.assertEqual(result['review_at'], 1050.0)
+                else:
+                    self.assertNotIn('inference_retry', result)
+                    self.assertEqual(result['review_at'], 1002.0)
+
     def test_exhausted_retry_allowance_requires_explicit_reentry(self):
         state = self.root/'exhausted.json'
         calls = []
@@ -244,11 +295,16 @@ supervise(step, state, follow=count > 0)
         # must not be inflated by the previous inference failure.
         with patch.object(invocation.time, 'time', return_value=1050.0):
             result = invocation.supervise(
-                lambda: {'status': 'research_pending', 'review_at': 1051.0},
+                lambda: {'status': 'research_pending', 'inference_attempted': False, 'review_at': 1052.0},
                 state, follow=False)
-            self.assertEqual(result['review_at'], 1051.0)
+            self.assertEqual(result['inference_retry']['failures'], 1)
+        with patch.object(invocation.time, 'time', return_value=1052.0):
+            result = invocation.supervise(
+                lambda: {'status': 'research_pending', 'review_at': 1053.0},
+                state, follow=False)
+            self.assertEqual(result['review_at'], 1053.0)
             self.assertNotIn('inference_retry', result)
-        with patch.object(invocation.time, 'time', return_value=1051.0):
+        with patch.object(invocation.time, 'time', return_value=1053.0):
             result = invocation.supervise(lambda: invocation.returned(run, 1, 2), state, follow=False)
             self.assertEqual(result['inference_retry']['failures'], 1)
 

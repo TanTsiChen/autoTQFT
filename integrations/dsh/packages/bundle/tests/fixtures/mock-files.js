@@ -1,5 +1,5 @@
 /** Scripted native host control; not scientific or LLM evidence. */
-import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { LlmAdapter, LlmError, ToolCallId } from '@deepseek-ai/dsh-llm'
 import { appendFileSync } from 'node:fs'
 
 class FileMock extends LlmAdapter {
@@ -22,6 +22,9 @@ class FileMock extends LlmAdapter {
     const priorCalls = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-call'))
     const accessLoss = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'access-loss'
     if (accessLoss) appendFileSync(process.env.AUTOTQFT_MOCK_FILES_INFERENCE_COUNT, 'inference\n')
+    if (process.env.AUTOTQFT_MOCK_FILES_RETURN === 'failure') {
+      throw new LlmError('Injected provider unavailability between access-only waits.', 'SERVER')
+    }
     const working = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'working'
     const resumed = working && priorCalls.some(call => call.name === 'research_pause')
     const timeoutControl = process.env.AUTOTQFT_MOCK_FILES_CONTEXT === 'pbs-timeout'

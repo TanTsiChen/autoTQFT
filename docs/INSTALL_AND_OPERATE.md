@@ -3306,6 +3306,30 @@ inputs, follows numerical reviews, and returns completed evidence through the
 existing comparison/lattice decision loop. `--once` returns responsibility for
 pending re-entry to its caller. `--continue-episode` resumes the original
 workspace and jobs; it does not clone state arrays or resubmit calculations.
+At a completed caller's explicit study/research/check limit, use
+`--continue-research <previous-output>` instead. The new explicit allowances are
+additional work, not a reset of the scientific inquiry. This entry reads the
+latest retained decision and candidate, keeps the complete preceding blind
+numerical history, and resumes the pending action. A zero study allowance does
+not launch another study. Pending operations still use their original episode;
+an allocation boundary is neither a scientific stop nor an automatic renewal.
+One study can include many sizes, commands and agent turns, so study counts do
+not measure computation or establish an adequate research allocation.
+
+The ordinary file host exposes `research_usage` (directly, `Files.usage()`) to
+observe retained jobs in its workspace. It reports declared threads times
+observed running duration as CPU-slot seconds, with measured CPU seconds
+separately when available. Requested walltime, queue delay and access waits are
+not consumed computation. Running or missing observations make the total
+partial; a retired/unavailable execution root is not zero cost. Repeated reads
+replace observations for the same execution-root/job identity, never add another
+charge. Retain the small observation before retiring job records if it is needed
+for later calibration. This tool sets no quota, makes no scientific decision,
+and is not a dependency of a scientific report or lightweight postprocessing.
+Initial allocation and explicit extension remain caller choices. Calibrate them
+against scientific progress and actual costs across both testsets before
+claiming a general high-throughput default; no CPU-hour default is introduced.
+
 After inspecting an exhausted inference allowance and resolving the cause,
 `--continue-episode ... --retry-inference` explicitly renews that allowance.
 It does not bypass a pending wait. This policy belongs to the project file-host

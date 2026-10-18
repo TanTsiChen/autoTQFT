@@ -113,6 +113,48 @@ class FileResearchTest(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             self.files.write('assessment.md', 'replacement')
 
+    def test_usage_observes_original_jobs_without_double_charge_or_other_workspace(self):
+        self.files.write('work.py', 'import time; time.sleep(.2)\n')
+        self.files.run('observed', 'work.py', 64*1024**2, 2)
+        self.wait('observed')
+        first = self.files.usage()
+        second = Files(self.config).usage()
+        self.assertEqual(first, second)
+        self.assertEqual(first['status'], 'complete')
+        self.assertEqual(len(first['jobs']), 1)
+        record = first['jobs'][0]
+        self.assertEqual(record['name'], 'observed')
+        self.assertGreater(record['elapsed_seconds'], .1)
+        self.assertEqual(record['cpu_slot_seconds'], record['elapsed_seconds']*2)
+        self.assertGreaterEqual(record['measured_cpu_seconds'], 0)
+        # Another workspace's execution does not become this inquiry's cost.
+        other = self.root/'other'; other.mkdir()
+        command = local.submit(self.pool, 'other', [sys.executable, '-c', 'pass'],
+                               cwd=other, memory_bytes=64*1024**2, threads=1)
+        deadline = time.monotonic()+20
+        while local.inspect(command)['status'] not in {'completed', 'failed'} and time.monotonic()<deadline:
+            time.sleep(.05)
+        self.assertEqual(self.files.usage(), first)
+
+    def test_usage_keeps_unfinished_missing_and_invalid_costs_partial(self):
+        rows = [dict(name='queued', status='waiting', requirements={'threads': 2}, usage={}),
+                dict(name='failed', status='failed', requirements={'threads': 3},
+                     usage={'elapsed_seconds': 2, 'user_cpu_seconds': 1, 'system_cpu_seconds': .5}),
+                dict(name='unknown', status='completed', requirements={'threads': 1},
+                     usage={'elapsed_seconds': float('nan')})]
+        with patch.object(self.files, 'job', return_value={'jobs': rows}):
+            result = self.files.usage()
+        self.assertEqual(result['status'], 'partial')
+        self.assertEqual(result['known_cpu_slot_seconds'], 6)
+        self.assertEqual(result['incomplete_jobs'], ['queued', 'unknown'])
+        with patch.object(self.files, 'job', side_effect=OSError('Unavailable observation')):
+            self.assertEqual(self.files.usage()['status'], 'unavailable')
+        # Optional execution observations never become a report dependency.
+        self.files.write('assessment.md', 'Scoped physical evidence.\n')
+        shutil.rmtree(self.pool)
+        self.assertEqual(self.files.usage()['status'], 'unavailable')
+        self.assertTrue(self.files.finish('assessment.md')['sha256'])
+
     def test_fresh_adapter_uses_only_dependencies_of_the_requested_operation(self):
         self.files.write('assessment.md', 'Finite evidence is inconclusive.\n')
         self.files.write('observations.json', '{"finite":true}\n')

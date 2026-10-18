@@ -1281,6 +1281,73 @@ os._exit(19)
         self.assertFalse(any('/comparison' in p or '/feedback' in p for p in reads))
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 3)
 
+    def test_cli_continues_capped_decision_with_history_and_no_repeated_study(self):
+        first = self.prepare('first')
+        self.stop = False
+        self.host.episode(first)
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        common = ['--category-root', str(self.category), '--runtime', str(config)]
+        capped = self.root/'capped'
+        args = ['research-host', '--continue-episode', str(first), *common,
+                '--output', str(capped), '--max-studies', '1']
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
+            self.assertEqual(research_host.main(), 0)
+        second = capped/'research/study-0001'
+        result = json.loads((capped/'research/result.json').read_bytes())
+        self.assertEqual(result['status'], 'study_limit_reached')
+        original = {p: p.read_bytes() for p in [capped/'research/result.json',
+                    first/'numerical-report.json', second/'numerical-report.json']}
+        # A zero-work re-entry preserves the same decision and history; it does
+        # not reset the inquiry or authorize another calculation.
+        waiting = self.root/'waiting'
+        args = ['research-host', '--continue-research', str(capped), *common,
+                '--output', str(waiting), '--max-studies', '0']
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
+            self.assertEqual(research_host.main(), 0)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
+        self.stop = True
+        resumed = self.root/'resumed'
+        args = ['research-host', '--continue-research', str(waiting), *common,
+                '--output', str(resumed), '--max-studies', '1']
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
+            self.assertEqual(research_host.main(), 0)
+        third = resumed/'research/study-0001'
+        self.assertEqual(json.loads((third/'episode.json').read_bytes())['history'],
+                         [str(first), str(second)])
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 3)
+        self.assertEqual({p: p.read_bytes() for p in original}, original)
+        reads = json.loads((third/'numerical-0001-grants.json').read_bytes())['read_paths']
+        self.assertTrue(all(str(p/'numerical') in reads for p in (first, second)))
+        self.assertFalse(any('/comparison' in p or '/feedback' in p for p in reads))
+        self.assertEqual(json.loads((resumed/'research/result.json').read_bytes())['status'],
+                         'stopped_by_proposer')
+
+    def test_caller_continuation_refuses_pending_work_and_changed_target(self):
+        root = self.root/'routing'
+        (root/'research').mkdir(parents=True)
+        (root/'request.json').write_text(json.dumps({'history': [], 'category_root': str(self.category)}))
+        outcome = {'status': 'research_pending', 'research_run': str(self.author.run_root),
+                   'candidate': None, 'studies': []}
+        (root/'research/result.json').write_text(json.dumps(outcome))
+        with self.assertRaisesRegex(ValueError, 'original episode'):
+            research_host.continue_research(root)
+        outcome['status'] = 'study_limit_reached'
+        (root/'research/result.json').write_text(json.dumps(outcome))
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        other = self.root/'other-category'
+        other.mkdir()
+        args = ['research-host', '--continue-research', str(root),
+                '--category-root', str(other), '--runtime', str(config),
+                '--output', str(self.root/'refused'), '--max-studies', '1']
+        with patch('sys.argv', args), self.assertRaisesRegex(ValueError, 'original target'):
+            research_host.main()
+        self.assertEqual(self.calls, [])
+
     def test_cli_requires_explicit_reentry_after_inference_retry_exhaustion(self):
         root = self.prepare()
         failures = []

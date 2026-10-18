@@ -1155,19 +1155,164 @@ setting `B905L_R56`, `B905L_Milgram`, the five Round 8 files and `B905L_R9` comp
 errors, and `#print axioms` on every Round 8 and Round 9 result listed above shows only
 `propext`, `Classical.choice`, `Quot.sound`. The new files have not been compiled on Lean 4.35.
 
-## Local v4.35 verification of Rounds 8–9 (2026-10-19)
+## Round 10: blocks permute, `D* = ½M`, `(Mod8)` proved, and `c = 8` reduced to (B)
 
-The six files B905L_R8, _R8_Peel, _R8_Transport, _R8_Assembly, _R8_Example and _R9 build as
-modules on Lean v4.35.0-rc3. Port changes are proof-only:
-- the `AddCommGroup (ZMod 2)` instance line used in the earlier port;
-- removal of two no-op `simp only` steps in `card_isoImage`.
+### Files
 
-These depend only on `propext`, `Classical.choice` and `Quot.sound`:
-- Round 8: `peel_block`, `peel_block_violation`, `cut_image_rank_of_transport`,
-  `overlattice_invariant`, `projectedCutClaim_of_transportTor`, `no_proper_char_rank_div_eight`,
-  `lattice_core_L_of_route`, `toral_image_on_summand_can_exceed_half`.
-- Round 9: `char_rank_not_pos_dvd_eight`, `pair_rank_not_ge_sixteen_dvd_eight`,
-  `allCharRankFour_of_mod8`, `lattice_core_L_of_route_four`, `rankFour_false_of_blockTransport`,
-  `lattice_core_L_of_route_blocks`.
+Three new files, all roots of the `B905L` library in `lakefile.toml`, each importing the
+previous one: `B905L_R10_Blocks.lean` (imports `B905L_R9`) ← `B905L_R10_Mod8.lean` (also imports
+`B905L_Milgram`) ← `B905L_R10_E8.lean`. Namespace `B905.LatticeL.R10`. Their complete source is
+in `B905L_R10_SOURCE.md`. No existing file, statement or definition was changed. The new files
+contain no `sorry`, `axiom`, `admit`, `opaque`, `implemented_by` or `native_decide`.
+`#print axioms` for `isometry_permutes_blocks`, `orthProj_comm`, `invol_eq_pm_one_of_lt`,
+`mem_dual_Dlat_iff`, `four_dvd_rank_of_projHyp`, `charRankMod8_of_even`, `LHoldsAt_eight_of_even`,
+`lattice_core_L_of_route_blocks'` and `orbit_sum_bound` shows only
+`[propext, Classical.choice, Quot.sound]`.
 
-`lattice_core_L` remains the only `sorry`.
+### What is proved
+
+| Result | Lean name | File |
+|---|---|---|
+| Eichler: on a positive definite lattice any two integral `G`-orthogonal projectors commute | `orthProj_comm` (with `mem_closure_indec`, `indec_proj`) | `R10_Blocks` |
+| An even unimodular lattice of rank `c` splits into at most `c/8` nonzero orthogonal summands | `card_nonzero_le` | `R10_Blocks` |
+| Rank `< 16`: integral orthogonal projectors are `0`, `1`; an involutive isometry `≡ 1 (mod 2)` is `±1` | `orthProj_trivial_of_lt`, `invol_eq_pm_one_of_lt` | `R10_Blocks` |
+| A rank-8 block of an `IsBlockGram8` lattice does not split | `sub_blockProj_trivial` | `R10_Blocks` |
+| **Every isometry of an `IsBlockGram8` lattice permutes the blocks**: `∃ σ, S P_i = P_{σ i} S` | `isometry_permutes_blocks`, `isometry_maps_block` | `R10_Blocks` |
+| **`D* = ½M`**: `y` pairs integrally with `D` iff `2y ∈ M` | `mem_dual_Dlat_iff` | `R10_Mod8` |
+| Generic Milgram step: `eN` even + dual condition ⇒ `4 ∣ rank e` | `four_dvd_rank_of_projHyp` (`ProjHyp`) | `R10_Mod8` |
+| `M ⊆ D`; `4 ∣ v²` on `M` | `M_sub_D`, `M_norm_four` | `R10_Mod8` |
+| **`(Mod8)` is a theorem**: type zero + `AllCharProjEven` ⇒ `4 ∣ rank e_χ` for every `χ` | `four_dvd_rank_eChar`, `charRankMod8_of_even` | `R10_Mod8` |
+| **`c = 8`**: no minimal counterexample of charge 8 has all character projections even | `no_minimal_counterexample_eight_of_even` | `R10_E8` |
+| **`c = 8`**: `LHoldsAt 8` from (B) at charge 8 alone; `LHoldsOnBlocks8 1` from `LHoldsAt 8` | `LHoldsAt_eight_of_even`, `LHoldsOnBlocks8_one_of_LHoldsAt` | `R10_E8` |
+| The Round 9 route with `(Mod8)` removed | `lattice_core_L_of_route_blocks'` | `R10_E8` |
+| `9 + s ≤ 5·2^s` (`s ≥ 1`) and the orbit sum `5f + ∑(9+s_j) ≤ 5(f + ∑ 2^{s_j})` | `nine_add_le_five_mul_two_pow`, `orbit_sum_bound` | `R10_E8` |
+
+### How the block theorem is proved (no roots, no uniqueness of `E₈`)
+
+The user's hint ("roots stay inside a block") needs the blocks to be root lattices, i.e. the
+uniqueness of `E₈`, which is not in Mathlib. The proof here avoids it.
+1. Every vector of a positive definite lattice is a sum of *indecomposable* vectors (vectors
+   that are not `y + z` with `y, z ≠ 0`, `(y, z) = 0`), by induction on the norm.
+2. An integral orthogonal projector `E` satisfies `Ev ∈ {0, v}` for indecomposable `v`, since
+   `v = Ev + (v − Ev)` is an orthogonal splitting. Hence any two such projectors commute.
+3. For a family of orthogonal projectors summing to `1`, the involutions `1 − 2∑ a_k P_k` form an
+   action of `F₂^n` whose character sum is everything (glue index `1`). K11's glue count, which
+   rests on `even_unimodular_rank_ge_eight`, then gives `8 · #(nonzero P_k) ≤ c`. So a rank-8
+   block cannot be split.
+4. For an isometry `S`, the conjugates `Q_j = S⁻¹ P_j S` are integral orthogonal projectors.
+   They commute with `P_i`, so `Q_j P_i` is a sub-projector of `P_i`, hence `0` or `P_i`.
+   Exactly one `j = σ(i)` gives `P_i`. `σ` is surjective, hence a permutation, and
+   `S P_i = P_{σ i} S`.
+
+### How `(Mod8)` is proved
+
+K12's step "Milgram ⇒ every `rank e_χ` is `0` or `4 (mod 8)`" is now a theorem. It needs only
+type zero and `AllCharProjEven`, not minimality. With `P = e_χ D`:
+* `P* = V_χ ∩ D* = V_χ ∩ ½M` by `D* = ½M`. This is only the easy direction of "dual of a
+  projection".
+* `2P* ⊆ P` because `M ⊆ D` and `e_χ v = v` on `V_χ`.
+* Norms on `P*` are integral because `4 ∣ v²` on `M`.
+
+A `ℤ`-basis of `2^r e_χ D ⊆ ℤ^c` (`Submodule.basisOfPid`) gives `H` (the Gram matrix of `P`) and
+`A = 2H⁻¹`. Together they form a `DualPair`, so `four_dvd_rank_of_posDef` (Milgram) gives
+`4 ∣ rank P`. The step `rank P = rank e_χ` is `rank_e_eq`.
+
+### Status of the inputs of `lattice_core_L_of_route_blocks`
+
+| Input | Status after Round 10 |
+|---|---|
+| (A) `CutTransportTor` | **not proved** (see below) |
+| (B) `AllCharProjEven` at minimal counterexamples | not proved |
+| (Mod8) `CharRankMod8` | **proved** (`charRankMod8_of_even`); removed in `lattice_core_L_of_route_blocks'` |
+| (T₄) `RankFourBlockTransport` | **not proved** (the same construction as (A)) |
+| (E8) `LHoldsOnBlocks8 t` | `t = 1` reduced to (B) at charge 8 (`LHoldsAt_eight_of_even`); `t ≥ 2` not proved |
+
+`lattice_core_L` is still the only `sorry` in the project. No counterexample is claimed.
+
+### Part (1), transport: what was done and what blocks it
+
+Done: `D* = ½M` (`mem_dual_Dlat_iff`), the missing piece flagged in Round 8. With
+`overlattice_invariant` (Round 8) this gives that every overlattice `J` with `D ⊆ J ⊆ D*` is
+invariant under all `S_a`.
+
+Not done: the construction of a `GramData` for `J` together with a `LiftedAction` and
+`FixedData` of the same rank, all of type zero. So `CutTransport`, `CutTransportTor` and
+`RankFourBlockTransport` remain unproved. The precise difficulty, in Statement L's language:
+* Write `A = K ⊕ A₁` and choose lifts `g'_a` of `S_a` (`a ∈ A₁`) on `J`, agreeing with `g_a` on
+  `D`. The group generated by these lifts and the dual toral group `K' = (J/D)^` is a priori
+  only an extension of `B` by `K'`: squares and commutators of the `g'_a` are characters of `J`
+  that are trivial on `D`, i.e. elements of `K'`.
+* Because `S_a` acts trivially on `D*/D` (`S_two_mem_D`), changing a lift by an element of `K'`
+  does **not** change these commutators. So the commutator pairing `A₁ × A₁ → K'` is intrinsic,
+  and one must prove that it vanishes (and that the squares can be killed) before the cocycle
+  law of `LiftedAction` can hold on `J` with `F₂^r` as the indexing group.
+* Type zero of the new elements `(a, κ)` must then be checked from the congruences on `Γ`. For
+  `κ ∈ K'` alone it holds, because the characters of `J/D` are represented by vectors of
+  `M ∩ J` and `4 ∣ v²` on `M` (`M_norm_four`). The mixed elements are the real work.
+* The toral bound of `CutTransportTor` must come from this construction
+  (`toral_image_on_summand_can_exceed_half` shows that type zero alone does not give it).
+
+The heuristic behind K12's claim ("gauging an anomaly-free subgroup `K` of an anomaly-free
+elementary abelian group with split extension gives a split dual group without anomaly") is
+plausible, but its lattice-level proof is a separate project. It was not attempted beyond
+the points above.
+
+### Part (2), `LHoldsOnBlocks8`: what was done and what remains
+
+* `t = 1`: by `LHoldsAt_eight_of_even`, L at `c = 8` follows from (B) at charge 8 alone.
+  The other inputs are discharged:
+  * the projected cut is vacuous at `c = 8`;
+  * `(Mod8)` is proved;
+  * two characters of rank 4 give an isometric image of size `≤ 4`, while a minimal
+    counterexample has more than 4 (`four_lt_card_image`).
+
+  The finite facts proved for a single block are `invol_eq_pm_one_of_lt` (the kernel of
+  `B → O(Γ/2Γ)` is inside `{±1}`) and `orthProj_trivial_of_lt`. These did not suffice to close
+  `t = 1` without (B), so **`t = 1` is not proved unconditionally**.
+* `t ≥ 2`: the block permutation (`isometry_permutes_blocks`) and the orbit arithmetic
+  (`orbit_sum_bound`) are proved. The remaining steps of K11's argument are not formalized:
+  the reduction of `LHoldsOnBlocks8 t` to the factor-preserving case, the kernel bound, and the
+  factor-preserving induction.
+
+### Places where the TeX/markdown looks wrong or needs care (Round 10)
+
+* **"roots stay inside a block"** presupposes that each block is a root lattice (`E₈`). For
+  `IsBlockGram8` with arbitrary even unimodular rank-8 blocks this is the uniqueness of `E₈`.
+  The block permutation is true without it (proved here by Eichler's argument).
+* **"a nonsingleton orbit contributes zero cyclic anomaly"** (K11_E8t_bound.tex). In Statement
+  L's language, for `a` in the kernel `A₀` and an orbit of `2^s ≥ 2` blocks, the contribution
+  to `c − d_a + 2 b_aᵀ H_a⁻¹ b_a` is `2^s` times the contribution `n` of one block. Being
+  `≡ 0 (mod 8)` needs `4 ∣ n` per block. This is the statement "an order-2 lift has
+  `ρ ∈ ¼ℤ`" (van der Blij/Milgram for the fixed lattice). It is not stated in the markdown and
+  is not proved here.
+* **"its kernel injects into one `E₈` for each other orbit, of rank at most 9"** is a
+  Lie-theoretic fact (2-rank of the group `E₈`). Its lattice analogue is: a lifted action on a
+  rank-8 even unimodular lattice, without type zero, has `r ≤ 9`. It is not a consequence of
+  anything in Statement L's formal setup proved so far, and needs its own proof.
+* **K12 (B) "forced evenness"** remains the one input that `t = 1` depends on. K12 itself
+  presents it only conditionally ("if forced by strict violation, would finish Statement L").
+
+### Verification of this round
+
+Only Lean `4.28.0` with the pinned Mathlib commit `8f9d9cf` was available. As in previous
+rounds, the protected part of `B905L.lean` was repaired **in a private copy only**, by
+proof-level edits, and your `B905L.lean` is untouched. The edits were:
+* line 58: `smul_eq_mul`/`invOf_eq_inv` instead of `Nat.card_eq_fintype_card`;
+* `if_pos`/`if_neg` for `ite_eq_left`/`ite_eq_right`;
+* `show dotB _ _ = 0`/`change` before rewriting `dotB_apply`;
+* `simp only at h2` before a rewrite at line 407.
+
+In that setting all three new files compile with no errors and no warnings. The axiom checks
+above were run there. The new files have not been compiled on Lean 4.35. Names that may need
+port edits are `LinearMap.IsRefl.nondegenerate_iff_separatingLeft`,
+`LinearMap.BilinForm.orthogonal_orthogonal`, `Submodule.basisOfPid`,
+`LinearMap.finrank_range_of_inj`, `mul_eq_one_comm` and `Matrix.mul_nonsing_inv`.
+
+## Local v4.35 verification of Round 10 (2026-10-19)
+
+B905L_R10_Blocks, _R10_Mod8 and _R10_E8 build on Lean v4.35.0-rc3 with proof-only port edits:
+the `AddCommGroup (ZMod 2)` instance line, and an explicit `mulVec_single_one` rewrite in the
+block-commutation step. These depend only on `propext`, `Classical.choice` and `Quot.sound`:
+`isometry_permutes_blocks`, `mem_dual_Dlat_iff`, `charRankMod8_of_even`, `LHoldsAt_eight_of_even`,
+`LHoldsOnBlocks8_one_of_LHoldsAt`, `lattice_core_L_of_route_blocks'`,
+`nine_add_le_five_mul_two_pow` and `orbit_sum_bound`. `lattice_core_L` remains the only `sorry`.

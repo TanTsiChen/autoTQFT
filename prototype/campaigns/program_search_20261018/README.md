@@ -227,7 +227,11 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     (Mod8) character ranks 0 or 4 mod 8, a rank-four block transport, and `LHoldsOnBlocks8`
     (L for block-diagonal Gram matrices with 8×8 blocks, itself open in Lean; K11's E8^t result
     is a paper/computer proof). An explicit E8 ⊥ E8 toral action shows K12's toral-image step needs
-    the transport construction. `lattice_core_L` remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    the transport construction. Round 10 proves that isometries of 8×8 even-unimodular block Gram
+    matrices permute blocks, D* = ½M, (Mod8) from evenness (B), and Statement L at c = 8 assuming
+    (B) at charge 8. The remaining core is (B) itself: K12 shows a minimal counterexample must
+    *fail* projected evenness, so the route closes exactly when that failure is excluded.
+    `lattice_core_L` remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

@@ -93,3 +93,37 @@ generic transfer/storage service or another campaign. #352 remains open for
 remaining selected historical dispositions and demonstrated producer/consumer
 gaps. The existence of an archive does not justify retaining every old version,
 and a completed transport does not prove category validity or novelty.
+
+Full-chain receiving — 18 October 2026
+The isolated delivery ac55c0d72a7650d6aef39f6c9e5dfb7f20ff2126 was received as
+cab7d5dcf on main ccf2c45766a0f48dcd8ebfb4c2b6167839eb7c33, preserving authorship.
+Only the shared receiver, its tests and this report were selected from the
+theory branch. No mathematical core, research campaign or numerical solver was
+changed. The fresh remote binding remains mandatory; reuse is not an offline
+fallback, and receiving never resumes or duplicates scientific execution.
+
+Independent receiving validation on that source:
+- All 24 remote-file controls pass, including interrupted multi-file receiving,
+  matching/conflicting originals, corruption, confinement and publication races.
+- All 12 ordinary file-host controls and six selected research-record/consumer
+  controls pass. Committed deliveries remain usable without their producer;
+  receiving and cleanup errors do not erase accepted scientific records.
+- All 22 selected DSH file-role/record tests and the TypeScript build pass.
+- The actual native DSH remote-file delivery case passes. Its original report
+  remains readable after disposing the producing invocation and execution root.
+  Nine other cases were not selected. This uses a scripted model and a real
+  file-owner subprocess; it is not live-provider or native-network qualification.
+  The first launch lacked the existing local package-manager path; correcting
+  the invocation environment passed without a source change.
+
+The shared module composes with PR #377 head c46e337591b5a2940e72818731a8a6484d7df635
+without a source conflict. Its remote_call function is identical to the received
+one; all 24 remote-file controls also pass against the composed module. This
+second run checks composition, not 24 additional distinct regressions. The
+separate append-only ledger histories require ordinary writer replay
+when those branches are integrated; this receiving does not merge them or
+qualify #377's computation-cost/scientific-continuation claims.
+
+Keep this publication separate from the rank-12 result and other theory guidance.
+The selected receiver repair is ready for external review after the bounded
+publication gate. #351/#352 remain open for their broader lifecycle obligations.

@@ -1,0 +1,149 @@
+ROUND 6: FINITE RANK-32 DATA AND THE FULL BW32 QUADRATIC-SIGN THEOREM
+
+Status: mathematical specifications, NOT compiled Lean. Statement L remains
+OPEN. Rank 32 has NOT been excluded and no KILL is asserted. Use full LData
+and the notation in ROUND3_LEAN_STATEMENTS.txt and ROUND5_LEAN_STATEMENTS.txt.
+
+R6.1. RANK-21 RESTRICTION
+
+Retain the inherited LowChargeLattice input. If an LData violation exists at
+c=32, there is a rank-21 elementary anomaly-free action at c=32. It has
+  6<=b<=21, k=21-b, delta=b-5, d>=4,
+and no unimodular character lattices. Restrict the actual action to any
+rank-21 subgroup; renormalize phases as in K10 if needed. Apply the maximal
+toral theorem, the d<=3 theorem and the minimal-rank peeling corollary to
+the restricted action. Maximality in r is not claimed after restriction.
+
+R6.2. FINITE ANNOTATED ENUMERATION
+
+A faithful rational B=(F2)^b representation of dimension 32 is represented
+by a dimension-b binary subspace of F2^32, up to coordinate permutation.
+For an occurring character chi, the primitive character lattice L_chi has
+  e_chi(L)=L_chi^*, 2^b L_chi^* subset L_chi,
+  exponent(D_chi) divides 2^b, det L_chi <= 2^(b*n_chi).
+Consequently g<=16b, and after R6.1, g<=336.
+
+Proof: extend integral functionals from a primitive sublattice to unimodular
+L. Then use the denominator-2^b character projector. The discriminant group
+has at most n_chi generators, giving the determinant bound.
+
+Finiteness uses the standard finiteness theorem for positive integral forms
+of bounded rank and determinant. For each rational character pattern, list
+the finitely many even positive character lattices satisfying these bounds;
+list isotropic sign-invariant glues H in the direct sum of discriminants,
+with |H|^2 the product of determinants and H intersect D_chi=0. Then list
+generator phases modulo 2^22, impose squares, commutators, faithfulness, and
+all exact type-zero congruences. This is a finite search specification, NOT
+a completed enumeration of feasible rank-32 actions.
+
+The 7,518 partitions of 32 with at least six parts are fully enumerated and
+independently counted in scripts/round6_patterns.py. They only overenumerate
+rank multisets. Character labels, discriminant forms, glue, d>=4 and phase
+compatibility have not been classified for every multiset.
+
+R6.3. THE SHIFT-FREE FILTER FAILS UNDER THE IMAGE/GLUE CONDITIONS
+
+Four copies of the E8 reflection witness give full LData with
+  (c,b,k,r,d)=(32,8,12,20,4), H=(F2)^4,
+  character ranks (1,1,1,1,7,7,7,7), each determinant two.
+The image code contains weight one, while every image element has a type-zero
+lift and no character lattice is unimodular. On the saved fixed basis for
+one such lift, the exact type expression is 1+15=16 (mod 8).
+This is equality, not a KILL. It does NOT refute an additional theorem that
+strict slack itself forces a code condition; no such theorem is supplied.
+
+The full 20-generator relations are checked in rank 32. The 2^20 element
+types follow from block diagonal cocycles, primitive fixed lattices and the
+exact type additivity of four completely verified 32-element factors.
+
+R6.4. A GENERAL FILTERED-MODULE LEMMA
+
+Let E be a 15-dimensional F2 space. Let an elementary group Q of rank 16
+act on a 32-dimensional F2 module V, with kernel containing a specified
+central line and Q/(that line)=E. Suppose V has four ordered layers of
+dimensions 1,15,15,1, with every S_x-I strictly increasing the layer, and
+the three consecutive-layer maps, in compatible coordinates, are
+  1 |-> x, u |-> M_x u, w |-> <x,w>.
+Assume M_x is linear in x, M_x u=M_u x, and the last pairing is perfect.
+For B<=Q with image U<=E, n=dim U>0, define
+  Ann(U) = intersection_{x in U} ker M_x, t=dim Ann(U).
+Then dim V^B <=16-n+t.
+
+Proof: a fixed vector has first coordinate zero. The second lies in Ann(U).
+For each second coordinate the third lies in a solution space of n independent
+linear equations, hence has dimension at most 15-n. The last is free. Higher
+blocks may give further conditions. Only this upper bound is used.
+
+Suppose additionally that every nonzero M_v has rank 6,10 or14; rank-ten v
+has dim Ann(Ann(v))=1; and every four-dimensional space consisting of zero
+and rank-six vectors whose annihilator has dimension >=5 has annihilator
+dimension exactly five, from a finite list C. If dim U>=5 and t>=4, then
+U is in C and n=5.
+
+Proof: U<=Ann(v) for every v in Ann(U). Rank14 would imply n<=1. Rank10
+forces U=Ann(v), hence t=1. All nonzero vectors of Ann(U) therefore have
+rank6. Choose a four-space T0 in Ann(U); U<=Ann(T0), forcing equality and
+n=5 by the stated finite property.
+
+R6.5. EXACT BW32 FINITE CERTIFICATE
+
+Let B0=bw32_basis() in scripts/lattice_exact.py, G=B0^t B0/8, and let
+Q=RM(2,5) act by coordinate signs on F2^5. The scalar constant is negation.
+All fifteen nonconstant monomials preserve this exact even unimodular lattice.
+The filtration basis and coordinate matrices in results/round6_bw_full.json
+satisfy R6.4. No exterior-algebra identification is assumed.
+
+Exact finite audit:
+  rank(M_v) 6,10,14 counts: 651,18228,13888;
+  all 18228 rank-ten maps have double-annihilator dimension one;
+  low-rank subspaces of dimensions 1,2,3,4 with annihilator dimension >=5
+  have counts 651,9765,9765,1953;
+  the last level has exactly 63 distinct annihilators, each dimension five.
+Every one of these 63 five-spaces U lifts with scalar negation to an actual
+rank-six image on the original lattice. Each has fixed dimension 16 and a
+saved mixed polar form of rank eight. The rational character patterns are
+(1^32) once, and (16,1^16) 62 times. All 63 therefore have k<=12, r<=18.
+
+The producer enumerates RREF subspaces. The independent verifier uses rational
+conjugation, least-pivot elimination and unique highest-pivot ordered spans.
+It checks all multiplication masks, double annihilators, small subspaces and
+all 63 actual lattice polar certificates. This is a finite computation proof,
+not a compiled Lean theorem. A Lean version can consume explicit finite data
+with decidable matrix identities; it must not introduce the result as an axiom.
+
+R6.6. ALL RM(2,5) IMAGES ON BW32 SATISFY L
+
+For any full LData with c=32 on this G, if its lattice image is a subgroup
+of Q, then r<=20. Lift phases are unrestricted subject to LData.
+
+Proof: b<=5 is excluded for a strict violation by the toral/maximal-toral
+theorems. Otherwise n in {b-1,b} is at least five. R6.4 gives
+  r<=b+dim V^B<=16+b-n+t<=17+t.
+If t<=3, r<=20. Otherwise R6.4-R6.5 force n=5,b=6 and one of the 63
+images, all having r<=18. This covers all 134732283882873635911 subspaces
+of Q by proof; it does not individually enumerate them. It is NOT a theorem
+that every elementary subgroup of O(BW32) is conjugate into Q.
+
+R6.7. EXACT SCOPE OF ADDITIONAL MODEL CHECKS
+
+Eight selected invariant two-neighbours each of E8^4 and (D16+)^2 are checked
+using exact rational bases and both index-two inclusions. Their retained
+images contain global negation and respectively four/eight individual
+orthogonal-root reflections. The earlier phase-sensitive root argument gives
+k<=16-t even in a larger image containing these elements; with b=8/10 the
+bounds are r<=20/18. These are selected image trials, not all neighbours.
+
+All 15 Koch--Venkov catalogue Grams and 162 supplied isometry generators are
+checked exactly. Seed 905110618 gives 125 selected elementary images, of which
+117 have rank at least six. All are excluded by exact necessary bounds. This
+is not a subgroup exhaustion. Their minimum-four labels and full automorphism
+orders are catalogue attributions and not independently classified here.
+The catalogue's 15 models are not all extremal even unimodular rank-32 lattices.
+
+FILES AND OPEN TARGET
+
+scripts/round6_bw_full.py, scripts/verify_round6_bw.py,
+scripts/round6_lattices.py, scripts/verify_round6_lattices.py,
+scripts/round6_patterns.py; matching results/round6_*.json files.
+The full integral-image/glue/lift classification at c=32 remains unresolved.
+No conclusion c>=40 follows. The first open lattice rank is still 32.

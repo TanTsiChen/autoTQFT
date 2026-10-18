@@ -1,4 +1,4 @@
-# B905L — Round 2 status
+# B905L — status (Round 2 and the K11 continuation)
 
 Everything before the "Round 2 targets" header in `B905L.lean` is unchanged. The two Round 2
 statements (`weighted_triplyEven`, `semispin_bound`) are also unchanged; only their `sorry`
@@ -16,6 +16,18 @@ bodies were replaced. All new material comes after that header.
 | L for toral actions (all `S a = I`) | `B905.LatticeL.lattice_core_L_toral`, `lattice_core_L_toral'` | **proved** (in the stronger form `2r ≤ c`) |
 | L when the isometry image is small | `B905.LatticeL.lattice_core_L_of_small_image` | **proved** |
 | Toral bound is sharp; L's hypotheses can be satisfied | `B905.LatticeL.toral_bound_attained` | **proved** (explicit `E8` example, `c = 8`, `r = 4`) |
+| K11: even unimodular positive-definite lattices have rank ≥ 8 | `B905.LatticeL.K11.even_unimodular_rank_ge_eight` | **proved** |
+| K11: glue bound `|B|^8 ≤ 2^(c+14g)`, i.e. `b ≤ c/8 + ⌊7g/4⌋` | `B905.LatticeL.K11.glue_bound`, `B905.LatticeL.glue_bound_floor` | **proved** |
+| K11: L in the glue range `⌊7g/4⌋ ≤ c/2 − k` | `B905.LatticeL.lattice_core_L_of_glue` | **proved** |
+| K11: cyclic character glue has order ≤ 2 | `B905.LatticeL.K11.cyclic_glue_index_le_two` | **proved** |
+| K11: integral-projector criterion, lattice part (δ = 0) | `B905.LatticeL.K11.card_range_pow_le_of_halfProj` | **proved** |
+| K11: mixed quadratic condition (from the phase law and the exact congruences) | `B905.LatticeL.K11.mixed_quad` | **proved** |
+| K11: maximal toral kernel `dim K = c/2` ⇒ `dim B ≤ c/8` | `B905.LatticeL.K11.image_card_pow_le_of_maximal_toral` | **proved** |
+| K11: L when `dim K = c/2` | `B905.LatticeL.lattice_core_L_of_maximal_toral` | **proved** |
+| K11: L when the glue index is ≤ 2 | `B905.LatticeL.lattice_core_L_of_index_le_two` | **proved** |
+| K11: L for cyclic character glue | `B905.LatticeL.lattice_core_L_of_cyclic_glue` | **proved** |
+| K11: L when `dim B ≤ c/8 + 1` | `B905.LatticeL.lattice_core_L_of_image_le` | **proved** |
+| K11: projector criterion for `δ > 0` with the sharper `8r ≤ 5c − 4δ` | — | **not formalized** (see below) |
 
 All proved results depend only on `propext`, `Classical.choice`, `Quot.sound` (checked with
 `#print axioms`). `lattice_core_L` is the only `sorry` in the file. There is no `axiom`, `admit`,
@@ -138,6 +150,125 @@ What remains is to bound `dim K + dim B` jointly when `B` is large. The kernel p
 `S_bᵀ`-invariant, which follows from the cocycle with `S_a = I`. A sign-code bound on `B` alone does
 not suffice; the markdown itself notes this.
 
+## K11 continuation (formalized from `K11_REPORT.tex`)
+
+All of this material is appended at the end of `B905L.lean`. Helper lemmas live in the namespace
+`B905.LatticeL.K11` and the main corollaries in `B905.LatticeL`. Nothing earlier in the file was
+changed except the docstring of `lattice_core_L`, which now lists the new special cases. Its
+statement and its `sorry` are unchanged.
+
+### Formalization choices
+
+* **Character sublattices and glue index.** For `l ∈ F₂^r`, `charLattice S l` is
+  `{x ∈ ℤ^c | S a x = (−1)^{l·a} x for all a}`, and `charSum S = ⨆ l, charLattice S l` is the
+  report's `L' = ⊕_χ L_χ`.
+  * The characters are indexed by characters of `A = F₂^r`, not of the image `B`. This changes
+    nothing: if `l` is nontrivial on the toral kernel `K`, then `L_l = 0`, because `S a = I` there.
+  * The glue index `[L : L'] = 2^g` is written as `Nat.card ((Fin c → ℤ) ⧸ charSum S) = 2^g`.
+  * `charProj S l x = ∑_a χ_l(a) S_a x` is the unnormalized projector, equal to `2^r e_χ`.
+* **The phase function.** `K11.phase L a x = t_a · x + 2^r F_{S_a}(x)` in `ℤ/2^(r+1)`. This is
+  the lift phase `φ_a` that the markdown and the report use implicitly. It is a new definition
+  built only from the data of `LiftedAction`. The facts proved about it are:
+  * `phase_cocycle`: the cocycle law extends from basis vectors to every lattice vector,
+    `φ_{a+b}(x) = φ_b(x) + φ_a(S_b x)`. The proof uses `C + Cᵀ = G`, which makes `C − SᵀCS`
+    antisymmetric.
+  * `phase_square`: the square law `φ_a(x + S_a x) = 2^r (x, S_a x)`.
+  * `phase_U`: on the fixed lattice, written in the basis `U_a`, the phase is `2^r (y · b_a)`.
+  * `phase_toral`: on toral elements the phase is `2^r (τ_a · x)`.
+* **Maximal toral kernel.** This is stated as `|K|² = 2^c` with `K = {a | S a = I}`, i.e.
+  `dim K = c/2`. `exists_card_toral_eq_two_pow` shows that `|K|` is always a power of 2, so
+  hypotheses of the form `|K| = 2^k` can be discharged.
+* **The sublattice `M`.** It is `{v ∈ ℤ^c | G v mod 2 ∈ τ(K)}`, where `τ_a` is the vector of top
+  bits of `t_a`. This is the report's `M = {v : v̄ ∈ K}` under the identification
+  `L/2L ≅ Hom(L, F₂)` given by `G`.
+
+### What is proved
+
+1. **Rank ≥ 8** (`even_unimodular_rank_ge_eight`). A positive-definite, even, determinant-1
+   integral `n × n` matrix with `n > 0` has `n ≥ 8`. The proof avoids Gauss sums:
+   * reduction mod 4 gives `det ≡ (−1)^{n/2}` for even unimodular forms, so `4 ∣ n`;
+   * Minkowski's convex body theorem rules out rank 4.
+
+   This weaker fact (rank ≥ 8 rather than `8 ∣ rank`) is all the counting arguments need.
+2. **Glue accounting and the glue bound** (`prod_det_cGram`, `glue_count`, `glue_bound`,
+   `glue_bound_floor`). The identity is `∏_χ det L_χ = [L : L']²`. Every nonzero `L_χ` is even
+   and positive definite. If `det L_χ = 1` it has rank ≥ 8; otherwise `det L_χ ≥ 2`. A nonzero
+   character lattice exists for at least `|B|` characters (`card_range_le`). Hence
+   `8·#{χ : L_χ ≠ 0} ≤ c + 14g` and `|B|^8 ≤ 2^(c+14g)`.
+   * For an action satisfying L's hypotheses, `lattice_core_L_of_glue` gives L when
+     `⌊7g/4⌋ ≤ c/2 − k`.
+   * `lattice_core_L_of_charSum_eq_top` is the case `g = 0`.
+3. **Cyclic glue** (`cyclic_glue_index_le_two`). If `ℤ^c / L'` is cyclic, it has order ≤ 2.
+   Only `S 0 = I` and `S (a+b) = S a S b` are used.
+4. **Integral-projector criterion, lattice part** (`card_range_pow_le_of_halfProj`). Suppose a
+   sublattice `M` satisfies:
+   * `(M, M) ⊆ 2ℤ`;
+   * `(v, v) ∈ 4ℤ` on `M`;
+   * `[ℤ^c : M]² = 2^c`;
+   * every half-projector `(1 + S_b)/2` maps `M` into `M`.
+
+   Then `|B|^8 ≤ 2^c`. The proof:
+   * builds a basis `W` of `M`, the rescaled Gram matrix `WᵀGW/2` (a new `GramData`) and the
+     conjugated action;
+   * shows that all character projectors preserve `M` (`charProj_mem_smul_of_halfProj`, by
+     induction over the generators), so the rescaled lattice has glue index 1;
+   * applies the glue bound with `g = 0`.
+5. **Mixed quadratic condition** (`mixed_quad`). Take `b` with `S_b ≠ I` and a toral `a`, and let
+   `G v ≡ τ_a (mod 2)` and `U_b y = v + S_b v`. Then `2 (y · b_b) + (v, v + S_b v) ≡ 0 (mod 8)`.
+   The proof follows K11's Lemma "mixedproof", with these ingredients:
+   * `exists_left_inverse`, `exists_dual_preimage`: saturation makes `x ↦ U_bᵀ G x` surjective
+     (via projectivity of the image of `S_b − 1`);
+   * `charVec_of_phase`: the square law makes the bit vector *characteristic*;
+   * `typeZero_transfer`: as a consequence, the type-zero congruence does not depend on the choice
+     of basis or of the integral lift of the bits;
+   * the congruences for `b` and for `b + a` are compared using the extended cocycle law.
+6. **Maximal toral kernel** (`image_card_pow_le_of_maximal_toral`,
+   `lattice_core_L_of_maximal_toral`). If `dim K = c/2`, then `dim B ≤ c/8` and `8r ≤ 5c`.
+   The proof:
+   * `τ(K)` is a Lagrangian subspace for the form `adj(G) mod 2`;
+   * `M` has index `2^{c/2}`, is doubly even and is its own dual for the `(,)/2` pairing;
+   * `mixed_quad` with polarization gives `(π_σ v, w) ∈ 2ℤ`, and the commutation of toral elements
+     with all lifts gives `S_b v ≡ v (mod 2)`;
+   * hence every half-projector preserves `M`, and item 4 applies.
+7. **Corollaries.**
+   * `lattice_core_L_of_index_le_two`: L whenever `[L : L'] ≤ 2`. If `k < c/2` this is item 2;
+     if `k = c/2` it is item 6.
+   * `lattice_core_L_of_cyclic_glue`: L whenever `L/L'` is cyclic.
+   * `lattice_core_L_of_image_le`: L whenever `|B| ≤ 2^(c/8+1)` (K11's Corollary "defect"). So a
+     counterexample needs `dim K ≤ c/2 − 1` and `dim B ≥ c/8 + 2`.
+
+### What is not formalized
+
+* **The projector criterion for `δ > 0`** (K11 Proposition "stable": `π_σ M ⊆ M` implies
+  `8r ≤ 5c − 4δ`). Its proof needs discriminant-form theory:
+  * that each character summand has an even exponent of 2 in its determinant (a nonsingular
+    alternating form over `F₂`);
+  * the signature Gauss-sum formula, which gives rank ≡ 0 mod 4.
+
+  Neither is available in Mathlib, and I did not build them. The case `δ = 0` is item 4/6 above.
+  A cheaper route through the existing glue counting gives only `8r ≤ 5c + 6δ`, which does not
+  even imply L, so it was not added.
+* **The equality case** (K11 Corollary "equality", `N ≅ E8^{c/8}`) needs the uniqueness of `E8`
+  and was not attempted.
+* **`lattice_core_L` itself remains open** (`sorry`). By the results above, a counterexample must
+  have:
+  * `δ = c/2 − k ≥ 1`;
+  * `b ≥ c/8 + δ + 1`;
+  * glue index `[L : L'] = 2^g` with `g ≥ 2`, `⌊7g/4⌋ > δ`, and non-cyclic glue.
+
+  K11 identifies the remaining gap as the bound `b ≤ c/8 + δ` when `δ > 0` and some half-projector
+  is not integral. I did not find a proof or a counterexample.
+
+### Toolchain note (unchanged)
+
+The new code was compiled and its axioms checked (`propext`, `Classical.choice`, `Quot.sound`)
+against the same locally patched copy of the pre-Round-2 part described above. The theorems that
+go through `toral_kernel_card_sq_le` inherit its use of the pre-Round-2 lemma
+`dotB_orthogonal_top`. That lemma is proved in the delivered file but could not be rechecked on
+the available Lean 4.28 toolchain. The maximal-toral theorem, the projector criterion, the glue
+bound and the mixed quadratic condition do not use any of the patched pre-Round-2 lemmas. In the
+patched build, `#print axioms` for them shows only `propext`, `Classical.choice`, `Quot.sound`.
+
 ## Places where the markdown looks wrong or needs care
 
 * **Bits in item 4.** The markdown says their existence follows from item 2 with `b = a`. This
@@ -156,6 +287,10 @@ not suffice; the markdown itself notes this.
     `.val`). So the formal statement is well defined.
   * But the claim "item 5 is exactly type zero" relies on that hidden consistency, i.e. that the
     VOA weights are congruent mod 1/2. Anyone re-deriving L should keep the 0/1 normalization.
+  * *Update (K11 continuation):* the hidden consistency is now **proved** from the other
+    hypotheses. The square law shows the bit vector is characteristic (`charVec_of_phase`), and
+    `typeZero_transfer` shows the congruence is unchanged under `b ↦ b + 2y` and under changes of
+    the basis `U_a`. So the formal statement is basis-independent, as intended.
   * In the toral case `H` is unimodular and the issue does not arise.
 * **The remark that "the toral kernel has rank at most c".** This is consistent with, but weaker
   than, what is proved here: `dim K ≤ c/2` under the type-zero hypotheses.

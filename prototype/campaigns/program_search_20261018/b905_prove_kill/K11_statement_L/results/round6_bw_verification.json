@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "scope": "independent full RM(2,5) image-subgroup exclusion, not full O(BW32)",
+  "multiplication_masks_checked": 32767,
+  "rank_ten_double_annihilators_checked": 18228,
+  "independent_low_subspace_counts": [
+    651,
+    9765,
+    9765,
+    1953
+  ],
+  "exceptional_images_checked": 63,
+  "exceptional_upper_rank": 18,
+  "exceptional_character_patterns": [
+    {
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "count": 1
+    },
+    {
+      "ranks": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        16
+      ],
+      "count": 62
+    }
+  ],
+  "subspaces_covered_by_proof": 134732283882873635911,
+  "not_excluded": 0,
+  "first_open_lattice_rank": 32,
+  "universal_L": "OPEN; no KILL",
+  "elapsed_seconds": 4.097,
+  "result_sha256": {
+    "round6_bw_full.json": "ef9dee08727605b44f4bd9e87f68923aeb72683d320b21f804e6723e02fb4ed0"
+  }
+}

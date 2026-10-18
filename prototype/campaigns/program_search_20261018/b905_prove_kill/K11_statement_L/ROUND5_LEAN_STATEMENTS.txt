@@ -1,5 +1,9 @@
 ROUND 5: STRICT-SLACK DESCENT AND THE THREE-GENERATOR THEOREM
 
+Continuation: ROUND6_LEAN_STATEMENTS.txt supersedes the Q9-only search scope
+with an exclusion of all RM(2,5) sign subgroups on BW32. Rank 32 as a whole
+is still OPEN; the finite rank-multiset list is not an admissibility classification.
+
 Status: precise mathematical specifications, NOT compiled Lean. Statement L
 remains OPEN and no KILL is asserted. The d<=3 theorem below uses the explicit
 inherited low-charge lattice results. It does not assume the unrestricted L.

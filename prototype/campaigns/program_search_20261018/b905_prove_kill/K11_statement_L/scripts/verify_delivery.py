@@ -42,6 +42,24 @@ def main():
     assert round5["not_excluded"] == 0
     assert round5["hyperbolic_absorption_small_form_checks"] == 75
     assert round5["inherited_low_charge_reports_hashed"] == 4
+    round6 = json.loads((ROOT / "results/round6_bw_verification.json").read_text())
+    assert round6["status"] == "passed"
+    assert round6["subspaces_covered_by_proof"] == 134732283882873635911
+    assert round6["exceptional_images_checked"] == 63 and round6["not_excluded"] == 0
+    assert round6["independent_low_subspace_counts"] == [651, 9765, 9765, 1953]
+    lattice6 = json.loads((ROOT / "results/round6_lattice_verification.json").read_text())
+    assert lattice6["status"] == "passed" and lattice6["catalogue_images_verified"] == 125
+    assert lattice6["catalogue_lattices"] == 15 and lattice6["neighbour_trials"] == 16
+    assert lattice6["tensor_rank"] == 20 and lattice6["all_rank32_lattices_exhausted"] is False
+    for record in [round6, lattice6]:
+        for name, digest in record["result_sha256"].items():
+            assert sha(ROOT / "results" / name) == digest, name
+    for name, digest in lattice6["source_sha256"].items():
+        assert sha(ROOT / name) == digest, name
+    patterns6 = json.loads((ROOT / "results/round6_patterns.json").read_text())
+    assert patterns6["rank_multisets_with_at_least_six_characters"] == 7518
+    assert patterns6["all_compatible_patterns_enumerated"] is False
+    assert patterns6["first_open_lattice_rank"] == 32
     for name, digest in round5["result_sha256"].items():
         assert sha(ROOT / "results" / name) == digest, name
     round5_inputs = json.loads((ROOT / "results/round5_inputs.json").read_text())
@@ -75,12 +93,15 @@ def main():
     assert "Statement L remains open" in reader.pages[0].extract_text()
     assert len(list((ROOT / "results/report_pages").glob("page-*.png"))) == len(reader.pages)
     pending = [line for line in (ROOT / "TODO.md").read_text().splitlines() if "[ ]" in line]
-    assert pending == ["- [ ] Resolve Statement L uniformly for all d, or construct and exactly verify a strict counterexample with 8r > 5c."]
+    assert pending == [
+        "- [ ] Resolve Statement L uniformly for all d, or construct and exactly verify a strict counterexample with 8r > 5c.",
+        "- [ ] Settle c=32 by a complete exclusion or a fully verified KILL; only then raise the first open rank to 40."]
     scripts = sorted((ROOT / "scripts").glob("*.py"))
     for script in scripts:
         compile(script.read_text(), str(script), "exec")
     files = [tex, pdf, ROOT / "MAXIMAL_TORAL_BRIDGE.txt", ROOT / "ROUND3_LEAN_STATEMENTS.txt",
-             ROOT / "ROUND4_LEAN_STATEMENTS.txt", ROOT / "ROUND5_LEAN_STATEMENTS.txt", ROOT / "final_message.md",
+             ROOT / "ROUND4_LEAN_STATEMENTS.txt", ROOT / "ROUND5_LEAN_STATEMENTS.txt",
+             ROOT / "ROUND6_LEAN_STATEMENTS.txt", ROOT / "final_message.md",
              ROOT / "REPRODUCE.txt", ROOT / "TODO.md"]
     result = {"status": "passed", "python": sys.executable,
               "final_message_characters": len(message), "pdf_pages": len(reader.pages),
@@ -92,10 +113,14 @@ def main():
               "round4_uniform_theorem": "fixed D and N; equality family with g=8t and d>=7t throughout each toral orbit",
               "round5_checks": "passed; 8283458 Q9 subspaces covered, 831982 independently enumerated, no survivors",
               "round5_proved_range": "strict-slack peeling and d<=3, retaining inherited low-charge lattice inputs",
+              "round6_checks": "passed; all RM(2,5) sign subgroups by a finite algebra proof, 63 exceptions, 16 neighbours, 125 catalogue images",
+              "round6_proved_range": "full quadratic-sign image family on BW32; not all O(BW32) or rank-32 lattices",
+              "round6_rank_multisets_overenumerated": 7518,
+              "rank32_settled": False,
               "first_open_lattice_rank": 32,
               "low_charge_theorems_independently_rerun": False,
               "unresolved_user_goal_items": len(pending),
-              "outcome": "universal L open; no KILL; d=3 gap closed with explicit low-charge dependencies; residual minimum has d>=4",
+              "outcome": "universal L and rank 32 open; no KILL; full BW32 quadratic-sign image family excluded",
               "deliverable_sha256": {str(p.relative_to(ROOT)): sha(p) for p in files},
               "scripts_sha256": {str(p.relative_to(ROOT)): sha(p) for p in scripts}}
     (ROOT / "results/delivery.json").write_text(json.dumps(result, indent=2) + "\n")

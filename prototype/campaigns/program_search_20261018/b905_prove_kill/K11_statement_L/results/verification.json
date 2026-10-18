@@ -33,6 +33,11 @@
     "round4_verification.json": "87be8c4398712200cc74e6d1ef4a7a40f4754377e9ace1544ce45155ba22c7fb",
     "round5_inputs.json": "9ad09bbfa085abe16abfaa48a1064927308f04760a57a5630b734ea97ba2510e",
     "round5_minimal_search.json": "45f41c3499445d1b6880577d5434d83303ade67d5217831f6b45d683606c124e",
-    "round5_verification.json": "3b9153274f4c7eb73542289bf356547d36ddcdf0ce10c0d8e0e5f81e32015a03"
+    "round5_verification.json": "3b9153274f4c7eb73542289bf356547d36ddcdf0ce10c0d8e0e5f81e32015a03",
+    "round6_bw_full.json": "ef9dee08727605b44f4bd9e87f68923aeb72683d320b21f804e6723e02fb4ed0",
+    "round6_bw_verification.json": "bf60d85fa9b5c6f24b401348915adb00dbef402d26315c613f07445f2519a2c4",
+    "round6_lattice_verification.json": "c04358a09a90dd027e264581b6b47e9617305ea4e5abe121bd8d30ca7a77a775",
+    "round6_lattices.json": "79d9197f51b86fc3fc0f38113491c1116564fc021d4c8d60303a67c4601e8e81",
+    "round6_patterns.json": "8097be6b4247c23fd953b6aeb17284835f2cb962406b0feb278ea57e7b68c32c"
   }
 }

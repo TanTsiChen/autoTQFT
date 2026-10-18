@@ -30,3 +30,9 @@
 - [x] Exhaust all 8,283,458 subspaces of Q9 at rank 32, independently re-enumerate all 831,982 larger images, and verify that no necessary-bound candidate survives.
 - [x] Update the report, Lean-ready statements, reproduction documentation, and final_message.md with round-5 results.
 - [x] Run round-five and aggregate arithmetic checks in instrMCPdev, rebuild the report, and inspect the changed pages without layout or reference warnings.
+- [x] Start continuation round 6, read the inherited rank-32 boundary, and refresh final_message.md early.
+- [x] Audit the proposed rank-32 character-code classification with shift-sensitive anomaly conditions.
+- [x] Exclude every subgroup of the full RM(2,5) sign group on BW32 through a filtration certificate, and independently verify all 63 exceptional images.
+- [x] Extend exact rank-32 image and neighbour checks, recording precise coverage and independently checking certificates.
+- [ ] Settle c=32 by a complete exclusion or a fully verified KILL; only then raise the first open rank to 40.
+- [x] Update round-six report and reproduction documentation and verify the changed computations and rendering in instrMCPdev.

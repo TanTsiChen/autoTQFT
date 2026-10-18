@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "scope": "specified tensor witness, 16 neighbours and 125 sampled images on 15 catalogue lattices",
+  "tensor_rank": 20,
+  "tensor_group_elements_certified_by_factorization": 1048576,
+  "weight_one_shift_term": "15",
+  "tensor_glue_invariants": [
+    2,
+    2,
+    2,
+    2
+  ],
+  "neighbour_trials": 16,
+  "neighbour_upper_rank_counts": {
+    "18": 8,
+    "20": 8
+  },
+  "catalogue_lattices": 15,
+  "catalogue_images_verified": 125,
+  "catalogue_upper_rank_counts": {
+    "12": 1,
+    "13": 1,
+    "14": 7,
+    "15": 12,
+    "16": 11,
+    "17": 69,
+    "18": 17,
+    "19": 5,
+    "20": 2
+  },
+  "catalogue_minima_independently_enumerated": false,
+  "all_rank32_lattices_exhausted": false,
+  "universal_L": "OPEN; no KILL",
+  "source_sha256": {
+    "sources/rank32/KV32RM.html": "cb5b99dc2dc14cb084ea41b9a2dde183d3cc1cfe61a21b0cc74ca6d4fc0d6792",
+    "sources/rank32/KV32QR.html": "c32d19dfc35c537e43e23a3fe97ef54d18f164795e9c974da2660e608bb07026",
+    "sources/rank32/KV32G.html": "178cf87cd873014c24712db5b6c8884798ea2c9c1ecd16b2e71fcde258e9d8ee",
+    "sources/rank32/KV32F.html": "bb1db4504d7010dc093b24a8bcb00b042ea3879a220d669e8190d02abb6468ac",
+    "sources/rank32/KV32U.html": "7c99c68eecf7c2b34273067708248d898d045696e61ee329735adaccdd0675bb",
+    "sources/rank32/KV32C1.html": "519768872e1a4a5599395fc66313fc70c140be0d784536856c52288bf1adb844",
+    "sources/rank32/KV32C2.html": "19911b36573697d560d196cbc61453d84ee3cded66aa70cb324a25a3b85751f0",
+    "sources/rank32/KV32C3.html": "81050df3682d3ef9ea3ddcba6bce2d01c46203e2051bca4c536599970d4f7d1a",
+    "sources/rank32/KV32C4.html": "60552de4cac605881bf58870930a33325c6777abb33534d48206b77b96d7f4a9",
+    "sources/rank32/KV32C5.html": "5f64394460376c07720c5795f1f972e3f100b80c105ad5735e5e6c64fb892d22",
+    "sources/rank32/KV32G1.html": "e56e6b9ac2f12c6142b6869540c9c94b021dbc6234facb66de0f1c44a94dc7b0",
+    "sources/rank32/KV32G2.html": "128728c8e9aec85d84c63b9e3a87c7956621cbca293f90e32c50ecd3cababead",
+    "sources/rank32/KV32G3.html": "3eaf8a9fbc404a815e0dff2dbfac81f90d517b6bfad0d7108fd8936a83ea1330",
+    "sources/rank32/KV32G4.html": "c08d08379e22821f3d9bd507b93f72f0d930160d5e4c0649886b58edcb078d50",
+    "sources/rank32/KV32S3.html": "052d51376c46d0e23217c9a16a294569f5c046e987ce210e52e60823a73a3524"
+  },
+  "result_sha256": {
+    "round6_lattices.json": "79d9197f51b86fc3fc0f38113491c1116564fc021d4c8d60303a67c4601e8e81",
+    "e8_exhaustive.json": "7656b3c4ef0d3fb5f5a313c709b5dd06e43fcddedfba6dbe50b0438c5d94c24d"
+  }
+}

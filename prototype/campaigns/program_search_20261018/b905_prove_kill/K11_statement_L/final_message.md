@@ -1,9 +1,12 @@
-**L remains open; no KILL was found.**
+**\(c=32\) remains open. No KILL was found, so \(c\ge40\) is not established.**
 
-- Proved a strict-slack descent for invariant unimodular summands. Using the inherited low-charge lattice theorems, this closes **\(d\le3\)**.
-- The first open rank is **\(c=32,\ r\ge21,\ d\ge4\)**. A minimal counterexample has no unimodular character summands; forcing a further useful reduction remains unresolved.
-- Excluded all **8,283,458** subspaces of the specified Barnes–Wall \(Q_9\) image family. This does not exhaust rank-32 lattices or actions.
+Round 6 achieved:
 
-Updated the [report](K11_REPORT.tex), [Lean-ready statements](ROUND5_LEAN_STATEMENTS.txt), `final_message.md`, TODO and documentation. Arithmetic and delivery checks passed in `instrMCPdev`; no Lean compilation is claimed.
+- Proved \(r\le20\) for **every subgroup of the full \(\mathrm{RM}(2,5)\) sign group on \(BW_{32}\)**, with independently verified certificates.
+- Verified 16 selected neighbours and 125 sampled images across 15 Koch–Venkov lattices.
+- Enumerated 7,518 necessary rank multisets. Their integral glue and simultaneous lift compatibility remain unclassified.
+- Verified a rank‑20 example showing why an unshifted triply-even filter loses valid actions.
+
+Updated `K11_REPORT.tex`, `final_message.md`, TODO, documentation and precise statements. All verification and delivery checks passed in `instrMCPdev`; no Lean compilation is claimed.
 
 :codex-file-citation{path="results/K11_REPORT.pdf" purpose="output"}

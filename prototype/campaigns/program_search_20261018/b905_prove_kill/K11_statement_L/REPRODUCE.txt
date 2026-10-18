@@ -259,6 +259,88 @@ Round-five results (supersede the historical d=3 boundary above):
     statement files point to it. No unproved general descent is introduced as
     an axiom. LowChargeLattice is identified as an inherited theorem dependency.
 
+Round-six full quadratic-sign theorem:
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round6_bw_full.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round6_bw.py
+
+  The new proof covers EVERY subgroup of RM(2,5) on the exact BW32 model,
+  with arbitrary phases and toral kernels. Its 134,732,283,882,873,635,911
+  binary subspaces are covered by a finite algebra argument, not enumerated
+  individually. This supersedes the earlier Q9 restriction, but still does
+  not cover every elementary subgroup of O(BW32) or all rank-32 lattices.
+
+  The certificate exhibits a mod-two filtration with layer dimensions
+  1,15,15,1 and invertible first-layer and top-pairing coordinate matrices.
+  All 32,767 nonzero multiplication maps have ranks 6,10,14 with counts
+  651,18,228,13,888. Every rank-ten map has one-dimensional double
+  annihilator. The low-rank subspaces of dimensions 1,2,3,4 whose common
+  annihilator has dimension >=5 number 651,9,765,9,765,1,953. The last
+  level has just 63 distinct annihilators, each of dimension five.
+
+  A subgroup B of rank b>=6 has nonconstant projection U of rank n>=5.
+  If T is U's multiplication annihilator, the filtration gives
+  dim fixed(B) <= 16-n+dim T. When dim T<=3 this implies r<=20.
+  Otherwise the finite audit forces n=5, b=6, and one of the 63 saved
+  images. Every one has fixed dimension 16 and mixed polar rank eight,
+  so k<=12 and r<=18. The character patterns are (1^32) once and
+  (16,1^16) 62 times. The images need not admit elementary type-zero
+  sections: the necessary bounds already exclude the target rank.
+
+  verify_round6_bw.py does not import the producer. It uses rational
+  matrix conjugation, least-pivot elimination, and an ordered-span
+  enumeration instead of the producer's RREF dictionary extension.
+  It checks the complete multiplication table audit and all 63 actual
+  lattice polar certificates. Outputs: results/round6_bw_full.json and
+  results/round6_bw_verification.json. No Lean compilation is claimed.
+
+Round-six rank-32 models and finite overenumeration:
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round6_lattices.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round6_lattices.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round6_patterns.py
+
+  Use round6_lattices.py --fetch only when the 15 archived catalogue HTML
+  files in sources/rank32/ are missing. The normal arithmetic run is offline.
+  Seed 905110618 is fixed. The producer checks all 15 Grams and all 162
+  supplied automorphism generators, transposing the catalogue row convention.
+  Sampled involutions yield 125 selected elementary images (117 of rank >=6),
+  all excluded for r>=21. This is NOT an automorphism-group classification;
+  minimum norm four and the full group orders are catalogue attributions.
+  The verifier checks the actual integral isometries and exact rank bounds,
+  using independent binary elimination and mod-three group faithfulness.
+
+  Eight invariant Kneser two-neighbours of each of E8^4 and (D16+)^2 are
+  saved with exact rational bases and both index-two inclusions. Their
+  selected images have b=8/10 and contain negation and t=4/8 independent
+  individual root reflections, giving k<=16-t and r<=20/18. The extra image
+  generators do not weaken the root argument on K. These 16 trials do not
+  exhaust all neighbours or all images on these lattices.
+
+  Four copies of the sharp E8 reflection witness give a complete equality
+  action (c,b,k,r,d)=(32,8,12,20,4), character ranks (1^4,7^4), all determinant
+  two, and weight-one image elements. The saved fixed character has shift
+  term 15, so its exact congruence is 1+15=16. All 20 generator relations
+  are verified on the actual rank-32 lattice. All 2^20 element types are
+  certified by exact factorization into four fully checked 32-element
+  factors, not by claiming a separate million-element enumeration. This
+  refutes an unshifted triply-even filter under the stated image/glue
+  conditions; r=20, so it is NOT a KILL or a strict-slack example.
+
+  round6_patterns.py lists all 7,518 integer partitions of 32 with at least
+  six parts. An independent generating-function recurrence checks the count
+  by number of parts. The JSON explicitly marks this a necessary rank-only
+  overenumeration. It is NOT a classification of actual admissible images.
+  A rank-21 restriction gives 6<=b<=21 and k=21-b. The report proves the
+  finite bounds exp(D_chi)|2^b, det(L_chi)<=2^(b*n_chi), g<=16b<=336,
+  and specifies the missing finite discriminant/glue/phase enumeration.
+
+  Files: results/round6_lattices.json, results/round6_lattice_verification.json,
+  results/round6_patterns.json, ROUND6_LEAN_STATEMENTS.txt. Run the new
+  verifiers before verify_results.py and verify_delivery.py so aggregate
+  hashes capture the new exact outputs. The rank-32 and universal tasks
+  deliberately remain unchecked in TODO.md. Passing checks does not settle L.
+
 The maximal-toral argument and its proof boundary are recorded in K11_REPORT.tex.
 Finite examples and restricted searches must not be read as an all-lattice
 classification. The input reports and certificates are read-only.

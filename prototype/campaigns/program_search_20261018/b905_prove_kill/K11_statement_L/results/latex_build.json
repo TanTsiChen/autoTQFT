@@ -14,8 +14,8 @@
   ],
   "exit_code": 0,
   "renderer": "/opt/homebrew/bin/pdftoppm",
-  "rendered_pages": 25,
+  "rendered_pages": 30,
   "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
-  "tex_sha256": "9fae0190d47a80d05ff4df6bcdf3ec566f1f49bdfbee27d493f2a5647544f6ef",
-  "pdf_sha256": "4c8ff287f3ebbf1fbac8d4f2b11bc0743de16150994628080c6639cf0f7b1063"
+  "tex_sha256": "98eaeb7702c480e78d6695d6862ea373e9123539a6cd47b8742d2c928f44ddd8",
+  "pdf_sha256": "a9f64a9d1cfd1e7048d8773895a1cbac9aaca8e5255cd63bfcbd092a0b40f7a0"
 }

@@ -56,10 +56,15 @@ The new strict-slack reduction removes any proper invariant unimodular
 summand of rank $n$ with image rank $b_0<s+n/8$, where
 $s=r-5c/8>0$. In particular a minimal counterexample has no unimodular
 character summand. Its first possible rank is $32$, with $r\ge21$
-and glue generator rank at least four. An exhaustive search covers all
-$8{,}283{,}458$ subspaces of a specified nine-dimensional Barnes--Wall
-sign group; none survives necessary bounds. This does not exhaust
-rank-32 lattices or their actions, and does not close L.
+and glue generator rank at least four. Round six extends the earlier
+nine-dimensional Barnes--Wall search to every subgroup of the full
+quadratic-sign group $\mathrm{RM}(2,5)$. A filtered-module proof reduces
+all possible exceptions to 63 actual lattice images and excludes them.
+A rank-32 equality action shows why the shift terms cannot be replaced
+by unshifted triply-even weights. Additional exact checks cover 16
+selected neighbours and 125 sampled images on the 15 Koch--Venkov
+models. These results do not exhaust rank-32 lattices or their actions;
+the first open rank remains 32, and L is not closed.
 \end{abstract}
 
 \section{Exact problem and notation}
@@ -1536,6 +1541,256 @@ or all rank-32 lattices. No complete catalogue of their action data
 has been enumerated in this workspace. The residual configuration
 above remains open.
 
+\section{Round six: rank-32 classification audit}\label{roundsix}
+The first open rank remains 32. This round does not exclude that rank,
+and does not raise the lower bound to 40. It does prove a substantially
+larger finite-family theorem: every subgroup of the full quadratic-sign
+group on $BW_{32}$ satisfies L. The distinction between this theorem
+and an unrestricted rank-32 classification is essential.
+
+\subsection{The finite data that a complete classification would require}
+At rank 32 the maximal-toral theorem strengthens the small-image
+condition to $k\le15$ and $b\ge6$. If a violation exists at this rank,
+restrict to any rank-21 subgroup of its full elementary action. Its
+rank still violates L, so the inherited lower-rank theorem and
+Corollary~\ref{nounimodular} apply to it as well. The $d\le3$ theorem
+also applies after restriction. Consequently an existence search may
+take
+\[
+ r=21,\qquad 6\le b\le21,\qquad k=21-b,\qquad
+ \delta=b-5,\qquad d\ge4,
+\]
+with no unimodular character summands. This restriction need not
+preserve maximality in $r$ or the original character decomposition.
+
+\begin{proposition}[Finite annotated classification, without a completed list]
+For rank 32 and fixed $b$, rational faithful elementary sign
+representations are classified by binary $b$-dimensional subspaces of
+$\F^{32}$ up to coordinate permutation. Repeated columns of a generator
+matrix specify the character multiplicities; zero columns specify the
+trivial character. To classify integral actions it suffices, in addition,
+to enumerate positive even character lattices $L_\chi$ of those ranks,
+their discriminant forms, and invariant unimodular gluing. There are
+only finitely many such data to consider, since
+\[
+ \exp(L_\chi^*/L_\chi)\mid2^b,\qquad
+ \det L_\chi\le2^{b n_\chi},\qquad g\le16b.
+\]
+All lift phases and all type-zero congruences remain additional tests.
+\end{proposition}
+\begin{proof}
+An involution has rational eigenspaces, and commuting involutions
+simultaneously diagonalize over $\Q$. Choosing and repeating character
+coordinates gives the binary code; changing a basis of $B$ only changes
+its generator matrix by row operations. Conversely a faithful binary
+code specifies this rational sign representation.
+
+For an actual unimodular $L$, the character lattice $L_\chi$ is
+primitive, and $e_\chi L=L_\chi^*$. Indeed an integral functional on
+the primitive sublattice extends to $L$, and unimodularity represents
+that extension by a vector of $L$. The projector
+$e_\chi=2^{-b}\sum_{\sigma\in B}\chi(\sigma)\sigma$ then gives
+$2^b L_\chi^*\subset L_\chi$. The discriminant group has at most
+$n_\chi$ generators, proving the determinant bound. Multiplication
+over the characters gives $2g\le32b$.
+
+The standard finiteness of positive integral lattices of bounded rank
+and determinant leaves finitely many choices for each component.
+Their finite discriminant groups have finitely many subgroups. Retain
+isotropic glue $H$ with $|H|^2=\prod_\chi\det L_\chi$, trivial
+intersection with each single discriminant component, and invariance
+under the specified signs. These conditions give an even unimodular
+lattice with the prescribed primitive character lattices and integral
+image action. Finally choose generator phases modulo $2^{22}$ for a
+rank-21 action, check squares, commutators and faithfulness, and check
+the exact congruence on every element. These are finite operations.
+This proves finiteness, not that this large enumeration was performed.
+\end{proof}
+
+\path{scripts/round6_patterns.py} enumerates all 7,518 integer
+partitions of 32 having at least six parts, and independently checks
+their counts by a generating-function recurrence. They are only the
+\emph{rank-multiset overenumeration}; character labels, discriminant
+forms, $d\ge4$, invariant glue and lift compatibility have not been
+classified for each of them. The saved file explicitly marks the
+compatibility classification unresolved. Binary codes with labelled
+coordinates already give $\sum_{b=6}^{21}\genfrac{[}{]}{0pt}{}{32}{b}_2$ possibilities
+before coordinate-permutation equivalence. Rank multisets alone do
+not supply a small list of actual integral actions.
+
+\subsection{A rank-32 obstruction to an unshifted code filter}
+The condition that every image element has a type-zero lift does not
+make its sign code triply even. Take four orthogonal copies of the
+complete reflection action in Example~\ref{defectexample}. The resulting
+fully valid action has
+\[
+ (c,b,k,r,d)=(32,8,12,20,4),\qquad
+ (n_\chi)_\chi=(1,1,1,1,7,7,7,7),\qquad H=\F^4.
+\]
+All eight character lattices have determinant two. In particular there
+are no unimodular character summands, and every image element has an
+anomaly-free lift. The sign code contains weight one. On the saved
+primitive fixed basis for such a generator the exact expression is
+\[
+ c-\rk L^\sigma+2u^tH_\sigma^{-1}u=1+15=16\in8\Z;
+\]
+here $H_\sigma$ is the fixed Gram matrix and $u$
+is its binary fixed character. Thus omitting the shift term would
+incorrectly reject a valid action satisfying these image, glue and
+nonunimodularity conditions. The example has $r=20$, so it is an
+equality example, \emph{not} a rank-21 candidate or a KILL. A claim
+that strict slack forces an unshifted triply-even code would require
+a further theorem; this example does not address such an extra theorem.
+
+The rank-32 certificate saves the actual Gram, all 20 lifted generators,
+the primitive character lattices and the weight-one fixed character.
+All generator squares and commutators are checked. Block-diagonal
+cocycles, primitive fixed lattices and anomaly additivity certify all
+$32^4=1,048,576$ tensor elements from the independently verified
+32-element factor. This is a factorization certificate, not a claim
+to have separately enumerated all million elements in this round.
+
+\subsection{The complete quadratic-sign family on Barnes--Wall}
+Let $Q=\mathrm{RM}(2,5)$, with generators the constant function, the
+five coordinate functions and all ten quadratic monomials. In the
+exact $BW_{32}$ model, put $V=L/2L$. The constant function is scalar
+negation and acts trivially on $V$. Write $E=Q/\langle1\rangle\simeq\F^{15}$.
+
+\begin{lemma}[Certified filtered module and finite annihilators]\label{bwfiltered}
+The saved binary basis gives four layers of $V$ of dimensions
+$1,15,15,1$. For $x\in E$, the operator $S_x-I$ strictly increases
+the layer. Its consecutive-layer maps are, in compatible coordinates,
+\[
+ 1\longmapsto x,\qquad u\longmapsto M_xu,\qquad
+ w\longmapsto\langle x,w\rangle,
+\]
+where $x\mapsto M_x$ is linear, $M_xu=M_ux$, and the last pairing
+is nondegenerate. Define $\operatorname{Ann}(U)=\bigcap_{x\in U}\ker M_x$.
+The following finite statements hold:
+\begin{enumerate}
+\item Among the $32,767$ nonzero $x$, the ranks of $M_x$ are
+6, 10 and 14, with counts 651, 18,228 and 13,888.
+\item If $\rk M_x=10$, then
+$\dim\operatorname{Ann}(\operatorname{Ann}(x))=1$.
+\item The subspaces of dimensions $1,2,3,4$ all of whose nonzero
+vectors have multiplication rank six and whose annihilator has
+dimension at least five number $651,9765,9765,1953$, respectively.
+The 1,953 four-spaces have exactly 63 distinct annihilators, each
+of dimension five.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Exact finite verification]
+The integral isometries are obtained by rational conjugation of their
+Euclidean sign matrices. The binary filtration basis, its two invertible
+coordinate identifications and the fifteen multiplication matrices are
+saved in \path{results/round6_bw_full.json}. The block identities and
+the symmetry $M_xu=M_ux$ are checked on all generators and basis vectors.
+For products of generators, higher-layer terms cannot affect these
+consecutive-layer blocks, so the identities extend to every $x$.
+No identification with an exterior-algebra module is assumed.
+
+All nonzero multiplication maps and all 18,228 double annihilators
+are computed exactly. To enumerate the low-rank subspaces, extend
+each binary subspace by every coset contained in the 651 nonzero
+rank-six vectors together with zero, retaining annihilator dimension
+at least five. Any subspace relevant to item 3 has all its predecessors
+retained, so the pruning is exhaustive. Unique RREF bases remove
+duplicates. The independent verifier uses least-pivot elimination
+and ordered full spans with a unique highest-pivot predecessor instead.
+It reproduces all counts, closures and lattice certificates without
+importing the producer. This is an explicit finite computation proof;
+no Lean compilation is claimed.
+\end{proof}
+
+\begin{theorem}[All quadratic-sign images on $BW_{32}$]\label{fullbw}
+Every full LData action on this $BW_{32}$ whose image is a subgroup
+of $Q$ has $r\le20$, with arbitrary phases and toral kernel.
+\end{theorem}
+\begin{proof}
+The case $b\le5$ follows from the toral and maximal-toral theorems.
+Suppose $b\ge6$. Let $U$ be the projection of $B$ to $E$, of
+dimension $n\in\{b-1,b\}$, and put $T=\operatorname{Ann}(U)$, $t=\dim T$.
+Then $n\ge5$. The filtration shows
+\[
+ \dim V^B\le16-n+t.
+\]
+Indeed a fixed vector has zero first coordinate, its next coordinate
+lies in $T$, its third coordinate obeys $n$ independent linear
+equations after that coordinate is fixed, and its last coordinate
+is free. Higher-layer terms may impose additional conditions, which
+can only decrease this bound. Therefore
+\[
+ r=b+k\le b+\dim V^B\le16+(b-n)+t\le17+t.
+\]
+If $t\le3$, this is the desired bound.
+
+If $t\ge4$, take any nonzero $v\in T$. Symmetry implies
+$U\subset\operatorname{Ann}(v)$. Multiplication rank 14 is impossible
+since $n\ge5$. Rank ten would force
+$U=\operatorname{Ann}(v)$ and hence $t=1$, also impossible.
+Thus every nonzero vector of $T$ has multiplication rank six.
+Choose a four-space $T_0\subset T$. Its annihilator contains $U$.
+Lemma~\ref{bwfiltered} forces $\dim\operatorname{Ann}(T_0)=5$,
+so $n=5$, $b=6$, and $U$ is one of the 63 saved five-spaces.
+Here $B$ necessarily contains negation and is the full preimage of $U$.
+
+For each of these 63 actual lattice images the exact fixed space
+has dimension 16. A saved image element has mixed polar rank eight
+on it. The necessary conditions give $k\le16-8/2=12$, hence
+$r\le18$. This completes the exhaustion without solving any phase
+equations. The rational character ranks of these 63 images are
+$(1^{32})$ once and $(16,1^{16})$ 62 times; both patterns are excluded.
+\end{proof}
+
+This proof covers all
+\[
+ \sum_{b=0}^{16}\genfrac{[}{]}{0pt}{}{16}{b}_2
+ =134,732,283,882,873,635,911
+\]
+subgroups of this sign group. The number is a count of subspaces
+covered by the proof, not the number individually enumerated.
+The theorem supersedes the $Q_9$ restriction. It does not show that
+every elementary subgroup of $O(BW_{32})$ is conjugate into $Q$.
+
+\subsection{Actual neighbours and the 15 specified extremal models}
+\path{scripts/round6_lattices.py} constructs eight invariant Kneser
+two-neighbours of $E_8^4$ and eight of $(D_{16}^+)^2$, with seed
+905110618. Each saves the rational neighbour basis, both index-two
+inclusions, its even unimodular Gram and all retained integral
+image generators. The selected $E_8^4$ images have rank eight and
+contain global negation and four independent orthogonal-root
+reflections; the selected $(D_{16}^+)^2$ images have rank ten and
+contain eight such reflections. The proof of Theorem~\ref{rootbound}
+bounds $k$ whenever these elements are contained in the image,
+even if the image has additional generators. It gives respective
+bounds $r\le20$ and $r\le18$. These are 16 specified neighbour-image
+trials, not a complete neighbour graph or an isometry-class count.
+
+The 15 Koch--Venkov entries in the Nebe--Sloane catalogue are archived
+in \path{sources/rank32/}. Their actual Gram matrices and every supplied
+automorphism generator are checked exactly, with the catalogue's row
+convention converted to columns. Deterministic sampled commuting
+involutions give 125 distinct selected images within their respective
+models, of ranks two through ten. Every image is excluded for rank 21
+by the fixed quadratic-space and mixed-polar bounds. The independent
+verifier checks integral isometries, squares, commutation, faithfulness
+and all used bounds. The upper-rank counts are
+\[
+ \{12:1,\ 13:1,\ 14:7,\ 15:12,\ 16:11,\ 17:69,\
+   18:17,\ 19:5,\ 20:2\}.
+\]
+Minimum norm four and the full automorphism-group orders are catalogue
+attributions, not newly proved by the sampled actions; their values
+are not needed for these exclusions. In particular the catalogue's
+15 entries are not a complete list of extremal rank-32 lattices.
+
+Thus neither the finite annotated classification nor the requested
+exclusion of \emph{all} rank-32 actions has been completed. What remains
+is to classify or uniformly bound images outside the proved families,
+including their actual integral glue and simultaneous lift phases.
+Individual type-zero lifts, eigenspace ranks, or a sample of neighbours
+do not supply that missing compatibility theorem.
+
 \section{Computational evidence and reproduction}
 \subsection{Six sharp certificates and the refined bridge}
 \path{scripts/check_certificates.py} reconstructs the following
@@ -1863,6 +2118,15 @@ rank patterns, anomaly cancellation and archived source hashes.
 The low-charge theorem content remains an identified input.
 Run this verifier before the aggregate result-hash and delivery checks.
 
+For round six, run \path{scripts/round6_bw_full.py},
+\path{scripts/verify_round6_bw.py}, \path{scripts/round6_lattices.py},
+\path{scripts/verify_round6_lattices.py} and
+\path{scripts/round6_patterns.py} before the aggregate checks.
+The lattice script accepts \texttt{--fetch} to populate the archived
+catalogue sources; subsequent runs are offline. Full scope and the
+two distinct independent-verification methods are stated in
+Section~\ref{roundsix} and \path{REPRODUCE.txt}.
+
 \clearpage
 \section{Verdict and exact stopping point}
 \textbf{Statement L is neither proved in full nor refuted.}
@@ -1870,7 +2134,8 @@ The maximal-toral and integral-projector cases, the glue and root-phase
 theorems remain valid. Round five proves a strict-slack descent and
 settles L for $d\le3$, retaining the explicit inherited
 charge-at-most-24 lattice results. The new formalization targets are
-in \path{ROUND5_LEAN_STATEMENTS.txt}; no Lean compilation is claimed.
+in \path{ROUND5_LEAN_STATEMENTS.txt} and
+\path{ROUND6_LEAN_STATEMENTS.txt}; no Lean compilation is claimed.
 
 At a minimal counterexample, with $s=r-5c/8\ge1$, every proper
 invariant unimodular summand $U$ must satisfy
@@ -1891,11 +2156,15 @@ also remains
 \]
 along with all original square, commutator and anomaly laws.
 
-The new exhaustive finite-family search excludes all $8{,}283{,}458$
-subspaces of $Q_9$ on $BW_{32}$ and, by verified conjugacy, all 155
-overlapping conjugate ambient families. It does not exhaust all
-rank-32 lattices or their actions. No necessary-bound survivor or
-KILL was found in that search.
+Round six excludes all subgroups of the full $\mathrm{RM}(2,5)$ sign
+group on $BW_{32}$, superseding the earlier $Q_9$ family. Its 63
+exceptional images are all excluded on the actual lattice. The 16
+additional neighbour trials and 125 images across the 15 Koch--Venkov
+models also yield no violation. These are not all rank-32 lattices
+or all their elementary subgroups. The 7,518 enumerated rank multisets
+remain a necessary overenumeration, not a list of feasible actions.
+The unrestricted rank-32 exclusion requested in round six was not
+achieved; there is no justified improvement to $c\ge40$.
 
 The missing step remains a bound on phase-compatible character glue
 or a theorem forcing a useful reduction at the remaining strict minima.
@@ -1910,6 +2179,7 @@ lattice orbifold at every residual minimum. No unrestricted code bridge
 is asserted. No B905 KILL was found. The full closure has not been achieved;
 the former three-generator gap is now closed with the stated dependencies.
 
+\clearpage
 \begin{thebibliography}{9}
 \bibitem{K10} Supplied \path{inputs/K10_REPORT.tex} and
 \path{inputs/COMBINATORIAL_CORE.md}, exact finite lattice reduction.
@@ -1924,6 +2194,7 @@ lattice results, with their mathematical and computational dependencies.
 \bibitem{Catalogue} G.~Nebe and N.~J.~A.~Sloane, \emph{A Catalogue of Lattices},
 \url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/}.
 The 24 archived entry URLs and SHA-256 hashes are in
-\path{results/niemeier.json}.
+\path{results/niemeier.json}. The 15 Koch--Venkov source URLs and hashes
+are in \path{results/round6_lattices.json}.
 \end{thebibliography}
 \end{document}

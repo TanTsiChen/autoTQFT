@@ -658,7 +658,8 @@ scoped independent receiving. Two recovered API errors, one manually resumed
 inference interruption and substantial context cost remain explicit. A small
 operation-help correction is qualified locally; no numerical algorithm,
 tolerance or role instruction changes. Large resource-limited method switching
-and the integrated fresh six-case release remain unqualified.
+and the [full E2E release](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+remain unqualified.
 The [on-demand operation-help qualification](docs/reports/numerical-operation-help-2026-10-14.md)
 is complete on clean `2ec998ead`. Shared research instructions and computational
 defaults are unchanged; ED, MPS, physical-region and resource details are linked
@@ -985,7 +986,8 @@ C replay: complete estimate 995 MB, sampled peak 736 MB. Direct-S extraction
 and its consumers, plus physical interpretation of multiplicity-free data with
 explicit redundant indices, pass 441 affected tests. These focused increments
 proceeded independently of the then-live general study; they remain focused
-evidence, separate from the reopened six-case scientific acceptance.
+evidence, separate from the
+[full scientific acceptance](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
 The ordinary gate on `09c50032` is now collected successfully. Subsequent
 actual research exposes a whole-chain MPS inversion cost; the native tensor
 reversal correction passes 341 affected tests and independent small/retained
@@ -1700,7 +1702,7 @@ gaps are repaired: restored inspection exposes existing measured execution costs
 and stops can retain their reason directly. Actual ED/native-MPS continuation,
 retired-producer and DSH controls pass. C gains no scheduling or dynamic
 reservation layer. Studies continue from existing checkpoints; this is not
-fresh common-head six-model release acceptance.
+[full common-head release acceptance](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
 
 The numerical [E2E and precision corrections](docs/reports/numerical-e2e-corrections-2026-10-01.md)
 start from main `5ca520ce` and receive merged main `eba28b05` before publication.
@@ -1713,8 +1715,9 @@ corresponding boundaries. Three real general-role episodes on clean `8ad1e885`
 complete retained-state follow-through, ED-calibrated warm-start DMRG refinement,
 and correction of an unstarted measurement's overestimate using actual cost
 evidence. All finish and reopen with no pending jobs. The repair increment is
-ready for independent review; fresh six-case release acceptance remains open
-under #136. This checkpoint does not claim a numerical scientific release.
+ready for independent review;
+[full E2E release acceptance](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+remains open under #136. This checkpoint does not claim a numerical scientific release.
 
 The earlier PR #41/#42 published baseline is `cc8cf0a6`.
 The [publication and E2E review](docs/reports/fullchain-publication-baseline-2026-09-16.md)
@@ -1767,7 +1770,8 @@ integrates the prior staged-research, per-quantity extraction, finite-data
 comparison and periodic-review increments while retaining this lifecycle.
 Scientific release remains open: physically calibrated modular delivery,
 useful independent entropy cross-checks, actual-agent decisions and the fresh
-common-head six-case acceptance retain their explicit obligations.
+[full common-head acceptance](docs/ROADMAP.md#first-release-benchmark-and-publication-boundary)
+retain their explicit obligations.
 The [finite modular interpretation increment](docs/reports/numerical-finite-interpretation-2026-09-29.md)
 now delivers physically selected S/relative twists through the existing
 analysis, history and comparison owners. All 289 affected tests, fourteen

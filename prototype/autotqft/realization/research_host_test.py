@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -1033,6 +1034,68 @@ os._exit(19)
                 else:
                     self.assertEqual(json.loads((root/'episode.json').read_bytes())['lattice_settings'], settings)
                     self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+    def test_failed_preparation_retains_diagnostics_and_reenters_original_episode(self):
+        self.stop = False
+        first = self.prepare('completed-original')
+        received = self.host.episode(first)
+        original = {p: p.read_bytes() for p in first.rglob('*') if p.is_file()}
+        selected = {'candidate_root': str(first/'candidate'), 'revision': 'r0001',
+                    'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+        for mode in ('connection_refused', 'command_failed', 'reply_lost'):
+            with self.subTest(mode=mode):
+                destination = self.root/mode
+                prepared, attempts = [], []
+                def study(root, candidate, question, checks, *, lattice_settings):
+                    prepared.append(self.host.prepare(root, candidate, question, self.category,
+                                                     checks=checks, history=[first],
+                                                     lattice_settings=lattice_settings))
+                    attempts.append(1)
+                    if mode == 'connection_refused':
+                        # A real refused local connection, independent of network/firewall policy.
+                        with socket.socket(socket.AF_UNIX) as endpoint:
+                            address = self.root/(mode+'.sock')
+                            endpoint.bind(str(address))
+                            command = [sys.executable, '-c',
+                                'import socket,sys;socket.socket(socket.AF_UNIX).connect(sys.argv[1])',
+                                str(address)]
+                            subprocess.run(command, capture_output=True, check=True)
+                    elif mode == 'command_failed':
+                        subprocess.run([sys.executable, '-c',
+                            "import sys;sys.stderr.write('preparation destination is read-only');sys.exit(17)"],
+                            capture_output=True, check=True)
+                    else:
+                        # The original effect exists even though the caller loses its reply.
+                        subprocess.run([sys.executable, '-c',
+                            "from pathlib import Path;import sys,time;"
+                            "Path(sys.argv[1]).write_text('accepted once');time.sleep(10)",
+                            str(root/'accepted-operation')], capture_output=True, check=True, timeout=1)
+                    self.fail('The actual failed command must return through receiving.')
+                before_calls = list(self.calls)
+                result = research_loop.run_lattice_research(destination, launch=self.launch,
+                    research_run=received['feedback_run'], candidate=selected, category_root=self.category,
+                    study=study, max_studies=1)
+                self.assertEqual(result['status'], 'stage_incomplete', result)
+                self.assertEqual(result['stage'], 'numerical_episode')
+                self.assertEqual(result['decision']['action'], 'study')
+                self.assertEqual(result['studies'], [])
+                self.assertEqual(attempts, [1])
+                self.assertEqual(self.calls, before_calls)
+                if mode == 'reply_lost':
+                    self.assertEqual(result['error_type'], 'TimeoutExpired')
+                    self.assertEqual(result['timeout_seconds'], 1)
+                    self.assertIn('unknown', result['error_message'])
+                    self.assertEqual((prepared[0]/'accepted-operation').read_text(), 'accepted once')
+                else:
+                    self.assertEqual(result['exit_code'], 17 if mode == 'command_failed' else 1)
+                    self.assertIn('read-only' if mode == 'command_failed' else 'ConnectionRefusedError',
+                                  result['error_message'])
+                # Explicitly inspect and reuse the prepared unit; do not call study() again.
+                pending = json.loads((prepared[0]/'episode.json').read_bytes())
+                self.assertEqual(pending['history'], [str(first)])
+                self.assertEqual(self.host.episode(prepared[0])['status'], 'feedback_ready')
+                self.assertEqual(self.calls[len(before_calls):], ['numerical', 'comparison', 'lattice'])
+                self.assertEqual(attempts, [1])
+                self.assertEqual({p: p.read_bytes() for p in original}, original)
 
     def test_file_host_cli_keeps_the_decision_when_no_study_is_allocated(self):
         self.author.dispatch('lattice-proposal.decide', {

@@ -80,7 +80,7 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "target-compari
             roles[name] = {"available": True, "verbs": [v["name"] for v in advertised["verbs"]],
                            "firewall_class": advertised["firewall_class"]}
         except (OSError, ValueError, ImportError) as exc:
-            roles[name] = {"available": False, "error_type": type(exc).__name__}
+            roles[name] = {"available": False, **research_invocation.failure_details(exc)}
     if checks["compiled_launcher"] and checks["node"] and len(host_programs) == len(programs):
         try:
             compiled = subprocess.run(["node", "--input-type=module", "-e",
@@ -137,7 +137,8 @@ def inspect_step(step, *, numerical_run=None):
                                "run": selected["run"],
                                **({"research_pause": record["research_pause"]} if "research_pause" in record else {})}
         except (ValueError, KeyError, OSError) as exc:
-            stages[program] = {"status": "not_frozen", "run": selected["run"], "error_type": type(exc).__name__}
+            stages[program] = {"status": "not_frozen", "run": selected["run"],
+                               **research_invocation.failure_details(exc)}
     return {"selection": selection, "stages": stages,
             "can_continue_after_numerics": stages["numerical-study"]["status"] == "frozen",
             "scope": "Read-only stage inspection. Unfinished numerical jobs remain with their existing executor; no resubmission or solver-state resume."}
@@ -221,7 +222,8 @@ def continue_completed_step(output, *, step, launch, numerical_run=None):
                   "candidate_summary": episode["candidate_summary"], "decision": episode["decision"],
                   "original_step": str(old), "scope": "Completed-stage receiving only; no new numerical jobs or phase verdict."}
     except (Exception, KeyboardInterrupt) as exc:
-        result = {"status": "stage_incomplete", "stage": stage, "error_type": type(exc).__name__}
+        result = {"status": "stage_incomplete", "stage": stage,
+                  **research_invocation.failure_details(exc)}
     store("result.json", result)
     return result
 
@@ -737,7 +739,7 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             run = next_run
             check_completed += 1
         except (Exception, KeyboardInterrupt) as exc:
-            return finish('stage_incomplete', stage=stage, error_type=type(exc).__name__)
+            return finish('stage_incomplete', stage=stage, **research_invocation.failure_details(exc))
 
 
 

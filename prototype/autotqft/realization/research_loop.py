@@ -19,7 +19,7 @@ import subprocess
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
 from autotqft.realization import numerical_storage, research_invocation
-from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, task_settings, REFERENCES
+from autotqft.realization.lattice_task import binding, candidate_check_subjects, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, task_settings, REFERENCES
 
 
 CHECK_BRIEF = """Check the supplied microscopic model and source formula independently.
@@ -700,8 +700,9 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 check_run = completed_check_run
             repo = Path(__file__).resolve().parents[3]
             proposal_check_program.prepare_check_task(task, brief=CHECK_BRIEF,
-                subjects={field: (name, proposal["files"].selected(name) if isinstance(proposal["files"], material_store.Files) else proposal["files"][name]) for field, name in (
-                    ("model_binding", "model.json"), ("source_binding", "source.md"))},
+                subjects=candidate_check_subjects(proposal['record'],
+                    lambda name, ref: proposal['files'].selected(name)
+                    if isinstance(proposal['files'], material_store.Files) else proposal['files'][name]),
                 references=[(name, (repo / path).read_bytes()) for name, path in REFERENCES.items()])
             store(str(directory.relative_to(root) / "candidate.json"), {
                 "selection": selected, "proposal": proposal["origin"], "decision": decision})

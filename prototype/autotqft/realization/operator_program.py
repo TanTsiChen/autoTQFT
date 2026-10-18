@@ -23,7 +23,7 @@ import jsonschema
 
 from autotqft.evidence import category as CATEGORY
 from autotqft.realization.lattice_task import (
-    REFERENCES, RESEARCH_PREFERENCES, binding, json_text, prepare_lattice_task, read_task)
+    REFERENCES, RESEARCH_PREFERENCES, binding, candidate_check_subjects, json_text, prepare_lattice_task, read_task)
 from autotqft.search.programs import AUTHORITY
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -416,11 +416,12 @@ class Session:
         if name == "proposal_check":
             proposal_run, revision = self._proposal(params)
             from autotqft.realization.research_loop import CHECK_BRIEF
-            files = {key: materials.select(proposal_run / "lattice" / "revisions" / revision, key)
-                     for key in ("model.json", "source.md")}
+            directory = proposal_run / 'lattice' / 'revisions' / revision
+            subject = json.loads(materials.read(directory, 'record.json'))
             inputs.update(proposal_run=os.fspath(proposal_run), revision=revision)
             proposal_check_program.prepare_check_task(task, brief=CHECK_BRIEF,
-                subjects={"model_binding": ("model.json", files["model.json"]), "source_binding": ("source.md", files["source.md"])},
+                subjects=candidate_check_subjects(subject,
+                    lambda name, ref: materials.select(directory, name, ref)),
                 references=[(ref, (_REPO / path).read_bytes()) for ref, path in REFERENCES.items()])
             return
         if name == "check_feedback":

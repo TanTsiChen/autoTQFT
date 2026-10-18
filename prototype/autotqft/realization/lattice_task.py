@@ -26,7 +26,8 @@ KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check", "research_policy", "research_preference", "check_subject"}
 RESEARCH_PREFERENCES = ("microscopic", "exact", "neutral")
-STANDING_CONTEXT = {'category', 'physical_interpretation', 'research_policy', 'research_preference'}
+TASK_SETTINGS = {'research_policy', 'research_preference'}
+STANDING_CONTEXT = {'category', 'physical_interpretation'} | TASK_SETTINGS
 SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
@@ -234,13 +235,25 @@ def freeze_task(output, *, role, files, material_root=None):
     return manifest
 
 
-def inherited_context(context):
+def task_settings(manifest, inputs):
+    """Select active settings from an already checked destination task.
+
+    An empty selection means the task's defaults, not historical permissions.
+    These files belong to lattice research, never the blind numerical question.
+    """
+    return {e['name']: (e['kind'], inputs.selected(e['name']))
+            for e in manifest['files'] if e['kind'] in TASK_SETTINGS}
+
+
+def inherited_context(context, *, settings=None):
     """Carry a selected candidate's context without reactivating old feedback.
 
     Standing scientific intent keeps its role. Other original bytes use the
     existing content-derived historical names, so successive reports cannot
     overwrite each other. The original proposal binds their identity; no
-    producing invocation or additional history registry is needed.
+    producing invocation or additional history registry is needed. When a
+    current task supplies settings (including an empty selection), historical
+    permissions and preferences remain references; only that task is active.
     """
     standing = {name for name, (kind, _) in context.items() if kind in STANDING_CONTEXT}
     if 'construction-context.json' in context:
@@ -249,8 +262,14 @@ def inherited_context(context):
     files = {}
     for name in context:
         kind, raw = context.selected(name) if isinstance(context, materials.Files) else context[name]
-        if name not in standing:
+        if name not in standing or (settings is not None and kind in TASK_SETTINGS):
             name, kind = reference_name(name, raw, prefix='history'), 'reference'
+        files[name] = (kind, raw)
+    for name, (kind, raw) in (settings or {}).items():
+        if kind not in TASK_SETTINGS:
+            raise ValueError('Task settings contain only lattice research permissions and preferences.')
+        if name in files and (files[name][0], materials.data(files[name][1])) != (kind, materials.data(raw)):
+            raise ValueError('Current task settings conflict with candidate scientific context.')
         files[name] = (kind, raw)
     return files
 

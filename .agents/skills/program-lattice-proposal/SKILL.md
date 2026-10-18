@@ -122,6 +122,15 @@ cannot certify that candidate. Changed source or model bytes need their own
 applicable checks before downstream use. A source-transcription defect alone
 does not refute the physical phase hypothesized by the formula.
 
+When a study request returns outstanding checks in `repair-questions.json`,
+correct the actual failed subject. A derivation-only correction need not change
+the physical model or source. Freeze the corrected material and select `check`
+with the unchanged model, source and correction as subjects. The independent
+check receives the original failures; a response note or unrelated positive
+check does not resolve them. An actual model/source correction uses a new
+candidate and its own checks. You may instead investigate further or stop with
+an explicit pending question. Remaining rounds constrain work, not validity.
+
 Lambda denotes a vector of physical parameters. You choose constructions,
 hypotheses, useful parameter regimes and consequential questions. Numerical
 research chooses concrete points, sizes, methods and precision within its

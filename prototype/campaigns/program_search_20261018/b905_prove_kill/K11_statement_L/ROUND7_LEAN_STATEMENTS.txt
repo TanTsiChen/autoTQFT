@@ -1,0 +1,125 @@
+ROUND 7: ALL RANK-MULTISET GLUE WITNESSES AND NON-ELEMENTARY d=4
+
+Status: precise mathematical specifications, NOT compiled Lean.
+Statement L at c=32 remains OPEN. No B905 KILL is asserted. The new
+existence theorem is not an all-realization classification.
+
+R7.1. EVERY INHERITED RANK MULTISET IS LATTICE-REALIZABLE
+
+Given positive integers n_1<=...<=n_h with sum 32 and h>=6, and an integer
+6<=b<=min(h,21), there exist an even positive unimodular lattice L=D32+
+and a faithful elementary isometry subgroup B of rank b, with distinct
+nonzero characters of multiplicities exactly n_1,...,n_h, such that:
+  - every L_i=L intersect V_i is primitive and nonunimodular;
+  - D_i=L_i^*/L_i is elementary;
+  - H=L/(direct sum L_i) is elementary with 4<=dim H<=16;
+  - H is sign-invariant and maximal isotropic in direct sum D_i;
+  - H intersect D_i=0 for each individual coordinate;
+  - L has no nonzero proper unimodular orthogonal summand.
+No lift phases, toral kernel of dimension 21-b, or type-zero action of
+rank 21 are asserted by this existence statement.
+
+Construction: in Euclidean R^32 use roots e_(2j)+e_(2j+1) and
+e_(2j)-e_(2j+1), j=0,...,15. Let p_j be the binary pair word and let v
+choose the first root of every pair. The binary code
+  C=span(p_0+p_j for j=1,...,15; v)
+is doubly even self-dual of dimension 16. Set
+  L={sum z_j alpha_j/2 : z integral, z mod 2 in C}.
+Group the ordered roots into consecutive blocks of the requested sizes.
+No block meets all 16 pairs, since its size is at most 27.
+If f_i pairs are wholly in a block and s_i roots are single, then
+  ell_i=dim C_i=max(f_i-1,0), n_i=2 f_i+s_i,
+  L_i=D_(2 f_i) orthogonal A1^(s_i) for f_i>0,
+with L_i=A1^(s_i) when f_i=0 and D2=A1^2.
+The discriminant group has dimension a_i=n_i-2 ell_i>0, and is
+  C_i^perp/C_i,
+  q_i(z)=wt(z)/4 mod Z,
+  b_i(z,w)=|support(z) intersect support(w)|/2 mod Z.
+H=C/(sum C_i) has d=16-sum ell_i and sum a_i=2d. This gives a
+primitive maximal-isotropic gluing, invariant under all root signs.
+
+Let q count split root-pairs and j count blocks containing a full pair.
+Then d=q+j and h<=2q+j. If j>0 this gives h<=2d-1, hence d>=4.
+If j=0, then d=16. Choose distinct spanning nonzero characters in F2^b
+and act by the assigned sign on each block. The connected spanning D32
+root diagram prevents a proper unimodular summand.
+
+R7.2. SCOPE OF THE LIFT EXCLUSION
+
+For the witnesses in R7.1, the inherited complete K10 semispin theorem
+gives r<=20 for every full elementary type-zero action, including arbitrary
+phases and toral kernels. At N=64 center-containing groups have rank at
+most 20 by the triply-even code bound. All 13 center-omitting numerical
+cases in Statement S have rank at most 19.
+This is not a proof for other lattice realizations of the same ranks.
+
+R7.3. FOUR-GENERATOR SIGNED FINITE-GROUP LEMMA
+
+Let T be a finite abelian 2-group with dim(T/2T)=4 and 2T nonzero.
+Let B act on T, and let E_i be subgroups indexed by distinct characters
+chi_i in B*, acting with scalar sign chi_i on E_i. Assume the E_i
+generate T and deleting any one E_i still generates T. Then
+  T is isomorphic to Z/4 direct sum (Z/2)^3.
+
+Proof ingredients, in this order:
+1. Choose eigen-generators lifting a basis of T/2T. One or two generating
+   character groups would force 2T=0 by separation and deletion.
+2. After twisting and relabelling, three or four generating character
+   groups have one of the patterns
+     (0,0,p,q), (0,p,q,p+q), (0,p,q,r).
+3. Prove 4T=0 BEFORE treating doubles as binary vectors. For the first
+   two patterns, denominator-four projectors and deletion suffice.
+   For the tetrahedron pattern, write z=sum a_i x_i, y_i=2 a_i x_i.
+   Off the first vertex, eigenvalue equations force y_1=0, equality of
+   y_1 with multiples in two different eigengroups, or
+   y_2=y_3=y_4=u, y_1=-2u. Different eigengroups intersect in exponent
+   two. Outside the affine cube the element is order two and all y_i
+   vanish. Deletion supplies an odd first coefficient and hence 4x_1=0.
+   Twist by each vertex for all four generators.
+4. Put u_i=2x_i in the now elementary group 2T. A possible head v of
+   E_chi must obey
+     sum_{i: alpha_i(sigma)!=chi(sigma)} v_i u_i=0 for every sigma.
+   The plane and tetrahedron cases force every nonzero u_i to occur
+   at least three times among four vectors. For (0,0,p,q), deletion
+   forces u_3=u_4=w nonzero and u_1,u_2 in span(w). Thus dim(2T)=1.
+
+The finite audit enumerates 66 proper relation subspaces of F2^4 for
+each pattern. Of 198 cases, 13 pass the deletion test, all with
+dim(2T)=1. The other 185 have explicit annihilating functionals.
+This audits the lemma but does not replace its exponent-four proof.
+
+R7.4. NON-ELEMENTARY FOUR-GENERATED GLUE AT THE RANK-32 MINIMUM
+
+For a faithful elementary lattice image on an even unimodular lattice,
+suppose its character glue H has d=4, 2H nonzero, and all character
+lattices are nonunimodular. Then b<=5.
+
+Indeed apply R7.3 to T=Hom(H,Q/Z) with E_i=Hom(D_i,Q/Z), using primitive
+projection/deletion. Then g=5 and sum log2|D_i|=10. Let m count D_i of
+exponent four. Each such character is in the affine span of the others:
+otherwise separation, deletion, and the order-two remaining groups
+force a contradictory scalar action on T. Hence m>=4; if m=4 those
+four characters form an affine plane. The order budget gives m<=5.
+For m=5 there are at most five characters. For m=4 there are at most
+two additional order-two coordinates, so b<=3+2=5.
+
+Using the inherited low-charge lattice input and the earlier rank-21
+restriction, a c=32 violation has b>=6 and no unimodular character
+components. Thus at c=32 its d=4 glue must be elementary.
+This does NOT prove L for elementary d=4, nor for d>=5.
+
+R7.5. EXACT COMPUTATIONAL SCOPE
+
+  7,518 rank multisets: every one has a lattice/glue existence witness.
+  43,230 multiset/image-rank pairs: distinct spanning labels supplied.
+  16 batches: b=21 down to b=6, with persistent checkpoints.
+  40 component templates: exact Grams, Smith forms and discriminant forms.
+  81,243 primitive-component checks via independent code puncturing.
+  292 elements for exact local discriminant Gauss-sum checks.
+  198 small-glue cases, independently regenerated without producer imports.
+  0 complete rank-21 actions constructed; 0 universal rank-multiset
+    exclusions are inferred from the D32+ witness family.
+
+Unresolved: all other annotated lattice realizations and their simultaneous
+square, commutator, faithfulness and type-zero conditions. The first open
+lattice rank is still 32. No claimed minimal case c=40 follows.

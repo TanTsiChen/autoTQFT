@@ -60,6 +60,36 @@ def main():
     assert patterns6["rank_multisets_with_at_least_six_characters"] == 7518
     assert patterns6["all_compatible_patterns_enumerated"] is False
     assert patterns6["first_open_lattice_rank"] == 32
+    round7 = json.loads((ROOT / "results/round7_verification.json").read_text())
+    assert round7["status"] == "passed"
+    assert round7["rank_multisets_with_verified_lattice_witnesses"] == 7518
+    assert round7["pattern_image_rank_pairs_verified"] == 43230
+    assert round7["component_templates_verified"] == 40
+    assert round7["primitive_component_checks"] == 81243
+    assert round7["local_discriminant_gauss_sum_elements"] == 292
+    assert round7["small_glue_cases_independently_enumerated"] == 198
+    assert round7["small_glue_deletion_survivors"] == 13
+    assert round7["non_elementary_d4_excluded_at_c32"] is True
+    assert round7["elementary_d4_excluded_at_c32"] is False
+    assert round7["rank32_settled"] is False and round7["all_realizations_classified"] is False
+    for name, digest in round7["result_sha256"].items():
+        assert sha(ROOT / "results" / name) == digest, name
+    for name, digest in round7["certificate_sha256"].items():
+        assert sha(ROOT / name) == digest, name
+    round8 = json.loads((ROOT / "results/round8_verification.json").read_text())
+    assert round8["status"] == "passed"
+    assert round8["bilinear_types"] == 7 and round8["representative_cases"] == 266
+    assert round8["labelled_cases_covered"] == 1074339
+    assert round8["linear_contradictions_checked"] == 416
+    assert round8["elementary_d4_excluded_at_c32"] is True
+    assert round8["shift_space_models"] == 19
+    assert round8["square_compatible_fixed_characters_checked"] == 472
+    assert round8["toral_orbit_vertices_without_elementary_glue"] == 270
+    assert round8["d5_triple_and_radical_assignment_checked"] is True
+    assert round8["d5_boundary_example_is_a_KILL"] is False
+    assert round8["rank32_settled"] is False and round8["rank32_remaining_glue"] == "d >= 5"
+    for name, digest in round8["result_sha256"].items():
+        assert sha(ROOT / "results" / name) == digest, name
     for name, digest in round5["result_sha256"].items():
         assert sha(ROOT / "results" / name) == digest, name
     round5_inputs = json.loads((ROOT / "results/round5_inputs.json").read_text())
@@ -95,13 +125,15 @@ def main():
     pending = [line for line in (ROOT / "TODO.md").read_text().splitlines() if "[ ]" in line]
     assert pending == [
         "- [ ] Resolve Statement L uniformly for all d, or construct and exactly verify a strict counterexample with 8r > 5c.",
-        "- [ ] Settle c=32 by a complete exclusion or a fully verified KILL; only then raise the first open rank to 40."]
+        "- [ ] Settle c=32 by a complete exclusion or a fully verified KILL; only then raise the first open rank to 40.",
+        "- [ ] Decide every remaining rank-32 pattern, or construct a complete counterexample and verify every involution twice."]
     scripts = sorted((ROOT / "scripts").glob("*.py"))
     for script in scripts:
         compile(script.read_text(), str(script), "exec")
     files = [tex, pdf, ROOT / "MAXIMAL_TORAL_BRIDGE.txt", ROOT / "ROUND3_LEAN_STATEMENTS.txt",
              ROOT / "ROUND4_LEAN_STATEMENTS.txt", ROOT / "ROUND5_LEAN_STATEMENTS.txt",
-             ROOT / "ROUND6_LEAN_STATEMENTS.txt", ROOT / "final_message.md",
+             ROOT / "ROUND6_LEAN_STATEMENTS.txt", ROOT / "ROUND7_LEAN_STATEMENTS.txt",
+             ROOT / "ROUND8_LEAN_STATEMENTS.txt", ROOT / "final_message.md",
              ROOT / "REPRODUCE.txt", ROOT / "TODO.md"]
     result = {"status": "passed", "python": sys.executable,
               "final_message_characters": len(message), "pdf_pages": len(reader.pages),
@@ -116,11 +148,18 @@ def main():
               "round6_checks": "passed; all RM(2,5) sign subgroups by a finite algebra proof, 63 exceptions, 16 neighbours, 125 catalogue images",
               "round6_proved_range": "full quadratic-sign image family on BW32; not all O(BW32) or rank-32 lattices",
               "round6_rank_multisets_overenumerated": 7518,
+              "round7_checks": "passed; 7518 lattice/glue witnesses, 43230 labelled image pairs, 198 small-glue cases",
+              "round7_proved_range": "all rank-multiset lattice existence; non-elementary d=4 excluded at c=32",
+              "round7_all_lattice_realizations_classified": False,
+              "round8_checks": "passed; 1074339 bilinear/image cases, 266 representatives, 416 XOR contradictions, 19 shift models",
+              "round8_proved_range": "d<=4, retaining inherited low-charge lattice inputs and the finite certificate",
+              "round8_remaining_glue_at_c32": "d>=5, elementary or non-elementary",
+              "round8_transport_obstruction": "all 270 rank-32 equality-family toral vertices have non-elementary glue",
               "rank32_settled": False,
               "first_open_lattice_rank": 32,
               "low_charge_theorems_independently_rerun": False,
               "unresolved_user_goal_items": len(pending),
-              "outcome": "universal L and rank 32 open; no KILL; full BW32 quadratic-sign image family excluded",
+              "outcome": "rank 32 open; no KILL; all d<=4 excluded; elementary and non-elementary d>=5 remain",
               "deliverable_sha256": {str(p.relative_to(ROOT)): sha(p) for p in files},
               "scripts_sha256": {str(p.relative_to(ROOT)): sha(p) for p in scripts}}
     (ROOT / "results/delivery.json").write_text(json.dumps(result, indent=2) + "\n")

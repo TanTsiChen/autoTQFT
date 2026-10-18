@@ -36,3 +36,16 @@
 - [x] Extend exact rank-32 image and neighbour checks, recording precise coverage and independently checking certificates.
 - [ ] Settle c=32 by a complete exclusion or a fully verified KILL; only then raise the first open rank to 40.
 - [x] Update round-six report and reproduction documentation and verify the changed computations and rendering in instrMCPdev.
+- [x] Start round seven, audit the 7,518 unlabelled rank multisets, and refresh final_message.md early.
+- [x] Construct and independently verify lattice/glue witnesses for all 7,518 multisets and all 43,230 possible pattern/image-rank pairs, in descending image rank.
+- [x] Exclude rank-21 actions on every constructed D32+ witness using the inherited full semispin theorem and independently checked numerical cases.
+- [x] Derive and certify the descending-batch discriminant witnesses and their full semispin lift exclusion, without claiming all realizations were classified.
+- [x] Prove and independently audit the non-elementary d=4 obstruction, leaving elementary d=4 and d>=5 unresolved at c=32.
+- [ ] Decide every remaining rank-32 pattern, or construct a complete counterexample and verify every involution twice.
+- [x] Update round-seven report and reproduction documentation, run exact verification in instrMCPdev, and inspect the rebuilt report.
+- [x] Start round eight, read the inherited rank-32 boundary, and refresh final_message.md early.
+- [x] Audit elementary discriminant invariants and derive the exact characterwise shift constraints.
+- [x] Exclude elementary d=4 via the radical phase bound, independently verify all 416 linear contradictions, and extend the proved range to d<=4.
+- [x] Investigate higher elementary glue with the new necessary bounds; the unrestricted d>=5 cases remain unresolved.
+- [x] Refute unconditional reduction of d>=5 to elementary glue by toral transport; strict-violation-only and Cartan-changing reductions remain unresolved.
+- [x] Update the round-eight report, reproduction documentation, and status; verify all new certificates in instrMCPdev and inspect the rebuilt report.

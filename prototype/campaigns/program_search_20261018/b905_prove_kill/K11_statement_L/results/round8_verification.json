@@ -1,0 +1,142 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "method": "independent least-pivot RREF, explicit subspace sets, orbit partitions, and XOR certificates; no producer import",
+  "rref_four_spaces_checked_per_bilinear_type": 200787,
+  "bilinear_types": 7,
+  "representative_cases": 266,
+  "labelled_cases_covered": 1074339,
+  "linear_contradictions_checked": 416,
+  "nonzero_fixed_glue_survivors": 0,
+  "elementary_d4_excluded_at_c32": true,
+  "proved_glue_range_with_inherited_low_charge_inputs": "d <= 4",
+  "toral_orbit_vertices_without_elementary_glue": 270,
+  "rank32_order_four_factor_histogram": {
+    "1": 2,
+    "2": 28,
+    "3": 112,
+    "4": 128
+  },
+  "shift_space_models": 19,
+  "square_compatible_fixed_characters_checked": 472,
+  "d5_triple_and_radical_assignment_checked": true,
+  "d5_boundary_example_is_a_KILL": false,
+  "rank32_settled": false,
+  "rank32_remaining_glue": "d >= 5",
+  "KILL": false,
+  "configurations": [
+    {
+      "lengths": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "alternating_blocks": [],
+      "glues": 135,
+      "orbit_representatives": 146,
+      "labelled_cases": 1051515
+    },
+    {
+      "lengths": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "alternating_blocks": [],
+      "glues": 120,
+      "orbit_representatives": 59,
+      "labelled_cases": 12840
+    },
+    {
+      "lengths": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "alternating_blocks": [
+        0
+      ],
+      "glues": 90,
+      "orbit_representatives": 35,
+      "labelled_cases": 9630
+    },
+    {
+      "lengths": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "alternating_blocks": [],
+      "glues": 90,
+      "orbit_representatives": 2,
+      "labelled_cases": 90
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "alternating_blocks": [],
+      "glues": 108,
+      "orbit_representatives": 8,
+      "labelled_cases": 108
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "alternating_blocks": [
+        0
+      ],
+      "glues": 84,
+      "orbit_representatives": 5,
+      "labelled_cases": 84
+    },
+    {
+      "lengths": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "alternating_blocks": [
+        0,
+        1
+      ],
+      "glues": 72,
+      "orbit_representatives": 11,
+      "labelled_cases": 72
+    }
+  ],
+  "result_sha256": {
+    "round8_elementary.json": "5ab5de6f550c48388b92bf49ba5769cafbfa499d349268d9389695bc78276b2a",
+    "round4_toral_orbit.json": "bc31ad7054cc27ea6e40ad822c65e1c1847fe95149d8735be7c30be0b53c0153"
+  }
+}

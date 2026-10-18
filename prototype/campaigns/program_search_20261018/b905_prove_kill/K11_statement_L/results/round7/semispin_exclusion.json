@@ -1,0 +1,125 @@
+{
+  "theorem_dependency": "inputs/K10_REPORT.tex: full HSpin theorem and Statement S",
+  "center_containing_rank_upper": 20,
+  "center_omitting_cases": [
+    {
+      "s": 0,
+      "epsilon": 0,
+      "irreducible_dimension": 1,
+      "code_length": 64,
+      "code_dimension_upper": 20,
+      "code_bound": "triply even: 16 dim(C) <= 5 length (inherited Liu bound)",
+      "rank_upper": 19
+    },
+    {
+      "s": 1,
+      "epsilon": 0,
+      "irreducible_dimension": 2,
+      "code_length": 32,
+      "code_dimension_upper": 16,
+      "code_bound": "doubly even self-orthogonal",
+      "rank_upper": 17
+    },
+    {
+      "s": 2,
+      "epsilon": 0,
+      "irreducible_dimension": 4,
+      "code_length": 16,
+      "code_dimension_upper": 15,
+      "code_bound": "even-weight code",
+      "rank_upper": 18
+    },
+    {
+      "s": 3,
+      "epsilon": 0,
+      "irreducible_dimension": 8,
+      "code_length": 8,
+      "code_dimension_upper": 8,
+      "code_bound": "ambient dimension",
+      "rank_upper": 13
+    },
+    {
+      "s": 4,
+      "epsilon": 0,
+      "irreducible_dimension": 16,
+      "code_length": 4,
+      "code_dimension_upper": 4,
+      "code_bound": "ambient dimension",
+      "rank_upper": 11
+    },
+    {
+      "s": 5,
+      "epsilon": 0,
+      "irreducible_dimension": 32,
+      "code_length": 2,
+      "code_dimension_upper": 2,
+      "code_bound": "ambient dimension",
+      "rank_upper": 11
+    },
+    {
+      "s": 6,
+      "epsilon": 0,
+      "irreducible_dimension": 64,
+      "code_length": 1,
+      "code_dimension_upper": 1,
+      "code_bound": "ambient dimension",
+      "rank_upper": 12
+    },
+    {
+      "s": 0,
+      "epsilon": 1,
+      "irreducible_dimension": 2,
+      "code_length": 32,
+      "code_dimension_upper": 16,
+      "code_bound": "doubly even self-orthogonal",
+      "rank_upper": 16
+    },
+    {
+      "s": 1,
+      "epsilon": 1,
+      "irreducible_dimension": 4,
+      "code_length": 16,
+      "code_dimension_upper": 15,
+      "code_bound": "even-weight code",
+      "rank_upper": 17
+    },
+    {
+      "s": 2,
+      "epsilon": 1,
+      "irreducible_dimension": 8,
+      "code_length": 8,
+      "code_dimension_upper": 8,
+      "code_bound": "ambient dimension",
+      "rank_upper": 12
+    },
+    {
+      "s": 3,
+      "epsilon": 1,
+      "irreducible_dimension": 16,
+      "code_length": 4,
+      "code_dimension_upper": 4,
+      "code_bound": "ambient dimension",
+      "rank_upper": 10
+    },
+    {
+      "s": 4,
+      "epsilon": 1,
+      "irreducible_dimension": 32,
+      "code_length": 2,
+      "code_dimension_upper": 2,
+      "code_bound": "ambient dimension",
+      "rank_upper": 10
+    },
+    {
+      "s": 5,
+      "epsilon": 1,
+      "irreducible_dimension": 64,
+      "code_length": 1,
+      "code_dimension_upper": 1,
+      "code_bound": "ambient dimension",
+      "rank_upper": 11
+    }
+  ],
+  "rank_21_possible_on_D32plus": false,
+  "scope": "all full actions on this witness lattice, NOT all realizations of a rank pattern"
+}

@@ -41,14 +41,14 @@ def sign_section_ranks(G, gens):
     C = np.array([[int(G[i,j])%2 if i>j else int(G[i,i]/2)%2 if i==j else 0
                    for j in range(n)] for i in range(n)], dtype=np.int64)
     matrices = [np.array(S.tolist(),dtype=np.int64)%2 for S in gens]
-    fs = [np.triu((C-S.T@C@S)%2,1) for S in matrices]
+    fs = [np.triu((C-S.T @ C @ S)%2,1) for S in matrices]
     dc = [f2_rows(((S-np.eye(n,dtype=np.int64))%2).T.tolist()) for S in matrices]
     equations = []
     for i,S in enumerate(matrices):
-        sq = np.sum(S*(fs[i]@S),axis=0)%2
+        sq = np.sum(S*(fs[i] @ S),axis=0)%2
         equations.extend((dc[i][j]<<(i*n),int(sq[j])) for j in range(n))
         for h,T in enumerate(matrices[:i]):
-            rhs = (np.sum(T*(fs[i]@T),axis=0)+np.sum(S*(fs[h]@S),axis=0))%2
+            rhs = (np.sum(T*(fs[i] @ T),axis=0)+np.sum(S*(fs[h] @ S),axis=0))%2
             equations.extend(((dc[h][j]<<(i*n))^(dc[i][j]<<(h*n)),int(rhs[j]))
                              for j in range(n))
     rank = len(binary_basis(row for row,_ in equations))

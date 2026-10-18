@@ -192,7 +192,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     d ≥ 7t.
   - **Remaining gap.** A minimal counterexample to L must have **c = 32, r ≥ 21, d ≥ 4 and no
     unimodular character summands**. K11 round 6 proved r ≤ 20 for every subgroup of the
-    RM(2,5) sign group on BW32. 7,518 candidate rank multisets remain unclassified. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    RM(2,5) sign group on BW32. Rounds 7–8 proved L at c = 32 for glue rank d ≤ 4: non-elementary d = 4 by a 198-case
+    audit, and elementary d = 4 by 416 independently verified contradictions covering 1,074,339
+    cases. **Open: c = 32 with d ≥ 5.** Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

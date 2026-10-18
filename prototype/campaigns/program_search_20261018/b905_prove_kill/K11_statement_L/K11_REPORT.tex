@@ -63,8 +63,21 @@ all possible exceptions to 63 actual lattice images and excludes them.
 A rank-32 equality action shows why the shift terms cannot be replaced
 by unshifted triply-even weights. Additional exact checks cover 16
 selected neighbours and 125 sampled images on the 15 Koch--Venkov
-models. These results do not exhaust rank-32 lattices or their actions;
-the first open rank remains 32, and L is not closed.
+models. Round seven constructs and independently verifies integral
+discriminant-glue witnesses for all 7,518 necessary rank multisets and
+all 43,230 possible multiset/image-rank pairs. Every one is realizable
+on $D_{32}^+$, whose complete actions are already bounded by the
+semispin theorem. Thus none of the multisets can be discarded by
+lattice/glue existence alone. A new signed-glue theorem excludes
+non-elementary glue with four generators at a rank-32 counterexample.
+Round eight proves a phase-sensitive radical bound for elementary
+glue. An independent finite certificate excludes elementary
+four-generated glue as well, extending the proved range to $d\le4$.
+Its 266 symmetry representatives cover 1,074,339 bilinear/image cases,
+with 416 explicit linear contradictions. The remaining rank-32 cases
+have $d\ge5$. Unconditional toral reduction to elementary glue is
+false even at rank 32. Other realizations and their phases are not
+exhausted; the first open rank remains 32, and L is not closed.
 \end{abstract}
 
 \section{Exact problem and notation}
@@ -1791,6 +1804,575 @@ including their actual integral glue and simultaneous lift phases.
 Individual type-zero lifts, eigenspace ranks, or a sample of neighbours
 do not supply that missing compatibility theorem.
 
+\section{Round seven: discriminant-glue feasibility}\label{roundseven}
+This round treats the inherited rank multisets as existence questions,
+and keeps lattice existence separate from complete action existence.
+The 7,518 entries do not specify character labels or discriminant forms.
+After the rank-21 restriction the image ranks to consider are
+$6\le b\le\min(h,21)$, where $h$ is the number of parts.
+There are 43,230 such multiset/image-rank pairs. All admit the lattice
+and glue data in the following theorem. None of the rank multisets is
+therefore excluded merely by nonexistence of those data.
+
+\subsection{Every rank multiset has compatible integral glue}
+\begin{theorem}[Existence for all 7,518 rank multisets]\label{allpatternsexist}
+Let $n_1\le\cdots\le n_h$ be positive integers with sum 32 and $h\ge6$.
+For every $6\le b\le\min(h,21)$ there is an elementary isometry group
+$B$ of rank $b$ on $D_{32}^+$ whose distinct simultaneous character
+spaces have these dimensions. Its primitive character lattices are
+nonunimodular and have elementary discriminant groups. Its glue is
+elementary of generator rank $4\le d\le16$. The lattice has no proper
+unimodular summand. This is a theorem about lattice actions, and does
+not assert compatible type-zero lifts of rank 21.
+\end{theorem}
+\begin{proof}
+In standard Euclidean coordinates take the orthogonal norm-two roots
+\[
+ \alpha_{2j}=e_{2j}+e_{2j+1},\qquad
+ \alpha_{2j+1}=e_{2j}-e_{2j+1}\quad(0\le j<16).
+\]
+Write $p_j$ for the binary word supported on the pair $2j,2j+1$, and
+$v$ for the word supported on all even coordinates. The code
+\[
+ C=\langle p_0+p_j\ (1\le j<16),\ v\rangle\subset\F^{32}
+\]
+has dimension 16 and is doubly even and self-dual. Its first coset
+consists of even unions of pairs; its other coset consists of one
+coordinate from each pair, of weight 16. Thus
+\[
+ L=\{\tfrac12\sum_j z_j\alpha_j:z\in\Z^{32},\ \bar z\in C\}
+\]
+is even unimodular and equals $D_{32}^+$. Every individual root
+reflection preserves it, since signs do not change $\bar z$.
+
+Divide the ordered roots into consecutive blocks of sizes $n_i$.
+Let $f_i$ count complete root-pairs in block $i$, and let $s_i$ count
+its unpaired roots. Then $n_i=2f_i+s_i$, with $s_i\le2$.
+Since $n_i\le27$, no block meets every one of the 16 root-pairs.
+Consequently the subcode $C_i$ supported on that block contains no
+word of the second coset, and
+\[
+ \ell_i=\dim C_i=\max(f_i-1,0),\qquad
+ L_i\simeq D_{2f_i}\perp A_1^{s_i}\quad(f_i>0).
+\]
+For $f_i=0$ the lattice is just $A_1^{s_i}$; $D_2=A_1^2$ is allowed.
+These are the full intersections with the block spaces, by the
+description of $C_i$. In particular the character lattices are primitive.
+Their discriminant forms have the concrete descriptions
+\[
+ D_i=C_i^\perp/C_i,\qquad q_i(\bar z)=\wt(z)/4\pmod\Z,
+ \qquad b_i(\bar z,\bar w)=|\operatorname{supp}z\cap
+ \operatorname{supp}w|/2\pmod\Z.
+\]
+They have dimensions
+$a_i=n_i-2\ell_i=s_i+2\mathbf1_{f_i>0}>0$ over $\F$.
+The glue is
+\[
+ H=C/\bigoplus_iC_i\ \subset\ \bigoplus_iD_i,
+ \qquad d=16-\sum_i\ell_i,\qquad \sum_i a_i=2d.
+\]
+Double evenness and self-orthogonality of $C$ prove $q|_H=0$.
+The order identity $|H|^2=\prod_i|D_i|$ makes $H$ maximal isotropic.
+Its intersection with each single discriminant coordinate is zero,
+because a supported codeword is in $C_i$. This is precisely the
+isotropic-overlattice construction of discriminant-form gluing
+\cite{Nikulin}, here with all finite forms displayed explicitly.
+
+Let $q$ be the number of root-pairs split between different blocks,
+and $j$ the number of blocks containing a complete pair. Then
+$d=q+j$. A block without a complete pair uses at least one of the
+$2q$ split endpoints, so $h\le2q+j$. If $j>0$, this gives
+$6\le h\le2d-1$, hence $d\ge4$. If $j=0$, then $q=d=16$.
+The upper bound $d\le16$ is immediate.
+
+Choose $h$ distinct nonzero characters in $\F^b$ spanning that space:
+take its $b$ coordinate vectors first and any other distinct nonzero
+vectors afterwards. There are enough, since $h\le32<2^b$.
+Act on each block by its character sign. This is a faithful rank-$b$
+subgroup of the root-reflection sign group, with exactly the stated
+character spaces. The signs act trivially on every elementary $D_i$,
+so preserve $H$. Finally the full-rank root system $D_{32}$ is connected.
+In a decomposition into even integral orthogonal summands each norm-two
+root belongs wholly to one summand; connectivity then places all roots
+in that summand. Thus no proper unimodular summand can split off.
+\end{proof}
+
+The construction was processed in descending image rank, with one
+certificate for each multiset and labelled characters for each pair:
+\begin{center}
+\begin{tabular}{c|rrrrrrrr}
+$b$&21&20&19&18&17&16&15&14\\\hline
+pairs&195&272&373&508&684&915&1210&1588\\[2pt]
+$b$&13&12&11&10&9&8&7&6\\\hline
+pairs&2059&2641&3336&4143&5030&5949&6809&7518
+\end{tabular}
+\end{center}
+The script \path{scripts/round7_glue.py} saves the common Gram matrix,
+all 32 integral root reflections, 40 component templates, the 7,518
+maximal isotropic subgroups, and all 16 batches in \path{results/round7/}.
+The exact glue-rank histogram, in increasing $d=4,\ldots,16$, is
+\[
+ 9,83,316,659,943,1129,1099,1044,787,674,368,305,102.
+\]
+The independent \path{scripts/verify_round7.py} imports no producer
+functions. It checks all 81,243 primitive character components by
+puncturing the global code, checks each finite glue and its projections,
+and verifies the 40 discriminant Gauss sums using 292 explicitly
+enumerated elements and Gaussian-integer arithmetic. It also verifies
+the full $D_{32}$ root diagram and every distinct spanning character list.
+
+\subsection{Lift exclusion for the constructed witnesses, and its scope}
+K10's full semispin theorem applies to every elementary action on
+$V_{D_{32}^+}$, with arbitrary phases and toral kernels. In its notation
+$N=64$. Center-containing groups give a triply-even length-64 code,
+so $r\le20$. For center-omitting groups the 13 possible pairs
+$(s,\varepsilon)$ with $2^{s+\varepsilon}\mid64$ give
+\[
+ r=2s+\varepsilon+\dim D-1\le19.
+\]
+The code-dimension estimates and every one of these numerical cases
+are saved and independently checked. Thus no phase assignment or
+toral kernel of dimension $21-b$ completes any of our witnesses to a
+rank-21 type-zero action. This uses the identified inherited full-group
+theorem, rather than a purported enumeration of their phase variables.
+
+Crucially, Theorem~\ref{allpatternsexist} is existential. Excluding the
+displayed $D_{32}^+$ realization does not exclude another even unimodular
+lattice, a different discriminant form or glue, or different character
+labels with the same ranks. All 7,518 multisets still need that universal
+action analysis. The certificates expressly set
+\texttt{all\_realizations\_classified=false}.
+
+\subsection{A new obstruction for non-elementary four-generated glue}
+\begin{lemma}[Four eigen-generators with redundant character groups]\label{fourgluegroup}
+Use the finite-group hypotheses of Lemma~\ref{smallgenerators}, with
+$\dim T/2T=4$ and $2T\ne0$. Then
+\[
+ T\simeq\Z/4\oplus(\Z/2)^3.
+\]
+\end{lemma}
+\begin{proof}
+Choose four eigen-generators $x_i$ lifting a basis of $T/2T$, with
+characters $\alpha_i$.
+If they use at most two distinct character groups, the separating-sign
+and deletion argument in Lemma~\ref{smallgenerators} gives $2T=0$.
+For three distinct groups, twist by one character; the generator
+characters become $(0,0,p,q)$, with $p,q$ independent.
+For four distinct groups they become either $(0,p,q,p+q)$ or
+$(0,p,q,r)$, with $p,q,r$ independent in the last case.
+
+First prove $4T=0$, before making any binary reduction.
+In the first two cases the character plane has four elements.
+Any character outside it has an order-two eigensubgroup, by a sign
+separating it from the plane. A two-factor character projector,
+without its denominator four, annihilates every other eigensubgroup.
+Deletion therefore makes that operator zero on $T$, and its value on
+the selected eigensubgroup is multiplication by four.
+
+In the last case choose operators changing the sign of just $x_2$,
+just $x_3$, and just $x_4$, respectively. For
+$z=\sum a_i x_i$ put $y_i=2a_i x_i$. For a character other than zero,
+the eigenvalue equations imply $y_1=0$, or
+$y_1=y_i=y_j$ for two distinct $i,j\in\{2,3,4\}$, or
+$y_2=y_3=y_4=u$ and $y_1=-2u$.
+An intersection of two different sign eigensubgroups has exponent two.
+Thus in every case $2y_1=0$. A character outside the affine cube has
+order-two elements fixed by all three operators, giving $y_i=0$ for
+every $i$. Deleting the zero-character subgroup must still generate
+the first coordinate of $T/2T$. Some such $z$ has $a_1$ odd, so
+$4x_1=0$. Twisting by each of the four vertex characters proves the
+same for every $x_i$. This proves $4T=0$ in all cases.
+
+Now put $u_i=2x_i\in2T$, an elementary group, and write $v_i$ for
+the head coordinates of an element. Its eigenvalue equations are
+\[
+ \sum_{i:\,\alpha_i(\sigma)\ne\chi(\sigma)}v_i u_i=0
+ \quad\hbox{for every }\sigma.
+\]
+For the plane and tetrahedron patterns, deletion at any coordinate
+with $u_i\ne0$ requires two further $u_j$ equal to this nonzero value.
+Indeed in the plane an eigensubgroup equates the three $v_j u_j$
+off its own vertex; in the tetrahedron the nonvertex equations equate
+the three on one face. Outside the affine span the plane equations
+equate all four products, and the tetrahedron equations make them zero.
+Among four vectors, therefore, every nonzero value must occur at least
+three times. All nonzero $u_i$ are equal.
+
+For $(0,0,p,q)$ the other head equations equate
+$v_1u_1+v_2u_2$, $v_3u_3$, and $v_4u_4$ when the character is $p+q$;
+for $p$ or $q$ the first expression is zero. If $u_3,u_4$ both vanish,
+deletion of the repeated character forces $u_1=u_2=0$ as well.
+Otherwise deletion of the two singleton characters forces
+$u_3=u_4=w\ne0$. Deleting the repeated character requires its two
+head coordinates to be generated by vectors with
+$v_1u_1+v_2u_2\in\langle w\rangle$, so
+$u_1,u_2\in\langle w\rangle$. Again $\dim2T=1$.
+The asserted group structure follows from $\dim T/2T=4$.
+\end{proof}
+
+\begin{corollary}[Excluding non-elementary $d=4$ violations at rank 32]\label{fourglueexclude}
+If the character glue has generator rank four, is non-elementary,
+and no character lattice is unimodular, then $b\le5$.
+Consequently a rank-32 violation with $d=4$ must have
+$H\simeq(\Z/2)^4$.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{fourgluegroup} applied to the dual glue gives $g=5$, so
+$\sum_i\log_2|D_i|=10$. Let $m$ count discriminant groups of
+exponent four. Each corresponding character must lie in the affine
+span of the other such characters: otherwise a separating sign acts
+as one scalar on every remaining eigensubgroup (including all the
+order-two ones), hence on $T$ by deletion, but with the opposite
+scalar on an element of order four. Thus $m\ge4$; if $m=4$, its
+characters form an affine plane and sum to zero.
+
+Each such group costs at least two in the displayed sum, so $m\le5$.
+If $m=5$, there are at most five nontrivial discriminant coordinates,
+hence $b\le5$. If $m=4$, at most two further coordinates occur.
+The four plane characters span at most three dimensions, hence again
+$b\le3+2=5$. There are no other characters, since unimodular
+components were excluded. At rank 32 a violation has $b\ge6$ and
+has no unimodular character component, proving the last assertion.
+\end{proof}
+
+An exhaustive finite audit supplements the proof. After $4T=0$ is
+proved, the relation space among the four $u_i$ is a proper subspace
+of $\F^4$. There are 66 such subspaces for each of the three character
+patterns, giving 198 cases. The producer
+\path{scripts/round7_small_glue.py} computes the full possible heads
+of every eigensubgroup, including characters outside the affine span.
+Deletion fails in 185 cases, with an explicit annihilating functional
+saved for each failure. All 13 survivors have $\dim2T=1$.
+The independent verifier grows all 67 subspaces as sets, then checks
+every equation by membership instead of reusing row reduction.
+This audit does not claim to exclude elementary four-generated glue.
+
+The residual rank-32 problem therefore has either elementary $d=4$
+or $d\ge5$, together with all the earlier restrictions. Neither its
+positive lattice realizations nor its simultaneous lift data have
+been exhausted. Rank 32 remains open; a move of the first open rank
+to 40 would still be unjustified.
+
+\section{Round eight: elementary discriminants and transport}\label{roundeight}
+This round closes elementary $d=4$ and hence the full $d\le4$ range.
+It does not close all elementary glue or the unrestricted rank-32
+problem. For elementary glue $H=L/L'\simeq\F^d$, the
+surjections in Lemma~\ref{deletecoordinate} imply
+\[
+ D(L_\chi)\simeq\F^{a_\chi},\qquad
+ \sum_\chi a_\chi=2d,\qquad
+ a_\chi\le\min(d,\rk L_\chi,c-\rk L_\chi).
+\]
+The last inequality uses the primitive embedding in the unimodular
+lattice and its orthogonal complement.  The invariant
+$\epsilon_\chi\in\{0,1\}$ records whether every vector of
+$L_\chi^*$ has integral norm; it is Nikulin's discriminant parity,
+not the toral defect $\delta=c/2-k$.
+The uniqueness theorem for indefinite even 2-elementary lattices
+must not be applied to these positive-definite components.  The
+invariants constrain finite forms and genera, but are not an
+isometry classification of the positive lattices or of their lifts.
+For example $A_1\perp E_8^2$ and $A_1\perp D_{16}^+$ both have
+$(n,a,\epsilon)=(17,1,1)$ and different root systems.
+The finite quadratic form $q_\chi(y)=y^2/2\pmod\Z$ must have
+Brown invariant $n_\chi\pmod8$. Also $n_\chi-a_\chi$ is even;
+when $\epsilon_\chi=0$, both $a_\chi$ and $n_\chi$ are even and
+$n_\chi\equiv0\pmod4$. These are necessary conditions, not a
+positive-definite existence theorem.
+
+\subsection{Exact fixed-character and shift constraints}
+Let $P\subseteq\{\chi\}$ be the characters fixed by a given
+$\sigma\in B$, and put $H_P=H\cap\bigoplus_{\chi\in P}D(L_\chi)$.
+Its full saturated fixed lattice is the overlattice
+\[
+ M_P=\left(\bigoplus_{\chi\in P}L_\chi\right)_{H_P},\qquad
+ D(M_P)=H_P^\perp/H_P,\quad
+ a_P=\sum_{\chi\in P}a_\chi-2\dim H_P.
+\]
+Here orthogonality is inside the discriminant group of the indicated
+character sum. Thus the fixed lattice, its parity, and its shifts
+depend on the actual shortened glue, not just the separate triples.
+
+\begin{lemma}[The affine quadratic space of square-compatible shifts]\label{shiftspace}
+Let $M$ be positive even and 2-elementary, of rank $n$ and
+discriminant length $a$. There is a unique class
+$\kappa\in M^*/M$ characterized by
+\[
+ (\kappa,p)+p^2\in\Z\qquad(p\in M^*).
+\]
+For a fixed-character vector $w=G_M^{-1}b$ of an order-two lift
+whose fixed lattice is $M$, the square law requires $w\in\kappa+M$.
+Modulo $2M^*$, these candidates form a torsor for
+$W=M/2M^*$ of dimension $n-a$. On this torsor the type function is
+\[
+ Q_M(w)=\frac{2w^2-n}{4}\pmod2.
+\]
+It is well defined and affine quadratic, with nondegenerate polar
+form induced by $(x,y)\pmod2$ on $W$. Its Gauss sum is
+$2^{(n-a)/2}$. Consequently it has one zero when $n=a$, and
+$2^{n-a-1}+2^{(n-a)/2-1}$ zeros otherwise. After choosing any zero
+as origin it is a hyperbolic quadratic form.
+\end{lemma}
+\begin{proof}
+The map $p\mapsto-p^2\pmod\Z$ is linear on $M^*/M$, since
+$2(M^*,M^*)\subset\Z$; the nonsingular discriminant pairing
+represents it by the unique $\kappa$. The square identity in
+Lemma~\ref{mixedproof}, with $s=w/2$, is exactly the displayed
+condition. Adding $2p$ to $w$ changes $w^2/2$ by
+$2(w,p)+2p^2\in2\Z$, so $Q_M$ is well defined once its integrality
+is established. The radical of $(\ ,\ )\pmod2$ on $M/2M$ is
+$2M^*/2M$; quotienting gives the stated nondegenerate polar form.
+
+For the integrality and sign, apply the signature Gauss sum formula
+to the lattice $M(2)$. Its discriminant is $M^*/2M$ with quadratic
+value $y^2/4$. Decompose its sum into cosets $y\in t+M$.
+Translation by $2p$, $p\in M^*$, cancels every coset except
+$t=\kappa$; its multiplier is
+$\exp(2\pi i((t,p)+p^2))$. The surviving sum therefore gives
+\[
+ \sum_{x\in M/2M^*}
+  \exp\left(\pi i\left((\kappa+x)^2/2-n/4\right)\right)
+  =2^{(n-a)/2}.
+\]
+All terms have the same phase up to sign because
+$(\kappa,x)+x^2/2\in\Z$. The nonzero real right side forces that
+phase to be a sign, proving integrality of $Q_M$ and its positive
+Gauss sum. The usual count for a nondegenerate binary quadratic
+form proves the last statements.
+\end{proof}
+Since $c\equiv0\pmod8$, Statement L's exact congruence is precisely
+$Q_{M_P}(w)=0$. For a toral translate it becomes
+\[
+ Q_{M_P}(w+\pi_\sigma v)-Q_{M_P}(w)
+ =(w,\pi_\sigma v)+(\pi_\sigma v)^2/2=0\pmod2.
+\]
+These conditions retain the shift bits. Choosing a zero independently
+for every $\sigma$ does not certify simultaneous squares or commutators.
+Also the toral space is contained in $(L/2L)^B$, not in the reduction
+of the rational fixed lattice $L^B$. The rank-32 equality example of
+round six has $-1\in B$, hence $L^B=0$, but $\dim K=12$.
+
+\subsection{A radical bound retaining the character phases}
+Write $J=L'$, $D_0=J^*/J=\bigoplus_iD_i$, and identify each
+$D_i$ with a binary space of dimension $a_i$. Define its linear norm
+parity functional
+\[
+ p_i(y_i)=2y_i^2\pmod2,\qquad p=\sum_i p_i\in D_0^*.
+\]
+It is zero exactly when $\epsilon_i=0$. Let $x_i:B\to\F$ be the
+distinct character sign bits, and let $X_b$ denote the coordinate
+mask that retains blocks with $x_i(b)=1$. Define
+\[
+ H_B=\{h\in H:X_bh\in H\text{ for every }b\in B\},\qquad
+ H^\circ=\{f\in D_0^*:f|_H=0\}.
+\]
+
+\begin{proposition}[Elementary-glue radical phase bound]\label{radicalphase}
+For every complete action of L with elementary glue there are linear
+maps $t_i:B\to D_i^*$ such that, writing $t_b=\sum_i t_i(b)$,
+\[
+ q_b=(1+X_b)t_b+X_bp\in H^\circ.
+\]
+Put $Z=\Span\{p,q_b:b\in B\}\subset H^\circ$. Then
+\[
+ \boxed{\quad k\le c/2-\dim Z+\dim H_B,\qquad
+ r\le b+c/2-\dim Z+\dim H_B.\quad}
+\]
+For a basis $b_j$ of $B$, requiring $Z\subseteq Z_0$ is equivalent to
+the linear conditions
+\[
+ p\in Z_0,\quad (1+X_{b_j})t_{b_j}+X_{b_j}p\in Z_0,\quad
+ X_{b_j}t_{b_\ell}+X_{b_\ell}t_{b_j}\in Z_0\quad(j<\ell).
+\]
+Thus containment in a prescribed $Z_0$ is an exact binary linear
+test on the radical restrictions of the phases.
+\end{proposition}
+\begin{proof}
+Choose the lattice cocycle so that on $J$ it is the orthogonal
+product of the usual character-lattice cocycles. This is possible
+by a coboundary change on $J$, extended as a function to $L$.
+The sign action preserves that restricted cocycle. On every block
+flipped by some element, a torus conjugation makes one such lift's
+character trivial there. Commutation forces all remaining characters
+on that block to be signs. On a block fixed by all of $B$, the square
+law already forces signs. The normalizations extend from $J$ to $L$
+because characters into $\mathbb C^\times$ extend across finite-index
+inclusions. On a complement of $K$ the resulting phase bits are
+linear in $b$. Their values on $2y_i\in L_i$, $y_i\in L_i^*$,
+are the well-defined functionals $t_i(b)$ on $D_i$.
+
+For $u\in L$, with orthogonal components $u_i$, the square law on
+$(1+\sigma_b)u=2u_{\text{positive}}\in J$ gives
+\[
+ \sum_{i:x_i(b)=0}t_i(b)([u_i])
+ =\sum_{i:x_i(b)=1}p_i([u_i])\pmod2.
+\]
+This proves $q_b|_H=0$.
+Evenness of $L$ also gives $p|_H=0$. Polarizing $q_b$ proves the
+last displayed linear tests and shows that basis and pair tests
+cover all $b$.
+
+There are inclusions $2L\subset J\subset L$ and
+$2L\subset2J^*\subset J$. Set
+\[
+ F_0=J/2L,\qquad R=2J^*/2L\simeq D_0/H.
+\]
+Then $\dim F_0=c-d$, $\dim R=d$, and $R$ is the radical of the
+original alternating form on $F_0$. Thus $F_0/R$ is symplectic of
+dimension $c-2d$. Moreover
+$F=(L/2L)^B$ satisfies $F/F_0\simeq H_B$: a class represented by
+$x\in L$ is fixed modulo $2L$ exactly when every $X_bx$ lies in $L$.
+
+For a toral vector in $R$, write $v=2y$, $y\in J^*$. Its own
+type condition is $p([y])=0$. Its mixed type condition with a lift
+of $b$ is
+\[
+ \sum_{i:x_i(b)=0}\bigl(t_i(b)+p_i\bigr)([y_i])
+ =(p+q_b)([y])=0.
+\]
+These formulas follow from the preceding shift identity, since
+$\pi_bv=2y_{\text{positive}}\in J$.
+The perfect pairing of $D_0/H$ with $H^\circ$ implies
+$\dim(K\cap R)\le d-\dim Z$. The image of $K\cap F_0$ in
+$F_0/R$ is isotropic, so its dimension is at most $c/2-d$.
+Finally $\dim K/(K\cap F_0)\le\dim H_B$. Adding proves the bound.
+\end{proof}
+
+\subsection{Complete exclusion of elementary four-generated glue}
+
+At a rank-32 counterexample with elementary $d=4$, no character
+component is unimodular, and $b\ge6$.  Consequently $6\le h\le8$
+and the positive discriminant lengths have exactly these patterns:
+\[
+ (1^8),\quad(2,1^6),\quad(3,1^5),\quad(2,2,1^4).
+\]
+On a discriminant group use the nonsingular symmetric bilinear form
+$\lambda=2(\ ,\ )\pmod2$. In dimensions at most three its
+nonalternating type is the identity matrix; the only alternating
+possibility here has dimension two and matrix
+$\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$.
+Thus the displayed length patterns give exactly seven bilinear-block
+types. Every actual quadratic refinement is included in this
+overenumeration. Under the ordinary coordinate pairing, $p$ is the
+diagonal of $\lambda$ and $H^\circ$ is the ordinary annihilator of $H$.
+
+\begin{lemma}[Finite elementary-four certificate]\label{finitefour}
+For all seven types, all maximal $\lambda$-isotropic four-spaces
+$H$ with zero intersection with each single block, and all
+$6\le b\le h$ sign subspaces $B\le\F^h$ whose coordinate
+characters are distinct, one has $H_B=0$. Every system in
+Proposition~\ref{radicalphase} satisfies $\dim Z\ge b-4$.
+\end{lemma}
+\begin{proof}[Computer-assisted proof with explicit contradictions]
+The two scripts \path{scripts/round8_elementary.py} and
+\path{scripts/verify_round8.py} supply and independently verify the
+complete finite certificate \path{results/round8_elementary.json}.
+Before the single-block saturation test, each bilinear type has
+135 maximal isotropic four-spaces. This is also checked independently
+by enumerating all 200,787 four-spaces in $\F^8$ in reduced echelon form.
+The exact coverage after saturation is
+\begin{center}
+\begin{tabular}{llrrr}
+\toprule
+lengths&alternating two-blocks&glues&representatives&labelled cases\\
+\midrule
+$1^8$&none&135&146&1,051,515\\
+$2,1^6$&none&120&59&12,840\\
+$2,1^6$&one&90&35&9,630\\
+$3,1^5$&none&90&2&90\\
+$2,2,1^4$&none&108&8&108\\
+$2,2,1^4$&one&84&5&84\\
+$2,2,1^4$&two&72&11&72\\
+\bottomrule
+\end{tabular}
+\end{center}
+Image subspaces are enumerated through their relation spaces of
+dimension $h-b\le2$. Distinct character coordinates mean exactly
+that this relation space has no weight-two vector; a weight-one
+relation, corresponding to a trivial character, is allowed.
+Only permutations of equal block types are used to reduce the
+enumeration. Their disjoint orbits and stabilizer orbits on image
+subspaces are verified as explicit sets. They cover 1,074,339 labelled
+bilinear/image cases with 266 representatives. The verifier checks
+$H_B=0$ on every representative and all its image elements.
+
+If $\dim Z\le b-5$, it is contained in a $(b-5)$-space
+$Z_0\subset H^\circ$ containing the nonzero $p$.
+All such spaces are enumerated. There is one when $b=6$ and seven
+when $b=7$ or $8$. Each yields the explicit linear equations of
+Proposition~\ref{radicalphase} in the $8b$ unrestricted phase bits.
+All 416 systems have saved XOR combinations of equations equal to
+$0=1$. The verifier reconstructs those equations by exhaustive dual
+membership and checks the XOR directly, without importing the
+producer or trusting a second solver's verdict. This proves the lemma.
+\end{proof}
+
+\begin{theorem}[Statement L for glue generator rank at most four]\label{foursettled}
+Retaining the inherited charge-at-most-24 lattice theorems,
+Statement L holds whenever $d\le4$. In particular every rank-32
+counterexample has $d\ge5$.
+\end{theorem}
+\begin{proof}
+Choose a counterexample of smallest rank within $d\le4$.
+The preceding theorems give $d=4$, $c\ge32$, and no unimodular
+character component; peeling stays within this class because it
+replaces the glue by a quotient. Non-elementary $d=4$ gives $b\le5$
+by Corollary~\ref{fourglueexclude}, contradicting
+$b\ge c/8+\delta+1\ge6$.
+In the elementary case $b\le h\le8$, and the finite lemma applies.
+Proposition~\ref{radicalphase} gives
+\[
+ r\le b+c/2-(b-4)=c/2+4\le5c/8,
+\]
+again a contradiction. The last inequality uses $c\ge32$.
+\end{proof}
+
+\subsection{Why the higher-glue step remains necessary}
+The new radical bound is valid for every elementary glue, but the
+seven-type certificate only treats $d=4$. For example the triples
+\[
+ (1,1,1),\ (7,1,1),\ (4,2,0),\ (4,2,0),\ (8,2,0),\ (8,2,0)
+\]
+are realized by $A_1,E_7,D_4,D_4,D_8,D_8$. Glue the successive pairs
+diagonally. The resulting lattice is $E_8\perp E_8\perp D_{16}^+$,
+with $H\simeq\F^5$ and six independent character signs.
+In discriminant coordinates of block sizes $1,1,2,2,2,2$, take
+\[
+ H=\Span(3,20,40,320,640),\quad p=3,\quad
+ t_{e_1}=2,\quad t_{e_2}=1,\quad t_{e_j}=0\ (3\le j\le6),
+\]
+where integers encode binary vectors and functionals. The bilinear
+form is $I_2\perp J_2^4$. These radical phase restrictions satisfy
+all the square and pair tests, have $H_B=0$ and $Z=\langle p\rangle$.
+The radical bound alone allows $r\le21$. This is \emph{not} a
+rank-21 action: no full shift or toral-kernel data are asserted.
+Indeed its rank-16 invariant unimodular summand has image rank two,
+so strict-slack peeling already excludes a counterexample on this
+particular image. It illustrates the difference between an admissible
+triple/radical assignment and the full data of L.
+
+The proposed unconditional reduction of $d\ge5$ to elementary
+glue by toral transport is false for the already verified equality
+family of Theorem~\ref{allrankobstruction}.  At $t=4$, it has
+$(c,r,b,k)=(32,20,16,4)$ and all 270 vertices have
+\[
+ H_U\simeq(\Z/4)^{4-w}\oplus(\Z/2)^{24+2w},
+ \qquad 0\le w\le3.
+\]
+Every vertex therefore has an order-four element.  This obstruction
+retains the rational action and inherited Heisenberg spaces.  It
+does not refute a reduction restricted to strict violations, or
+one that changes the Cartan representation.
+Equivalently, elementary character glue is the condition
+$2e_\chi L\subset L$ for every character projector: it means that
+every independent character sign $1-2e_\chi$ preserves $L$.
+The cited orbit contains no vertex with this property. Thus a proof
+of the remaining bound needs further full phase constraints or a
+reduction using strict slack; the current toral transport theorem
+does not provide it. The semispin theorem still excludes the
+$D_{32}^+$ witnesses from round seven, not arbitrary lattices
+sharing their triples or their character ranks.
+
 \section{Computational evidence and reproduction}
 \subsection{Six sharp certificates and the refined bridge}
 \path{scripts/check_certificates.py} reconstructs the following
@@ -2127,15 +2709,43 @@ catalogue sources; subsequent runs are offline. Full scope and the
 two distinct independent-verification methods are stated in
 Section~\ref{roundsix} and \path{REPRODUCE.txt}.
 
+For round seven, run these commands in order before the aggregate checks.
+All three run offline in \texttt{instrMCPdev}:
+\begin{verbatim}
+python scripts/round7_glue.py
+python scripts/round7_small_glue.py
+python scripts/verify_round7.py
+\end{verbatim}
+The output manifests and per-batch certificates are under \path{results/};
+\path{REPRODUCE.txt} lists the exact filenames. Section~\ref{roundseven}
+states their existential and exclusion scopes. The new mathematical
+specifications are in \path{ROUND7_LEAN_STATEMENTS.txt}.
+
+For round eight, run the following before the aggregate checks:
+\begin{verbatim}
+python scripts/round8_elementary.py
+python scripts/verify_round8.py
+\end{verbatim}
+Both run offline in \texttt{instrMCPdev}. The verifier checks all
+orbit partitions and all 416 explicit XOR contradictions, as detailed
+in Section~\ref{roundeight}. It also checks the affine shift counts
+on the saved small Gram models, the $d=5$ radical-only boundary
+example, and all 270 rank-32 toral-orbit vertices for the absence
+of elementary glue. Files and proof dependencies are documented in
+\path{REPRODUCE.txt} and \path{ROUND8_LEAN_STATEMENTS.txt}.
+
 \clearpage
 \section{Verdict and exact stopping point}
 \textbf{Statement L is neither proved in full nor refuted.}
 The maximal-toral and integral-projector cases, the glue and root-phase
-theorems remain valid. Round five proves a strict-slack descent and
-settles L for $d\le3$, retaining the explicit inherited
-charge-at-most-24 lattice results. The new formalization targets are
+theorems remain valid. Round five proves a strict-slack descent;
+round eight extends the proved glue range to $d\le4$, retaining
+the explicit inherited charge-at-most-24 lattice results and the
+finite certificate in Lemma~\ref{finitefour}. The formalization targets are
 in \path{ROUND5_LEAN_STATEMENTS.txt} and
-\path{ROUND6_LEAN_STATEMENTS.txt}; no Lean compilation is claimed.
+\path{ROUND6_LEAN_STATEMENTS.txt}, with the round-seven additions in
+\path{ROUND7_LEAN_STATEMENTS.txt} and the round-eight additions in
+\path{ROUND8_LEAN_STATEMENTS.txt}; no Lean compilation is claimed.
 
 At a minimal counterexample, with $s=r-5c/8\ge1$, every proper
 invariant unimodular summand $U$ must satisfy
@@ -2143,7 +2753,7 @@ $b_U\ge\rk(U)/8+s$. In particular there are no unimodular character
 components. The first rank still not excluded is
 \[
  c=32,\quad r=20+s\ge21,\quad b=4+\delta+s,\quad
- k=16-\delta,\quad 4\le d\le31.
+ k=16-\delta,\quad 5\le d\le31.
 \]
 Here $1\le\delta\le16$, $b\le32$,
 $\delta<\lfloor7g/4\rfloor$, and some half-projector on $M$ is
@@ -2161,10 +2771,18 @@ group on $BW_{32}$, superseding the earlier $Q_9$ family. Its 63
 exceptional images are all excluded on the actual lattice. The 16
 additional neighbour trials and 125 images across the 15 Koch--Venkov
 models also yield no violation. These are not all rank-32 lattices
-or all their elementary subgroups. The 7,518 enumerated rank multisets
-remain a necessary overenumeration, not a list of feasible actions.
-The unrestricted rank-32 exclusion requested in round six was not
-achieved; there is no justified improvement to $c\ge40$.
+or all their elementary subgroups. Round seven proves that all 7,518
+rank multisets are feasible as lattice/glue data, for every possible
+image rank in the reduced range. Its 43,230 labelled witnesses live on
+$D_{32}^+$ and cannot support the target rank-21 complete actions by the
+inherited semispin theorem. This does not decide other realizations
+of those same multisets. Round eight closes elementary $d=4$ using
+the radical phase bound, all seven bilinear-block types and 416
+independently checked linear contradictions. A rank-32 counterexample
+now requires $d\ge5$; in the elementary case $d\le16$ and it must
+also satisfy Proposition~\ref{radicalphase}. Neither all elementary
+cases nor the unrestricted rank-32 exclusion has been achieved;
+there is no justified improvement to $c\ge40$.
 
 The missing step remains a bound on phase-compatible character glue
 or a theorem forcing a useful reduction at the remaining strict minima.
@@ -2173,11 +2791,14 @@ $D$, $N=(2D^*,(\ ,\ )/2)$ and the rational $B$-action. For every
 $t\ge1$, the equality family starts at $(c,r,d)=(8t,5t,7t)$, and
 every toral-orbit vertex has $g=8t$ and $d\ge7t$. In particular
 $2d\le c$ is false and unconditional toral descent cannot suffice.
+Every vertex of this family has non-elementary glue, including all
+270 rank-32 vertices. Thus unconditional toral reduction to elementary
+glue is false as well; a strict-violation-only version remains unproved.
 The new conditional descent uses strict slack, but no argument forces
 its required summand, a usable fixed/coinvariant split, or a better
 lattice orbifold at every residual minimum. No unrestricted code bridge
 is asserted. No B905 KILL was found. The full closure has not been achieved;
-the former three-generator gap is now closed with the stated dependencies.
+the four-generator gap is now closed with the stated dependencies.
 
 \clearpage
 \begin{thebibliography}{9}
@@ -2191,6 +2812,9 @@ lattice results, with their mathematical and computational dependencies.
 \bibitem{Lean} Supplied \path{inputs/B905_lean_core.lean}, Liu master bound.
 \bibitem{SPLAG} J.~H.~Conway and N.~J.~A.~Sloane,
 \emph{Sphere Packings, Lattices and Groups}, 3rd edition, Springer, 1999.
+\bibitem{Nikulin} V.~V.~Nikulin, \emph{Integral symmetric bilinear forms
+and some of their applications}, Mathematics of the USSR--Izvestiya
+14 (1980), 103--167.
 \bibitem{Catalogue} G.~Nebe and N.~J.~A.~Sloane, \emph{A Catalogue of Lattices},
 \url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/}.
 The 24 archived entry URLs and SHA-256 hashes are in

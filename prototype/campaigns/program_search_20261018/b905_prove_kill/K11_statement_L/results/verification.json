@@ -38,6 +38,11 @@
     "round6_bw_verification.json": "bf60d85fa9b5c6f24b401348915adb00dbef402d26315c613f07445f2519a2c4",
     "round6_lattice_verification.json": "c04358a09a90dd027e264581b6b47e9617305ea4e5abe121bd8d30ca7a77a775",
     "round6_lattices.json": "79d9197f51b86fc3fc0f38113491c1116564fc021d4c8d60303a67c4601e8e81",
-    "round6_patterns.json": "8097be6b4247c23fd953b6aeb17284835f2cb962406b0feb278ea57e7b68c32c"
+    "round6_patterns.json": "8097be6b4247c23fd953b6aeb17284835f2cb962406b0feb278ea57e7b68c32c",
+    "round7_glue.json": "0952c246421f77d046abe6c3bb94f084ffa79c1273c2d618d326708b84ca656e",
+    "round7_small_glue.json": "b673f010253992583d82e2138ef9a2da8814ed7b68250ceb667a23da0c0c6e81",
+    "round7_verification.json": "e108378a64ab868f774901b512a9a45881bb63e112258c0287fad0dfbc340a71",
+    "round8_elementary.json": "5ab5de6f550c48388b92bf49ba5769cafbfa499d349268d9389695bc78276b2a",
+    "round8_verification.json": "dfa6be6ec797a1636ce42bbd70060d6cd08f32363dbe44a606d25b7bc8835fda"
   }
 }

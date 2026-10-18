@@ -469,6 +469,165 @@ Round-eight elementary-four theorem and exact remaining boundary:
   the round-eight outputs are final, then compile_report.py and
   verify_delivery.py. No pre-existing input or round-seven certificate is rewritten.
 
+Round-nine higher-glue certificates, exact optima, and tensor-power exclusion:
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round9_phase.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round9.py
+
+  These commands are offline. They produce and independently verify:
+    results/round9/templates.json
+    results/round9/d05.json through d16.json
+    results/round9/tensor_bound.json
+    results/round9/manifest.json
+    results/round9_verification.json
+
+  The general compression lemma is b_p<=2z, where b_p is the rank of the
+  characters on nonalternating discriminant blocks and z=dim Z. If h0 is
+  the number of unimodular character components and tau=dim H_B, it gives
+    b <= h0+d+delta+tau,
+    b <= floor(c/8+d/2+5*(delta+tau)/4).
+  The proof uses f_i=x_i+l_i+x_i*l_i, whose zero set is the common kernel
+  of x_i and l_i. At most z independent such functions detect all x_i.
+  No claim eliminates tau for an arbitrary image. Independent block signs
+  give tau=0, and at a rank-32 minimum h0=0. In this subcase r<=16+d.
+
+  Each per-d file contains TWO different certificates:
+  (1) A coarse count LP/ILP on variables (u,a,b,z,k), where u counts
+      nonalternating components and a alternating nonunimodular components.
+      Constraints: b<=a+u, b<=a+2z, u+2a<=2d, k+z<=16,
+      u+4a<=32, k<=15, and nonnegative variables.
+      The exact LP and integer optimum is 16+d. The explicit dual is
+      (1/2,1/2,1/2,1,0,0); the integer primal is (2d,0,2d,d,16-d).
+      This optimum is for the count relaxation, not for lattice actions.
+  (2) Actual lattice/glue data on E8^4, together with phase functionals
+      satisfying every round-eight radical equation. Here r=21 is only a
+      numerical target; NO toral space of dimension 21-b is supplied.
+      Four E8 root-frame templates have character ranks (1,7), (4,4),
+      (2,2,4), (2,2,2,2), glue ranks 1,2,3,4, and minimal z=1,0,1,2.
+      Taking four templates realizes every d=5,...,16. All H_B vanish.
+      All proper unimodular summands pass the strict-slack peeling test at
+      r=21. The saved binary assignment and integer slacks solve A*x-2*s=e
+      exactly, certifying feasibility, not infeasibility.
+
+  Actual elementary lift sections extending these radical assignments are
+  also supplied. Canonical-negation normalization sends t_j to
+  t_j+X_j*t_negation. Every local product, square, commutator and fixed
+  lattice is checked; type congruences are evaluated as exact rationals.
+  The local anomaly histograms (type 0,type 1) are (3,1),(2,2),(6,2),(10,6).
+  Their tensor products have nonzero anomalies. Thus these particular
+  lifts fail Statement L; their existence is not a KILL certificate.
+
+  The independent verifier imports neither producer nor lattice_exact.
+  It checks 12 rational dual/integer primal pairs, 16,470 integer phase
+  equations, all 131,584 image elements and 131,040 glue elements,
+  11 primitive character embeddings and isometries, 240 E8 roots,
+  32 local lift elements, 2,816 coordinate group laws, and 32 exact type
+  numerators. Smith forms and coordinate-shortened root codes separately
+  certify the lattices and saturated character spaces. One explicit XOR
+  contradiction also verifies the last local template's minimum z.
+
+  A separate theorem excludes ALL complete actions on E8^t, including
+  factor permutations, by r<=5t. It retains the E8 anomaly-function
+  dichotomy, centralizer facts and rank-nine bound audited in the archived
+  K1_REPORT.tex, and the Liu code bound from the supplied core. These
+  classification inputs are hashed, NOT independently rerun this round.
+  The proof allows anomaly cancellation: hyperbolic absorption handles
+  function-model factors, the triply-even code bound handles translation
+  factors, and one diagonal E8 per even permutation orbit bounds its kernel.
+  At t=4 all four permutation-orbit patterns have bounds 20,20,20,11.
+  Therefore alternative phases and toral kernels cannot turn these E8^4
+  realizations into rank-21 actions. This is not a theorem for all lattices
+  sharing their character dimensions, discriminants, or glue rank.
+
+  The arbitrary-glue cutoff is d<=c-max(rank L_i)<=c-1. Elementary glue
+  alone has d<=c/2. Already-certified rank-32 equality actions have
+  non-elementary d=28,29,30,31 with orbit counts 128,112,28,2.
+  The manifest reports the unresolved non-elementary ranks 5,...,31;
+  it does not silently restrict that search to 16. A swap on M+M has
+  b=1 and d=rank(M), ruling out a c-independent bound d<=g(b).
+
+  ROUND9_LEAN_STATEMENTS.txt records precise targets, not compiled Lean.
+  After the new outputs are final run verify_results.py, compile_report.py,
+  and verify_delivery.py. No old mathematical certificate is overwritten.
+  The broad d>=5 rank-32 problem remains OPEN. No B905 KILL was found.
+
+Round-ten exact realizations, full lift obstructions, and elementary d=5:
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round10_realize.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round10_cube.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round10_constraints.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round10.py
+
+  All commands run offline. They write results/round10/ and
+  results/round10_verification.json without modifying round-nine inputs.
+  Regenerate the manifest with round10_constraints.py after either producer.
+
+  template1.json through template4.json reconstruct the even unimodular E8
+  overlattice from the saved discriminant glue. They enumerate every section
+  after canonical-negation normalization, modulo the full fixed toral space.
+  The four counts of maximal elementary groups are 1,1,2,8, covering 3,328
+  local group-element instances. Seven complete anomaly functions have
+  hyperplanes isometric to H8 or H6 plus a zero line. Five have explicit
+  embeddings in the binary Hamming code H8+H8 with anomaly wt/4 mod2.
+  These certificates and hyperbolic absorption/Liu exclude every phase and
+  toral kernel on the twelve specified E8^4 images. The 5,474 products of
+  maximal groups are covered without assuming that global toral kernels
+  split across the factors. No inherited E8 anomaly classification is used
+  for these finite image exclusions; the general round-nine E8^t theorem
+  still has its original classification dependencies.
+
+  cube_d4.json constructs a different rank-32 even unimodular lattice by
+  gluing D4^8 with the cube-graph code. It has root system D4^8 and 192 roots.
+  Its independent block-sign image has dimension eight, elementary glue
+  rank eight, and feasible radical assignment zero. The full phase equations
+  have 224 variables, affine dimension 168, and one maximal elementary group
+  after quotienting by the seven independent 24-dimensional toral shifts.
+  The exact anomaly of that 32-dimensional group embeds in H8^8, length 64.
+  Thus no anomaly-free subgroup on this image has rank above 20 (Liu).
+  This is not a claim about every image on that lattice.
+
+  The independent verifier imports no producer or lattice helper. For the
+  cube, it checks 65,536 binary glue-code words, all 256 primitive fixed
+  lattices, the phase presentation, and 77,056 direct type congruences
+  (toral zero, each basis vector, and each pair for each image). The producer
+  instead uses mixed-projector quadratic coefficients. Quadratic dependence
+  on each toral fiber follows from the proved shift identity. The certificate
+  represents the entire type function; it is not an explicit loop over all
+  2^32 elements and not a twisted-character/orbifold calculation.
+
+  elementary_d5.json supplies the arithmetic support certificate for the
+  new universal elementary-d=5 theorem. The report proves completeness:
+  H_B=0 reduces count equality to independent length-one/alternating blocks,
+  forcing paired unimodular summands; H_B nonzero at b>=6 forces the binary
+  discriminant glue H8+<11> and again a unimodular pair. Rank 16 or 24 pairs
+  are removed by strict peeling; a rank-eight pair is the P1 E8 image, whose
+  new finite hyperbolic certificate absorbs four dimensions after one
+  hyperplane restriction. The retained low-charge bounds finish the proof.
+  This does not settle non-elementary d=5.
+
+  codimension_one.json contains 288 support normal forms. After splitting
+  weight-two pair lines from self-dual I_n glue, a residual code has minimum
+  weight >=4. A full or codimension-one sign image has a single/star basis
+  whose pair supports have size <=3. Its phase polarizations must vanish,
+  forcing a nonzero square word of weight <=2, a contradiction. Thus all
+  glue is paired and c>=8d. This excludes the first new count maximizers.
+
+  d05.json through d16.json retain the lattice-specific exclusions and the
+  re-solved count LP/ILP certificates. The three added cuts are
+     b<=2d-1, b+k<=15+d, u+b<=4d-2.
+  Their exact LP and ILP optimum is 15+d, attained by
+     (u,v,b,z,k)=(2d,0,2d-2,d-1,17-d).
+  These last points have no supplied glue/phase/toral realization. They
+  certify that the strengthened count relaxation is still feasible at
+  r>=21 for d>=6, not that there is a counterexample.
+
+  Precise proof targets and dependencies are in ROUND10_LEAN_STATEMENTS.txt.
+  Run verify_results.py after these outputs are final, then compile_report.py
+  and verify_delivery.py in instrMCPdev. The remaining rank-32 cases are
+  elementary d=6,...,16 and non-elementary d=5,...,31. Rank 32 remains open.
+
 The maximal-toral argument and its proof boundary are recorded in K11_REPORT.tex.
 Finite examples and restricted searches must not be read as an all-lattice
 classification. The input reports and certificates are read-only.

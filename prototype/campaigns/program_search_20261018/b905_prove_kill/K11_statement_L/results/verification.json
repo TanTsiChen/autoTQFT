@@ -26,6 +26,7 @@
     "frame_phase_search.json": "ccd3528c51d04154a0e51361748bc583202c17c71227558c455c345c84dfaf91",
     "glue_neighbors.json": "8e47a2cae54f047f722719f78d172b44404f60f4a70edb0f6027be29b2000f2d",
     "niemeier.json": "bf178306956ab7f00c1ba1f5a55d4191dd55474e1a3ae7790dd65b3be979c28b",
+    "round10_verification.json": "fd4dce54caa9f50d414532de2e2b8f229dbd5a53ea81fa3d0084453c58d1055a",
     "round3_glue.json": "421e1bf28ea6f9921fb5972105f337d367488a2fc69c93e5afdbd3adac071de3",
     "round3_verification.json": "5f9b3e066a646b77df4612af6da3b34f1aca24df139618b46d62877e81f11efc",
     "round4_actions.json": "f425c2aa6083ed4a29077e6a9fb4ff4e95a36ba792a5915ccc962c67c279461b",
@@ -43,6 +44,7 @@
     "round7_small_glue.json": "b673f010253992583d82e2138ef9a2da8814ed7b68250ceb667a23da0c0c6e81",
     "round7_verification.json": "e108378a64ab868f774901b512a9a45881bb63e112258c0287fad0dfbc340a71",
     "round8_elementary.json": "5ab5de6f550c48388b92bf49ba5769cafbfa499d349268d9389695bc78276b2a",
-    "round8_verification.json": "dfa6be6ec797a1636ce42bbd70060d6cd08f32363dbe44a606d25b7bc8835fda"
+    "round8_verification.json": "dfa6be6ec797a1636ce42bbd70060d6cd08f32363dbe44a606d25b7bc8835fda",
+    "round9_verification.json": "6779f67593a4d959944726323fafba4d05de0045e8e0a262f055f80b3472df53"
   }
 }

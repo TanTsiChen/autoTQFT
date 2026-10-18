@@ -90,6 +90,46 @@ def main():
     assert round8["rank32_settled"] is False and round8["rank32_remaining_glue"] == "d >= 5"
     for name, digest in round8["result_sha256"].items():
         assert sha(ROOT / "results" / name) == digest, name
+    round9 = json.loads((ROOT / "results/round9_verification.json").read_text())
+    assert round9["status"] == "passed"
+    assert round9["elementary_d_verified"] == list(range(5, 17))
+    assert round9["per_d_feasibility_certificates"] == 12
+    assert round9["exact_rational_LP_dual_and_integer_primal_pairs_checked"] == 12
+    assert round9["image_elements_checked"] == 131584
+    assert round9["glue_elements_checked"] == 131040
+    assert round9["integer_linear_equations_checked"] == 16470
+    assert round9["actual_local_lift_elements_checked"] == 32
+    assert round9["actual_local_lift_coordinate_group_laws"] == 2816
+    assert round9["actual_local_type_congruences_checked"] == 32
+    assert round9["tensor_rank32_permutation_cases_checked"] == 4
+    assert round9["rank32_settled"] is False and round9["KILL"] is False
+    assert round9["all_r21_candidates_are_only_relaxation_data"] is True
+    assert round9["no_rank32_lattice_case_closed_by_d_alone"] is True
+    assert round9["inherited_classification_independently_rerun"] is False
+    for name, digest in round9["result_sha256"].items():
+        assert sha(ROOT / "results" / name) == digest, name
+    for key in ["certificate_sha256", "source_sha256"]:
+        for name, digest in round9[key].items():
+            assert sha(ROOT / name) == digest, name
+    round10 = json.loads((ROOT / "results/round10_verification.json").read_text())
+    assert round10["status"] == "passed"
+    assert round10["maximal_lift_groups"] == 12
+    assert round10["local_group_element_instances"] == 3328
+    assert round10["quadratic_models"] == 7 and round10["code_models"] == 5
+    assert round10["saved_rank32_images_excluded"] == 12
+    assert round10["lift_group_products_covered"] == 5474
+    assert round10["cube_images"] == 256 and round10["cube_type_coefficient_checks"] == 77056
+    assert round10["cube_root_code_words"] == 65536
+    assert round10["codimension_one_support_models"] == 288
+    assert round10["exact_LP_ILP_pairs"] == 12
+    assert round10["elementary_d5_excluded"] is True
+    assert round10["elementary_remaining_d"] == list(range(6, 17))
+    assert round10["non_elementary_remaining_d"] == list(range(5, 32))
+    assert round10["rank32_settled"] is False and round10["KILL"] is False
+    assert round10["twisted_character_orbifold_computation_performed"] is False
+    for key in ["certificate_sha256", "producer_sha256"]:
+        for name, digest in round10[key].items():
+            assert sha(ROOT / name) == digest, name
     for name, digest in round5["result_sha256"].items():
         assert sha(ROOT / "results" / name) == digest, name
     round5_inputs = json.loads((ROOT / "results/round5_inputs.json").read_text())
@@ -133,7 +173,8 @@ def main():
     files = [tex, pdf, ROOT / "MAXIMAL_TORAL_BRIDGE.txt", ROOT / "ROUND3_LEAN_STATEMENTS.txt",
              ROOT / "ROUND4_LEAN_STATEMENTS.txt", ROOT / "ROUND5_LEAN_STATEMENTS.txt",
              ROOT / "ROUND6_LEAN_STATEMENTS.txt", ROOT / "ROUND7_LEAN_STATEMENTS.txt",
-             ROOT / "ROUND8_LEAN_STATEMENTS.txt", ROOT / "final_message.md",
+             ROOT / "ROUND8_LEAN_STATEMENTS.txt", ROOT / "ROUND9_LEAN_STATEMENTS.txt",
+             ROOT / "ROUND10_LEAN_STATEMENTS.txt", ROOT / "final_message.md",
              ROOT / "REPRODUCE.txt", ROOT / "TODO.md"]
     result = {"status": "passed", "python": sys.executable,
               "final_message_characters": len(message), "pdf_pages": len(reader.pages),
@@ -155,11 +196,19 @@ def main():
               "round8_proved_range": "d<=4, retaining inherited low-charge lattice inputs and the finite certificate",
               "round8_remaining_glue_at_c32": "d>=5, elementary or non-elementary",
               "round8_transport_obstruction": "all 270 rank-32 equality-family toral vertices have non-elementary glue",
+              "round9_checks": "passed; 12 per-d radical feasibility certificates, 12 exact LP/ILP optima, 16470 equations, actual lift/type checks",
+              "round9_proved_range": "phase compression; all E8 tensor powers with retained E8 anomaly and Liu code inputs",
+              "round9_remaining_glue_at_c32": "elementary 5<=d<=16; non-elementary 5<=d<=31",
+              "round9_universal_glue_rank_exclusions": 0,
+              "round10_checks": "passed; 12 full lift groups, 3328 local elements, 5474 products, cube D4^8, 77056 type checks, 288 support models",
+              "round10_proved_range": "elementary d=5 excluded at c=32; all phases excluded on the 12 saved images and the new cube image",
+              "round10_remaining_glue_at_c32": "elementary 6<=d<=16; non-elementary 5<=d<=31",
+              "round10_count_optimum": "15+d; still feasible at rank 21 for d>=6",
               "rank32_settled": False,
               "first_open_lattice_rank": 32,
               "low_charge_theorems_independently_rerun": False,
               "unresolved_user_goal_items": len(pending),
-              "outcome": "rank 32 open; no KILL; all d<=4 excluded; elementary and non-elementary d>=5 remain",
+              "outcome": "rank 32 open; no KILL; all d<=4 and elementary d=5 excluded; elementary d>=6 and non-elementary d>=5 remain",
               "deliverable_sha256": {str(p.relative_to(ROOT)): sha(p) for p in files},
               "scripts_sha256": {str(p.relative_to(ROOT)): sha(p) for p in scripts}}
     (ROOT / "results/delivery.json").write_text(json.dumps(result, indent=2) + "\n")

@@ -1,8 +1,8 @@
 note: "version 2" Tectonic command-line interface activated
 note: Running TeX ...
-note: Rerunning TeX because "K11_REPORT.aux" changed ...
+note: Rerunning TeX because "K11_REPORT.out" changed ...
 note: Running xdvipdfmx ...
-note: Writing `results/K11_REPORT.aux` (10.76 KiB)
-note: Writing `results/K11_REPORT.pdf` (269.44 KiB)
-note: Writing `results/K11_REPORT.out` (11.90 KiB)
-note: Writing `results/K11_REPORT.log` (12.15 KiB)
+note: Writing `results/K11_REPORT.aux` (13.68 KiB)
+note: Writing `results/K11_REPORT.out` (15.74 KiB)
+note: Writing `results/K11_REPORT.log` (12.20 KiB)
+note: Writing `results/K11_REPORT.pdf` (322.22 KiB)

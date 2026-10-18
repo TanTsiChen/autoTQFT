@@ -358,6 +358,9 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scri
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/e8_exhaustive.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/glue_neighbors.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/lattice_exact.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round10_constraints.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round10_cube.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round10_realize.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round3_glue.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round4_toral_orbit.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round5_minimal_search.py,claim-scoped
@@ -367,6 +370,7 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scri
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round7_glue.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round7_small_glue.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round8_elementary.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/round9_phase.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/search_bw32.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/search_e8_glue.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/search_expanded.py,claim-scoped
@@ -374,6 +378,7 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scri
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_continuation.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_delivery.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_results.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_round10.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_round3.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_round4.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_round5.py,claim-scoped
@@ -381,6 +386,7 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scri
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_round6_lattices.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_round7.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_round8.py,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/K11_statement_L/scripts/verify_round9.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/a1_golay.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/archive_reused_sources.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/K1_c24_monster_niemeier/scripts/audit_anomaly.py,claim-scoped

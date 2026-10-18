@@ -49,3 +49,13 @@
 - [x] Investigate higher elementary glue with the new necessary bounds; the unrestricted d>=5 cases remain unresolved.
 - [x] Refute unconditional reduction of d>=5 to elementary glue by toral transport; strict-violation-only and Cartan-changing reductions remain unresolved.
 - [x] Update the round-eight report, reproduction documentation, and status; verify all new certificates in instrMCPdev and inspect the rebuilt report.
+- [x] Start round nine, audit the higher-glue scope, and refresh final_message.md early.
+- [x] Generalize the elementary phase constraints and independently verify exact feasible certificates for every d=5,...,16; correct the non-elementary cutoff to d<=31.
+- [x] Test higher-glue data on actual E8^4 lattices, verify elementary lift extensions and their type failures twice, and exclude all alternative actions there by the E8 tensor-power theorem with explicit inherited dependencies.
+- [x] Update round-nine report and reproduction documentation, verify the new computations in instrMCPdev, and inspect the rebuilt 43-page report without layout or reference warnings.
+- [x] Start round ten, read the saved higher-glue witnesses, and refresh final_message.md before new computations.
+- [x] Certify exact realizations and the missing full-phase/toral obstructions for every saved round-nine witness.
+- [x] Add certified constraints to the exclusion system and re-solve in documented batches, retaining the exact scope of each exclusion.
+- [x] Exclude elementary d=5 including nonzero H_B, retaining the low-charge bounds and the new finite P1 absorption certificate.
+- [x] Realize cube-graph D4^8 glue exactly and exclude every phase and toral kernel on its full block-sign image.
+- [x] Verify round-ten certificates independently in instrMCPdev, update the report and reproduction documentation, and inspect the rebuilt report.

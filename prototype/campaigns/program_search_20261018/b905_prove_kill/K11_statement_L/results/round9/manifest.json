@@ -1,0 +1,430 @@
+{
+  "status": "exact feasible certificates produced",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "elementary_ranks_with_feasible_relaxation": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "non_elementary_cutoff_counterexample_histogram": {
+    "28": 128,
+    "29": 112,
+    "30": 28,
+    "31": 2
+  },
+  "general_glue_rank_bound": "d <= c - max_i(rank L_i) <= c-1",
+  "elementary_glue_rank_bound": "d <= c/2",
+  "rank32_status_by_d": [
+    {
+      "d": 5,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 6,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 7,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 8,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 9,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 10,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 11,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 12,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 13,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 14,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 15,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 16,
+      "elementary": "FEASIBLE relaxation; universal case OPEN",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 17,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 18,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 19,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 20,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 21,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 22,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 23,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 24,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 25,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 26,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 27,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 28,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 29,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 30,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    },
+    {
+      "d": 31,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "full_rank32_case_closed": false
+    }
+  ],
+  "records": [
+    {
+      "d": 5,
+      "b": 8,
+      "k_target": 13,
+      "delta_target": 3,
+      "factor_templates": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "radical_upper_rank": 21,
+      "variables": 80,
+      "equations": 252,
+      "coefficient_rank": 70,
+      "Z_dimension": 3,
+      "count_LP_and_ILP_optimum": 21
+    },
+    {
+      "d": 6,
+      "b": 8,
+      "k_target": 13,
+      "delta_target": 3,
+      "factor_templates": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "radical_upper_rank": 22,
+      "variables": 96,
+      "equations": 360,
+      "coefficient_rank": 84,
+      "Z_dimension": 2,
+      "count_LP_and_ILP_optimum": 22
+    },
+    {
+      "d": 7,
+      "b": 8,
+      "k_target": 13,
+      "delta_target": 3,
+      "factor_templates": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "radical_upper_rank": 23,
+      "variables": 112,
+      "equations": 468,
+      "coefficient_rank": 98,
+      "Z_dimension": 1,
+      "count_LP_and_ILP_optimum": 23
+    },
+    {
+      "d": 8,
+      "b": 8,
+      "k_target": 13,
+      "delta_target": 3,
+      "factor_templates": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "radical_upper_rank": 24,
+      "variables": 128,
+      "equations": 576,
+      "coefficient_rank": 112,
+      "Z_dimension": 0,
+      "count_LP_and_ILP_optimum": 24
+    },
+    {
+      "d": 9,
+      "b": 9,
+      "k_target": 12,
+      "delta_target": 4,
+      "factor_templates": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "radical_upper_rank": 24,
+      "variables": 162,
+      "equations": 765,
+      "coefficient_rank": 144,
+      "Z_dimension": 1,
+      "count_LP_and_ILP_optimum": 25
+    },
+    {
+      "d": 10,
+      "b": 10,
+      "k_target": 11,
+      "delta_target": 5,
+      "factor_templates": [
+        3,
+        3,
+        2,
+        2
+      ],
+      "radical_upper_rank": 24,
+      "variables": 200,
+      "equations": 990,
+      "coefficient_rank": 180,
+      "Z_dimension": 2,
+      "count_LP_and_ILP_optimum": 26
+    },
+    {
+      "d": 11,
+      "b": 11,
+      "k_target": 10,
+      "delta_target": 6,
+      "factor_templates": [
+        3,
+        3,
+        3,
+        2
+      ],
+      "radical_upper_rank": 24,
+      "variables": 242,
+      "equations": 1254,
+      "coefficient_rank": 220,
+      "Z_dimension": 3,
+      "count_LP_and_ILP_optimum": 27
+    },
+    {
+      "d": 12,
+      "b": 12,
+      "k_target": 9,
+      "delta_target": 7,
+      "factor_templates": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "radical_upper_rank": 24,
+      "variables": 288,
+      "equations": 1560,
+      "coefficient_rank": 264,
+      "Z_dimension": 4,
+      "count_LP_and_ILP_optimum": 28
+    },
+    {
+      "d": 13,
+      "b": 13,
+      "k_target": 8,
+      "delta_target": 8,
+      "factor_templates": [
+        4,
+        3,
+        3,
+        3
+      ],
+      "radical_upper_rank": 24,
+      "variables": 338,
+      "equations": 1911,
+      "coefficient_rank": 312,
+      "Z_dimension": 5,
+      "count_LP_and_ILP_optimum": 29
+    },
+    {
+      "d": 14,
+      "b": 14,
+      "k_target": 7,
+      "delta_target": 9,
+      "factor_templates": [
+        4,
+        4,
+        3,
+        3
+      ],
+      "radical_upper_rank": 24,
+      "variables": 392,
+      "equations": 2310,
+      "coefficient_rank": 364,
+      "Z_dimension": 6,
+      "count_LP_and_ILP_optimum": 30
+    },
+    {
+      "d": 15,
+      "b": 15,
+      "k_target": 6,
+      "delta_target": 10,
+      "factor_templates": [
+        4,
+        4,
+        4,
+        3
+      ],
+      "radical_upper_rank": 24,
+      "variables": 450,
+      "equations": 2760,
+      "coefficient_rank": 420,
+      "Z_dimension": 7,
+      "count_LP_and_ILP_optimum": 31
+    },
+    {
+      "d": 16,
+      "b": 16,
+      "k_target": 5,
+      "delta_target": 11,
+      "factor_templates": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "radical_upper_rank": 24,
+      "variables": 512,
+      "equations": 3264,
+      "coefficient_rank": 480,
+      "Z_dimension": 8,
+      "count_LP_and_ILP_optimum": 32
+    }
+  ],
+  "KILL": false,
+  "rank32_settled": false,
+  "source_sha256": {
+    "sources/round5_inputs/K1_REPORT.tex": "675a979091d0ef8707af430df4440afbf71b596afceba9b8e36471f56d4a56e3",
+    "inputs/COMBINATORIAL_CORE.md": "8f0749c0228f98fee9d644049901f2eb5f1fba2c7cb96b093dfb4263369e7986"
+  },
+  "certificate_sha256": {
+    "d05.json": "288225bd70b54cbd783272787b3348f872c0f21346e7156afc92add501c37386",
+    "d06.json": "d324944907a7337ae134f4d0870f28ea09a399553ecf68d1922966ff377bd8e4",
+    "d07.json": "f382e4b7d12976bf48793fc9d4b15f7869284676a2216b0c48d862a071e02fba",
+    "d08.json": "dcb3288b1f01ab33b91aa08553ee58652df2ad820b942d829defd52bf93014e8",
+    "d09.json": "63be711f9a0b0667a4d6a5b34e808f9d6aefe3c60e4f431e65ceb48cd6eeae77",
+    "d10.json": "af0fa501784fbfdba7cffa163f420713a455ea72e88319a8074806d84cf3e456",
+    "d11.json": "401caa8394c6211c533e1fc87fc0ebe9598e967468af6792eacefd56a5cf29bb",
+    "d12.json": "6f4ef7cb7ff567b502cdbf63879c06f2b254d586c310baca0191ec520210c063",
+    "d13.json": "a92f61bedb91880797b3a90c0b306f8d76d6a1de9c1dc5cf855a1aea4093aebb",
+    "d14.json": "30692dd80c5039ef1682382344e0b802866bf5644656ada4d8df324c7a47ac2c",
+    "d15.json": "1b056cd0e5c180dd33001ef5346a80d41888452ea71a76049b3e5876183cd8fc",
+    "d16.json": "412cc1ddb110eb7671b8e0faa722dccfd664a99b6662e1e6bac70f609216b798",
+    "templates.json": "59921d800360c2cc269d29de1783df1742f5e1e2637b1ae7326fd95931b1d568",
+    "tensor_bound.json": "cd32f5d722db921edc4bf6bbf20b7d4681f49866aea669a364aafae3d3944ad0"
+  }
+}

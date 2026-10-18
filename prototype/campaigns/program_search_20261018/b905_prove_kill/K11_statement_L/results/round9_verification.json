@@ -1,0 +1,155 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "method": "independent root-code sets, rational matrices and Smith forms, exhaustive image elements, integer parity witnesses",
+  "elementary_d_verified": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "per_d_feasibility_certificates": 12,
+  "image_elements_checked": 131584,
+  "glue_elements_checked": 131040,
+  "integer_linear_equations_checked": 16470,
+  "exact_rational_LP_dual_and_integer_primal_pairs_checked": 12,
+  "primitive_components": 11,
+  "exact_image_generators": 11,
+  "actual_local_lift_elements_checked": 32,
+  "actual_local_lift_coordinate_group_laws": 2816,
+  "actual_local_type_congruences_checked": 32,
+  "local_minimum_XOR_contradictions": 1,
+  "E8_roots_checked": 240,
+  "tensor_rank32_permutation_cases_checked": 4,
+  "new_full_lattice_family_bound": "r <= 5t for E8^t, retaining the inherited E8 anomaly dichotomy and Liu code bound",
+  "inherited_classification_independently_rerun": false,
+  "non_elementary_cutoff_counterexample_histogram": {
+    "28": 128,
+    "29": 112,
+    "30": 28,
+    "31": 2
+  },
+  "all_r21_candidates_are_only_relaxation_data": true,
+  "no_rank32_lattice_case_closed_by_d_alone": true,
+  "rank32_settled": false,
+  "KILL": false,
+  "first_open_lattice_rank": 32,
+  "records": [
+    {
+      "d": 5,
+      "image_elements_checked": 256,
+      "glue_elements_checked": 32,
+      "integer_linear_equations_checked": 252,
+      "radical_upper_rank": 21
+    },
+    {
+      "d": 6,
+      "image_elements_checked": 256,
+      "glue_elements_checked": 64,
+      "integer_linear_equations_checked": 360,
+      "radical_upper_rank": 22
+    },
+    {
+      "d": 7,
+      "image_elements_checked": 256,
+      "glue_elements_checked": 128,
+      "integer_linear_equations_checked": 468,
+      "radical_upper_rank": 23
+    },
+    {
+      "d": 8,
+      "image_elements_checked": 256,
+      "glue_elements_checked": 256,
+      "integer_linear_equations_checked": 576,
+      "radical_upper_rank": 24
+    },
+    {
+      "d": 9,
+      "image_elements_checked": 512,
+      "glue_elements_checked": 512,
+      "integer_linear_equations_checked": 765,
+      "radical_upper_rank": 24
+    },
+    {
+      "d": 10,
+      "image_elements_checked": 1024,
+      "glue_elements_checked": 1024,
+      "integer_linear_equations_checked": 990,
+      "radical_upper_rank": 24
+    },
+    {
+      "d": 11,
+      "image_elements_checked": 2048,
+      "glue_elements_checked": 2048,
+      "integer_linear_equations_checked": 1254,
+      "radical_upper_rank": 24
+    },
+    {
+      "d": 12,
+      "image_elements_checked": 4096,
+      "glue_elements_checked": 4096,
+      "integer_linear_equations_checked": 1560,
+      "radical_upper_rank": 24
+    },
+    {
+      "d": 13,
+      "image_elements_checked": 8192,
+      "glue_elements_checked": 8192,
+      "integer_linear_equations_checked": 1911,
+      "radical_upper_rank": 24
+    },
+    {
+      "d": 14,
+      "image_elements_checked": 16384,
+      "glue_elements_checked": 16384,
+      "integer_linear_equations_checked": 2310,
+      "radical_upper_rank": 24
+    },
+    {
+      "d": 15,
+      "image_elements_checked": 32768,
+      "glue_elements_checked": 32768,
+      "integer_linear_equations_checked": 2760,
+      "radical_upper_rank": 24
+    },
+    {
+      "d": 16,
+      "image_elements_checked": 65536,
+      "glue_elements_checked": 65536,
+      "integer_linear_equations_checked": 3264,
+      "radical_upper_rank": 24
+    }
+  ],
+  "certificate_sha256": {
+    "results/round9/d05.json": "288225bd70b54cbd783272787b3348f872c0f21346e7156afc92add501c37386",
+    "results/round9/d06.json": "d324944907a7337ae134f4d0870f28ea09a399553ecf68d1922966ff377bd8e4",
+    "results/round9/d07.json": "f382e4b7d12976bf48793fc9d4b15f7869284676a2216b0c48d862a071e02fba",
+    "results/round9/d08.json": "dcb3288b1f01ab33b91aa08553ee58652df2ad820b942d829defd52bf93014e8",
+    "results/round9/d09.json": "63be711f9a0b0667a4d6a5b34e808f9d6aefe3c60e4f431e65ceb48cd6eeae77",
+    "results/round9/d10.json": "af0fa501784fbfdba7cffa163f420713a455ea72e88319a8074806d84cf3e456",
+    "results/round9/d11.json": "401caa8394c6211c533e1fc87fc0ebe9598e967468af6792eacefd56a5cf29bb",
+    "results/round9/d12.json": "6f4ef7cb7ff567b502cdbf63879c06f2b254d586c310baca0191ec520210c063",
+    "results/round9/d13.json": "a92f61bedb91880797b3a90c0b306f8d76d6a1de9c1dc5cf855a1aea4093aebb",
+    "results/round9/d14.json": "30692dd80c5039ef1682382344e0b802866bf5644656ada4d8df324c7a47ac2c",
+    "results/round9/d15.json": "1b056cd0e5c180dd33001ef5346a80d41888452ea71a76049b3e5876183cd8fc",
+    "results/round9/d16.json": "412cc1ddb110eb7671b8e0faa722dccfd664a99b6662e1e6bac70f609216b798",
+    "results/round9/manifest.json": "3c16103bd720d11b18d75ec7f7df7a75f52544dc3c181709ebb043997e9b04e1",
+    "results/round9/templates.json": "59921d800360c2cc269d29de1783df1742f5e1e2637b1ae7326fd95931b1d568",
+    "results/round9/tensor_bound.json": "cd32f5d722db921edc4bf6bbf20b7d4681f49866aea669a364aafae3d3944ad0"
+  },
+  "result_sha256": {
+    "round4_toral_orbit.json": "bc31ad7054cc27ea6e40ad822c65e1c1847fe95149d8735be7c30be0b53c0153"
+  },
+  "source_sha256": {
+    "sources/round5_inputs/K1_REPORT.tex": "675a979091d0ef8707af430df4440afbf71b596afceba9b8e36471f56d4a56e3",
+    "inputs/COMBINATORIAL_CORE.md": "8f0749c0228f98fee9d644049901f2eb5f1fba2c7cb96b093dfb4263369e7986"
+  }
+}

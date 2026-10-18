@@ -1,0 +1,167 @@
+{
+  "status": "produced; independent verification required",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "saved_round9_images_excluded": 12,
+  "records": [
+    {
+      "d": 5,
+      "image_rank": 8,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 1
+    },
+    {
+      "d": 6,
+      "image_rank": 8,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 1
+    },
+    {
+      "d": 7,
+      "image_rank": 8,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 1
+    },
+    {
+      "d": 8,
+      "image_rank": 8,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 1
+    },
+    {
+      "d": 9,
+      "image_rank": 9,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 2
+    },
+    {
+      "d": 10,
+      "image_rank": 10,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 4
+    },
+    {
+      "d": 11,
+      "image_rank": 11,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 8
+    },
+    {
+      "d": 12,
+      "image_rank": 12,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 16
+    },
+    {
+      "d": 13,
+      "image_rank": 13,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 64
+    },
+    {
+      "d": 14,
+      "image_rank": 14,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 256
+    },
+    {
+      "d": 15,
+      "image_rank": 15,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 1024
+    },
+    {
+      "d": 16,
+      "image_rank": 16,
+      "rank_upper_bound": 20,
+      "maximal_lift_group_products_covered": 4096
+    }
+  ],
+  "local_maximal_lift_groups": 12,
+  "local_group_element_instances": 3328,
+  "elementary_d5_excluded": true,
+  "elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "non_elementary_remaining_d": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "rank32_settled": false,
+  "KILL": false,
+  "inherited_E8_anomaly_classification_used_for_saved_images": false,
+  "Liu_code_bound_retained": true,
+  "low_charge_lattice_theorems_retained_for_d5": true,
+  "input_sha256": {
+    "results/round9/d05.json": "288225bd70b54cbd783272787b3348f872c0f21346e7156afc92add501c37386",
+    "results/round9/d06.json": "d324944907a7337ae134f4d0870f28ea09a399553ecf68d1922966ff377bd8e4",
+    "results/round9/d07.json": "f382e4b7d12976bf48793fc9d4b15f7869284676a2216b0c48d862a071e02fba",
+    "results/round9/d08.json": "dcb3288b1f01ab33b91aa08553ee58652df2ad820b942d829defd52bf93014e8",
+    "results/round9/d09.json": "63be711f9a0b0667a4d6a5b34e808f9d6aefe3c60e4f431e65ceb48cd6eeae77",
+    "results/round9/d10.json": "af0fa501784fbfdba7cffa163f420713a455ea72e88319a8074806d84cf3e456",
+    "results/round9/d11.json": "401caa8394c6211c533e1fc87fc0ebe9598e967468af6792eacefd56a5cf29bb",
+    "results/round9/d12.json": "6f4ef7cb7ff567b502cdbf63879c06f2b254d586c310baca0191ec520210c063",
+    "results/round9/d13.json": "a92f61bedb91880797b3a90c0b306f8d76d6a1de9c1dc5cf855a1aea4093aebb",
+    "results/round9/d14.json": "30692dd80c5039ef1682382344e0b802866bf5644656ada4d8df324c7a47ac2c",
+    "results/round9/d15.json": "1b056cd0e5c180dd33001ef5346a80d41888452ea71a76049b3e5876183cd8fc",
+    "results/round9/d16.json": "412cc1ddb110eb7671b8e0faa722dccfd664a99b6662e1e6bac70f609216b798",
+    "results/round9/manifest.json": "3c16103bd720d11b18d75ec7f7df7a75f52544dc3c181709ebb043997e9b04e1",
+    "results/round9/templates.json": "59921d800360c2cc269d29de1783df1742f5e1e2637b1ae7326fd95931b1d568",
+    "results/round9/tensor_bound.json": "cd32f5d722db921edc4bf6bbf20b7d4681f49866aea669a364aafae3d3944ad0"
+  },
+  "certificate_sha256": {
+    "codimension_one.json": "0fa3648e19485c02c96469dfaab33eeac0f1676a3bbbb279a541dab9be738657",
+    "cube_d4.json": "a19653a2f570d566319c70b103e2b4d5f3e2c91a533c12d9d65e1eeee227335f",
+    "d05.json": "bf85ab782f8135c957f7fcaa4d88ab5983ed377f01d51488475382f7e8e93086",
+    "d06.json": "20b319385d04d9d34b7ddacc76aa447fffbe9614210df62e5fa1f6392e07165e",
+    "d07.json": "83096d3256cdf3291ed6c472cc139ae20c6fc2041da58d2f00cffe193fd93baa",
+    "d08.json": "6279a9a2a4f73d757bc2ca43f919051f97bbdcf40140501a89578902c4aa8218",
+    "d09.json": "1e45c6a13a978769e8b5d39fe86744801ea13afcc3aa857865c1134365bd8236",
+    "d10.json": "ad9e14f1a930c1e4eee4e4f0913b614bb19a44a1aea1f43779868b46a1ea8be3",
+    "d11.json": "22bb0f7af9722c0d5f673e492694422876dd0ab1eb9ae878852bcfbd443ab353",
+    "d12.json": "923e5d8adcf0daa813c0bb884f5ab5c05d4c399a95e859dd8d3c574d6fcdab83",
+    "d13.json": "5b9668339a80dce8e21116c0f52f73a87d94abbc2e0db96f58671df1e7cb644d",
+    "d14.json": "501d75687f441f11579c5ae5df0493932a6bd4f5abc5b94e8dade56929a33615",
+    "d15.json": "5c7c27213049f0d10df49791a5bf9502abe6194ac719b994f37805a215443bde",
+    "d16.json": "e4a835ca93052717cfc8d64cf3c7ea022316ef5087faa428e07a2c7428ea8f9f",
+    "elementary_d5.json": "dd2bee3bac5fc8efac2d58eabbdd6694e5b671345138eb0cb4b2f4be92885451",
+    "template1.json": "e15efa22bc79f26111ea1b90171f5cd8fea38824d02ac1f7c5595ff18f94a053",
+    "template2.json": "feff7fa569edb7d78ecfa846da95db793e7dc5022e981fdf458dc4f6728e2ba5",
+    "template3.json": "f9360f4d6a35e654487115e259832a908f82323d5cb3e8a8c7400a4c17806266",
+    "template4.json": "6d73c1132424a6a0b698a9eba94b98f0eaf02d49efe3d6d95c1c21824ebafce7"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "elementary_d": 5,
+  "rank": 32,
+  "status": "EXCLUDED for r>=21",
+  "H_B_zero": "r<=21; equality pairs every length-one block into a unimodular two-character summand",
+  "H_B_nonzero_survivors": [
+    {
+      "w": 8,
+      "s": 8,
+      "a_support": 8,
+      "affine_rank": 4,
+      "image_rank_upper_bound": 6
+    }
+  ],
+  "nonzero_self_pairing_support_minimum": 8,
+  "small_even_support_contradictions": [
+    {
+      "support": 2,
+      "minimum_affine_rank": 2,
+      "self_orthogonal_rank_upper_bound": 1
+    },
+    {
+      "support": 4,
+      "minimum_affine_rank": 3,
+      "self_orthogonal_rank_upper_bound": 2
+    },
+    {
+      "support": 6,
+      "minimum_affine_rank": 4,
+      "self_orthogonal_rank_upper_bound": 3
+    }
+  ],
+  "rank8_pair_component_ranks": [
+    [
+      1,
+      7
+    ],
+    [
+      7,
+      1
+    ]
+  ],
+  "larger_pair_ranks_excluded_by_strict_peeling": [
+    16,
+    24
+  ],
+  "dependencies": [
+    "positive even-unimodular rank divisibility and E8 uniqueness",
+    "signature/Brown invariant for a discriminant of order two",
+    "previously retained anomaly-free lattice rank bound through rank 24",
+    "new independently checked P1 lift/anomaly table and hyperbolic absorption"
+  ],
+  "non_elementary_d5_excluded": false
+}

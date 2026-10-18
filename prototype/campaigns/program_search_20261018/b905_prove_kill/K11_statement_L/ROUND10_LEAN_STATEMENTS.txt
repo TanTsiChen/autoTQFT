@@ -1,0 +1,111 @@
+ROUND TEN: EXACT COMPLETION OBSTRUCTIONS AND ELEMENTARY d=5
+
+These are mathematical specifications and certificate contracts, not
+compiled Lean. Statement L and unrestricted c=32 remain open.
+
+1. Complete normalized lift enumeration for a fixed image containing -1.
+   Conjugate one lift of -1 to canonical negation. All commuting phase
+   characters then take values in {+1,-1}. For an image basis consisting
+   of b-1 specified signs and -1, the square and pairwise commutator
+   equations form an affine binary system in n*(b-1) variables.
+   F=(L/2L)^B parametrizes precisely the toral characters commuting with
+   the whole image. Each solution extends by F to a maximal elementary
+   group. Quotienting the homogeneous solution space by F^(b-1) enumerates
+   these groups without duplication. A section may have nonzero anomaly.
+
+2. Finite P1 absorption lemma.
+   For the independent A1,E7 signs on E8, there is one normalized maximal
+   elementary group of dimension nine. Its exact anomaly restricts on the
+   specified hyperplane to the hyperbolic quadratic form of dimension eight.
+   If an anomaly-free action on E8 + R has that image on E8, and the largest
+   anomaly-free rank on R is m, its rank is <=5+m. Use the actual projection
+   on R and hyperbolic absorption; do not assume its anomaly vanishes before
+   restriction. The numerical anomaly table is independently checked.
+
+3. Forced-pair lemma.
+   Let D be an orthogonal sum of nonalternating one-dimensional binary
+   discriminants and arbitrary alternating discriminants. Let H be maximal
+   isotropic, with no single-block vector. Suppose all character signs are
+   independent and the radical phase equations have a solution. Then every
+   one-dimensional block has exactly one other one-dimensional partner,
+   and H contains their pair vector. Pair vectors have disjoint supports.
+   Orthogonality splits off each pair line. Quadratic isotropy makes the
+   corresponding positive lattice pair an invariant even unimodular summand.
+
+4. Strict count inequality at c=32.
+   Retain the previously stated anomaly-free lattice bounds at ranks <=24.
+   Assume no unimodular character components, elementary d in [5,16], and
+   H_B=0. Then every complete action has r<=15+d. Equality in the former
+   bound r<=16+d forces b=u+v=v+2z, u+2v=2d, k+z=16, hence u=2z>=2;
+   it puts the action under statement 3. A pair summand of rank >=16 is
+   excluded by strict peeling; a rank-eight pair is A1,E7 in E8, and is
+   excluded by statement 2 and the retained rank-24 bound.
+   Also b=2d cannot admit even an elementary section at c=32,d>=5, because
+   statement 3 would produce d unimodular summands, requiring c>=8d.
+
+5. Codimension-one sign obstruction.
+   For one-dimensional discriminant blocks, bilinear glue is a binary
+   self-dual code. Split off every weight-two pair line. The residual code
+   has minimum weight >=4. An image of codimension <=1 projects to an image
+   of codimension <=1 on the residual coordinates. A full image has a basis
+   of single signs; a codimension-one image has a star basis on the relation
+   support and single signs elsewhere. Every pair of basis supports has
+   union of size <=3, so the corresponding phase polarization must be zero.
+   A chosen generator's square vector is then a nonzero word of weight <=2,
+   a contradiction. Thus the residual code is empty and c>=8d.
+   In the count system this excludes u=2d,b>=2d-1. Together with b<=2d-1
+   it implies the valid integer cut u+b<=4d-2. The 288 support normal forms
+   in codimension_one.json certify the claimed forcing for all even
+   discriminant lengths through 32.
+
+6. Nonzero H_B at elementary d=5.
+   Assume no unimodular character components, distinct labels, b>=6, and
+   choose nonzero h in H_B. Let S be its support; write s=|S|,
+   A_S=sum(a_i:i in S), and C_S=span(1,(x_i(b))_i) of dimension t.
+   C_S embeds in H, has no coordinate unit, has distinct affine columns,
+   and contains 1. Thus t<=5, s<=2^(t-1), t<s, s>=4; s=5 is impossible.
+   Let w count coordinates with self-pairing beta_i(h_i,h_i)=1. The code
+   restricted to these coordinates is self-orthogonal with distinct affine
+   columns. For w>0, w is even and 1+ceil(log2(w))<=t_T<=w/2.
+   Hence w>=8. Also A_S>=2s-w and b<=t+10-A_S.
+   The only possibility with b>=6 is (w,s,A_S,t,b)=(8,8,8,4,6).
+   All ten blocks have discriminant length one and H=H8 + <11>; the two
+   outside characters are independent modulo the first eight. Their pair
+   glues to a proper unimodular summand. Apply strict peeling or statement 2.
+   Consequently every elementary-d=5 rank-32 complete action has r<=20.
+   This statement does not exclude non-elementary d=5.
+
+7. Exact cube-graph D4^8 construction and obstruction.
+   Use D4 discriminant coordinates (a_i,b_i) with J2 bilinear form and
+   quadratic value 1/2 on each nonzero word. For cube adjacency Gamma, H is
+   generated by (Gamma_ij,delta_ij)_j. Its dimension is eight; every word
+   has even block weight and its minimum nonzero block weight is four.
+   Glue D4^8 along H. The supplied Gram matrix is positive, even and has
+   determinant one; the root system is D4^8 with 192 roots.
+   The full eight-dimensional block-sign image has one normalized maximal
+   elementary group: 224 section variables, affine dimension 168, fixed
+   toral dimension 24, whose seven independent translations exhaust the
+   homogeneous solution space.
+   In the supplied basis its anomaly is
+     sum_i [epsilon_i+(1+epsilon_i)*(x_i+y_i+x_i*y_i)].
+   The eight additional radical coordinates do not occur. Map each triple
+   to the H8 code words 15,51,85, and each radical coordinate to its all-one
+   word. This gives an injective linear map to H8^8, preserving anomaly as
+   wt/4 mod2. The supplied Liu bound excludes r>=21 on this image.
+   The 77,056 direct rational type tests determine the constant, linear
+   and quadratic coefficients on all 256 toral fibers. The mixed-shift
+   identity supplies the proof of quadratic dependence on each fiber.
+   This is not an explicit enumeration of 2^32 elements or an orbifold
+   character calculation, and it does not classify all images on this lattice.
+
+8. Re-solved count certificates and remaining scope.
+   Variables (u,v,b,z,k) are nonnegative. Retain the six round-nine count
+   inequalities and add b<=2d-1, b+k<=15+d, u+b<=4d-2. For 5<=d<=16,
+   the exact LP and ILP optimum is 15+d, with integer point
+     (2d,0,2d-2,d-1,17-d)
+   and dual multiplier one on the new rank inequality, zero elsewhere.
+   These are count witnesses only, not new lattice/glue/phase realizations.
+   All twelve saved round-nine images and the new cube image are excluded.
+   Elementary d=5 is excluded universally with the stated inputs.
+   Elementary 6<=d<=16 and non-elementary 5<=d<=31 remain unresolved.
+   No KILL or full rank-32 closure, and no Lean compilation, is claimed.

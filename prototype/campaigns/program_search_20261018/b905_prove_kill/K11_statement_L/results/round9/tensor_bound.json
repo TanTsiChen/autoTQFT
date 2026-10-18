@@ -1,0 +1,88 @@
+{
+  "scope": "all elementary actions on E8^t, including factor permutations",
+  "proof": "E8 anomaly dichotomy + hyperbolic absorption + Liu triply-even code bound",
+  "inherited_E8_classification_rerun": false,
+  "factor_preserving_rank32_cases": [
+    {
+      "function_model_factors": 1,
+      "remaining_factors": 3,
+      "codimension_cost": 1,
+      "hyperbolic_cost": 4,
+      "remaining_rank_bound": 15,
+      "rank_bound": 20
+    },
+    {
+      "function_model_factors": 2,
+      "remaining_factors": 2,
+      "codimension_cost": 2,
+      "hyperbolic_cost": 8,
+      "remaining_rank_bound": 10,
+      "rank_bound": 20
+    },
+    {
+      "function_model_factors": 3,
+      "remaining_factors": 1,
+      "codimension_cost": 3,
+      "hyperbolic_cost": 12,
+      "remaining_rank_bound": 5,
+      "rank_bound": 20
+    },
+    {
+      "function_model_factors": 4,
+      "remaining_factors": 0,
+      "codimension_cost": 4,
+      "hyperbolic_cost": 16,
+      "remaining_rank_bound": 0,
+      "rank_bound": 20
+    }
+  ],
+  "all_translation_case": {
+    "code_length": 64,
+    "inequality": "16*r <= 5*64",
+    "rank_bound": 20
+  },
+  "permutation_orbits": [
+    {
+      "sizes": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "fixed_factors": 4,
+      "even_orbits": 0,
+      "permutation_rank_bound": 0,
+      "rank_bound": 20
+    },
+    {
+      "sizes": [
+        1,
+        1,
+        2
+      ],
+      "fixed_factors": 2,
+      "even_orbits": 1,
+      "permutation_rank_bound": 1,
+      "rank_bound": 20
+    },
+    {
+      "sizes": [
+        2,
+        2
+      ],
+      "fixed_factors": 0,
+      "even_orbits": 2,
+      "permutation_rank_bound": 2,
+      "rank_bound": 20
+    },
+    {
+      "sizes": [
+        4
+      ],
+      "fixed_factors": 0,
+      "even_orbits": 1,
+      "permutation_rank_bound": 2,
+      "rank_bound": 11
+    }
+  ]
+}

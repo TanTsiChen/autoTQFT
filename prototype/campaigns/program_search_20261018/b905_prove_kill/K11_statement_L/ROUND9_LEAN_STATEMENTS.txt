@@ -1,0 +1,139 @@
+ROUND NINE: PRECISE MATHEMATICAL TARGETS (NOT COMPILED LEAN)
+
+Status: d<=4 remains proved with the inherited dependencies. The new
+certificates do not close a further value of d for arbitrary lattices.
+At c=32 elementary d=5,...,16 and non-elementary d=5,...,31 remain open.
+
+1. Arbitrary character-glue generator rank.
+Let L be an integral lattice of rank c, J=sum_i L_i the orthogonal sum
+of its primitive rational character lattices under a faithful elementary
+image B of rank b, and H=L/J finite. Then
+  H/2H = L/(J+2L),
+  d = c-dim((J+2L)/2L) <= c-max_i rank(L_i) <= c-1.
+Each primitive L_i/2L_i injects into L/2L. Since there are at most 2^b
+character spaces, d<=c-ceil(c/2^b). If H is elementary and L is even
+unimodular, sum_i length(D(L_i))=2d<=c. This last half-rank bound is
+not valid for arbitrary glue. The existing equality family attains
+d=31 at c=32. For L=M orthogonal M, the swap has b=1, J=diagonal M
+plus antidiagonal M, and H=M/2M; hence no c-independent bound d<=g(b).
+
+2. Boolean phase compression.
+Let B be a binary vector space; let x_i,l_i be linear functionals on B.
+Set f_i=x_i+l_i+x_i*l_i as Boolean functions B->F2. If the vector space
+spanned by the functions f_i has dimension z, then the span of all x_i
+has dimension <=2z. Choose a basis from among the f_i. The common
+kernel of the chosen x_i,l_i has codimension <=2z; all f_i vanish
+there, and f_i(v)=0 forces x_i(v)=l_i(v)=0.
+
+3. Apply compression to elementary character glue.
+Use the round-eight notation D0=sum D_i, H, p_i, t_i, X_b,
+q_b=(1+X_b)t_b+X_b p, Z=span(p,q_b), z=dim Z, tau=dim H_B.
+For each nonzero p_i choose y_i with p_i(y_i)=1 and put l_i=t_i(-)(y_i).
+Then q_b(y_i)=x_i+l_i+x_i*l_i; these functions span at most z dimensions.
+Let b_p=rank of the characters on such blocks; b_p<=2z.
+Let h0 count unimodular blocks, u nonalternating blocks, and v the other
+nonunimodular blocks. Then
+  b<=h0+v+u, b<=h0+v+2z,
+  u+2v<=2d, 8h0+u+4v<=c.
+It follows that b<=h0+d+z and b<=c/8+d/2+5z/4.
+For a complete action k<=c/2-z+tau, so z<=delta+tau and
+  b<=h0+d+delta+tau,
+  b<=floor(c/8+d/2+5(delta+tau)/4).
+If h0=tau=0 this gives r<=c/2+d. Distinct character labels do not
+alone imply tau=0; full independent character signs do, by saturation.
+
+4. Exact count LP/ILP at c=32, h0=tau=0.
+Variables x=(u,v,b,z,k) are nonnegative. Impose the six constraints
+  b-v-u<=0; b-v-2z<=0; u+2v<=2d;
+  k+z<=16; u+4v<=32; k<=15.
+Maximize b+k. For every integer 5<=d<=16, the rational LP optimum
+and integer optimum are both 16+d. Nonnegative dual multipliers
+(1/2,1/2,1/2,1,0,0) give that upper bound; the integer point
+(2d,0,2d,d,16-d) attains it. These are count data, not full phase data.
+Each d-file stores both vectors; the independent verifier checks A^T y=c,
+b^T y=c^T x, x>=0 integral, y>=0, and A x<=b exactly over Q.
+
+5. Actual necessary-phase feasibility for every elementary d=5,...,16.
+Use Construction A of H8=span(150,85,51,15) in an orthogonal norm-two
+frame of rank 8. Four root-block partitions are
+  P1: (1,7), d=1, b=2; H=(3), p=3, t=(2,1), Z=(3).
+  P2: (4,4), d=2, b=2; H=(10,5), p=0, t=(0,0), Z=0.
+  P3: (2,2,4), d=3, b=3; H=(37,22,15), p=15,
+      t=(12,3,0), Z=(15).
+  P4: (2,2,2,2), d=4, b=4; H=(150,85,51,15), p=255,
+      t=(192,48,12,3), Z=(195,60).
+Consecutive discriminant block lengths are (1,1), (2,2), (2,2,2),
+and (2,2,2,2). Their bilinear forms are I2, J2+J2, I4+J2, I8.
+Character lattices are A1,E7; D4,D4; A1^2,A1^2,D4; (A1^2)^4.
+The z values 1,0,1,2 are minimal on these fixed templates. The last
+minimum has a saved XOR contradiction for Z=<p>; the others follow
+from whether p is nonzero. All full-independent-sign images have H_B=0.
+
+Take four factors, start their indices at (1,1,1,1), and add one to
+index j mod 4 successively d-4 times. This yields d=5,...,16 and a
+faithful elementary image on E8^4. Direct sums of H,p,t,Z give actual
+radical solutions. Set numerical target r=21 and k=21-b; k<=15 and
+k<=16-z. No target toral space is asserted. Every proper unimodular
+summand is a sum of E8 factors and has image rank >=2t'>=t'+1, so the
+strict-slack peeling condition at r=21 does not reject these witnesses.
+
+6. Elementary lift extensions and their recorded failures.
+Canonical-negation normalization changes t_j to t_j+X_j*t_negation.
+The certificates give sign lifts on each actual E8 basis with exactly
+these restrictions. All square/commutator/group laws hold, but exact
+cyclic anomaly histograms are (3,1),(2,2),(6,2),(10,6) for P1,...,P4.
+Every per-d tensor extension has some nonzero anomalies. The independent
+verifier checks the complete local group law and original rational type
+formula on saturated fixed lattices. These are explicitly failed
+full-action attempts, not KILLs. The next theorem excludes other phases.
+
+7. E8 tensor-power theorem (retained classification inputs).
+Input from the archived K1 E8 audit:
+  Every elementary subgroup of E8 has anomaly function either embedded
+  injectively into f(t,v)=(1+t)q_+(v) on F2+F2^8, or contained in an
+  elementary group with a nonzero anomaly translation z.
+  Such z is a 2B involution with centralizer HSpin(16); the inherited
+  centered semispin reduction gives simultaneous real sign matrices
+  with no rank loss when all factors have translations.
+  Elementary subgroups of E8 have rank at most nine.
+Also retain the supplied Liu bound 16 dim(C)<=5 length(C) for triply-even
+binary codes. These classification inputs are hashed, not rerun.
+
+Conclusion: every anomaly-free elementary subgroup of Aut(V_E8^tensor t)
+has rank <=5t, including factor permutations.
+For factor-preserving actions, induct on t. If all factors use translations,
+adjoin the single-factor centers and obtain a triply-even sign code of
+length 16t, proving the bound. Otherwise kill the t-coordinate in each
+of a>=1 function models (cost <=a). Hyperbolic absorption of dimension
+8a bounds the kernel by 4a plus the largest singular subgroup in the
+actual remaining t-a factors. Induction bounds that by 5(t-a). No claim
+that the projected anomaly vanishes is used.
+
+For permutations, let A0 be the kernel, f the number of singleton orbits,
+and 2^s_j the other orbit sizes. On each nonsingleton orbit the restrictions
+of an A0 element are conjugate and contribute an even number of identical
+anomalies, hence zero. Its projection to the fixed factors is anomaly-free,
+of rank <=5f. The kernel injects into one E8 per even orbit, of rank <=9
+per orbit. The permutation quotient has rank <=sum s_j. Thus
+  rank A <=5f+sum(9+s_j)<=5f+sum(5*2^s_j)=5t.
+At t=4 the orbit patterns 1^4, 2+1+1, 2+2, 4 give bounds 20,20,20,11.
+This excludes ALL full r>=21 actions on the realized E8^4 lattices.
+
+8. Arbitrary-glue phase equations for a fixed lattice image.
+For a specified Gram matrix and faithful commuting involutions S_j,
+use Statement L's F_j and modulus m=2^(r+1). Unknown t_j in (Z/m)^c
+satisfy, for every coordinate l,
+  [(I+S_j^T)t_j]_l = -(m/2)F_j(S_j e_l),
+  [(S_k^T-I)t_j-(S_j^T-I)t_k]_l
+      = (m/2)(F_k(S_j e_l)-F_j(S_k e_l)), j<k.
+These modular linear equations exactly impose squares and commutators.
+They give an elementary section, not type-zero lifts or a toral kernel.
+The original rational congruences and all toral translates remain required.
+
+Files: scripts/round9_phase.py, scripts/verify_round9.py,
+results/round9/*.json, results/round9_verification.json.
+Verified counts: 12 per-d feasible radical witnesses, 12 exact LP/ILP optima,
+16470 integer equations, 131584 image elements, 131040 glue elements,
+11 primitive components/isometries, 240 roots, 32 local lift elements,
+2816 coordinate group laws, and 32 exact type numerators.
+No claim settles L on arbitrary rank-32 lattices or the non-elementary d>=5 gap.

@@ -28,9 +28,7 @@ Statement L remains open in general in this report. We prove it for
 every action whose toral kernel has dimension half the lattice rank.
 Round five proves the bound for character-glue generator rank at most
 three, using the explicitly inherited charge-at-most-24 lattice theorems.
-Round three also classifies glue of generator rank three and proves
-additional defect ranges. A general glue estimate gives another
-sufficient range. We also strengthen the integral-projector estimate.
+We also strengthen the integral-projector estimate.
 The proof constructs a rescaled even unimodular lattice on which all
 simultaneous character projectors are integral. Its character summands
 have ranks divisible by eight. This also supplies an explicit code
@@ -56,7 +54,7 @@ The new strict-slack reduction removes any proper invariant unimodular
 summand of rank $n$ with image rank $b_0<s+n/8$, where
 $s=r-5c/8>0$. In particular a minimal counterexample has no unimodular
 character summand. Its first possible rank is $32$, with $r\ge21$
-and glue generator rank at least four. Round six extends the earlier
+and glue generator rank at least five after round eight. Round six extends the earlier
 nine-dimensional Barnes--Wall search to every subgroup of the full
 quadratic-sign group $\mathrm{RM}(2,5)$. A filtered-module proof reduces
 all possible exceptions to 63 actual lattice images and excludes them.
@@ -73,11 +71,27 @@ non-elementary glue with four generators at a rank-32 counterexample.
 Round eight proves a phase-sensitive radical bound for elementary
 glue. An independent finite certificate excludes elementary
 four-generated glue as well, extending the proved range to $d\le4$.
-Its 266 symmetry representatives cover 1,074,339 bilinear/image cases,
-with 416 explicit linear contradictions. The remaining rank-32 cases
-have $d\ge5$. Unconditional toral reduction to elementary glue is
-false even at rank 32. Other realizations and their phases are not
-exhausted; the first open rank remains 32, and L is not closed.
+Its finite certificate has 416 explicit linear contradictions.
+The remaining rank-32 cases
+have $d\ge5$. Round nine proves an all-dimensional compression bound
+for the nonalternating character phases, and solves its count LP and
+ILP exactly for every elementary $5\le d\le16$. Their optima are
+$16+d$, not exclusion bounds. Actual lattice and radical-phase
+witnesses on $E_8^4$ also survive at every such $d$, even after the
+strict-slack peeling screen. A separate tensor-power argument proves
+$r\le5t$ on $E_8^t$, including factor permutations, retaining the
+inherited $E_8$ anomaly classification and Liu code bound. Thus these
+realizations cannot be KILLs. Non-elementary glue can have $d=31$
+at rank 32; its cutoff is not 16. Other realizations and their phases
+are not exhausted. Round ten excludes elementary $d=5$, retaining the
+low-charge lattice bounds and checking a new finite $E_8$ phase table.
+It reconstructs and excludes all phases on the twelve saved images
+without the inherited $E_8$ anomaly classification. A new cube-glue
+$D_4^8$ realization also has rank at most 20 on its full block-sign image.
+The strengthened count LP/ILP has optimum $15+d$ for $5\le d\le16$;
+it still permits rank 21 for $d\ge6$. Elementary $6\le d\le16$ and
+non-elementary $5\le d\le31$ remain open. The first open rank remains
+32, and L is not closed.
 \end{abstract}
 
 \section{Exact problem and notation}
@@ -2373,6 +2387,713 @@ does not provide it. The semispin theorem still excludes the
 $D_{32}^+$ witnesses from round seven, not arbitrary lattices
 sharing their triples or their character ranks.
 
+\section{Round nine: higher-glue phase feasibility}\label{roundnine}
+This round gives exact certificates for every elementary
+$5\le d\le16$. They certify \emph{feasibility} of the necessary
+radical phase system at $r=21$, not infeasibility of complete actions.
+A new compression lemma gives a uniform phase-sensitive bound and
+an exactly solved count relaxation. The constructed lattice data
+are realized on $E_8^4$; a separate theorem excludes full actions on
+all $E_8$ tensor powers, with anomaly cancellation retained. No
+unrestricted rank-32 case is closed by its value of $d$ alone.
+
+\subsection{The correct cutoff for arbitrary glue}
+\begin{lemma}[Generator rank from primitive character lattices]\label{generalcutoff}
+For arbitrary character glue, elementary or not,
+\[
+ d=c-\dim\bigl((J+2L)/2L\bigr)
+ \le c-\max_i n_i\le c-1,
+ \qquad J=\bigoplus_iL_i,\quad n_i=\rk L_i.
+\]
+In particular $d\le c-\lceil c/2^b\rceil$. Elementary glue also
+satisfies $2d=\sum_i a_i\le c$.
+\end{lemma}
+\begin{proof}
+The head of $L/J$ is $L/(J+2L)$. Primitivity gives
+$L_i\cap2L=2L_i$, so $L_i/2L_i$ injects into $L/2L$ and its image
+has dimension $n_i$. There are at most $2^b$ character spaces.
+The elementary assertion is the discriminant identity of round eight.
+\end{proof}
+At $c=32$ the general upper bound 31 is sharp: the existing
+rank-20 equality orbit has the following independently checked counts:
+\[
+ \begin{array}{c|rrrr}
+ d&28&29&30&31\\\hline
+ \text{vertices}&128&112&28&2
+ \end{array}
+\]
+Every listed glue has an order-four factor. Thus restricting the
+non-elementary search to $d\le16$ would omit valid complete actions,
+although these particular actions are equalities, not violations.
+Nor is there a bound $d\le g(b)$ independent of $c$: for any even
+unimodular $M$ of rank $n$, the swap on $M\perp M$ has $b=1$ and
+character glue $M/2M$, of rank $n$. Indeed its character lattices
+are the diagonal and antidiagonal copies of $M$. The earlier
+maximal-toral theorem already improves the proposed $b\ge5$ to
+$b\ge6$ at a rank-32 violation; it supplies no further glue cutoff.
+
+\subsection{A uniform compression bound for the character phases}
+Use the notation of Proposition~\ref{radicalphase}. Put $z=\dim Z$
+and $\tau=\dim H_B$. Let $h_0$ count the unimodular character
+components, $u$ the components with $p_i\ne0$, and $v$ the remaining
+nonunimodular components. Let $b_p$ be the rank of the characters
+$x_i$ on the $u$ components.
+
+\begin{lemma}[Nonalternating phase compression]\label{phasecompression}
+For every solution of the elementary radical phase equations,
+\[
+ b_p\le2z,\qquad b\le h_0+v+\min(u,2z),\qquad
+ b\le h_0+d+z.
+\]
+For a complete action, consequently,
+\[
+ \boxed{\ b\le h_0+d+\delta+\tau,\qquad
+ b\le\left\lfloor\frac c8+\frac d2+
+                  \frac54(\delta+\tau)\right\rfloor.\ }
+\]
+In particular, when $h_0=\tau=0$, one has $r\le c/2+d$ and
+$b\le d+\delta$ for every elementary $d$.
+\end{lemma}
+\begin{proof}
+For each $p_i\ne0$ choose $y_i\in D_i$ with $p_i(y_i)=1$, and
+write $\ell_i(b)=t_i(b)(y_i)$. Evaluation of $q_b$ on this coordinate
+is the Boolean function
+\[
+ f_i(b)=x_i(b)+\ell_i(b)+x_i(b)\ell_i(b).
+\]
+It is zero exactly when both linear forms $x_i,\ell_i$ vanish.
+Since every $q_b$ lies in $Z$, the functions $f_i$ span a space
+of dimension at most $z$. Choose a basis of these functions from
+among the $f_i$. The common kernel of their at most $2z$ defining
+linear forms makes every $f_i$ vanish, hence makes every $x_i$
+on a nonalternating component vanish. This proves $b_p\le2z$.
+The remaining $h_0+v$ characters add at most that many dimensions.
+
+Discriminant length and positivity give
+\[
+ u+2v\le2d,\qquad 8h_0+u+4v\le c.
+\]
+Here an alternating nonunimodular component has $a_i\ge2$ and
+$n_i\ge4$. Average $b\le h_0+v+u$ and
+$b\le h_0+v+2z$, then use the first budget to obtain
+$b\le h_0+d+z$. For the second displayed bound, combine those
+two image inequalities with weights $3/8,5/8$, the rank budget
+with weight $1/8$, and the length budget with weight $1/4$.
+The result is $b\le c/8+d/2+5z/4$.
+Finally Proposition~\ref{radicalphase} implies $z\le\delta+\tau$.
+\end{proof}
+The occurrence of $\tau$ is essential to the scope: distinct
+character labels do not generally imply $H_B=0$. Independent signs
+on every character component do imply it, since every single-block
+projection of a vector in $H_B$ then belongs to $H$, whereas
+$H$ has no nonzero single-block vector. For $d=4$, the certified
+vanishing of $H_B$ in round eight and this lemma give an alternative
+to its 416 phase contradictions. At $d\ge5$, the resulting bound
+$r\le16+d$ no longer excludes rank 21.
+
+\subsection{Exact LP and ILP certificates, one for every elementary rank}
+At a rank-32 minimum $h_0=0$. Even in the additional case $\tau=0$,
+consider the count relaxation with nonnegative variables $(u,v,b,z,k)$:
+\[
+ \begin{aligned}
+ b-v-u&\le0,& b-v-2z&\le0,& u+2v&\le2d,\\
+ k+z&\le16,& u+4v&\le32,& k&\le15.
+ \end{aligned}
+\]
+Maximize $r=b+k$. For every $5\le d\le16$, its exact LP optimum
+and exact integer optimum are both
+\[
+                         \boxed{16+d.}
+\]
+The dual multipliers, in the displayed constraint order, are
+$(1/2,1/2,1/2,1,0,0)$: their sum is precisely $b+k\le16+d$.
+The nonnegative integer point
+$(u,v,b,z,k)=(2d,0,2d,d,16-d)$ attains it and satisfies all six
+constraints. These rational dual and integer primal vectors are
+saved and independently checked for each $d$. This is a \emph{count}
+relaxation; the attaining points are not asserted to carry glue or
+full phase data. In particular an LP infeasibility certificate for
+these constraints at $r\ge21$ cannot exist.
+
+There is a stronger obstruction to the proposed infeasibility route:
+actual lattice/glue data satisfy the full radical equations at every
+one of these ranks. Here are the certificates.
+
+\subsection{Actual higher-glue lattices with feasible radical phases}
+Construct $E_8$ from its norm-two root frame and the extended
+Hamming code
+\[
+ C=\Span(150,85,51,15)\subset\F^8,\qquad
+ E_8=\{\tfrac12\sum_j x_j\alpha_j:\bar x\in C\}.
+\]
+Partition the ordered roots as in the following table and allow
+independent signs on the indicated blocks. Shortening $C$ gives
+the full saturated character lattices. The names $A_1^2$ and $D_2$
+denote the same rank-two lattice.
+\begin{center}
+\begin{tabular}{cllrrr}
+\toprule
+template&root-block ranks&character lattices&$d$&$b$&$z$\\
+\midrule
+$P_1$&$(1,7)$&$A_1,E_7$&1&2&1\\
+$P_2$&$(4,4)$&$D_4,D_4$&2&2&0\\
+$P_3$&$(2,2,4)$&$A_1^2,A_1^2,D_4$&3&3&1\\
+$P_4$&$(2,2,2,2)$&$(A_1^2)^4$&4&4&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+With consecutive discriminant-coordinate blocks, their exact data
+are as follows; all integers are binary masks, with least significant
+bit first.
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+&basis of $H$&$p$&$(t_{e_1},\ldots,t_{e_b})$\\
+\midrule
+$P_1$&$(3)$&3&$(2,1)$\\
+$P_2$&$(10,5)$&0&$(0,0)$\\
+$P_3$&$(37,22,15)$&15&$(12,3,0)$\\
+$P_4$&$(150,85,51,15)$&255&$(192,48,12,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The discriminant block lengths are respectively $(1,1)$, $(2,2)$,
+$(2,2,2)$ and $(2,2,2,2)$. Their bilinear forms are
+$I_2$, $J_2\perp J_2$, $I_4\perp J_2$ and $I_8$.
+The resulting $Z$ bases are $(3)$, empty, $(15)$ and $(195,60)$.
+All $H_B$ are zero. These $z$ values are minimal for the specified
+template: nonzero $p$ gives the first and third minima; the second
+is zero. For the fourth, if $Z=\langle p\rangle$, the equation for
+$e_i$ forces $q_{e_i}=p$, hence $t_{e_i}$ equals $p$ on every other
+block. The pair polarization for two distinct blocks is their
+two-block part of $p$, which is neither zero nor $p$, a contradiction.
+An explicit XOR certificate audits this last argument.
+
+Take an orthogonal sum of four templates, assigning independent
+character signs globally. Direct sums of their $H,p,t$ give the
+following actual $E_8^4$ witnesses. The displayed $k$ is the
+\emph{numerical target} $21-b$, not a supplied toral subspace.
+\begin{center}
+\begin{tabular}{clrrrrr}
+\toprule
+$d$&template indices&$b$&$z$&$k$&radical upper $r$&count optimum\\
+\midrule
+5&$2,1,1,1$&8&3&13&21&21\\
+6&$2,2,1,1$&8&2&13&22&22\\
+7&$2,2,2,1$&8&1&13&23&23\\
+8&$2,2,2,2$&8&0&13&24&24\\
+9&$3,2,2,2$&9&1&12&24&25\\
+10&$3,3,2,2$&10&2&11&24&26\\
+11&$3,3,3,2$&11&3&10&24&27\\
+12&$3,3,3,3$&12&4&9&24&28\\
+13&$4,3,3,3$&13&5&8&24&29\\
+14&$4,4,3,3$&14&6&7&24&30\\
+15&$4,4,4,3$&15&7&6&24&31\\
+16&$4,4,4,4$&16&8&5&24&32\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every $r=21$ target has $k\le15$, $k\le16-z$, and no unimodular
+character component. Each proper invariant unimodular summand is
+a sum of $t'$ of the four $E_8$ factors: a root in an orthogonal
+even splitting belongs entirely to one summand, and each connected
+$E_8$ root system spans its factor. Its image rank is at least
+$2t'\ge t'+1$. Thus none triggers the strict-slack descent at $s=1$.
+This improves on the round-eight $d=5$ boundary witness, which
+was removed by that descent.
+
+The producer \path{scripts/round9_phase.py} builds the actual Gram
+matrices, integral isometries and saturated embeddings. The independent
+\path{scripts/verify_round9.py}, importing no producer routines,
+checks all 131,040 glue elements and 131,584 image elements, with
+16,470 exact integer equations. For a fixed $Z$ these equations
+are $A\xi\equiv e\pmod2$; the saved binary $\xi$ and integer vector
+$s$ satisfy $A\xi-2s=e$ in $\Z$, giving explicit feasible ILP
+certificates. All 12 count LP dual/primal pairs are also verified.
+The templates contain 240 checked $E_8$ roots, 11 primitive character
+embeddings, and the full discriminant quadratic refinements.
+
+The radical assignments even extend to actual elementary lift
+sections. Normalize the lift of global negation to phase zero;
+this changes the displayed restrictions by
+$t_{e_j}\mapsto t_{e_j}+X_{e_j}t_{-1}$. Exact linear equations then
+give sign lifts on each actual $E_8$ basis. Both scripts check
+their 32 local image elements and 2,816 coordinate group laws,
+including every square and commutator. The original rational type
+formula, on independently checked saturated fixed bases, gives
+local anomaly histograms
+\[
+ (\#0,\#1)=(3,1),\ (2,2),\ (6,2),\ (10,6)
+ \quad\text{for }P_1,P_2,P_3,P_4.
+\]
+Every resulting global section has nonzero-anomaly elements.
+These chosen extensions therefore fail Statement L; no target-rank
+toral kernel is supplied. The next theorem excludes all alternative
+phases and toral kernels on these lattices, not just these chosen lifts.
+
+\subsection{A full exclusion for the realized lattices}
+\begin{theorem}[$E_8$ tensor-power bound]\label{e8tensorbound}
+Retain the $E_8$ anomaly-function dichotomy audited in K1 and the
+Liu code bound. Every anomaly-free elementary action on
+$V_{E_8}^{\otimes t}$ has rank at most $5t$, including actions
+permuting the factors. In particular Statement L holds on $E_8^t$,
+and every rank-21 candidate on the above rank-32 realizations is
+excluded.
+\end{theorem}
+\begin{proof}
+The precise inherited input is K1's section ``The audited $E_8^3$
+exclusion'', archived in
+\path{sources/round5_inputs/K1_REPORT.tex} \cite{LowCharge}.
+For an elementary subgroup of $E_8$, its cyclic anomaly function
+either embeds injectively as a function into
+\[
+ f(t,v)=(1+t)q_+(v),\qquad (t,v)\in\F\oplus\F^8,
+\]
+with $q_+$ hyperbolic, or it is contained in an elementary subgroup
+with a nonzero anomaly translation. Such a translation is a $2B$
+involution, whose centralizer is $\operatorname{HSpin}(16)$.
+The same inherited classification bounds elementary subgroups of
+$E_8$ by rank nine. These classification facts are retained inputs,
+not rederived from the finite certificates of this round.
+
+First prove the bound for actions preserving every factor, by
+induction on $t$. If every projection has the translation
+alternative, adjoin one such single-factor translation for each
+factor. They centralize the group, preserve its anomaly, and put
+it in $\operatorname{HSpin}(16)^t$ with all centers present.
+As in the cited K1 argument, an orthogonal representative cannot
+square to $-I$, since multiplication by its central translation
+would change its anomaly; anticommuting representatives would
+give such a product. Simultaneous diagonalization gives a
+triply-even sign code of length $16t$. Replacing the semispin
+central kernels by scalar sign matrices loses no rank. The Liu
+bound $16\dim C\le5(16t)$ therefore gives $r\le5t$.
+
+Otherwise use the function model in $a\ge1$ factors. Imposing
+their $t$-coordinates to be zero costs at most $a$ dimensions.
+The resulting group $E_0$ embeds in a hyperbolic quadratic space
+of dimension $8a$ times its actual projection $P$ into the other
+$t-a$ factors. Its anomaly is $q_+(u)+f_P(p)=0$; no assumption
+that $f_P$ vanishes is made. Lemma~\ref{absorption} makes $f_P$
+quadratic and gives
+\[
+ \dim E_0\le4a+w(f_P)\le4a+5(t-a).
+\]
+The second inequality applies the induction hypothesis to a
+singular subgroup of the actual $P$. Adding the lost $a$
+dimensions proves $r\le5t$. This also supplies the base $t=1$,
+with the empty remaining product.
+
+The weight-one algebra generates $V_{E_8}^{\otimes t}$, and its full
+automorphism group is $E_8^t\rtimes S_t$. Now allow permutations.
+Let $P$ be the elementary permutation
+image and $A_0$ its kernel. Its orbits have sizes $2^{s_j}$.
+Suppose there are $f$ singleton orbits and $q$ nonsingleton orbits.
+On each orbit, the restrictions of an element of $A_0$ are
+conjugate, since the whole group is abelian. A nonsingleton orbit
+therefore contributes zero cyclic anomaly: its identical local
+anomalies occur an even number of times. The projection of $A_0$
+on its $f$ fixed factors is anomaly-free and has rank at most $5f$.
+Its kernel injects into one $E_8$ for each other orbit, of rank at
+most $9q$. Finally the permutation image injects into the product
+of its regular orbit quotients, so
+\[
+ \dim P\le\sum_{s_j\ge1}s_j,\qquad
+ r\le5f+\sum_{s_j\ge1}(9+s_j)\le
+ 5f+\sum_{s_j\ge1}5\cdot2^{s_j}=5t.
+\]
+The elementary inequality $9+s\le5\cdot2^s$ holds for every
+$s\ge1$. This proves the full assertion.
+\end{proof}
+At $t=4$, the four permutation-orbit patterns are $1^4$, $2,1,1$,
+$2,2$ and $4$, with the corresponding bounds $20,20,20,11$.
+Their arithmetic, and the four possible nonempty function-model
+cases, are independently checked in
+\path{results/round9/tensor_bound.json}. The classification itself
+is not claimed to have been independently rerun.
+
+\subsection{What remains beyond the radical equations}
+The square and commutator equations can be written linearly for
+any fixed lattice image, without an elementary-glue assumption.
+Let $S_1,\ldots,S_b$ generate the image, put $m=2^{r+1}$, and
+use the cocycle functions $F_j=F_{S_j}$ from Statement L. The
+unknown phase vectors $t_j\in(\Z/m)^c$ satisfy, coordinatewise,
+\[
+ \begin{split}
+ t_{j,\ell}+(S_j^Tt_j)_\ell
+   &=-\tfrac m2 F_j(S_je_\ell),\\
+ ((S_k^T-I)t_j-(S_j^T-I)t_k)_\ell
+   &=\tfrac m2\bigl(F_k(S_je_\ell)-F_j(S_ke_\ell)\bigr)
+ \quad(j<k).
+ \end{split}
+\]
+These modular linear equations are necessary and sufficient for
+an elementary lift section of this faithful image: squares and
+pairwise commutators present the elementary group. They do not
+imply the type-zero conditions or produce a toral kernel. The latter
+still require the original rational congruences on saturated fixed
+lattices for every lift and toral translate. There is no
+classification of all lattice images behind a fixed value of $d$.
+
+Thus the exact outcomes of this round are a uniform phase compression
+bound, feasible certificates for all 12 elementary glue ranks under
+consideration, and a full exclusion of their $E_8^4$ realizations.
+No infeasibility certificate for arbitrary rank-32 lattices at any
+new value $d\ge5$ is asserted. Elementary $5\le d\le16$ and
+non-elementary $5\le d\le31$ remain unresolved in general.
+
+\section{Round ten: exact realization obstructions}\label{roundten}
+The twelve round-nine certificates were already lattice realizations,
+but not rank-21 actions. This round reconstructs their even unimodular
+overlattices from the specified discriminant glue, and excludes every
+phase extension and toral kernel on those images. The exclusion uses
+explicit finite anomaly models instead of the inherited classification
+of elementary subgroups of $E_8$. It also proves a new universal
+elementary-$d=5$ exclusion and tests a different rank-32 lattice.
+It does not close the remaining elementary or non-elementary ranks.
+
+\subsection{Complete finite lift data for the four templates}
+For an image containing negation, conjugate one of its lifts to canonical
+negation $\theta$. Every commuting lift then has sign phases, by the
+argument in Theorem~\ref{rootbound}. This applies separately to the
+projection of a global elementary action on each $E_8$ factor; its
+toral kernel need not split between factors.
+
+In template $P_i$, use the first $b_i-1$ block signs together with
+$\theta$ as an image basis. There are $8(b_i-1)$ unknown phase bits.
+The square and pairwise commutator equations are linear. Write
+$F_i=(E_8/2E_8)^{B_i}$. Every solution extends by all toral characters
+from $F_i$ to a maximal elementary group. Two solutions give the same
+group exactly when their chosen generators differ by these characters.
+Consequently quotienting the homogeneous solution space by
+$F_i^{b_i-1}$ enumerates every such maximal group, without an assumption
+that a toral kernel splits or that all lifts have type zero.
+
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+template&$\dim F_i$&solution dimension&groups&quadratic models&code models\\
+\midrule
+$P_1$&7&7&1&1&0\\
+$P_2$&6&6&1&0&1\\
+$P_3$&5&11&2&1&1\\
+$P_4$&4&15&8&5&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+The saved generators, presentations, all 3,328 local group-element
+instances, and their saturated fixed lattices are checked independently.
+Each exact type numerator is evaluated as a rational number. The seven
+quadratic models have a hyperplane on which the anomaly is respectively
+$H_8$ or $H_6\perp0_1$; the first occurs for $P_1$ and the second for
+the other six. Here $0_1$ denotes a one-dimensional zero quadratic
+space, not a nonsingular plane. Explicit bases, polar matrices and
+positive Gauss sums certify these assertions. The five other models
+have explicit linear isomorphisms onto the binary code $H_8^{\rm code}
+\perp H_8^{\rm code}$ of length 16, with anomaly
+$\wt(x)/4\pmod2$. These are verified identities of complete functions.
+
+\begin{lemma}[A finite $P_1$ absorption bound]\label{p1absorption}
+Suppose an elementary action on $V_{E_8}\otimes V_R$ has the full
+$P_1$ image on the first factor. If every anomaly-free elementary
+action on $V_R$ has rank at most $m$, then the given action, when
+anomaly-free, has rank at most $5+m$.
+\end{lemma}
+\begin{proof}
+Normalize a lift of negation in its actual projection on $E_8$.
+The complete finite enumeration above puts that projection in the
+unique nine-dimensional group for $P_1$. Restrict the action to the
+preimage of its certified quadratic hyperplane, losing at most one
+dimension. Lemma~\ref{absorption}, applied to its actual projection
+on $R$, bounds the remaining dimension by $4+m$. The anomaly on
+$R$ need not vanish before absorption.
+\end{proof}
+The lemma retains no $E_8$ anomaly-classification input. It does
+retain the interpretation and additivity of the exact anomaly formula.
+
+For four arbitrary template groups, impose all quadratic-model
+hyperplanes. Their quadratic sum is $H_{2a}\perp0_z$, with
+$a+z=4$ times their number. Quotienting the zero radical costs at
+most $z$ dimensions, and hyperbolic absorption costs at most $a$.
+The remaining code models concatenate to a doubly-even code of
+length 16 times their number. An anomaly-free subspace is triply
+even, so the supplied Liu bound gives five dimensions per model.
+Restoring the hyperplane costs gives $r\le20$. This argument allows
+all cross-factor anomaly cancellation.
+
+There are 5,474 products of local maximal groups across the twelve
+saved images; their per-$d$ counts are
+\[
+ 1,1,1,1,2,4,8,16,64,256,1024,4096.
+\]
+Each image has $k\le20-b<21-b$. Thus the missing target toral
+kernel cannot exist for any phases on these images. The particular
+round-nine sections also have explicit numerator-$4\pmod8$ failures.
+No rank-21 group was obtained, so there is no claimed enumeration of
+$2^{21}-1$ anomaly-free involutions or direct orbifold-character check.
+
+\subsection{A paired-discriminant obstruction and a strict count cut}
+Identify $D_0^*$ with $D_0$ by its nonsingular bilinear form. Then
+$H^\circ=H$. A block of discriminant length one has bilinear form
+$I_1$ and characteristic vector $p_i=e_i$; an alternating block
+has characteristic vector zero.
+
+\begin{lemma}[Forced pairs at the count equality]\label{forcedpairs}
+Suppose the character signs are independent, every nonalternating
+block has discriminant length one, and all other blocks are
+alternating. A solution of the radical phase equations pairs every
+nonalternating block with exactly one other such block. The vector
+$e_i+e_j$ for each pair belongs to $H$, and the two corresponding
+character lattices glue to an invariant even unimodular summand.
+\end{lemma}
+\begin{proof}
+For distinct single-block sign generators $i,j$, the pair equation
+puts a vector $h_{ij}$ supported on blocks $i,j$ in $H$. Its block-$j$
+coordinate is the block-$j$ part of $t_i$. Because $H$ is isotropic
+and has no nonzero vector supported on one block, when block $i$
+has length one this vector is either zero or $e_i+e_j$ with another
+length-one block. It cannot join an alternating block: that would
+give self-pairing one. Two nonzero such pair vectors cannot share
+a coordinate, since their pairing would be one.
+
+The square vector $q_i$ has block-$i$ coordinate $e_i$. All its
+other coordinates are supplied by the preceding pair vectors. If
+there were no partner, $q_i=e_i$ would lie in $H$, a contradiction.
+Thus each block has a unique partner. Orthogonality to $e_i+e_j$
+forces every glue word to have equal coordinates in the pair;
+subtracting this pair word splits off its glue line. Its isotropy
+for the full discriminant quadratic form gives an even overlattice
+of determinant $2\cdot2/2^2=1$. The splitting is invariant.
+\end{proof}
+
+\begin{proposition}[Strict count bound at rank 32]\label{strictcount}
+Retain the proved lattice bounds through rank 24. At $c=32$, for a
+complete action with elementary $5\le d\le16$, no unimodular
+character components, and $H_B=0$, one has
+\[
+                         r\le15+d.
+\]
+Moreover $b=2d$ is impossible for an elementary lift section with
+these character components, even without type zero.
+\end{proposition}
+\begin{proof}
+If $b=2d$, the $2d$ discriminant coordinates must be $2d$
+length-one blocks with independent characters. Lemma~\ref{forcedpairs}
+then gives $d$ nonzero even unimodular summands, requiring
+$c\ge8d>32$.
+
+The round-nine dual certificate gives $r\le16+d$. If equality
+held, its four positively weighted inequalities would all be equalities:
+\[
+ b=u+v=v+2z,\qquad u+2v=2d,\qquad k+z=16.
+\]
+Since $k\le15$, $u=2z\ge2$. There are exactly $u+v=b$ character
+blocks, their signs are independent, the nonalternating lengths are
+one, and the alternating lengths are two. Lemma~\ref{forcedpairs}
+gives a proper invariant unimodular pair summand $U$, with image
+rank two. Its rank is 8, 16, or 24. In the last two cases strict
+peeling excludes a counterexample, since $2<\rk(U)/8+s$ for
+$s=r-20\ge1$.
+
+If $\rk(U)=8$, then $U=E_8$. A length-one discriminant has Brown
+invariant $1$ or $-1$ modulo eight. Thus its two positive component
+ranks are 1 and 7. The rank-one component is a norm-two root,
+so this is precisely $P_1$. Lemma~\ref{p1absorption} and the
+retained rank-24 bound give $r\le5+15=20$, again a contradiction.
+Integrality now gives the stated strict bound.
+\end{proof}
+This is a cut on actual complete actions, not a claim that the old
+count LP had a different optimum. A second iteration removes the
+first attaining points of the strengthened relaxation.
+
+\begin{lemma}[Codimension-one signs on length-one glue]\label{codimoneglue}
+Suppose all discriminant blocks have length one. If the image has
+codimension at most one in their full sign group and admits an
+elementary lift section, then the glue is a direct sum of pair lines.
+Consequently $c\ge8d$.
+\end{lemma}
+\begin{proof}
+The bilinear glue is a binary self-dual code. Its weight-two words
+have disjoint supports and split off pair lines. The remaining
+self-dual code $C$ has minimum weight at least four. The projected
+sign image on these remaining coordinates still has codimension at
+most one. Restrict the phases to a linear section of this projection.
+
+For a full image take the single-coordinate signs as basis. For a
+codimension-one image with relation supported on $S$, choose an
+anchor in $S$, the pairs joining it to each other coordinate of $S$,
+and the single-coordinate signs outside $S$. Any two basis supports
+have union of size at most three. Their pair polarization belongs
+to $C$ and must therefore vanish. For a selected basis generator,
+this forces its phase on every fixed coordinate which another basis
+generator flips to be zero. Its square vector is consequently
+supported on its own one or two flipped coordinates, with a possible
+additional always-fixed anchor only when $|S|=1$. In every case
+it is a nonzero word of weight at most two, contrary to $C$'s minimum
+weight. The residual code must be empty. Each removed pair glues
+to a positive even unimodular summand of rank at least eight.
+\end{proof}
+The verifier checks all 288 support models of even lengths two
+through 32, for full images and every possible relation size.
+These are the normal forms in the proof, not an enumeration of all
+Gram matrices. In the count system $u=2d$ forces all blocks to
+have length one, so $b\ge2d-1$ is impossible at rank 32 for $d\ge5$.
+Together with $u\le2d$ and $b\le2d-1$, this gives the integer cut
+$u+b\le4d-2$.
+
+Add $b\le2d-1$, $b+k\le15+d$, and $u+b\le4d-2$ to the count
+relaxation. Its new exact LP and ILP optima are both $15+d$.
+An integer attaining point after both iterations is
+\[
+ (u,v,b,z,k)=(2d,0,2d-2,d-1,17-d),
+\]
+and the dual places weight one on the new rank inequality. These
+points are still only count data: for $d\ge6$ they are feasible at
+or above 21, but no glue, phases, or toral space is asserted for them.
+
+\subsection{Elementary five-generated glue is excluded}
+\begin{lemma}[The only nonzero fixed-glue shape at $d=5$]\label{fixedfive}
+Let $\dim H=5$, assume there are no unimodular character blocks,
+the character labels are distinct, and $b\ge6$. If $H_B\ne0$,
+then $b=6$, all ten discriminant coordinates are length-one blocks,
+and, up to coordinate permutation,
+\[
+ H=H_8^{\rm code}\perp\langle(1,1)\rangle.
+\]
+The image on the last pair has rank two and is independent of
+the image on the first eight coordinates.
+\end{lemma}
+\begin{proof}
+Choose $0\ne h\in H_B$, let $S=\{i:h_i\ne0\}$, $s=|S|$, and
+$A_S=\sum_{i\in S}a_i$. The affine evaluation code
+\[
+ C_S=\Span\{(1)_{i\in S},(x_i(b))_{i\in S}:b\in B\}
+\]
+embeds into $H$ by multiplying its coordinates by $h_i$. Put
+$t=\dim C_S\le5$. Its columns are distinct and have first
+coordinate one, so $s\le2^{t-1}$. It contains no coordinate unit
+vector, since $H$ has no single-block vector; hence $t<s$ and
+$s\ge4$. Also $s=5$ is impossible: it would force $t=4$, whose
+codimension-one code has full-support dual and is the even code
+of odd length, contrary to containing the all-one word.
+
+Let $T\subset S$ consist of the coordinates with
+$\beta_i(h_i,h_i)=1$ and put $w=|T|$. Restricting $C_S$ to $T$
+gives a self-orthogonal binary code, since all its multiplied
+vectors lie in $H$. It still contains one and has distinct affine
+columns. Thus, for $w>0$, its rank $t_T$ satisfies
+\[
+ w\text{ even},\qquad 1+\lceil\log_2 w\rceil\le t_T\le w/2.
+\]
+The sizes 2, 4, and 6 are impossible; at size eight $t_T=4$.
+Every nonzero isotropic component needs discriminant length at
+least two, so
+\[
+ A_S\ge2s-w,\qquad b\le t+10-A_S.
+\]
+The second inequality counts the outside character blocks by their
+total discriminant length; none has length zero.
+
+If $w=0$, then $s\le5$, hence $s=4$, $t=3$, and $b\le5$.
+If $w=10$, $A_S=10$ and $b\le5$ again. For $w=8$, size nine
+requires $A_S\ge10$ and also gives $b\le5$. The only survivor is
+\[
+ (w,s,A_S,t,b)=(8,8,8,4,6).
+\]
+Its eight blocks all have length one. Their evaluation columns are
+all eight points of an affine three-space, so the supported code
+is $H_8^{\rm code}$. Attaining $b=6$ requires two further independent
+characters on the remaining two discriminant coordinates. They
+are two separate length-one blocks. Self-duality now forces
+$H=H_8^{\rm code}\perp\langle(1,1)\rangle$. This proves all claims.
+\end{proof}
+The short support enumeration, the three small-weight contradictions,
+and the Brown-invariant rank possibilities are independently checked
+in \path{results/round10/elementary_d5.json}. The general reasoning
+above supplies their completeness; no positive-definite lattice
+classification is inferred from discriminant triples alone.
+
+\begin{theorem}[Rank-32 elementary $d=5$ exclusion]\label{elementaryfive}
+Retain the inherited anomaly-free lattice bounds through rank 24.
+Every complete rank-32 action of L with elementary character glue
+of generator rank five satisfies $r\le20$.
+\end{theorem}
+\begin{proof}
+A counterexample has no unimodular character component, by strict
+peeling. If $H_B=0$, Proposition~\ref{strictcount} applies. Otherwise
+Lemma~\ref{fixedfive} gives a proper invariant unimodular pair summand
+with image rank two. Ranks 16 and 24 contradict strict peeling;
+rank eight is $P_1$ on $E_8$, excluded by Lemma~\ref{p1absorption}
+and the rank-24 bound. These alternatives exhaust its positive ranks.
+\end{proof}
+This closes elementary $d=5$ only. Non-elementary $d=5$ has not
+been reduced to this case and remains open.
+
+\subsection{A new cube-glue realization on \texorpdfstring{$D_4^8$}{D4 to the eighth power}}
+Each $D_4$ block has discriminant $\F^2$ with alternating bilinear
+form and quadratic value $1/2$ on every nonzero element. Let
+$\Gamma$ be the adjacency matrix of the three-dimensional cube,
+whose vertices are $0,\ldots,7$ and whose edges join binary words
+differing in one bit. In $\bigoplus_{i=0}^7\F^2$, with coordinates
+$(a_i,b_i)$, take
+\[
+ H=\Span\{(\Gamma_{ij},\delta_{ij})_{j=0}^7:i=0,\ldots,7\}.
+\]
+Symmetry of $\Gamma$ makes this dimension-eight space bilinear
+isotropic, and its odd vertex degrees make its generators quadratic
+isotropic. Its 256 words have even block support and minimum nonzero
+support four. Thus the glued lattice is even unimodular of rank 32,
+has exactly 192 roots, and has root system $D_4^8$. In particular
+it is not $E_8^4$. The certificate gives an exact root-frame basis,
+Gram matrix, saturated character sum of index $2^8$, and all eight
+independent block-sign matrices.
+
+The radical assignment $t=0$ has $Z=0$ and allows the numerical
+target $(b,k,r)=(8,13,21)$. The full lift calculation removes it.
+After fixing negation, the 224 phase variables have affine solution
+dimension 168. The fixed toral space has dimension 24; its independent
+translations on seven section generators already span all 168
+homogeneous directions. There is consequently exactly one maximal
+elementary group for this image. A concrete section trivial on the
+character-lattice basis is supplied, with all squares and commutators
+checked exactly.
+
+Choose two quotient toral coordinates $x_i,y_i$ in each $D_4$ block
+and eight coordinates in $R=2J^*/2L$. In the resulting 32-dimensional
+maximal group, with image bits $\epsilon_i$, the complete anomaly is
+\[
+ f=\sum_{i=0}^7\bigl[\epsilon_i+
+       (1+\epsilon_i)(x_i+y_i+x_i y_i)\bigr].
+\]
+It is independent of the eight radical coordinates. Every summand
+is zero only at the zero triple. Map its three coordinates to
+the words $15,51,85$ in $H_8^{\rm code}$, and map one radical
+coordinate to the all-one word in each block. This is an injective
+linear map to $(H_8^{\rm code})^8$ of length 64, with
+$f=\wt/4\pmod2$. Thus every anomaly-free subgroup gives a triply-even
+code and has rank at most 20 by Liu. This excludes all phases and
+toral kernels on this full block-sign image; it does not classify
+every image on the new lattice.
+
+The producer checks the mixed-projector quadratic coefficients for
+all 256 images. The independent verifier instead substitutes zero,
+each toral basis vector, and each pair directly into the original
+fixed-character congruence: 77,056 exact rational type evaluations.
+The mixed-shift identity proves quadratic dependence within every
+toral fiber, so these coefficient checks certify the complete anomaly
+function on the maximal group. They are not presented as an explicit
+loop over $2^{32}$ elements or as a twisted-character computation.
+
+\subsection{Scope after re-solving}
+The saved images and the cube-glue image are excluded at every
+$r\ge21$. Elementary $d=5$ is excluded universally with the stated
+dependencies. The new count LP/ILP remains feasible at rank 21 for
+every $6\le d\le16$. There is neither a finite enumeration of all
+remaining Gram matrices, glue forms and image labels nor a reduction
+of the non-elementary cases to these elementary systems. The remaining
+rank-32 ranges are elementary $6\le d\le16$ and non-elementary
+$5\le d\le31$. No KILL or closure of $c=32$ is claimed.
+
 \section{Computational evidence and reproduction}
 \subsection{Six sharp certificates and the refined bridge}
 \path{scripts/check_certificates.py} reconstructs the following
@@ -2734,6 +3455,37 @@ example, and all 270 rank-32 toral-orbit vertices for the absence
 of elementary glue. Files and proof dependencies are documented in
 \path{REPRODUCE.txt} and \path{ROUND8_LEAN_STATEMENTS.txt}.
 
+For round nine, run the following in the same environment:
+\begin{verbatim}
+python scripts/round9_phase.py
+python scripts/verify_round9.py
+\end{verbatim}
+Both run offline. The per-rank certificates are
+\path{results/round9/d05.json} through \path{results/round9/d16.json};
+their common lattice templates, tensor bound and manifest are in the
+same directory. The verifier checks the exact LP/ILP optima, all radical
+assignments, the actual elementary lift extensions and their failed
+type tests, and the tensor-bound arithmetic. Its mathematical
+classification inputs are explicitly retained. Precise statements are
+in \path{ROUND9_LEAN_STATEMENTS.txt}. Run the aggregate arithmetic
+verification and report/delivery checks after these outputs are final.
+
+For round ten, run the following in \texttt{instrMCPdev}:
+\begin{verbatim}
+python scripts/round10_realize.py
+python scripts/round10_cube.py
+python scripts/round10_constraints.py
+python scripts/verify_round10.py
+\end{verbatim}
+The independent verifier imports no producer or lattice helper.
+It verifies the 12 maximal local lift groups, 3,328 local element
+instances, 5,474 products covering the saved images, the cube's
+77,056 rational type checks, all 288 codimension-one support models,
+and 12 exact re-solved LP/ILP primal-dual pairs. The $d=5$ theorem
+also uses the proof of Lemma~\ref{fixedfive}, not just its small
+arithmetic table. The exact dependencies and remaining cases are in
+\path{ROUND10_LEAN_STATEMENTS.txt} and \path{REPRODUCE.txt}.
+
 \clearpage
 \section{Verdict and exact stopping point}
 \textbf{Statement L is neither proved in full nor refuted.}
@@ -2744,8 +3496,9 @@ the explicit inherited charge-at-most-24 lattice results and the
 finite certificate in Lemma~\ref{finitefour}. The formalization targets are
 in \path{ROUND5_LEAN_STATEMENTS.txt} and
 \path{ROUND6_LEAN_STATEMENTS.txt}, with the round-seven additions in
-\path{ROUND7_LEAN_STATEMENTS.txt} and the round-eight additions in
-\path{ROUND8_LEAN_STATEMENTS.txt}; no Lean compilation is claimed.
+\path{ROUND7_LEAN_STATEMENTS.txt}, \path{ROUND8_LEAN_STATEMENTS.txt}
+and \path{ROUND9_LEAN_STATEMENTS.txt}. Round-ten specifications are
+in \path{ROUND10_LEAN_STATEMENTS.txt}; no Lean compilation is claimed.
 
 At a minimal counterexample, with $s=r-5c/8\ge1$, every proper
 invariant unimodular summand $U$ must satisfy
@@ -2779,10 +3532,34 @@ inherited semispin theorem. This does not decide other realizations
 of those same multisets. Round eight closes elementary $d=4$ using
 the radical phase bound, all seven bilinear-block types and 416
 independently checked linear contradictions. A rank-32 counterexample
-now requires $d\ge5$; in the elementary case $d\le16$ and it must
+requires $d\ge5$; after round ten the elementary case requires
+$6\le d\le16$ and it must
 also satisfy Proposition~\ref{radicalphase}. Neither all elementary
 cases nor the unrestricted rank-32 exclusion has been achieved;
 there is no justified improvement to $c\ge40$.
+
+Round nine proves the uniform nonalternating phase compression lemma.
+Its count LP and ILP have certified optimum $16+d$ for each elementary
+$5\le d\le16$. Actual radical-phase witnesses on $E_8^4$ survive
+at every such $d$, even after strict-slack peeling, so the radical
+system cannot yield the proposed universal infeasibility certificates.
+Their actual elementary lift extensions have recorded type failures.
+The separate $E_8$ tensor-power theorem excludes all phases and toral
+kernels on these realizations, while retaining the inherited $E_8$
+anomaly classification and Liu code theorem. This closes that lattice
+family, not arbitrary realizations with the same glue rank.
+
+Round ten closes elementary $d=5$, including $H_B\ne0$, retaining
+the low-charge lattice theorems and the new finite $P_1$ absorption
+certificate. The saved twelve images are now excluded by complete
+finite lift models without the inherited $E_8$ anomaly classification.
+A new even unimodular cube-glue lattice with root system $D_4^8$
+is realized and all phases on its full block-sign image are excluded.
+The count relaxation with the new paired-glue and codimension-one
+cuts has exact optimum $15+d$, still feasible at 21 for $d\ge6$.
+The unresolved rank-32 ranges are elementary $6\le d\le16$ and
+non-elementary $5\le d\le31$; arbitrary realizations and image
+subgroups in these ranges have not been exhausted.
 
 The missing step remains a bound on phase-compatible character glue
 or a theorem forcing a useful reduction at the remaining strict minima.
@@ -2798,9 +3575,9 @@ The new conditional descent uses strict slack, but no argument forces
 its required summand, a usable fixed/coinvariant split, or a better
 lattice orbifold at every residual minimum. No unrestricted code bridge
 is asserted. No B905 KILL was found. The full closure has not been achieved;
-the four-generator gap is now closed with the stated dependencies.
+elementary five-generated glue is now also excluded at rank 32,
+with the stated dependencies.
 
-\clearpage
 \begin{thebibliography}{9}
 \bibitem{K10} Supplied \path{inputs/K10_REPORT.tex} and
 \path{inputs/COMBINATORIAL_CORE.md}, exact finite lattice reduction.

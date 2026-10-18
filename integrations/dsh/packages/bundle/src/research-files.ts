@@ -4,9 +4,10 @@ import { defineTool, type ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-session'
 import { spawn } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { inferenceFailure } from './inference-failure.js'
+import { writeRecord } from './research-records.js'
 
 export const name = 'autotqft-research-files'
 export const inject = ['tools', 'systemPrompt', 'sessions']
@@ -94,7 +95,7 @@ export function apply(ctx: Context): void {
     // shutdown or cancelling any C command.
     const observe = () => {
       interrupted = true
-      writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), '{"kind":"interrupted"}\n')
+      writeRecord(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), '{"kind":"interrupted"}\n')
     }
     process.on('SIGINT', observe)
     process.on('SIGTERM', observe)
@@ -108,7 +109,7 @@ export function apply(ctx: Context): void {
     const reason = event.data.reason
     const failure = reason.kind === 'error' ? reason.error : null
     const terminal = { kind: reason.kind, ...failure === null ? {} : inferenceFailure(failure) }
-    writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), JSON.stringify(terminal)+'\n')
+    writeRecord(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), JSON.stringify(terminal)+'\n')
   })
   // The pinned native runner flushes the session before disposing the host.
   // Its shutdown controller can leave provider keepalives alive after disposal.
@@ -146,7 +147,7 @@ export function apply(ctx: Context): void {
         // Its original arguments remain in the native conversation.
         const failure = { operation: tool.operation, error: error.message, observed_at: Date.now() / 1000 }
         if (!accessFailed) {
-          writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'access-failure.json'), JSON.stringify(failure) + '\n', { flag: 'wx' })
+          writeRecord(join(process.env.AUTOTQFT_RUN_ROOT!, 'access-failure.json'), JSON.stringify(failure) + '\n', true)
           accessFailed = true
         }
         returned = true
@@ -157,9 +158,9 @@ export function apply(ctx: Context): void {
       }
       if (tool.operation === 'finish' || tool.operation === 'pause') {
         if (returned) throw new Error('This invocation has already returned control.')
-        returned = true
         const file = tool.operation === 'finish' ? 'delivered.json' : 'pending.json'
-        writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, file), JSON.stringify(value, null, 2)+'\n', { flag: 'wx' })
+        writeRecord(join(process.env.AUTOTQFT_RUN_ROOT!, file), JSON.stringify(value, null, 2)+'\n', true)
+        returned = true
         exec.concludeTurn()
       }
       return JSON.stringify(value)

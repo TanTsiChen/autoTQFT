@@ -4,6 +4,7 @@ Scripted role choices test transport, not scientific acceptance. The public
 mathematical-reader fixture is substituted; no positive proof is invented.
 """
 
+import errno
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,71 @@ from autotqft.realization.lattice_program_test import candidate_ref
 
 
 REPO = Path(__file__).resolve().parents[3]
+
+
+class ResearchRecordTest(unittest.TestCase):
+    def test_storage_failure_preserves_original_delivery_without_relaunch(self):
+        from autotqft.realization import research_invocation
+
+        for role in ('numerical', 'comparison'):
+            for boundary in ('receipt', 'continuation'):
+                with self.subTest(role=role, boundary=boundary), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory).resolve()
+                    runtime = {'read_paths': [], 'runtime_paths': [], 'python': sys.executable,
+                               'pool': str(root/'unused-pool'), 'environment': {}}
+                    launches = []
+                    def launch(program, task, run, **options):
+                        launches.append(run.name)
+                        report = root/role/'report.md'
+                        report.write_text('Transport control; no scientific conclusion.\n')
+                        ref = research_host.selected_file(report)
+                        research_host.store(run/'delivered.json', {'file': ref['file'],
+                            'sha256': ref['sha256'], 'bytes': ref['byte_count'], 'files': {}})
+                        return 0
+                    host = research_host.Host(runtime, launch=launch)
+                    checkpoint = root/'continuation.json'
+                    prior = {'status': 'research_pending', 'review_at': 0, 'reason': 'Original work'}
+                    checkpoint.write_text(json.dumps(prior))
+                    failed_name = role+'-report.json' if boundary == 'receipt' else 'continuation.json.tmp'
+                    original_open = Path.open
+                    class FullDisk:
+                        def __init__(self, stream): self.stream = stream
+                        def __enter__(self): return self
+                        def __exit__(self, *args): self.stream.close()
+                        def write(self, text):
+                            self.stream.write(text[:18]); self.stream.flush()
+                            raise OSError(errno.ENOSPC, 'Injected local write failure')
+                    def failing_open(path, *args, **kwargs):
+                        stream = original_open(path, *args, **kwargs)
+                        mode = args[0] if args else kwargs.get('mode', 'r')
+                        return FullDisk(stream) if path.name == failed_name and mode in ('x', 'w') else stream
+                    step = lambda: host._files_role(root, role, [], 'Transport only')
+                    with patch.object(Path, 'open', failing_open), self.assertRaises(OSError) as caught:
+                        research_invocation.supervise(step, checkpoint, follow=False)
+                    self.assertEqual(caught.exception.errno, errno.ENOSPC)
+                    if boundary == 'receipt':
+                        self.assertFalse((root/(role+'-report.json')).exists())
+                    else:
+                        self.assertEqual(json.loads(checkpoint.read_bytes()), prior)
+                    original = root/'hosts'/(role+'-0001')/'delivered.json'
+                    evidence = original.read_bytes()
+                    result = research_invocation.supervise(step, checkpoint, follow=False)
+                    self.assertEqual(result['status'], 'delivered')
+                    self.assertEqual(launches, [role+'-0001'])
+                    self.assertEqual(original.read_bytes(), evidence)
+                    self.assertFalse(list(root.glob('.*-report.json-*')))
+                    # Atomic publication is not permission to accept changed science.
+                    Path(result['report']['file']).write_text('Changed original')
+                    with self.assertRaises(ValueError): step()
+
+    def test_record_creation_does_not_replace_an_existing_commitment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'record.json'
+            research_host.store(path, {'original': True})
+            raw = path.read_bytes()
+            with self.assertRaises(FileExistsError): research_host.store(path, {'replacement': True})
+            self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(list(path.parent.iterdir()), [path])
 
 
 class ResearchHostTest(unittest.TestCase):

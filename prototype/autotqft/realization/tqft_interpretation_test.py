@@ -1000,6 +1000,12 @@ class MatrixInterpretationTest(unittest.TestCase):
         self.assertEqual(result['status'],'inapplicable',result)
         self.assertEqual(result['diagnostics']['native_outcome'],'DEGENERATE')
         self.assertEqual(result['diagnostics']['witness_result']['transparent_simple_objects'],spec['labels'])
+        from autotqft.verification.category_test import field_a4
+        category['complete_presentation'] = field_a4()[1]
+        field_result=interpret_category_input(category,profile=MATRIX_PROFILE,witness=witness,seconds=90)
+        self.assertEqual(field_result['status'],'inapplicable',field_result)
+        self.assertEqual(field_result['diagnostics']['native_outcome'],'DEGENERATE')
+        self.assertEqual(field_result['diagnostics']['witness_result'],result['diagnostics']['witness_result'])
         del witness['twists'][spec['labels'][-1]]
         missing=interpret_category_input(category,profile=MATRIX_PROFILE,witness=witness,seconds=90)
         self.assertEqual(missing['status'],'inapplicable',missing)

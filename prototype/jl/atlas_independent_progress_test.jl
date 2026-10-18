@@ -205,6 +205,58 @@ using .MatrixPresentationFixtures, Nemo
         a4 = JSON.parsefile(fixture)
         @test length(a4["F"]) == 123 && maximum(values(n)) == 2
         check(a4, :PROVED, :PROVED)
+        # Same complete values, not a new F/R producer or equation compiler.
+        compact = deepcopy(a4)
+        compact["coefficient_field"] = Dict("coeffs"=>[1,0,-1,0,1],
+            "root_order"=>"real_imag_lex_exact@v1", "root_index"=>4)
+        reader = AF.SpecIO.ExactValueDecoder(compact["coefficient_field"])
+        for table in ("F", "R"), (key, raw) in a4[table]
+            haskey(raw,"rat") && continue
+            p, index = raw["coeffs"], raw["root_index"]
+            coefficients = if p in ([-3,0,1],[-1,0,3],[-1,0,27])
+                d = p[end]==1 ? 1 : p[end]==3 ? 3 : 9
+                [QQ(0),QQ(2,d),QQ(0),QQ(-1,d)]
+            elseif p in ([1,1,1],[1,3,9])
+                scale = QQ(1,p[end]==1 ? 1 : 3)
+                index==1 ? [QQ(0),QQ(0),-scale] : [-scale,QQ(0),scale]
+            else
+                error("unaccounted A4 coefficient")
+            end
+            compact[table][key] = Dict("coordinates"=>[[BigInt(numerator(q)),BigInt(denominator(q))]
+                                                     for q in coefficients])
+            @test AF.SpecIO.decode_exact_value!(reader,compact[table][key]) == Verify.rebuild_exact(raw)
+        end
+        check(compact, :PROVED, :PROVED)
+        parent = merge(compact,Dict("R"=>Dict()))
+        changed_embedding = deepcopy(compact)
+        changed_embedding["coefficient_field"]["root_index"] = 3
+        unreadable = deepcopy(compact)
+        unreadable["F"][first(keys(unreadable["F"]))] = Dict("coordinates"=>Any[])
+        inputs = Dict("schema"=>INPUT_SCHEMA,"source_id"=>"field-parent-control",
+            "fusion_presentations"=>[Dict("presentation_id"=>"parent","transport"=>parent)],
+            "braided_presentations"=>[Dict("presentation_id"=>label,
+                "parent_fusion_presentation_id"=>"parent","transport"=>child)
+                for (label,child) in (("changed",changed_embedding),("compact",compact),
+                                      ("original",a4),("unreadable",unreadable))])
+        result = replay_presentations(inputs)
+        @test result["fusion_execution_count"] == 1
+        @test result["braided_kernel_execution_count"] == 2
+        @test [row["braided"]["outcome"] for row in result["braided_results"]] ==
+            ["INPUT_INVALID","PROVED","PROVED","UNRESOLVED"]
+        @test !last(result["braided_results"])["braided_kernel_executed"]
+        @test occursin("reconstruction unavailable",last(result["braided_results"])["braided"]["detail"])
+        for invalid in (Dict("coordinates"=>Any[Any[true,1]]),
+                        Dict("coordinates"=>Any[Any[1,0]]))
+            bad = deepcopy(compact)
+            bad["F"][first(keys(bad["F"]))] = invalid
+            write_document(path,bad)
+            @test first(AtlasRIndependent.verify(path)) == :UNRESOLVED
+        end
+        # Independent equations share only byte/coefficient intake. Repeated
+        # values still get separate editable objects, and no primary verifier
+        # module is loaded by the independent module itself.
+        @test !isdefined(AF,:Verify)
+        @test !isdefined(AtlasRIndependent,:Verify)
         Q = Nemo.QQBarField()
         gauge = Dict(key => identity_matrix(Q, m) for (key, m) in n if m > 0)
         gauge[("3", "3", "3")] = matrix(Q, [Q(2) Q(1); Q(0) Q(1)])

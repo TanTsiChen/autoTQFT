@@ -1039,7 +1039,7 @@ def a4_quotient_gauging(parent, section, *, cyclic_cocycle=0, stage_observer=Non
     try:
         same_parent = (
             all(parent.get(key) == expected[key] for key in ("labels", "unit", "indexing")) and
-            all(CONTRACT.symbol_coordinates(parent, name) == CONTRACT.symbol_coordinates(expected, name)
+            all(CONTRACT.same_symbol_coordinates(parent, expected, name)
                 for name in ("F", "R")) and
             CONTRACT.fusion_coefficients(parent["labels"], parent.get("N")) ==
             {(a, b, c): n for a, b, c, n in expected["N"] if n})

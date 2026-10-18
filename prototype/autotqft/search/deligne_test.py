@@ -92,7 +92,7 @@ class StackedScalarTest(unittest.TestCase):
             # the exact nonunit coordinates and the ordered simple basis.
             SUBCATEGORY_MATH.check_restriction(parent, labels, child)
             SUBCATEGORY_MATH.check_restriction(child, labels, parent)
-            self.assertEqual(CONTRACT.fusion_coordinates(parent), CONTRACT.fusion_coordinates(child))
+            self.assertTrue(CONTRACT.same_fusion_coordinates(parent, child))
             for table, entries in units.items():
                 for key, value in entries.items():
                     wrong = copy.deepcopy(child)

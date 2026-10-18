@@ -80,8 +80,9 @@ index α ∈ {1..N^{ab}_c}:
 
 - Current matrix input is `spec@v3`, `indexing=multiplicity@v2`: exact integer
   N and F/R maps with explicit multiplicity indices. The F key is
-  `(a,b,c,d,e,f,α,β,γ,δ)`; coefficients use canonical rational pairs or exact
-  algebraic root indices. The `v2` indexing convention is not the retired
+  `(a,b,c,d,e,f,α,β,γ,δ)`; coefficients use canonical rational pairs, exact
+  algebraic root indices, or rational power coordinates in a shared exact
+  `coefficient_field` generator. The `v2` indexing convention is not the retired
   `spec@v2` envelope. Scalar data embed mathematically as the all-indices-one
   slice, not through a permanent old-format reader. The current Rep(A4)
   fixture has undergone a one-time complete exact-value conversion; historical
@@ -94,6 +95,40 @@ index α ∈ {1..N^{ab}_c}:
   C1 reuse compare that function, not row order or sparse/dense encoding. This
   does not rewrite proof subjects, substitute a requested parent receipt or
   relax any F/R coordinate or unit-value obligation.
+- Common-field input is mathematical data, not the optional
+  `coefficient_coordinates` arithmetic witness. The optional `coefficient_field`
+  is one canonical nonrational root literal. A value
+  `{"coordinates": [[p0,q0], [p1,q1], ...]}` means
+  `p0/q0 + (p1/q1)*theta + ...` in its exact selected embedding. Each rational
+  is reduced with positive denominator; one through `degree(theta)` powers
+  may be supplied, including trailing zeros. Rationals and independent indexed
+  roots remain accepted. Scalar and matrix indexing retain exactly the same
+  bases, complete domains and strict-unit equations.
+
+  The native coherence owner consumes one supplied field directly when its
+  entries use those coordinates or rationals. Mixed independent roots and
+  explicitly selected auxiliary proof routes still use their exact embedded
+  arithmetic. No conjugation closure is required for ordinary coherence;
+  physical, metric and identity operations remain separately selected. Original
+  retention and export preserve the field context without canonicalizing every
+  coefficient. Same-N/F binding compares exact values and embeddings, not bare
+  coordinate arrays or a field name. This is not gauge equivalence.
+
+  Producers already holding native field matrices may use
+  `SpecIO.matrix_spec(...; coefficient_field=(K, exact_generator))`.
+  Python method assembly accepts `presentation(..., coefficient_field=generator)`;
+  `exact_algebraic.LiteralDecoder(generator)` and the native
+  `SpecIO.ExactValueDecoder(generator)` / `SpecIO.decode_exact_value!` read
+  selected coefficients without requiring a historical chart, the rest of F,
+  or a fabricated category envelope. No partial query proves the category.
+  Independent C6 coherence and C7 identity checks share this coefficient-input
+  substrate, not the primary equation or orbit implementations. Their selected
+  mathematical operations remain separate from ordinary retained-record reads.
+  Consumers check explicit strict-unit values before omitting those entries
+  from a normalized view. #353's bounded larger-input cost qualification finds
+  comparable whole-path times, not a universal speedup; independent review and
+  receiving remain separate. Dense power vectors are not necessarily smaller
+  or faster on every input.
 - `equivalence@v2` (ADR 0016 D6): the catalogue key must decide orbits under
   `prod GL(N^{ab}_c)` together with `Aut(N)`. This is not implemented. In
   particular, an `R^{ab}_c` block for `a != b` maps between two separately

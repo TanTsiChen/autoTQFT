@@ -1,0 +1,535 @@
+Exact-field intake: feasibility, implementation and consumer qualification
+18 October 2026 UTC. Refs #353 and #352; follows #360.
+
+Decision and scope
+------------------
+Continue the existing exact-input owner's whole-consumer work. Do not introduce
+a verifier-only format, another equation implementation, or an automatic new
+campaign. The current canonical coefficient protocol is not a mathematical
+requirement for exact coherence. The retained-product owner already preserves
+original bytes independently of this coefficient choice.
+
+The initial feasibility unit (sections 1-4 below) tested that distinction; it
+did NOT implement or qualify a public direct-field category format. A later
+local implementation is recorded under Implementation follow-through below;
+do not conflate its source, coverage or costs with the initial fixed-source
+study. #353/#352 remain open. #360 remains a separate
+bounded deduplication PR awaiting independent review. No scientific claim,
+production DB, running research session or other owner's implementation changed.
+
+The fixed source was #360, 4926f37994af96c6b87145b6c1bdc96701380a6e,
+clean before and after the controls. Reused its existing source and environment;
+no new checkout, environment or large category input was copied. Experiments
+used one thread. The explicit 180-second process and 120-second public-call
+allowances are boundaries of these small probes, not production task deadlines
+or category rejection criteria.
+
+1. Whole native equations over a directly supplied number field
+-------------------------------------------------------------
+Starting from mult_control_a4.spec.json, construct the same complete rank-4,
+maximum-multiplicity-2 category in Q(zeta_84), degree 24, and apply a specified
+diagonal vertex-basis change. Check every distinct original fixture coefficient's
+image exactly before the change. The result has 123 nonunit F coordinates and
+15 R coordinates; it is a known control, not a candidate discovery.
+
+The experimental reader establishes the exact generator and faithful embedding,
+checks rational coordinates and a supplied conjugation image, and calls the
+existing based-ring/domain, invertibility, full pentagon and full hexagon
+kernels. The same values are also serialized into current spec@v3 and verified
+through the existing native public entry. Both return PROVED, with 1,846
+pentagon coordinates and both hexagons on 94 path-space blocks. The direct
+probe uses ordinary exact determinants rather than claiming a new isometry
+shortcut or a mathematical reduction.
+
+Nine adverse controls remain nonpositive: changed N/F/R, missing F/R,
+malformed generator, wrong conjugation, short coordinate and inexact scalar.
+These finite controls do not qualify a general reader: in particular, the
+experiment's parsing is not a new maintained input owner. General scalar/matrix
+syntax, alias/duplicate rejection and explicit strict units must reuse the
+existing owner and be qualified before any public representation change.
+
+After warming all routes, a symmetric native-operation trial order gave:
+
+  current canonical, without arithmetic witness: 1.462 / 1.485 s
+  current canonical, same supplied field:        0.02497 / 0.02450 s
+  experimental direct field, full predicates:   0.01551 / 0.01586 s
+
+These are NOT end-to-end speedup measurements. The large first difference is
+mostly avoidable field rediscovery that the EXISTING coordinate feature already
+handles. First compilation measurements are recorded by the executable but
+excluded from this comparison. Allocated bytes are not peak RSS.
+
+The direct full-width coordinate file is 24,113 bytes. Canonical input alone is
+11,296 bytes, or 23,575 bytes with its 12,279-byte arithmetic witness. Direct
+coordinates are therefore not automatically smaller on simple controls; do not
+force every input into a dense field representation or claim a universal ratio.
+
+2. Actual public caller, retained evidence and downstream reading
+---------------------------------------------------------------
+Using the same complete gauged control and the current SUPPORTED format, run
+verify_record, retain CATEGORY.json, cold reopen and read_category_input in
+no-witness / witness / witness / no-witness order. Forbid subprocess launches
+during both cold readers. All four calls return complete PROVED N/F/R, preserve
+the original input and make the complete downstream category view available.
+
+  without supplied coordinates: 19.498 / 20.981 s (mean 20.240 s)
+  with supplied coordinates:    16.004 / 16.225 s (mean 16.115 s)
+
+The measured interval includes input reading, serialization/staging, source
+selection and fresh execution, retention, cold read and downstream export.
+Generating the common inputs/witness is outside it. Retained records are
+757,805 / 774,205 bytes. All four temporary proof roots are removed afterward.
+This demonstrates the actual consumer benefit of an existing feature on this
+specific control; it is not a whole-path measurement of the experimental codec,
+a general verifier cost bound, or evidence of improvement from #360 itself.
+
+The saved field_intake_consumer.py was then independently rerun in the same
+four-arm order. Its two no-witness times are 21.015 / 19.864 s; the supplied-field
+times are 16.257 / 16.330 s. All four again pass, including byte-for-byte original
+input AND auxiliary preservation, cold reads with subprocesses prohibited, and
+temporary-root removal. These checks qualify the reproducible current-format
+control, not the experimental direct-field reader. No public-call peak-RSS
+measurement or full release-gate run is claimed by this unit.
+
+3. Selected original rank-11 research coefficients
+-------------------------------------------------
+Read only the original selected cup-input member from its cold archive, checking
+its recorded original-byte binding. Do not expand the archive or reconstruct the
+historical whole F chart. The member is 3,509,561 bytes, with 386 distinct retained
+F values. Eight evenly spaced distinct values form an explicit COST SAMPLE;
+they are not a sample-based category verification.
+
+All eight Q(zeta_35) values survive native coordinates -> canonical algebraic
+literal -> current decoder -> exact image equality. Seven nonrational literal
+sizes range from 928 to 3,802 bytes, versus 236 to 2,092 bytes of original power
+coordinates; costs depend strongly on the value. The eight conversions total
+about 0.0804 s including cold/JIT effects. Warm coordinate reading for this tiny
+sample is about 0.0020 s. These differing scopes do not establish a production
+speedup or permit extrapolating to millions of coordinates. Selected probe input
+is 6,261 bytes; no full rank-11 input or hundreds-of-MiB auxiliary was generated.
+
+4. The bounded-query path and storage lifetime
+--------------------------------------------
+Re-executed the existing standalone cup audit on the same original archive
+member: 22 triangle identities, 11 column norms and 11 curls pass, with 18
+adverse/boundary controls. It uses 289 F entries, 197 vertex metrics and 99
+diagonal R blocks. No historical chart constructor or prior success flag is
+required. Archive read is 3.711 s, selected mathematics 0.415 s; all controls
+finish in 7.879 s, peak process RSS 157,024,256 bytes, persistent output zero.
+
+This is not the old whole-chart preparation benchmark and not a controlled
+speedup ratio against it. It verifies the finite selected identities only:
+no full F unitarity/coherence, positive metric, ribbon, modularity or novelty
+claim follows. The original archive and original evidence remain unchanged.
+
+Whole-chain boundary recorded after the feasibility study
+--------------------------------------------------------
+The next production unit must address all of these together:
+
+- category_contract/verification.category: one complete-coordinate owner,
+  exact field syntax and embedding semantics, scalar and genuine-multiplicity
+  inputs, informative typed nonresults;
+- SpecIO/CoefficientFields/Verify: use the existing field and equation owners;
+  do not construct a per-value canonical alphabet just to convert it back;
+- same-N/F binding: compare actual coordinates in a checked common presentation;
+  different field/gauge descriptions must not silently imply identity or make
+  a changed parent acceptable;
+- category_record and evidence.category: preserve original submitted bytes and
+  proof source, with ordinary cold reads free of algebra or current-code locks;
+- generated-method intake and category_input/TQFT/identity consumers: retain
+  the mathematical representation or explicitly perform the selected operation's
+  required conversion; do not unconditionally expand all F data on export.
+
+Coordinate embeddings and conjugation are mathematical obligations where used.
+N/F/R coherence itself does not require inventing a unitarity claim or forcing
+conjugate closure just for an optional isometry optimization. Unsupported
+optional operations remain separate from complete-category acceptance.
+
+Acceptance for the next unit is the actual proposal/verification/retention/read
+chain on a small control and a representative research input, adverse field,
+basis, parent and missing/duplicate-coordinate checks, unchanged predicates,
+and measured time/memory/written bytes. #352 separately owns generation,
+transfer and retained-material lifetimes. Neither new JSON syntax, this native
+prototype nor an 80-GiB cleanup closes those obligations.
+
+Reproduction
+------------
+Sources are claim-scoped in docs/reports/evidence/umtc-campaign-2026-10-18/:
+field_intake_probe.jl, retained_value_probe.jl, select_retained_values.py,
+field_intake_consumer.py and the existing cup_audit.py.
+
+Use the selected source's configured exact environment and Python/PYTHONPATH.
+Run field_intake_probe.jl with source root and a fresh temporary output directory;
+then field_intake_consumer.py with that directory. The generated inputs are only
+known controls and should be removed with their temporary owner after testing.
+The archive selector takes the original member archive and an output path;
+retained_value_probe.jl takes the fixed source root and that selected input.
+Do not turn these report scripts into live core imports or a mandatory gate.
+
+Development failures were corrected before the reported passes: a Julia header
+docstring and extra parenthesis, a typed test-array mutation before the adverse
+reader was called, and a number-field-to-polynomial coercion using a different
+polynomial parent. None was a category refutation or a passing control.
+
+Disposition of the initial feasibility unit
+------------------------------------------
+The feasibility unit is complete at the stated scope. Production input change,
+independent receiving and #353/#352 closeout remain outstanding. Prefer this
+whole-chain work over another local decoder micro-optimization or restarting
+the stopped ten-member search. No merge, push, DB activation or new category
+claim is made by this report.
+
+After all consumers returned, removed the three generated known-control inputs
+and three duplicate probe-source copies from the temporary output owner. The
+checked source lives only in this evidence directory; the small original-value
+sample and bounded diagnostic logs remain for the next independent audit. The
+original campaign archive and selected-input proof binding were not modified.
+Remote progress: https://github.com/TanTsiChen/autoTQFT/issues/353#issuecomment-6246277527
+
+Implementation follow-through (local, not published)
+---------------------------------------------------
+The current theory worktree now implements optional common-field data in the
+existing spec@v3 owner. This follows the bounded #360 changes; it is not part
+of that PR's reviewed source. No new verifier, framework, live-core source file,
+global cache, hash lock, DB migration or research campaign was introduced.
+
+The optional coefficient_field is one canonical nonrational generator. An F/R
+value may use rational power coordinates of degree below that generator's
+minimal polynomial. Rationals and independent root literals remain admitted.
+Existing scalar/matrix indexing, completeness and all equations are unchanged.
+The input owner checks the generator, selected root and every rational pair.
+After that exact irreducibility check, number-field construction does not repeat
+it. Ordinary coherence does not require conjugation closure: an exact C3 gauge
+over Q(nonreal cube-root(2)) proves complete scalar and matrix N/F/R.
+
+Native matrix producers can emit their existing field values directly using
+SpecIO.matrix_spec(...; coefficient_field=(K, exact_generator)). The primary
+checker consumes that same field, without minimal polynomials for each value
+or automatic field rediscovery. Mixed independent roots and selected auxiliary
+proof routes use embedded exact values. Their reader now evaluates the rational
+polynomial through the existing FLINT primitive, as CoefficientFields does;
+it does not build a chain of intermediate QQBar sums/products.
+
+Python assembly, frozen method helpers, launch-owned literal limits, parent
+N/F binding, restriction, scalar completion binding, Deligne multiplication,
+selected scalar identity/transparency and pointed interpretation retain the
+coefficient context. Same-N/F compares actual same-basis values; a changed
+embedding is not accepted merely because the coordinate arrays match. The
+obsolete context-free fusion_coordinates comparison was removed. Retention and
+downstream export preserve original input bytes and do not expand every value
+into a canonical independent root. Optional operations remain optional.
+
+Two performance mistakes were caught before publication:
+
+1. The initial embedded reader used binary QQBar Horner operations. On eight
+   selected original rank-11 coefficients it was still computing after more
+   than 90 seconds. That disposable probe was terminated; it was not a failed
+   category verification. Exact polynomial evaluation fixes this. All eight
+   native and embedded values then agree with their original exact images.
+   The recorded selected-reader run includes about 4.919 s cold compilation,
+   0.00213 s for a fresh decoder after warming, and 1.020 s for the embedded
+   reader plus exact comparisons. These scopes differ and are not speedup
+   ratios. The selection is 6,261 bytes; no full rank-11 chart was restored.
+2. Structural decoder keys used variable-length nested tuples. For the
+   degree-24 complete control, reconstruction took 12.32/12.54 s and the public
+   caller 26.90/27.16 s, versus 16.41/16.66 s with the existing arithmetic
+   witness. Private structural array snapshots remove the length-dependent
+   tuple types, retaining type-sensitive equality and mutation independence.
+   No digest or new identity protocol is involved.
+
+Actual caller comparison after that correction, in witness/field/field/witness
+order with unchanged executable source during the four calls:
+
+  canonical plus existing field witness: 16.090 / 16.213 s
+  common-field category input:           15.653 / 15.669 s
+  coefficient reconstruction:           1.145 / 1.135 s vs 1.022 / 1.094 s
+  sampled process-tree peak RSS:         1.699 / 1.765 GiB vs 1.764 / 1.743 GiB
+  input plus auxiliary bytes:           23,575 vs 14,083
+  retained proof record bytes:          789,341 vs 776,657
+
+All four include source selection/staging, fresh execution, complete N/F/R,
+retention, cold reopening and downstream export; all return PROVED. Input and
+witness bytes remain identical, and cold readers run with subprocesses
+prohibited. Source/input generation is outside that interval. The common-field
+writer's separately measured cold encoding was 0.211 s on this control.
+RSS is sampled every 0.2 s, not an exact maximum; the host is not an exclusive
+benchmark machine. The small wall-time difference and overlapping RSS do not
+establish a general performance win. Input is 40.3% smaller than the paired
+canonical-plus-witness route, but larger than canonical input alone. Do not
+extrapolate this ratio to the stopped campaign or claim #352 is fixed.
+
+Qualification completed:
+
+- 45 category core/field/native tests pass on the final implementation,
+  including one/four-thread complete equations, adverse F/R, same-parent
+  embedding binding, malformed coordinates, strict units, mixed roots,
+  nonmonic generator, rank-one empty tables, original records and consumers.
+- The native suite passes 43,068 assertions, including the higher-degree
+  selected-coefficient regression, non-conjugation-closed scalar/matrix
+  controls, mutable-value isolation, type-sensitive keys and duplicate data.
+- The real frozen-method construction -> verification -> retention -> read ->
+  method-reuse control and helper test pass; the construction/interpretation
+  regression selection passes 89 tests and category-input consumers 64.
+  The exact-number-field controls and common development gate pass.
+- Source inventory remains 231 live-core files. No full-domain/release suite,
+  fresh research agent, full rank-11 verification or novelty claim is made.
+
+Development-only failures were corrected before these passes: two mistyped
+test module names and missing Nemo qualifications in newly added controls.
+Their failed invocations are not counted as passing suites.
+
+Remaining at that implementation checkpoint (updated by the next unit below):
+
+1. Audit actual use of the remaining root-only optional readers:
+   identity/independent_scalar.py with its native C7 monomial evaluator,
+   AtlasFIndependent.jl, and the older modular projection used by characterize.
+   Current primary verification/retention does not call them. Decide which
+   remain required, then qualify their explicit operations without making an
+   old replay format mandatory or adding unconditional downstream expansion.
+2. Qualify repeated retained consumption and larger native-field blocks,
+   including determinant versus optional conjugation/isometry costs. The
+   current direct field route uses exact determinants; absence of conjugation
+   closure must not become a false rejection. A known small control and eight
+   original coefficients are not full qualification of a large research input.
+3. Finish independent review/publication and consumer receiving as a separate
+   change from #360. Keep #352 generation/transfer/retention work separate.
+
+To replay the new bounded controls, pass a third argument public to
+field_intake_probe.jl, then run field_intake_consumer.py with --common-field.
+For original selected coefficients, pass common-field as the third argument
+to retained_value_probe.jl. The earlier argument forms retain the initial
+feasibility experiment. These scripts are evidence, not live core imports or
+mandatory gates. The original archive and selected original data are unchanged.
+
+After the last consumers and regressions exited, removed the four generated
+known-control input/auxiliary files from the implementation probe's temporary
+owner; the retained evidence scripts regenerate them. Small diagnostic and
+timing logs remain for independent review. Temporary proof roots were already
+removed by each caller trial. No original research archive, selected original
+coefficient input, DB or evidence record was deleted.
+
+Remote implementation progress (issue stays open):
+https://github.com/TanTsiChen/autoTQFT/issues/353#issuecomment-6246674824
+
+Independent and downstream consumers (second local implementation unit)
+--------------------------------------------------------------------
+The required optional readers identified above now consume the same exact
+field context: Atlas independent F/R and C6 replay, independent C7 monomial
+evaluation, and the modular projection used by characterize. They share the
+existing coefficient-input substrate; their independent equation compilers,
+relabeling search and invariant checks were not replaced by primary verdicts.
+The native selected-value reader takes only an optional generator. It neither
+needs a dummy F/R envelope nor constructs a historical category chart.
+
+Whole-chain inspection found and corrected these associated problems:
+
+- C6's scalar-to-matrix transport discarded coefficient_field. Transport now
+  preserves it, and parent binding compares exact same-basis values including
+  the selected embedding. A differently encoded copy of the same parent is
+  accepted; a different embedding is not accepted on identical power arrays.
+- Independent F/R and C7 had duplicate root-only coefficient parsers. They now
+  reuse SpecIO's exact reader while retaining independent mathematical checks.
+  A C6 child whose parent cannot be reconstructed returns UNRESOLVED with the
+  diagnostic, rather than falsely reporting a changed mathematical parent.
+- C6/C7 normalized unit entries using assumptions about literal spelling. The
+  existing shared symbol-coordinate owner now offers an iterator as well as
+  its mapping view, checking exact strict-unit values before omission. This
+  avoids another full normalized table in streaming consumers. Completeness
+  validation alone is NOT a proof of the supplied unit values.
+- Two downstream known-category consumers, cyclic_double_example and
+  reference_study, compared raw JSON literals rather than exact values. They
+  now use the same existing same-basis comparison, accepting equivalent field
+  encodings but not changed embeddings or incorrect units. Their numerical
+  algorithms and lattice constructors were not changed. Nonunit-coordinate
+  metadata now counts nonunit coordinates, not redundant stored unit entries.
+- The Python operation-local reader snapshots the generator so mutation of a
+  caller's input cannot silently change that reader's embedding.
+
+Final controls for this unit, with native verification enabled:
+
+- 49 category core/field/native tests: complete scalar and genuine-multiplicity
+  data, actual independent C6 field-parent binding and adverse inputs.
+- 43,069 assertions in verify_scalar_progress_test.jl and 146 assertions in
+  atlas_independent_progress_test.jl. The independent owner does not import
+  primary Verify. The complete A4 common-field and original-root inputs agree;
+  changed embeddings and unreadable children retain their distinct nonresults.
+- The full independent C7 script, including field inputs, incorrect units,
+  changed embeddings and poisoning of primary orbit code, passes.
+- 16 downstream category-relation/known-input tests pass. Two known field
+  inputs are verified and retained, then read twice with construction,
+  verification and subprocess launch forbidden. Original input bytes and the
+  exact coefficient context survive.
+- Eight matrix-TQFT/frozen-method tests pass, including the actual generated
+  method -> complete verification -> retention -> reuse chain. Rep(A4) remains
+  DEGENERATE in either encoding; complete N/F/R is not promoted to UMTC.
+- Existing five-category characterization encoding controls, exact operational
+  failure controls and independent C6 binding checks pass. All eight selected
+  original rank-11 values still agree exactly with their original images.
+- Exact JSON and privacy self-tests pass. The source inventory remains 231
+  live-core files; no new maintained source file, checkout or environment was
+  added. Diff whitespace and task-ledger checks pass.
+
+Development failures were corrected before the final passes: a new adverse
+unit test exposed an incorrect assumption that structural completeness also
+checks unit values; the shared checked projection fixes it. A downstream test
+first used the wrong fixture key, then exposed encoding-dependent nonunit
+counts; the final real-consumer controls cover both. Earlier failed test runs
+are not counted as successful qualification.
+
+This unit did not rerun the full common or release gate, a live-agent search,
+full rank-11 coherence, or numerical solvers. The preceding common-gate pass
+and wall/RSS comparison belong to the preceding checkpoint, not this head.
+No new category, novelty, universal speedup or memory bound is established.
+
+Remaining after the second unit (updated by the actual-caller unit below):
+
+1. Measure representative larger/repeated native-field consumption through the
+   actual caller, including field setup, optional conjugation/isometry and exact
+   determinant costs. Repeated cold-read correctness is now covered, but a
+   small known category and selected values do not qualify large-case costs.
+2. Publish this coherent interface increment separately from #360, obtain
+   independent review and check required consumers on the accepted source.
+   The issue remains open until that scope is met; #352's generation, transfer
+   and storage lifetimes remain a different obligation.
+
+No original campaign archive, category record or production DB was altered.
+Disposable scientific inputs and proof roots are scoped to test temporary
+directories and removed on exit. Only bounded diagnostic logs remain locally
+for review; executable controls live in the existing tests/evidence directory.
+The stopped ten-member campaign remains stopped.
+
+Remote consumer-unit progress (issue stays open):
+https://github.com/TanTsiChen/autoTQFT/issues/353#issuecomment-6246943902
+
+Larger actual-caller and matrix-block qualification
+-------------------------------------------------
+Reused two existing complete inputs without modifying or copying their source
+files: D(A4), rank 14/max-multiplicity 2, and the affine representation control,
+rank 7/max-multiplicity 5. This is finite framework qualification, not new
+category research. The former has 62,317 F and 539 R coordinates and maximum
+associator dimension 7; the latter has 1,776 F and 66 R coordinates and maximum
+dimension 31. Thus rank alone is not the size of the matrix-block test.
+
+The existing embedded-field owner checks the conversion into Q(zeta_12) and
+Q(zeta_6), respectively. Every distinct original value and conjugate has the
+same exact image. After the caller runs, the maintained Python complete-input
+and same-basis comparators additionally compare ALL N/F and R coordinates of
+each original/field pair, with subprocess launch forbidden. Both pass. Those
+separate comparisons take 5.062/0.152 seconds, including input parsing and
+validation; they are not category proofs and are not included in the caller
+times below.
+
+Each main comparison uses one thread, existing environments, fresh native
+execution and witness/field/field/witness order. The same Python caller process
+is reused within a four-arm comparison; completed record/view references are
+released between arms. Each timed call includes input reading, ordinary source
+staging, complete N/F/R verification, retention and THREE fresh original-record
+reopen/export operations. Cold consumers cannot launch subprocesses. These
+are ordinary record reads, not cold OS-page-cache measurements. Original input
+and auxiliary bytes survive every read; scoped proof directories are removed.
+Memory sampling continues through verification, retention and reading, at
+0.2-second intervals. Only the read-only process-memory observer bypasses the
+cold-consumer subprocess prohibition. Sampling is not an exact peak bound;
+allocator history and the shared host limit cross-arm memory conclusions.
+
+  Complete caller        Canonical + witness (s)    Common-field (s)
+  D(A4)                  59.569 / 60.321            59.768 / 60.196
+  Affine rank 7/max 5     15.716 / 16.046            15.416 / 15.627
+
+  Sampled tree RSS       Canonical + witness (GiB)  Common-field (GiB)
+  D(A4)                  2.313 / 2.958              2.408 / 2.394
+  Affine rank 7/max 5     1.718 / 1.734              1.776 / 1.782
+
+All eight callers return PROVED with identical mathematical checks within
+each case. D(A4) checks 8,982,806 pentagon and 127,948 hexagon predicates per
+call; the affine control checks 75,511 and 3,986. No predicate sampling or
+clipping is involved. D(A4)'s pentagon takes 38.939-39.365 seconds and dominates
+both routes. Its repeated reads take 0.158-0.289 seconds apiece; the affine
+reads take 0.008-0.015 seconds. There is no demonstrated material whole-path
+speedup or general peak-memory reduction from the input change on these cases.
+
+The matrix-block question is resolved at this finite scope:
+
+- D(A4): the witness route attempts 4,967 exact isometries, obtains 1,880
+  certificates, and computes 3,087 determinants. Direct field input computes
+  4,967 determinants. Invertibility costs 0.246/0.254 versus 0.182/0.192 seconds.
+- Affine max-5: the witness route obtains 24 certificates from 25 attempts and
+  computes one determinant; direct field input computes 25 determinants,
+  including the dimension-31 block. Costs are 0.100/0.102 versus 0.083/0.141
+  seconds. More determinant calls do not by themselves prove slower execution.
+- A ninth actual caller supplies BOTH field input and the existing arithmetic
+  witness on that same affine control. It returns the same complete proof,
+  retains both originals and reopens three times. It takes 15.592 seconds,
+  sampled RSS 1.710 GiB, and again obtains 24 isometry certificates plus one
+  determinant. The optional path remains selectable; there is no need to make
+  conjugation closure or isometry mandatory for all coherence inputs.
+
+Actual input plus auxiliary bytes are 5,019,056 versus 3,807,727 for D(A4), and
+93,215 versus 88,230 for the affine case. Retained record bytes are 7,451,016
+versus 5,835,880 and 883,222 versus 876,546, respectively. These are emitted
+file sizes, not normalized-codec compression ratios or a storage policy claim.
+Conversion/generation is outside the timed verification caller: measured field
+coordinate setup is 0.142/0.921 seconds and common-field assembly 0.575/0.439
+seconds for these two cases, excluding process startup and original loading.
+The first conversion probe used an unavailable QQ(QQBar) coercion; it failed
+before producing data and was corrected to use the existing rational codec.
+That development-only failed invocation is not counted as passing evidence.
+
+Reproduce with the existing field_intake_probe.jl in retained mode:
+  SOURCE OUTPUT retained ORIGINAL_INPUT CONDUCTOR
+Then run field_intake_consumer.py with OUTPUT, --common-field,
+--canonical-file ORIGINAL_INPUT and --read-repeats 3. The finite per-call
+allowances used here are --seconds 240 and 120; they are experimental limits,
+not category rejection criteria. The optional path uses --routes field-witness.
+The original files are retained in the existing verifier-chain and verifier-
+parallel qualification units. No full rank-11/C12 chart, source checkout,
+environment, research agent or numerical solver was started.
+
+Closeout decision: local implementation and the declared consumer/cost
+qualification are complete. Do not keep #353 open for unrestricted all-family
+performance optimization. Separate publication, its applicable gate,
+independent review and receiving remain required; #360 is still a separate
+PR and #352 retains generation/storage ownership. This unit changed only the
+existing executable evidence scripts and task/report records, not the trusted
+scientific core. Earlier scientific regressions retain their recorded scopes;
+the full common/release gate was not rerun in this cost unit.
+
+After every caller and exact-value comparison exited, removed the four
+regenerable field-input/auxiliary files from the two temporary output owners.
+Original inputs, archives and DBs were not removed. Only bounded timing,
+progress and comparison logs remain for independent review; no temporary
+proof root or duplicated category data is retained by this unit.
+
+Remote cost-unit progress (issue stays open for publication/receiving):
+https://github.com/TanTsiChen/autoTQFT/issues/353#issuecomment-6251929493
+
+Publication selection
+---------------------
+Prepared one coherent successor on the unchanged PR360 head 4926f379. The PR
+is stacked on fix/theory-exact-intake-353, not on the unrelated local research
+history. It includes the common-field contract, its existing owners and needed
+consumers, regressions, this report and the five bounded evidence programs.
+It excludes cluster policies, other-session changes and large category outputs.
+No duplicate runtime or maintained core file was added.
+
+All selected implementation/test files match the qualified local source byte
+for byte. Fresh checks on the isolated publication tree pass 24 input/receiving
+tests in 28.136 seconds and six native/frozen-method tests in 109.969 seconds,
+with no skips. The latter include serial/parallel field equations, independent
+C6 and the actual frozen-method construction -> verification -> retention ->
+reuse path. Prior complete denominators, large-input caller measurements and
+other qualification above retain their scopes; they were not all rerun here.
+Lifecycle (231 live, 320 claim-scoped, one historical), scientific-reference,
+privacy self-test/incremental scan and diff checks pass. The claim count differs
+from the development tree because an unrelated rank-12 study is not in this
+publication base.
+
+The exact committed-head common gate and remote publication result are recorded
+in the PR, after this source selection. Its numerical/algebra controls use the
+existing shared PBS backend and qualified environment; remaining common checks
+run locally. No local numerical fallback or gate bypass is authorized here.
+The single publication checkout is retained for review/receiving, reusing the
+existing environment. Test-created category records are disposable. Temporary
+remote source staging must be removed after its job ends; retained gate logs
+and Git source are sufficient. Independent review, ordered merge after PR360,
+and merged-baseline receiving remain separate from local implementation.

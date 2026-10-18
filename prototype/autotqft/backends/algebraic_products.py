@@ -79,7 +79,7 @@ def _native_products(raw):
         return output.read_bytes()
 
 
-def multiply(pairs, *, allow_native=True):
+def multiply(pairs, *, allow_native=True, coefficient_fields=(None, None)):
     """Return exact products, in input order, without approximate root choices.
 
     Factor literals must already satisfy the complete spec contract. The
@@ -89,6 +89,30 @@ def multiply(pairs, *, allow_native=True):
     then raise ExactProductRequiresNative instead of returning partial data.
     """
     pairs = list(pairs)
+    if len(coefficient_fields) != 2:
+        raise ValueError("coefficient products need the two input field contexts")
+    if any(g is not None for g in coefficient_fields):
+        from autotqft.backends import scalar_alphabets as ALPHABETS, exact_algebraic as EXACT
+        if any(type(pair) not in (tuple, list) or len(pair) != 2 for pair in pairs):
+            raise ValueError("an exact product needs two coefficient literals")
+        decoded = [ALPHABETS.scalar_field_values((pair[i] for pair in pairs), generator=g)
+                   for i,g in enumerate(coefficient_fields)]
+        if all(values is not None for values in decoded):
+            encoded = {}
+            products = []
+            for pair in pairs:
+                value = decoded[0][CI.canonical_json(pair[0])] * decoded[1][CI.canonical_json(pair[1])]
+                if value not in encoded:
+                    encoded[value] = EXACT.serialize(value)
+                products.append(CI.loads_source_json(CI.source_bytes(encoded[value]), "coefficient product"))
+            return products
+        if not allow_native:
+            raise ExactProductRequiresNative("field-coordinate products require the native coefficient codec")
+        result = CI.loads_exact_json(_native_products(CI.canonical_bytes(dict(
+            pairs=pairs, coefficient_fields=coefficient_fields))).decode("utf-8"))
+        if type(result) is not list or len(result) != len(pairs):
+            raise ValueError("exact coefficient multiplication lost output slots")
+        return result
     keys = [CI.canonical_bytes(pair) for pair in pairs]
     products, pending = {}, {}
     for key, pair in zip(keys, pairs):

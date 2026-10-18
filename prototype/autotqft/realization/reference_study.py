@@ -27,6 +27,7 @@ from autotqft.realization.category_input import export_category_input
 from autotqft.realization.dense_reference import solve, local_projection
 from autotqft.realization.proposal import file_binding, prepare_proposal
 from autotqft.verification.scalar_spec import validate_complete
+from autotqft.evidence.category_contract import same_symbol_coordinates
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -107,7 +108,8 @@ def derive_pointed_data(spec, matrix):
     validate_complete(spec)
     labels = spec["labels"]
     require(len(labels) == 4 and labels[0] == spec["unit"], "Unsupported pointed interpretation profile.")
-    require(all(value == {"rat": [1, 1]} for value in spec["F"].values()), "This example requires F=1.")
+    expected = dict(spec, F={key: {"rat": [1,1]} for key in spec["F"]}, R={})
+    require(same_symbol_coordinates(spec, expected, "F"), "This example requires F=1.")
     expected_n = {(labels[a], labels[b], labels[a ^ b], 1) for a, b in product(range(4), repeat=2)}
     require({tuple(row) for row in spec["N"] if row[3]} == expected_n,
             "Fusion does not match the declared V4 coordinates.")
@@ -118,11 +120,14 @@ def derive_pointed_data(spec, matrix):
         row = []
         for b in range(4):
             key = f"{labels[a]}|{labels[b]}|{labels[a ^ b]}"
-            value = sp.Integer(1) if a == 0 or b == 0 else sp.Rational(*spec["R"][key]["rat"])
             exponent = sum(((a >> i) & 1)*matrix[i][j]*((b >> j) & 1) for i, j in product(range(2), repeat=2))
-            require(value == (-1)**exponent, "Stored R disagrees with the archived construction coordinates.")
-            row.append(value)
+            value = (-1)**exponent
+            if a != 0 and b != 0:
+                expected["R"][key] = {"rat": [value,1]}
+            row.append(sp.Integer(value))
         r.append(row)
+    require(same_symbol_coordinates(spec, expected, "R"),
+            "Stored R disagrees with the archived construction coordinates.")
     dimensions = [sp.Integer(1)]*4
     total_dimension = sp.sqrt(sum(d*d for d in dimensions))
     twists = [r[a][a] for a in range(4)]
@@ -160,8 +165,9 @@ def derive_pointed_data(spec, matrix):
         "transparent_simple_objects": [labels[a] for a in range(4) if all(2*s[a, b] == 1 for b in range(4))],
         "lagrangian_subgroups_in_this_pointed_profile": lagrangians,
         "z_vec_z2_matches_complete_nfr_in_declared_gauge": r == double_r,
-        "checks": {"fusion_products": 16, "stored_nonunit_F_coordinates": len(spec["F"]),
-                   "stored_nonunit_R_coordinates": len(spec["R"]), "full_R_entries": 16,
+        "checks": {"fusion_products": 16,
+                   "stored_nonunit_F_coordinates": sum(spec["unit"] not in key.split("|")[:3] for key in spec["F"]),
+                   "stored_nonunit_R_coordinates": sum(spec["unit"] not in key.split("|")[:2] for key in spec["R"]), "full_R_entries": 16,
                    "balancing_equations": 16, "normalized_S_unitarity": True, "projective_modular_relation": True},
     }
 

@@ -1,0 +1,83 @@
+Round fourteen: precise proof contracts, not compiled Lean code.
+
+1. Additive toral cost (all ranks and arbitrary glue).
+   Let V=L/2L, beta its nonsingular alternating form, B an elementary
+   isometry image, U=sum_s image(1-s), F=V^B, and 2*nu=rank(beta|U).
+   Then F=U-perp and dim(rad F)=dim U-2*nu. Suppose t individually
+   flippable determinant-two character blocks have distinct residues
+   rho_i. Retain the phase-separation lemma of round eleven, giving
+   independent rho_i and K intersect span(rho_i)=0 for a complete
+   type-zero action. Each rho_i lies in U intersect F. Consequently
+       dim K <= c/2-nu-t.
+   This proves delta>=nu+t. It does not prove nu+t>=b-4 in general.
+
+2. Elementary-six nine-dimensional image exclusion at c=32.
+   Retain the low-charge lattice inputs, determinant-two pair exclusion,
+   the round-eleven self-dual length-12 classification and H8 phase
+   obstruction, and the round-thirteen exclusion b>=10.
+   The new finite certificates exhaust:
+     - D12 code: 4,496,388 unordered color-pair multisets, 31,340 GL3
+       orbits, 37,813 full-rank oriented check models; all inconsistent.
+     - I10+U2 with unpaired shortening: all 698,027 rank-two check spaces,
+       3,612 orbits, including 54,945 repeated-label images; all inconsistent.
+     - I1^8+U2^2: supported-glue dimensions 0,1,2, with 20,6,1 models.
+     - I1^8+I2+U2: one allowed shortening pair gives one additional model;
+       no-pair cases are covered by the preceding mixed audit.
+       All 28*1023=28,644 check systems are inconsistent.
+   The coverage reductions and the h=9 independent-sign bound are proved
+   in K11_REPORT.tex. Conclusion: every elementary d=6 rank-32 violation
+   has 6<=b<=8. No assumption H_B=0 is made for this theorem.
+
+3. Signed-head pairing condition for exponent-four glue.
+   Use eigen-generators x_1,...,x_6 of T=H-dual. Let R be the double
+   relation space and W the common order-two head. If an active E_i
+   has one cyclic-four factor modulo order-two factors, let v_i be its
+   head modulo W. For every a in R-perp and b in W-perp, isotropy of H
+   implies sum_i (a.v_i)(b.v_i)=0. Order-two factors contribute zero
+   because the character b/2 vanishes on W and 2T; the cyclic-four
+   inverse pairing coefficient is odd.
+
+4. Complete signed-head reduction using the round-thirteen inventory.
+   Recheck all 19,549 survivors with double rank e=1,2.
+   e=1, dim W=0 or 2: the parity balance and fourteen-bit discriminant
+   budget contradict spanning. This eliminates 2,301 input cases.
+   e=1, dim W=1: at least six active blocks; affine character rank four;
+   b<=7. e=1, dim W=3: four active blocks and b<=9 initially; b=9 forces
+   six independent determinant-two signs and is excluded at c=32.
+   e=2, dim W=1: all 1,050 cases have explicit pairing contradictions.
+   e=2, W=0: enumerate all actual head subspaces within each available
+   one- or two-dimensional head, subject to deletion and total cyclic-four
+   rank <=8. Every admitted model has b<=5, a pairing contradiction,
+   or eight cyclic-four blocks and b=6. Coverage is independently checked.
+
+5. Two-tetrad normal form and toral bound.
+   Eight cyclic-four discriminants, type H=C4^2+C2^4, and b=6 force the
+   residue code C to be two disjoint tetrad lines: B is annihilated by
+   C*C, which would have rank three if all three nonzero column types
+   occurred; a support of size two would identify character labels.
+   H[2]=2C-perp. The order-four lifts normalize to the two t=0,1 carrier
+   matrices in two_tetrad_carriers.json. Their quadratic unit conditions
+   are sum(a_1,...,a_4)=sum(a_5,...,a_8)=4t mod 8.
+   All 8,192 allowed unit forms have common fixed dimension two and
+   zero fixed polar rank in the carrier. Local even Jordan splitting
+   adds a nondegenerate, pointwise-fixed summand of rank c-8. Thus
+       k <= c/2-2, and at c=32, b+k<=20.
+   Conclusion: C4^2+C2^4 is excluded at c=32. Only C4+C2^5, dim W=1 or 3,
+   and 6<=b<=8 remain at non-elementary d=6 (b<=7 if dim W=1).
+
+6. Concrete realization and scope.
+   D3^7+D11 with coupled tetrad glue is positive even unimodular of rank
+   32, with root system D12+D20, 1,024 roots, and character-sum Smith
+   invariants 1^26,2^4,4^2. A full elementary lift section exists on b=6.
+   Its fixed toral space has dimension 26 and polar rank 24, so k<=14
+   for all phase choices. Sixty-four original fixed-character type
+   numerators and primitive fixed lattices are independently checked.
+   The section itself is not a type-zero rank-21 action.
+
+7. Exact counts and remaining targets.
+   Eleven exact integer-primal/rational-dual pairs still give 15+d for
+   elementary d=6,...,16, with the new d=6 cut b<=8. Their H_B=0 scope
+   is unchanged. The retained count witness (0,6,6,0,15) has no certified
+   complete rank-21 realization. No new entire d-rank is closed.
+   Elementary d=6..16 and non-elementary d=6..31 remain OPEN.
+   No KILL, universal c=32 closure, or Lean compilation is claimed.

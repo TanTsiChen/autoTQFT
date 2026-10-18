@@ -1,0 +1,19 @@
+{
+  "d": 6,
+  "all_blocks_length_one": true,
+  "image_rank_at_least": 10,
+  "excluded": true,
+  "proof": "split pair lines; projected image has codimension <=2; H8 and D12 residuals have certified inconsistent radical phase systems; an all-pair glue would require rank at least 48",
+  "phase_models": [
+    [
+      8,
+      795
+    ],
+    [
+      12,
+      5382
+    ]
+  ],
+  "new_integer_cut": "2u+b<=33 at d=6",
+  "all_elementary_d6_excluded": false
+}

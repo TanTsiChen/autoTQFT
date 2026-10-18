@@ -1,0 +1,142 @@
+{
+  "scope": "all requested non-elementary ranks; OPEN is not an infeasibility certificate",
+  "ranks": [
+    {
+      "d": 5,
+      "status": "CLOSED",
+      "certified_scope": "all realizations, by round 12"
+    },
+    {
+      "d": 6,
+      "status": "OPEN",
+      "certified_scope": "C4+C2^5, W=3, b=6 or 7; residual alternating Jordan blocks or at least one uncoupled pair remain; fully coupled nonalternating residual carrier excluded at all label multiplicities"
+    },
+    {
+      "d": 7,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 8,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 9,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 10,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 11,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 12,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 13,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 14,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 15,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 16,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 17,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 18,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 19,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 20,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 21,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 22,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 23,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 24,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 25,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 26,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 27,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 28,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 29,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 30,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    },
+    {
+      "d": 31,
+      "status": "OPEN",
+      "certified_scope": "no new universal rank-specific exclusion; higher-generator signed-glue and full-phase classification remains required"
+    }
+  ],
+  "rank32_settled": false,
+  "KILL": false
+}

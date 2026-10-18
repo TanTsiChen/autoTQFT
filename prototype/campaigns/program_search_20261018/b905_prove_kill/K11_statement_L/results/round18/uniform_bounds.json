@@ -1,0 +1,13 @@
+{
+  "toral_saturation_lemma": "If H_B=0 and an individual alternating sign has q_i=0 after radical normalization, an odd-Arf block forbids equality k=c/2-dim Z. Therefore k<=c/2-dim Z-1.",
+  "proof_scope": "arbitrary c and d, with the stated individual-sign and zero-phase hypotheses; no additive cost per odd block is claimed",
+  "phase_function_multiplicity_bound": "u<=3*2^(z-1), for z>=1 and distinct nonalternating characters",
+  "elementary_d6_consequences": [
+    "all independent character signs excluded",
+    "b=6,7 excluded when H_B=0",
+    "b=8 and u>=6 when H_B=0 at a counterexample"
+  ],
+  "b_le_d_plus_delta_only_implies": "r<=16+d at c=32, insufficient for every remaining d",
+  "unrestricted_uniform_rank20_bound_proved": false,
+  "non_elementary_d6_remaining": "C4+C2^5, W=3, b=6 or 7, with at least one residual alternating Jordan block; all residual blocks nonalternating is now excluded"
+}

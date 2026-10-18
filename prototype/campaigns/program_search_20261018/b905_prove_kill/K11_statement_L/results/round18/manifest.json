@@ -1,0 +1,261 @@
+{
+  "status": "produced; see verification.json for independent verification",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "elementary_new_exclusions": [
+    "all independent character signs excluded",
+    "b=6,7 excluded when H_B=0",
+    "b=8 and u>=6 when H_B=0 at a counterexample"
+  ],
+  "non_elementary_new_exclusion": "every residual nonalternating six-space, including all coupling masks and repeated labels",
+  "local_batches": [
+    {
+      "b": 7,
+      "joint_representatives": 875,
+      "counts": {
+        "FORBIDDEN_DETERMINANT_TWO_PAIR": 527,
+        "ADDITIVE_TORAL_EXCLUSION": 144,
+        "SINGLE_CHARACTER_GLUE": 138,
+        "FULL_PHASE_EXCLUSION": 66
+      }
+    },
+    {
+      "b": 6,
+      "joint_representatives": 10458,
+      "counts": {
+        "SINGLE_CHARACTER_GLUE": 1607,
+        "FORBIDDEN_DETERMINANT_TWO_PAIR": 5938,
+        "ADDITIVE_TORAL_EXCLUSION": 1834,
+        "QUADRATIC_RADICAL_EXCLUSION": 1079
+      }
+    }
+  ],
+  "new_realization": "A1^2 D6 D4^3 D12, d=b=6, no scalar negation, quarter phases; all completions have r<=20",
+  "uniform_bound_is_conditional": true,
+  "exact_count_pairs": [
+    {
+      "d": 6,
+      "optimum": 21,
+      "primal": [
+        6,
+        3,
+        8,
+        3,
+        13
+      ]
+    },
+    {
+      "d": 7,
+      "optimum": 22,
+      "primal": [
+        14,
+        0,
+        12,
+        6,
+        10
+      ]
+    },
+    {
+      "d": 8,
+      "optimum": 23,
+      "primal": [
+        16,
+        0,
+        14,
+        7,
+        9
+      ]
+    },
+    {
+      "d": 9,
+      "optimum": 24,
+      "primal": [
+        18,
+        0,
+        16,
+        8,
+        8
+      ]
+    },
+    {
+      "d": 10,
+      "optimum": 25,
+      "primal": [
+        20,
+        0,
+        18,
+        9,
+        7
+      ]
+    },
+    {
+      "d": 11,
+      "optimum": 26,
+      "primal": [
+        20,
+        1,
+        20,
+        10,
+        6
+      ]
+    },
+    {
+      "d": 12,
+      "optimum": 27,
+      "primal": [
+        24,
+        0,
+        22,
+        11,
+        5
+      ]
+    },
+    {
+      "d": 13,
+      "optimum": 28,
+      "primal": [
+        26,
+        0,
+        24,
+        12,
+        4
+      ]
+    },
+    {
+      "d": 14,
+      "optimum": 29,
+      "primal": [
+        26,
+        1,
+        26,
+        13,
+        3
+      ]
+    },
+    {
+      "d": 15,
+      "optimum": 30,
+      "primal": [
+        28,
+        1,
+        28,
+        14,
+        2
+      ]
+    },
+    {
+      "d": 16,
+      "optimum": 31,
+      "primal": [
+        32,
+        0,
+        30,
+        15,
+        1
+      ]
+    }
+  ],
+  "elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "non_elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "new_universal_glue_rank_exclusions": 0,
+  "rank32_settled": false,
+  "KILL": false,
+  "retained_dependencies": [
+    "low-charge lattice bounds through rank 24",
+    "P1 absorption and determinant-two pair exclusion",
+    "elementary phase compression, radical bound and shift-space Gauss sum",
+    "signed-head and local Jordan reductions",
+    "independently checked image orbit catalogues in rounds 16 and 17"
+  ],
+  "certificate_sha256": {
+    "results/round18/d06.json": "b27805ecde03ccaed07d5582e8f38aa88a7b6734d87bcc95144ebc427c4f08eb",
+    "results/round18/d07.json": "31376584707b5fdcf8a0f7cabe50f98f1883d0b16be757488b7b9e56be634ef8",
+    "results/round18/d08.json": "74b20b2b68186e03b3aefef1fa05679a9c3d8c3f345da24fd15dd8dfd5235884",
+    "results/round18/d09.json": "bd74edd0ad9b3e2a7264902842d5e8497f0e561a82654ab1b78ff63cdff328af",
+    "results/round18/d10.json": "964a865d79cdccbe302b3351c49bf58b1bb2f6ae00c32d602e5516e34828a36d",
+    "results/round18/d11.json": "2b14ac1cfb22d271522d1c7013aeb401724af8904041e2014caefa2419afc066",
+    "results/round18/d12.json": "885cd9c114e92b714353410992f705cd3467740c26d983c500e83d6aaed03442",
+    "results/round18/d13.json": "4fda4e267dc451116caf0d3a3b2b3d90c75dfc0cc9eb2a53adc83b9530377db9",
+    "results/round18/d14.json": "c262abd256d08f2cf82496ae21c384d6bbfdff32381ac3420bd6363d97fdeaf3",
+    "results/round18/d15.json": "90c53034634aed72404d4b307f0d4ca958249df2c8d3b06bc8b9f113bbf858be",
+    "results/round18/d16.json": "f0ca3ca6a3fdd607cc95d6204f0ecbcf34881f5d43bc5db29be919188f992d2a",
+    "results/round18/elementary_d6_b7_five_nonalternating.json": "dabc925d6d09558f564d81104aceacd88109d170591afced2ac019366d53a6c3",
+    "results/round18/elementary_d6_b7_four_alternating.json": "6ef3a5140d675403ec964427efd36da77984094a5b92d36b7b05b1e3d38d4df1",
+    "results/round18/elementary_d6_dependent_realization.json": "efead91280b1553f2ec6c0e0ca28de765c8e6bd15cbdcb5fee1ee9f39dcc9b89",
+    "results/round18/elementary_d6_independent.json": "c938a1d78fdb827cc8a757b9095560df5f6bf977db4a1f60f0c3f4a76eb48d7d",
+    "results/round18/non_elementary_d6_b6_uncoupled.json": "7721116d93eac4dc556f12a57e3581451fa6eb982ef10c1eb6db84365cb8afce",
+    "results/round18/non_elementary_d6_b7_uncoupled.json": "ee8bc9f6da0349aa2a57c8206c70108f47760f150a7f0d58d0240d92ed5140c9",
+    "results/round18/non_elementary_rank_ledger.json": "4624596cf5859555b6ab66ba00e3f74fcd9dfbaca13fa257401caa8d5951bd87",
+    "results/round18/phase_function_multiplicity.json": "1607a1e7f75bb73eec30361c2130471da3918421865983bce4b590f6666beb5b",
+    "results/round18/uniform_bounds.json": "e21c05d6da9c7cbfdf5f01cac90a143be3c8ccf8b94c44d49a6d4a85973da831"
+  },
+  "producer_sha256": {
+    "scripts/round18_elementary.py": "9da21698531fd3cde959c6bd4a4f211fee5c8e1253b30f1350b98186913be4df",
+    "scripts/round18_mixed.py": "80e7e18e2ecbb1e5130c91407ec06161fdb5e69d8eca665b203915e584aca4cf",
+    "scripts/round18_glue.py": "25cd01ed937c1438c0707aa3d4fd67d9116854ba7ad358a3798a6749796c4f77",
+    "scripts/round18_realize.py": "2f405548543ef590eb96bd8d9abf57ed4af482c555c4c84d304b928e56253ba9",
+    "scripts/round18_counts.py": "557fdf45cdfc42cc7238ea4e39c7902244b2209d29bd5b6589ebfb136a8d812f"
+  },
+  "input_sha256": {
+    "results/round17/manifest.json": "a3ee368c0602adf29d64fd8246b9c0555446b80f4a7f424c913900db0bed88f3",
+    "results/round17/verification.json": "5d8be3eaf6093227e8dcf05a72b91fa9930ee680c29becac84b56393a1ed889e",
+    "results/round17/non_elementary_d6_b7_repeated.json": "bf43eb25455534a64d8ee91602bf6b249e5272af72ca6f51809ed51b9e16cc15",
+    "results/round17/non_elementary_d6_b6_repeated.json": "3c42c64c4ad2038b755c42484bfd4bfccc09e0c6c5ccb4530f50c71773623b9d",
+    "results/round17/d06.json": "caf136abca227813ccd5b18fee534f8455315cabef48b922bf3c823cd593ad98",
+    "results/round17/d07.json": "0423bac00ac6381720daa1f4dce15d2c116575eef7085a4a454b539ec42b7423",
+    "results/round17/d08.json": "5d7f472acef95ea71d47a91c3a9da4b7f15c9aec96e65af3ae65c3ab16e20bde",
+    "results/round17/d09.json": "27babc39900a214c75d327aeec393f1a979089f40d87ce5af6dc9d3dabb54ea7",
+    "results/round17/d10.json": "0268313cda630ecc255b0d0e19eac1a57249d589872a69d10a08ffa7130599a4",
+    "results/round17/d11.json": "faa2a53401462421ff87f5e3e70f394edfbdd3f938afc7d805851de97a73a754",
+    "results/round17/d12.json": "22dcc48182c395746d0c8b92e70c312062f3d07bf7a655e60a3c92f7d4dfbdb7",
+    "results/round17/d13.json": "d54d0811340974678ee79a8c87a609f38e0a96d427673aac5521937310311cf4",
+    "results/round17/d14.json": "6fc6a0fef52be169f96095b85e5b1905c71510eb122577593fc3843e2126717a",
+    "results/round17/d15.json": "dc8cb360b44169987f93bb416a349719cd11e33669a4294c997af7fbf317bd1b",
+    "results/round17/d16.json": "e17783e377545f4a29e883f0b2e85d95cb02216f36b0a965914448892268e84f",
+    "scripts/lattice_exact.py": "aa496d9f14367c892f453fe84a4d38e434fa29f8c3ce39fc4b379a84e48e7f1f",
+    "scripts/round9_phase.py": "1b340b73810515d86a0fb68c30389059950ae76ec4da07d61886684edf7d4d41",
+    "scripts/round15_local.py": "ee0e4ce16547e0d190f552fd451c377398ece3f8c9f52b9722a6e3f440c6e756",
+    "scripts/round15_glue.py": "59ed3cfae6ca1d869ab5baeabfa3538e5b76592ce21c9bf2ef0ececbb8959d4e",
+    "scripts/round16_glue.py": "fa610281b5649658d464f699c46289e73ad6ff77b84848bcbbfaf449fed6c1d2",
+    "scripts/round16_realize.py": "9e00b3a176f1969a4caee2dc78b6bfb2bd14fcaed1187f2d42b41174c4c9108d",
+    "scripts/verify_round17.py": "03c6d01a46dc62031dd95aed215d5f40a9127ec89a3686cc2b4bd10f1b63c34c"
+  }
+}

@@ -1,0 +1,121 @@
+ROUND THIRTEEN: SIX-GENERATOR OBSTRUCTIONS
+
+Mathematical specifications, not compiled Lean. Statement L and c=32
+remain open. Retain the low-charge bounds through rank 24, strict peeling,
+P1 absorption, the small-generator signed-glue lemma, the round-11
+length-12 code/phase audit, hyperbolic absorption, and the Liu bound in
+the places explicitly indicated below.
+
+1. Independent signs force elementary glue.
+   For a primitive character lattice L_i in unimodular L, projection_i L
+   equals L_i*. If the single-block sign s_i preserves L, then
+      (1-s_i)L=2 L_i* is contained in L intersect V_i=L_i.
+   Thus 2D_i=0. If all signs are independent, H is elementary. This
+   assertion applies to every lattice rank and does not assume type zero.
+
+2. Partner capacity.
+   Suppose elementary character glue admits an elementary lift section,
+   the character signs are independent, and no glue word joins two
+   length-one blocks. Let t be their number and A the total length of the
+   other blocks. Identify the discriminant with its bilinear dual.
+   For a length-one block i and another block j, the pair phase equation
+   gives h_ij in H supported on i,j. A nonzero block-j component forces
+   the block-i component to be 1 by the absence of single-block words.
+   The square equation forces at least one such partner j. Isotropy
+   forbids two partners of the same i. Length-one blocks sharing partner
+   j give mutually orthogonal, self-pairing-one vectors in D_j, hence
+   their number is at most a_j. Therefore t<=A.
+   At a c=32 violation, determinant-two pairs are excluded by strict
+   peeling or P1 absorption. For h=b, t>=2b-2d and A=2d-t, so 2b<=3d.
+   The count inequality 34b-32(u+v)<=3d holds for 6<=d<=16: it is this
+   bound at h=b and is automatic from b<=2d when h>=b+1.
+
+3. All elementary d=6 counterexamples have 6<=b<=9.
+   With b>=10, no unimodular blocks and sum a_i=12, there are h=10,11,12
+   character blocks. If all forms are nonalternating, diagonalize them
+   to I12 and apply the round-11 self-dual code and phase audit. Repeated
+   labels within a larger block do not affect the dimension argument.
+   Projection to an H8 or D12 residual still has codimension at most two.
+   Therefore only a sum of pair codes could survive. At least eight
+   coordinates are length-one blocks and at most four belong to larger
+   blocks; some pair must join two singletons, forbidden at c=32.
+   With an alternating block and h=11, the shape is I1^10+U2. Shortening
+   H to I10 gives a self-orthogonal [10,4] code containing the all-one
+   vector. There are 11475 such codes. Exactly 7875 contain weight-two
+   words. The other 3600 are one permutation class: with a basis starting
+   in the all-one vector, its affine F2^3 column multiplicities are seven
+   ones and one three. All 1992 nonzero parity checks on eleven signs
+   except weight-two checks have explicit radical XOR contradictions.
+   Weight-two checks would give equal character labels. Full signs
+   restrict to one of the excluded codimension-one images.
+   With an alternating block and h=10, b=10 gives independent signs and
+   at least eight length-one blocks, contrary to item 2 at d=6.
+   These cases exhaust eight bilinear partition shapes and do not assume
+   H_B=0. The bound b>=6 follows from k<=15 and r>=21.
+
+4. Six-generator non-elementary glue has just two possible group types.
+   Choose eigen-generators x_1,...,x_6 giving a head basis of T=H-dual,
+   twist by the first character, and enumerate all 374 relation spaces
+   among the remaining five character labels. The relations R among
+   2x_i modulo 4T run through 2824 proper subspaces of F2^6. For a label
+   chi, the possible eigen-heads are exactly the necessary space
+      V_chi={v: (v_i*1_(alpha_i(sigma)!=chi(sigma)))_i lies in R for all sigma}.
+   A single extra label represents every character outside the affine
+   span, which has the common order-two head W.
+   All 1056176 cases have either a deletion contradiction or saved heads.
+   There are 19579 survivors and each has e=dim(2T/4T)<=3.
+   Apply the small-generator signed-glue lemma to 2T. At e<=2 it gives
+   4T=0. In each of the thirty e=3 survivors seven active head lines have
+   nonzero double image and form a circuit spanning F2^6. Every six are
+   independent, so deletion forces all seven characters to occur. If
+   4T!=0 the lemma for 2T allows only four nonzero head characters, a
+   contradiction. Thus every surviving actual T has exponent four.
+   For e=3, W=0 and each active head is a line disjoint from R. Its E_i
+   has one order-four factor; all other factors lie in 2T and have order
+   two. Its nondegenerate finite bilinear form splits an odd cyclic-four
+   line, since an even coefficient would put its double in the radical.
+   Subtracting suitable multiples of that double orthogonalizes the
+   order-two factors without changing heads.
+   For generic ell(x_i)=a_i/4, its parity a is any vector of R-perp.
+   For ell_b(x_i)=b_i/2, ell_b vanishes on 2T. Isotropy of H therefore
+   requires sum_j (a.v_j)(b.v_j)=0 mod 2 for the seven active heads.
+   Each of the thirty saved cases gives a,b with sum one. Hence e=3
+   is impossible for actual discriminant glue. The remaining possible
+   non-elementary types are C4+C2^5 and C4^2+C2^4, at every lattice rank.
+   Neither type is asserted to admit a c=32 rank-21 realization.
+
+5. New full realization attempt: D4^5 D12.
+   Use the graph glue H={(Gamma x,x)} for the triangular prism with edges
+   01,12,20,34,45,53,03,14,25. Spinor discriminant coordinates in every
+   block have quadratic value (a+b+ab)/2. Symmetry and odd vertex degrees
+   prove isotropy. Exact construction gives a positive even unimodular
+   rank-32 Gram matrix, primitive character lattices, Smith invariants
+   1^26,2^6, root system D4^5 D12 and 384 roots. Every nonzero glue coset
+   has norm at least four. The independent signs give b=6, H_B=0 and
+   radical solution p=t=Z=0, permitting k=15,r=21 in the necessary system.
+   Normalize negation. The 480 section equations in 160 variables have
+   rank 30; all 130 homogeneous directions are translations by the
+   26-dimensional fixed toral group on five generators. Thus there is
+   one normalized maximal elementary group of dimension 32.
+   Its full anomaly is
+      sum_(i=0..5)[e_i+(1+e_i)(x_i+y_i+x_i*y_i)]
+        +(1+e_5) sum_(j=1..4)u_j*v_j,
+   with six additional zero radical variables. Set e_5=0 (cost one),
+   absorb H8 (cost four), and embed the residual space in six H8 code
+   blocks of total length 48, including the six radical variables.
+   Allowing e_5 again only enlarges the comparison code. Liu gives a
+   maximum triply-even subcode dimension of fifteen. Thus r<=20.
+   The producer checks mixed-projector coefficients; the independent
+   verifier checks 22528 original rational type evaluations in all 64
+   image fibers, using primitive saturated fixed bases. Quadratic
+   dependence in each toral fiber is the mixed-shift theorem. This is
+   not a 2^32-element enumeration or a classification of other images.
+
+6. Count and status contract.
+   The eleven refreshed LP/ILP optima remain 15+d, 6<=d<=16. At d=6
+   the attaining point is (u,v,b,z,k)=(0,6,6,0,15), with its new actual
+   radical realization excluded by item 5 at the full-action stage.
+   Elementary 6..16 and non-elementary 6..31 remain open. Independent
+   signs are removed uniformly in the non-elementary branch, but there
+   is no reduction to independent signs in general. No uniform r<=20
+   theorem, new completely closed glue rank, KILL, or Lean build is claimed.

@@ -1,0 +1,114 @@
+ROUND TWELVE: UNIVERSAL NON-ELEMENTARY d=5 EXCLUSION
+
+Mathematical specifications, not compiled Lean. Statement L and the full
+c=32 case remain open. Retain the low-charge bounds through rank 24,
+P1 absorption, the round-11 signed-module boundary theorem, hyperbolic
+absorption, and the supplied Liu code bound where explicitly indicated.
+
+1. Residual glue normal form.
+   The round-11 boundary has H=C4+C2^4, D=C4^4+C2^4, b=6,k=15.
+   The quadratic form is sum a_i x_i^2/8 + sum b_j w_j^2/4, with a_i odd
+   modulo 8 and b_j odd modulo 4. Surjectivity to every cyclic-four block
+   makes the order-four head the all-one vector. Negate coordinates so an
+   order-four generator is h=(1,1,1,1;c).
+   Its torsion kernel on the last four coordinates is
+      E={(2v,0): sum v=0}, of dimension 3.
+   The projected H[2] is a self-dual binary length-four code P, hence a pair
+   code. Choose P=<1100,0011>. Orthogonality gives
+      H[2]={(2v,w): w in P, sum v=c.w}.
+   Quadratic isotropy gives c_j+c_k=(b_j+b_k)/2 mod 2 on each pair.
+   Opposite b units force a pure pair glue word and a forbidden invariant
+   unimodular summand. Use strict peeling or rank-eight P1 absorption to
+   exclude this alternative at c=32. Otherwise b1=b2, b3=b4, and pair swaps
+   normalize c=(1,0,1,0), with coordinate negations renormalizing h.
+   The carrier glue generators are
+      (e1+e2+e3+e4)/4+(e5+e7)/2,
+      (e1+ei)/2 for i=2,3,4,
+      (e1+e5+e6)/2, (e1+e7+e8)/2.
+   Isotropy is exactly sum a_i+2(b1+b3)=0 mod 8. There are 256 unit tuples.
+   The six image normal forms have parity checks 11110000 and a second
+   check with t=0,1,2 first-coordinate support and s=3,4 last-coordinate
+   support. Adding the first check and permuting the four cyclic-four
+   coordinates gives t<=2; pair automorphisms handle any omitted cyclic-two
+   coordinate. All ordered unit tuples are retained.
+
+2. Localization and independence of rank and units.
+   Work over Z_(2). An even lattice with cyclic discriminant order 2^e,
+   e=1,2, has Gram rank n-1 modulo 2. Successively split even unimodular
+   rank-two planes using odd off-diagonal pivots. The remainder is a line
+   <2^e u> for an odd unit u. Scalar character signs preserve this splitting.
+   Unimodular pieces have no glue, so the entire localized lattice splits
+   into those pieces and the eight-dimensional carrier in item 1.
+   A finite power-of-two phase action extends uniquely across odd
+   denominators. Its restriction to the invariant carrier still satisfies
+   every square and commutator law. Changing cocycle/basis is a cochain
+   change; no positivity or type-zero assertion on the carrier is needed.
+   If T is its saved coordinate basis, a_i -> a_i+8u changes its Gram by
+   2u v^t v with v=4 e_i^t T integral and vS=+/-v. Likewise b_j -> b_j+4u
+   uses v=2 e_(4+j)^t T. The extra symmetric cocycle u(vx)(vy) is invariant.
+   Its difference from the triangular cocycle has symmetric zero-diagonal
+   reduction and is a quadratic coboundary. Thus section existence depends
+   only on the unit residues used in item 1. This proves universal coverage
+   without classifying positive-definite character lattices.
+
+3. Integer full-phase obstruction.
+   For six carrier signs S_j and arbitrary t_j in (R/Z)^8, impose
+      (I+S_j)^t t_j = F_j(S_j e_l)/2,
+      (S_k-I)^t t_j+(I-S_j)^t t_k
+                         = (F_k(S_j e_l)-F_j(S_k e_l))/2.
+   The 168 by 48 coefficient matrix A has rank 40 in each image model.
+   For every one of 1536 image/form combinations, a saved integral row w
+   satisfies wA=0 exactly and w f is odd. This asserts 0=1/2 mod Z.
+   One row per image suffices for its 256 forms. The producer obtains rows
+   from Smith transformations; the independent verifier recomputes original
+   cocycle bits and checks exact integer sums, including 11776 nonzero terms.
+   Scalar negation and binary phase normalization are not assumed.
+   Together with items 1-2 and the round-11 boundary reduction this closes
+   non-elementary d=5. Combining previous results closes all d<=5 at c=32.
+
+4. A new elementary d=6 realization and its complete obstruction.
+   Glue D4^4+D8^2 using H={(Gamma x,x)}, where Gamma is the six-vertex graph
+   with edges 01,23,04,24,15,35,45. Use the two spinor classes at each block.
+   The discriminant quadratic form is (a+b+ab)/2 on D4, and ab/2 on D8.
+   Graph symmetry and Gamma*(111100)^t=(111100)^t prove isotropy.
+   The 64 glue cosets have minimum norms 0^1,4^21,6^34,8^8. Consequently
+   the lattice is positive even unimodular of rank 32 with root system
+   D4^4 D8^2 (320 roots). Its primitive character sum has Smith invariants
+   1^26,2^6. Its independent block signs give b=6 and H_B=0.
+   The radical assignment Z=0 is feasible for k=15,r=21.
+   Normalize a lift of negation. The full section system has 160 variables,
+   480 equations, rank 30. Its 130 homogeneous directions are exactly five
+   copies of the 26-dimensional fixed toral group. Thus all phases lie in
+   one normalized maximal elementary group of dimension 32.
+   On quotient coordinates its anomaly is
+      sum_(i<4) [e_i+(1+e_i)(x_i+y_i+x_i*y_i)]
+       + sum_(i=4,5) (1+e_i) sum_(j=1..3) x_ij*y_ij.
+   Six radical variables have zero coefficient. Restrict e4=e5=0 (cost 2),
+   remove two zero radical coordinates (cost 2), absorb the hyperbolic
+   twelve-space (cost 6), and apply Liu to four H8 code blocks including
+   the remaining four radical coordinates (length 32, cost 10).
+   Every anomaly-free subgroup therefore has r<=20, including all phases
+   and nonsplit toral kernels on this full block-sign image.
+   Producer checks mixed-projector coefficients in all 64 fibers. Verifier
+   checks saturation and original exact types on 0, each toral basis vector
+   and each pair: 22528 direct evaluations. The mixed-shift lemma proves
+   the dependence in each fiber is quadratic. This is not a 2^32-element
+   enumeration, a classification of every image on this lattice, or a KILL.
+
+5. Uniform independent-sign branch.
+   At a rank-32 counterexample with h=b independent character signs, at
+   least 2b-2g blocks have determinant two. Their residues are distinct
+   because unimodular pairs are excluded. Hence delta>=max(0,2b-2g).
+   This applies to arbitrary glue. For elementary glue, g=d and h=u+v.
+   On the existing H_B=0 count relaxation add
+      32b-30(u+v)+k <= 16+2d.
+   If h=b this is the determinant-two bound; if h>b it is automatic from
+   2h-2d<=2d<=32 and delta>=0. At d=6, independent signs with b>=8 are
+   excluded for r>=21. All eleven exact count optima remain 15+d with
+   saved integer primals and rational duals. They are not action witnesses.
+
+6. Exact remaining scope.
+   Elementary d=6,...,16 and non-elementary d=6,...,31 remain open.
+   No uniform r<=20 theorem for those ranks follows from the new branch
+   bound. The old b<=d+delta implies only r<=16+d, under its original
+   assumptions. The first open lattice rank remains 32. No KILL is claimed.

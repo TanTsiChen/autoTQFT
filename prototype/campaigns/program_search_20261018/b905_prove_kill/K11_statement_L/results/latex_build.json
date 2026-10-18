@@ -5,17 +5,17 @@
     "-X",
     "compile",
     "--bundle",
-    "tools/tex-bundle",
+    "<work>/b905-kill/K2/tools/tex-bundle",
     "--outdir",
-    "results",
+    "<work>/b905-kill/K11/results",
     "--keep-logs",
     "--keep-intermediates",
     "K11_REPORT.tex"
   ],
   "exit_code": 0,
   "renderer": "/opt/homebrew/bin/pdftoppm",
-  "rendered_pages": 48,
+  "rendered_pages": 80,
   "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
-  "tex_sha256": "b3ca30d7b96677a49005a9df184333e22947802df62a82732c8bdba8b8fd558d",
-  "pdf_sha256": "3bef13e287eab2a297b17097834ce8e76708b495bc04f9747ee73353dea56a8c"
+  "tex_sha256": "18ec9c1823199290fd013551d94d6e0fcb1527f350ca4e7bdc919ad6812abce4",
+  "pdf_sha256": "e9ac160f4756b626056cdc7d7238d1b40b096b2d25c855e9333af2af6e18f696"
 }

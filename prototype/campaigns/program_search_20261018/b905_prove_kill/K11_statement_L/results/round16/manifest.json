@@ -1,0 +1,182 @@
+{
+  "status": "produced; independent verification required",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "elementary_d6_new_exclusion": "entirely alternating length-two branch with no two-block glue; every lattice and gluing, both possible rank partitions",
+  "higher_elementary_branch_applications": [
+    7,
+    8
+  ],
+  "uniform_theorem": "r<=5c/8 for independent alternating length-two blocks and no one- or two-block glue",
+  "uniform_theorem_is_unrestricted": false,
+  "non_elementary_d6_new_exclusion": "all ten-character-block cases at b=6 and b=7",
+  "non_elementary_d6_remaining": "C4+C2^5, W=3, b=6 or 7, at most nine character blocks",
+  "non_elementary_image_batches": [
+    {
+      "b": 7,
+      "images": 43435,
+      "orbits": 456,
+      "counts": {
+        "NOT_TEN_DISTINCT_CHARACTER_BLOCKS": 9966,
+        "ADDITIVE_TORAL_EXCLUSION": 12605,
+        "FULL_PHASE_EXCLUSION": 20864
+      }
+    },
+    {
+      "b": 6,
+      "images": 788035,
+      "orbits": 3257,
+      "counts": {
+        "NOT_TEN_DISTINCT_CHARACTER_BLOCKS": 366120,
+        "ADDITIVE_TORAL_EXCLUSION": 176010,
+        "FULL_PHASE_EXCLUSION": 242617,
+        "QUADRATIC_RADICAL_EXCLUSION": 3288
+      }
+    }
+  ],
+  "new_full_realization": "D4^6 D8, b=d=7; every phase and toral completion has r<=20",
+  "elementary_count_records": [
+    {
+      "d": 6,
+      "LP_and_ILP_optimum": 21
+    },
+    {
+      "d": 7,
+      "LP_and_ILP_optimum": 22
+    },
+    {
+      "d": 8,
+      "LP_and_ILP_optimum": 23
+    },
+    {
+      "d": 9,
+      "LP_and_ILP_optimum": 24
+    },
+    {
+      "d": 10,
+      "LP_and_ILP_optimum": 25
+    },
+    {
+      "d": 11,
+      "LP_and_ILP_optimum": 26
+    },
+    {
+      "d": 12,
+      "LP_and_ILP_optimum": 27
+    },
+    {
+      "d": 13,
+      "LP_and_ILP_optimum": 28
+    },
+    {
+      "d": 14,
+      "LP_and_ILP_optimum": 29
+    },
+    {
+      "d": 15,
+      "LP_and_ILP_optimum": 30
+    },
+    {
+      "d": 16,
+      "LP_and_ILP_optimum": 31
+    }
+  ],
+  "elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "non_elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "new_universal_glue_rank_exclusions": 0,
+  "rank32_settled": false,
+  "KILL": false,
+  "retained_dependencies": [
+    "low-charge lattice bounds through rank 24",
+    "P1 absorption",
+    "round-14 and round-15 signed-head reductions",
+    "local Jordan splitting and coupled-pair carrier normalization",
+    "elementary radical phase equations and shift-space Gauss sum",
+    "hyperbolic absorption",
+    "Liu triply-even code bound"
+  ],
+  "certificate_sha256": {
+    "results/round16/d06.json": "ef431f332fbda47c6e999a45de9f3e324dfb0864e682a32ebc9da99582d5c086",
+    "results/round16/d07.json": "f32a3acfc7b5993b51a36769679a7f2ba3653b4478d6b98dd2ecf23ad584fa73",
+    "results/round16/d08.json": "12f8ceb8ac4723a5d67a3f42528092d21d5f8b23f19490a8a791b13441bc0029",
+    "results/round16/d09.json": "cd29056e0b931d4d921265a9d25e3053aab52eee3d7114d03c438a17e692c949",
+    "results/round16/d10.json": "b6c7f9efb7ae0e84a18982fc0c12d8cf92ae278e910df69ed3e6c5009b613c25",
+    "results/round16/d11.json": "3fc51d845f5dceb368e79052f979e050fe8977aacde728b0eb13515a0b56d459",
+    "results/round16/d12.json": "90238df48d9e3b30f26a19a81bb3b32d48dcbda17f8b1abed75c67a594e0902e",
+    "results/round16/d13.json": "bc0ccf6685c3879e77c9237bf974fae243debebeaef90d78413207a1cc69c82b",
+    "results/round16/d14.json": "bfef54229e3b9555db07bc3bfc8f0a0fab96d6226415cb7ecea9736273683968",
+    "results/round16/d15.json": "e6dd09d935bdf9610a7fa9972d1e9c40ea33ade317d0cb27ad8a4a1d2e26158b",
+    "results/round16/d16.json": "64e25f1529c716eafbe56d27bbca90e12e978cd5e3c564e4e3ac2899b3bb2a74",
+    "results/round16/elementary_d7_realization.json": "24f12a3a30f1f561330f1d1eaeee0b8f53553f09a1f3a56ba96060fc314f4c05",
+    "results/round16/non_elementary_d6_b6_ten_blocks.json": "36f8162b09102eed91d834befc57d5c1fc5db7e7a7e419fd1d8ca592d56cbb33",
+    "results/round16/non_elementary_d6_b7_ten_blocks.json": "02ffd01769b6fcf941c3b8a3bd59c6cf92bed024c77031aeaeed814bf5af9fdd",
+    "results/round16/non_elementary_rank_ledger.json": "99839312f1bb23d2d75faeab0ccc850210e5a4a4f804741130bd45455c367731",
+    "results/round16/uniform_alternating_branch.json": "2d02b7c726a814a5a9f8fe90ceab4f0194e143e5248e1fafd5324018af50f28d"
+  },
+  "producer_sha256": {
+    "scripts/round16_glue.py": "fa610281b5649658d464f699c46289e73ad6ff77b84848bcbbfaf449fed6c1d2",
+    "scripts/round16_realize.py": "9e00b3a176f1969a4caee2dc78b6bfb2bd14fcaed1187f2d42b41174c4c9108d",
+    "scripts/round16_uniform.py": "73734530b31f732f5ac0e9ca610fcdf7613067235d478c04625f89b28057a545",
+    "scripts/round16_counts.py": "b2d0e71d4a5ab4f87961a7fe3675ebe0d843b16610fcd884ccb1d5303249dfb1"
+  },
+  "input_sha256": {
+    "results/round15/manifest.json": "fe62a52d8200f18007e58f0a5a76e31b24f5bedc8bdcc7b8e2d0cabe43506b72",
+    "results/round15/verification.json": "32d1600ebe4d99a55f720759b04b4d0cf68ca652fbb76ebd40fe4ba395cfae0b",
+    "results/round15/non_elementary_d6_b8.json": "9491b2e0d92ce61ed2a4dfed6516d18308aaf26006afd75d9baecdf995bb0581",
+    "results/round13/elementary_d6_realization.json": "109cb9e1da64723f01969641042e4df595501b048e02ac7dec5b24ef9a4feb80",
+    "results/round10/cube_d4.json": "a19653a2f570d566319c70b103e2b4d5f3e2c91a533c12d9d65e1eeee227335f",
+    "scripts/lattice_exact.py": "aa496d9f14367c892f453fe84a4d38e434fa29f8c3ce39fc4b379a84e48e7f1f",
+    "scripts/round9_phase.py": "1b340b73810515d86a0fb68c30389059950ae76ec4da07d61886684edf7d4d41",
+    "scripts/round15_local.py": "ee0e4ce16547e0d190f552fd451c377398ece3f8c9f52b9722a6e3f440c6e756",
+    "scripts/round15_glue.py": "59ed3cfae6ca1d869ab5baeabfa3538e5b76592ce21c9bf2ef0ececbb8959d4e",
+    "results/round15/d06.json": "50e8dcf18f935a8487a0dcd976db9b7dcd8dff1161e47899bbe13171e3004703",
+    "results/round15/d07.json": "10f9190c02d4a1e6530d167099bf443abfe0bd5c200cad053be76aa0c0ac0700",
+    "results/round15/d08.json": "3bbb18beee95de18f7e9f630bbb0a325a4cc208e6560367fc9c8381eeaf356c3",
+    "results/round15/d09.json": "92b4c1a944e70903e42345566bb2aecd9bd6878464662b44fabc781413fc0177",
+    "results/round15/d10.json": "77a430afc3cace4c39591a516e40bcf978c425495efcca59b83ef220f54a27ae",
+    "results/round15/d11.json": "8b4970e92686e06aaa3aa051956264e7db1afaf9da12d3c3f9892d5a530ca61c",
+    "results/round15/d12.json": "97a4b3c8e2e1774a375f372cf059d186c5b15376b9b6cc02d1264c2ddc226572",
+    "results/round15/d13.json": "f92cfd1ad839e6b085d5d3a6d8fada3b404ef76a8001f5863b9aca7f211cd5cd",
+    "results/round15/d14.json": "3e5032148e5fafd5bd7b6d6ddf578af36726c0a0b4f97b72fedbc4be7a7bd57d",
+    "results/round15/d15.json": "14e3dbd77564e9e3b6c820f8d0dc1e74db9828eb0caacbc62f80679d59a47af3",
+    "results/round15/d16.json": "a671be250b23c63bfe904ff9a0328874e4453b0c220cbd23ae8f0236d706064f"
+  }
+}

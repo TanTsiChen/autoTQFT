@@ -1,0 +1,100 @@
+Round eighteen: precise proof contracts, not compiled Lean source
+================================================================
+
+Use all notation and full hypotheses of Statement L in K11_REPORT.tex.
+No positive lattice classification or unshifted sign-weight filter is
+introduced. Retain the explicitly inherited low-charge bounds through
+rank 24 and the P1 absorption/determinant-two pair exclusion.
+
+1. Toral saturation obstruction (all ranks, conditional).
+   Elementary glue, H_B=0, z=dim Z. If an individual character sign
+   flips an alternating block i, q_i=0, and the ordinary quadratic
+   space W_i=L_i/(2 L_i*) has Arf invariant one, then
+       k <= c/2-z-1.
+   Equality k=c/2-z would force dim(K intersect R)=d-z and the toral
+   quotient to have half the dimension of W=J/(2 J*). The individual
+   mixed polar condition makes its projections to W_i and the
+   orthogonal complement isotropic. Equality forces their product,
+   hence a Lagrangian U_i. Lift w in U_i to v=v_i+r in K. Then
+       f_i(v)=p(r), q(v)=Q_i(w)+p(r),
+   so Q_i vanishes on U_i, impossible for Arf one.
+   Costs from several odd blocks must NOT be added by this proof.
+   For alternating blocks, Arf Q_i = rank(L_i)/4 mod 2 follows from
+   the positive shift-space Gauss sum with characteristic coset zero.
+
+2. Phase-function multiplicity (all ranks).
+   Distinct nonalternating character labels and z>=1 imply
+       u <= 3 * 2^(z-1).
+   Choose y_i with p_i(y_i)=1. Evaluations on Z lie in its affine
+   dual hyperplane f(p)=1. Equal evaluations give the same function
+   x_i OR ell_i. Its zero set has codimension at most two; its possible
+   first linear forms x_i number at most three. The 64-pair table in
+   phase_function_multiplicity.json checks the three-variable instance.
+
+3. Elementary d=6, b=6, H_B=0 exclusion at c=32.
+   At rank >=21, k=15 and z=1. The all-alternating branch is already
+   closed, so Z=<p> with p nonzero. Compression gives b_p<=2 and v>=4.
+   v=5 forces two determinant-two blocks and their forbidden glue pair.
+   Thus v=4 and the kernel on the nonalternating characters supplies
+   all four individual alternating signs. Their q_i cannot equal p:
+   otherwise all nonalternating character labels coincide. Hence q_i=0.
+   Four alternating blocks with ranks divisible by eight would use all
+   32 ranks. One has odd Arf invariant, contradicting contract 1.
+   No scalar negation or independence of the other signs is assumed.
+
+4. Elementary d=6 with independent signs is closed at c=32.
+   Inherited image boundary is b=6,7,8. Contract 3 handles six. Eight
+   forces four determinant-two blocks; their distinct residues cost four.
+   Seven either has at least three such blocks (cost three) or lengths
+   1,1,2,2,2,2,2. The 12,288 exact phase-space checks in
+   elementary_d6_independent.json leave only two normalized systems,
+   each of rank 84, with two nonalternating lines, one nonalternating
+   plane and four zero-phase alternating planes. Contract 1 excludes
+   saturation k=14. The certificate includes 5,069 contradictions here
+   and eight additional contradictions in ten six-block normal forms.
+
+5. Elementary d=6, b=7, H_B=0 exclusion at c=32.
+   After contract 4, h>=8. Compression, z<=2 and length sum 12 leave
+   I1^4 U2^4, I1^4 I2 U2^3, or I1^6 U2^3. The first two have 21 and
+   34 parity-check profiles. Determinant-two costs handle some profiles;
+   the remaining 14 and 23 profiles each have 2,048 exact phase-space
+   checks. There are 14,126 and 23,184 XOR contradictions, respectively,
+   after isotropy, saturation and forbidden-pair rejections.
+   For six length-one blocks, isotropy partitions six coordinates into
+   two even classes at z=2 (one class at z=1). At least four identical
+   phase functions contradict contract 2. All 2,048 spaces are checked.
+   Consequently H_B=0 forces b=8, dependent signs, and u>=6.
+   Nonzero H_B remains outside this image-rank reduction.
+
+6. Non-elementary d=6 residual nonalternating carrier is closed.
+   Retain the signed-head reduction H=C4+C2^5, W=3, b=6 or 7 and four
+   distinct active cyclic-four characters. Diagonalize residual Jordan
+   factors inside each character block. Their self-dual I6 glue is
+   three pairs, with arbitrary coupling mask t in F2^3. The report
+   gives the complete carrier generators and 512 ordered unit forms
+   per mask. Fully coupled carriers were excluded in rounds 16-17.
+   Seven masks on every inherited applicable repeated-label image
+   representative give 875 and 10,458 joint representatives. These
+   may overlap: they are NOT counts of distinct images.
+   Single-character glue, forbidden determinant-two pairs, additive
+   toral costs, integer phase contradictions and odd radical vectors
+   exclude all of them. The 33,792 integer contradictions hold in R/Z;
+   552,448 odd-radical checks and ten higher-unit variations are verified.
+   Every remaining non-elementary-six counterexample has an alternating
+   residual Jordan block. Mixed/alternating residual cases are not closed.
+
+7. Positive realization and status.
+   elementary_d6_dependent_realization.json supplies the positive even
+   unimodular A1^2 D6 D4^3 D12 glue lattice, with primitive character
+   embeddings, Smith invariants 1^26,2^6 and sign check 7. Its image
+   has rank six and lacks scalar negation. The radical point is
+   (u,v,b,z,k)=(3,4,6,1,15). A full elementary section with denominator
+   four exists; all 64 original fixed-character type values are checked
+   twice, including 32 nonzero types for the chosen section. Contract 3
+   excludes every rank-21 completion, regardless of section choices.
+   This is not a KILL. Count optima remain 15+d, d=6..16; the current
+   elementary-six count point is (6,3,8,3,13), not a full action.
+
+Exact remaining ranges: elementary d=6..16, non-elementary d=6..31.
+Non-elementary d=5 remains closed by round twelve. No unrestricted
+uniform rank-20 bound or new complete glue-rank closure is asserted.

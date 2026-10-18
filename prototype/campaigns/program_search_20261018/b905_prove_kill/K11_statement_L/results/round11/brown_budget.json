@@ -1,0 +1,82 @@
+{
+  "scope": "u=2d forces all discriminants to have length one",
+  "formula": "minimum rank = 2d+6m; actual rank differs by a nonnegative multiple of eight",
+  "records": [
+    {
+      "d": 6,
+      "negative_length_one_forms": [
+        2
+      ],
+      "all_length_one_possible_by_signature_and_rank": true
+    },
+    {
+      "d": 7,
+      "negative_length_one_forms": [
+        3
+      ],
+      "all_length_one_possible_by_signature_and_rank": true
+    },
+    {
+      "d": 8,
+      "negative_length_one_forms": [
+        0
+      ],
+      "all_length_one_possible_by_signature_and_rank": true
+    },
+    {
+      "d": 9,
+      "negative_length_one_forms": [
+        1
+      ],
+      "all_length_one_possible_by_signature_and_rank": true
+    },
+    {
+      "d": 10,
+      "negative_length_one_forms": [
+        2
+      ],
+      "all_length_one_possible_by_signature_and_rank": true
+    },
+    {
+      "d": 11,
+      "negative_length_one_forms": [],
+      "all_length_one_possible_by_signature_and_rank": false
+    },
+    {
+      "d": 12,
+      "negative_length_one_forms": [
+        0
+      ],
+      "all_length_one_possible_by_signature_and_rank": true
+    },
+    {
+      "d": 13,
+      "negative_length_one_forms": [
+        1
+      ],
+      "all_length_one_possible_by_signature_and_rank": true
+    },
+    {
+      "d": 14,
+      "negative_length_one_forms": [],
+      "all_length_one_possible_by_signature_and_rank": false
+    },
+    {
+      "d": 15,
+      "negative_length_one_forms": [],
+      "all_length_one_possible_by_signature_and_rank": false
+    },
+    {
+      "d": 16,
+      "negative_length_one_forms": [
+        0
+      ],
+      "all_length_one_possible_by_signature_and_rank": true
+    }
+  ],
+  "impossible_all_length_one_d": [
+    11,
+    14,
+    15
+  ]
+}

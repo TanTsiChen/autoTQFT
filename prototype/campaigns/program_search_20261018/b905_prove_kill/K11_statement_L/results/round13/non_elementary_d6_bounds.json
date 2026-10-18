@@ -1,0 +1,479 @@
+{
+  "scope": "six-generated actual character glue, arbitrary positive rank",
+  "max_double_rank_in_head_relaxation": 3,
+  "exponent_bound": 4,
+  "exponent_reason": "e<=2 uses the small-generator lemma on 2T; at e=3 seven mandatory nonzero double heads contradict its four-character description if 4T is nonzero",
+  "double_rank_three_gluing_obstructions": [
+    {
+      "survivor": 7951,
+      "head_vectors": [
+        1,
+        16,
+        4,
+        2,
+        32,
+        8,
+        63
+      ],
+      "generic_character_parity": 25,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 7952,
+      "head_vectors": [
+        1,
+        16,
+        4,
+        63,
+        2,
+        32,
+        8
+      ],
+      "generic_character_parity": 41,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 8066,
+      "head_vectors": [
+        1,
+        16,
+        4,
+        32,
+        2,
+        8,
+        63
+      ],
+      "generic_character_parity": 25,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 8067,
+      "head_vectors": [
+        1,
+        16,
+        4,
+        32,
+        2,
+        63,
+        8
+      ],
+      "generic_character_parity": 41,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 8181,
+      "head_vectors": [
+        1,
+        16,
+        4,
+        63,
+        2,
+        8,
+        32
+      ],
+      "generic_character_parity": 57,
+      "even_character_functional": 1,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 8182,
+      "head_vectors": [
+        1,
+        16,
+        4,
+        2,
+        63,
+        8,
+        32
+      ],
+      "generic_character_parity": 57,
+      "even_character_functional": 1,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 10343,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        2,
+        32,
+        16,
+        63
+      ],
+      "generic_character_parity": 25,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 10344,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        63,
+        2,
+        32,
+        16
+      ],
+      "generic_character_parity": 49,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 10458,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        32,
+        2,
+        16,
+        63
+      ],
+      "generic_character_parity": 25,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 10459,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        32,
+        2,
+        63,
+        16
+      ],
+      "generic_character_parity": 49,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 10573,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        63,
+        2,
+        16,
+        32
+      ],
+      "generic_character_parity": 57,
+      "even_character_functional": 1,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 10574,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        2,
+        63,
+        16,
+        32
+      ],
+      "generic_character_parity": 57,
+      "even_character_functional": 1,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 11469,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        2,
+        16,
+        32,
+        63
+      ],
+      "generic_character_parity": 41,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 11470,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        63,
+        2,
+        16,
+        32
+      ],
+      "generic_character_parity": 49,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 11750,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        32,
+        2,
+        16,
+        63
+      ],
+      "generic_character_parity": 21,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 11751,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        32,
+        2,
+        16,
+        63
+      ],
+      "generic_character_parity": 49,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 11865,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        63,
+        2,
+        16,
+        32
+      ],
+      "generic_character_parity": 53,
+      "even_character_functional": 1,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 11866,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        2,
+        16,
+        63,
+        32
+      ],
+      "generic_character_parity": 41,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 12211,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        16,
+        2,
+        32,
+        63
+      ],
+      "generic_character_parity": 41,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 12212,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        16,
+        2,
+        63,
+        32
+      ],
+      "generic_character_parity": 49,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 12409,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        16,
+        2,
+        32,
+        63
+      ],
+      "generic_character_parity": 37,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 12410,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        16,
+        2,
+        32,
+        63
+      ],
+      "generic_character_parity": 49,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 12607,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        16,
+        2,
+        63,
+        32
+      ],
+      "generic_character_parity": 37,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 12608,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        16,
+        2,
+        63,
+        32
+      ],
+      "generic_character_parity": 41,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 12953,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        63,
+        2,
+        32,
+        16
+      ],
+      "generic_character_parity": 57,
+      "even_character_functional": 1,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 12954,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        2,
+        63,
+        32,
+        16
+      ],
+      "generic_character_parity": 57,
+      "even_character_functional": 1,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 13151,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        63,
+        2,
+        32,
+        16
+      ],
+      "generic_character_parity": 53,
+      "even_character_functional": 1,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 13152,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        2,
+        32,
+        63,
+        16
+      ],
+      "generic_character_parity": 25,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 13266,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        32,
+        2,
+        63,
+        16
+      ],
+      "generic_character_parity": 21,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    },
+    {
+      "survivor": 13267,
+      "head_vectors": [
+        1,
+        8,
+        4,
+        32,
+        2,
+        63,
+        16
+      ],
+      "generic_character_parity": 25,
+      "even_character_functional": 2,
+      "pairing_twice_mod2": 1
+    }
+  ],
+  "pairing_reason": "every active block has one order-four generator modulo order-two elements; their odd inverse pairing coefficients are all 1 mod 2, so isotropy requires sum_v (a.v)(b.v)=0",
+  "possible_non_elementary_invariant_factors": [
+    [
+      4,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    [
+      4,
+      4,
+      2,
+      2,
+      2,
+      2
+    ]
+  ],
+  "all_non_elementary_d6_excluded": false,
+  "KILL": false
+}

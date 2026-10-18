@@ -1,0 +1,116 @@
+{
+  "d": 7,
+  "scope": "c=32, no unimodular character component, H_B=0; inherited low-charge bound retained",
+  "variables": [
+    "u",
+    "a",
+    "b",
+    "z",
+    "k"
+  ],
+  "rows": [
+    [
+      -1,
+      -1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      -1,
+      1,
+      -2,
+      0
+    ],
+    [
+      1,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0
+    ]
+  ],
+  "rhs": [
+    0,
+    0,
+    14,
+    16,
+    32,
+    15,
+    13,
+    22,
+    26
+  ],
+  "integer_primal": [
+    14,
+    0,
+    12,
+    6,
+    10
+  ],
+  "rational_dual": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "objective": [
+    0,
+    0,
+    1,
+    0,
+    1
+  ],
+  "LP_and_ILP_optimum": 22,
+  "r21_count_status": "FEASIBLE",
+  "primal_is_full_lattice_phase_data": false,
+  "all_lattices_at_this_d_excluded": false
+}

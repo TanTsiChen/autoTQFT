@@ -1,0 +1,149 @@
+{
+  "scope": "every complete action of Statement L, elementary or non-elementary glue, any c and d",
+  "definitions": {
+    "V": "L/2L",
+    "U": "sum over s in B of image(1-s) on V",
+    "F": "V^B=U-perp",
+    "nu": "one half the polar rank on U",
+    "t": "number of distinct residues from individually flippable determinant-two blocks"
+  },
+  "proved_bound": "k<=c/2-nu-t, equivalently delta>=nu+t",
+  "proof": "the t residue lines span R inside rad(F); phase separation gives K intersect R=0; the isotropic dimension of F/R is c/2-nu-t",
+  "rank32_form": "r<=16+b-nu-t; closure would require nu+t>=b-4",
+  "new_boundary_application": "the two-tetrad non-elementary d=6 image has b=6 and nu=2",
+  "non_elementary_d5": "CLOSED by round 12",
+  "all_remaining_d": [
+    {
+      "d": 6,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN; C4+C2^5 only, 6<=b<=8"
+    },
+    {
+      "d": 7,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 8,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 9,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 10,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 11,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 12,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 13,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 14,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 15,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 16,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 17,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 18,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 19,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 20,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 21,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 22,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 23,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 24,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 25,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 26,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 27,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 28,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 29,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 30,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    },
+    {
+      "d": 31,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN"
+    }
+  ],
+  "uniform_rank20_bound_proved": false,
+  "KILL": false
+}

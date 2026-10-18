@@ -1,0 +1,645 @@
+{
+  "scope": "all positive even unimodular lattices with independent character signs, each character discriminant alternating of dimension two, and no nonzero glue word supported on at most two character blocks",
+  "universal_bound": "r <= 5c/8",
+  "all_glue_ranks_in_this_branch": true,
+  "proof_dependencies": [
+    "elementary phase normalization and radical equations",
+    "positive Gauss sum of the square-compatible shift space",
+    "hyperbolic absorption",
+    "Liu triply-even code bound"
+  ],
+  "proof_steps": [
+    "pair equations supported on two blocks vanish; after normalizing negation all phases on 2J* vanish",
+    "toral translations in J/2L make section restrictions on J trivial; any two normalized sections differ by fixed toral translations",
+    "the maximal group is B plus J/2L; its anomaly is sum_i [e_i*m_i+(1+e_i)Q_i], independent of d radical bits",
+    "Q_i has dimension 4m_i-2 and Arf invariant m_i mod 2",
+    "impose e_i=0 for m_i>1, absorb hyperbolic summands, and apply Liu to the odd-m_i anisotropic triples plus one radical bit apiece",
+    "r <= c/2 + number(m_i>1) + number(odd m_i)/2 <= 5c/8, since 2*[m_i>1]+[m_i odd]<=m_i"
+  ],
+  "rank32_partitions": [
+    {
+      "character_ranks": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "d_if_length_two": 8,
+      "odd_quarters": 8,
+      "heavy_sign_hyperplanes": 0,
+      "hyperbolic_absorption_cost": 0,
+      "unused_radical_cost": 0,
+      "triply_even_code_length": 64,
+      "Liu_rank_bound": 20,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        8
+      ],
+      "d_if_length_two": 7,
+      "odd_quarters": 6,
+      "heavy_sign_hyperplanes": 1,
+      "hyperbolic_absorption_cost": 3,
+      "unused_radical_cost": 1,
+      "triply_even_code_length": 48,
+      "Liu_rank_bound": 15,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        12
+      ],
+      "d_if_length_two": 6,
+      "odd_quarters": 6,
+      "heavy_sign_hyperplanes": 1,
+      "hyperbolic_absorption_cost": 4,
+      "unused_radical_cost": 0,
+      "triply_even_code_length": 48,
+      "Liu_rank_bound": 15,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        4,
+        4,
+        8,
+        8
+      ],
+      "d_if_length_two": 6,
+      "odd_quarters": 4,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 6,
+      "unused_radical_cost": 2,
+      "triply_even_code_length": 32,
+      "Liu_rank_bound": 10,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        4,
+        4,
+        16
+      ],
+      "d_if_length_two": 5,
+      "odd_quarters": 4,
+      "heavy_sign_hyperplanes": 1,
+      "hyperbolic_absorption_cost": 7,
+      "unused_radical_cost": 1,
+      "triply_even_code_length": 32,
+      "Liu_rank_bound": 10,
+      "total_rank_bound": 19
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        4,
+        8,
+        12
+      ],
+      "d_if_length_two": 5,
+      "odd_quarters": 4,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 7,
+      "unused_radical_cost": 1,
+      "triply_even_code_length": 32,
+      "Liu_rank_bound": 10,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        4,
+        20
+      ],
+      "d_if_length_two": 4,
+      "odd_quarters": 4,
+      "heavy_sign_hyperplanes": 1,
+      "hyperbolic_absorption_cost": 8,
+      "unused_radical_cost": 0,
+      "triply_even_code_length": 32,
+      "Liu_rank_bound": 10,
+      "total_rank_bound": 19
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        8,
+        8,
+        8
+      ],
+      "d_if_length_two": 5,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 3,
+      "hyperbolic_absorption_cost": 9,
+      "unused_radical_cost": 3,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        8,
+        16
+      ],
+      "d_if_length_two": 4,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 10,
+      "unused_radical_cost": 2,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 19
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        12,
+        12
+      ],
+      "d_if_length_two": 4,
+      "odd_quarters": 4,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 8,
+      "unused_radical_cost": 0,
+      "triply_even_code_length": 32,
+      "Liu_rank_bound": 10,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        4,
+        4,
+        24
+      ],
+      "d_if_length_two": 3,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 1,
+      "hyperbolic_absorption_cost": 11,
+      "unused_radical_cost": 1,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 18
+    },
+    {
+      "character_ranks": [
+        4,
+        8,
+        8,
+        12
+      ],
+      "d_if_length_two": 4,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 3,
+      "hyperbolic_absorption_cost": 10,
+      "unused_radical_cost": 2,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        4,
+        8,
+        20
+      ],
+      "d_if_length_two": 3,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 11,
+      "unused_radical_cost": 1,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 19
+    },
+    {
+      "character_ranks": [
+        4,
+        12,
+        16
+      ],
+      "d_if_length_two": 3,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 11,
+      "unused_radical_cost": 1,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 19
+    },
+    {
+      "character_ranks": [
+        4,
+        28
+      ],
+      "d_if_length_two": 2,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 1,
+      "hyperbolic_absorption_cost": 12,
+      "unused_radical_cost": 0,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 18
+    },
+    {
+      "character_ranks": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "d_if_length_two": 4,
+      "odd_quarters": 0,
+      "heavy_sign_hyperplanes": 4,
+      "hyperbolic_absorption_cost": 12,
+      "unused_radical_cost": 4,
+      "triply_even_code_length": 0,
+      "Liu_rank_bound": 0,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        8,
+        8,
+        16
+      ],
+      "d_if_length_two": 3,
+      "odd_quarters": 0,
+      "heavy_sign_hyperplanes": 3,
+      "hyperbolic_absorption_cost": 13,
+      "unused_radical_cost": 3,
+      "triply_even_code_length": 0,
+      "Liu_rank_bound": 0,
+      "total_rank_bound": 19
+    },
+    {
+      "character_ranks": [
+        8,
+        12,
+        12
+      ],
+      "d_if_length_two": 3,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 3,
+      "hyperbolic_absorption_cost": 11,
+      "unused_radical_cost": 1,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 20
+    },
+    {
+      "character_ranks": [
+        8,
+        24
+      ],
+      "d_if_length_two": 2,
+      "odd_quarters": 0,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 14,
+      "unused_radical_cost": 2,
+      "triply_even_code_length": 0,
+      "Liu_rank_bound": 0,
+      "total_rank_bound": 18
+    },
+    {
+      "character_ranks": [
+        12,
+        20
+      ],
+      "d_if_length_two": 2,
+      "odd_quarters": 2,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 12,
+      "unused_radical_cost": 0,
+      "triply_even_code_length": 16,
+      "Liu_rank_bound": 5,
+      "total_rank_bound": 19
+    },
+    {
+      "character_ranks": [
+        16,
+        16
+      ],
+      "d_if_length_two": 2,
+      "odd_quarters": 0,
+      "heavy_sign_hyperplanes": 2,
+      "hyperbolic_absorption_cost": 14,
+      "unused_radical_cost": 2,
+      "triply_even_code_length": 0,
+      "Liu_rank_bound": 0,
+      "total_rank_bound": 18
+    },
+    {
+      "character_ranks": [
+        32
+      ],
+      "d_if_length_two": 1,
+      "odd_quarters": 0,
+      "heavy_sign_hyperplanes": 1,
+      "hyperbolic_absorption_cost": 15,
+      "unused_radical_cost": 1,
+      "triply_even_code_length": 0,
+      "Liu_rank_bound": 0,
+      "total_rank_bound": 17
+    }
+  ],
+  "phase_models": [
+    {
+      "d": 6,
+      "b": 6,
+      "source": "results/round13/elementary_d6_realization.json",
+      "glue_basis": [
+        86,
+        281,
+        1061,
+        1409,
+        1604,
+        2384
+      ],
+      "minimum_glue_block_support": 4,
+      "equations": 126,
+      "coefficient_rank": 60,
+      "phase_kernel_basis": [
+        1,
+        2,
+        16384,
+        32768,
+        268435456,
+        536870912,
+        4398046511104,
+        8796093022208,
+        72057594037927936,
+        144115188075855872,
+        1180591620717411303424,
+        2361183241434822606848
+      ],
+      "all_radical_phase_spans_zero": true
+    },
+    {
+      "d": 7,
+      "b": 7,
+      "source": "results/round16/elementary_d7_realization.json",
+      "glue_basis": [
+        4182,
+        4377,
+        1061,
+        1409,
+        1604,
+        2384,
+        8197
+      ],
+      "minimum_glue_block_support": 3,
+      "equations": 196,
+      "coefficient_rank": 84,
+      "phase_kernel_basis": [
+        1,
+        2,
+        65536,
+        131072,
+        4294967296,
+        8589934592,
+        281474976710656,
+        562949953421312,
+        18446744073709551616,
+        36893488147419103232,
+        1208925819614629174706176,
+        2417851639229258349412352,
+        79228162514264337593543950336,
+        158456325028528675187087900672
+      ],
+      "all_radical_phase_spans_zero": true
+    },
+    {
+      "d": 8,
+      "b": 8,
+      "source": "results/round10/cube_d4.json",
+      "glue_basis": [
+        278,
+        1097,
+        4193,
+        16532,
+        5633,
+        18692,
+        24848,
+        37952
+      ],
+      "minimum_glue_block_support": 4,
+      "equations": 288,
+      "coefficient_rank": 112,
+      "phase_kernel_basis": [
+        1,
+        2,
+        262144,
+        524288,
+        68719476736,
+        137438953472,
+        18014398509481984,
+        36028797018963968,
+        4722366482869645213696,
+        9444732965739290427392,
+        1237940039285380274899124224,
+        2475880078570760549798248448,
+        324518553658426726783156020576256,
+        649037107316853453566312041152512,
+        85070591730234615865843651857942052864,
+        170141183460469231731687303715884105728
+      ],
+      "all_radical_phase_spans_zero": true
+    }
+  ],
+  "H8_anomaly_embedding": [
+    {
+      "coordinates": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "codeword": 0,
+      "anomaly": 0
+    },
+    {
+      "coordinates": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "codeword": 255,
+      "anomaly": 0
+    },
+    {
+      "coordinates": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "codeword": 85,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "codeword": 170,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "codeword": 51,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "codeword": 204,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "codeword": 102,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "codeword": 153,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "codeword": 15,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "codeword": 240,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "codeword": 90,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "codeword": 165,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "codeword": 60,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "codeword": 195,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "codeword": 105,
+      "anomaly": 1
+    },
+    {
+      "coordinates": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "codeword": 150,
+      "anomaly": 1
+    }
+  ],
+  "elementary_d6_new_closed_branch": "all alternating dimension-two blocks, independent signs, no two-block glue; both rank partitions, every lattice and gluing",
+  "higher_elementary_applications": [
+    7,
+    8
+  ],
+  "unrestricted_uniform_bound_proved": false,
+  "rank32_settled": false,
+  "KILL": false
+}

@@ -1,0 +1,173 @@
+{
+  "status": "independently verified by scripts/verify_round14.py",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "elementary_d6_new_exclusion": "all b>=9, all discriminant shapes and H_B",
+  "elementary_d6_remaining_image_ranks": [
+    6,
+    7,
+    8
+  ],
+  "non_elementary_d6_new_exclusion": "C4^2+C2^4; all W=0,2 one-order-four head families",
+  "non_elementary_d6_possible_groups_at_c32": [
+    [
+      4,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  ],
+  "non_elementary_d6_remaining_image_ranks": [
+    6,
+    7,
+    8
+  ],
+  "new_uniform_bound": "delta>=nu+t with nu the half polar rank of the commutator image",
+  "new_realization": "D3^7 D11 two-tetrad glue, root system D12 D20; all phases have r<=20",
+  "elementary_count_records": [
+    {
+      "d": 6,
+      "LP_and_ILP_optimum": 21
+    },
+    {
+      "d": 7,
+      "LP_and_ILP_optimum": 22
+    },
+    {
+      "d": 8,
+      "LP_and_ILP_optimum": 23
+    },
+    {
+      "d": 9,
+      "LP_and_ILP_optimum": 24
+    },
+    {
+      "d": 10,
+      "LP_and_ILP_optimum": 25
+    },
+    {
+      "d": 11,
+      "LP_and_ILP_optimum": 26
+    },
+    {
+      "d": 12,
+      "LP_and_ILP_optimum": 27
+    },
+    {
+      "d": 13,
+      "LP_and_ILP_optimum": 28
+    },
+    {
+      "d": 14,
+      "LP_and_ILP_optimum": 29
+    },
+    {
+      "d": 15,
+      "LP_and_ILP_optimum": 30
+    },
+    {
+      "d": 16,
+      "LP_and_ILP_optimum": 31
+    }
+  ],
+  "elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "non_elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "new_universal_glue_rank_exclusions": 0,
+  "rank32_settled": false,
+  "KILL": false,
+  "retained_dependencies": [
+    "low-charge lattice bounds through rank 24",
+    "P1 absorption",
+    "round-11 binary self-dual code classification and H8 codimension-two phase obstruction",
+    "round-13 signed-head audit and exponent-four reduction",
+    "local even Jordan splitting from round 12"
+  ],
+  "certificate_sha256": {
+    "results/round14/d06.json": "3a113dccb86160678822300bae1f9125f64fe048f6f87688445af31fa9815b75",
+    "results/round14/d07.json": "5f590a3ecf080b26f8b9307d9397e3959bfd138112c980af9ce7a69fc2dbd40f",
+    "results/round14/d08.json": "cbdb7c10a11274376f876c8b25481ff0a6aa279286c116a7d51a6f8ce6c59cc8",
+    "results/round14/d09.json": "6619c6c4922e056e1a92841397dc5b66d1dfc3b358b0c449ce8e7ed83a684aed",
+    "results/round14/d10.json": "7fd57443fd3159da80047da7d836d718c2fcd7140bc5988292f6b7592326aada",
+    "results/round14/d11.json": "825c3655d8cc34a860cc136cce39d1136605780ed44fc73a6d6eef09740f5bb1",
+    "results/round14/d12.json": "6c018517d5eb7e76e83bec5572ed88ee752c965e5680f9614ecad20d03e8b8d3",
+    "results/round14/d13.json": "502b0460d427b6a78de1828233583548e95f02d2a00b051f3c12cef6dc873f58",
+    "results/round14/d14.json": "21c3e8b9bc93b6eecf3eb0e94580c75a19ece5f6e9f58fad55db61b8976087fa",
+    "results/round14/d15.json": "e3f5de69c9e9c71a0ac3793b57e3bf4d40d291fc7cad8aef19bc55a7b35161ac",
+    "results/round14/d16.json": "81c1d40cbc658fb6bd2dc2c3bf529ab748dd41f5a9f8f92fb34715905f757429",
+    "results/round14/elementary_d6_d12_b9.json": "06013d1e4356473f094ee9f9625a14a4d010cd02af04ef5e7a7cdf7f29f557f1",
+    "results/round14/elementary_d6_mixed_b9.json": "50c7e08ab83f44349f03d17b354ca0270c839d07cee9cdf6204b8bffe5734abf",
+    "results/round14/elementary_d6_ten_blocks.json": "096e379a673cc89235c21edfaefa6004cfbaf1d632d82d3e0514195dc4e585f7",
+    "results/round14/non_elementary_d6_realization.json": "ae278717988d2705f7324a559726e699fefe4031f7dba0b5243aef0ca017c017",
+    "results/round14/non_elementary_d6_reduction.json": "1c6c3cd0966d6b5e3a9f185f44f91b02022978148f2266c75fef92a8b1c03051",
+    "results/round14/two_tetrad_carriers.json": "4dfac78ac0acd00eee7842d9057f9fd206c549d30376fdf8c015120267397c79",
+    "results/round14/uniform_bounds.json": "199006a61093f05ce6bab636af93bb41ce8671dfe70c9f34d8b03786acee319a"
+  },
+  "producer_sha256": {
+    "scripts/round14_elementary.py": "1b6069e1914f1b8c0e7d237baf621411c9a7c700a6361153cab331b50f424ccf",
+    "scripts/round14_glue.py": "43c1770dedc51d00dfebdec2bc548b501bd4a2adbdc0e25f52a639c3133a3cb6",
+    "scripts/round14_realize.py": "437421ebf2f5c36e3386e149448e1752ce58d48359f2622368a758136be71336",
+    "scripts/round14_counts.py": "272b25ca4029446db3de4a1703bb6e733602fb45c0ecd7aa502145bbdbfbd7be"
+  },
+  "input_sha256": {
+    "results/round13/manifest.json": "fb42924292558c25d4d254332ff837c1a10496688c94e012e35adb83d7fa3610",
+    "results/round13/non_elementary_d6_heads.json": "a73e3d97dc8ab9e9740236aed95f884131fd3beac7f006d02892c84bd0c6903f",
+    "results/round13/non_elementary_d6_bounds.json": "76f9cf1d475cc78e0bf83be4b7fb978a6a8ce16b48472dcc29f280dfea166fb2",
+    "results/round13/elementary_d6_mixed.json": "897791fc83ac70b95bd5aa4490da73b39a3817ae2366c4bb1287053396c7b5bc",
+    "results/round11/phase_code_8.json": "7ad84699a9384db5598ece3d980fff46055dfe5a93fba5972c77f125cd98e16f",
+    "results/round11/selfdual12.json": "30aa8d57d06985ddee9bb552fe51c36bec9c5345449f194c0458a32984ae4a41",
+    "scripts/lattice_exact.py": "aa496d9f14367c892f453fe84a4d38e434fa29f8c3ce39fc4b379a84e48e7f1f",
+    "scripts/round9_phase.py": "1b340b73810515d86a0fb68c30389059950ae76ec4da07d61886684edf7d4d41",
+    "scripts/round13_realize.py": "ea2729b17e42adcf9853eeb10d37b5b8a765d1987dff6c4d369c64dd233f58f3",
+    "results/round13/d06.json": "147bafbc18d44958e08f137336773c96f470ab170c48385fb2461f5fbc00dfe7",
+    "results/round13/d07.json": "bb696e9024b582556cdc0cad6ae3eedf7ff22850fe7ee365d254e8373bf03fa8",
+    "results/round13/d08.json": "34da4001bb92e6ba570b7a0c84783c157efa1cef9664a6108d46367348161e5c",
+    "results/round13/d09.json": "b90efdda37502c553b016eece4cdb5dd892b4b2e3002e8219a105614efcd69c0",
+    "results/round13/d10.json": "7c99806b1007467552f7e1caaa4227d689d981f5a4426382ff0bced3c73f0b23",
+    "results/round13/d11.json": "04b044cf23cc7faaf68cfb6af13cec16d84ee560980b8de14c5a92a531e4ea09",
+    "results/round13/d12.json": "b86fd63459068ee0018b332fe0dd88c7f3c2e995e1613e5435ee8d344ac19326",
+    "results/round13/d13.json": "850b48180866e23d7e5290b32260e3c7ec8fd3723c532d130da436e7e638cb90",
+    "results/round13/d14.json": "5bae9722a2c533f380758de3b9bfbbbbeaa4f4d430a7ba7ceb2947c9e0e6986d",
+    "results/round13/d15.json": "7228ade191e2bf3b2af86d7e61853676e4b66865bd09364be1c7d601f07f96c2",
+    "results/round13/d16.json": "e4fcea41e5258418fa678d341f0bd3ac90be5e8307b1c7096fa8e58735b130a6"
+  }
+}

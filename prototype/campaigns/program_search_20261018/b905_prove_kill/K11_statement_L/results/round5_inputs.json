@@ -2,22 +2,22 @@
   "scope": "Inherited low-charge lattice theorem and E8-function-model dependencies, not rerun classifications",
   "records": [
     {
-      "source": "K1_REPORT.tex",
+      "source": "<work>/b905-kill/K1/K1_REPORT.tex",
       "archive": "sources/round5_inputs/K1_REPORT.tex",
       "sha256": "675a979091d0ef8707af430df4440afbf71b596afceba9b8e36471f56d4a56e3"
     },
     {
-      "source": "K5_REPORT.tex",
+      "source": "<work>/b905-kill/K5/K5_REPORT.tex",
       "archive": "sources/round5_inputs/K5_REPORT.tex",
       "sha256": "5bbf51f1d2f4cc22ab7803ad8d8686376117778a05553ec32072b697610f4225"
     },
     {
-      "source": "K7_REPORT.tex",
+      "source": "<work>/b905-kill/K7/K7_REPORT.tex",
       "archive": "sources/round5_inputs/K7_REPORT.tex",
       "sha256": "ce70bb8994ce5f095a3e8599e7044c36d14783bfd03d30601aa3468616d5b131"
     },
     {
-      "source": "K8_AUDIT.tex",
+      "source": "<work>/b905-kill/K8/K8_AUDIT.tex",
       "archive": "sources/round5_inputs/K8_AUDIT.tex",
       "sha256": "c737ced21d38c7df1a6a3626be99a2dab9c69536cb1fe2f99139e831e507f11d"
     }

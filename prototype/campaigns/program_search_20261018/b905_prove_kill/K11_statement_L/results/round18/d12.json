@@ -1,0 +1,150 @@
+{
+  "d": 12,
+  "scope": "necessary relaxation for r>=21, elementary glue, H_B=0, no unimodular character blocks; forbidden determinant-two pairs excluded",
+  "variables": [
+    "u",
+    "a",
+    "b",
+    "z",
+    "k"
+  ],
+  "rows": [
+    [
+      -1,
+      -1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      -1,
+      1,
+      -2,
+      0
+    ],
+    [
+      1,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      -30,
+      -30,
+      32,
+      0,
+      1
+    ],
+    [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      -32,
+      -32,
+      34,
+      0,
+      0
+    ]
+  ],
+  "rhs": [
+    0,
+    0,
+    24,
+    16,
+    32,
+    15,
+    23,
+    27,
+    46,
+    40,
+    48,
+    36
+  ],
+  "objective": [
+    0,
+    0,
+    1,
+    0,
+    1
+  ],
+  "integer_primal": [
+    24,
+    0,
+    22,
+    11,
+    5
+  ],
+  "rational_dual": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "LP_and_ILP_optimum": 27,
+  "new_constraints": [],
+  "r21_count_status": "FEASIBLE",
+  "primal_is_full_lattice_phase_data": false,
+  "all_lattices_at_this_d_excluded": false,
+  "round14_note": "exact necessary count optimum; no full rank-21 action is certified",
+  "round15_note": "necessary count optimum only; the new universal elementary-six exclusion is independent of H_B",
+  "round16_branch_exclusions": [],
+  "round16_note": "the new support-sensitive theorem does not give an unconditional inequality in these five count variables; exact count optimum remains feasible",
+  "round17_note": "exact necessary count optimum remains feasible; no full rank-21 action is certified",
+  "round18_note": "necessary count optimum only; no full rank-21 action is certified"
+}

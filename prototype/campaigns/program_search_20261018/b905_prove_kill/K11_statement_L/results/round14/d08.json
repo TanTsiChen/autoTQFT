@@ -1,0 +1,145 @@
+{
+  "d": 8,
+  "scope": "necessary relaxation for r>=21, elementary glue, H_B=0, no unimodular character blocks; forbidden determinant-two pairs excluded",
+  "variables": [
+    "u",
+    "a",
+    "b",
+    "z",
+    "k"
+  ],
+  "rows": [
+    [
+      -1,
+      -1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      -1,
+      1,
+      -2,
+      0
+    ],
+    [
+      1,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      -30,
+      -30,
+      32,
+      0,
+      1
+    ],
+    [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      -32,
+      -32,
+      34,
+      0,
+      0
+    ]
+  ],
+  "rhs": [
+    0,
+    0,
+    16,
+    16,
+    32,
+    15,
+    15,
+    23,
+    30,
+    32,
+    32,
+    24
+  ],
+  "objective": [
+    0,
+    0,
+    1,
+    0,
+    1
+  ],
+  "integer_primal": [
+    16,
+    0,
+    14,
+    7,
+    9
+  ],
+  "rational_dual": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "LP_and_ILP_optimum": 23,
+  "new_constraints": [],
+  "r21_count_status": "FEASIBLE",
+  "primal_is_full_lattice_phase_data": false,
+  "all_lattices_at_this_d_excluded": false,
+  "round14_note": "exact necessary count optimum; no full rank-21 action is certified"
+}

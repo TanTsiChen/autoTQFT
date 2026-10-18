@@ -195,8 +195,13 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     RM(2,5) sign group on BW32. Rounds 7–8 proved L at c = 32 for glue rank d ≤ 4: non-elementary d = 4 by a 198-case
     audit, and elementary d = 4 by 416 independently verified contradictions covering 1,074,339
     cases. Rounds 9–10 added: r ≤ 5t on every E8^t (B905 for all V_{E8^t}); exact certificates excluding
-    elementary d = 5; and a relaxed count optimum of 15 + d. **Open: c = 32 with elementary
-    d = 6–16 and non-elementary d = 5–31.** Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    elementary d = 5; and a relaxed count optimum of 15 + d. Rounds 11–18 excluded
+    non-elementary d = 5 and added structural d = 6 lemmas (elementary: independent signs
+    excluded and H_B = 0 forces b = 8; non-elementary: an alternating residual Jordan block is
+    necessary), but no further glue rank closed. **Open: c = 32 with elementary d = 6–16 and
+    non-elementary d = 6–31.** The case-by-case glue analysis has stalled; K12 (uniform proof
+    via transport normal form or frame reduction) and K13 (structured kill search at c = 32, 40)
+    replace it. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

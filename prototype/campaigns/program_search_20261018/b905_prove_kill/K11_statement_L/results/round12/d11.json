@@ -1,0 +1,142 @@
+{
+  "d": 11,
+  "scope": "necessary relaxation for r>=21, elementary glue, H_B=0, no unimodular character blocks; forbidden determinant-two pairs excluded",
+  "variables": [
+    "u",
+    "a",
+    "b",
+    "z",
+    "k"
+  ],
+  "rows": [
+    [
+      -1,
+      -1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      -1,
+      1,
+      -2,
+      0
+    ],
+    [
+      1,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      -30,
+      -30,
+      32,
+      0,
+      1
+    ]
+  ],
+  "rhs": [
+    0,
+    0,
+    22,
+    16,
+    32,
+    15,
+    21,
+    26,
+    42,
+    21,
+    38
+  ],
+  "objective": [
+    0,
+    0,
+    1,
+    0,
+    1
+  ],
+  "integer_primal": [
+    20,
+    1,
+    20,
+    10,
+    6
+  ],
+  "rational_dual": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
+  ],
+  "LP_and_ILP_optimum": 26,
+  "r21_count_status": "FEASIBLE",
+  "new_cut": "32b-30(u+v)+k <=16+2d; when h=u+v=b, delta>=2b-2d",
+  "independent_sign_b_excluded_at_r21": [
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "primal_is_full_lattice_phase_data": false,
+  "all_lattices_at_this_d_excluded": false
+}

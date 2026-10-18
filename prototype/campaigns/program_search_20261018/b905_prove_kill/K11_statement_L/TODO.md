@@ -59,3 +59,36 @@
 - [x] Exclude elementary d=5 including nonzero H_B, retaining the low-charge bounds and the new finite P1 absorption certificate.
 - [x] Realize cube-graph D4^8 glue exactly and exclude every phase and toral kernel on its full block-sign image.
 - [x] Verify round-ten certificates independently in instrMCPdev, update the report and reproduction documentation, and inspect the rebuilt report.
+- [x] Start round eleven, read the inherited scope, and write the required status line early.
+- [x] Strengthen the higher-glue count/phase system with the determinant-two sign bound, the elementary d=6 length-one obstruction, and the non-elementary d=5 signed-module classification; the uniform rank bound remains unproved.
+- [x] Attempt a full realization of the residual non-elementary d=5 shape, certify its full-section contradiction, and save round-eleven count and glue certificates in results/round11/.
+- [x] Independently verify round-eleven results in instrMCPdev, update documentation and status, and rebuild and visually inspect the 53-page report without layout or reference warnings.
+- [x] Start round twelve, audit the inherited results, and write the required status line early.
+- [x] Close non-elementary d=5 by a universal local reduction and 1,536 exact full-phase contradictions; independently verify all certificates.
+- [x] Strengthen the independent-sign branch uniformly, refresh all eleven elementary count certificates, and realize a new elementary d=6 witness with a full-phase rank bound of 20.
+- [x] Save and independently verify round-twelve certificates in instrMCPdev, update documentation and status, and rebuild and visually inspect the 57-page report without layout or reference warnings.
+- [x] Start round thirteen, read the inherited scope, and write the required status line early.
+- [x] Exclude the entire elementary d=6 b>=10 branch, reduce non-elementary d=6 to two abstract group types, and prove the independent-sign partner-capacity bound; the uniform rank-20 bound remains unproved.
+- [x] Realize the surviving elementary d=6 radical witness on D4^5 D12, compute its complete phase and toral obstruction r<=20, and save round-thirteen certificates.
+- [x] Independently verify round-thirteen results in instrMCPdev, update documentation and status, and rebuild and visually inspect the 61-page report without layout or reference warnings.
+- [x] Start round fourteen, read the inherited scope, and write the required status line early.
+- [x] Produce the non-elementary-six pairing reduction, 8,192 two-tetrad carrier checks, and an exact D12 D20 lattice realization with a toral rank obstruction.
+- [x] Strengthen the next unresolved cases: exclude elementary-six b=9, exclude non-elementary-six C4^2+C2^4, and prove the uniform additive toral bound; complete rank-20 closure remains unresolved.
+- [x] Attempt a complete D12 D20 realization of the surviving two-tetrad witness; its toral polar obstruction excludes every rank-21 completion, so no KILL is proposed.
+- [x] Independently verify round-fourteen certificates in instrMCPdev, update documentation and final status, and rebuild and visually inspect the 66-page report without layout or reference warnings.
+- [x] Start round fifteen, read the inherited scope, and write the required status line early.
+- [x] Extend the exact phase/glue exclusions at the next unresolved ranks and audit a uniform toral bound: certify the nonalternating elementary-six family, the non-elementary-six W=1 branch, and the non-elementary-six b=8 branch; uniform closure remains unproved.
+- [x] Attempt a full realization of the six-cyclic-four candidate on D18 E7^2: a quarter-phase section exists, but its universal toral bound is r<=20; save exact certificates under results/round15/.
+- [x] Independently verify round-fifteen certificates in instrMCPdev, update documentation and final status, and rebuild and visually inspect the 70-page report without layout or reference warnings.
+- [x] Start round sixteen, read the inherited scope, and write the required status line early.
+- [x] Derive the uniform rank bound for independent alternating length-two blocks without one- or two-block glue, and construct the D4^6 D8 rank-seven realization with its complete anomaly model.
+- [x] Extend exact count/phase and gluing exclusions: certify the uniform alternating-plane branch, exclude every ten-block non-elementary-six image at b=6,7, and realize the elementary-seven witness; unrestricted closure remains open.
+- [x] Save round-sixteen certificates, independently verify them in instrMCPdev, update documentation and final status, and rebuild and visually inspect the 73-page report without layout or reference warnings.
+- [x] Start round seventeen, read the inherited scope, and write the required status line early.
+- [x] Extend the residual elementary-six and non-elementary-six count/phase and gluing exclusions, and investigate a uniform bound with precisely stated coverage: close every purely alternating elementary-six shape and the fully coupled nonalternating residual carrier with repeated labels.
+- [x] Attempt full realizations for newly feasible rank-21 candidates and save exact round-seventeen certificates: the star-glue and new mixed count witnesses both have complete rank-20 obstructions.
+- [x] Independently verify round-seventeen certificates in instrMCPdev, update documentation and final status, and rebuild the 77-page report and inspect its changed pages without layout or reference warnings.
+- [x] Start round eighteen, read the inherited scope, and write the required status line early.
+- [x] Extend the mixed elementary-six and residual non-elementary-six exact phase/glue exclusions and audit a uniform bound with precise coverage: independent elementary signs and all nonalternating residual non-elementary carriers are excluded; the new toral saturation lemma is conditional.
+- [x] Attempt full realizations of new feasible rank-21 witnesses and save round-eighteen certificates: the dependent A1^2 D6 D4^3 D12 radical witness admits quarter phases but every completion has rank at most 20.
+- [x] Independently verify round-eighteen results in instrMCPdev, update documentation and final status, and rebuild and inspect the 80-page report without layout or reference warnings.

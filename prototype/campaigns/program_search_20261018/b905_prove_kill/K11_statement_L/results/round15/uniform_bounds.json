@@ -1,0 +1,13 @@
+{
+  "proved_bounds": [
+    "delta >= nu+t for arbitrary glue (round 14)",
+    "r <= c/2+floor(b/2)+dim(H_B) when every elementary discriminant block is nonalternating",
+    "six cyclic-four factors with only two residual discriminant bits have nu=2 on every admissible b=6 image"
+  ],
+  "elementary_d6_new_application": "the three self-dual codes give tau<=1 for b=6,7 and tau=0 for b=8, so r<=20 on every nonalternating shape",
+  "non_elementary_d6_new_application": "exclude W=1 at b=6,7 and W=3 at b=8",
+  "unproved_uniform_target": "nu+t>=b-4 for arbitrary glue, or a sufficient replacement including phase constraints",
+  "why_b_le_d_plus_delta_is_insufficient": "it yields r<=16+d, which is 22 or larger at all remaining d>=6",
+  "all_remaining_d_closed": false,
+  "KILL": false
+}

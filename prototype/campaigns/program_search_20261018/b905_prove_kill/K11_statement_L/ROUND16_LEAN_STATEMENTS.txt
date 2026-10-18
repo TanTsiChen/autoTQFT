@@ -1,0 +1,61 @@
+Round sixteen: precise mathematical contracts (no Lean compilation claimed)
+
+1. Uniform alternating-plane branch.
+   Let L be positive even unimodular of rank c and A a faithful elementary
+   subgroup satisfying the full Statement L phase and type conditions.
+   Let J be its rational character-lattice sum and H=L/J. Assume every
+   character discriminant is an alternating binary plane, all h character
+   signs are independent, and H has no nonzero word supported on at most
+   two character blocks. Then rank(A)<=5c/8.
+
+   Proof obligations: normalized negation and the radical pair equations
+   make all section phases trivial on 2J*. Fixed toral translations can
+   make each section character trivial on J. All such sections generate
+   the same maximal group with J/2L. Writing rank(L_i)=4m_i, its complete
+   anomaly is sum_i[e_i*m_i+(1+e_i)*Q_i], with h unused radical bits,
+   dim(Q_i)=4m_i-2 and Arf(Q_i)=m_i mod 2. Impose the signs with m_i>1,
+   absorb hyperbolic planes, and use the H8 embedding for each odd block.
+   The bound is c/2+a+j/2<=5c/8 because
+       2*[m_i>1]+[m_i odd]<=m_i.
+   Retained inputs: shift-space Gauss sum, hyperbolic absorption and Liu's
+   triply-even code bound. No classification of positive lattices used.
+
+2. Quadratic fixed-radical cost, arbitrary glue.
+   Put V=L/2L, F=V^B, U=sum_s image(1-s) and 2nu=rank(beta|U).
+   If q|rad(F) is nonzero, every toral kernel K of a complete action
+   satisfies dim(K)<=c/2-nu-1. Indeed K maps to an isotropic subspace of
+   F/rad(F), while K intersect rad(F) has codimension at least one.
+
+3. Four cyclic-four and six cyclic-two character blocks at c=32, d=6.
+   Retain the round-14/15 signed-head reduction, the low-charge bounds,
+   and P1 absorption. At ten distinct character blocks the residual
+   length-six bilinear glue is three pairs. Every pair is coupled because
+   an uncoupled pair gives the excluded invariant unimodular summand.
+   Over Z localized at 2 this is carrier(4,3) from round15_local.py.
+   Its ordered forms have four units a_i mod 8, three paired units b_j
+   mod 4, and sum(a_i)+2*sum(b_j)=0 mod 8: exactly 512 forms.
+
+   Every sign image is the annihilator of a check space containing 15.
+   At b=7 and b=6 there are respectively [9 choose 2]_2=43435 and
+   [9 choose 3]_2=788035 check spaces. The certificate records disjoint
+   coordinate-permutation orbits. Coincident-label records are explicitly
+   outside the ten-block branch. Valid records have a toral bound, an
+   integer full-phase contradiction, or an odd-root fixed-radical bound.
+   Arbitrary positive character ranks and unimodular stabilizations are
+   covered by local Jordan splitting, not by a finite lattice catalogue.
+
+4. Exact realization contract.
+   results/round16/elementary_d7_realization.json supplies a positive
+   even unimodular rank-32 Gram matrix, primitive character embeddings,
+   character glue (C2)^7, seven independent signs, and an elementary lift
+   section on a lattice with root system D4^6 D8. Every phase and toral
+   completion on this image has rank<=20. The independent verifier checks
+   128 saturated fixed lattices and 41728 original rational type values.
+   The section is not a rank-21 type-zero action and is not a KILL.
+
+5. Scope.
+   Elementary d=6..16 and non-elementary d=6..31 remain open.
+   The eleven exact count LP/ILP optima remain 15+d. The new theorem's
+   support hypotheses cannot be deleted from a cut on these count data.
+   No unrestricted inequality nu+t>=b-4, all-rank closure, or new complete
+   glue-generator-rank exclusion is claimed.

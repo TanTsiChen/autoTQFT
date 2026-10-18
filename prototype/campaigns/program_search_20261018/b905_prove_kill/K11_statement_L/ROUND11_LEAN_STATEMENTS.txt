@@ -1,0 +1,109 @@
+ROUND ELEVEN: NEXT-RANK SUBCASES AND REALIZATION OBSTRUCTIONS
+
+These are mathematical specifications, not compiled Lean. Statement L and
+unrestricted c=32 remain open. Retain the low-charge lattice bounds through
+rank 24, the signed-glue small-generator lemma, and the round-ten P1 table.
+
+1. Determinant-two sign bound, with arbitrary character glue.
+   Suppose the image contains individual sign changes on t character blocks
+   of determinant two. Choose y_i in L_i^*/L_i nonzero and set rho_i=2y_i
+   modulo 2L. Select one representative from each distinct residue. The
+   residues are linearly independent, and k<=c/2-t for their number t.
+   Proof: commutation gives eta_i(2 pi_j x)=eta_j(2 pi_i x). For distinct
+   residues these two order-two discriminant characters are both trivial.
+   The mixed type differences f_i plus q restrict to linear functionals on
+   R=span(rho_i), with values delta_ij. Therefore K intersects R trivially.
+   Image invariance gives K subset R^perp, so the symplectic quotient proves
+   the bound. No scalar negation or elementary-glue assumption is needed.
+   Equal residues give a quadratic-isotropic pair and an invariant even
+   unimodular summand. At c=32 such a pair is excluded by strict peeling or
+   P1 absorption, using the retained low-charge results.
+
+2. Elementary d=6, twelve length-one discriminant blocks.
+   If b>=10, there is no elementary lift section at c=32. The bilinear glue
+   is self-dual binary length twelve. Its three permutation orbits have sizes
+   10395 (six pair lines), 44550 (H8 plus two pairs), 20790 (D12 code).
+   The producer enumerates all 75735 codes by building up; the verifier uses
+   permutation orbits and the symplectic Lagrangian count. Digests agree.
+   After splitting pairs, the projected image has codimension at most two.
+   For H8 and D12, unordered pairs of F2^2 check columns, pair permutations,
+   and even pair swaps give 795 and 5382 normal forms. Every form has an XOR
+   contradiction in the exact radical phase system with the full allowed
+   annihilator. An empty residual would require six unimodular factors,
+   hence c>=48. This does not classify all elementary-d=6 blocks or images.
+
+3. Count cuts and their precise limitation.
+   At d=6 add 2u+b<=33 to the round-ten count relaxation. At d=11,14,15 add
+   u<=2d-1, since u=2d would require 2d+6m+8s=32 with m,s nonnegative and
+   m<=2d, which has no solutions there. The exact LP and ILP optima remain
+   15+d for d=6,...,16. For d=6,11,14,15 use the new primal
+       (2d-2,1,2d-2,d-1,17-d).
+   For other d retain the round-ten point. A multiplier one on b+k<=15+d
+   is the dual. Count feasibility does not assert a lattice, phase map,
+   toral space, or type-zero action.
+
+4. Five-generated non-elementary signed glue.
+   Choose five eigen-generators of T=H^vee. Twisting the first character to
+   zero leaves 67 character-relation patterns. In T/4T the five doubles
+   have one of 373 proper relation spaces R in F2^5. The full eigen-head
+   condition is v & mismatch_mask in R for every sign generator.
+   Deletion leaves 576 of 24991 models; each failure has an annihilator.
+   All survivors have rank(2T/4T)<=2. Apply the small-generator signed-glue
+   lemma to 2T itself to conclude 4T=0. The only abstract groups are
+       Z/4 + (Z/2)^4, or (Z/4)^2 + (Z/2)^3.
+   Active order-four character sets must span the head, together with its
+   common order-two part W, after each deletion. Exhaust these sets and
+   charge at least two discriminant bits per active group and at least one
+   per other nonzero coordinate. With no unimodular character component:
+       (e,dim W,available order-four characters,b bound,cases)
+       (1,0,16,5,1), (1,1,8,4,60), (1,2,4,7,500), (2,0,6,6,15).
+   Here e=rank(2T), and g=5+e. The bounds include undoing the character twist.
+
+5. Remaining non-elementary-d=5 boundary at rank 32.
+   For e=2, all six order-four characters are mandatory and have affine
+   rank three. Achieving b=6 costs six cyclic-four and two cyclic-two
+   blocks, with the last two individually flippable. Statement 1 or the
+   pair absorption contradiction excludes this entire group type.
+   For e=1, b>=6 requires four order-four characters forming an affine
+   plane. b=7 requires four independent determinant-two signs and is
+   excluded. At b=6, three outside blocks would include at least two
+   independent determinant-two signs and are excluded. The only remaining
+   shape has four cyclic-four and four cyclic-two discriminant blocks,
+   b=6,k=15,r=21,delta=1. The plane spans three linear dimensions; the four
+   other characters modulo it have rank three. Their unique relation must
+   involve three or four of them, else two individual signs are available.
+   Full feasibility of this residual shape is not asserted.
+
+6. Mixed elementary-d=6 lattice attempt.
+   On E8^4 use three P1 images and the image of even A1^4 signs with an
+   independent D4 sign on A1^4+D4 in the last E8. This realizes b=10,d=6,
+   ten length-one blocks and one alternating length-two block. H_B=0.
+   All three local candidate phase spans of dimension two, and all 31
+   global candidate spans of dimension five containing parity, have exact
+   XOR contradictions. Minimum global z is six, not the target five.
+   The full local square/commutator solution space has homogeneous
+   dimension 15, equal to three copies of its fixed toral space of rank
+   five. Hence there is one maximal elementary lift group, of rank nine.
+   All 512 local type numerators are checked twice. On a hyperplane the
+   anomaly is hyperbolic of dimension eight. Combining its hyperplane with
+   three certified P1 hyperplanes gives r<=4+16=20 for every phase and
+   every toral kernel on this image, with no E8 classification assumption.
+
+7. Non-elementary-d=5 lattice attempt.
+   Rotate two root pairs in an A1^8 frame of E8 into sum/difference axes.
+   The even signs on the four resulting norm-four axes and on the four
+   remaining norm-two axes have b=6. On E8^4 let the other three factors
+   carry the last norm-two character. The primitive character ranks are
+   (1,1,1,1,1,1,1,25); discriminants are four C4 and four C2; Smith data
+   are 1^27,2^4,4. This is an actual positive even unimodular realization.
+   Global negation permits normalization to binary phases. The 160-variable,
+   480-equation full square/commutator system has an explicit XOR 0=1.
+   Every elementary section on this particular lattice/image is excluded.
+   This is not an exclusion of all realizations of the same finite shape.
+
+8. Remaining scope.
+   Elementary d=6,...,16 and non-elementary d=5,...,31 remain open in
+   general. No KILL, rank-32 closure, or advance of the first open rank is
+   claimed. The uniform determinant-two bound applies only when the
+   requisite individual signs exist. The earlier conditional b<=d+delta
+   yields r<=16+d, not r<=20, in the unresolved elementary range.

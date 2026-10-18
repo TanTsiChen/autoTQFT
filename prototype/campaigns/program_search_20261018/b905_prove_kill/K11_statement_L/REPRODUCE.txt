@@ -628,6 +628,577 @@ Round-ten exact realizations, full lift obstructions, and elementary d=5:
   and verify_delivery.py in instrMCPdev. The remaining rank-32 cases are
   elementary d=6,...,16 and non-elementary d=5,...,31. Rank 32 remains open.
 
+Round eleven: next-rank subcases and full realization attempts
+
+  source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev
+  python scripts/round11_glue.py
+  python scripts/round11_mixed.py
+  python scripts/round11_realize.py
+  python scripts/verify_round11.py
+
+  All new certificates, the manifest, and independent verification live in
+  results/round11/. Run the last producer after the other two so its hashes
+  cover the complete round. The verifier imports no producer/lattice helper.
+
+  selfdual12.json covers all 75,735 binary self-dual length-twelve codes.
+  The producer uses building up; the verifier generates three permutation
+  orbits of sizes 10,395, 44,550, 20,790. Their canonical-basis digests agree.
+  phase_code_8.json and phase_code_12.json contain 795 and 5,382 XOR
+  contradictions for all codimension-two image normal forms on the two
+  possible nonempty residual codes. elementary_d6_length_one.json states
+  the resulting exclusion of twelve length-one blocks with b>=10 at c=32.
+  It does not exclude other elementary-d=6 shapes.
+
+  brown_budget.json excludes all-length-one configurations at d=11,14,15
+  from rank divisibility and the Brown invariant. d06.json through d16.json
+  re-solve the count LP/ILP after the new cuts. Their optima remain 15+d;
+  all have integer primal and exact rational dual certificates. No attaining
+  count vector is asserted to be a complete action or even full phase data.
+
+  non_elementary_d5.json exhausts 67 character patterns times 373 relations
+  among the five doubles in T/4T. Of 24,991 cases, 576 pass deletion. All
+  have rank(2T/4T)<=2, so the signed-glue small-generator lemma on 2T proves
+  4T=0. The two possible groups are C4+C2^4 and C4^2+C2^3. An active-head
+  enumeration and the new determinant-two sign lemma exclude the latter
+  at c=32 and reduce the former to b=6,k=15, four cyclic-four and four
+  cyclic-two discriminant blocks, with residual relation support 3 or 4.
+  This final boundary remains unresolved in general.
+
+  elementary_d6_mixed_realization.json attempts the next count point on
+  E8^4 with three P1 factors and an A1^4+D4 character decomposition on the
+  fourth. Its actual minimum phase span is six, while the target is five:
+  three local and 31 global candidate spans have exact XOR contradictions.
+  A separate full lift completion has one maximal local group of rank nine.
+  All 512 local elements have exact types checked twice. Four hyperbolic
+  hyperplanes give r<=20 for every phase/toral completion on this image.
+
+  non_elementary_d5_realization.json realizes the residual abstract shape
+  on E8^4, with primitive character ranks (1,1,1,1,1,1,1,25) and Smith
+  data 1^27,2^4,4. It includes global negation. After phase normalization,
+  the full 160-variable square/commutator system has 480 equations and an
+  explicit XOR 0=1, independently verified. Thus no elementary section
+  exists on this particular image. Other realizations are not classified.
+
+  The general determinant-two sign lemma and subsequent budget arguments
+  are mathematical proofs in K11_REPORT.tex; finite audits do not replace
+  them. Dependencies and formalization contracts are explicit in
+  ROUND11_LEAN_STATEMENTS.txt. No Lean compilation is claimed.
+
+  Then run python scripts/verify_results.py, python scripts/compile_report.py,
+  and python scripts/verify_delivery.py in instrMCPdev; inspect the changed
+  rendered report pages. The unresolved ranges remain elementary 6..16 and
+  non-elementary 5..31. The first line of final_message.md records their
+  union: STATUS: OPEN d=5..31. No rank-32 closure or KILL is claimed.
+
+Round twelve: non-elementary d=5 closed, new elementary d=6 realization
+
+  source ~/miniforge3/etc/profile.d/conda.sh && conda activate instrMCPdev
+  python scripts/round12_non_elementary.py
+  python scripts/round12_elementary.py
+  python scripts/round12_counts.py
+  python scripts/verify_round12.py
+
+  All outputs are under results/round12/. The count producer writes the
+  manifest after both other producers finish; the verifier checks hashes
+  and records independent verification. It imports no producer or lattice
+  helper routines. Earlier certificates remain unchanged.
+
+  non_elementary_d5.json excludes the entire round-11 residual boundary.
+  The report proves a complete normal form for C4+C2^4 glue inside
+  C4^4+C2^4, after excluding invariant determinant-two pairs. There are
+  six image models and 256 discriminant-form unit tuples in each. Even
+  Jordan splitting over Z_(2) removes arbitrary unimodular character
+  pieces. Invariant symmetric cocycles show that only the indicated unit
+  residues matter. Thus this reduction covers all positive ranks and
+  lattice realizations of the residual shape, not just a chosen lattice.
+  In every 168-equation, 48-variable full phase system, a saved integer
+  relation annihilates its coefficient matrix exactly but has odd sum on
+  its right-side bits. It gives 0=1/2 mod Z for arbitrary phases, including
+  images without negation. All 1536 contradictions and 11776 relation
+  terms are checked independently. Retain the prior signed-module boundary
+  theorem, strict peeling, low-charge bounds and P1 absorption. Together
+  with earlier results, this proves r<=20 for every d<=5 at c=32.
+
+  elementary_d6_realization.json constructs a positive even unimodular
+  lattice with root system D4^4 D8^2 and 320 roots. The graph glue has 64
+  words, minimum nonzero coset norm 4 and Smith invariants 1^26,2^6.
+  Its independent six block signs and radical assignment Z=0 allow the
+  numerical target b=6,k=15,r=21. The complete section system, however,
+  has a unique normalized maximal elementary group. Its type function is
+  certified in all 64 image fibers, with 26 toral variables. The verifier
+  directly evaluates the original saturated fixed-character formula at
+  zero, each variable and each pair (22528 exact rational evaluations).
+  Two hyperplane restrictions, hyperbolic absorption, and the supplied
+  Liu code bound give r<=20 for every phase and toral completion on this
+  image. This is not a classification of every image on that lattice.
+
+  d06.json through d16.json add the valid independent-sign branch cut
+      32b-30(u+v)+k <= 16+2d
+  to the counterexample relaxation, with its original H_B=0 scope. At
+  independent signs h=b, the uniform arbitrary-glue estimate is
+      delta >= max(0,2b-2g).
+  For elementary d=6 this excludes independent b>=8 at r>=21. The eleven
+  exact LP/ILP optima remain 15+d; the primal points are count data only.
+
+  Specifications and the localization proof contract are in
+  ROUND12_LEAN_STATEMENTS.txt and K11_REPORT.tex. No Lean compilation,
+  enumeration of every rank-32 lattice, or KILL is claimed. The remaining
+  ranks are elementary 6..16 and non-elementary 6..31; the first status
+  line is now STATUS: OPEN d=6..31. The uniform closure remains unproved.
+
+  Then run python scripts/verify_results.py, python scripts/compile_report.py,
+  and python scripts/verify_delivery.py in instrMCPdev, and inspect the
+  changed rendered report pages.
+
+Round-thirteen coverage and reproduction:
+
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round13_elementary.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round13_signed.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round13_realize.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round13_bounds.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round13.py
+
+  The bounds producer must follow the other three: it records their hashes
+  and writes results/round13/manifest.json. The verifier imports no producer
+  or lattice helper. Numba accelerates exact integer operations in the
+  signed audit; it uses neither floating point decisions nor solver tolerances.
+
+  elementary_d6_mixed.json covers ten I1 discriminant blocks plus U2 at
+  image rank at least ten. There are 11475 shortened self-orthogonal
+  dimension-four codes of length ten containing the all-one vector.
+  The 7875 with a weight-two word give a forbidden determinant-two pair.
+  The other 3600 form a single permutation class. All 1992 eligible
+  codimension-one images have saved exact XOR contradictions, including
+  images without negation. The verifier independently enumerates affine
+  column multiplicities and checks each XOR. Together with the inherited
+  length-12 phase audit and the partner-capacity lemma, this excludes ALL
+  elementary d=6 counterexamples with b>=10, regardless of H_B. Eight
+  bilinear partition shapes are covered. It does not close b=6,7,8,9.
+
+  non_elementary_d6_heads.json contains all 374*2824=1056176 signed-head
+  cases on T/4T. Each rejected case gives a deleted generator character
+  and a nonzero annihilating functional. All 19579 survivors are saved
+  with their complete possible eigen-head spaces. Independent verification
+  generates the subspace inventories by set growth and checks eigenvalue
+  conditions directly; it does not use the producer's mask tables.
+  All survivors have e=dim(2T/4T)<=3. The thirty e=3 cases have seven
+  mandatory nonzero double heads. The small-generator signed-glue lemma
+  rules out 4T!=0. The new isotropic-pairing test then excludes all thirty
+  exponent-four e=3 cases: each has saved a,b with a in R-perp and
+      sum_j (a.v_j)(b.v_j) = 1 mod 2.
+  Hence actual non-elementary glue at d=6 has only the possible types
+  C4+C2^5 and C4^2+C2^4, in any lattice rank. Both remain unresolved at
+  c=32. These are necessary group types, not realization certificates.
+
+  elementary_d6_realization.json gives a new positive even unimodular
+  lattice with root system D4^5 D12 and 384 roots, glued by the triangular
+  prism graph. It has d=b=6 and passes the radical target k=15,r=21.
+  All phases normalize into one maximal elementary group of dimension 32.
+  The anomaly consists of six D4/H8 code blocks with six zero radical
+  coordinates, plus a gated hyperbolic eight-space from D12. Restrict its
+  gating sign (cost one), absorb the eight-space (cost four), and apply
+  the inherited Liu bound to length 48 (cost fifteen). Thus r<=20 for
+  every phase and toral completion on the specified image. This is checked
+  by mixed-projector coefficients and separately by 22528 evaluations of
+  the original exact congruence on saturated fixed lattices in all 64 fibers.
+
+  uniform_bounds.json proves that individually flippable character blocks
+  have elementary discriminants; independent signs therefore cannot occur
+  in the non-elementary branch at any d. In elementary glue, each length-one
+  block has a unique phase partner. Larger blocks have total capacity equal
+  to their discriminant length. Excluding determinant-two pairs implies
+  t<=2d-t and hence 2b<=3d when h=b. The general count cut is
+      34b-32(u+v) <= 3d.
+  d06.json additionally imposes b<=9; all eleven exact LP/ILP optima remain
+  15+d. Its new attaining point (0,6,6,0,15) is the realized radical witness
+  above, whose full action fails. Other primal points are count data only.
+
+  K11_REPORT.tex and ROUND13_LEAN_STATEMENTS.txt give the proof contracts
+  and retained dependencies. No KILL, new completely closed glue rank,
+  all-lattice classification, or Lean compilation is claimed. Elementary
+  d=6..16 and non-elementary d=6..31 remain open. No r<=20 theorem for all
+  dependent signs follows from these uniform branch bounds.
+
+  After updating the report, run python scripts/compile_report.py and
+  python scripts/verify_delivery.py in instrMCPdev and inspect the changed
+  rendered pages. Earlier certificates are unchanged and their hashes
+  are checked by delivery validation.
+
+Round-fourteen coverage and reproduction:
+
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round14_elementary.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round14_glue.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round14_realize.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round14_counts.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round14.py
+
+  Run the counts producer last; it writes the manifest and hashes all
+  inputs, producers, and certificates. The independent verifier imports
+  no producer or lattice helper. Numba only accelerates exact finite
+  orbit coverage, with no floating-point decisions or solver tolerances.
+  The elementary producer optionally accepts mixed, d12, or ten to run
+  only the corresponding phase audit.
+
+  The three elementary certificates cover 37,813 D12 code phase systems,
+  all 698,027 mixed-block images (3,612 orbits, including repeated labels),
+  and 28,644 ten-block phase systems. Each has an explicit XOR equal to
+  0=1. Disjoint color and image orbits are independently reconstructed.
+  The ten-block audit includes glue supported on both alternating blocks;
+  it does not assume the union of their projections is surjective.
+  The report proves coverage of every b=9 elementary-six shape, including
+  all-nonalternating blocks and H_B nonzero. Thus its new boundary is
+  6<=b<=8. It does not close elementary d=6.
+
+  The signed reduction independently rechecks all 19,549 relevant saved
+  head cases and the complete admissible head-subspace lists. New pairing
+  equations exclude 2,301 e=1 cases and all 1,050 e=2,dim W=1 cases.
+  The e=2,W=0 cases reduce to small images, pairing failures, or eight
+  cyclic-four blocks. At b=6 their residue code must be two tetrads.
+  Both local carriers, over Z localized at 2, have fixed dimension two
+  and zero fixed polar rank for all 8,192 quadratic unit forms. Local
+  Jordan splitting gives k<=c/2-2 on every positive realization. Hence
+  C4^2+C2^4 is completely excluded at c=32. C4+C2^5 remains, with
+  common-head dimension one or three and 6<=b<=8 (b<=7 in dimension one).
+
+  The D3^7 D11 realization has root system D12 D20 and 1,024 roots.
+  Its even positive unimodular Gram matrix, primitive character lattices,
+  glue invariants, full elementary lift section, and all 64 fixed-lattice
+  type numerators are independently verified. Its fixed residue space
+  has dimension 26 and polar rank 24. Every toral kernel has k<=14, so
+  every complete action on this image has r<=20. This is an exclusion,
+  not a KILL or an enumeration of all type-zero rank-21 actions.
+
+  uniform_bounds.json records the new all-rank lemma delta>=nu+t, where
+  2nu is the polar rank of sum image(1-s) on L/2L and t counts distinct
+  individually flippable determinant-two residues. The report proves
+  additivity of these costs. The inequality nu+t>=b-4 needed to close
+  c=32 uniformly remains unproved. All eleven refreshed exact LP/ILP
+  optima are still 15+d, with the elementary-six cut b<=8.
+
+  K11_REPORT.tex and ROUND14_LEAN_STATEMENTS.txt state the reductions,
+  dependencies, and remaining gaps. No entire new glue rank, uniform
+  c=32 closure, or KILL is claimed. Elementary d=6..16 and non-elementary
+  d=6..31 remain open; non-elementary d=5 remains closed by round twelve.
+  Finally run python scripts/compile_report.py and python
+  scripts/verify_delivery.py in instrMCPdev, and inspect the changed pages.
+
+Round-fifteen coverage and reproduction:
+
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round15_elementary.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round15_glue.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round15_realize.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round15_counts.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round15.py
+
+  Run counts last to hash all inputs, producers, and certificates. The
+  independent verifier imports no producer or lattice-helper routines.
+  The glue producer accepts w1 or b8 to regenerate only one branch.
+  round15_local.py contains the shared carrier and original phase-matrix
+  constructors; it is not itself an exhaustive search.
+
+  elementary_d6_nonalternating.json checks all 63 lines and 651 planes
+  in each of the three self-dual length-twelve code types. Each of the
+  2,142 records gives the maximal sign image fixing the chosen glue
+  subspace and a supported-glue or image-dimension certificate. These
+  imply dim(H_B)<=1 at b=6,7 and H_B=0 at b=8, even when coordinates
+  within a character block share a label. Phase compression then gives
+  r<=20 on every nonalternating elementary-six shape. At least one
+  alternating block is necessary in any remaining counterexample.
+
+  non_elementary_d6_W1.json covers the six-cyclic-four branch, including
+  two residual cyclic-two factors in active blocks and an alternating
+  residual plane. There are three local carriers, 8,192 ordered unit
+  forms, 226 carrier/image models, and 464,896 form/image checks. All
+  rank-six images have nu=2 and hence k<=14. Rank-seven images either
+  have a forbidden pair or pay two additional determinant-two costs.
+  The report proves why these local forms cover every W=1 realization.
+
+  non_elementary_d6_b8.json contains eighteen 360-equation, 80-variable
+  full phase systems and 512 ordered forms per image. A saved integer
+  left-kernel relation yields 0=1/2 in R/Z for each of the 9,216 systems.
+  The normal-form proof covers every remaining b=8 signed-head case.
+  Non-elementary six now requires C4+C2^5, W=3, and b=6 or 7.
+
+  non_elementary_d6_realization.json gives D3^6 E7^2 with coupled glue,
+  root system D18 E7^2, and 864 roots. The b=6 image has no scalar
+  negation. A valid elementary section has phase denominator four.
+  Gram matrices, primitive character embeddings, Smith invariants,
+  generator laws, and all 64 saturated fixed-lattice type numerators
+  are independently verified. The fixed polar form gives k<=14, so
+  every complete action on this image has r<=20. No KILL is proposed.
+
+  The eleven elementary LP/ILP pairs retain optimum 15+d; d06.json
+  additionally requires an alternating block. The non-elementary ledger
+  accounts for d=5..31 without presenting open cases as infeasibility
+  certificates. Higher d remain unclassified, and the all-rank bounds
+  still do not imply r<=20 universally. Elementary d=6..16 and
+  non-elementary d=6..31 remain OPEN; d=5 remains closed.
+
+  Finally run python scripts/compile_report.py and python
+  scripts/verify_delivery.py in instrMCPdev and inspect the changed
+  rendered pages. No Lean compilation or new complete glue-rank
+  exclusion is claimed.
+
+Round-sixteen coverage and reproduction:
+
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round16_realize.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round16_uniform.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round16_glue.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round16_counts.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round16.py
+
+  Preserve the first two commands' order: the uniform producer reads the
+  new realization. Counts runs last and hashes every certificate, producer,
+  and retained input. The glue producer accepts 6 or 7 to regenerate one
+  batch; "refine" reapplies the quadratic-radical screen to existing batches.
+  This refinement is already included in a normal regeneration.
+
+  uniform_alternating_branch.json accompanies a theorem for every lattice
+  rank and glue rank, with independent character signs, alternating
+  length-two character discriminants, and no one- or two-block glue.
+  All possible sections normalize into one maximal elementary group, whose
+  anomaly is a sum of local quadratic forms gated by the block signs.
+  Hyperbolic absorption and the inherited Liu bound give r<=5c/8.
+  The certificate checks all 22 rank-32 partitions, the sixteen values of
+  the H8 anomaly embedding, and exact radical phase kernels at d=6,7,8.
+  Universal coverage is proved in the report; it is not inferred from
+  these examples. Dependent images and glue with two-block words are not
+  silently included in this theorem.
+
+  elementary_d7_realization.json gives D4^6 D8 glued by a seven-vertex
+  graph, with 256 roots, primitive character blocks, and Smith invariants
+  1^25,2^7. It passes the radical target b=d=7,k=14,r=21. Its complete
+  lift section has 128 image fibers; all normalized phase choices give
+  one maximal elementary group. The independent verifier uses the original
+  exact fixed-character formula at zero, each toral basis vector, and each
+  pair, for 41,728 rational checks. Its complete anomaly implies r<=20
+  for every phase and toral completion. No KILL is proposed.
+
+  non_elementary_d6_b7_ten_blocks.json and its b6 counterpart cover every
+  image of those ranks in the coupled four-cyclic-four/six-cyclic-two
+  carrier. Their check spaces contain the compulsory active parity check.
+  Coordinate permutation orbits cover 43,435 and 788,035 images, with
+  456 and 3,257 representatives. Coincident-label images are explicitly
+  outside the ten-character branch, not excluded from the full problem.
+
+  At b=7 the valid images split into 12,605 additive-toral exclusions
+  and 20,864 full-phase exclusions. At b=6 they split into 176,010
+  additive-toral exclusions, 242,617 full-phase exclusions, and 3,288
+  quadratic-radical exclusions. The latter form eighteen orbits and
+  exhibit an odd sum of determinant-two coordinate roots in rad(F).
+  Its norm remains odd for every local unit lift, forcing delta>=nu+1.
+  All 512 local forms are retained. There are 534,528 exact full-phase
+  contradictions across 1,044 orbit representatives, and 9,216 additional
+  quadratic-radical form checks. The producer uses primitive integer
+  elimination with odd pivots; each exclusion is independently checked
+  as an exact integer left-kernel identity, not trusted as a solver verdict.
+
+  Local Jordan splitting and the coupled-pair normal form give coverage
+  for arbitrary positive character ranks and unimodular stabilizations
+  of this ten-block family. Consequently non-elementary six still requires
+  C4+C2^5, W=3, b=6 or 7, and now at most nine character blocks.
+  This does not classify larger residual blocks or their attachments to
+  active characters. No complete new glue generator rank is closed.
+
+  All eleven exact elementary count LP/ILP optima remain 15+d. The
+  new support-sensitive exclusions cannot be imposed unconditionally
+  on the five count variables. The non-elementary ledger records every
+  requested d=5..31, retaining the round-12 closure at five. Elementary
+  d=6..16 and non-elementary d=6..31 remain OPEN. The general bounds
+  still do not imply r<=20 without extra hypotheses.
+
+  K11_REPORT.tex and ROUND16_LEAN_STATEMENTS.txt state the proofs and
+  dependencies. Finally run python scripts/compile_report.py and python
+  scripts/verify_delivery.py in instrMCPdev and visually inspect the
+  changed rendered pages. No Lean compilation is claimed.
+
+Round-seventeen coverage and reproduction:
+
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round17_elementary.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round17_realize.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round17_mixed.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round17_glue.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round17_counts.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round17.py
+
+  Run counts after all four producers; it hashes the certificates,
+  producers and retained inputs. The glue script accepts 6 or 7 to
+  regenerate one batch. It reads the already certified round-16 orbit
+  inventory and processes every previously skipped repeated-label orbit.
+
+  elementary_d6_alternating_phase_gap.json records all 4,077 possible
+  nonzero phase lines supported on at least two of six binary planes.
+  Every 72-variable system has rank 60 and only own-block phase freedom;
+  its actual phase span is zero. The report proves the stronger universal
+  lemma: independent alternating signs have dim Z=0 or dim Z>=2,
+  with arbitrary discriminant dimensions and no single-block glue.
+  For alternating planes, Z=0 suffices for the prior anomaly proof even
+  with two-block glue. Thus r<=max(5c/8,c/2+h-2), in particular 5c/8
+  when h<=c/8+2. This closes all entirely alternating elementary-six
+  shapes. Exactly one nonalternating block is impossible by the
+  characteristic-vector saturation argument. Remaining elementary-six
+  shapes therefore have at least two nonalternating blocks and at least
+  one alternating block. Dependent and mixed cases remain open.
+
+  elementary_d6_two_block_realization.json supplies D4^5 D12 with star
+  graph glue, root system D20 D12, and 1,024 roots. It has primitive
+  character embeddings and Smith invariants 1^26,2^6. The Z=0 section
+  and every quadratic toral fiber are checked using 22,528 independent
+  original type evaluations. Only the Z=0 maximal group is unique;
+  other sections are excluded by dim Z>=2 and the radical bound.
+
+  elementary_d6_mixed_realization.json supplies D6 D10 D4^4 with the
+  next exact count point (u,v,b,z,k)=(2,4,6,1,15), primitive character
+  blocks, and Smith invariants 1^26,2^6. Its radical class and full
+  section are feasible. At rank 21, Z must equal <p>, and its normalized
+  radical class is unique by a rank-72 system. Full sections in this
+  class differ by the 130 fixed-toral translation directions. Set the
+  two nonalternating signs to zero and check all sixteen image fibers.
+  The original fixed-character formula is independently evaluated at
+  zero, each toral coordinate and each pair, for 5,632 rational checks.
+  The restricted anomaly is four H8 triples, six hyperbolic planes,
+  one linear odd-radical bit, and five unused zero radical bits.
+  Sign restriction, two radical costs, hyperbolic absorption and Liu
+  give 2+1+1+6+10=20. Sections with dim Z>=2 satisfy the same bound.
+  No full action of rank 21 exists on either new realization.
+
+  non_elementary_d6_b7_repeated.json covers 9,966 images in 154 inherited
+  permutation orbits. Of these, 763 merge active characters and are
+  outside the signed-head boundary; 6,851 have an additive toral
+  obstruction and 2,352 have a full phase obstruction.
+
+  non_elementary_d6_b6_repeated.json covers 366,120 images in 1,896
+  inherited orbits. It records 32,131 inapplicable active-character
+  coincidences, 229,110 additive-toral exclusions, 102,102 full-phase
+  exclusions and 2,777 quadratic-radical exclusions. All 512 ordered
+  unit forms are included. The independent check verifies 306,176
+  integer full-phase contradictions, 4,412,416 relation terms,
+  828,928 local polar form checks and 19,968 quadratic-radical forms.
+  Ten explicit Gram variations also certify invariance under every
+  higher cyclic-four and cyclic-two unit digit. Full phase contradictions
+  apply to arbitrary R/Z phases, not just half phases.
+
+  Together with round sixteen, this closes the fully coupled residual
+  nonalternating carrier at every label multiplicity. The local Jordan
+  splitting respects each character sign, including merged coordinates
+  and attachments to active C4 blocks; a global rank-one splitting is
+  not assumed. Remaining non-elementary six has C4+C2^5, W=3, b=6 or 7,
+  and either an alternating residual Jordan block or an uncoupled pair.
+  These residual types have not been classified in this round.
+
+  The eleven exact LP/ILP optima remain 15+d; d06.json includes u>=2
+  and the new mixed primal above. Necessary count feasibility remains
+  distinct from a complete action. The non-elementary ledger accounts
+  for all d=5..31, with five closed by round twelve. Elementary d=6..16
+  and non-elementary d=6..31 remain OPEN; there is no KILL or c=32 closure.
+  The proposed b<=d+delta alone still gives only r<=16+d.
+
+  K11_REPORT.tex and ROUND17_LEAN_STATEMENTS.txt state the proof scope
+  and retained inputs. Finish with python scripts/compile_report.py and
+  python scripts/verify_delivery.py in instrMCPdev and inspect the changed
+  rendered pages. No Lean compilation or exhaustive higher-d search is
+  claimed. Earlier result files and input certificates remain unchanged.
+
+Round eighteen: saturation, dependent images, and uncoupled carriers
+------------------------------------------------------------------
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  python scripts/round18_elementary.py
+  python scripts/round18_mixed.py
+  python scripts/round18_glue.py
+  python scripts/round18_realize.py
+  python scripts/round18_counts.py
+  python scripts/verify_round18.py
+
+  Run counts after the other producers. It records all certificate,
+  producer and retained-input hashes. The independent verifier imports
+  no producers: it reuses only arithmetic utilities from verify_round17.
+  New phase matrices, coordinate forms, integer dependencies and the
+  positive lattice action are reconstructed independently.
+
+  elementary_d6_independent.json checks ten six-block normal forms and
+  all 12,288 line/plane candidates for independent b=7 with lengths
+  1,1,2,2,2,2,2. There are 5,077 XOR contradictions. The two surviving
+  b=7 normalized systems have zero alternating radical restrictions;
+  the report's saturation argument excludes their rank-21 completions.
+  All independent elementary-six images are now excluded.
+
+  The new uniform toral lemma says: with elementary glue, H_B=0, an
+  individual alternating sign, q_i=0 and Arf(W_i)=1, the bound improves
+  to k<=c/2-dim(Z)-1. Equality in the old bound forces a product of
+  local Lagrangians, contradicting the odd block's mixed type equation.
+  This is a conditional lemma, not an unrestricted uniform rank bound.
+  Costs of several odd blocks must not be added by this proof.
+
+  phase_function_multiplicity.json verifies the three-variable function
+  table and the 2,048 candidate phase spaces for I1^6 U2^3 at z<=2.
+  The all-rank lemma u<=3*2^(z-1) follows because an evaluation class
+  on Z can contain at most three distinct character forms x with the
+  same function x OR ell. At z=2, isotropy partitions six length-one
+  coordinates into even classes, so one has at least four, a contradiction.
+
+  elementary_d6_b7_four_alternating.json and
+  elementary_d6_b7_five_nonalternating.json cover the other two residual
+  b=7, H_B=0 shapes: I1^4 U2^4 and I1^4 I2 U2^3. Their 21 and 34
+  parity-check profiles include images without scalar negation. After
+  determinant-two costs, 14 and 23 profiles require 2,048 exact phase
+  spaces each. The verifier checks 75,776 spaces and 37,310 explicit
+  XOR contradictions, besides isotropy, saturation and pair rejections.
+  Together with the multiplicity lemma these close b=7 when H_B=0.
+  The report proves b=6, H_B=0 is excluded by saturation as well.
+  Remaining elementary six has dependent signs; if H_B=0 it has b=8
+  and at least six nonalternating blocks. H_B nonzero remains unresolved.
+
+  non_elementary_d6_b7_uncoupled.json and
+  non_elementary_d6_b6_uncoupled.json retain all seven not-fully-coupled
+  masks on the inherited repeated-label representatives with four
+  distinct active cyclic-four characters. The joint representative
+  counts are 875 and 10,458, with overlap permitted. They are not counts
+  of distinct images. All ten-distinct-label uncoupled cases have a
+  forbidden determinant-two pair. Each mask has all 512 ordered unit
+  forms. Independent checks cover 33,792 integer full-phase contradictions,
+  552,448 quadratic-radical form instances, 1,598,976 polar form instances
+  and ten higher-unit variations per carrier. The full-phase identities
+  hold in R/Z. Combining with rounds 16-17 excludes every residual
+  nonalternating carrier, including repeated labels and arbitrary
+  attachments to active character blocks. Remaining non-elementary six
+  requires an alternating residual Jordan block, C4+C2^5, W=3, b=6 or 7.
+
+  elementary_d6_dependent_realization.json gives positive even
+  unimodular A1^2 D6 D4^3 D12 graph glue, primitive character embeddings,
+  Smith invariants 1^26,2^6, and an image with check 7 on seven signs.
+  This realizes the former radical point (3,4,6,1,15), with H_B=0.
+  A quarter-phase elementary section exists, although scalar negation
+  is absent. Generator square/commutator equations and all 64 original
+  type formulas are checked by producer and independent verifier. The
+  selected section has 32 type-zero and 32 type-one elements. The verifier
+  also checks 4,144 quotient norm evaluations. The universal saturation
+  lemma excludes every rank-21 completion of this image, for all sections.
+
+  The eleven LP/ILP certificates remain exact with optima 15+d. At d=6
+  the added necessary cuts are h>=b+1, b>=8, u>=6, in the stated H_B=0
+  relaxation. The new integer point is (6,3,8,3,13). It is a count point,
+  not a complete lattice action. Higher elementary d=7..16 records are
+  retained without a new unrestricted exclusion. The non-elementary
+  ledger covers d=5..31, with five closed by round twelve. No KILL and
+  no complete new glue-rank closure are claimed. The remaining ranges
+  are elementary d=6..16 and non-elementary d=6..31, first lattice rank 32.
+
+  Proof contracts are in ROUND18_LEAN_STATEMENTS.txt; no Lean build is
+  claimed. Finish with python scripts/compile_report.py and
+  python scripts/verify_delivery.py in instrMCPdev, then inspect the
+  changed rendered pages. Earlier certificates and inputs are unchanged.
+
 The maximal-toral argument and its proof boundary are recorded in K11_REPORT.tex.
 Finite examples and restricted searches must not be read as an all-lattice
 classification. The input reports and certificates are read-only.

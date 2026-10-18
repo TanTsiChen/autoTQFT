@@ -1,0 +1,170 @@
+{
+  "status": "independently verified by scripts/verify_round13.py",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "elementary_d6_new_exclusion": "all b>=10, all discriminant shapes and H_B",
+  "mixed_shortened_codes": 11475,
+  "mixed_phase_contradictions": 1992,
+  "non_elementary_signed_cases": 1056176,
+  "signed_survivors": 19579,
+  "non_elementary_d6_possible_groups": [
+    [
+      4,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    [
+      4,
+      4,
+      2,
+      2,
+      2,
+      2
+    ]
+  ],
+  "new_full_realization": "D4^5 D12, d=b=6, all phases have r<=20",
+  "elementary_count_records": [
+    {
+      "d": 6,
+      "LP_and_ILP_optimum": 21
+    },
+    {
+      "d": 7,
+      "LP_and_ILP_optimum": 22
+    },
+    {
+      "d": 8,
+      "LP_and_ILP_optimum": 23
+    },
+    {
+      "d": 9,
+      "LP_and_ILP_optimum": 24
+    },
+    {
+      "d": 10,
+      "LP_and_ILP_optimum": 25
+    },
+    {
+      "d": 11,
+      "LP_and_ILP_optimum": 26
+    },
+    {
+      "d": 12,
+      "LP_and_ILP_optimum": 27
+    },
+    {
+      "d": 13,
+      "LP_and_ILP_optimum": 28
+    },
+    {
+      "d": 14,
+      "LP_and_ILP_optimum": 29
+    },
+    {
+      "d": 15,
+      "LP_and_ILP_optimum": 30
+    },
+    {
+      "d": 16,
+      "LP_and_ILP_optimum": 31
+    }
+  ],
+  "elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "non_elementary_remaining_d": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "rank32_settled": false,
+  "KILL": false,
+  "new_universal_glue_rank_exclusions": 0,
+  "retained_dependencies": [
+    "low-charge lattice bounds through rank 24",
+    "P1 absorption",
+    "small-generator signed-glue lemma",
+    "round-11 length-12 phase audit",
+    "Liu triply-even code bound",
+    "hyperbolic absorption"
+  ],
+  "certificate_sha256": {
+    "results/round13/d06.json": "147bafbc18d44958e08f137336773c96f470ab170c48385fb2461f5fbc00dfe7",
+    "results/round13/d07.json": "bb696e9024b582556cdc0cad6ae3eedf7ff22850fe7ee365d254e8373bf03fa8",
+    "results/round13/d08.json": "34da4001bb92e6ba570b7a0c84783c157efa1cef9664a6108d46367348161e5c",
+    "results/round13/d09.json": "b90efdda37502c553b016eece4cdb5dd892b4b2e3002e8219a105614efcd69c0",
+    "results/round13/d10.json": "7c99806b1007467552f7e1caaa4227d689d981f5a4426382ff0bced3c73f0b23",
+    "results/round13/d11.json": "04b044cf23cc7faaf68cfb6af13cec16d84ee560980b8de14c5a92a531e4ea09",
+    "results/round13/d12.json": "b86fd63459068ee0018b332fe0dd88c7f3c2e995e1613e5435ee8d344ac19326",
+    "results/round13/d13.json": "850b48180866e23d7e5290b32260e3c7ec8fd3723c532d130da436e7e638cb90",
+    "results/round13/d14.json": "5bae9722a2c533f380758de3b9bfbbbbeaa4f4d430a7ba7ceb2947c9e0e6986d",
+    "results/round13/d15.json": "7228ade191e2bf3b2af86d7e61853676e4b66865bd09364be1c7d601f07f96c2",
+    "results/round13/d16.json": "e4fcea41e5258418fa678d341f0bd3ac90be5e8307b1c7096fa8e58735b130a6",
+    "results/round13/elementary_d6_mixed.json": "897791fc83ac70b95bd5aa4490da73b39a3817ae2366c4bb1287053396c7b5bc",
+    "results/round13/elementary_d6_realization.json": "109cb9e1da64723f01969641042e4df595501b048e02ac7dec5b24ef9a4feb80",
+    "results/round13/non_elementary_d6_bounds.json": "76f9cf1d475cc78e0bf83be4b7fb978a6a8ce16b48472dcc29f280dfea166fb2",
+    "results/round13/non_elementary_d6_heads.json": "a73e3d97dc8ab9e9740236aed95f884131fd3beac7f006d02892c84bd0c6903f",
+    "results/round13/uniform_bounds.json": "91226ac3806cc5e5843703ff8df3d8dab83ff91749e413c528421a1c0048e1df"
+  },
+  "producer_sha256": {
+    "scripts/round13_elementary.py": "34e520adc37f0b1ce128767bd3d461e2273dee8362da8d465a6350dbfdd472df",
+    "scripts/round13_signed.py": "41c7b0e81cbb3f47e631447c047b6d0c2873ab26a3c54f8b3efed511dbd5b0e3",
+    "scripts/round13_realize.py": "ea2729b17e42adcf9853eeb10d37b5b8a765d1987dff6c4d369c64dd233f58f3",
+    "scripts/round13_bounds.py": "89d5224595afe59133fb55fc667e278e7b76be08f7c8770b2078243e26693de9"
+  },
+  "input_sha256": {
+    "results/round12/manifest.json": "e3d959c1018b7cdfeb46fcd19adf685ded3f74f0d198f01e6333950150e5a86d",
+    "results/round11/selfdual12.json": "30aa8d57d06985ddee9bb552fe51c36bec9c5345449f194c0458a32984ae4a41",
+    "results/round11/phase_code_8.json": "7ad84699a9384db5598ece3d980fff46055dfe5a93fba5972c77f125cd98e16f",
+    "results/round11/phase_code_12.json": "c56b801e4abab43891c96954e62a9a2605ae2c8336e7c84192b18b7bf22c3970",
+    "scripts/lattice_exact.py": "aa496d9f14367c892f453fe84a4d38e434fa29f8c3ce39fc4b379a84e48e7f1f",
+    "scripts/round9_phase.py": "1b340b73810515d86a0fb68c30389059950ae76ec4da07d61886684edf7d4d41",
+    "scripts/round11_glue.py": "793b349bfdea8812b371997036fdac048b5690c7b76715815049c73e892a9192",
+    "results/round12/d06.json": "b92123e35bacef47d4567e7c13dfa65c3cf8fcc5154c486fdea45d1dada6f538",
+    "results/round12/d07.json": "9a7dac9d85f15fcc706695795bae10024762bdbc844b929d44efc686ea5581ac",
+    "results/round12/d08.json": "f8b7f1bda896301a955b58a543e8d53e41303403cc9d083ce318340c251c431d",
+    "results/round12/d09.json": "e7c78ebdea65488dc2e27646d59dc4bbfbbfdd85657c1a81ff859c25bd36881b",
+    "results/round12/d10.json": "db719219a869d9f2cf2116fb8653875080bf7a197559fe344997c7fbd865b5bf",
+    "results/round12/d11.json": "ad8d6dfd3112bcc7b32e299655569c4dfa542336c92756215236a2069bc83e6d",
+    "results/round12/d12.json": "03c009f593499525e9e85fd6947b748062b2299fdec635b1c7d72eb12394e58c",
+    "results/round12/d13.json": "7937aef8a9aad2e8b4a6911de9fe2a1bb08917f187f80c865d75362af7669c7f",
+    "results/round12/d14.json": "9d6d54e288951d3cc294a35d5ff8cd123d0676f0364cbe83aeac3f687e0af755",
+    "results/round12/d15.json": "48de130ce38fc62285d7653435fb587db2b9e1afd682cb412d0146a38bd8a120",
+    "results/round12/d16.json": "1097196418223911cc0c9ff0edf62a749af66e755a7d6a5af7702c3420c1fca6"
+  }
+}

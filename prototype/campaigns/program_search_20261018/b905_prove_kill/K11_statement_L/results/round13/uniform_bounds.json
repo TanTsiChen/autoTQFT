@@ -1,0 +1,191 @@
+{
+  "scope": "any actual elementary lift section with all character signs independent",
+  "general_non_elementary_branch_impossible": true,
+  "elementary_partner_capacity": "t<=2d-t in the absence of determinant-two pairs; t>=2b-2d, hence 2b<=3d",
+  "rank32_independent_branch": "r<=16+2d-b for b>d, retaining the determinant-two sign cost",
+  "all_remaining_d": [
+    {
+      "d": 6,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN; two abstract group types remain",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 7,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 8,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 9,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 10,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 11,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 12,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 13,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 14,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 15,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 16,
+      "elementary": "OPEN",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 17,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 18,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 19,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 20,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 21,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 22,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 23,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 24,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 25,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 26,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 27,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 28,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 29,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 30,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    },
+    {
+      "d": 31,
+      "elementary": "IMPOSSIBLE: 2d<=32",
+      "non_elementary": "OPEN",
+      "independent_character_signs_non_elementary": "IMPOSSIBLE: (1-s_i)L=2 projection_i(L) is contained in L_i",
+      "uniform_rank20_bound_proved": false
+    }
+  ],
+  "KILL": false
+}

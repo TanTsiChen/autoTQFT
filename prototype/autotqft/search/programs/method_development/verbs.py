@@ -159,10 +159,8 @@ def _refuse(cls, reason):
 
 def _write_json(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".metadata-", dir=path.parent) as temporary:
-        staged = Path(temporary) / path.name
-        staged.write_text(json.dumps(document, sort_keys=True, indent=1) + "\n", encoding="utf-8")
-        staged.replace(path)
+    EVIDENCE_FILES.replace_bytes(path,
+        (json.dumps(document, sort_keys=True, indent=1) + "\n").encode("utf-8"))
 
 
 def _read_json(path):
@@ -1012,6 +1010,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
         record.update(classification="invalid_output",
                       reason="presentation carries a local filesystem path; nothing personal enters a candidate or the run root")
         return
+    retained_report = None
     try:
         if statement["output_profile"] == REPORT_PROFILE:
             try:
@@ -1019,7 +1018,8 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
             except ValueError:
                 record.update(classification="invalid_output", reason="a research report must contain finite JSON numbers")
                 return
-            (experiment_dir / "report.json").write_bytes(files["output-spec.json"])
+            EVIDENCE_FILES.replace_bytes(experiment_dir / "report.json", files["output-spec.json"])
+            retained_report = experiment_dir / "report.json"
             finding = {key: record[key] for key in (
                 "name", "version", "language", "reference", "input", "input_files", "path",
                 "reuse_of") if key in record}
@@ -1074,8 +1074,12 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
         # data live in the candidate or report; failed bytes are diagnostics,
         # never a category or a reusable report. Do not rewrite those bytes.
         if record.get("classification") not in {"candidate_written", "research_report"}:
-            (experiment_dir / "spec.json").write_bytes(files["output-spec.json"])
-            (experiment_dir / "report.json").unlink(missing_ok=True)
+            if retained_report is not None:
+                # Metadata publication failed after the original report was
+                # written. Reclassify that one file, not another full copy.
+                retained_report.replace(experiment_dir / "spec.json")
+            else:
+                EVIDENCE_FILES.replace_bytes(experiment_dir / "spec.json", files["output-spec.json"])
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,

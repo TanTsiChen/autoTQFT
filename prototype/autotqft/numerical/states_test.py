@@ -14,6 +14,15 @@ from autotqft.numerical.basis import ProductBasis, reorder_factors
 from autotqft.numerical import vectors, mps
 
 
+class IndexOnly:
+    """An integer coordinate without ordering or numeric-conversion methods."""
+    def __init__(self, value):
+        self.value = value
+
+    def __index__(self):
+        return self.value
+
+
 def basis_for(dimensions, parities=None):
     return ProductBasis([((i,), 'site') for i in range(len(dimensions))],
                         [tuple(range(d)) for d in dimensions],
@@ -95,6 +104,26 @@ class StateOperations(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+
+    def test_index_protocol_entropy_metadata_matches_graded_physical_cut(self):
+        import json
+        basis = basis_for([2]*4, [(1, -1)]*4)
+        support = np.array([3, 5, 6, 9, 10, 12])
+        amplitudes = np.arange(1., 7.)+1j*np.arange(6.)
+        amplitudes /= np.linalg.norm(amplitudes)
+        full = np.zeros(16, np.complex128); full[support] = amplitudes
+        expected = independent_schmidt(full, basis, [0, 2])
+        for indices, columns in ((None, full[:, None]), (support, amplitudes[:, None])):
+            for region in ([IndexOnly(2), IndexOnly(0)], np.array([2, 0], np.uint64),
+                           (IndexOnly(i) for i in (2, 0))):
+                with self.subTest(reduced=indices is not None, region=repr(region)):
+                    result = vectors.entropy(columns, basis, indices=indices, region=region)
+                    self.assertEqual(json.loads(json.dumps(result))['region'], [0, 2])
+                    self.assertTrue(all(type(i) is int for i in result['region']))
+                    self.assertAlmostEqual(result['states'][0]['entropy_nats'], expected, places=12)
+        result = mps.entropy(native(full, basis), basis, region=[IndexOnly(2), IndexOnly(0)])
+        self.assertEqual(result['region'], [0, 2])
+        self.assertAlmostEqual(result['entropy_nats'], expected, places=11)
 
     def test_numpy_integer_regions_match_independent_graded_entropy(self):
         from autotqft.numerical import mps_memory

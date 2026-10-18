@@ -11,6 +11,7 @@ import numpy as np
 from scipy import linalg, optimize
 
 from autotqft.numerical import vectors
+from autotqft.numerical.basis import _factor_indices
 from autotqft.numerical.precision import double_array
 
 
@@ -117,7 +118,7 @@ def minimize_entropy(states, basis, *, region, indices=None, starts=16, seed=0,
         raise ValueError('Use a positive finite optimizer gradient tolerance.')
     if not isinstance(max_iterations, (int, np.integer)) or max_iterations < 1:
         raise ValueError('Use a positive integer iteration count.')
-    region = list(region)
+    region = _factor_indices(region)
     q = states.shape[1]
     orthogonal, r, permutation = linalg.qr(states, mode='economic', pivoting=True)
     resolution = np.finfo(np.float64).eps*max(states.shape)*abs(r[0, 0])

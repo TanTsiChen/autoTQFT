@@ -1,0 +1,10 @@
+IMPORTANT persistence problem. Your Round 5 and Round 6 Lean work is NOT in the project files I can download. That work includes maxSing_dichotomy, exists_lagrangian_iff_gauss_pos, isometric_iff_card_eq_and_arf_eq, the DualPair overlattice theory, exists_evenUnimodular_iff_gauss_pos, gap_bound_iff, LHoldsAt_of_gap_bound, orth_orth, isRadSing_restrict_orth, gauss_restrict_orth, exists_lagrangian_restrict_orth_iff, IsQuad.isQuadFn, quad_anisotropy_bound* and MilgramSignClaim. The downloaded B905L.lean is byte-identical to the Round 4 version (6504 lines), and B905L_STATUS.md has no Round 5/6 headings. Only ARISTOTLE_SUMMARY.md updates.
+
+Please:
+(1) Re-create ALL Round 5 and Round 6 declarations in a NEW file B905L_R56.lean, re-proving any that are lost. Start it with "import B905L"; if imports fail, write it as a self-contained continuation file.
+(2) ALSO paste the complete Lean source of B905L_R56.lean verbatim at the end of ARISTOTLE_SUMMARY.md, inside one lean code block, so that it survives even if file sync fails.
+(3) Update B905L_STATUS.md.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound.
+
+If time remains, continue toward MilgramSignClaim, i.e. Milgram's formula for 2-elementary even lattices. For the needed special case, a direct count with theta-free Gauss sums over the discriminant may suffice. Then prove ProjectedCutClaim.

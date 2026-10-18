@@ -615,6 +615,8 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/K9_c32_kill_hunt/scr
 prototype/campaigns/program_search_20261018/b905_prove_kill/K9_c32_kill_hunt/scripts/witnesses.py,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_Milgram.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R56.lean,claim-scoped
 prototype/campaigns/program_search_20261018/independent_check/e8_check.py,claim-scoped
 prototype/campaigns/program_search_20261018/round10_B905_decision/scripts/archive_sources.py,claim-scoped
 prototype/campaigns/program_search_20261018/round10_B905_decision/scripts/check_b905.py,claim-scoped

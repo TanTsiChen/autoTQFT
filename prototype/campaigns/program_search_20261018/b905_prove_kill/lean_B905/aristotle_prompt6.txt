@@ -1,0 +1,16 @@
+Continue on B905L.lean. Your Round 4 material (Chevalley–Warning anisotropy, type-zero extension, weighted sign code, zero bits, minimal counterexample structure) was ported and verified on Lean v4.35. Thank you.
+
+Next target: close `lattice_core_L` through the minimal-counterexample route. You identified two missing pieces. Build them.
+
+(A) DISCRIMINANT-FORM THEORY to prove `ProjectedCutClaim` and `ProjectionFailureClaim`, both stated by you. The needed facts are:
+- 2-elementary discriminant forms D*/D with 2D* ⊆ D and integral norms are binary quadratic spaces;
+- an even overlattice J of D inside D* corresponds to a totally singular subspace;
+- a nondegenerate binary quadratic space with Gauss sum 1 (rank ≡ 0 mod 8) or −1 (rank ≡ 4 mod 8) is hyperbolic or has the matching Arf invariant, so that maximal singular subspaces give even unimodular overlattices;
+- an even unimodular lattice of rank 8 is E8. You may avoid this by working only with "even unimodular of rank 8", if the E8^t case is stated that way; check `lattice_core_L` for E8^t in the file.
+Prefer a purely finite formulation over F_2 quadratic forms: the Arf invariant and the classification of nondegenerate quadratic forms over F_2. Mathlib may lack these; build them.
+
+(B) The bound b ≤ c/8 + δ when some half-projector is non-integral (K11's gap). Attack it, or prove it under the projected-failure hypothesis.
+
+Then combine everything in `LHoldsAt_of_no_minimal_counterexample` to prove `lattice_core_L`, or report precisely which single statement remains.
+
+Rules (unchanged): no statement or definition changes; no axiom, admit, opaque, implemented_by or native_decide; #print axioms shows only propext, Classical.choice and Quot.sound.

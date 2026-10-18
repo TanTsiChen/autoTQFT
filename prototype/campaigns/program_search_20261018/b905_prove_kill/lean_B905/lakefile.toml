@@ -1,5 +1,5 @@
-name = "a419"
-defaultTargets = ["B905"]
+name = "b905"
+defaultTargets = ["B905", "B905L"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,7 @@ rev = "v4.35.0-rc3"
 [[lean_lib]]
 name = "B905"
 roots = ["B905"]
+
+[[lean_lib]]
+name = "B905L"
+roots = ["B905L", "B905L_R56", "B905L_Milgram"]

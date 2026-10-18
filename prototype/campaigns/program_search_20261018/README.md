@@ -216,7 +216,13 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
   - **Lean (Aristotle rounds 3–4, ported to v4.35).** New theorems: L under integral
     half-projectors with a toral defect; L when all bits vanish; the weighted sign-code branch;
     Chevalley–Warning anisotropy and type-zero extension at maximal rank; existence and structure
-    of a minimal counterexample. `lattice_core_L` remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    of a minimal counterexample. Rounds 5–7 add F₂ quadratic forms (Arf invariant, maximal
+    singular subspaces, Lagrangians via Gauss sums), 2-elementary discriminant/overlattice theory,
+    Milgram's formula for positive-definite 2-elementary even lattices (Gauss sum positive iff
+    8 | rank, via the theta functional equation), the lattice step of the projected cut, and
+    `gap_bound_iff` (L at an instance is equivalent to K11's bound b ≤ c/8 + δ). Still missing for
+    the projected cut: K11's lattice-level transport and strict-slack peeling. `lattice_core_L`
+    remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

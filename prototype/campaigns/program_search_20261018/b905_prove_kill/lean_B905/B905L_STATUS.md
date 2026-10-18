@@ -1,5 +1,19 @@
 # B905L — status (Round 2 and the K11 continuation)
 
+> **File layout (Round 7).** The project now has three Lean files, built in this order:
+>
+> | File | Contents | First line |
+> |---|---|---|
+> | `B905L.lean` | everything up to and including Round 4 (6507 lines) | `import Mathlib` |
+> | `B905L_R56.lean` | **all Round 5 and Round 6 declarations** (2041 lines) | `import B905L` |
+> | `B905L_Milgram.lean` | Round 7: Milgram's sign formula, proved (1288 lines) | `import B905L_R56` |
+>
+> Rounds 5 and 6 used to sit at the end of `B905L.lean`. They were moved verbatim into
+> `B905L_R56.lean` and not edited. Wherever the Round 5 and Round 6 sections below say "end of
+> `B905L.lean`", read `B905L_R56.lean`. All three files are roots of the `B905L` library in
+> `lakefile.toml`. The complete source of `B905L_R56.lean` is also pasted at the end of
+> `ARISTOTLE_SUMMARY.md`.
+
 Everything before the "Round 2 targets" header in `B905L.lean` is unchanged. The two Round 2
 statements (`weighted_triplyEven`, `semispin_bound`) are also unchanged; only their `sorry`
 bodies were replaced. All new material comes after that header.
@@ -594,14 +608,355 @@ evidence either way.
   statement or definition was changed; only the docstring of `lattice_core_L` gained a list of
   the new cases.
 
-## Local v4.35 verification (2026-10-18, rounds 3–4)
+## Round 5: discriminant forms over `F₂`, the gap bound, and what remains
 
-Aristotle built on Lean v4.28. The delivered file was merged three-way with the earlier
-verified v4.35 port. Three version fixes were needed:
-- `Finset.prod_le_prod₀` for the nonnegative-factor product inequality;
-- the canonical local `AddCommGroup (ZMod 2)` in `image_card_pow_le_of_halfProj`;
-- the same local instance in `weighted_sign_code_bound`.
+`lattice_core_L` is **still open**; it remains the only `sorry` in the file. Round 5 adds a
+"Round 5" section at the end of `B905L.lean` (namespaces `B905.F2Quad`, `B905.Disc`, and
+`B905.LatticeL`). No existing statement or definition was changed; only the docstring of
+`lattice_core_L` gained a pointer to the new results.
 
-The whole file compiles on Lean v4.35.0-rc3. Its only `sorry` is `lattice_core_L`. Its first
-612 lines and the statement of `lattice_core_L` are byte-identical to the previous port. The 16
-new main results depend only on `propext`, `Classical.choice` and `Quot.sound`.
+### (A) Discriminant-form theory (all proved)
+
+Everything is finite. A quadratic function is `q : V → F₂` on a finite abelian group `V` whose
+polar form `B(x,y) = q(x+y) − q(x) − q(y)` is additive (`IsQuad`). The Gauss sum is
+`gauss q = ∑ₓ (−1)^{q x}` (an integer).
+
+| Fact requested | Lean name | Status |
+|---|---|---|
+| `gauss q ² = |V|·|rad|` (if `q` vanishes on the radical); `= |V|` if nondegenerate | `F2Quad.gauss_sq_gen`, `F2Quad.gauss_sq` | **proved** |
+| dimension formula `|Λ|·|Λ^⊥| = |V|·|rad|` for `Λ ⊇ rad` | `F2Quad.scard_mul_scard_orth_gen` | **proved** |
+| maximal totally singular `Λ`: either `Λ^⊥ = Λ` and `gauss = |Λ|`, or `|Λ^⊥| = 4|Λ|` and `gauss = −2|Λ|` | `F2Quad.maxSing_dichotomy` (with `exists_maxSing`) | **proved** |
+| hyperbolic (has a Lagrangian) ⟺ Gauss sum positive ⟺ Arf invariant 0 | `F2Quad.exists_lagrangian_iff_gauss_pos`, `F2Quad.arf_eq_zero_iff` | **proved** |
+| Gauss sums multiply, Arf invariants add, two Arf-one spaces glue to a hyperbolic one | `F2Quad.gauss_osum`, `F2Quad.arf_osum`, `F2Quad.exists_lagrangian_osum_of_neg` | **proved** |
+| classification of nondegenerate forms over `F₂` up to isometry by size and Arf invariant | `F2Quad.isometric_iff_card_eq_and_arf_eq` (and `isometric_of_card_eq_of_gauss_eq`) | **proved** |
+| 2-elementary discriminant forms with integral norms are `F₂`-quadratic spaces | `Disc.qA`, `Disc.isQuad_qA`, `Disc.polar_qA_eq`, `Disc.cast_halfNorm`, `DualPair.isRadSing_qA` | **proved** |
+| even overlattices of `D` inside `D^*` ⟷ totally singular subgroups | `DualPair.J_even`, `DualPair.lamOf_totSing`, `DualPair.J_lamOf` | **proved** |
+| maximal singular (Lagrangian) subgroups ⟷ even unimodular overlattices | `DualPair.evenUnimodular_of_lagrangian`, `DualPair.lamOf_lagrangian` | **proved** |
+| `D` has an even unimodular overlattice ⟺ Gauss sum of `D^*/D` positive | `DualPair.exists_evenUnimodular_iff_gauss_pos` | **proved** |
+| two pieces with Gauss sum `< 0` glue to an even unimodular overlattice of their orthogonal sum | `DualPair.exists_evenUnimodular_osumPair_of_neg` | **proved** |
+| Milgram: Gauss sum sign is `+` iff `8 ∣ rank` (positive definite, 2-elementary) | `DualPair.MilgramSignClaim` | **stated only** |
+| even unimodular of rank 8 is `E₈` | — | not needed and not formalized (see below) |
+
+**Formalization choices.**
+
+* *Lattices as coordinates.* A 2-elementary even lattice is `D = ℤ^d` with Gram matrix `H`. The
+  data `DualPair` record `H` (symmetric, even diagonal) and an integral `A` with `H A = 2I` and
+  even diagonal. So `D^* = (A/2)ℤ^d`, `2D^* ⊆ D`, and `D^*` has integral norms. These are exactly
+  the hypotheses of K12's "binary discriminant form". Symmetry of `A` is derived (`A_symm`).
+* *Discriminant form without quotients.* `D^*/D` is never built as a quotient type. Instead,
+  `q_A(u) = ∑_{i<j} A_{ij}u_iu_j + ∑_i (A_{ii}/2)u_i` on `F₂^d`. For integral `x` this is the
+  norm of `A x/2` modulo 2 (`cast_halfNorm`, `two_mul_halfNorm`). Its polar form is `uᵀĀv`, whose
+  radical is `D` modulo `2D^*`, and `q_A` vanishes there (`isRadSing_qA`). The whole `F₂` theory is
+  therefore proved for forms that vanish on their radical, not only nondegenerate ones. This is
+  the "quotient by the radical" step done without quotients.
+* *Overlattices.* An overlattice is an additive subgroup `J` of `ℚ^d`. "Even unimodular over
+  `D`" (`IsEvenUnimodularOver`) means: `ℤ^d ⊆ J`, all norms even, all pairings integral, and
+  every rational vector pairing integrally with `J` lies in `J` (so `J^* = J`). No basis or Gram
+  matrix of `J` is needed.
+* *Arf invariant.* `arf q` is `0` if `gauss q > 0` and `1` otherwise. This is the Gauss-sum
+  definition of the Arf invariant. Its equivalence with hyperbolicity and the classification are
+  theorems.
+* *`E₈`.* Uniqueness of `E₈` is not proved and not needed for the facts above. The `E₈^t` case
+  of `lattice_core_L` is **not** in the file. The only `E₈` material is the explicit sharp toral
+  example `toral_bound_attained`, and K11's maximal-toral theorem, which avoids `E₈` uniqueness.
+
+### (B) The gap bound `b ≤ c/8 + δ`
+
+* `gap_bound_iff` proves that **K11's missing bound is equivalent to Statement L at the same
+  instance**. With `|K| = 2^k`, `|B| = 2^b` and `δ = c/2 − k`, we have `r = k + b` and
+  `k ≤ c/2`, so `b ≤ c/8 + δ ⟺ 8r ≤ 5c`. The "gap" is therefore not a weaker intermediate
+  statement: it is L itself, in the case (non-integral half-projectors) that
+  `lattice_core_L_of_halfProj` does not cover.
+* `LHoldsAt_of_gap_bound`: if the gap bound holds at every charge-minimal, rank-maximal
+  counterexample, then L holds for all `c`. At such a counterexample the half-projectors are
+  automatically non-integral (`minimal_counterexample_structure`).
+* "Under the projected-failure hypothesis": `ProjectionFailureClaim` alone does not give the gap
+  bound. `LHoldsAt_of_projectionFailure` also needs every minimal counterexample to have all
+  character projections of `D` even (`AllCharProjEven`). K12 does not derive this, and says so
+  ("an obstruction to an even projection, not a proof").
+
+### Status of K12's two claims after Round 5
+
+`ProjectedCutClaim` (K12 Lemma "projected cut") now needs only these unformalized inputs:
+
+1. **Milgram's signature formula** for the 2-elementary even lattice `P = eD`
+   (`MilgramSignClaim`), giving Gauss sum `+` when `8 ∣ rank P`;
+2. **K11's transport theorem**: every even unimodular overlattice `U ⊥ R` of `D` carries a full
+   lifted action of `F₂^r` with the same rational action, phases and type-zero data, i.e. a new
+   `LiftedAction`/`FixedData` on another Gram matrix;
+3. **K11's strict-slack peeling**: a summand of image rank `< n/8 + s` produces a violation of
+   smaller charge.
+
+The existence of the even unimodular `U ⊇ P` and `R ⊇ P'` from a positive Gauss sum is now proved
+(`exists_evenUnimodular_iff_gauss_pos`). So is the fact that `P*/P` is a 2-elementary form with
+integral norms (from `projected_even_overlattice` and `D^* = M/2`).
+
+`ProjectionFailureClaim` needs `ProjectedCutClaim`, Milgram's formula (to force ranks `≡ 0, 4
+(mod 8)`), and K11's all-charge theorem for `E₈^{c/8}`, which is not in K11 or in the file. The
+pairing step "two rank-`4 mod 8` pieces glue" is now proved (`exists_lagrangian_osum_of_neg`,
+`exists_evenUnimodular_osumPair_of_neg`).
+
+### Exactly what remains for `lattice_core_L`
+
+The single statement that would close L by the formalized reductions is:
+
+> **(No minimal counterexample.)** For every charge-minimal, rank-maximal counterexample
+> (`IsMinimalLCounterexample`), with `|K| = 2^k` and `|B| = 2^b`: `b ≤ c/8 + (c/2 − k)`.
+
+This is the hypothesis of `LHoldsAt_of_gap_bound`, and `lattice_core_L_of_LHoldsAt` turns its
+conclusion into `lattice_core_L`. By `gap_bound_iff` it is equivalent to L, restricted to
+minimal counterexamples. Such a counterexample has all the properties in
+`minimal_counterexample_structure`. K12's route would supply it from `ProjectionFailureClaim`
+together with the forced evenness `AllCharProjEven`; neither is a theorem of K11/K12. No
+counterexample to L was found or claimed.
+
+### Places where the markdown/TeX looks wrong or needs care (Round 5)
+
+* **"b ≤ c/8 + δ" is not a reduction.** As above, it is equivalent to the conclusion of L.
+* **Milgram's formula is used for an unproved sign.** K12's "Gauss sum `exp(2πi n/8) = 1`" is
+  Milgram's theorem, which the file does not contain (it has only `4 ∣ rank` for even unimodular
+  lattices). The `F₂` consequences are proved here, with the sign as an explicit hypothesis.
+* **`P*/P` 2-elementary with integral norms** follows from `J^* ⊆ D^* = M/2` only because `M` has
+  norms in `4ℤ`. This is K11's `D^* = M/2`, which is used but not separately formalized.
+
+### Verification of this round
+
+* The whole file compiles on Lean `4.28.0` with Mathlib `8f9d9cf` (the pinned `v4.35.0-rc3`
+  toolchain cannot be downloaded here). The only errors are the same 9 pre-existing,
+  version-dependent ones before "Round 2 targets". The Round 5 code has no errors and no
+  warnings.
+* `#print axioms` shows only `propext`, `Classical.choice`, `Quot.sound` for all of `B905.F2Quad`
+  and `B905.Disc`, including `isometric_iff_card_eq_and_arf_eq`, `maxSing_dichotomy`, `arf_osum`,
+  `exists_evenUnimodular_iff_gauss_pos`, `J_lamOf` and `exists_evenUnimodular_osumPair_of_neg`.
+  These parts do not depend on any earlier lemma of the file.
+* `gap_bound_iff` and `LHoldsAt_of_gap_bound` use `toral_kernel_card_sq_le`. On Lean 4.28 they
+  therefore inherit `sorryAx` from the old version-dependent proofs. Those proofs are complete in
+  the delivered file.
+* There is no `axiom`, `admit`, `opaque`, `implemented_by` or `native_decide`. The new `decide`
+  calls are small kernel checks over `ZMod 2`. One is a 4-element Gauss-sum evaluation
+  (`gauss_qPl`).
+
+## Round 6 (continuation of Round 5)
+
+### Step 0: the Round 5 lemmas are in the project
+
+The checked-out `B905L.lean` already contains the complete Round 5 work (sections "Round 5:
+discriminant-form theory over `F₂`" and "Round 5 (continued): the gap bound"), and the "Round 5"
+section above documents it, including what failed (`MilgramSignClaim` stated only; no `E₈^t` case;
+K11 transport / peeling / all-charge theorems not formalized; the gap bound is equivalent to L).
+I recompiled the whole file. Round 5 names checked present and error-free include
+`gauss_sq_gen`, `maxSing_dichotomy`, `exists_lagrangian_iff_gauss_pos`, `arf_osum`,
+`isometric_iff_card_eq_and_arf_eq`, `DualPair`, `qA`, `J_even`, `J_lamOf`, `lamOf_lagrangian`,
+`exists_evenUnimodular_iff_gauss_pos`, `exists_evenUnimodular_osumPair_of_neg`,
+`MilgramSignClaim`, `gap_bound_iff`, `LHoldsAt_of_gap_bound` and `lattice_core_L_of_LHoldsAt`.
+If an earlier download looked identical to Round 4, that copy predates the Round 5 commit. The
+present file is a strict extension of it.
+
+### New results (end of `B905L.lean`, section "Round 6"), all proved
+
+| Result | Lean name |
+|---|---|
+| `Λ^⊥⊥ = Λ + rad` (finite, via the dimension formula) | `F2Quad.orth_orth` (with `orth_sup_rad`, `rad_le_orth`) |
+| for totally singular `Λ`, `q` restricted to `Λ^⊥` vanishes on its radical (`= Λ + rad`) | `F2Quad.isRadSing_restrict_orth` |
+| Gauss sum of `q|_{Λ^⊥}` equals Gauss sum of `q` | `F2Quad.gauss_restrict_orth` |
+| **`Λ^⊥/Λ` is hyperbolic iff the whole space is** (K12: "the discriminant `I^⊥/I` of `J` is again hyperbolic") | `F2Quad.exists_lagrangian_restrict_orth_iff` |
+| expansion `q(∑ aᵢvᵢ) = ∑ aᵢ q(vᵢ) + ∑_{j<i} aᵢaⱼ B(vᵢ,vⱼ)` | `F2Quad.IsQuad.map_sum_smul` |
+| abstract quadratic functions on `F₂^N` are degree-≤2 polynomials, additive ones affine | `F2Quad.IsQuad.isQuadFn`, `F2Quad.IsQuad.isAffFn` |
+| K12 "maxquad" for abstract quadratic functions: only common zero `0` ⇒ `N + ℓ ≤ 2t` | `F2Quad.quad_anisotropy_bound` |
+| same on any finite-dimensional `F₂`-space | `F2Quad.quad_anisotropy_bound_finrank` |
+| **same with the descent to `W/K`**: functions vanishing on `K ⊆` every radical, common zero set exactly `K` ⇒ `dim W − dim K + ℓ ≤ 2t` | `F2Quad.quad_anisotropy_bound_quotient` (with `descend`, `isQuad_descend`) |
+
+`quad_anisotropy_bound` reuses Round 4's `chevalley_warning_anisotropy`, so there is no second copy
+of the Chevalley–Warning argument. The descent is done with Mathlib's `W ⧸ K`. A quadratic function
+vanishing on `K`, with `K` in its radical, is constant on cosets (`q_add_of_mem`).
+
+**Formalization choices.** In K12, "`t` = dimension of the span of the `f̄_σ`, and `ℓ` = dimension
+of its linear part" is formalized as a finite family. You apply the theorems to a basis of the span
+that contains `ℓ` additive elements. Additivity of `q` means its polar form is identically zero.
+The theorems hold for any family, so they are slightly more general.
+
+### What this changes for K12's claims
+
+* `ProjectedCutClaim`: the step "the discriminant of `J = P ⊥ P'` is again hyperbolic binary" is
+  now proved in finite form. It combines `exists_lagrangian_restrict_orth_iff` with Round 5's
+  correspondence between overlattices and totally singular subgroups (`J_lamOf`). The remaining
+  inputs are unchanged: Milgram's sign formula, K11's transport theorem, and K11's strict-slack
+  peeling.
+* Proposition "maxquad" is now proved for the abstract quadratic functions of Round 5, including
+  the descent to `W/K`. The link to the lattice data is still missing: no formal statement shows
+  that the actual functions `f_σ(v) = a(g_σ t_v) − a(g_σ)` are quadratic with polar form
+  `(π_σ v, π_σ w) mod 2`. Round 4's `anisotropy_dimension_bound` still takes this as a hypothesis.
+
+### What failed / was not attempted to completion
+
+* **Milgram's formula** (`MilgramSignClaim`) is still unproved. Before writing any code, I checked
+  whether K12 can avoid it. It cannot. The data `D ⊆ J ⊆ D^*` give only
+  `gauss(P)·gauss(P') > 0` (from `gauss_restrict_orth` and `gauss_osum`), i.e. the two signs
+  *agree*. To fix the sign you need the rank modulo 8, which is exactly Milgram's input. Every
+  proof I know needs theta series, Gauss reciprocity, or the 2-adic Jordan decomposition, and
+  none of these is in Mathlib.
+* **(B) / `lattice_core_L`**: there is no new progress. By `gap_bound_iff`, the bound
+  `b ≤ c/8 + δ` with a non-integral half-projector is still equivalent to L at a minimal
+  counterexample. `lattice_core_L` is still the only `sorry`, and no counterexample is claimed.
+
+### Verification of this round
+
+* Whole file compiled with Lean `4.28.0` and the pinned Mathlib commit `8f9d9cf`. The pinned
+  `v4.35.0-rc3` toolchain is still not available here. The only errors are the same 9
+  version-dependent ones before "Round 2 targets"; the Round 6 code has no errors or warnings.
+* `#print axioms` for `orth_orth`, `exists_lagrangian_restrict_orth_iff`, `IsQuad.isQuadFn`,
+  `quad_anisotropy_bound`, `quad_anisotropy_bound_finrank`, `quad_anisotropy_bound_quotient` and
+  `chevalley_warning_anisotropy` shows only `propext`, `Classical.choice`, `Quot.sound`.
+* There is no `axiom`, `admit`, `opaque`, `implemented_by` or `native_decide`. No existing
+  statement or definition was changed.
+
+## Round 7: persistence fix, and Milgram's formula proved
+
+### (1) Round 5 and Round 6 are now in their own file
+
+You reported that the `B905L.lean` you downloaded matched the Round 4 version (6504 lines), with
+no Round 5/6 material. In the working copy here, `B905L.lean` *did* contain Rounds 5 and 6
+(8539 lines), so the work was not lost. It just did not reach your download. To make delivery
+robust:
+
+* `B905L.lean` now ends exactly where Round 4 ended (6507 lines). The only difference from your
+  6504-line copy is a three-line docstring pointer in `lattice_core_L`, which names the
+  continuation file. No statement, definition or proof before that point was changed.
+* **`B905L_R56.lean`** (first line `import B905L`) contains every Round 5 and Round 6 declaration,
+  copied verbatim. Among others: `maxSing_dichotomy`, `exists_lagrangian_iff_gauss_pos`,
+  `isometric_iff_card_eq_and_arf_eq`, the whole `DualPair` overlattice theory
+  (`J_even`, `lamOf_totSing`, `J_lamOf`, `evenUnimodular_of_lagrangian`, `lamOf_lagrangian`),
+  `exists_evenUnimodular_iff_gauss_pos`, `MilgramSignClaim`, `osumPair`,
+  `exists_evenUnimodular_osumPair_of_neg`, `gap_bound_iff`, `LHoldsAt_of_gap_bound`,
+  `orth_orth`, `isRadSing_restrict_orth`, `gauss_restrict_orth`,
+  `exists_lagrangian_restrict_orth_iff`, `IsQuad.isQuadFn`, `IsQuad.isAffFn`,
+  `quad_anisotropy_bound`, `quad_anisotropy_bound_finrank` and `quad_anisotropy_bound_quotient`.
+  Nothing had to be re-proved.
+* The full text of `B905L_R56.lean` is also pasted at the end of `ARISTOTLE_SUMMARY.md`.
+
+### (2) Milgram's sign formula: **proved** (`B905L_Milgram.lean`)
+
+| Result | Lean name | Status |
+|---|---|---|
+| **`MilgramSignClaim` holds for every `DualPair`** | `B905.Milgram.milgramSignClaim_holds` | **proved** |
+| positive definite ⇒ `4 ∣ d` and (`gauss (qA A) > 0` ⟺ `8 ∣ d`) | `B905.Milgram.milgram_sign` | **proved** |
+| quadratic Gauss sum `∑_{r mod 2m} e^{πi r²/(2m)} = (1+i)√m` | `B905.Milgram.gauss_sum_even_modulus` | **proved** |
+| positive definite, `8 ∣ d` ⇒ even unimodular overlattice exists | `B905.Milgram.exists_evenUnimodular_of_posDef` | **proved** |
+| positive definite ⇒ `4 ∣ d` | `B905.Milgram.four_dvd_rank_of_posDef` | **proved** |
+| two pieces of rank `≡ 4 (mod 8)` glue to an even unimodular lattice | `B905.Milgram.exists_evenUnimodular_osumPair_of_rank_four_mod_eight` | **proved** |
+| lattice step of K12's projected cut (`U ⊇ P`, `R ⊇ P'`, `U ⊥ R`) | `B905.Milgram.projected_cut_lattice_step` | **proved** |
+
+The Round 5 statement `MilgramSignClaim` is unchanged, and `milgramSignClaim_holds` proves it as
+stated. Round 5's conditional `exists_evenUnimodular_of_milgram` is therefore now unconditional
+(`exists_evenUnimodular_of_posDef`).
+
+**How the proof goes.** You suggested a direct count with theta-free Gauss sums over the
+discriminant. That handles every step except one: some analytic or reciprocity input is
+unavoidable, because Milgram's formula implies quadratic reciprocity together with the sign of the
+quadratic Gauss sum. The proof keeps that input to a single one-variable statement and proves it
+from Mathlib's theta functional equation. Everything else is a finite count.
+
+1. *Analytic input* (`gauss_sum_even_modulus`). Put `τ = 1/(2m) + it`. The value `θ(τ)` is
+   computed exactly in two ways:
+   (a) split `∑ₙ e^{πin²τ}` into residue classes mod `2m` and apply the two-variable theta
+   transformation to each class (`theta_residue`);
+   (b) apply `θ(τ) = (−iτ)^{-1/2} θ(−1/τ)`, then the 2-periodicity, then the transformation once
+   more (`theta_double_transform`).
+   This gives an identity valid for every `t > 0` (`residue_sum_identity`). As `t → 0⁺` every
+   theta factor tends to `1` (`tendsto_jacobiTheta₂_one`, by dominated convergence), and the
+   branch of `(·)^{1/2}` is tracked explicitly. The only Mathlib inputs are
+   `jacobiTheta₂_functional_equation`, `jacobiTheta₂_add_right` and standard analysis.
+2. *Finite Fourier analysis.* `boxSum N g` sums a function on `ℤ^d` over `(ℤ/N)^d`.
+   `boxSum_shift` (shift invariance for `N`-periodic `g`), `orth_vec` (orthogonality of the
+   characters `v ↦ e^{2πi b·v/δ}`) and `sum_comp_hom` (fibre count for a homomorphism of finite
+   groups) are proved.
+3. *Diagonalization* (`exists_int_orth_pos`). Mathlib's orthogonal-basis theorem over `ℚ`, plus
+   clearing denominators and a sign flip, gives an integer `C` with `det C > 0` and
+   `Cᵀ H C = diag(dd)`. Positive definiteness gives `ddᵢ > 0`, and evenness gives `ddᵢ = 2mᵢ`.
+4. *Change of lattice* (`boxSum_comp`). Let `g(z) = exp(πi ∑ zᵢ²/ddᵢ)`. Then the box sum of
+   `x ↦ g(Cᵀx)` is `|ker(Cᵀ mod N)|` times the box sum of `g`. This is the invariance of
+   discriminant Gauss sums when passing to a sublattice of finite index. It is proved by explicit
+   characters: shifting by `CᵀHv` multiplies `g` by a character (`gDiag_shift`), averaging over
+   `v` selects `z` with `z·adj(C) ≡ 0 mod det C` (`boxSum_select`), and that set is exactly the
+   image of `Cᵀ mod N` (`select_iff_mem_range`).
+5. *Bridge to the `F₂` form.* `g(Cᵀx) = (−1)^{q_A(x mod 2)}` (`gDiag_ct_eq_sgn`). It uses
+   `Cᵀ x · adj(C) A x = det C · xᵀAx`, i.e. `C D⁻¹ Cᵀ = A/2 = H⁻¹`, written over `ℤ`. The box sum
+   of this sign function is a positive multiple of `gauss (qA A)` (`boxSum_sgn`).
+6. *Conclusion.* By the product formula over coordinates, `gauss(q_A) · K₁ = R · (1+i)^d` with
+   `K₁, R > 0` (`boxSum_gDiag`, `sum_zmod_gauss`). `sign_of_eq_one_add_I_pow` then forces
+   `4 ∣ d`, and gives `gauss > 0` iff `8 ∣ d`.
+
+Positive definiteness is used only in step 3, to get `ddᵢ > 0`. For indefinite `H` the same
+argument gives the general signature formula, but that is not stated here.
+
+### (3) `ProjectedCutClaim`: what is now proved, and what is still missing
+
+K12's proof of "projected cut" has three ingredients.
+
+* **Lattice/discriminant step: now proved, in `DualPair` form.** Write `J = P ⊥ P'`. The
+  discriminant of `J` is hyperbolic (Round 6). Milgram gives Gauss sum `+` for `P` and `P'` when
+  `8 ∣ n` and `8 ∣ c − n`. Even unimodular `U ⊇ P` and `R ⊇ P'` then exist. All of this is
+  `projected_cut_lattice_step` with `milgram_sign`. One link is still not formalized: the
+  coordinate bridge that turns the sublattice `eD ⊆ ℚ^c` into a `DualPair` (choosing a `ℤ`-basis of
+  `eD` and showing `2H⁻¹` is integral with even diagonal). Mathematically this follows from
+  `projected_even_overlattice` and `D^* = M/2`.
+* **K11's "transport theorem": not formalized, and not a finite statement in the reports.** In K10
+  and K11 it is a VOA-level orbifold statement ("rank-preserving orbifold transport"). Its finite
+  shadow would be: since `B` acts trivially on `D^*/D`, every overlattice `D ⊆ J ⊆ D^*` is
+  `S_a`-invariant, and new phases `t_a` and fixed-lattice data satisfying the cocycle equations
+  and congruences exist on the Gram matrix of `J`. Neither report states this precisely,
+  including how the phases are re-chosen.
+* **"Strict-slack peeling": not formalized, and absent from the reports.** K12 cites "K11's
+  strict-slack peeling", but no such result appears in `K11_REPORT.tex`; `peel` and `slack` do
+  not occur there. **This is a place where the source text looks wrong or incomplete:** the
+  inequality `dim(B|_{e(L⊗ℚ)}) ≥ n/8 + s` needs a peeling theorem that is not in the inputs
+  provided.
+
+So `ProjectedCutClaim` stays **stated, not proved**. Its Milgram input and its lattice step are no
+longer gaps. `ProjectionFailureClaim` additionally needs K11's all-charge theorem for
+`E₈^{c/8}` (not in the reports) and uniqueness of `E₈`. Its two lattice-theoretic sub-steps are now
+proved: ranks `≡ 0, 4 (mod 8)` (`four_dvd_rank_of_posDef`) and gluing of two rank-`4 mod 8` pieces
+(`exists_evenUnimodular_osumPair_of_rank_four_mod_eight`).
+
+### `lattice_core_L`
+
+Still **open**, and still the only `sorry` in the project (in `B905L.lean`). No counterexample is
+claimed. The reduction chain is unchanged (`gap_bound_iff`, `LHoldsAt_of_gap_bound`).
+
+### Verification of this round
+
+* The pinned `v4.35.0-rc3` toolchain is still unavailable here. Everything was compiled with Lean
+  `4.28.0` against the pinned Mathlib commit `8f9d9cf`. Nine errors that depend on the toolchain
+  version appear in the protected part of `B905L.lean` (before "Round 2 targets"), the same ones
+  reported in earlier rounds. To compile the files that import it, those nine proofs were stubbed
+  in a private local copy only. The delivered `B905L.lean` is untouched.
+* `B905L_R56.lean` and `B905L_Milgram.lean` compile with **no errors and no warnings**.
+* `#print axioms B905.Milgram.milgramSignClaim_holds` and
+  `#print axioms B905.Milgram.gauss_sum_even_modulus` show only
+  `[propext, Classical.choice, Quot.sound]`. The axiom check was run against the stubbed local copy
+  and still shows no `sorryAx`, so these results use none of the nine stubbed proofs.
+* There is no `axiom`, `admit`, `opaque`, `implemented_by`, `native_decide` or `sorry` in
+  `B905L_R56.lean` or `B905L_Milgram.lean`. No existing statement or definition was changed.
+* To make the proofs robust, the computations with `I` use `Complex.ext_iff`/`norm_num` or an
+  explicit `I² = −1` normalizer, not fixed `ring_nf` normal forms. Mathlib names were checked
+  against the pinned commit.
+
+## Local v4.35 verification of Rounds 5–7 (2026-10-19)
+
+`B905L_R56.lean` and `B905L_Milgram.lean` were built as modules on Lean v4.35.0-rc3 on top of the
+verified `B905L.lean`. Port changes:
+- both files disable `instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent`, through which this Mathlib
+  version finds a non-reducibly-equal `AddCommGroup (ZMod 2)`;
+- `Finset.induction_on_max` cases are renamed to `empty`/`insert`;
+- `decide` is used for `zmod2_eq_zero_or_one`;
+- `jacobiTheta₂` is unfolded in one `simpa`;
+- a `show` replaces a `Matrix.map_apply` simp step.
+
+No statement or definition changed. The build has no `sorry` outside `lattice_core_L`, which is
+still open. These depend only on `propext`, `Classical.choice` and `Quot.sound`: `milgram_sign`,
+`milgramSignClaim_holds`, `gauss_sum_even_modulus`, `exists_evenUnimodular_of_posDef`,
+`four_dvd_rank_of_posDef`, `projected_cut_lattice_step`,
+`exists_evenUnimodular_osumPair_of_rank_four_mod_eight`, `gap_bound_iff`, `LHoldsAt_of_gap_bound`,
+`exists_evenUnimodular_iff_gauss_pos`, `quad_anisotropy_bound(_quotient)`,
+`exists_lagrangian_restrict_orth_iff`, `maxSing_dichotomy`, `isometric_iff_card_eq_and_arf_eq` and
+`exists_lagrangian_iff_gauss_pos`.

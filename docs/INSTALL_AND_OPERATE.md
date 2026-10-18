@@ -3225,6 +3225,17 @@ continuation checkpoint was not saved. A callback exception records
 pending status or automatically retry scientific work. Process interruption
 is recognized before reading auxiliary terminal metadata.
 
+Preparation, invocation and retained-result reading keep bounded failure details
+in their existing local outcome records: `error_type`, `error_message`, and
+available native `exit_code`, `errno` or `timeout_seconds`. A simultaneous
+launcher failure is distinguished with the `launch_` prefix. Command arguments,
+environment and stdout are not copied into these diagnostics. Native stderr and
+validation messages may still identify private infrastructure; these operational
+records are not public scientific products and require review before publication.
+The details do not authorize retries or determine whether a remote action took
+effect. Inspect the original prepared inputs and named work before re-entry;
+continue completed numerical evidence through its original readers.
+
 Both file and Worker hosts retain the same safe inference-cause facts. The
 pinned pi-ai provider reports an undecorated `WebSocket closed <code>` failure
 only when response completion was not observed. Selected transport/service

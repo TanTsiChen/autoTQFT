@@ -145,12 +145,46 @@ supervise(step, state, follow=count > 0)
         saved = json.loads(path.read_text())
         self.assertEqual(saved['status'], 'stage_incomplete')
         self.assertEqual(saved['error_type'], 'ValueError')
+        self.assertIn('Invalid retained delivery', saved['error_message'])
         self.assertNotIn('review_at', saved)
         deadline = time.monotonic()+5
         while local.inspect(job)['status'] not in local.TERMINAL and time.monotonic() < deadline:
             time.sleep(.02)
         self.assertEqual(local.inspect(job)['status'], 'completed')
         self.assertEqual(len(list((self.pool/'jobs').iterdir())), 1)
+
+    def test_real_process_diagnostics_survive_without_command_or_stdout(self):
+        path = self.root/'failed-preparation.json'
+        command = [sys.executable, '-c',
+            "import sys;print('stdout-not-for-diagnostics');"
+            "sys.stderr.write('x'*5000+'staging destination is read-only');sys.exit(17)",
+            'private-command-argument']
+        with self.assertRaises(subprocess.CalledProcessError) as caught:
+            invocation.supervise(lambda: subprocess.run(command, capture_output=True, check=True), path)
+        self.assertEqual(caught.exception.returncode, 17)
+        saved = json.loads(path.read_bytes())
+        self.assertEqual(saved['status'], 'stage_incomplete')
+        self.assertEqual(saved['exit_code'], 17)
+        self.assertTrue(saved['error_message'].endswith('staging destination is read-only'))
+        self.assertLessEqual(len(saved['error_message']), 4000)
+        self.assertNotIn('private-command-argument', path.read_text())
+        self.assertNotIn('stdout-not-for-diagnostics', path.read_text())
+        self.assertNotIn('review_at', saved)
+
+    def test_launch_and_delivery_failures_keep_distinct_diagnostics(self):
+        run = self.root/'unstarted'; run.mkdir()
+        def launch():
+            raise FileNotFoundError(2, 'Selected interpreter is unavailable', '/private/runtime/python')
+        def read():
+            raise ValueError('Original report binding changed.')
+        delivery, outcome = invocation.invoke(run, launch, read, .01)
+        self.assertIsNone(delivery)
+        self.assertEqual(outcome['status'], 'stage_incomplete')
+        self.assertEqual(outcome['launch_error_type'], 'FileNotFoundError')
+        self.assertEqual(outcome['launch_error_message'], 'Selected interpreter is unavailable')
+        self.assertEqual(outcome['launch_errno'], 2)
+        self.assertEqual(outcome['error_message'], 'Original report binding changed.')
+        self.assertNotIn('/private/runtime/python', json.dumps(outcome))
 
     def test_explicit_process_interruption_does_not_depend_on_readable_terminal_metadata(self):
         run = self.root/'broken-terminal'; run.mkdir()

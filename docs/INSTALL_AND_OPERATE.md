@@ -118,8 +118,33 @@ controls when setup changes or execution evidence contradicts that qualification
 not for every submission. Each new mathematical claim still requires its own
 scientific verification.
 
-For the operator's one-theory-task-per-physical-host requirement, qualify that
-outcome rather than requiring one PBS placement flag. An ordinary reservation
+The following is theory's execution policy, not a rule that the common PBS
+adapter applies to numerical or full-chain tasks. All callers use the same
+[submission and job-control boundary](../prototype/autotqft/execution/PBS.md);
+policy and private site settings determine requests without being embedded in
+the verifier, completion methods or a theory-specific submitter. Use the same
+operator-owned cluster configuration as numerical and full-chain callers;
+full-chain maintains that common authority and the shared policy/application
+boundary. A distinct theory runtime does not require a copy of cluster settings.
+
+Classify resources per scientific command. Complete supplied-data verification
+has fixed coordinate and predicate domains; estimate work and memory using
+fusion/path block sizes, coefficient field degree and bit sizes, live workspace,
+parallel-child replication and comparable complete-path measurements. Allow
+several such jobs on one theory host when aggregate requests fit with headroom.
+Finite work is not constant-cost arithmetic or a universally tight peak estimate.
+Exact input encoding/root isolation needs its own measured requirement, not an
+assumption that it costs the same as verification. A materially uncertain job
+can still need conservative isolation; this is not a blanket verifier policy.
+
+Only complete-input fixed-work exact verification qualifies for shared-host
+admission. Symbolic completion, elimination, open search and root encoding
+retain one-task-per-physical-host admission; fixed input alone is not an exemption.
+That is not one task across the whole theory pool: configure multiple qualified
+theory destinations, separate from numerical and login hosts, and let callers
+select using native queue/resource observations without per-job owner approval.
+Qualify the required isolation outcome rather than one PBS placement flag.
+An ordinary reservation
 of the host's complete schedulable resources, including a shared consumable
 resource that covers all of its CPU pools, can prevent another admitted task
 from starting. Native exclusive placement is an alternative when supported,
@@ -131,6 +156,7 @@ with system headroom, not physical nameplate memory. Record the reservation
 allowance separately from predicted demand, observed use and actual thread
 selection; reserving capacity does not require consuming it. Keep site values
 and pool selections in private deployment instructions, not the verifier.
+Do not request this whole-host allowance for every exact verification by default.
 The [theory-site control](reports/theory-cluster-receiving-2026-10-11.md#ordinary-whole-resource-reservation--2026-10-14)
 qualifies this ordinary reservation across both existing CPU pools. It does
 not establish an OS memory cap: record observed cgroup/address-space limits
@@ -3460,10 +3486,15 @@ source and environments; controller availability does not qualify every local
 constructor on a remote runtime. A different source or host needs only the
 affected qualification, not an automatic full setup replay for each job.
 
-The researcher chooses local versus remote execution from the scientific
+The theory researcher chooses local versus remote execution from the scientific
 command, observed cost and available authorized resources. Follow PBS's
 [physical-host and occupancy rules](../prototype/autotqft/execution/PBS.md#shared-host-observations-and-access)
-and coordinate aggregate capacity across concurrent researchers. Distinguish
+and coordinate aggregate capacity across concurrent researchers. Name the
+authorized alternative destinations, not only the first qualified host.
+Only complete-input fixed-work exact verification may share a host under
+command-specific resource estimates; completion/search/root encoding retains
+whole-host isolation. Keep that operational choice out of mathematical input and
+acceptance predicates. Distinguish
 the predicted job footprint from any larger scheduler reservation used for
 site-specific admission isolation. Within a granted allocation, routine status
 reads and result retrieval need no repeated approval unless the grant says

@@ -63,6 +63,25 @@ initial.perturb(deepcopy(requested), close_1=False)
 Save a completed MPS with `mps.save`. A later report/JSON error can be repaired
 using that state; it does not require another DMRG solve.
 
+The returned diagnostics are native Python/NumPy data, not already a JSON
+record. Valid diagnostics can include `max_hours=inf` and an undefined first
+`Delta_E=NaN`. For selected small records, use the explicit output conversion:
+
+```python
+import json
+from autotqft.numerical.records import json_values
+
+text = json.dumps(json_values(diagnostics), allow_nan=False)
+```
+
+Finite values are unchanged; complex components remain explicit and nonfinite
+diagnostics become the strings `"NaN"`, `"Infinity"` or `"-Infinity"`.
+Native integer mapping keys such as `chi_list` sweep numbers use their decimal
+JSON spelling; colliding keys are rejected instead of dropping an entry.
+This does not make them finite measurements or convergence evidence. Unsupported
+native objects must be recorded through their own meaningful fields; they are
+not silently stringified. Keep wavefunctions/MPS in their binary state files.
+
 A retained MPS restarts the variational state, not the previous engine's
 environments or adaptive settings. Each `mps.solve` constructs a new native
 engine. In TeNPy 1.1.1, local Lanczos `P_tol` defaults to `1e-14`; native DMRG

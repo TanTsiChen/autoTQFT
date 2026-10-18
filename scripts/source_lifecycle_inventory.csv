@@ -168,6 +168,8 @@ prototype/autotqft/numerical/mps_s_test.py,claim-scoped
 prototype/autotqft/numerical/physical_conditions_test.py,claim-scoped
 prototype/autotqft/numerical/precision.py,live-core
 prototype/autotqft/numerical/product_indices.py,live-core
+prototype/autotqft/numerical/records.py,live-core
+prototype/autotqft/numerical/records_test.py,claim-scoped
 prototype/autotqft/numerical/schmidt.py,live-core
 prototype/autotqft/numerical/slepc_solver.py,live-core
 prototype/autotqft/numerical/solving_test.py,claim-scoped

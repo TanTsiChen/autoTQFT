@@ -181,7 +181,8 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
         # This local arithmetic table is not a cached category verdict.
         atoms = {CI.canonical_json(value): value
                  for table in ("F", "R") for value in spec[table].values()}
-        decoded = {key: EXACT.decode(value) for key, value in atoms.items()}
+        reader = EXACT.LiteralDecoder(spec.get("coefficient_field"))
+        decoded = {key: reader(value) for key, value in atoms.items()}
         f_values = {
             tuple(key.split("|")): decoded[CI.canonical_json(value)]
             for key, value in spec["F"].items()}

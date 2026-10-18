@@ -184,6 +184,12 @@ def fusion_coefficients(labels, rows, *, exact=True):
 def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
     """Validate cross-field clauses that JSON Schema cannot express."""
     labels = doc["labels"]
+    generator = doc.get("coefficient_field")
+    if generator is not None:
+        try:
+            EXACT.LiteralDecoder(generator)
+        except EXACT.ProductExactAlgebraicRejected as exc:
+            raise jsonschema.ValidationError("invalid exact coefficient field") from exc
     label_set = set(labels)
     if len(label_set) != len(labels):
         raise jsonschema.ValidationError("basis labels must be unique")
@@ -211,7 +217,7 @@ def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
                     "%s key %r uses an unknown label" % (name, key))
             if exact_roots:
                 try:
-                    EXACT.validate_literal(value)
+                    EXACT.validate_literal(value, generator=generator)
                 except EXACT.ProductExactAlgebraicRejected as exc:
                     raise jsonschema.ValidationError(
                         "%s key %r has an invalid canonical exact value" % (name, key)) from exc
@@ -412,6 +418,11 @@ def complete_input(document, *, braided):
 
 
 def symbol_coordinates(document, table):
+    """Materialize the checked same-basis symbol view when a mapping is needed."""
+    return dict(iter_symbol_coordinates(document, table))
+
+
+def iter_symbol_coordinates(document, table):
     """Same-basis F or R with checked strict-unit entries left implicit.
 
     The caller has validated completeness and exact literals once. Check supplied
@@ -424,11 +435,10 @@ def symbol_coordinates(document, table):
     unit = document["unit"]
     scalar = document["indexing"] == "scalar@v1"
     fusion = None
-    symbols = {}
     for key, value in document[table].items():
         parts = key.split("|")
         if unit not in parts[:3 if table == "F" else 2]:
-            symbols[key] = value
+            yield key, value
             continue
         # Check precisely the coordinates being omitted, including on original
         # proof reads that must not invoke a current whole-input validator.
@@ -459,16 +469,68 @@ def symbol_coordinates(document, table):
         # Exact literal syntax is canonical: the integers 0 and 1 have only
         # these rational encodings. An indexed irreducible degree >= 2 root
         # cannot equal either integer. No numeric approximation is involved.
-        if value != {"rat": [expected, 1]}:
+        coordinate_identity = value.get("coordinates")
+        if coordinate_identity is not None:
+            # Degree-bounded power coordinates in a checked irreducible field
+            # equal an integer iff their constant is that integer and the
+            # other coefficients vanish. No root isolation is needed.
+            agrees = (coordinate_identity[0] == [expected, 1] and
+                      all(q == [0, 1] for q in coordinate_identity[1:]))
+        else:
+            agrees = value == {"rat": [expected, 1]}
+        if not agrees:
             raise jsonschema.ValidationError("supplied strict-unit %s coordinate contradicts its identity: %s" % (table, key))
-    return symbols
 
 
-def fusion_coordinates(document):
-    """Same-coordinate N/F view binding a braiding to an already proved parent."""
-    return (document["labels"], document["unit"], document["indexing"],
-            fusion_coefficients(document["labels"], document["N"]),
-            symbol_coordinates(document, "F"))
+def same_fusion_coordinates(left, right):
+    """Bind the same labelled N/F, allowing exact coefficient representations.
+
+    Equal field presentations compare rational power coordinates directly.
+    Only different encodings need exact value comparison; no gauge, object
+    permutation or approximate equality is inferred. A failed exact comparison
+    is an operational nonresult, not a contradictory parent proof.
+    """
+    if any(left[k] != right[k] for k in ("labels", "unit", "indexing")) or (
+            fusion_coefficients(left["labels"], left["N"]) != fusion_coefficients(right["labels"], right["N"])):
+        return False
+    return same_symbol_coordinates(left, right, "F")
+
+
+def same_symbol_coordinates(left, right, table):
+    """Compare a same-basis symbol table including its coefficient embedding."""
+    a, b = symbol_coordinates(left, table), symbol_coordinates(right, table)
+    if a.keys() != b.keys():
+        return False
+    generators = left.get("coefficient_field"), right.get("coefficient_field")
+    readers = EXACT.LiteralDecoder(generators[0]), EXACT.LiteralDecoder(generators[1])
+    comparisons = {}
+
+    def powers(value):
+        terms = value.get("coordinates", [value["rat"]] if "rat" in value else None)
+        if terms is None:
+            return None
+        terms = list(map(tuple, terms))
+        while len(terms) > 1 and terms[-1] == (0, 1):
+            terms.pop()
+        return tuple(terms)
+
+    for key, x in a.items():
+        y = b[key]
+        contextual = "coordinates" in x or "coordinates" in y
+        if x == y and (not contextual or generators[0] == generators[1]):
+            continue
+        if generators[0] == generators[1] and powers(x) is not None and powers(y) is not None:
+            if powers(x) != powers(y):
+                return False
+            continue
+        token = json.dumps([x, y], sort_keys=True, separators=(",", ":"))
+        if token not in comparisons:
+            comparisons[token] = EXACT.zero_status(readers[0](x) - readers[1](y))
+        if comparisons[token] == "unknown":
+            raise EXACT.ProductExactAlgebraicOperationalUnavailable("exact parent F comparison did not complete")
+        if comparisons[token] != "zero":
+            return False
+    return True
 
 
 def validate_spec_document(doc):

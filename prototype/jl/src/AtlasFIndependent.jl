@@ -3,8 +3,8 @@
 This module intentionally does not import ``Verify.jl``.  It reconstructs the
 matrix-coordinate universe, strict-unit closure, rigidity bubbles,
 associator blocks, and every multiplicity-contracted pentagon directly from a
-canonical ``spec@v3`` transport document.  It shares only Nemo's exact
-algebraic-number substrate and the accepted root-index language.
+canonical ``spec@v3`` transport document. It shares the exact coefficient/byte
+reader and Nemo substrate, not the primary domain or equation implementation.
 
 The caller separately proves the bound N parent.  This checker therefore
 establishes the local F-extension predicates only; it computes no gauge
@@ -13,9 +13,8 @@ quotient, equivalence class, census, or semantic category identity.
 module AtlasFIndependent
 
 # scientific-ref: ENO_algebraic_number_field_model@arxiv_math_0203060v11
-include(joinpath(@__DIR__, "Exact.jl"))
-using .Exact
-import JSON
+include(joinpath(@__DIR__, "SpecIO.jl"))
+using .SpecIO
 import Nemo
 
 const QQB = Nemo.QQBarField()
@@ -32,40 +31,16 @@ function _integer(value, label)
 end
 
 
-function _algnum(value)
-    value isa AbstractDict ||
-        error("exact algebraic value must be an object")
-    fields = Set(String.(keys(value)))
-    if fields == Set(["rat"])
-        pair = value["rat"]
-        pair isa AbstractVector && length(pair) == 2 ||
-            error("exact rational value is malformed")
-        numerator = BigInt(pair[1])
-        denominator = BigInt(pair[2])
-        denominator > 0 ||
-            error("exact rational denominator must be positive")
-        gcd(abs(numerator), denominator) == 1 ||
-            error("exact rational value must be reduced")
-        return QQB(Nemo.QQ(numerator, denominator))
-    end
-    fields == Set(["coeffs", "root_order", "root_index"]) ||
-        error("unsupported exact algebraic value fields")
-    coefficients = BigInt.(value["coeffs"])
-    root_index = value["root_index"]
-    root_index isa Integer && !(root_index isa Bool) ||
-        error("exact root index must be an integer")
-    Exact.qqbar_from_root_index(
-        coefficients, String(value["root_order"]), BigInt(root_index))
-end
+_load(path) = _load(SpecIO.load_spec_document(path))
 
-
-_load(path) = _load(JSON.parsefile(path))
-
-function _load(document::AbstractDict)
+function _load(document::AbstractDict;
+        decoder=ExactValueDecoder(get(document, "coefficient_field", nothing)))
     get(document, "schema", nothing) == "spec@v3" ||
         error("independent F replay requires spec@v3")
     get(document, "indexing", nothing) == "multiplicity@v2" ||
         error("independent F replay requires multiplicity@v2")
+    !haskey(document, "coefficient_field") || document["coefficient_field"] isa AbstractDict ||
+        error("coefficient_field must be an exact generator object")
     isempty(get(document, "unrecognised", Any[])) ||
         error("independent F replay rejects unrecognised values")
     labels = String.(document["labels"])
@@ -112,7 +87,7 @@ function _load(document::AbstractDict)
             Dict{NTuple{4,Int},Nemo.QQBarFieldElem}()
         end
         haskey(block, index) && error("duplicate logical F coordinate")
-        block[index] = _algnum(raw_value)
+        block[index] = decode_exact_value!(decoder, raw_value)
     end
     return labels, unit, multiplicities, blocks
 end

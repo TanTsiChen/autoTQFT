@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "spec@v3",
   "title": "autoTQFT exact-root categorification spec",
-  "description": "The production exact-value contract accepted by ADR 0020 on 2026-07-27. It makes scalar versus multiplicity indexing explicit and replaces finite-decimal algebraic-root selectors by a canonical irreducible polynomial plus a one-based index in exact real/imaginary lexicographic root order. Multiplicity R entries retain the accepted basis-expansion convention c_ab(B_ab)=R^{ab}_c B_ba: the first index is the source-basis row and the second is the target-basis column. Legacy v1/v2 documents remain readable compatibility inputs but are not emitted by the production solver.",
+  "description": "Complete exact category coordinates with explicit scalar or multiplicity indexing. Values are reduced rationals, canonically indexed algebraic roots, or rational power coordinates under an explicitly selected common coefficient_field generator. Multiplicity R entries use c_ab(B_ab)=R^{ab}_c B_ba: source-basis row followed by target-basis column. Shape and field checks do not replace full category verification.",
   "type": "object",
   "required": [
     "schema",
@@ -21,6 +21,10 @@
     },
     "ring": {"type": "string"},
     "cat": {"type": "string"},
+    "coefficient_field": {
+      "$ref": "#/$defs/root",
+      "description": "Optional exact generator theta of Q(theta). Coefficient coordinates are ascending rational powers, of length at most its degree; omitted high powers are zero. This field is original mathematical input, not an auxiliary arithmetic witness."
+    },
     "labels": {
       "type": "array",
       "items": {
@@ -124,21 +128,25 @@
             }
           }
         },
+        {"$ref": "#/$defs/root"},
         {
-          "type": "object",
-          "required": ["coeffs", "root_order", "root_index"],
-          "additionalProperties": false,
-          "properties": {
-            "coeffs": {
-              "type": "array",
-              "items": {"type": "integer"},
-              "minItems": 3
-            },
-            "root_order": {"const": "real_imag_lex_exact@v1"},
-            "root_index": {"type": "integer", "minimum": 1}
-          }
+          "type": "object", "required": ["coordinates"], "additionalProperties": false,
+          "properties": {"coordinates": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "array", "minItems": 2, "maxItems": 2,
+                      "items": {"type": "integer"}}
+          }}
         }
       ]
+    },
+    "root": {
+      "type": "object", "required": ["coeffs", "root_order", "root_index"],
+      "additionalProperties": false,
+      "properties": {
+        "coeffs": {"type": "array", "items": {"type": "integer"}, "minItems": 3},
+        "root_order": {"const": "real_imag_lex_exact@v1"},
+        "root_index": {"type": "integer", "minimum": 1}
+      }
     }
   }
 }

@@ -106,10 +106,11 @@ function _validate_runtime_request(path)
 end
 
 
-function _verify_braiding_after_proved_f(loaded, document; progress=nothing)
+function _verify_braiding_after_proved_f(loaded, document; progress=nothing,
+        decoder=AF.SpecIO.ExactValueDecoder(get(document, "coefficient_field", nothing)))
     labels, _unit, multiplicities, _f_blocks = loaded
     r_blocks = try
-        AR._load_r(document, labels, multiplicities)
+        AR._load_r(document, labels, multiplicities; decoder=decoder)
     catch failure
         return (
             :UNRESOLVED,
@@ -220,12 +221,20 @@ function replay_presentations(document)
             kernel_executed = false
         else
             braided_attempt_count += 1
+            decoder = nothing
+            preparation_failure = nothing
             r_loaded = try
-                AF._load(row["transport"])
+                decoder = AF.SpecIO.ExactValueDecoder(get(row["transport"], "coefficient_field", nothing))
+                AF._load(row["transport"]; decoder=decoder)
             catch failure
+                preparation_failure = sprint(showerror, failure)
                 nothing
             end
-            if r_loaded === nothing || r_loaded != loaded_by_id[parent_id]
+            if r_loaded === nothing
+                braided_stage = _stage((:UNRESOLVED,
+                    "independent R parent reconstruction unavailable: " * preparation_failure))
+                kernel_executed = false
+            elseif r_loaded != loaded_by_id[parent_id]
                 braided_stage = Dict{String,Any}(
                     "outcome" => "INPUT_INVALID",
                     "detail" => "R transport changed its independently proved N/F parent")
@@ -233,7 +242,7 @@ function replay_presentations(document)
             else
                 braided_stage = _stage(_verify_braiding_after_proved_f(
                     loaded_by_id[parent_id], row["transport"];
-                    progress=_math_progress(presentation_id)))
+                    progress=_math_progress(presentation_id), decoder=decoder))
                 kernel_executed = true
             end
             kernel_executed && (braided_kernel_execution_count += 1)

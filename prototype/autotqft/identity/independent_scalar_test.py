@@ -156,7 +156,47 @@ def check_progress():
     print("independent C7 progress: full events, unchanged output and failed-observation controls PASS")
 
 
+def check_field_inputs():
+    """C7 consumes exact field values without importing the primary orbit code."""
+    spec, subject = _semion()
+    field = copy.deepcopy(spec)
+    field["coefficient_field"] = copy.deepcopy(next(iter(spec["R"].values())))
+    field["F"][next(iter(field["F"]))] = {"coordinates": [[-1,1],[0,1]]}
+    field["R"][next(iter(field["R"]))] = {"coordinates": [[0,1],[1,1]]}
+    field["F"]["o0|o1|o1|o0|o1|o0"] = {"coordinates": [[1,1],[0,1]]}
+    field["R"]["o0|o1|o1"] = {"coordinates": [[1,1]]}
+    before = CI.canonical_bytes(field)
+    saved = _poison_primary_c7()
+    try:
+        result = INDEPENDENT.replay_category_identity(field,subject,level="R")
+        assert result["body"]["independent_semantic_subject"] == subject
+        assert result["body"]["complete_presentation"] == field
+        assert CI.canonical_bytes(field) == before
+        opposite = copy.deepcopy(field)
+        opposite["coefficient_field"]["root_index"] = 1
+        try:
+            INDEPENDENT.replay_category_identity(opposite,subject,level="R")
+        except INDEPENDENT.IndependentC7Disagreement:
+            pass
+        else:
+            raise AssertionError("C7 ignored the changed field embedding")
+    finally:
+        _restore(saved)
+    generator = field["coefficient_field"]
+    assert INDEPENDENT._is_exact_zero({"coordinates": [[0,1],[0,1]]},generator)
+    assert not INDEPENDENT._is_exact_zero({"coordinates": [[0,1],[1,1]]},generator)
+    with patch.object(INDEPENDENT,"_run_evaluator",side_effect=AssertionError("invalid input reached native evaluator")):
+        for bad in ({"coordinates": [[True,1]]}, {"coordinates": [[1,0]]},
+                    {"coordinates": [[1,1],[1,1]]}):
+            changed = copy.deepcopy(field)
+            changed["R"]["o0|o1|o1"] = bad
+            rejects(lambda: INDEPENDENT.replay_category_identity(changed,subject,level="R"),
+                    "invalid field or contradictory unit")
+    print("independent C7 common-field intake, embedding, units and primary-core poison PASS")
+
+
 def main():
+    check_field_inputs()
     check_progress()
     rank_one_logical, rank_one_subject = _rank_one_f()
     semion_logical, semion_subject = _semion()

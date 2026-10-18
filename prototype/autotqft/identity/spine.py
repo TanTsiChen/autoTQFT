@@ -928,7 +928,8 @@ def braiding_transparency(parent, *, allow_native=True):
     if scalar:
         products = PRODUCTS.multiply([
             [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
-            for a, b, c in selected], allow_native=allow_native)
+            for a, b, c in selected], allow_native=allow_native,
+            coefficient_fields=(parent.get("coefficient_field"),)*2)
         for (a, b, c), value in zip(selected, products, strict=True):
             if value != {"rat": [1, 1]}:
                 for subject, partner in ((a, b), (b, a)):
@@ -948,7 +949,8 @@ def braiding_transparency(parent, *, allow_native=True):
             # Select the whole R alphabet before computing any relation. Reuse
             # bounded exact fields; an optional read never starts native work
             # or an unbounded primitive-element search for an arbitrary field.
-            decoded = ALPHABETS.scalar_field_values(parent["R"].values())
+            decoded = ALPHABETS.scalar_field_values(parent["R"].values(),
+                                                   generator=parent.get("coefficient_field"))
             if decoded is None:
                 raise PRODUCTS.ExactProductRequiresNative(
                     "matrix double braiding is outside the selected local exact fields")

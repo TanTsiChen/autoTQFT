@@ -464,7 +464,8 @@ def select_checked_data(spec):
         if atoms.keys() <= phases.keys():
             decoded = phases
         else:
-            decoded = ALPHABETS.scalar_field_values(atoms.values())
+            decoded = ALPHABETS.scalar_field_values(atoms.values(),
+                generator=spec.get("coefficient_field"))
             if decoded is None:
                 return None
     fusion = {(a,b,c): value for a,b,c,value in spec["N"]}

@@ -15,11 +15,13 @@ import subprocess
 import sys
 import tempfile
 from time import perf_counter
+from jsonschema import ValidationError
 
 from autotqft.backends.exact_algebraic import validate_literal
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.identity import lattice as GAUGE_LATTICE
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import category_contract as CONTRACT
 from autotqft.backends import exact_runtime as EXECUTION_RUNTIME
 
 
@@ -288,19 +290,18 @@ def _coordinate_data(labels, unit, tensor):
     return fkeys, rkeys, vertices, f_matrix, f_matrix + r_matrix
 
 
-def _is_exact_zero(value):
-    validate_literal(value)
-    return value == {"rat": [0, 1]}
+def _is_exact_zero(value, generator=None):
+    validate_literal(value, generator=generator)
+    # Degree-bounded powers of an irreducible generator are Q-linearly
+    # independent. An independent indexed root cannot be zero.
+    return (all(pair[0] == 0 for pair in value["coordinates"])
+            if "coordinates" in value else value == {"rat": [0, 1]})
 
 
 def _source_f_table(spec, labels, unit, tensor):
     table = {}
-    for encoded, value in spec["F"].items():
+    for encoded, value in CONTRACT.iter_symbol_coordinates(spec, "F"):
         key = tuple(encoded.split("|"))
-        if unit in key[:3]:
-            if value != {"rat": [1, 1]}:
-                raise IndependentC7Rejected("explicit scalar F contradicts the strict unit")
-            continue
         table[key] = CI.copy_exact(value)
     expected, _rkeys, _vertices, _fm, _jm = _coordinate_data(
         labels, unit, tensor)
@@ -312,12 +313,8 @@ def _source_f_table(spec, labels, unit, tensor):
 
 def _source_r_table(spec, labels, unit, tensor):
     table = {}
-    for encoded, value in spec["R"].items():
+    for encoded, value in CONTRACT.iter_symbol_coordinates(spec, "R"):
         key = tuple(encoded.split("|"))
-        if unit in key[:2]:
-            if value != {"rat": [1, 1]}:
-                raise IndependentC7Rejected("explicit scalar R contradicts the strict unit")
-            continue
         table[key] = CI.copy_exact(value)
     _fkeys, expected, _vertices, _fm, _jm = _coordinate_data(
         labels, unit, tensor)
@@ -345,8 +342,8 @@ def _pull_values(keys, table, canonical_to_source):
 
 def _signature_candidate(
         candidate_id, values, exponent_matrix, kernel_cache,
-        *, kernel_observer=None):
-    support_pattern = [0 if _is_exact_zero(value) else 1 for value in values]
+        *, kernel_observer=None, generator=None):
+    support_pattern = [0 if _is_exact_zero(value, generator) else 1 for value in values]
     support = tuple(
         index for index, present in enumerate(support_pattern) if present)
     try:
@@ -564,9 +561,12 @@ def replay_category_identity(
         canonical_labels, canonical_unit, canonical_tensor)
     observe("COORDINATE_UNIVERSE", "RETURNED")
     observe("SOURCE_PRESENTATION", "STARTED")
-    source_f = _source_f_table(spec, labels, unit, tensor)
-    source_r = (
-        None if level == "F" else _source_r_table(spec, labels, unit, tensor))
+    try:
+        source_f = _source_f_table(spec, labels, unit, tensor)
+        source_r = (
+            None if level == "F" else _source_r_table(spec, labels, unit, tensor))
+    except ValidationError as exc:
+        raise IndependentC7Rejected("independent C7 strict-unit projection failed") from exc
     observe("SOURCE_PRESENTATION", "RETURNED")
 
     evaluator_candidates = []
@@ -606,7 +606,7 @@ def replay_category_identity(
             unit_ordinal=progress_ordinal, unit_count=candidate_total)
         descriptor, metadata = _signature_candidate(
             candidate_id, f_values, f_matrix, f_cache,
-            kernel_observer=kernel_observer(candidate_id))
+            kernel_observer=kernel_observer(candidate_id), generator=spec.get("coefficient_field"))
         evaluator_candidates.append(descriptor)
         signature_metadata.append(metadata)
         observe(
@@ -624,7 +624,7 @@ def replay_category_identity(
             descriptor, metadata = _signature_candidate(
                 candidate_id, f_values + r_values,
                 joint_matrix, joint_cache,
-                kernel_observer=kernel_observer(candidate_id))
+                kernel_observer=kernel_observer(candidate_id), generator=spec.get("coefficient_field"))
             evaluator_candidates.append(descriptor)
             signature_metadata.append(metadata)
             observe(
@@ -637,6 +637,8 @@ def replay_category_identity(
         "schema": EVALUATOR_INPUT_SCHEMA,
         "candidates": evaluator_candidates,
     }
+    if "coefficient_field" in spec:
+        evaluator_input["coefficient_field"] = CI.copy_exact(spec["coefficient_field"])
     observe("INVARIANT_EVALUATOR", "STARTED")
     evaluator_output, runtime_attestation = _run_evaluator(
         evaluator_input, julia_bin=julia_bin, julia_project=julia_project)

@@ -160,7 +160,7 @@ def read_category_input(retained_root):
             "F": "Keys a|b|c|d|e|f connect (a*b->e,e*c->d) and (b*c->f,a*f->d), in the stored gauge.",
             "R": "Keys a|b|c give braiding a,b in output channel c, in the same gauge.",
             "unit_normalization": "Unit F/R coordinates are 1 and omitted; all nonunit admissible coordinates are stored.",
-            "exact_values": "Preserve spec@v3 rat or indexed algebraic-root objects, including root order/index; no decimal substitution.",
+            "exact_values": "Preserve spec@v3 rational/indexed-root values and, when supplied, coefficient_field with ascending rational power coordinates. Its exact root fixes the shared embedding; no decimal substitution or per-value re-encoding.",
             "construction": "Source parameters are category construction coordinates, not imposed microscopic symmetries or a lattice construction certificate.",
         },
         "physical_interpretation": {

@@ -98,8 +98,7 @@ def validate_presentation(spec, mode, parent):
         # spelling. The shared owner checks every omitted unit coordinate;
         # original request and output bytes remain untouched in the archive.
         try:
-            same_f = (db_schema.symbol_coordinates(spec, "F") ==
-                      db_schema.symbol_coordinates(parent, "F"))
+            same_f = db_schema.same_symbol_coordinates(spec, parent, "F")
         except jsonschema.ValidationError as exc:
             raise ProposalAdapterRejected("scalar F parent has invalid unit coordinates") from exc
         if not same_f:

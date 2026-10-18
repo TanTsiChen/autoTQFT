@@ -1116,10 +1116,11 @@ general-role accuracy/measurement decision is complete: actual small ED exposes
 near-agreement of inaccurate states, retained-state measurements pass independent
 receiving, and the agent stops its finite-entanglement question without a new
 large solve. No state tolerance changes. Next assess a physically justified
-direct-T deformation and endpoint convention under #293, compared with further
-single-ray refinement. End that unit at a discriminating applicability result
-before a full loop; neither another unchanged mesh nor an automatic bond/sweep
-increase is justified by completion of this decision test.
+low-energy preparation and coverage decision in an originally affected study
+under #340/#328/#357, rather than repeating the mature controls. Physical
+direct-T applicability under #293 remains a separate method gap; completing
+the retained-state decision test justifies neither another unchanged mesh nor
+an automatic bond/sweep increase.
 
 The next numerical units are ordered by the actual scientific gaps, not by
 the age or number of open issues:
@@ -1127,7 +1128,7 @@ the age or number of open issues:
 | Order | Work and ownership | Completion / handoff |
 | --- | --- | --- |
 | 1 / delivery and finite issues | Merged #290 is received and #139/#140/#146/#156 are closed at their successor/retired-entry scope. The reviewed #286 -> #287 -> #288 stack is merged at `f61f591c8`; finite #119 and #154 are closed. #291 and #294 are merged; finite role/help #147 is closed. #282/#289/#292/#300 are merged. | Original reads and admitted jobs survive; no new compatibility layer, perpetual interface obligation or repeated large calculation. See the [entry closeout](reports/numerical-entry-closeout-2026-10-14.md). |
-| 2 / scientific capability | #148 is closed at its bounded decision scope. Use the independently received retained-state assessment to select a distinct physical T applicability question under #293 before returning to single-ray refinement. Keep #155's useful low-energy preparation, independent TEE and general method reuse as separate open duties. | Assess a physical deformation/endpoint and a discriminating control before a costly loop. Preserve existing positive finite S/relative-spin evidence and the difference between measurement accuracy and state accuracy. Record complete-path cost; no prescribed method switch, automatic precision ladder or new manager. |
+| 2 / scientific capability | #148 is closed at its bounded decision scope. First receive the pending state-quality increments and return to the original low-energy preparation/coverage failures in #340/#328/#357 and selected set-2 trajectories. Preserve already received recovery results; #155, independent TEE and #293's physical T applicability retain their separate open scopes. | Exercise the repaired operation and autonomous next decision on the affected original inputs, then check transfer with a distinct case. Preserve existing positive finite S/relative-spin evidence and the difference between measurement accuracy and state accuracy. Record complete-path cost; no prescribed method switch, automatic precision ladder or new manager. |
 | 3 / practical execution | #248: reuse qualified core-scaling evidence, then test representative missing workloads. #236: coordinate explicit study allowances with full-chain, separately from memory estimates. #247/#246/#251 remain shared-owner work. | Useful measured performance and state-preserving continuation through the existing thin execution boundary; no benchmark per job or estimate-based scientific refusal. |
 | 4 / release | #136: after focused gaps and actual consumer receiving, qualify the integrated clean candidate with the six original autonomous Hamiltonian studies plus selected set-2 cases 006/014/018, as recorded in the [nine-input campaign scope](https://github.com/TanTsiChen/autoTQFT/issues/136#issuecomment-6201479698). | Review full trajectories, independently checked finite results, conventional controls and comparison/feedback. Long jobs do not serialize disjoint focused work; historical results retain their original scope. |
 
@@ -1137,18 +1138,22 @@ The [entry closeout](reports/numerical-entry-closeout-2026-10-14.md) and
 readers and admitted-job recovery without inheriting old producer protocols.
 Issues #139/#140/#146/#156 are closed at that finite scope; broader scientific
 research and release #136 remain separate.
-Next method work addresses the retained interacting-state/cut questions and
-physical Dehn-twist extraction in #293. The
+Current preparation/coverage work returns to the original affected studies;
+physical Dehn-twist extraction in #293 remains a separate method obligation. The
 [qualification of native-MPS cuts and subspace parallel transport](reports/numerical-native-cut-transport-qualification-2026-10-14.md)
 adds original-state measurement evidence and `modular.subspace_parallel_transport`;
 toric-code controls, including engineered perturbations, are development
 oracles rather than general research acceptance. Qualify useful interacting
-paths and actual general-role use before closing that capability. The primary
-multi-model qualification uses [testset 1](../harness/benchmarks/numerical/set-1/README.md),
-including all three non-exact interacting models; one successful model, or the
-separate difficult Read--Rezayi cut study, does not establish that coverage:
+paths and actual general-role use before closing that capability. Choose primary
+qualification cases from the actual failure and changed responsibility under the
+[shared validation rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+The received [testset-1 studies](../harness/benchmarks/numerical/set-1/README.md),
+including all three non-exact interacting models, remain regression and transfer
+controls. They cannot replace validation of gaps exposed by
+[testset 2](../harness/benchmarks/numerical/set-2/README.md) or other actual
+research, and one successful model does not establish general coverage:
 
-| Evaluator case | Scientific question for the next focused qualification |
+| Evaluator control | Scientific question covered by this control |
 | --- | --- |
 | Honeycomb hard-core boson | Stable MES/S across useful cuts and geometries; compare a justified physical-action or deformation route with the available conditional spin information, retaining any unresolved branches. |
 | Checkerboard hard-core boson | Larger candidate-frame MES/S and cut dependence; investigate T only with a justified physical operation or deformation, not by identifying a spatial rotation with a Dehn twist. |
@@ -1172,9 +1177,11 @@ conditional relative-spin evidence remain usable.
 
 Review existing trajectories and reuse valid scientific states before choosing
 new calculations. Run affected focused numerical controls, then target-blind
-general-role method/interpretation episodes across the three interacting
-models; integrated six-model Hamiltonian-to-result qualification remains the
-separate #136 step. State preparation and measurement qualification remain
+general-role episodes on the original affected scientific cases, with distinct
+controls for transfer. Integrated Hamiltonian-to-result and downstream
+qualification remains the separate #136 nine-input step listed above, including
+the selected set-2 cases; a six-model set-1 pass alone cannot close it.
+State preparation and measurement qualification remain
 distinct for ED and finite DMRG. Model labels, reference matrices and successful
 parameter recipes stay with the evaluator, not in the production harness.
 Record actual positive extraction and remaining limitations for each model;

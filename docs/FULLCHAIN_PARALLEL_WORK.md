@@ -211,8 +211,15 @@ Scientific-core reviews in all three sessions require real-agent E2E evidence
 through the affected scientific operation and its consumers. Inspect the actual
 claims, evidence and consequential research use. Focused tests and retained-data
 replays supplement this requirement; select the E2E scope from the changed
-scientific responsibility. Publication gates and purely operational changes
-retain their own validation scope.
+scientific responsibility and the
+[motivating failure or capability gap](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review),
+not an inherited benchmark list. A successful different category, lattice
+candidate or numerical model does not close the original gap. Full-chain
+receiving checks how the original affected evidence reaches comparison,
+feedback and the next research decision; reaching a terminal record alone is
+insufficient. Reuse unaffected results without bypassing the changed decision.
+Publication gates and purely operational changes retain their own validation
+scope.
 
 ### Real E2E acceptance of numerical scientific deliveries
 

@@ -67,6 +67,23 @@ including off-diagonal entries. Approximate scalar action supports local
 indistinguishability; testing a few operators is not a proof for all operators.
 This uses numerical states and does not require a commuting-projector model.
 
+Compare the actual observables: ordered local operators, physical factors,
+coefficients and normalization. Two-site support or a display label does not
+make a probe a Hamiltonian bond. Additional probes are useful; describe their
+scope separately, and distinguish repeated measurements from distinct
+operators. For refinement or size comparisons, explain which physical terms
+correspond; chain indices need their saved physical factor order. Changes in
+probe sets or normalization must not masquerade as changes in local
+distinguishability. This applies to both ED and MPS observations.
+
+The interpreted lattice already retains this information: `model.terms`
+provides each term's `source`, `coefficient` and ordered `operators` (including
+adjoints and boundary winding); `model.geometry.factors` maps factor indices to
+physical sites, and `model.spaces` defines the local operators. A term's source
+locates its definition; it does not prove two differently defined operators
+equal. Retain the corresponding definitions with independently chosen probes
+and their measured matrices; ordinary scientific records suffice.
+
 Local order can explain a multiplet without explaining all remaining low-energy
 structure. Investigate possible coexistence when actual evidence motivates it,
 not as an obligatory extra programme. A perturbation or a path toward a simple

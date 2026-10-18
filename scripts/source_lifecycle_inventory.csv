@@ -165,6 +165,7 @@ prototype/autotqft/numerical/mps_memory_test.py,claim-scoped
 prototype/autotqft/numerical/mps_mes.py,live-core
 prototype/autotqft/numerical/mps_mes_test.py,claim-scoped
 prototype/autotqft/numerical/mps_s_test.py,claim-scoped
+prototype/autotqft/numerical/observable_comparison_test.py,claim-scoped
 prototype/autotqft/numerical/physical_conditions_test.py,claim-scoped
 prototype/autotqft/numerical/precision.py,live-core
 prototype/autotqft/numerical/product_indices.py,live-core

@@ -1308,11 +1308,129 @@ port edits are `LinearMap.IsRefl.nondegenerate_iff_separatingLeft`,
 `LinearMap.BilinForm.orthogonal_orthogonal`, `Submodule.basisOfPid`,
 `LinearMap.finrank_range_of_inj`, `mul_eq_one_comm` and `Matrix.mul_nonsing_inv`.
 
-## Local v4.35 verification of Round 10 (2026-10-19)
+## Round 11: the type-zero quantity is in `4ℤ`; odd projections occur at the extremal rank
 
-B905L_R10_Blocks, _R10_Mod8 and _R10_E8 build on Lean v4.35.0-rc3 with proof-only port edits:
-the `AddCommGroup (ZMod 2)` instance line, and an explicit `mulVec_single_one` rewrite in the
-block-commutation step. These depend only on `propext`, `Classical.choice` and `Quot.sound`:
-`isometry_permutes_blocks`, `mem_dual_Dlat_iff`, `charRankMod8_of_even`, `LHoldsAt_eight_of_even`,
-`LHoldsOnBlocks8_one_of_LHoldsAt`, `lattice_core_L_of_route_blocks'`,
-`nine_add_le_five_mul_two_pow` and `orbit_sum_bound`. `lattice_core_L` remains the only `sorry`.
+### Files
+
+There are two new files. Both are roots of the `B905L` library in `lakefile.toml`, and both
+use the namespace `B905.LatticeL.R11`:
+* `B905L_R11_Quarter.lean` (imports `B905L_R10_E8`);
+* `B905L_R11_OddExample.lean` (imports `B905L_R11_Quarter`).
+
+Their complete source is in `B905L_R11_SOURCE.md`. No existing file, statement or definition was
+changed. The new files contain no `sorry`, `axiom`, `admit`, `opaque` or `implemented_by`, and
+no compiled-evaluation tactic. Every finite computation uses `decide +kernel`, which the kernel
+checks. `#print axioms` shows only `[propext, Classical.choice, Quot.sound]` for:
+`four_dvd_card_of_char`, `charNorm_mod_four`, `exists_twoInv`, `typeZero_iff_int`,
+`typeZero_quantity_mod_four`, `typeZero_iff_bit`, `shiftTypeZero_extFixed` and
+`odd_projection_extremal_example`.
+
+### What is proved
+
+| Result | Lean name | File |
+|---|---|---|
+| Core van der Blij/Milgram step: `A` positive definite with `A D = 2`, `D` even, `γ` characteristic for `A`, `A e = e` and `γ·e = 1` for some basis vector `e`, and `4 ∣ γᵀAγ`. Then `4 ∣ n` | `four_dvd_card_of_char` | `R11_Quarter` |
+| **van der Blij mod 4**: `A` symmetric positive definite with `H = 2A⁻¹` integral and even, `γ` characteristic for `A`. Then `γᵀAγ ≡ d (mod 4)` | `charNorm_mod_four` (via `four_dvd_add_of_pad`) | `R11_Quarter` |
+| For every element `a`, `A_a = 2H_a⁻¹` is integral, symmetric and positive definite, and the bits `b_a` are characteristic for `A_a` | `exists_twoInv` | `R11_Quarter` |
+| Type zero as an integer congruence: `TypeZero F a ↔ 8 ∣ (c − d_a) + b_aᵀ A b_a` | `typeZero_iff_int`, `typeZero_iff_bit` | `R11_Quarter` |
+| **The type-zero quantity is always in `4ℤ`**: if `4 ∣ c`, then `c − d_a + 2 b_aᵀ H_a⁻¹ b_a ∈ 4ℤ` for **every** `a`. So type zero is a single bit per element (`ρ ∈ ¼ℤ` for every order-2 lift; Round 10 flagged this fact as missing) | `typeZero_quantity_mod_four` | `R11_Quarter` |
+| Type zero of shifted bits, and its behaviour under toral enlargement | `two_shiftNorm_of`, `shiftTypeZero_iff_int`, `shiftTypeZero_extFixed` | `R11_OddExample` |
+| **Odd projection at the extremal rank** (exact). On `E₈` with `r = 5` (`8r = 5c`), there is a type-zero action with a non-toral element and `x ∈ D` such that `(e_χ x)² = 3/2` for `χ = (0,1,0,0,0)`. Hence `¬ AllCharProjEven` | `odd_projection_extremal_example` | `R11_OddExample` |
+
+### Part (1): the odd-projection case
+
+**What the mod-4 theorem gives.** By `typeZero_quantity_mod_four`, the type-zero congruence of
+Statement L carries exactly one bit per element: the quantity is in `4ℤ` automatically, and
+type zero asks that it be in `8ℤ`. This is the van der Blij congruence for the fixed lattice
+`U_a`. The bits `b_a` are a characteristic vector of `A_a = 2H_a⁻¹`, and
+`b_aᵀ A_a b_a ≡ d_a (mod 4)`. The mod-8 refinement (the signature-mod-8 form of van der Blij)
+needs the norm of a characteristic vector of the even 2-elementary lattice `U_a`. That is a
+Gauss-sum statement for the discriminant form of `U_a`, and it is not formalized.
+
+**The example shows (B) is not forced by the hypotheses of L.**
+`odd_projection_extremal_example` gives a configuration satisfying every hypothesis of
+Statement L in which a character projection of `D` contains an odd vector:
+* lattice: `G = E₈` (the Gram matrix `E8` of the original file), `c = 8`;
+* group: `r = 5`, so `8r = 5c` (extremal, **not** a counterexample);
+* base: two commuting non-toral involutions `exS1`, `exS2` (with `exS3 = exS1·exS2`). Their fixed
+  lattices have ranks `3, 3, 2`, bits `(1,0,0), (1,0,0), (1,0)`, and `A = 2H⁻¹` equal to
+  `[[3,2,1],[2,2,1],[1,1,1]]`, `[[19,21,6],[21,25,7],[6,7,2]]` and `[[2,1],[1,1]]`;
+* base phases modulo 8 (index `a₀ + 2a₁`): `(4,2,4,4,2,2,4,6)`, `(4,0,0,2,0,6,0,2)`,
+  `(0,4,6,0,4,2,6,4)`;
+* three toral enlargements (`extAction`) with phase vectors `(0,0,0,1,0,1,1,1)`,
+  `(0,1,1,0,1,0,0,1)` and `(1,0,0,0,0,0,0,0)`;
+* odd witness: `x = (0,0,0,0,1,0,1,1) ∈ D`. For `χ = (0,1,0,0,0)`,
+  `charProj χ x = 8 (1 + S₁ − S₂ − S₃) x`, of norm `1536 = 2^10 · 3/2`.
+
+All 31 nontrivial elements have type zero. These are 32 integer congruences, one per base
+element and toral shift. Every fact is checked exactly in Lean (`decide +kernel`).
+
+**Consequence for the route.** Any proof of (B) at a minimal counterexample has to use the
+strict inequality `8r > 5c` or the minimality. It cannot follow from the type-zero conditions
+plus extremality alone. In particular, ProjectionFailureClaim (K12) and (B) are not in conflict
+with the existence of type-zero actions that have odd projections. The open case is exactly
+"odd projection together with strict violation".
+
+**Search for a strict violation (exploration only, not Lean-verified).** I ran randomized
+searches over actions on `E₈` generated by products of reflections in an `A₁⁸` frame, plus
+toral enlargements, with base ranks `b = 2..5`. They found many `r = 5` type-zero actions, and
+many of them have odd character projections (norms `1/2, 1, 3/2, 5/2`). **None has `r = 6`.**
+Other observations from the same searches:
+* the family `B = ⟨D₄-involution, −1⟩` gave only even projections;
+* a single non-`±1` involution allowed at most 3 toral generators (`r ≤ 4`);
+* every sampled lift had type-zero quantity in `4ℤ`, as `typeZero_quantity_mod_four` predicts.
+
+These searches are not exhaustive, so they do **not** prove L at `c = 8`. No candidate
+counterexample was found.
+
+**A bound `b ≤ c/8 + δ` in the odd case** was not obtained.
+
+### Part (2): Statement L at `c = 8` without (B)
+
+This part is **not proved**. The example above shows the route via (B) cannot use type zero
+alone. An unconditional proof at `c = 8` needs either:
+* a classification-strength input (the 2-subgroups of `W(E₈)` with the lifting data); or
+* a direct proof that a type-zero action on a rank-8 even unimodular lattice has `r ≤ 5`.
+
+A finite `decide` enumeration over all isometries of `E₈` is out of reach: `|W(E₈)| = 696729600`.
+The kernel would also need the uniqueness of `E₈`, which is not in Mathlib, to cover arbitrary
+even unimodular `G` of rank 8. The facts proved so far for a single block are:
+* `invol_eq_pm_one_of_lt` and `orthProj_trivial_of_lt` (Round 10);
+* the mod-4 theorem (this round).
+
+### Part (3): CutTransport
+
+This part was not attempted this round. Its status is as described in Round 10.
+
+### Places where the markdown looks wrong or needs care (Round 11)
+
+* **"(B) forced evenness"** cannot be a consequence of the hypotheses of L. Odd projections
+  occur in exact type-zero actions at `8r = 5c` (`odd_projection_extremal_example`). A proof
+  of (B) at a minimal counterexample must use strict violation or minimality, as K12 phrases
+  it conditionally.
+* **"van der Blij: the norm of a characteristic vector ≡ signature mod 8"** applies to
+  *unimodular* lattices. The fixed lattices `U_a` are 2-elementary, not unimodular. For them,
+  what holds without discriminant-form input is the mod-4 statement proved here
+  (`charNorm_mod_four`). The mod-8 statement needs the Gauss sum of the discriminant form.
+* `e_χ x` need not be integral (in the example, `e_χ x = ¼ (1 + S₁ − S₂ − S₃) x`). So
+  "`(e_χ x)²` odd" should be read as "`(e_χ x)² ∉ 2ℤ`". The example has `(e_χ x)² = 3/2`.
+
+`lattice_core_L` remains the only `sorry` in the project. No counterexample is claimed.
+
+### Verification of this round
+
+Only Lean `4.28.0` with the pinned Mathlib commit was available, not Lean 4.35. As before, the
+protected part of `B905L.lean` was repaired in a **private copy only**, with the same
+proof-level edits listed in Round 10. Your `B905L.lean` is untouched. In that setting both new
+files compile with no errors and no warnings, and the axiom checks above were run there. The
+`decide +kernel` checks in `B905L_R11_OddExample.lean` take about 25 seconds in total.
+
+## Local v4.35 verification of Round 11 (2026-10-19)
+
+B905L_R11_Quarter and B905L_R11_OddExample build on Lean v4.35.0-rc3. Port edits are
+proof-only: the `AddCommGroup (ZMod 2)` instance line, and `erw` for two
+`shiftTypeZero_extFixed` rewrites through the `exL1`/`exL2` definitions. These depend only on
+`propext`, `Classical.choice` and `Quot.sound`: `typeZero_quantity_mod_four`,
+`charNorm_mod_four`, `exists_twoInv`, `typeZero_iff_int` and
+`odd_projection_extremal_example`. The last is a kernel-checked F₂⁵ action on E8 with
+8r = 5c and an odd character projection, so (B) does not follow from type zero plus extremality.

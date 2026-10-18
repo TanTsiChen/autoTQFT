@@ -231,7 +231,10 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     matrices permute blocks, D* = ½M, (Mod8) from evenness (B), and Statement L at c = 8 assuming
     (B) at charge 8. The remaining core is (B) itself: K12 shows a minimal counterexample must
     *fail* projected evenness, so the route closes exactly when that failure is excluded.
-    `lattice_core_L` remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    Round 11 shows the type-zero quantity is automatically ≡ 0 mod 4 (one bit per element),
+    proves a mod-4 van der Blij congruence, and gives a kernel-checked F₂⁵ action on E8 with
+    8r = 5c and an odd projection: (B) needs strict violation or minimality, not just the
+    hypotheses of L. `lattice_core_L` remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

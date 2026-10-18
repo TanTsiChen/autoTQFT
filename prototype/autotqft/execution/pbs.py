@@ -184,10 +184,10 @@ def _script(directory, command, cwd, env, compute_hosts, launcher_python='python
     # only that the foreground command exited, never that the science converged.
     # SIGKILL/node loss can leave no receipt; absence never means success.
     return '\n'.join([
-        '#!/bin/sh', 'umask 077',
+        '#!/bin/sh', 'umask 077', 'command_started_at=',
         'finish() {', '  code=$?', '  trap - 0',
-        '  printf \'{"job_id":"%s","exit_code":%d,"finished_at":%s}\\n\' '
-        '"$PBS_JOBID" "$code" "$(date +%s)" > '+q(directory+'/exit.json.tmp'),
+        '  printf \'{"job_id":"%s","exit_code":%d,"started_at":%s,"finished_at":%s}\\n\' '
+        '"$PBS_JOBID" "$code" "${command_started_at:-null}" "$(date +%s)" > '+q(directory+'/exit.json.tmp'),
         '  mv -- '+q(directory+'/exit.json.tmp')+' '+q(directory+'/exit.json'),
         '  exit "$code"', '}', 'trap finish 0',
         "trap 'exit 129' HUP", "trap 'exit 130' INT", "trap 'exit 143' TERM",
@@ -200,6 +200,9 @@ def _script(directory, command, cwd, env, compute_hosts, launcher_python='python
         'esac',
         'printf \'{"hostname":"%s"}\\n\' "$actual_host" > '+q(directory+'/execution.json'),
         'cd -- '+q(cwd)+' || exit',
+        # Dated foreground-command timing survives sites without job history.
+        # This is second-resolution elapsed time, not CPU use or a deadline.
+        'command_started_at=$(date +%s) || exit',
         # The launcher replaces this child; it owns no queue, waiter or retry.
         # The parent retains receipt writing in its original control environment.
         '(exec '+launch+' "${LC_CTYPE+x}" "${LC_CTYPE-}")', '',

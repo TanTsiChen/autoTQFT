@@ -339,6 +339,12 @@ commands or requirements are rejected under that name. It retains the command re
 script, PBS ID, live output log and a small command-exit receipt. The receipt
 is useful on sites without job history and claims only a process exit. Scientific
 outputs live outside that directory and remain readable after its retirement.
+New command-exit receipts also include `started_at` and `finished_at` epoch
+seconds for the foreground command. These provide second-resolution elapsed
+observations when scheduler history is unavailable, not measured CPU use,
+resource enforcement or a research limit. A pre-start failure has a null start;
+older receipts and interrupted jobs can lack timing. Preserve that uncertainty
+instead of substituting requested walltime or queue residence time.
 Calls may use a fresh client process: reconnect by passing the same profile and
 returned directory to `inspect`, not by resubmitting. If submission loses its
 response, inspect the expected directory and the native queue. Uncertainty does

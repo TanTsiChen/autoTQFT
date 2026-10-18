@@ -104,6 +104,26 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertTrue(all(env[k]=='3' for k in pbs.THREAD_ENV))
         self.assertEqual(env['LABEL'],'a b')
 
+    def test_command_timing_survives_missing_scheduler_history_and_reentry(self):
+        job = self.submit(code='import time; time.sleep(1.1)')
+        original = Path(job, 'exit.json').read_bytes()
+        receipt = json.loads(original)
+        self.assertIsInstance(receipt['started_at'], int)
+        self.assertGreaterEqual(receipt['finished_at'] - receipt['started_at'], 1)
+        first = pbs.inspect(self.cluster, job)
+        second = pbs.inspect(self.cluster, job)
+        self.assertEqual(first['command_exit'], second['command_exit'])
+        self.assertEqual(Path(job, 'exit.json').read_bytes(), original)
+        self.assertEqual(sum(call[0] == 'qsub' for call in self.calls()), 1)
+
+    def test_failed_command_retains_elapsed_timing_without_success(self):
+        job = self.submit(code='import sys; sys.exit(17)')
+        facts = pbs.inspect(self.cluster, job)
+        self.assertEqual(facts['status'], 'failed')
+        self.assertEqual(facts['command_exit']['exit_code'], 17)
+        self.assertGreaterEqual(facts['command_exit']['finished_at'],
+                                facts['command_exit']['started_at'])
+
     @unittest.skipUnless(importlib.util.find_spec('numba'), 'Optional Numba runtime is absent.')
     def test_submitted_script_initializes_numba_with_requested_threads(self):
         job = self.submit(code='import json; from numba import config,get_num_threads; '

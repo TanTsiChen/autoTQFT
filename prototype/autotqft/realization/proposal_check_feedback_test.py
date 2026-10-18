@@ -91,6 +91,42 @@ def setup_fixture(root, *, literature_access=None, physical_conditions=None, pre
 
 class ProposalCheckFeedbackTest(unittest.TestCase):
 
+    def test_automatic_candidate_checks_receive_the_declared_physical_question(self):
+        from autotqft.realization.operator_program import Session
+        for i, conditions in enumerate((None, {'charges': []},
+                                        {'charges': [{'sum': {'Q': 'n'}, 'value': 1}]})):
+            with self.subTest(conditions=conditions):
+                root = self.root / ('check-scope-' + str(i))
+                author, _ = setup_fixture(root, physical_conditions=conditions)
+                self.addCleanup(author.close)
+                prepared = []
+                def launch(program, task, run):
+                    self.assertEqual(program, 'proposal-check')
+                    prepared.append(task)
+                    return 17  # Stop after real preparation; no inference or solver.
+                result = research_loop.run_lattice_research(root/'routing', launch=launch,
+                    candidate={'proposal_run': root/'proposal', 'revision': 'r0001', 'checks': []},
+                    category_root=self.root/'category', max_check_rounds=1)
+                self.assertEqual(result['status'], 'stage_incomplete')
+                operator = Session(root/'operator-run', [root])
+                prepared.append(Path(operator.prepare({'transition': 'proposal_check',
+                    'proposal_run': str(root/'proposal'), 'revision': 'r0001'})['task']))
+                self.assertEqual(len(prepared), 2)
+                for task in prepared:
+                    manifest, files, _ = read_task(task, role='proposal_check')
+                    subject = json.loads(files['subject.json'])
+                    self.assertNotIn('category.json', files)
+                    self.assertNotIn('proposal.json', files)
+                    if conditions is None:
+                        self.assertNotIn('physical_conditions.json', files)
+                        self.assertNotIn('physical_conditions_binding', subject)
+                    else:
+                        raw = fixture_file(root/'proposal/lattice/revisions/r0001/physical_conditions.json').read_bytes()
+                        self.assertEqual(files['physical_conditions.json'], raw)
+                        self.assertEqual(json.loads(raw), conditions)
+                        self.assertEqual(subject['physical_conditions_binding'],
+                                         {'name': 'physical_conditions.json', **binding(raw)})
+
     def test_condition_question_survives_independent_check_feedback_and_explicit_reuse(self):
         root = self.root/'fixed-charge'
         conditions = {'charges':[{'sum':{'Q':'n'},'value':1}]}

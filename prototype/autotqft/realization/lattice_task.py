@@ -92,6 +92,19 @@ def read_research_feedback(resources):
     return {'resource': key, **guide}
 
 
+def candidate_check_subjects(record, read):
+    """Select a candidate's microscopic question, without its category context.
+
+    Arbitrary material checks still select their own subjects. This selection
+    is shared only by automatic whole-candidate checks and keeps omission
+    distinct from explicitly unrestricted physical conditions.
+    """
+    names = [('model_binding', 'model.json'), ('source_binding', 'source.md')]
+    if 'physical_conditions_binding' in record:
+        names.append(('physical_conditions_binding', 'physical_conditions.json'))
+    return {key: (name, read(name, record[key])) for key, name in names}
+
+
 def read_proposal_check(raw, subject):
     """Read original scoped evidence binding this model and source.
 

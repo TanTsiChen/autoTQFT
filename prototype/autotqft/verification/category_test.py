@@ -1415,6 +1415,14 @@ class NativeMatrixWitnessTest(unittest.TestCase):
             self.assertEqual(result.outcome, "PROVED", result.body["checks"])
             self.assertEqual(result.witnesses, {"coefficient_coordinates": raw})
             self.assertIn(b"COEFFICIENT_HOME_COORDINATE_FIELD_REPLAY", b"".join(progress))
+            events = [json.loads(line) for line in b"".join(progress).splitlines()
+                      if line.startswith(b"{")]
+            received = [event for event in events
+                        if event.get("phase") == "COEFFICIENT_HOME_COORDINATE_DECODE"
+                        and event.get("state") == "RETURNED"][-1]
+            # F=-1 and R=i were decoded on intake; the root and the value i
+            # reuse it. Only the previously absent conjugate needs decoding.
+            self.assertEqual((received["cache_misses"], received["cache_hits"]), (3, 2))
             if fusion_parent is not None:
                 self.assertEqual(result.body["checks"][1]["stage"], "fusion_binding")
                 self.assertNotIn(b'"phase":"MATRIX_PENTAGON"', b"".join(progress))
@@ -1422,13 +1430,83 @@ class NativeMatrixWitnessTest(unittest.TestCase):
         changed["values"][0][1] = ["0/1", "-1/1"]
         wrong_embedding = copy.deepcopy(coordinates)
         wrong_embedding["fields"][0]["root"] = {"rat": [1, 1]}
-        for bad in (b"not JSON", JSON.canonical_bytes(changed), JSON.canonical_bytes(wrong_embedding)):
+        duplicate = copy.deepcopy(coordinates)
+        duplicate["values"].append(copy.deepcopy(duplicate["values"][0]))
+        missing = copy.deepcopy(coordinates)
+        missing["values"].pop()
+        for bad in (b"not JSON", *(JSON.canonical_bytes(case) for case in
+                    (changed, wrong_embedding, duplicate))):
             result = check(spec, fusion_parent=parent, coefficient_coordinates=bad,
                 deadline=time.monotonic() + 120)
             self.assertEqual(result.outcome, "UNRESOLVED", result.body["checks"])
             self.assertEqual(result.body["checks"][-1]["stage"], "braiding")
             self.assertEqual(RECORD.CategoryRecord.load(result.raw).witnesses,
                              {"coefficient_coordinates": bad})
+        # A valid F-only arithmetic proposal need not cover R. The existing
+        # joint-field fallback checks all original hexagons, not fewer values.
+        partial = input_bytes(missing)
+        result = check(spec, fusion_parent=parent, coefficient_coordinates=partial,
+            deadline=time.monotonic() + 120)
+        self.assertEqual(result.outcome, "PROVED", result.body["checks"])
+        self.assertEqual(RECORD.CategoryRecord.load(result.raw).witnesses,
+                         {"coefficient_coordinates": partial})
+
+    def test_shared_coefficient_intake_for_complete_multiplicity(self):
+        self.assertGreater(max(row[3] for row in self.spec["N"]), 1)
+        program = r'''
+repo, path = ARGS
+include(joinpath(repo,"prototype/jl/src/Verify.jl"))
+import JSON
+loaded=Verify._load_matrix_spec_envelope(path)
+values=unique(vcat([v for table in loaded.data[4:5] for block in Base.values(table)
+    for v in Base.values(block)], [Verify.QQBAR(0),Verify.QQBAR(1)]))
+values=unique(vcat(values,conj.(values)))
+home=Verify.CoefficientFields.relative_coefficient_home(values)
+println(JSON.json(Verify.CoefficientFields.coefficient_home_coordinates(home;
+    encode_scalar=Verify.Exact.serialize_qqbar)))
+'''
+        with tempfile.TemporaryDirectory(prefix="matrix-coefficient-intake-") as directory:
+            root = Path(directory)
+            source = root / "input.json"
+            source.write_bytes(input_bytes(self.spec))
+            runtime = EXECUTION.PROCESS.JuliaProcessRuntime.from_environment(os.environ)
+            generated = subprocess.run(runtime.command("-e", program, EXECUTION._REPO, source),
+                env=os.environ, capture_output=True, timeout=120)
+            self.assertEqual(generated.returncode, 0, generated.stderr.decode())
+            coordinates = json.loads(generated.stdout)
+            witness = input_bytes(coordinates)
+            auxiliary = [row["root"] for row in coordinates["fields"]]
+            auxiliary += [row[0] for row in coordinates["values"]]
+            parent = None
+            for scope in ("NF", "NFR", "R"):
+                spec = dict(self.spec, R={}) if scope == "NF" else self.spec
+                observed = []
+                record = check(spec, braided=scope != "NF",
+                    fusion_parent=parent if scope == "R" else None,
+                    coefficient_coordinates=witness, deadline=time.monotonic() + 120,
+                    progress=observed.append)
+                self.assertEqual(record.outcome, "PROVED", (scope, record.body["checks"]))
+                events = [json.loads(line) for line in b"".join(observed).splitlines()
+                          if line.startswith(b"{")]
+                received = [event for event in events
+                            if event.get("phase") == "COEFFICIENT_HOME_COORDINATE_DECODE"
+                            and event.get("state") == "RETURNED"][-1]
+                literals = list(spec["F"].values()) + list(spec["R"].values()) + auxiliary
+                distinct = len({input_bytes(value) for value in literals})
+                self.assertEqual(received["cache_misses"], distinct)
+                self.assertEqual(received["cache_hits"], len(literals) - distinct)
+                retained = root / scope / "record.json"
+                retained.parent.mkdir()
+                RECORD.retain(record, retained)
+                with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("cold read ran math")):
+                    reopened = RECORD.reopen(retained)
+                self.assertEqual(reopened.input_bytes, input_bytes(spec))
+                self.assertEqual(reopened.witnesses, {"coefficient_coordinates": witness})
+                if scope == "NF":
+                    parent = reopened
+                if scope == "R":
+                    self.assertEqual(reopened.fusion_parent.raw, parent.raw)
+                    self.assertNotIn(b'"phase":"MATRIX_PENTAGON"', b"".join(observed))
 
     def test_complete_high_rank_double_uses_both_proof_routes(self):
         from autotqft.completion import representations

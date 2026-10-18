@@ -168,29 +168,24 @@ function rebuild_exact(x)
         "{coeffs,root_order,root_index}"))
 end
 
-"""Per-spec decoder for repeated exact algebraic literals.
+"""Operation-local decoder for repeated exact algebraic literals.
 
 The cache key preserves the complete parsed JSON structure, including scalar
 types.  A miss still passes through `rebuild_exact`, so schema, canonicality,
 irreducibility, root enumeration, and exact root selection remain unchanged.
 Only a structurally identical complete value literal already admitted in this
-same load may reuse its reconstruction. Ordinary readers receive independent
+same input preparation may reuse its reconstruction. Ordinary readers receive independent
 mutable elements. A private read-only verifier load may borrow representatives
 for the lifetime of that call; it must never mutate them or expose them as an
 editable input. JSON object key order is not part of the literal identity.
 """
 mutable struct _ExactSpecValueDecoder
     values::Dict{Any,QQBarFieldElem}
-    tokens::Dict{Any,Int}
-    token_values::Vector{QQBarFieldElem}
     hits::Int
     misses::Int
 end
 
-_ExactSpecValueDecoder() =
-    _ExactSpecValueDecoder(
-        Dict{Any,QQBarFieldElem}(), Dict{Any,Int}(),
-        QQBarFieldElem[QQb(0), QQb(1)], 0, 0)
+_ExactSpecValueDecoder() = _ExactSpecValueDecoder(Dict{Any,QQBarFieldElem}(), 0, 0)
 
 function _exact_literal_key(value)
     if value isa AbstractDict
@@ -207,37 +202,21 @@ function _exact_literal_key(value)
     (:scalar, typeof(value), value)
 end
 
-function _decode_exact_spec_value_and_token!(
-        decoder::_ExactSpecValueDecoder, value; read_only::Bool=false)
-    key = _exact_literal_key(value)
-    if haskey(decoder.values, key)
-        decoder.hits += 1
-        # QQBarFieldElem is mutable. Ordinary readers copy the cached root;
-        # only the private read-only verifier load may share its identity.
-        stored = decoder.values[key]
-        return (read_only ? stored : deepcopy(stored)), decoder.tokens[key]
-    end
-    decoded = rebuild_exact(value)
-    # Keep a private source for subsequent copies so the first returned
-    # coordinate can never mutate the cached representative.
-    decoder.values[key] = deepcopy(decoded)
-    token = if iszero(decoded)
-        1
-    elseif isone(decoded)
-        2
-    else
-        push!(decoder.token_values, deepcopy(decoded))
-        length(decoder.token_values)
-    end
-    decoder.tokens[key] = token
-    decoder.misses += 1
-    (read_only ? decoder.values[key] : decoded), token
-end
-
 function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value;
         read_only::Bool=false)
-    decoded, _ = _decode_exact_spec_value_and_token!(decoder, value; read_only=read_only)
-    decoded
+    key = _exact_literal_key(value)
+    stored = if haskey(decoder.values, key)
+        decoder.hits += 1
+        decoder.values[key]
+    else
+        decoded = rebuild_exact(value)
+        decoder.values[key] = decoded
+        decoder.misses += 1
+        decoded
+    end
+    # QQBarFieldElem is mutable. Keep one representative: ordinary readers
+    # receive independent copies; a private read-only verifier borrows it.
+    read_only ? stored : deepcopy(stored)
 end
 
 function _decode_exact_spec_value!(
@@ -245,21 +224,6 @@ function _decode_exact_spec_value!(
         progress, coordinate; orientation, read_only::Bool=false)
     try
         decoded = _decode_exact_spec_value!(decoder, value; read_only=read_only)
-        advance_progress!(
-            progress, coordinate; orientation = orientation)
-        decoded
-    catch
-        fail_progress!(
-            progress, coordinate; orientation = orientation)
-        rethrow()
-    end
-end
-
-function _decode_exact_spec_value_and_token!(
-        decoder::_ExactSpecValueDecoder, value,
-        progress, coordinate; orientation)
-    try
-        decoded = _decode_exact_spec_value_and_token!(decoder, value)
         advance_progress!(
             progress, coordinate; orientation = orientation)
         decoded

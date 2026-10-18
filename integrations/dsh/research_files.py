@@ -455,6 +455,22 @@ def remote_call(config, operation, arguments):
             raise ValueError('Received text must stay in its local receiving directory.')
         target.parent.mkdir(parents=True, exist_ok=True)
         expected_size = reference.get('byte_count', reference.get('bytes'))
+        received = {'file': str(target), 'sha256': reference['sha256'], 'byte_count': expected_size}
+        def already_received():
+            # The owner's fresh binding and actual local bytes suffice. Do not
+            # transfer an already received prefix again after a later failure.
+            try:
+                with target.open('rb') as saved:
+                    current = hashlib.file_digest(saved, 'sha256').hexdigest()
+                    actual_size = os.fstat(saved.fileno()).st_size
+            except FileNotFoundError:
+                return False
+            if current != reference['sha256'] or actual_size != expected_size:
+                raise ValueError('Preserve the earlier received scientific text; use a new destination.')
+            return True
+
+        if already_received():
+            return received
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as output:
@@ -472,15 +488,14 @@ def remote_call(config, operation, arguments):
                         raise ValueError('Remote text pagination changed its byte positions.')
                 if digest.hexdigest() != reference['sha256'] or offset != expected_size:
                     raise ValueError('Remote scientific text changed during receiving.')
-            if target.exists():
-                with target.open('rb') as saved:
-                    current = hashlib.file_digest(saved, 'sha256').hexdigest()
-                if current != reference['sha256'] or target.stat().st_size != expected_size:
-                    raise ValueError('Preserve the earlier received scientific text; use a new destination.')
-            else:
-                # Exclusive publication cannot replace an earlier record.
+            # Exclusive publication cannot replace an earlier record, including
+            # one created by another caller during this transfer.
+            try:
                 os.link(temporary, target)
-            return {'file': str(target), 'sha256': reference['sha256'], 'byte_count': expected_size}
+            except FileExistsError:
+                if not already_received():
+                    raise
+            return received
         finally:
             if temporary is not None:
                 try:

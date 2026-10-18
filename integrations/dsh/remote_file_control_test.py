@@ -3,6 +3,7 @@ import hashlib
 import errno
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -141,6 +142,93 @@ class RemoteFileControlTest(unittest.TestCase):
             self.assertEqual((self.remote/name).read_bytes(), raw)
             self.assertEqual((self.receive/name).read_bytes(), raw)
         self.assertFalse((self.root/'unused-pool').exists())
+
+    def test_retry_transfers_only_unreceived_selected_text(self):
+        originals = {
+            'report.md': ('Partial exact result; no complete category claim. αβ\n'*1800).encode(),
+            'observations.json': (json.dumps({'exact_integer': 2**70+1,
+                'complete_category': False, 'coordinates': list(range(20000))})+'\n').encode(),
+        }
+        for name, raw in originals.items():
+            (self.remote/name).write_bytes(raw)
+        (self.remote/'not-selected.json').write_text('not a delivery')
+        run = subprocess.run
+        reads = []
+        def interrupted(*args, **kwargs):
+            request = json.loads(kwargs['input'])
+            if request['operation'] == 'read':
+                selected = request['arguments']
+                reads.append((Path(selected['path']).name, selected['offset']))
+                if reads[-1] == ('observations.json', 64000):
+                    return subprocess.CompletedProcess(args[0], 255, '', 'Controlled connection loss')
+            return run(*args, **kwargs)
+
+        with patch('research_files.subprocess.run', side_effect=interrupted):
+            with self.assertRaises(RemoteControlUnavailable):
+                self.call('finish', report='report.md', files=['report.md', 'observations.json'])
+        self.assertEqual(list(self.receive.iterdir()), [self.receive/'report.md'])
+        self.assertEqual((self.receive/'report.md').read_bytes(), originals['report.md'])
+        self.assertEqual(sum(name == 'report.md' and offset == 0 for name, offset in reads), 1)
+
+        reads.clear()
+        def observed(*args, **kwargs):
+            request = json.loads(kwargs['input'])
+            if request['operation'] == 'read':
+                selected = request['arguments']
+                reads.append((Path(selected['path']).name, selected['offset']))
+            return run(*args, **kwargs)
+        with patch('research_files.subprocess.run', side_effect=observed):
+            result = self.call('finish', report='report.md', files=['report.md', 'observations.json'])
+            self.assertTrue(reads)
+            self.assertEqual({name for name, _ in reads}, {'observations.json'})
+            reads.clear()
+            with patch('research_files.tempfile.NamedTemporaryFile', side_effect=AssertionError('no staging needed')):
+                self.assertEqual(self.call('finish', report='report.md',
+                    files=['report.md', 'observations.json']), result)
+            self.assertEqual(reads, [])
+        self.assertEqual({p.name for p in self.receive.iterdir()}, set(originals))
+        for name, raw in originals.items():
+            self.assertEqual((self.receive/name).read_bytes(), raw)
+            self.assertEqual((self.remote/name).read_bytes(), raw)
+        self.assertFalse((self.root/'unused-pool').exists())
+
+    def test_existing_text_is_checked_before_any_transfer(self):
+        (self.remote/'report.md').write_bytes(b'original')
+        target = self.receive/'report.md'
+        run = subprocess.run
+        def no_read(*args, **kwargs):
+            self.assertNotEqual(json.loads(kwargs['input'])['operation'], 'read')
+            return run(*args, **kwargs)
+        for old in (b'altered!', b'short'):
+            with self.subTest(original=old):
+                target.write_bytes(old)
+                with patch('research_files.subprocess.run', side_effect=no_read), \
+                     patch('research_files.tempfile.NamedTemporaryFile', side_effect=AssertionError('no staging needed')):
+                    with self.assertRaisesRegex(ValueError, 'earlier received'):
+                        self.call('finish', report='report.md')
+                self.assertEqual(target.read_bytes(), old)
+                self.assertEqual(list(self.receive.iterdir()), [target])
+
+    def test_concurrent_publication_reuses_only_matching_original(self):
+        source = self.remote/'report.md'; source.write_bytes(b'original')
+        target = self.receive/'report.md'
+        link = os.link
+        for concurrent in (b'original', b'different'):
+            with self.subTest(concurrent=concurrent):
+                def published(staging, destination):
+                    target.write_bytes(concurrent)
+                    return link(staging, destination)
+                with patch('research_files.os.link', side_effect=published):
+                    if concurrent == b'original':
+                        result = self.call('finish', report='report.md')
+                        self.assertEqual(Path(result['file']), target)
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'earlier received'):
+                            self.call('finish', report='report.md')
+                self.assertEqual(target.read_bytes(), concurrent)
+                self.assertEqual(list(self.receive.iterdir()), [target])
+                self.assertEqual(source.read_bytes(), b'original')
+                target.unlink()
 
     def test_cleanup_cannot_hide_corruption_or_overwrite_errors(self):
         (self.remote/'report.md').write_text('new')

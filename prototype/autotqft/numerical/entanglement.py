@@ -5,6 +5,7 @@ from itertools import combinations
 import numpy as np
 
 from autotqft.numerical.precision import double_array
+from autotqft.numerical.basis import _factor_indices
 
 
 def entropy_subtraction(entropy, *, regions, construction='kitaev_preskill'):
@@ -38,8 +39,8 @@ def entropy_subtraction(entropy, *, regions, construction='kitaev_preskill'):
     """
     if construction not in ('kitaev_preskill', 'levin_wen') or len(regions) != 3:
         raise ValueError('Select a KP/LW construction and three elementary regions A, B, C.')
-    regions = [tuple(r) for r in regions]
-    if any(not r or any(type(i) is not int or i < 0 for i in r)
+    regions = [_factor_indices(r) for r in regions]
+    if any(not r or any(i < 0 for i in r)
            or len(set(r)) != len(r) for r in regions):
         raise ValueError('Each elementary region needs distinct nonnegative factor indices.')
     sets = [set(r) for r in regions]

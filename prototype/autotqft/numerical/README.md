@@ -93,6 +93,7 @@ just to complete an irrelevant requested window.
 | Selected-method ED workspace, without constructing H or loading the native solver | `ed.solver_workspace_bytes` |
 | Physical chain coordinates and fermionic reordering | `basis.ProductBasis`, `basis.reorder_factors` |
 | Save/load physical vectors, select/concatenate support, contract overlaps | `vectors` |
+| Explicit strict-JSON values for selected small observations and native diagnostics | `records.json_values` |
 | ED regional entropy: each item in `result['states']` contains both `entropy_nats` and `renyi2_nats`; no order argument | `vectors.entropy` |
 | Native-MPS regional entropy: select `n=1` or `n=2`; read `result['entropy_nats']` | `mps.entropy` |
 | Requirements for one selected native solve | `mps_memory.solve_requirements` |

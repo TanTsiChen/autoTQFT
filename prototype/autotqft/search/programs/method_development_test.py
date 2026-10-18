@@ -271,6 +271,18 @@ def _statement_with_schema(schema):
 
 
 class MethodCoordinateKitTest(unittest.TestCase):
+    def test_field_context_is_preserved_by_frozen_helpers(self):
+        import sympy as S
+        namespace = {}
+        exec(VERBS._python_kit_source(), namespace)
+        generator = KIT.root_of_unity(4, 1)
+        literal = {"coordinates": [[0,1],[1,1]]}
+        algebra = namespace["exact_algebraic"]()
+        self.assertEqual(algebra.LiteralDecoder(generator)(literal), S.I)
+        spec = namespace["presentation"](["1"], "1", [["1","1","1",1]], {},
+                                         coefficient_field=generator)
+        self.assertEqual(spec["coefficient_field"], generator)
+
     def test_frozen_exact_algebra_preserves_embeddings_and_domains(self):
         import builtins
         import sympy as S
@@ -1696,6 +1708,13 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                 self.assertEqual(json.loads(VERBS._input_files(worker, {
                     "parent.json": validation["retained_root_reference"]})["parent.json"]), {"spec": spec})
 
+    def test_common_field_matrix_method_and_receiving(self):
+        from autotqft.verification.category_test import field_a4
+        _, spec = field_a4()
+        self._check_matrix_method_cases([
+            ("field-coordinates", BRAIDED, spec, "PROVED", {}),
+        ], reuse=True)
+
     def test_method_listing_isolates_unreadable_indexes(self):
         with tempfile.TemporaryDirectory() as temporary:
             producer = WORKER.Worker(Path(temporary) / "prior", PROGRAM)
@@ -2983,7 +3002,8 @@ def construct(parameters):
     else:
         spec = %r
         value = dict(%r, spec=presentation(spec['labels'], spec['unit'], spec['N'],
-            spec['F'], %s, ring=spec['ring'], cat=spec['cat'], indexing=spec['indexing']))
+            spec['F'], %s, ring=spec['ring'], cat=spec['cat'], indexing=spec['indexing'],
+            coefficient_field=spec.get('coefficient_field')))
     if parameters.get('k') == -1:
         value['spec']['%s'] = {key: {'rat': [0, 1]} for key in value['spec']['%s']}
     return value

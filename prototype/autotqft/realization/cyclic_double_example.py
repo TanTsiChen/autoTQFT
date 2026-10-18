@@ -14,6 +14,7 @@ import sympy as sp
 
 from autotqft.lattice.model import interpret
 from autotqft.verification.scalar_spec import validate_complete
+from autotqft.evidence.category_contract import same_symbol_coordinates
 
 
 def review_order(order):
@@ -55,10 +56,10 @@ def match_output(spec, coordinates, order):
         (a, b, reverse[((x[0]+y[0]) % order, (x[1]+y[1]) % order)], 1)
         for a, x in coordinates.items() for b, y in coordinates.items()
     }
-    if tuple(coordinates[spec["unit"]]) != (0, 0) or set(map(tuple, spec["N"])) != fusion:
+    if (tuple(coordinates[spec["unit"]]) != (0, 0) or
+            {tuple(row) for row in spec["N"] if row[3]} != fusion):
         return False
-    if any(value != {"rat": [1, 1]} for value in spec["F"].values()):
-        return False
+    expected_spec = dict(spec, F={key: {"rat": [1,1]} for key in spec["F"]}, R={})
     # scientific-ref:Kitaev_cyclic_double_construction@arxiv_quant_ph_9707021v1
     # In this supplied gauge R(a,b)=chi_charge_b(flux_a). No relabeling or
     # gauge search is implicit; equal rank, fusion or S is insufficient.
@@ -70,9 +71,9 @@ def match_output(spec, coordinates, order):
                     {"rat": [-1, 1]} if order == 2 else
                     {"coeffs": [1, 1, 1], "root_order": "real_imag_lex_exact@v1",
                      "root_index": 2 if exponent == 1 else 1})
-        if spec["R"]["|".join((a, b, c))] != expected:
-            return False
-    return True
+        expected_spec["R"]["|".join((a,b,c))] = expected
+    return (same_symbol_coordinates(spec, expected_spec, "F") and
+            same_symbol_coordinates(spec, expected_spec, "R"))
 
 
 def model_definition(order, shape=(2, 2)):

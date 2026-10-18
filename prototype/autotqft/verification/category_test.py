@@ -50,6 +50,306 @@ def direct(document, *, braided=True, **options):
     return CATEGORY.verify(input_bytes(document), braided=braided, **options)
 
 
+def field_a4():
+    """Same complete multiplicity-2 control in Q(zeta_12), no new mathematics."""
+    from fractions import Fraction
+    original = json.loads((EXECUTION._REPO / "prototype/fixtures/mult_control_a4.spec.json").read_bytes())
+    document = copy.deepcopy(original)
+    document["coefficient_field"] = dict(coeffs=[1, 0, -1, 0, 1],
+        root_order="real_imag_lex_exact@v1", root_index=4)
+    for name in ("F", "R"):
+        for key, value in original[name].items():
+            if "rat" in value:
+                continue
+            p, i = value["coeffs"], value["root_index"]
+            if p in ([-3, 0, 1], [-1, 0, 3], [-1, 0, 27]):
+                denominator = 1 if p[-1] == 1 else 3 if p[-1] == 3 else 9
+                coefficients = [0, Fraction(2, denominator), 0, Fraction(-1, denominator)]
+            elif p in ([1, 1, 1], [1, 3, 9]):
+                scale = Fraction(1, 1 if p[-1] == 1 else 3)
+                coefficients = [0, 0, -scale] if i == 1 else [-scale, 0, scale]
+            else:
+                raise AssertionError("unaccounted fixture value")
+            document[name][key] = {"coordinates": [[Fraction(q).numerator, Fraction(q).denominator]
+                                                  for q in coefficients]}
+    return original, document
+
+
+def field_gauged_z3():
+    """Vec(C3) with the vertex basis u(1,2)=i; full F/R, not a new category."""
+    from autotqft.identity.independent_scalar_test import _braided
+    def power(n):
+        r, i = ((1,0), (0,1), (-1,0), (0,-1))[n % 4]
+        return {"coordinates": [[r,1],[i,1]]}
+    def u(a,b):
+        return int((a,b) == (1,2))
+    spec = _braided(3,
+        lambda a,b,c: power(u(a,b)+u((a+b)%3,c)-u(b,c)-u(a,(b+c)%3)),
+        lambda a,b: power(u(a,b)-u(b,a)))
+    spec["coefficient_field"] = dict(coeffs=[1,0,1], root_order="real_imag_lex_exact@v1", root_index=2)
+    return spec
+
+
+class FieldInputContractTest(unittest.TestCase):
+    def test_coefficient_reader_owns_its_embedding_snapshot(self):
+        from autotqft.backends import exact_algebraic
+        import sympy
+        generator = dict(coeffs=[1,0,1], root_order="real_imag_lex_exact@v1", root_index=2)
+        reader = exact_algebraic.LiteralDecoder(generator)
+        generator["root_index"] = 1
+        self.assertEqual(reader({"coordinates": [[0,1],[1,1]]}), sympy.I)
+        self.assertEqual(exact_algebraic.LiteralDecoder(generator)({"coordinates": [[0,1],[1,1]]}), -sympy.I)
+
+    def test_optional_modular_projection_and_characterization_preserve_values(self):
+        import characterize
+        import solver_verifier_causal_product_modular_projection_independent as projection
+        original = c2()
+        generator = dict(coeffs=[1,0,1], root_order="real_imag_lex_exact@v1", root_index=2)
+        original["F"]["x|x|x|x|1|1"] = {"rat": [-1,1]}
+        original["R"]["x|x|1"] = generator
+        field = copy.deepcopy(original)
+        field["coefficient_field"] = copy.deepcopy(generator)
+        field["F"]["x|x|x|x|1|1"] = {"coordinates": [[-1,1],[0,1]]}
+        field["R"]["x|x|1"] = {"coordinates": [[0,1],[1,1]]}
+        field["F"]["1|x|x|1|x|1"] = {"coordinates": [[1,1],[0,1]]}
+        field["R"]["1|x|x"] = {"coordinates": [[1,1]]}
+        before = input_bytes(field)
+        self.assertEqual(projection.project(field), projection.project(original))
+        self.assertEqual(characterize.characterize(field), characterize.characterize(original))
+        self.assertEqual(input_bytes(field), before)
+        opposite = copy.deepcopy(field)
+        opposite["coefficient_field"]["root_index"] = 1
+        self.assertNotEqual(projection.project(opposite)["canonical_twists"],
+                            projection.project(field)["canonical_twists"])
+        for bad in ({"coordinates": [[True,1]]}, {"coordinates": [[1,0]]}):
+            changed = copy.deepcopy(field)
+            changed["R"]["x|x|1"] = bad
+            with self.assertRaises(projection.IndependentProductModularProjectionRejected):
+                characterize.characterize(changed)
+
+    def test_independent_c6_transports_and_binds_the_exact_field(self):
+        from autotqft.verification import independent_scalar_c6 as independent
+        from autotqft.evidence import reference
+        from autotqft.backends import exact_algebraic
+        original = field_gauged_z3()
+        parent = dict(original, R={})
+        bound = reference.build("field-f-parent", "spec@v3", input_bytes(parent))
+        def request(child):
+            return independent.build_input("field-control", [dict(presentation=bound, spec=parent)],
+                [dict(presentation=reference.build("field-child", "spec@v3", input_bytes(child)),
+                      parent_fusion_presentation=bound, spec=child)])
+        child = copy.deepcopy(original)
+        child["F"]["o0|o1|o1|o2|o1|o2"] = {"coordinates": [[1,1],[0,1]]}
+        child["R"]["o0|o1|o1"] = {"coordinates": [[1,1]]}
+        before = input_bytes(child)
+        document = JSON.loads_exact_json(request(child).decode())
+        transport = document["braided_presentations"][0]["transport"]
+        self.assertEqual(transport["coefficient_field"], original["coefficient_field"])
+        self.assertEqual(input_bytes(child), before)
+        reader = exact_algebraic.LiteralDecoder(child.pop("coefficient_field"))
+        for table in ("F", "R"):
+            child[table] = {key: exact_algebraic.serialize(reader(value)) for key,value in child[table].items()}
+        request(child)  # Same values in independent-root syntax remain bound.
+        opposite = copy.deepcopy(original)
+        opposite["coefficient_field"]["root_index"] = 1
+        with self.assertRaises(independent.IndependentScalarC6Rejected):
+            request(opposite)
+        invalid = copy.deepcopy(original)
+        invalid["R"]["o0|o1|o1"] = {"coordinates": [[1,1],[1,1]]}
+        with self.assertRaises(independent.IndependentScalarC6Rejected):
+            request(invalid)
+
+    def test_selected_construction_and_optional_interpretation_keep_the_embedding(self):
+        from autotqft.completion import deligne, subcategory
+        from autotqft.identity.spine import braiding_transparency
+        from autotqft.verification import tqft
+        spec = c2()
+        generator = dict(coeffs=[1,0,1], root_order="real_imag_lex_exact@v1", root_index=2)
+        spec["coefficient_field"] = generator
+        spec["F"]["x|x|x|x|1|1"] = {"coordinates": [[-1,1]]}
+        spec["R"]["x|x|1"] = {"coordinates": [[0,1],[1,1]]}
+        child = subcategory.restrict_spec(spec, spec["labels"])
+        self.assertEqual(child, spec)
+        subcategory.check_restriction(spec, spec["labels"], child)
+        self.assertEqual(braiding_transparency(spec, allow_native=False)["transparent_simple_objects"], ["1"])
+        product = deligne.product_spec(spec, spec)
+        self.assertEqual(direct(product).outcome, "PROVED")
+        data = tqft._decode_coordinates(spec, lambda *args, **kwargs: None)
+        import sympy
+        self.assertEqual(data[1]["x","x","1"], sympy.I)
+        opposite = copy.deepcopy(spec)
+        opposite["coefficient_field"]["root_index"] = 1
+        with self.assertRaisesRegex(ValueError, "changed a parent coordinate"):
+            subcategory.check_restriction(spec, spec["labels"], opposite)
+
+    def test_same_values_and_embedding_bound_parent(self):
+        from autotqft.backends import exact_algebraic as ALG
+        from autotqft.evidence import category_contract as CONTRACT
+        original, compact = field_a4()
+        CONTRACT.validate_complete_spec_v3(compact, braided=True)
+        reader = ALG.LiteralDecoder(compact["coefficient_field"])
+        pairs = {(input_bytes(a), input_bytes(compact[name][key]))
+                 for name in ("F", "R") for key, a in original[name].items()}
+        for old, new in pairs:
+            self.assertEqual(ALG.zero_status(ALG.decode(json.loads(old)) - reader(json.loads(new))), "zero")
+        self.assertTrue(CONTRACT.same_fusion_coordinates(original, compact))
+        changed = copy.deepcopy(compact)
+        changed["coefficient_field"]["root_index"] = 3
+        self.assertFalse(CONTRACT.same_fusion_coordinates(compact, changed))
+        equivalent = copy.deepcopy(compact)
+        key = next(k for k,v in equivalent["F"].items() if v == {"rat": [1,1]})
+        equivalent["F"][key] = {"coordinates": [[1,1], [0,1], [0,1]]}
+        self.assertTrue(CONTRACT.same_fusion_coordinates(compact, equivalent))
+
+    def test_bad_coordinates_are_input_errors_not_operational_failures(self):
+        _, compact = field_a4()
+        key = next(iter(compact["F"]))
+        for value in ({"coordinates": []}, {"coordinates": [[0,1]]*5},
+                      {"coordinates": [[1.0,1]]}, {"coordinates": [[True,1]]},
+                      {"coordinates": [[1,0]]}, {"coordinates": [[2,2]]}):
+            bad = copy.deepcopy(compact)
+            bad["F"][key] = value
+            self.assertEqual(direct(bad).outcome, "INPUT_INVALID")
+        missing = dict(compact)
+        del missing["coefficient_field"]
+        self.assertEqual(direct(missing).outcome, "INPUT_INVALID")
+        for generator in ({"rat": [1,1]}, dict(coeffs=[-1,0,1],
+                root_order="real_imag_lex_exact@v1", root_index=2)):
+            bad = dict(compact, coefficient_field=generator)
+            self.assertEqual(direct(bad).outcome, "INPUT_INVALID")
+
+    def test_generated_intake_and_limits_keep_field_data(self):
+        from autotqft.search.programs.method_development import verbs
+        from autotqft.evidence import category_contract as CONTRACT
+        _, compact = field_a4()
+        decoded, problem = verbs._decode_output(input_bytes(compact))
+        self.assertIsNone(problem)
+        self.assertEqual(CONTRACT.complete_input(decoded, braided=True)[0], compact)
+        self.assertIsNone(verbs._literal_bounds(compact))
+        self.assertIn("coefficient_field", verbs._literal_bounds(compact, max_literal_degree=3))
+        bad = copy.deepcopy(compact)
+        bad["F"][next(iter(bad["F"]))] = {"coordinates": [[1 << 100, 1]]}
+        self.assertIn("intake bounds", verbs._literal_bounds(bad, max_literal_bits=64))
+
+    def test_redundant_unit_coordinates_are_checked_in_the_field(self):
+        from autotqft.evidence import category_contract as CONTRACT
+        _, compact = field_a4()
+        diagonal = "1|3|3|3|3|3|1|1|1|1"
+        off_diagonal = "1|3|3|3|3|3|1|1|2|1"
+        compact["F"][diagonal] = {"coordinates": [[1,1],[0,1]]}
+        compact["F"][off_diagonal] = {"coordinates": [[0,1],[0,1]]}
+        CONTRACT.validate_complete_spec_v3(compact, braided=True)
+        self.assertNotIn(diagonal, CONTRACT.symbol_coordinates(compact, "F"))
+        for key, value in ((off_diagonal, [[1,1]]), (diagonal, [[1,1],[1,1]])):
+            bad = copy.deepcopy(compact)
+            bad["F"][key] = {"coordinates": value}
+            self.assertEqual(direct(bad).outcome, "INPUT_INVALID")
+
+
+class NativeFieldInputTest(unittest.TestCase):
+    def test_independent_c6_field_kernel_preserves_parent_and_children(self):
+        from autotqft.verification import independent_scalar_c6 as independent
+        from autotqft.evidence import reference
+        from autotqft.backends import exact_algebraic
+        field = field_gauged_z3()
+        self.assertEqual(direct(field).outcome, "PROVED")
+        parent = dict(field, R={})
+        bound = reference.build("field-parent", "spec@v3", input_bytes(parent))
+        ordinary = copy.deepcopy(field)
+        reader = exact_algebraic.LiteralDecoder(ordinary.pop("coefficient_field"))
+        for table in ("F", "R"):
+            ordinary[table] = {key: exact_algebraic.serialize(reader(value)) for key,value in ordinary[table].items()}
+        request = independent.build_input("native-field-control", [dict(presentation=bound,spec=parent)],
+            [dict(presentation=reference.build(label,"spec@v3",input_bytes(child)),
+                  parent_fusion_presentation=bound,spec=child)
+             for label, child in (("field",field),("ordinary",ordinary))])
+        environment = independent.scrubbed_environment()
+        kernel, _ = independent.run_kernel(request, independent.observe_runtime(environment), environment)
+        self.assertEqual(kernel["fusion_execution_count"], 1)
+        self.assertEqual([independent.braided_outcome(row) for row in kernel["braided_results"]],
+                         ["PROVED", "PROVED"])
+
+    def test_serial_and_parallel_check_the_same_field_predicates(self):
+        _, compact = field_a4()
+        subjects = [compact]
+        for table in ("F", "R"):
+            bad = copy.deepcopy(compact)
+            key = next(k for k,v in bad[table].items() if v == {"rat": [1,1]})
+            bad[table][key] = {"coordinates": [[2,1]]}
+            subjects.append(bad)
+        checks = None
+        counts = None
+        for threads in (1,4):
+            events = []
+            with EXECUTION.CategoryVerificationSession(environment=dict(
+                    os.environ, JULIA_NUM_THREADS=str(threads))) as session:
+                rows = session.verify_many([input_bytes(s) for s in subjects], braided=True,
+                    deadline=time.monotonic()+180, progress=events.append)
+            self.assertEqual([r.outcome for r in rows], ["PROVED","DISPROVED","DISPROVED"],
+                             [r.checks for r in rows])
+            current = [r.checks for r in rows]
+            if checks is not None:
+                self.assertEqual(current, checks)
+            checks = current
+            observations = [json.loads(line) for line in b"".join(events).splitlines()
+                            if b'"requested_workers"' in line]
+            self.assertTrue(observations)
+            self.assertTrue(all(e["workers"]==e["requested_workers"]==threads for e in observations))
+            totals = [(e["phase"], e["total"]) for e in observations]
+            self.assertTrue(all(total > 0 for _,total in totals))
+            if counts is not None:
+                self.assertEqual(totals, counts)
+            counts = totals
+
+    def test_complete_public_chain_and_wrong_values(self):
+        from autotqft.realization.category_input import read_category_input
+        original, compact = field_a4()
+        events = []
+        altered = []
+        for table in ("F", "R"):
+            bad = copy.deepcopy(compact)
+            key = next(k for k,v in bad[table].items() if v == {"rat": [1,1]})
+            bad[table][key] = {"coordinates": [[2,1]]}
+            altered.append(bad)
+        with EXECUTION.CategoryVerificationSession(environment=dict(os.environ, JULIA_NUM_THREADS="1")) as session:
+            records = session.verify_many([input_bytes(d) for d in (original, compact, *altered)],
+                braided=True, deadline=time.monotonic()+180, progress=events.append)
+            self.assertEqual([r.outcome for r in records], ["PROVED", "PROVED", "DISPROVED", "DISPROVED"],
+                             [r.checks for r in records])
+            parent = session.verify_many([input_bytes(dict(compact, R={}))],
+                braided=False, deadline=time.monotonic()+120)[0]
+            self.assertEqual(parent.outcome, "PROVED", parent.checks)
+            children = session.verify_many([input_bytes(original), input_bytes(compact)],
+                braided=True, fusion_parent=parent, deadline=time.monotonic()+120)
+            self.assertEqual([r.outcome for r in children], ["PROVED"]*2,
+                             [r.checks for r in children])
+        self.assertIn(b"EXACT_INPUT_FIELD", b"".join(events))
+        for record in [records[1], parent, *children]:
+            with tempfile.TemporaryDirectory(prefix="autotqft-field-read-") as directory:
+                path = Path(directory) / RECORD.FILE
+                RECORD.retain(record, path)
+                with mock.patch.object(subprocess, "Popen", side_effect=AssertionError("cold read launched algebra")):
+                    self.assertEqual(RECORD.reopen(path).input_bytes, record.input_bytes)
+                    view, _ = read_category_input(directory)
+                    self.assertEqual(view["complete_presentation"], json.loads(record.input_bytes))
+
+    def test_scalar_coordinates_and_mixed_roots(self):
+        spec = c2()
+        spec["coefficient_field"] = dict(coeffs=[1,0,1], root_order="real_imag_lex_exact@v1", root_index=2)
+        spec["F"]["x|x|x|x|1|1"] = {"coordinates": [[-1,1]]}
+        spec["R"]["x|x|1"] = {"coordinates": [[0,1],[1,1]]}
+        mixed = copy.deepcopy(spec)
+        mixed["R"]["x|x|1"] = dict(spec["coefficient_field"])
+        nonmonic = copy.deepcopy(spec)
+        nonmonic["coefficient_field"]["coeffs"] = [1,0,4]
+        nonmonic["R"]["x|x|1"]["coordinates"][1] = [2,1]
+        rank_one = dict(spec, labels=["1"], N=[["1","1","1",1]], F={}, R={})
+        with EXECUTION.CategoryVerificationSession() as session:
+            rows = session.verify_many([input_bytes(s) for s in (spec,mixed,nonmonic,rank_one)], braided=True,
+                                       deadline=time.monotonic()+120)
+        self.assertEqual([r.outcome for r in rows], ["PROVED"]*4, [r.checks for r in rows])
+
+
 class CategoryBatchTest(unittest.TestCase):
     def test_worker_releases_written_records_and_idle_parent(self):
         records, parents = [], []
@@ -538,7 +838,7 @@ class CategoryCoreTest(unittest.TestCase):
         with mock.patch.object(CATEGORY.SCALAR, "check_fusion_data",
                 side_effect=CATEGORY.jsonschema.ValidationError("internal schema failure")):
             self.assertEqual(direct(c2()).outcome, "UNRESOLVED")
-        with mock.patch.object(CATEGORY.CONTRACT, "fusion_coordinates",
+        with mock.patch.object(CATEGORY.CONTRACT, "same_fusion_coordinates",
                 side_effect=ValueError("unexpected binding algebra failure")):
             result = direct(c2(), fusion_input=JSON.canonical_bytes(c2(braided=False)))
             self.assertEqual(result.outcome, "UNRESOLVED")

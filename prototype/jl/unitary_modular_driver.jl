@@ -15,8 +15,8 @@ function main()
         witness = Verify.SpecIO.load_spec_document(ARGS[2])
         Set(keys(witness)) == Set(["gram", "twists"]) || throw(
             Verify.SpecIO.SpecificationInputError("witness needs exactly gram and twists"))
-        decoder = Verify.SpecIO._ExactSpecValueDecoder()
-        decode(value) = Verify.SpecIO._decode_exact_spec_value!(decoder, value)
+        decoder = Verify.SpecIO.ExactValueDecoder()
+        decode(value) = Verify.SpecIO.decode_exact_value!(decoder, value)
         G = Dict{NTuple{3,String},MatElem}()
         witness["gram"] isa AbstractDict && witness["twists"] isa AbstractDict || throw(
             Verify.SpecIO.SpecificationInputError("gram and twists must be objects"))

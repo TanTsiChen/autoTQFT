@@ -13,7 +13,7 @@ import .ClosedScalar: verify_based_ring, fk_closure, _scalar_metadata_gate,
 import .SpecIO: Exact, SPEC_FIELDS, SPEC_V3_FIELDS, SpecificationInputError,
     VerifierCapabilityError, is_json_integer, load_spec_document, rebuild_exact,
     _exact_fields, _machine_integer, _load_common, _load_spec_v3_scalar_envelope,
-    _ExactSpecValueDecoder, _decode_exact_spec_value!,
+    ExactValueDecoder, decode_exact_value!,
     _EquationProgressTracker,
     _EQUATION_PROGRESS_TARGET_CHECKS, _EQUATION_PROGRESS_MIN_INTERVAL_NS,
     _emit_equation_progress, start_progress, advance_progress!, fail_progress!,
@@ -42,15 +42,15 @@ export verify_based_ring, verify_fusion_category, verify_braided,
 
 const QQBAR = QQBarField()
 
-function _load_complete_category(path; progress=nothing, decoder=nothing)
+function _load_complete_category(path; progress=nothing, decoder=nothing, native_field=true)
     document = load_spec_document(path)
     get(document, "schema", nothing) == "spec@v3" ||
         throw(SpecificationInputError("complete category input requires exact spec@v3"))
     scalar = get(document, "indexing", nothing) == "scalar@v1"
     loaded = scalar ?
-        _load_spec_v3_scalar_envelope(path; document=document, progress=progress) :
+        _load_spec_v3_scalar_envelope(path; document=document, progress=progress, native_field=native_field) :
         _load_matrix_spec_envelope(path; document=document, progress=progress,
-            read_only=true, decoder=decoder)
+            read_only=true, decoder=decoder, native_field=native_field)
     scalar, loaded
 end
 
@@ -72,8 +72,9 @@ function verify_category(path; braided::Bool, dependent::Bool=false, progress=no
         # Category and arithmetic witnesses use the same exact literals. Decode
         # each literal once during intake; neither the memo nor its JSON keys
         # belong to the mathematical kernels or a later verification call.
-        scalar, loaded, home = let decoder = coefficient_path === nothing ? nothing : _ExactSpecValueDecoder()
-            scalar, loaded = _load_complete_category(path; progress=progress, decoder=decoder)
+        scalar, loaded, home = let decoder = coefficient_path === nothing ? nothing : ExactValueDecoder()
+            scalar, loaded = _load_complete_category(path; progress=progress, decoder=decoder,
+                native_field=coefficient_path===nothing && splitting_path===nothing && near_group_source===nothing)
             !braided && !isempty(loaded.data[5]) &&
                 throw(SpecificationInputError("N/F input must not supply an R table"))
             scalar && (splitting_path !== nothing || coefficient_path !== nothing || near_group_source !== nothing) &&
@@ -99,7 +100,7 @@ function verify_category(path; braided::Bool, dependent::Bool=false, progress=no
                             elapsed_nanoseconds=Int(time_ns()-started)))
                     CoefficientFields.coefficient_home_from_coordinates(
                         load_spec_document(coefficient_path);
-                        decode_scalar=x -> _decode_exact_spec_value!(decoder, x; read_only=true),
+                        decode_scalar=x -> decode_exact_value!(decoder, x; read_only=true),
                         progress=observation)
                 catch error
                     throw(ErrorException("coefficient coordinates could not be checked: " * sprint(showerror,error)))
@@ -460,7 +461,7 @@ within one call. Kernels must not mutate them. Ordinary mathematical readers
 retain independent mutable elements and blocks; neither mode alters the document.
 """
 function _load_matrix_spec_envelope(path; document = nothing, progress = nothing,
-        read_only::Bool=false, decoder=nothing)
+        read_only::Bool=false, decoder=nothing, native_field=false)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
         _load_common(
             path, "spec@v3";
@@ -472,13 +473,18 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
     exact_progress = start_progress(
         progress, "EXACT_SPEC_VALUE_RECONSTRUCTION",
         () -> length(j["F"]) + length(j["R"]))
-    decoder === nothing && (decoder = _ExactSpecValueDecoder())
+    if decoder === nothing || haskey(j, "coefficient_field")
+        decoder = ExactValueDecoder(get(j, "coefficient_field", nothing);
+            native_field=native_field && all(v isa AbstractDict && !haskey(v, "coeffs")
+                for name in ("F", "R") for v in values(j[name])), progress=progress)
+    end
+    T = valtype(decoder.values)
     label_values = Dict(label => label for label in labels)
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     FM = Dict{
         NTuple{6,String},
-        Dict{NTuple{4,Int},QQBarFieldElem}}()
-    f_singletons = Dict{QQBarFieldElem,Dict{NTuple{4,Int},QQBarFieldElem}}()
+        Dict{NTuple{4,Int},T}}()
+    f_singletons = Dict{T,Dict{NTuple{4,Int},T}}()
     for (k, x) in j["F"]
         p = split(k, "|")
         length(p) == 10 ||
@@ -502,7 +508,7 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
         haskey(FM, base) && haskey(FM[base], idx) &&
             throw(SpecificationInputError(
                 "duplicate logical F-symbol key $k"))
-        decoded = _decode_exact_spec_value!(
+        decoded = decode_exact_value!(
             decoder, x, exact_progress, k;
             orientation = "F", read_only=read_only)
         if read_only && Nv(a,b,e) == Nv(e,c,d) == Nv(b,c,f) == Nv(a,f,d) == 1
@@ -513,15 +519,15 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
             end
         else
             block = get!(FM, base) do
-                Dict{NTuple{4,Int},QQBarFieldElem}()
+                Dict{NTuple{4,Int},T}()
             end
             block[idx] = decoded
         end
     end
     RM = Dict{
         NTuple{3,String},
-        Dict{NTuple{2,Int},QQBarFieldElem}}()
-    r_singletons = Dict{QQBarFieldElem,Dict{NTuple{2,Int},QQBarFieldElem}}()
+        Dict{NTuple{2,Int},T}}()
+    r_singletons = Dict{T,Dict{NTuple{2,Int},T}}()
     for (k, x) in j["R"]
         p = split(k, "|")
         length(p) == 5 ||
@@ -542,7 +548,7 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
         haskey(RM, base) && haskey(RM[base], idx) &&
             throw(SpecificationInputError(
                 "duplicate logical R-symbol key $k"))
-        decoded = _decode_exact_spec_value!(
+        decoded = decode_exact_value!(
             decoder, x, exact_progress, k;
             orientation = "R", read_only=read_only)
         if read_only && Nv(a,b,c) == Nv(b,a,c) == 1
@@ -551,7 +557,7 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
             end
         else
             block = get!(RM, base) do
-                Dict{NTuple{2,Int},QQBarFieldElem}()
+                Dict{NTuple{2,Int},T}()
             end
             block[idx] = decoded
         end
@@ -563,6 +569,7 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
         cache_misses = decoder.misses)
     (
         data = (labels, unit, Nd, FM, RM),
+        coefficient_field = decoder.field,
         unrecognised = unrecognised,
         multiplicity_free = multiplicity_free)
 end
@@ -806,7 +813,9 @@ function check_matrix_fusion_domain(
     end
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     Nc(a, b, c) = Nv(a, b, c) > 0
-    Z = QQb(0); O = QQb(1)
+    field = get(loaded, :coefficient_field, nothing)
+    field = field === nothing ? QQBAR : field
+    Z = field(0); O = field(1)
     allowed(a, b, c, d, e, f) = Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)
     # unit-slot identities in matrix form (bounds force the unit-adjacent index to 1;
     # the surviving pair must be EQUAL for the associator to be the identity map):
@@ -898,6 +907,9 @@ function _verify_fusion_category_v2_loaded(
     pentagon_count = _observed_exact_operation(progress, "MATRIX_PENTAGON_COUNT") do
         _matrix_pentagon_equation_count(labels, Nv)
     end
+    field = get(loaded, :coefficient_field, nothing)
+    field === nothing || return _verify_matrix_equations(
+        loaded, field, nothing; progress=progress, pentagon_count=pentagon_count)
     if large || pentagon_count >= _MATRIX_COEFFICIENT_FIELD_MIN_PREDICATES || coefficient_home!==nothing
         image = _matrix_coefficient_image(FM; progress=progress,coefficient_home=coefficient_home)
         mapped = _transport_matrix_values(FM, image.values)
@@ -973,7 +985,9 @@ function _try_tensor_fusion(loaded; progress=nothing)
         advance_progress!(nprogress,key)
     end
     finish_progress!(nprogress)
-    Z, O = QQb(0), QQb(1)
+    field = get(loaded, :coefficient_field, nothing)
+    field = field === nothing ? QQBAR : field
+    Z, O = field(0), field(1)
     function entry(factor, key, index)
         _, u, n, f, _ = factor.data
         a,b,c,d,e,g = key
@@ -986,7 +1000,8 @@ function _try_tensor_fusion(loaded; progress=nothing)
     end
     coordinates = sum(length,values(FM);init=0)
     fprogress = start_progress(progress,"TENSOR_ASSOCIATOR_COORDINATES",()->coordinates)
-    products = Dict{Tuple{QQBarFieldElem,QQBarFieldElem},QQBarFieldElem}()
+    T = typeof(O)
+    products = Dict{Tuple{T,T},T}()
     for (base,block) in FM
         left = ntuple(k -> components[base[k]][1], 6)
         right = ntuple(k -> components[base[k]][2], 6)
@@ -1082,7 +1097,7 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
         "left index first, right index fastest","tensor convention")
     convention="J_ab^c: V_c -> V_a tensor V_b; stored left tree i = sum_j right tree j * F[i,j]"
     require(get(basis,"injection_convention",convention)==convention,"injection convention")
-    decoder = _ExactSpecValueDecoder()
+    decoder = ExactValueDecoder()
     multiplication=nothing; grades=Dict{String,Vector{Int}}(); ambient=nothing
     if haskey(data,"graded_associator")
         # scientific-ref:EGNO_graded_associator@tensor_categories_2015_example_2_3_8
@@ -1123,7 +1138,7 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
             all(plane isa AbstractVector && length(plane)==order &&
                 all(row isa AbstractVector && length(row)==order for row in plane) for plane in raw),
             "complete ambient associator")
-        ambient=[_decode_exact_spec_value!(decoder,raw[g][h][k])
+        ambient=[decode_exact_value!(decoder,raw[g][h][k])
             for g in 1:order,h in 1:order,k in 1:order]
         require(all(!iszero,ambient),"invertible ambient associator")
         require(all(ambient[neutral,g,h]==ambient[g,neutral,h]==ambient[g,h,neutral]==1
@@ -1139,7 +1154,7 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
                 all(r isa AbstractVector && length(r)==dims[c] for r in raw),"map shape")
             entries=Dict{Tuple{Int,Int},QQBarFieldElem}()
             for i in eachindex(raw), j in eachindex(raw[i])
-                v=_decode_exact_spec_value!(decoder,raw[i][j])
+                v=decode_exact_value!(decoder,raw[i][j])
                 iszero(v) && continue
                 if ambient!==nothing
                     require(multiplication[grades[a][div(i-1,dims[b])+1],grades[b][mod(i-1,dims[b])+1]]==grades[c][j],
@@ -1813,6 +1828,8 @@ function _verify_braided_after_fusion_v2_loaded(
         loaded; progress = nothing,
         coefficient_home::Union{Nothing,CoefficientFields.CoefficientHome}=nothing)
     labels, unit, Nd, FM, RM = loaded.data
+    field = get(loaded, :coefficient_field, nothing)
+    field === nothing || return _verify_matrix_hexagons(loaded, field; progress=progress)
     # F and R need one faithful coefficient field. In particular, a real F
     # field need not contain the braiding phases. Reuse the exact image check
     # used by the pentagon, then evaluate the same two hexagon contractions.

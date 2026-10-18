@@ -9,6 +9,7 @@ no source-parser, solver, category-verdict or database authority.
 
 import functools
 import math
+from copy import deepcopy
 from typing import Any
 
 import sympy
@@ -615,8 +616,11 @@ def _irreducible_literal_polynomial(coefficients):
         list(reversed(coefficients)), _X, domain=sympy.ZZ).is_irreducible)
 
 
-def validate_literal(value):
-    """Check canonical rational/indexed-root syntax without isolating roots.
+def validate_literal(value, *, generator=None):
+    """Check exact literal syntax without isolating roots.
+
+    For power coordinates the caller supplies an already validated generator
+    (LiteralDecoder validates it once for all entries of an operation).
 
     An irreducible polynomial over Q has exactly its degree many distinct
     complex roots. Its primitive positive-leading integer representative and
@@ -626,6 +630,16 @@ def validate_literal(value):
     """
     if not isinstance(value, dict):
         _reject("exact algebraic value is not an object")
+    if set(value) == {"coordinates"}:
+        if generator is None or "coeffs" not in generator:
+            _reject("power coordinates require an exact nonrational field generator")
+        coordinates = value["coordinates"]
+        if (type(coordinates) is not list or not coordinates or
+                len(coordinates) >= len(generator["coeffs"])):
+            _reject("power coordinates exceed the field degree or are empty")
+        for pair in coordinates:
+            validate_literal({"rat": pair})
+        return value
     if set(value) == {"rat"}:
         pair = value["rat"]
         if (
@@ -653,7 +667,14 @@ def validate_literal(value):
     return value
 
 
-def decode(value: dict[str, Any]) -> sympy.Expr:
+def decode(value: dict[str, Any], *, generator=None) -> sympy.Expr:
+    """Decode a literal; field coordinates use the supplied exact generator.
+
+    For repeated contextual reads use LiteralDecoder: it isolates the generator
+    once, not one root/minimal polynomial for every coefficient.
+    """
+    if generator is not None:
+        return LiteralDecoder(generator)(value)
     validate_literal(value)
     if "rat" in value:
         return sympy.Rational(*value["rat"])
@@ -665,6 +686,45 @@ def decode(value: dict[str, Any]) -> sympy.Expr:
     if serialize(selected) != value:
         _reject("exact algebraic value is not canonically indexed")
     return selected
+
+
+class LiteralDecoder:
+    """Operation-local exact reader, also usable for a selected subset of F/R.
+
+    A common generator is data, not a claim that a category is valid. Its
+    canonical irreducible polynomial and root index fix the embedding. Power
+    coordinates have ascending rational coefficients of degree below it;
+    trailing zeros are harmless. No conjugation closure is assumed.
+    """
+
+    def __init__(self, generator=None):
+        if generator is not None:
+            validate_literal(generator)
+            if "coeffs" not in generator:
+                _reject("coefficient_field must select a nonrational algebraic generator")
+        # Fix this operation's embedding before a caller can mutate its input.
+        self.generator = deepcopy(generator)
+        self.root = None
+        self.values = {}
+
+    def __call__(self, value):
+        validate_literal(value, generator=self.generator)
+        if "coordinates" not in value:
+            key = ("rat", tuple(value["rat"])) if "rat" in value else (
+                "root", tuple(value["coeffs"]), value["root_index"])
+        else:
+            key = ("coordinates", tuple(map(tuple, value["coordinates"])))
+        if key not in self.values:
+            if "coordinates" in value:
+                if self.root is None:
+                    self.root = decode(self.generator)
+                result = sympy.S.Zero
+                for pair in reversed(value["coordinates"]):
+                    result = result * self.root + sympy.Rational(*pair)
+                self.values[key] = sympy.expand(result)
+            else:
+                self.values[key] = decode(value)
+        return self.values[key]
 
 
 def _cyclotomic_field_root_index(field, value, polynomial):

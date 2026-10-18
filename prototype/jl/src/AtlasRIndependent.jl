@@ -10,13 +10,15 @@ module AtlasRIndependent
 
 include(joinpath(@__DIR__, "AtlasFIndependent.jl"))
 using .AtlasFIndependent
-import .AtlasFIndependent: _integer, _algnum
+import .AtlasFIndependent: _integer, SpecIO
+using .SpecIO: ExactValueDecoder, decode_exact_value!
 import Nemo
 
 const QQB = Nemo.QQBarField()
 
 
-function _load_r(document, labels, multiplicities)
+function _load_r(document, labels, multiplicities;
+        decoder=ExactValueDecoder(get(document, "coefficient_field", nothing)))
     Nv(a, b, c) = get(multiplicities, (a, b, c), 0)
     blocks = Dict{
         NTuple{3,String},
@@ -39,7 +41,7 @@ function _load_r(document, labels, multiplicities)
             Dict{NTuple{2,Int},Nemo.QQBarFieldElem}()
         end
         haskey(block, index) && error("duplicate logical R coordinate")
-        block[index] = _algnum(raw_value)
+        block[index] = decode_exact_value!(decoder, raw_value)
     end
     blocks
 end
@@ -48,9 +50,10 @@ end
 function verify(path; progress=nothing)
     # One input reconstruction feeds both complete independent predicates.
     # This is operation-local reuse, not a retained proof or validity cache.
-    document, loaded = try
-        parsed = AtlasFIndependent.JSON.parsefile(path)
-        parsed, AtlasFIndependent._load(parsed)
+    document, loaded, decoder = try
+        parsed = SpecIO.load_spec_document(path)
+        reader = ExactValueDecoder(get(parsed, "coefficient_field", nothing))
+        parsed, AtlasFIndependent._load(parsed; decoder=reader), reader
     catch failure
         return (
             :UNRESOLVED,
@@ -61,7 +64,7 @@ function verify(path; progress=nothing)
     f_result[1] == :PROVED || return f_result
     labels, _unit, multiplicities, _f_blocks = loaded
     r_blocks = try
-        _load_r(document, labels, multiplicities)
+        _load_r(document, labels, multiplicities; decoder=decoder)
     catch failure
         return (
             :UNRESOLVED,

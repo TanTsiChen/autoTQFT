@@ -12,11 +12,12 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import jsonschema
 
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
-from autotqft.evidence.category_contract import fusion_coefficients
+from autotqft.evidence.category_contract import iter_symbol_coordinates, same_fusion_coordinates
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SCALAR_SPEC
 
@@ -110,54 +111,19 @@ def matrix_transport(spec, *, include_r):
             n_rows.append([token[a], token[b], token[c], value])
     n_rows.sort()
 
-    f_table = {}
-    for key in sorted(spec["F"]):
-        parts = key.split("|")
-        if len(parts) != 6 or any(part not in token for part in parts):
-            raise IndependentScalarC6Rejected(
-                "independent C6 found a malformed scalar F key")
-        if unit in parts[:3]:
-            # Projection is legal only after the exact redundant value has
-            # been checked. Otherwise the independent kernel would prove its
-            # reconstructed strict-unit presentation instead of the supplied
-            # complete presentation.
-            a, b, c, d, e, f = parts
-            expected = (
-                int(e == b and f == d) if a == unit else
-                int(e == a and f == c) if b == unit else
-                int(e == d and f == b))
-            if spec["F"][key] != {"rat": [expected, 1]}:
-                raise IndependentScalarC6Rejected(
-                    "explicit strict-unit F coordinate is contradictory")
-            continue
-        transported = "|".join(
-            [token[part] for part in parts] + ["1", "1", "1", "1"])
-        if transported in f_table:
-            raise IndependentScalarC6Rejected(
-                "independent C6 transport repeats an F coordinate")
-        f_table[transported] = CI.copy_exact(spec["F"][key])
+    # The complete-input boundary checked the coordinate universe, not unit
+    # values. Check those at the shared projection owner before omitting them.
+    # Relabeling is injective; no extra full table or value conversion is needed.
+    def transport(table, width):
+        return {"|".join([token[part] for part in key.split("|")] + ["1"] * width):
+                CI.copy_exact(value) for key, value in iter_symbol_coordinates(spec, table)}
+    try:
+        f_table = transport("F", 4)
+        r_table = transport("R", 2) if include_r else {}
+    except jsonschema.ValidationError as exc:
+        raise IndependentScalarC6Rejected("independent C6 strict-unit projection failed") from exc
 
-    r_table = {}
-    if include_r:
-        for key in sorted(spec["R"]):
-            parts = key.split("|")
-            if len(parts) != 3 or any(part not in token for part in parts):
-                raise IndependentScalarC6Rejected(
-                    "independent C6 found a malformed scalar R key")
-            if unit in parts[:2]:
-                # The scalar strict-unit braiding block is the identity.
-                if spec["R"][key] != {"rat": [1, 1]}:
-                    raise IndependentScalarC6Rejected(
-                        "explicit strict-unit R coordinate is contradictory")
-                continue
-            transported = "|".join(
-                [token[part] for part in parts] + ["1", "1"])
-            if transported in r_table:
-                raise IndependentScalarC6Rejected(
-                    "independent C6 transport repeats an R coordinate")
-            r_table[transported] = CI.copy_exact(spec["R"][key])
-
-    return {
+    document = {
         "schema": "spec@v3",
         "indexing": "multiplicity@v2",
         "labels": [token[label] for label in labels],
@@ -168,6 +134,9 @@ def matrix_transport(spec, *, include_r):
         "unrecognised": [],
         "multiplicity_free": True,
     }
+    if "coefficient_field" in spec:
+        document["coefficient_field"] = CI.copy_exact(spec["coefficient_field"])
+    return document
 
 
 def build_input(source_id, fusion, braided):
@@ -209,10 +178,7 @@ def build_input(source_id, fusion, braided):
             raise IndependentScalarC6Rejected("independent C6 R source changed its F binding")
         document = matrix_transport(row["spec"], include_r=True)
         parent = f_documents[parent_id]
-        if (any(document[key] != parent[key] for key in (
-                "schema", "indexing", "labels", "unit", "F", "multiplicity_free", "unrecognised")) or
-                fusion_coefficients(document["labels"], document["N"]) !=
-                fusion_coefficients(parent["labels"], parent["N"])):
+        if not same_fusion_coordinates(document, parent):
             raise IndependentScalarC6Rejected(
                 "independent C6 R transport changed its exact F parent")
         r_ids.add(presentation_id)

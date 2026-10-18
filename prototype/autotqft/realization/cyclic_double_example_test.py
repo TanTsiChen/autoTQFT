@@ -22,6 +22,26 @@ COORDINATES_2 = {"0": (0, 0), "e1": (1, 0), "e2": (0, 1), "e12": (1, 1)}
 
 
 class CategoryRelationTest(unittest.TestCase):
+    def test_field_encoding_is_not_a_different_category_or_gauge(self):
+        for constructor, coordinates, order in ((V4,COORDINATES_2,2),(Z3,COORDINATES_3,3)):
+            spec = constructor.construct(constructor.build_parameter([0,0],1))["body"]["spec"]
+            compact = deepcopy(spec)
+            compact["coefficient_field"] = dict(coeffs=[1,1,1],root_order="real_imag_lex_exact@v1",root_index=2)
+            for table in ("F","R"):
+                for key,value in spec[table].items():
+                    coefficients = ([value["rat"],[0,1]] if "rat" in value else
+                                    [[0,1],[1,1]] if value["root_index"]==2 else [[-1,1],[-1,1]])
+                    compact[table][key] = {"coordinates": coefficients}
+            a = next(a for a in spec["labels"] if a != spec["unit"])
+            compact["R"]["|".join((spec["unit"],a,a))] = {"coordinates": [[1,1],[0,1]]}
+            compact["N"].append([spec["unit"],spec["unit"],a,0])
+            before = deepcopy(compact)
+            self.assertTrue(example.match_output(compact,coordinates,order))
+            self.assertEqual(compact,before)
+            if order==3:
+                compact["coefficient_field"]["root_index"] = 1
+                self.assertFalse(example.match_output(compact,coordinates,order))
+
     def test_complete_positive_relations_without_category_name_dispatch(self):
         for constructor, coordinates, order in ((V4, COORDINATES_2, 2), (Z3, COORDINATES_3, 3)):
             spec = constructor.construct(constructor.build_parameter([0, 0], 1))["body"]["spec"]

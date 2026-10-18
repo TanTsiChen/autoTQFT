@@ -1,5 +1,10 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+docs/reports/evidence/umtc-campaign-2026-10-18/cup_audit.py,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/field_intake_consumer.py,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/field_intake_probe.jl,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/retained_value_probe.jl,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/select_retained_values.py,claim-scoped
 harness/benchmarks/numerical/set-2/kagome_ring_input.py,claim-scoped
 harness/benchmarks/numerical/set-2/square_inputs.py,claim-scoped
 integrations/codex/inference_wait.py,live-core

@@ -25,7 +25,7 @@ def phase_values_24():
     return tuple((CI.canonical_json(EXACT.serialize(value)), value) for value in values)
 
 
-def scalar_field_values(values):
+def scalar_field_values(values, *, generator=None):
     """Select bounded alphabets in Q(zeta_16) or Q(sqrt(2),sqrt(3),i).
 
     The latter is Q(zeta_24): its quadratic square classes are +/-1, +/-2,
@@ -38,12 +38,13 @@ def scalar_field_values(values):
     Canonical decoding still checks every selected literal and root index.
     """
     decoded, domains = {}, {"sixteenth", "twentyfourth"}
+    reader = EXACT.LiteralDecoder(generator)
     for value in values:
         key = CI.canonical_json(value)
         if key in decoded:
             continue
         if set(value) != {"rat"}:
-            coefficients = value.get("coeffs", ())
+            coefficients = (generator or {}).get("coeffs", ()) if "coordinates" in value else value.get("coeffs", ())
             memberships = set()
             if len(coefficients) == 3:
                 c, b, a = coefficients
@@ -74,5 +75,5 @@ def scalar_field_values(values):
             domains &= memberships
             if not domains:
                 return None
-        decoded[key] = EXACT.decode(value)
+        decoded[key] = reader(value)
     return decoded

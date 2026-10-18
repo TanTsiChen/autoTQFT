@@ -104,6 +104,11 @@ def solve(model, initial, *, options, orthogonal_to=None, observer=None, stop_re
     TeNPy warns when a projected solve reaches nonnegative energy: its projected
     operator has zero directions. An explicit physical constant shift may be
     needed; this operation never silently shifts the Hamiltonian.
+    A reference is the supplied variational ray, not a certified eigenstate.
+    Orthogonality to an inaccurate reference can leave a stable constrained
+    minimum with a nonzero residual for the physical Hamiltonian. Refining a
+    reference and reusing the candidate as initialization is an explicit caller
+    choice; native targeting does not establish the next spectral index.
 
     This computes one variational ray, possibly with those explicit constraints.
     Native sweep stability alone does not establish the ground energy,

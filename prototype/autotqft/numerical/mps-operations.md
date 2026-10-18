@@ -86,6 +86,42 @@ Preparation normalizes the tensor representation and retains the same physical
 ray; native `state.norm` metadata is unchanged. It modifies the in-memory object,
 not its file; use a native copy when the caller also needs the original representation.
 
+### Candidate spaces and excited-state searches
+
+`mps.solve(..., orthogonal_to=references)` uses TeNPy's native projected search.
+The references are the actual supplied rays. A stable constrained minimum can
+be orthogonal to an inaccurate reference yet have a substantial physical
+Hamiltonian residual. Refining the reference and then reusing the candidate
+as initialization is available without a new search API. Independent seeds,
+native mixer settings and physically motivated candidate transformations are
+other choices when the observations justify them; none establishes coverage
+by itself. A useful transformed ray need not come from a symmetry, but its
+energy must be measured with the same physical Hamiltonian.
+
+Keep candidate dependence, state accuracy and low-energy coverage distinct.
+Use native overlaps for the Gram matrix and native `MPOEnvironment` for cross
+energies with the complete operator explicitly represented
+(`model.H_MPO.explicit_plus_hc=False`, as returned by `hamiltonian.mpo`).
+TeNPy's implicit Hermitian-conjugate shortcut is for expectations, not arbitrary
+cross matrix elements. Its `full_contraction` **omits** stored MPS norms,
+whereas `MPS.overlap` includes them:
+
+```python
+from tenpy.networks.mpo import MPOEnvironment
+
+Gij = bra.overlap(ket)
+Hij = (bra.norm.conjugate() * ket.norm
+       * MPOEnvironment(bra, model.H_MPO, ket).full_contraction(0))
+```
+
+For independent columns, `scipy.linalg.eigh(H, G)` gives Ritz values in that
+span; dependent columns require selecting independent directions first. These
+are variational values, not certified spectral indices or a physical gap.
+Residual/variance evidence and changes under useful refinement help separate
+an inaccurate ray from a missing low direction. Use small complete ED when
+qualifying a search or constructed measurement. No fixed manifold rank,
+mandatory variance calculation or universal physical threshold is implied.
+
 ## Regional entropy and rearrangement
 
 `mps.entropy(psi, basis, region=...)` returns one `entropy_nats` and the actual

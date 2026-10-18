@@ -1242,6 +1242,15 @@ separates scientific planning, a small execution tool and solver processes.
 Long numerical jobs require compute-side ownership
 independent of agent sessions, control connections and inference services;
 prefer an adapter to an existing execution backend over a second scheduler.
+Remote theory, numerical and full-chain commands share
+[`execution.pbs`](../prototype/autotqft/execution/PBS.md), independent of these
+scientific methods and of DSH. Each caller's execution policy supplies resource
+and placement requirements; the adapter neither classifies scientific roles nor
+owns their policies. Native PBS owns queueing and allocation. Full-chain
+maintains this shared implementation and the single operator-owned local
+cluster configuration authority used by all callers. Private site
+settings are not another lane implementation, and host adapters must not add
+their own scheduling or task-state authority.
 `numerical_execution` owns the local tmux driver, shared CPU/memory admission,
 one job's fixed stages, observations, controls and complete output collection.
 It has no cross-job queue or inference service. A deferred request stays

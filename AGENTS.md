@@ -377,6 +377,13 @@ watcher state, caches, and checkpoints have no standalone scientific authority.
 
 ## Environment
 
+Theory, lattice/full-chain and numerical callers share the
+[PBS submission owner](prototype/autotqft/execution/PBS.md#project-wide-submission-boundary).
+Keep site configuration and allocation/recovery semantics common; separate
+scientific environments and host grants do not justify domain-specific cluster
+managers. An idle observation is not atomic admission. Qualify concurrency at
+the shared scheduler boundary without adding a second scheduler in the project.
+
 Follow [Install and operate](docs/INSTALL_AND_OPERATE.md). Typical setup:
 
 ```sh
@@ -554,10 +561,25 @@ Completed retained results and databases are outside attempt-resume policy.
 
 ### Concurrency
 
-Admit concurrent heavy tasks only with independent checkouts/write roots,
-measured CPU and memory headroom, distinct scientific purposes, and a chosen
-natural yield point if pressure rises. Do not start work merely because cores
-appear idle.
+Theory, numerical and full-chain callers share the same cluster submission,
+observation and job-control implementation in `autotqft.execution.pbs`. Execution
+policies supply ordinary resource and placement requirements; do not implement
+role-specific schedulers or make the shared executor classify scientific tasks.
+Keep policy and site configuration separate from mathematical/solver code.
+Full-chain maintains the common cluster implementation and one operator-owned
+local configuration authority shared by all three sides, not editable copies
+per lane/worktree. Scientific owners define their policies and qualify callers.
+The [theory execution policy](docs/INSTALL_AND_OPERATE.md#theory-environment-setup)
+does not impose its sharing exceptions on numerical or full-chain work.
+
+Concurrent work needs independent output roots, distinct scientific purposes
+and aggregate resource headroom under the selected execution policy. Distinguish
+estimated demand, admission reservations, physical occupancy and enforcement.
+Suitable immutable source and environments may be shared read-only; a separate
+checkout per job is unnecessary. Native PBS owns queueing and allocation, not
+an owner approval queue or a second project scheduler. Whole-host admission is
+per physical host, not a restriction of the entire project to one host. Resource
+estimates, exhaustion and unavailable observations are not scientific rejection.
 
 ## Delegation
 

@@ -924,7 +924,7 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
     for i in range(length):
         w = mpo.get_W(i)
         extra = (2*w.get_leg('wL').ind_len+2*w.get_leg('wR').ind_len+4)*layout['dimensions'][i]**2
-        centered.append((w.size+extra)*np.dtype(mpo.dtype).itemsize)
+        centered.append(int((w.size+extra)*np.dtype(mpo.dtype).itemsize))
     env = [environment(i) for i in range(length+1)]
     updates = [_environment_workspace(env[i],env[i+1],site_bytes[i],
                middle(i,i),middle(i,i+1),centered[i]) for i in range(length)]

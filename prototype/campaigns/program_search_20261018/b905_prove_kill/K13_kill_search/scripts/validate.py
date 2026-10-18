@@ -1,0 +1,160 @@
+"""Final integrity checks and independent small-space arithmetic audit."""
+from pathlib import Path
+import ast
+import csv
+import hashlib
+import json
+import os
+import random
+from algebra import affine_solve,quadratic_index,span,parity
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def independent_subspaces(n):
+    current={frozenset([0])};allspaces=set(current)
+    while current:
+        new=set()
+        for V in current:
+            for x in range(1,1<<n):
+                if x in V:continue
+                W=V|frozenset(v^x for v in V)
+                if W not in allspaces:new.add(W)
+        allspaces|=new;current=new
+    return allspaces
+
+
+def arithmetic_checks():
+    rng=random.Random(13090513);affine=0;quadratic=0
+    for n in range(1,9):
+        for _ in range(40):
+            eq=[(rng.randrange(1<<n),rng.randrange(2)) for _ in range(rng.randrange(1,n+5))]
+            actual=[x for x in range(1<<n) if all(parity(a&x)==b for a,b in eq)]
+            sol=affine_solve(eq,n,certificate=True)
+            assert sol['consistent']==bool(actual)
+            if actual:assert set(actual)=={sol['particular']^x for x in span(sol['kernel'])}
+            else:
+                a=b=0
+                for i in sol['contradiction_rows']:a^=eq[i][0];b^=eq[i][1]
+                assert a==0 and b==1
+            affine+=1
+    for n in range(1,6):
+        spaces=independent_subspaces(n)
+        for _ in range(40):
+            G=[[0]*n for _ in range(n)]
+            for i in range(n):
+                G[i][i]=2*rng.randrange(2)
+                for j in range(i):G[i][j]=G[j][i]=rng.randrange(2)
+            def q(x):
+                v=[(x>>i)&1 for i in range(n)]
+                return sum(v[i]*G[i][j]*v[j] for i in range(n) for j in range(n))//2%2
+            zeros={x for x in range(1<<n) if q(x)==0}
+            best=max(len(V).bit_length()-1 for V in spaces if V<=zeros)
+            assert best==quadratic_index(G)['witt_index']
+            quadratic+=1
+    return {'affine_systems_exhaustively_compared':affine,
+            'quadratic_spaces_compared_with_all_subspaces':quadratic}
+
+
+def main():
+    assert Path(os.environ.get('CONDA_PREFIX','')).name=='instrMCPdev'
+    arithmetic=arithmetic_checks()
+    scripts=sorted((ROOT/'scripts').glob('*.py'))
+    for path in scripts:ast.parse(path.read_text(),filename=str(path))
+    manifest=json.loads((ROOT/'results/sources/manifest.json').read_text())
+    for rec in manifest:
+        data=(ROOT/'results/sources'/rec['file']).read_bytes()
+        assert len(data)==rec['bytes'] and hashlib.sha256(data).hexdigest()==rec['sha256']
+    witnesses=json.loads((ROOT/'results/witness_verification.json').read_text())
+    assert len(witnesses)==5 and all(x['status']=='PASS' for x in witnesses)
+    assert next(x for x in witnesses if x.get('file')=='D4D8_c40_d10_witness.json')['all_elements_checked']==2**25
+    graph=json.loads((ROOT/'results/graph_glue.json').read_text())
+    assert len(graph)==8
+    refined=json.loads((ROOT/'results/refined_verification.json').read_text())
+    assert refined['status']=='PASS' and refined['cases']==14
+    for c in [32,40]:
+        records=json.loads((ROOT/'results'/f'refined_glue_c{c}.json').read_text())['records']
+        ds={x['glue']['d'] for x in graph if x['n']==c}|{x['d'] for x in records}
+        assert ds==set(range(6,17))
+        assert all(x['phase_system']['section_quotient_dimension']==0 for x in records)
+    code=json.loads((ROOT/'results/code_search.json').read_text())
+    root=json.loads((ROOT/'results/root_phase_search.json').read_text())
+    assert code['image_trials']==2414 and code['excluded']==1207
+    assert root['systems']==1207 and root['excluded']==1095 and root['unresolved']==112
+    resolved=json.loads((ROOT/'results/resolved_c32.json').read_text())
+    assert resolved['excluded']==112 and resolved['unresolved']==0
+    assert {r['record'] for r in resolved['records']}=={r['record'] for r in root['records'] if not r['excluded']}
+    with (ROOT/'results/resolved_c32_index.csv').open() as stream:
+        index=list(csv.DictReader(stream))
+    assert len(index)==112 and all(r['status']=='excluded' for r in index)
+    assert {int(r['original_record_zero_based']) for r in index}=={r['record'] for r in resolved['records']}
+    assert (ROOT/'results/resolved_c32_table.tex').read_text().count('&excluded')==112
+    continuation=json.loads((ROOT/'results/continuation_verification.json').read_text())
+    assert continuation['status']=='PASS' and continuation['graphs']['graphs']==31
+    assert continuation['c32']['images']==112 and continuation['codes48']['image_trials']==40
+    assert continuation['c48_witness']['all_elements_certified']==2**30
+    assert continuation['graph_permutations']['excluded']==10
+    assert continuation['nonlattice48']['canonical_phase_variables']==465
+    for name,digest in continuation['artifact_sha256'].items():
+        assert hashlib.sha256((ROOT/'results'/name).read_bytes()).hexdigest()==digest, name
+    nonlattice=json.loads((ROOT/'results/nonlattice48.json').read_text())
+    # The original handoff remains immutable; current route status is below.
+    assert sum(r['status']=='unresolved' for r in nonlattice['records'])==2
+    followup_path=ROOT/'results/orbifold_followup.json'
+    followup=json.loads(followup_path.read_text())
+    followup_verification=json.loads((ROOT/'results/orbifold_followup_verification.json').read_text())
+    assert followup_verification['status']=='PASS'
+    assert followup_verification['artifact_sha256']==hashlib.sha256(followup_path.read_bytes()).hexdigest()
+    assert followup['swap']['maximal_anomaly_free_rank']==16
+    assert followup['mixed']['excluded_classes']==8 and followup['mixed']['unresolved_classes']==15
+    assert followup['unresolved_route_families']==1
+    assert followup_verification['d24_witness']['elements_certified']==32768
+    orbifold_sources=json.loads((ROOT/'results/sources/orbifold/manifest.json').read_text())
+    for rec in orbifold_sources:
+        if 'file' not in rec:continue
+        data=(ROOT/rec['file']).read_bytes()
+        assert len(data)==rec['bytes'] and hashlib.sha256(data).hexdigest()==rec['sha256']
+    extra_sources=json.loads((ROOT/'results/sources/continuation_manifest.json').read_text())
+    for rec in extra_sources:
+        data=(ROOT/'results/sources'/rec['file']).read_bytes()
+        assert len(data)==rec['bytes'] and hashlib.sha256(data).hexdigest()==rec['sha256']
+    neighbors=json.loads((ROOT/'results/neighbor_trials.json').read_text())
+    assert neighbors['trials']==neighbors['excluded']==48 and neighbors['unresolved']==0
+    z4=json.loads((ROOT/'results/z4_frames.json').read_text())
+    assert z4['Z4_codes']==102 and z4['extremal_lattice_models']==22
+    ternary=json.loads((ROOT/'results/ternary_frames.json').read_text())
+    assert ternary['models']==66 and all(x['excluded'] for x in ternary['records'])
+    tower=json.loads((ROOT/'results/bw_tower.json').read_text())
+    assert [(x['c'],x['rank']) for x in tower]==[(32,20),(128,68),(512,260)]
+    status=(ROOT/'final_message.md').read_text()
+    assert status.splitlines()[0]=='STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,128:80,512:320; unresolved=1'
+    assert len(status)<2500 and status.count('STATUS:')==1
+    report=(ROOT/'K13_REPORT.tex').read_text()
+    assert report.count('\\begin{document}')==report.count('\\end{document}')==1
+    assert not any(x in report for x in ['investigation in progress','TODO','TBD'])
+    depth=0
+    for i,x in enumerate(report):
+        if i and report[i-1]=='\\':continue
+        if x=='{':depth+=1
+        if x=='}':depth-=1
+        assert depth>=0
+    assert depth==0
+    input_hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT/'inputs').iterdir()) if p.is_file()}
+    artifact_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
+                     for p in sorted((ROOT/'results').glob('*.json')) if p.name!='final_validation.json'}
+    delivery_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in scripts+[ROOT/'K13_REPORT.tex',ROOT/'USAGE.txt',ROOT/'TODO.md',ROOT/'final_message.md']}
+    out={'status':'PASS','environment':os.environ['CONDA_PREFIX'],'arithmetic_audit':arithmetic,
+         'script_syntax_files':len(scripts),'source_files_verified':len(manifest)+len(extra_sources)+sum('file' in r for r in orbifold_sources),
+         'original_full_image_glue_cases':22,'code_images_excluded':2414,'code_images_unresolved':0,
+         'c48_code_images_excluded':40,'graph_models':31,'unresolved_orbifold_route_families':1,
+         'swap_maximal_anomaly_free_rank':16,'mixed_orbifold_classes':23,
+         'mixed_orbifold_classes_excluded':8,'mixed_orbifold_classes_unresolved':15,
+         'additional_neighbors_excluded':48,'final_message_characters':len(status),
+         'input_sha256':input_hashes,'artifact_sha256':artifact_hashes,'delivery_sha256':delivery_hashes,
+         'scope':'PASS validates the recorded constructions, checks and delivery; B905 remains unproved and unrefuted.'}
+    (ROOT/'results/final_validation.json').write_text(json.dumps(out,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in out.items() if not k.endswith('sha256')},indent=2))
+
+
+if __name__=='__main__':main()

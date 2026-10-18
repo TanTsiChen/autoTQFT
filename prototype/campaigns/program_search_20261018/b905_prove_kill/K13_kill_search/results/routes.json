@@ -1,0 +1,943 @@
+{
+  "count_relaxations": [
+    {
+      "c": 32,
+      "d": 6,
+      "primal": [
+        6,
+        3,
+        8,
+        3,
+        13
+      ],
+      "lhs": [
+        -1,
+        -1,
+        12,
+        16,
+        18,
+        13,
+        8,
+        21,
+        14,
+        -16
+      ],
+      "rhs": [
+        0,
+        0,
+        12,
+        16,
+        32,
+        15,
+        11,
+        21,
+        22,
+        18
+      ],
+      "exact_LP_and_ILP_optimum": 21,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 6,
+      "primal": [
+        12,
+        0,
+        12,
+        6,
+        14
+      ],
+      "lhs": [
+        0,
+        0,
+        12,
+        20,
+        12,
+        14
+      ],
+      "rhs": [
+        0,
+        0,
+        12,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 26,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 7,
+      "primal": [
+        14,
+        0,
+        12,
+        6,
+        10
+      ],
+      "lhs": [
+        -2,
+        0,
+        14,
+        16,
+        14,
+        10,
+        12,
+        22,
+        26,
+        -40
+      ],
+      "rhs": [
+        0,
+        0,
+        14,
+        16,
+        32,
+        15,
+        13,
+        22,
+        26,
+        21
+      ],
+      "exact_LP_and_ILP_optimum": 22,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 7,
+      "primal": [
+        14,
+        0,
+        14,
+        7,
+        13
+      ],
+      "lhs": [
+        0,
+        0,
+        14,
+        20,
+        14,
+        13
+      ],
+      "rhs": [
+        0,
+        0,
+        14,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 27,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 8,
+      "primal": [
+        16,
+        0,
+        14,
+        7,
+        9
+      ],
+      "lhs": [
+        -2,
+        0,
+        16,
+        16,
+        16,
+        9,
+        14,
+        23,
+        30,
+        -36
+      ],
+      "rhs": [
+        0,
+        0,
+        16,
+        16,
+        32,
+        15,
+        15,
+        23,
+        30,
+        24
+      ],
+      "exact_LP_and_ILP_optimum": 23,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 8,
+      "primal": [
+        16,
+        0,
+        16,
+        8,
+        12
+      ],
+      "lhs": [
+        0,
+        0,
+        16,
+        20,
+        16,
+        12
+      ],
+      "rhs": [
+        0,
+        0,
+        16,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 28,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 9,
+      "primal": [
+        18,
+        0,
+        16,
+        8,
+        8
+      ],
+      "lhs": [
+        -2,
+        0,
+        18,
+        16,
+        18,
+        8,
+        16,
+        24,
+        34,
+        -32
+      ],
+      "rhs": [
+        0,
+        0,
+        18,
+        16,
+        32,
+        15,
+        17,
+        24,
+        34,
+        27
+      ],
+      "exact_LP_and_ILP_optimum": 24,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 9,
+      "primal": [
+        18,
+        0,
+        18,
+        9,
+        11
+      ],
+      "lhs": [
+        0,
+        0,
+        18,
+        20,
+        18,
+        11
+      ],
+      "rhs": [
+        0,
+        0,
+        18,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 29,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 10,
+      "primal": [
+        20,
+        0,
+        18,
+        9,
+        7
+      ],
+      "lhs": [
+        -2,
+        0,
+        20,
+        16,
+        20,
+        7,
+        18,
+        25,
+        38,
+        -28
+      ],
+      "rhs": [
+        0,
+        0,
+        20,
+        16,
+        32,
+        15,
+        19,
+        25,
+        38,
+        30
+      ],
+      "exact_LP_and_ILP_optimum": 25,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 10,
+      "primal": [
+        20,
+        0,
+        20,
+        10,
+        10
+      ],
+      "lhs": [
+        0,
+        0,
+        20,
+        20,
+        20,
+        10
+      ],
+      "rhs": [
+        0,
+        0,
+        20,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 30,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 11,
+      "primal": [
+        22,
+        0,
+        20,
+        10,
+        6
+      ],
+      "lhs": [
+        -2,
+        0,
+        22,
+        16,
+        22,
+        6,
+        20,
+        26,
+        42,
+        -24
+      ],
+      "rhs": [
+        0,
+        0,
+        22,
+        16,
+        32,
+        15,
+        21,
+        26,
+        42,
+        33
+      ],
+      "exact_LP_and_ILP_optimum": 26,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 11,
+      "primal": [
+        22,
+        0,
+        22,
+        11,
+        9
+      ],
+      "lhs": [
+        0,
+        0,
+        22,
+        20,
+        22,
+        9
+      ],
+      "rhs": [
+        0,
+        0,
+        22,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 31,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 12,
+      "primal": [
+        24,
+        0,
+        22,
+        11,
+        5
+      ],
+      "lhs": [
+        -2,
+        0,
+        24,
+        16,
+        24,
+        5,
+        22,
+        27,
+        46,
+        -20
+      ],
+      "rhs": [
+        0,
+        0,
+        24,
+        16,
+        32,
+        15,
+        23,
+        27,
+        46,
+        36
+      ],
+      "exact_LP_and_ILP_optimum": 27,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 12,
+      "primal": [
+        24,
+        0,
+        24,
+        12,
+        8
+      ],
+      "lhs": [
+        0,
+        0,
+        24,
+        20,
+        24,
+        8
+      ],
+      "rhs": [
+        0,
+        0,
+        24,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 32,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 13,
+      "primal": [
+        26,
+        0,
+        24,
+        12,
+        4
+      ],
+      "lhs": [
+        -2,
+        0,
+        26,
+        16,
+        26,
+        4,
+        24,
+        28,
+        50,
+        -16
+      ],
+      "rhs": [
+        0,
+        0,
+        26,
+        16,
+        32,
+        15,
+        25,
+        28,
+        50,
+        39
+      ],
+      "exact_LP_and_ILP_optimum": 28,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 13,
+      "primal": [
+        26,
+        0,
+        26,
+        13,
+        7
+      ],
+      "lhs": [
+        0,
+        0,
+        26,
+        20,
+        26,
+        7
+      ],
+      "rhs": [
+        0,
+        0,
+        26,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 33,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 14,
+      "primal": [
+        28,
+        0,
+        26,
+        13,
+        3
+      ],
+      "lhs": [
+        -2,
+        0,
+        28,
+        16,
+        28,
+        3,
+        26,
+        29,
+        54,
+        -12
+      ],
+      "rhs": [
+        0,
+        0,
+        28,
+        16,
+        32,
+        15,
+        27,
+        29,
+        54,
+        42
+      ],
+      "exact_LP_and_ILP_optimum": 29,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 14,
+      "primal": [
+        28,
+        0,
+        28,
+        14,
+        6
+      ],
+      "lhs": [
+        0,
+        0,
+        28,
+        20,
+        28,
+        6
+      ],
+      "rhs": [
+        0,
+        0,
+        28,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 34,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 15,
+      "primal": [
+        30,
+        0,
+        28,
+        14,
+        2
+      ],
+      "lhs": [
+        -2,
+        0,
+        30,
+        16,
+        30,
+        2,
+        28,
+        30,
+        58,
+        -8
+      ],
+      "rhs": [
+        0,
+        0,
+        30,
+        16,
+        32,
+        15,
+        29,
+        30,
+        58,
+        45
+      ],
+      "exact_LP_and_ILP_optimum": 30,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 15,
+      "primal": [
+        30,
+        0,
+        30,
+        15,
+        5
+      ],
+      "lhs": [
+        0,
+        0,
+        30,
+        20,
+        30,
+        5
+      ],
+      "rhs": [
+        0,
+        0,
+        30,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 35,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    },
+    {
+      "c": 32,
+      "d": 16,
+      "primal": [
+        32,
+        0,
+        30,
+        15,
+        1
+      ],
+      "lhs": [
+        -2,
+        0,
+        32,
+        16,
+        32,
+        1,
+        30,
+        31,
+        62,
+        -4
+      ],
+      "rhs": [
+        0,
+        0,
+        32,
+        16,
+        32,
+        15,
+        31,
+        31,
+        62,
+        48
+      ],
+      "exact_LP_and_ILP_optimum": 31,
+      "dual": "Weight 1 on the inherited valid rank cut b+k <= 15+d; zero on other rows",
+      "scope": "K11 count relaxation with H_B=0 and no unimodular character components; not a full action"
+    },
+    {
+      "c": 40,
+      "d": 16,
+      "primal": [
+        32,
+        0,
+        32,
+        16,
+        4
+      ],
+      "lhs": [
+        0,
+        0,
+        32,
+        20,
+        32,
+        4
+      ],
+      "rhs": [
+        0,
+        0,
+        32,
+        20,
+        40,
+        19
+      ],
+      "exact_LP_and_ILP_optimum": 36,
+      "dual": [
+        "1/2",
+        "1/2",
+        "1/2",
+        "1",
+        "0",
+        "0"
+      ],
+      "scope": "Basic six-constraint count relaxation only; the c=32 strict cut is not transferred to c=40"
+    }
+  ],
+  "orbifold": {
+    "formula": "a(x,t)=t*f(x), deg(f)<=2; lift(x)^2=dual^f(x), commutator=polar(f)",
+    "assumptions": "Original E and z are type zero, commute, z lies outside E, and the regular orbifold/duality hypotheses of K7 hold",
+    "conclusion": "The full dual extension E by C2 can be elementary and anomaly-free only when E x <z> was already anomaly-free",
+    "enumeration": [
+      {
+        "r": 1,
+        "quadratic_cross_anomalies": 2,
+        "elementary_dual_extensions": 1,
+        "all_nonzero_cross_anomalies_obstruct": true,
+        "truth_table_sha256": "b40711a88c7039756fb8a73827eabe2c0fe5a0346ca7e0a104adc0fc764f528d"
+      },
+      {
+        "r": 2,
+        "quadratic_cross_anomalies": 8,
+        "elementary_dual_extensions": 1,
+        "all_nonzero_cross_anomalies_obstruct": true,
+        "truth_table_sha256": "78e2ba1c41262d40945b1f14f96a013212cd92ea781fb5817b1ab3033dd28fdf"
+      },
+      {
+        "r": 3,
+        "quadratic_cross_anomalies": 64,
+        "elementary_dual_extensions": 1,
+        "all_nonzero_cross_anomalies_obstruct": true,
+        "truth_table_sha256": "1766eacbbf0804faa238b4abc11c80182b24623c0aacab0e048e999ec8c460dd"
+      },
+      {
+        "r": 4,
+        "quadratic_cross_anomalies": 1024,
+        "elementary_dual_extensions": 1,
+        "all_nonzero_cross_anomalies_obstruct": true,
+        "truth_table_sha256": "77b7c2d9010ae6b3a8edb27f5b15b78ad9bbbbc542ea9a3832faa662ca3a99c1"
+      },
+      {
+        "r": 5,
+        "quadratic_cross_anomalies": 32768,
+        "elementary_dual_extensions": 1,
+        "all_nonzero_cross_anomalies_obstruct": true,
+        "truth_table_sha256": "d4da216251278732f2af8029d297b259cd3ac02c866e943135262d629c43deb8"
+      }
+    ],
+    "unsearched": "Additional automorphisms after gauging; arbitrary Z4-code VOAs and Z3-frame VOAs"
+  },
+  "asymptotics": {
+    "rows": [
+      {
+        "m": 3,
+        "c": 8,
+        "product_rank": 5,
+        "product_gap": 0,
+        "BW_torus_plus_negation_rank": 5,
+        "BW_full_group_order_rank_upper": null,
+        "BW_order_bound_excludes_violation": null
+      },
+      {
+        "m": 5,
+        "c": 32,
+        "product_rank": 20,
+        "product_gap": 0,
+        "BW_torus_plus_negation_rank": 17,
+        "BW_full_group_order_rank_upper": 47,
+        "BW_order_bound_excludes_violation": false
+      },
+      {
+        "m": 7,
+        "c": 128,
+        "product_rank": 80,
+        "product_gap": 0,
+        "BW_torus_plus_negation_rank": 65,
+        "BW_full_group_order_rank_upper": 121,
+        "BW_order_bound_excludes_violation": false
+      },
+      {
+        "m": 9,
+        "c": 512,
+        "product_rank": 320,
+        "product_gap": 0,
+        "BW_torus_plus_negation_rank": 257,
+        "BW_full_group_order_rank_upper": 347,
+        "BW_order_bound_excludes_violation": false
+      },
+      {
+        "m": 11,
+        "c": 2048,
+        "product_rank": 1280,
+        "product_gap": 0,
+        "BW_torus_plus_negation_rank": 1025,
+        "BW_full_group_order_rank_upper": 1157,
+        "BW_order_bound_excludes_violation": true
+      },
+      {
+        "m": 13,
+        "c": 8192,
+        "product_rank": 5120,
+        "product_gap": 0,
+        "BW_torus_plus_negation_rank": 4097,
+        "BW_full_group_order_rank_upper": 4279,
+        "BW_order_bound_excludes_violation": true
+      },
+      {
+        "m": 15,
+        "c": 32768,
+        "product_rank": 20480,
+        "product_gap": 0,
+        "BW_torus_plus_negation_rank": 16385,
+        "BW_full_group_order_rank_upper": 16625,
+        "BW_order_bound_excludes_violation": true
+      }
+    ],
+    "limit": "r_2^0(V_BW_(2^m))/2^m -> 1/2 for odd m",
+    "dependency": "K2 full isometry group 2_+^(1+2m).Omega^+(2m,2), rootlessness for m>=5",
+    "even_m_warning": "Even-m Barnes-Wall lattices are not unimodular; no inherited symmetry group on an overlattice is assumed",
+    "open": "All-phase images outside the tested subgroups for m=5,7,9; general 2-adic overlattice towers"
+  }
+}

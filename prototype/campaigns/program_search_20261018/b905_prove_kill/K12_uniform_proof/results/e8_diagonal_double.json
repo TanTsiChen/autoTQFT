@@ -1,0 +1,8373 @@
+{
+  "b905_equality": true,
+  "basis": [
+    [
+      "1/2",
+      "1/2",
+      "1/2",
+      "1/2",
+      "1/2",
+      "1/2",
+      "1/2",
+      "1/2"
+    ],
+    [
+      "0",
+      "1",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "1",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "1",
+      "-1",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "-1",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "-1",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "-1"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "1"
+    ]
+  ],
+  "central_charge": 16,
+  "elements": [
+    {
+      "fixed_lattice_method_rho": "0",
+      "fixed_rank": 16,
+      "permutation_method_rho": "0",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 0
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 0
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 0
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 0
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 1
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 1
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 1
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 1
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 2
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 2
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 2
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 2
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 3
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 3
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 3
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 3
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 4
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 4
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 4
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 4
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 5
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 5
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 5
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 5
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 6
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 6
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 6
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 6
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 7
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 7
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 7
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 7
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 8
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 8
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 8
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 8
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 9
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 9
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 9
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 9
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 10
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 10
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 10
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 10
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 11
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 11
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 11
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 11
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 12
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 12
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 12
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 12
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 13
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 13
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 13
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 13
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 14
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 14
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 14
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 14
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 15
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 15
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 15
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 15
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 16
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 16
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 16
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 16
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 17
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 17
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 17
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 17
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 18
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 18
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 18
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 18
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 19
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 19
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 19
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 19
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 20
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 20
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 20
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 20
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 21
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 21
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 21
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 21
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 22
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 22
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 22
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 22
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 23
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 23
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 23
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 23
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 24
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 24
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 24
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 24
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 25
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 25
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 25
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 25
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 26
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 26
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 26
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 26
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 27
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 27
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 27
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 27
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 28
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 28
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 28
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 28
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 29
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 29
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 29
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 29
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 30
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 30
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 30
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 30
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 31
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 31
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 31
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 31
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 32
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 32
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 32
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 32
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 33
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 33
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 33
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 33
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 34
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 34
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 34
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 34
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 35
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 35
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 35
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 35
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 36
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 36
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 36
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 36
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 37
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 37
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 37
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 37
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 38
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 38
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 38
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 38
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 39
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 39
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 39
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 39
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 40
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 40
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 40
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 40
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 41
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 41
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 41
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 41
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 42
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 42
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 42
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 42
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 43
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 43
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 43
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 43
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 44
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 44
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 44
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 44
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 45
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 45
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 45
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 45
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 46
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 46
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 46
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 46
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 47
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 47
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 47
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 47
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 48
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 48
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 48
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 48
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 49
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 49
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 49
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 49
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 50
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 50
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 50
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 50
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 51
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 51
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 51
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 51
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 52
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 52
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 52
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 52
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 53
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 53
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 53
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 53
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 54
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 54
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 54
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 54
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 55
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 55
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 55
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 55
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 56
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 56
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 56
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 56
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 57
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 57
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 57
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 57
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 58
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 58
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 58
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 58
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 59
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 59
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 59
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 59
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 60
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 60
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 60
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 60
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 61
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 61
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 61
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 61
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 62
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 62
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 62
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 62
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 63
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 63
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 63
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 63
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 64
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 64
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 64
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 64
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 65
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 65
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 65
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 65
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 66
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 66
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 66
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 66
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 67
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 67
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 67
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 67
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 68
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 68
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 68
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 68
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 69
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 69
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 69
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 69
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 70
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 70
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 70
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 70
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 71
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 71
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 71
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 71
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 72
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 72
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 72
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 72
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 73
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 73
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 73
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 73
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 74
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 74
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 74
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 74
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 75
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 75
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 75
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 75
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 76
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 76
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 76
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 76
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 77
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 77
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 77
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 77
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 78
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 78
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 78
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 78
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 79
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 79
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 79
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 79
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 80
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 80
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 80
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 80
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 81
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 81
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 81
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 81
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 82
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 82
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 82
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 82
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 83
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 83
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 83
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 83
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 84
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 84
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 84
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 84
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 85
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 85
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 85
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 85
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 86
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 86
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 86
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 86
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 87
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 87
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 87
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 87
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 88
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 88
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 88
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 88
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 89
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 89
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 89
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 89
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 90
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 90
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 90
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 90
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 91
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 91
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 91
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 91
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 92
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 92
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 92
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 92
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 93
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 93
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 93
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 93
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 94
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 94
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 94
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 94
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 95
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 95
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 95
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 95
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 96
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 96
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 96
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 96
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 97
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 97
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 97
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 97
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 98
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 98
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 98
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 98
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 99
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 99
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 99
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 99
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 100
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 100
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 100
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 100
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 101
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 101
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 101
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 101
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 102
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 102
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 102
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 102
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 103
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 103
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 103
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 103
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 104
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 104
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 104
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 104
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 105
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 105
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 105
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 105
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 106
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 106
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 106
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 106
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 107
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 107
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 107
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 107
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 108
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 108
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 108
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 108
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 109
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 109
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 109
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 109
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 110
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 110
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 110
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 110
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 111
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 111
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 111
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 111
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 112
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 112
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 112
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 112
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 113
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 113
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 113
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 113
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 114
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 114
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 114
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 114
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 115
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 115
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 115
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 115
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 116
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 116
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 116
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 116
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 117
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 117
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 117
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 117
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 118
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 118
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 118
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 118
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 119
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 119
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 119
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 119
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 120
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 120
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 120
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 120
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 121
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 121
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 121
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 121
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 122
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 122
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 122
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 122
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 123
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 123
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 123
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 123
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 124
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 124
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 124
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 124
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 125
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 125
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 125
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 125
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 126
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 126
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 126
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 126
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 127
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 127
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 127
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 127
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 128
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 128
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 128
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 128
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 129
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 129
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 129
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 129
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 130
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 130
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 130
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 130
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 131
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 131
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 131
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 131
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 132
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 132
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 132
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 132
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 133
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 133
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 133
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 133
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 134
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 134
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 134
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 134
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 135
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 135
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 135
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 135
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 136
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 136
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 136
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 136
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 137
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 137
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 137
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 137
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 138
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 138
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 138
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 138
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 139
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 139
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 139
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 139
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 140
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 140
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 140
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 140
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 141
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 141
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 141
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 141
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 142
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 142
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 142
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 142
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 143
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 143
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 143
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 143
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 144
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 144
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 144
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 144
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 145
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 145
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 145
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 145
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 146
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 146
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 146
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 146
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 147
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 147
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 147
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 147
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 148
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 148
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 148
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 148
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 149
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 149
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 149
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 149
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 150
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 150
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 150
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 150
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 151
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 151
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 151
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 151
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 152
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 152
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 152
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 152
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 153
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 153
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 153
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 153
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 154
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 154
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 154
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 154
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 155
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 155
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 155
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 155
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 156
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 156
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 156
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 156
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 157
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 157
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 157
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 157
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 158
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 158
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 158
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 158
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 159
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 159
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 159
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 159
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 160
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 160
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 160
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 160
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 161
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 161
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 161
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 161
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 162
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 162
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 162
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 162
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 163
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 163
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 163
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 163
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 164
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 164
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 164
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 164
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 165
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 165
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 165
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 165
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 166
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 166
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 166
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 166
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 167
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 167
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 167
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 167
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 168
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 168
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 168
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 168
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 169
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 169
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 169
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 169
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 170
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 170
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 170
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 170
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 171
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 171
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 171
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 171
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 172
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 172
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 172
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 172
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 173
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 173
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 173
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 173
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 174
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 174
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 174
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 174
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 175
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 175
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 175
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 175
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 176
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 176
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 176
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 176
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 177
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 177
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 177
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 177
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 178
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 178
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 178
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 178
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 179
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 179
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 179
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 179
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 180
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 180
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 180
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 180
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 181
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 181
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 181
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 181
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 182
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 182
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 182
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 182
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 183
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 183
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 183
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 183
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 184
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 184
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 184
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 184
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 185
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 185
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 185
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 185
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 186
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 186
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 186
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 186
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 187
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 187
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 187
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 187
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 188
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 188
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 188
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 188
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 189
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 189
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 189
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 189
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 190
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 190
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 190
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 190
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 191
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 191
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 191
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 191
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 192
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 192
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 192
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 192
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 193
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 193
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 193
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 193
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 194
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 194
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 194
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 194
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 195
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 195
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 195
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 195
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 196
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 196
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 196
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 196
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 197
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 197
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 197
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 197
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 198
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 198
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 198
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 198
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 199
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 199
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 199
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 199
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 200
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 200
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 200
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 200
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 201
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 201
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 201
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 201
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 202
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 202
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 202
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 202
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 203
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 203
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 203
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 203
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 204
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 204
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 204
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 204
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 205
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 205
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 205
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 205
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 206
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 206
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 206
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 206
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 207
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 207
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 207
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 207
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 208
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 208
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 208
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 208
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 209
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 209
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 209
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 209
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 210
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 210
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 210
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 210
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 211
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 211
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 211
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 211
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 212
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 212
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 212
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 212
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 213
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 213
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 213
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 213
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 214
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 214
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 214
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 214
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 215
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 215
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 215
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 215
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 216
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 216
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 216
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 216
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 217
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 217
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 217
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 217
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 218
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 218
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 218
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 218
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 219
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 219
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 219
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 219
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 220
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 220
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 220
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 220
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 221
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 221
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 221
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 221
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 222
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 222
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 222
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 222
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 223
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 223
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 223
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 223
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 224
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 224
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 224
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 224
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 225
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 225
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 225
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 225
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 226
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 226
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 226
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 226
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 227
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 227
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 227
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 227
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 228
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 228
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 228
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 228
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 229
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 229
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 229
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 229
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 230
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 230
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 230
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 230
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 231
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 231
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 231
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 231
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 232
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 232
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 232
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 232
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 233
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 233
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 233
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 233
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 234
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 234
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 234
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 234
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 235
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 235
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 235
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 235
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 236
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 236
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 236
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 236
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 237
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 237
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 237
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 237
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 238
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 238
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 238
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 238
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 239
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 239
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 239
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 239
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 240
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 240
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 240
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 240
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 241
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 241
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 241
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 241
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 242
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 242
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 242
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 242
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 243
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 243
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 243
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 243
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 244
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 244
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 244
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 244
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 245
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 245
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 245
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 245
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 246
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 246
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 246
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 246
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 247
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 247
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 247
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 247
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 248
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 248
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 248
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 248
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 249
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 249
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 249
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 249
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 250
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 250
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 250
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 250
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 251
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 251
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 251
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 251
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 252
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 252
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 252
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 252
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 253
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 253
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 253
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 253
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 254
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 254
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 254
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 254
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 16,
+      "permutation_method_rho": "1/2",
+      "swap": 0,
+      "theta": 0,
+      "toral_mask": 255
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 0,
+      "toral_mask": 255
+    },
+    {
+      "fixed_lattice_method_rho": "1",
+      "fixed_rank": 0,
+      "permutation_method_rho": "1",
+      "swap": 0,
+      "theta": 1,
+      "toral_mask": 255
+    },
+    {
+      "fixed_lattice_method_rho": "1/2",
+      "fixed_rank": 8,
+      "permutation_method_rho": "1/2",
+      "swap": 1,
+      "theta": 1,
+      "toral_mask": 255
+    }
+  ],
+  "gram": [
+    [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      0,
+      2
+    ]
+  ],
+  "group_order": 1024,
+  "rank": 10,
+  "toral_quadratic_histogram": {
+    "0": 136,
+    "1": 120
+  },
+  "twisted_minimum_histogram_including_identity": {
+    "0": 1,
+    "1": 391,
+    "1/2": 632
+  }
+}

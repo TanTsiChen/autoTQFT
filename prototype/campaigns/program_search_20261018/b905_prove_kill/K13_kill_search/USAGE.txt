@@ -1,0 +1,131 @@
+Run all commands from K13 in the required environment:
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+
+Full regeneration (original investigation plus continuation):
+  python scripts/run_all.py
+
+Verification only, using archived certificates:
+  python scripts/run_all.py --verify-only
+
+Continuation only, after the original archived results exist:
+  python scripts/resolve_continuation.py
+  python scripts/extremal48.py
+  python scripts/graph_continuation.py
+  python scripts/codes48.py
+  python scripts/graph_permutations.py
+  python scripts/nonlattice48.py
+  python scripts/orbifold_followup.py
+  python scripts/verify_orbifold_followup.py
+  python scripts/verify_continuation.py
+  python scripts/validate.py
+
+Orbifold follow-up only (leaves the historical lattice certificates unchanged):
+  python scripts/orbifold_followup.py
+  python scripts/verify_orbifold_followup.py
+  python scripts/validate.py
+
+resolve_continuation.py saves every full normalized lattice phase kernel
+for the original 112 survivors. It excludes 63 by componentwise root-phase
+compression, 34 by complete E8 phase models and absorption, and 15 by
+exhaustive ranks over 72,613,888 maps. No enumeration cap remains.
+--reuse-scans reuses kernel-matching root_scan_progress.json outputs;
+omit that option for an actual exhaustive rerun. The 22 absorption cases
+with a residual c=16 or c=24 factor retain the supplied lower-charge
+theorem. Absorption accounts for cross-factor anomaly cancellation.
+
+Historical code_search.json and root_phase_search.json remain unchanged.
+Their stopping counts are superseded by resolved_c32.json. The CSV index
+and TeX table identify all 112 old trials individually (zero-based trial
+indices; one-based source code indices). All 2,414 original trials and
+the additional 48 original Kneser-neighbor trials are now excluded.
+
+extremal48.py checks three catalogue Gram matrices and generators, then
+uses GAP on their faithful reductions modulo 3. Python independently
+checks Sylow multiplication tables and maximal commuting-involution
+cliques. The catalogued FULL group identifications are a published
+dependency; checking generators does not establish the full isometry
+group. Complete phase solutions for selected maximal elementary images
+are archived. All-image rank bounds for P48p/q/n are 26/25/27.
+
+codes48.py constructs QR48, H8^6, a Type II completion of extended doubled
+Golay, and the A1^48 frame of icosahedral D4^12. It saves 40 complete phase
+systems on eight Construction A/neighbor models, all excluded. Actual
+triply-even seeds and their Type II completions are recorded. These
+norm-two or norm-four-frame models are not extremal minimum-six lattices.
+
+graph_continuation.py searches 31 graphs of orders 10, 12, 14, 16.
+Odd orders 11, 13, 15 are impossible for this even unimodular graph glue.
+It resumes by skipping completed named records. To recalculate every
+graph, first move graph_continuation.json to a backup filename.
+The uniform theorem covers full independent block-sign completions when
+the root system remains D4^n. Their maximum anomaly-free subgroup rank is
+exactly 5n/2. Four complete graphs instead give D_(4n)^+ and are excluded
+by the supplied semispin theorem despite their extra phase freedom.
+graph_permutations.py solves selected fixed-point-free involution images
+with signs constant on their orbits. Neither search enumerates all graphs
+or all proper sign/permutation images.
+
+The c=48 rank-30 witness is graph_icosahedral_c48_witness.json.
+Method 1 checks exact lattice-coordinate projected Gram identities.
+Method 2 uses independent ambient norm coefficients, primitive fixed
+bases and group equations. All 2^30 elements are certified algebraically;
+there is no claim to enumerate a billion elements. The older c=40 witness
+has a direct all-word check of its 2^25 elements. These are independent
+arithmetic implementations of the supplied twisted-weight theorem.
+
+nonlattice48.json is a HISTORICAL handoff: five excluded canonical
+mechanisms and two formerly unresolved enhanced-orbifold route families.
+Its 465-coefficient outside-commuting phase system has only the zero
+solution. It and its original continuation-verification hash are retained.
+
+orbifold_followup.json supersedes those two route-family statuses.
+The moonshine-square swap orbifold has exact ordinary and anomaly-free
+elementary 2-rank 16. The proof uses the four distinct lowest module
+weights of the fixed point, simple-current lifting, Aut(Griess)=Monster,
+and an algebraic-group lemma for a kernel with self-centralizing
+involution. It does NOT assume weight-two generation of the fixed point
+or that a zero weight-one space automatically implies finite Aut.
+All finite 2-subgroups are conjugate into the quantum centralizer.
+Possible other automorphisms invisible on weight two are not classified.
+
+For the mixed product, all 23 one-step type-zero involution classes are
+listed, with exact weight-one and weight-two characters. Eight product
+or self-orbifold cases are excluded. Fifteen remain unresolved, including
+the lattice product Leech x E8^3 from (Monster 2B, identity). Nontrivial
+twisted current spaces show actual symmetry enhancement in some cases;
+characters alone do not bound the full automorphism group. The current
+status-line count is therefore 1 route family, not 15 lattice trials.
+The requested complete settlement of the mixed family is NOT achieved.
+
+The same file specifies the inner A24 -> D24^+ lattice neighbour and
+a rank-15 Clifford witness on the latter. Tensoring with moonshine
+increases rank from 28 to 30 at c=48. This refutes a general diagonal
+no-increase claim if one factor may have identity action; the version
+requiring two nonidentity factor actions is not settled here. There is
+no B905 violation. The report proves the conditional inverse-transport
+bound for groups containing, or admitting an anomaly-free enlargement
+by, the quantum involution.
+
+The independent follow-up verifier imports no producer module. It uses
+coordinate generating functions, oscillator recurrences and eta
+S-transforms for characters; exact basis/root inclusions for the
+neighbour; and a parity-constrained closest-vector calculation for all
+32768 D24^+ group elements. Its PASS is an arithmetic result; the
+automorphism proof and cited theorem dependencies are in the report.
+Primary papers and source hashes are in results/sources/orbifold/.
+
+Dependencies in instrMCPdev: Python, NumPy, SymPy, python-flint, NetworkX,
+requests, a C++17 compiler, and read-only GAP in ../K1. Public catalogue
+and code data are archived in results/sources with URL/SHA-256 metadata.
+External data are never executed. Modular HNF uses the determinant of
+2D4^n as a certified multiple; it reproduces all eight original graph bases.
+
+Optional GAP invocation:
+  DYLD_LIBRARY_PATH="$CONDA_PREFIX/lib:$CONDA_PREFIX/lib/python3.11/site-packages/symengine.dylibs" ../K1/gap/bin/gap -A -l ../K1/gap/share/gap -q
+
+K13_REPORT.tex includes results/resolved_c32_table.tex. A rendered PDF is
+not required for replay. Neither these finite exclusions nor the graph
+completion theorem prove B905 for arbitrary lattices or non-lattice VOAs.
+
+results/codes48.json (46 MB code list for length 48) is retained in the local workspace, not committed; regenerate it with the length-48 code script in scripts/.

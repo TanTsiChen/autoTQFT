@@ -1,0 +1,26 @@
+You are a lattice, code and VOA construction expert. GOAL: KILL B905 by explicit construction. Write code only in this directory. Use the instrMCPdev environment; GAP is at ../K1/gap (read-only reuse). Network access is enabled.
+
+B905: a holomorphic VOA W of central charge c has anomaly-free elementary abelian 2-rank r ≤ 5c/8. Anomaly-free for (Z/2)^r means every involution's twisted module has L0-weights in (1/2)Z; cyclic restrictions detect the full anomaly.
+
+A KILL is an explicit holomorphic W with a faithful anomaly-free (Z/2)^r, r > 5c/8. It must be verified by two independent methods.
+
+Inputs, read-only, are in inputs/:
+- K9: BW32 attains 20 at c = 32. Products attain exactly 5c/8.
+- K11: lattice c = 32 is open only for glue rank d ≥ 6 (elementary) and d ≥ 6 (non-elementary). The relaxed count optimum is 15 + d, so a lattice counterexample at c = 32 needs d ≥ 6 with large glue.
+- K10's Statement L, K2's large-c constructions, and K7's transport lemma.
+
+Search where a counterexample could plausibly live, in this order:
+1. Lattice VOAs at c = 32 and 40 with a LARGE glue, i.e. an elementary abelian 2-subgroup of O(L) with a big fixed-lattice discriminant. Candidates:
+   - Construction A/B from doubly-even and triply-even codes of length 32 and 40;
+   - lattices with large 2-groups: BW32 sublattices and neighbours, Kneser 2-neighbours of E8^4, D4^8 and A1^32 types, and the extremal 40-dimensional lattices;
+   - lattices in genera containing 2-elementary root systems.
+   Solve the exact count and phase system of K11 for d = 6..16 directly on these explicit lattices.
+2. Non-lattice VOAs: Z2-orbifolds of V_L ⊗ V♮ and of V_L by elements OUTSIDE the anomaly-free group but commuting with it; check whether the dual involution extends the group by one (rank r+1). Also framed and code VOAs beyond Liu's framework, e.g. Z4-code VOAs and Z3-frames.
+3. Asymptotics: any family with slope > 5/8 (r/c), e.g. from 2-adic towers of Barnes–Wall-type lattices with toral and lattice parts combined.
+
+For the best configuration found at each c, report r and how close it is to 5c/8. If none exceeds the bound, extract the structural reason as a hint for a proof.
+
+Deliverables, written in this directory:
+- K13_REPORT.tex.
+- Scripts and results/.
+- final_message.md, under 2,500 characters, written early and updated, beginning with exactly one status line: "STATUS: KILLED" or "STATUS: NOT-KILLED best=<c:r list>".

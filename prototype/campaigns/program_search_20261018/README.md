@@ -199,9 +199,24 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     non-elementary d = 5 and added structural d = 6 lemmas (elementary: independent signs
     excluded and H_B = 0 forces b = 8; non-elementary: an alternating residual Jordan block is
     necessary), but no further glue rank closed. **Open: c = 32 with elementary d = 6–16 and
-    non-elementary d = 6–31.** The case-by-case glue analysis has stalled; K12 (uniform proof
-    via transport normal form or frame reduction) and K13 (structured kill search at c = 32, 40)
-    replace it. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    non-elementary d = 6–31.** The case-by-case glue analysis has stalled; K12 and K13 replace it.
+  - **K12 (uniform routes).** The universal frame/transport normal form fails: a swap on
+    V_{BW128}^{⊗2} has a frameless orbifold orbit. Modular bound r ≤ c − 3 (sharp for one
+    component); the full rational character LP is unbounded at c = 16–40, while the integer
+    optimum is unresolved (in [10,13], [15,21], [20,29], [25,37]). A charge-minimal, rank-maximal
+    counterexample to L must fail projected evenness of its common toral fixed lattice (otherwise
+    it transports to E8^t), satisfy simultaneous anisotropy dim(W/K) ≤ 2t − ℓ, and, in the
+    triply-even sign branch, have k > b. At c = 32, elementary d = 6 gives r ≤ 21. **Open: c = 32
+    rank 21, non-elementary d = 6 rank 22, and d ≥ 7.**
+  - **K13 (kill search).** Best ranks all equal 5c/8: 20, 25, 30, 35 and 40 at c = 32–64, including
+    an indecomposable Petersen-glue D4^10 at c = 40. All 112 unresolved c = 32 code and neighbour
+    trials are excluded. P48p/q/n give at most 26/25/27. The moonshine-square swap orbifold has
+    exact rank 16. A commuting orbifold can raise the rank (28 → 30), but no example exceeded
+    5c/8. **Open: fifteen involution classes of V♮ ⊗ V_{E8^3} orbifold variants.**
+  - **Lean (Aristotle rounds 3–4, ported to v4.35).** New theorems: L under integral
+    half-projectors with a toral defect; L when all bits vanish; the weighted sign-code branch;
+    Chevalley–Warning anisotropy and type-zero extension at maximal rank; existence and structure
+    of a minimal counterexample. `lattice_core_L` remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

@@ -1,0 +1,8 @@
+{
+  "r": 9,
+  "matrix_dimension": 256,
+  "kernel_rank": 171,
+  "gcd_of_integer_kernel_sums": 32,
+  "averaging_group_order": 511,
+  "elapsed_seconds": 0.6701142910169438
+}

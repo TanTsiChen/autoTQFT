@@ -1,0 +1,1668 @@
+% STATUS: OPEN c=32 rank 21, non-elementary d=6 rank 22, and higher glue remain unresolved.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Span}{\operatorname{span}}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{K12: uniform transport and frame routes for B905}
+\author{Lattice and orbifold investigation}
+\date{18 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{STATUS: OPEN $c=32$ rank 21, non-elementary $d=6$ rank 22,
+and higher glue remain unresolved. No KILL is claimed.}
+Round three proves that an elementary-$d=6$ charge-32 violation has
+exactly rank 21, including the previously unremoved nonzero-fixed-glue
+case. Combined with K11, every charge-32 violation of rank at least 23
+has $d\ge7$. These are subcase exclusions, not closure of charge 32.
+We prove the uniform quadratic-span bound
+$t\le1+b+\binom b2$ and show that at elementary toral saturation
+Chevalley--Warning becomes the equality $\dim(W/K)=t=\ell=z$.
+The surviving count point $(u,v,b,z,k)=(6,3,8,3,13)$ passes both this
+test and the necessary failure of projected evenness. Its counts do
+not certify a lattice action. The weighted branch has $r\le25$ at
+charge 32, whereas the forced half-weight involution imposes the exact
+shift minimum $1-n_-/8$, without forcing an even projected cut.
+An actual cyclic swap demonstrates the latter obstruction.
+
+The continuation proves a new uniform restriction on a charge-minimal
+counterexample: some character projection of the common toral fixed
+lattice must fail evenness. Otherwise toral transport and strict-slack
+peeling force a tensor product of $E_8$ lattice VOAs. Maximality of the
+group also produces an anisotropic system of mixed anomaly quadratics
+on an explicit quotient, with a Chevalley--Warning dimension bound.
+Joint modular constraints force an involution with twisted minimum
+$1/2$ and at most eight negative directions at $c=32,r\ge23$.
+The first violating ranks 21 and 22 remain outside that modular argument.
+For the modular route we give an exact finite integer-program formulation
+at charge 16, retaining every component and every Lagrangian sum.
+The unrestricted \emph{rational} character LP is unbounded in rank at
+charges 16, 24, 32, and 40, by an all-order positive full-vector
+construction. This does not settle the integer program. The computations
+below distinguish arithmetic obstructions within imposed symmetries from
+unrestricted bounds.
+
+The earlier results retained in this report are as follows.
+The original investigation did not continue the supplied glue-rank case
+analysis. Instead it proved
+a uniform obstruction to an unconditional geometric transport/frame normal form,
+including transport that leaves the lattice category. The explicit example
+is the swap on $V_{BW_{128}}^{\otimes2}$. It has $(c,r,d)=(256,1,128)$.
+Its specified-group orbifold orbit has exactly two vertices. Only the
+original vertex is a lattice VOA, and neither vertex has a Virasoro frame.
+The swap and its dual have half-integral twisted spectra, with lowest
+weights 8 and 1, respectively, checked in two ways. This example satisfies
+B905 by a very wide margin and is already covered by the small-image
+bound and a triply-even sign code. It obstructs universal framed
+realization, not a general abstract code bridge or a reduction restricted
+to violations.
+
+We also prove the uniform modular bound $r\le c-3$ for positive regular
+anomaly-free elementary orbifolds of charge $c\in8\Z_{>0}$, using an
+individual nonsingular module. A positive integral single-component series
+saturates this denominator bound at every charge, so this particular
+argument alone cannot reach five-eighths. Finally, a uniform permutation
+construction eliminates seed anomalies without violating B905. Its sharp
+$E_8$ double is checked on all 1,023 involutions by two independent
+twisted-weight methods. Precise finite formalization statements and
+reproducible certificates accompany the report.
+\end{abstract}
+
+\section{Scope and dependencies}
+
+For an actual involution $g$ write $\rho_g$ for its twisted lowest weight.
+Its spectrum is in $\rho_g+\tfrac12\Z$, and its type is
+$4\rho_g\pmod2$. We use the stipulated cyclic detection of the elementary
+anomaly, the exact lattice reduction in K10, and the specified-group
+transport theorem in K7. In the regular, positive setting this theorem
+identifies the irreducible sectors of $U=W^E$ with
+\[
+ \mathcal D=E\oplus E^*,\qquad Q(a,\chi)=\chi(a)\in\F,
+\]
+and the original extension with $H_0=0\oplus E^*$. Holomorphic extensions
+correspond to maximal totally singular subspaces. We use this established
+orbifold theorem as an input, not as a newly formalized VOA theorem.
+All our lattice constructions are positive definite and even unimodular.
+
+K11 already proves that toral transport, with its inherited Heisenberg
+space, preserves the common lattice $D$, its associated rescaled lattice,
+and the rational character representation. Its equality examples obstruct
+unconditional toral glue descent. The original investigation used those
+results to avoid repeating a failed route. Round three additionally
+combines K11's completed elementary-six reductions with a fixed-glue
+support argument; it does not classify the higher-glue cases.
+
+There is a distinction between two assertions:
+\begin{enumerate}
+\item Every specified pair $(V_L,E)$ can be transported to one of the
+geometric targets: glue generator rank at most four, a toral
+action, a framed/code VOA, or a $D_{8m}^+$/$E_8^t$ VOA.
+\item Every \emph{strict violation} of B905 admits a useful reduction,
+with additional already-proved cases allowed as stopping points.
+\end{enumerate}
+We refute the first assertion. A code VOA here means an actual VOA with
+its Ising tensor frame, not an abstract binary-code certificate.
+We do not refute a reduction permitting such abstract certificates:
+the swap's own sign code is already triply even. We do not refute, or
+prove, the second assertion.
+In particular our rank-one example is already settled by K10's
+small-image inequality and cannot be a minimal counterexample to B905.
+
+\section{A uniform low-weight obstruction to frame transport}
+
+\begin{lemma}[Heisenberg weight two]\label{heis}
+Let $L$ have minimum norm greater than four. Then $V_L$ has no Virasoro
+frame. More generally, any VOA of the same central charge whose weight-two
+primary vectors and their products embed into the weight-two Heisenberg
+algebra of $V_L$, with the same conformal vector, has no Virasoro frame.
+\end{lemma}
+\begin{proof}
+Put $\mathfrak h=L\otimes\C$ and choose an orthonormal basis $h_i$.
+The absence of lattice vectors of norms two and four gives
+\[
+ (V_L)_1=\mathfrak h(-1),\qquad
+ (V_L)_2=\mathfrak h(-2)\oplus\operatorname{Sym}^2\mathfrak h(-1).
+\]
+A constituent $e$ of a Virasoro frame is primary for the full conformal
+vector: the other commuting Virasoro factors act trivially on it, and its
+own $L(1)$ annihilates it. Since
+$L(1)h_i(-2)\mathbf1=2h_i(-1)\mathbf1$, such an $e$ has no derivative
+term. Write
+\[
+ e=e_A=\frac12\sum_{i,j}A_{ij}h_i(-1)h_j(-1)\mathbf1,
+ \qquad A^t=A.
+\]
+Heisenberg contraction gives
+$e_A{}_{(1)}e_A=2e_{A^2}$ and
+$e_A{}_{(3)}e_A=\tfrac12\tr(A^2)\mathbf1$.
+The Virasoro identities force $A^2=A$ and central charge
+$c_e=\tr(A^2)=\rank A\in\Z_{\ge0}$. An idempotent matrix is diagonalizable
+over $\C$ with eigenvalues zero and one; no positivity of $A$ is being
+assumed. A frame constituent would have $c_e=1/2$, a contradiction.
+The same calculation proves the more general assertion.
+\end{proof}
+
+This is a statement about Virasoro \emph{frames}. We do not silently
+assume that every possibly non-primary Virasoro vector is covered by
+this matrix argument.
+
+\begin{theorem}[The low-weight orbit obstruction]\label{gap}
+Suppose $W=V_L$ has minimum norm greater than four and $E$ is anomaly-free.
+Assume $\rho_a>2$ for every $1\ne a\in E$. Every specified-group
+orbifold transport of $(W,E)$ is unframed. If $E$ acts faithfully on
+$\mathfrak h$, the only lattice-VOA vertex in this orbit is the original
+extension $W$ (as an extension of $W^E$).
+\end{theorem}
+\begin{proof}
+All sectors labelled $(a,\chi)$ with $a\ne0$ have no states of weights
+at most two. For an extension by a maximal singular $H\le\mathcal D$,
+all states at these weights therefore come from $H\cap H_0$.
+Their products lie in the same untwisted subgroup extension, a fixed-point
+subVOA of $W$. Its extension structure agrees with the one in $W$ up to
+the harmless rescaling of simple-current summands. Thus Lemma~\ref{heis}
+applies with the original conformal vector: no such extension is framed.
+
+Decompose $\mathfrak h=\bigoplus_\chi\mathfrak h_\chi$. The weight-one
+dimension at $H$ is
+\[
+ \sum_{(0,\chi)\in H}\dim\mathfrak h_\chi\le c.
+\]
+Faithfulness on $\mathfrak h$ means that the occurring characters span
+$E^*$. Equality of the displayed dimension with $c$ forces $H$ to
+contain all of $H_0$, hence $H=H_0$. Every other extension has
+weight-one dimension less than $c$, whereas every lattice VOA of charge
+$c$ has at least its $c$-dimensional Heisenberg weight-one space.
+It cannot be a lattice VOA.
+
+For completeness these extensions give the whole specified transport
+orbit. An involution of the grading group chooses a hyperplane in $H$;
+the other singular completion of this hyperplane gives the adjacent
+extension. The graph of maximal singular spaces is connected: if
+$H\ne J$, choose $v\in J\setminus H$ and replace $H$ by
+$(H\cap v^\perp)+\langle v\rangle$. Its intersection with $J$ strictly
+increases. Iterate. This also explains why the fixed VOA $W^E$ itself
+cannot be a strictly decreasing invariant for specified transport.
+\end{proof}
+
+\section{An explicit lattice and the two-vertex obstruction}
+
+\subsection{An elementary construction with minimum norm eight}
+For odd $m\ge3$, index $i,j$ by subsets of an $m$-set and put
+\[
+ n=2^m,\quad a=(m+1)/2,\quad
+ d_i=\left\lceil\frac{m-|i|}{2}\right\rceil,\quad
+ B_{ij}=\begin{cases}2^{d_i}&j\subseteq i,\\0&\text{otherwise}.
+ \end{cases}
+\]
+Take the row lattice of $B$ with scalar product divided by $2^a$.
+This is the usual odd-parameter Barnes--Wall model; the assertions needed
+here follow directly from the following proof, without a classification.
+
+\begin{proposition}\label{bw}
+The constructed lattice is even unimodular, positive definite, and has
+minimum norm $2^{(m-1)/2}$. In particular $m=7$ gives a rank-128 lattice
+$N$ with minimum norm eight.
+\end{proposition}
+\begin{proof}
+Its Gram entries are
+\[
+ G_{ij}=2^{d_i+d_j+|i\cap j|-a}.
+\]
+The exponent is nonnegative: using $|i\cup j|\le m$, its lower bound
+before rounding is $(m-1-|i\mathbin\triangle j|)/2\ge-1/2$,
+and the exponent is an integer. On the diagonal the exponent is either
+$(m-1)/2$ or $(m+1)/2$, both at least one. The Gram matrix is integral
+and even. The triangular matrix $B$ is nonsingular, so positivity holds.
+Among all subsets, exactly half have $m-|i|$ odd; consequently
+\[
+ \sum_i d_i=(m+1)2^{m-2},\qquad
+ \det G=2^{2\sum_i d_i-a2^m}=1.
+\]
+
+Here is a lower bound for \emph{every} nonzero lattice vector. The integer
+functions $z_i(j)=1_{j\subseteq i}$ form a unimodular $\Z$-basis of all
+integer functions on the Boolean cube: their matrix is unit triangular
+and its inverse is the integral inclusion--exclusion matrix. A vector
+$x$ in our integer row lattice has $z_i$-coefficient divisible by $2^{d_i}$.
+Let $v$ be the largest common power of two dividing its coordinates.
+Unimodularity of the Boolean basis shows that every coefficient is also
+divisible by $2^v$. Modulo two, $x/2^v$ therefore involves only $z_i$
+with $d_i\le v$, each of Boolean degree $m-|i|\le2v$.
+
+A nonzero Boolean polynomial of degree at most $r\le m$ has weight at
+least $2^{m-r}$. To prove this, split it as $g(x)+t h(x)$.
+If $h=0$, the weight doubles and induction applies to $g$.
+Otherwise its weight is at least $\wt(h)$, and
+$\deg h\le r-1$ gives the same lower bound by induction. The cases
+$r=m$ and $m=0$ start the induction. Hence, if $2v\le m$,
+\[
+ \sum_jx_j^2\ge2^{2v}2^{m-2v}=2^m.
+\]
+If $2v>m$, a single nonzero coordinate already gives this lower bound.
+Dividing by $2^a$ proves the claimed minimum bound. The all-one row
+$i=\{1,\ldots,m\}$ attains it.
+\end{proof}
+
+\subsection{The swap, its glue, and its only partner}
+\begin{theorem}[Failure of unconditional geometric normal form]\label{swap}
+Let $N$ be the lattice in Proposition~\ref{bw} at $m=7$, let
+$L=N\perp N$, and let $E=\langle z\rangle$ swap its two VOA factors.
+Then
+\[
+ (c,r,k,b,d)=(256,1,0,1,128).
+\]
+The action is anomaly-free. Its specified transport orbit contains exactly
+two vertices. Neither is framed, and the second is not a lattice VOA.
+The first cannot be made toral or have smaller character glue by changing
+its Cartan. Thus neither vertex is any of the geometric normal-form targets
+listed in Section 1.
+\end{theorem}
+\begin{proof}
+The fixed and negative lattices for the swap are
+\[
+ M_+=\{(x,x):x\in N\},\qquad M_-=\{(x,-x):x\in N\}.
+\]
+Both have Gram matrix $2G_N$. The map
+$(x,y)\mapsto x+y\pmod{2N}$ gives
+\[
+ L/(M_+\perp M_-)\cong N/2N\cong\F^{128}.
+\]
+Indeed its kernel consists exactly of the pairs with half-sum and
+half-difference in $N$. Thus the asserted glue is the actual character
+glue, not a relaxed discriminant surrogate.
+
+The canonical swap is a faithful actual involution. The two-cycle
+twisted-module construction gives
+\[
+ L_0^{(z)}=\tfrac12L_0^{V_N}+\frac{128}{16},\qquad
+ \rho_z=8,\qquad \operatorname{Spec}L_0^{(z)}\subset8+\tfrac12\Z_{\ge0}.
+\]
+One obtains the constant by the coordinate change $t\mapsto t^{1/2}$:
+the Schwarzian term for a cycle of length $\ell$ is
+$\frac{n}{24}(\ell-1/\ell)$; at $\ell=2$ it is $n/16$.
+Alternatively the standard fixed-lattice formula has negative rank 128
+and trivial fixed character, again giving $128/16=8$. This proves type
+zero and the full half-integral spectrum, not only a numerical minimum.
+
+The nonidentity twisted sector begins above weight two. Theorem~\ref{gap}
+applies because the swap acts faithfully on the Heisenberg space. More
+explicitly the orbifold has weight-one space the diagonal copy of
+$N\otimes\C$, of dimension 128, strictly below its central charge 256.
+Its weight-two dimension is $128+128\cdot129=16640$, all inherited from
+the untwisted Heisenberg algebra; the original dimension is 33152.
+The frame obstruction therefore applies to both vertices.
+
+For rank one the discriminant hyperbolic plane has just two singular
+lines. The two extensions are the original VOA and its $z$-orbifold;
+the transported group at the latter is generated by the dual involution,
+whose orbifold returns to the former. There is no third specified move.
+
+Finally $L$ is rootless, so its full weight-one Lie algebra is its abelian
+Heisenberg algebra. This is the unique full Cartan space. Conjugating
+the pair preserves it and takes the two eigensublattices isometrically
+to their conjugates. The swap stays non-toral and its glue rank stays
+128. A $D_{8m}^+$ or $E_8^t$ lattice VOA has roots and nonabelian
+weight-one Lie algebra, so it cannot be the original vertex. The other
+vertex is not a lattice VOA at all.
+\end{proof}
+
+\subsection{Independent twisted-character and dual checks}
+Write $X(\tau)=\operatorname{ch}V_N$ and $q=e^{2\pi i\tau}$.
+The untwisted twining trace of a swap on a tensor square is exactly
+$X(2\tau)$: only equal basis labels survive the trace. A holomorphic
+lattice character has $X(-1/\tau)=X(\tau)$, so its $S$-transform is
+$X(\tau/2)$. Its leading exponent is $-128/48$; adding the orbifold
+central-charge term $256/24$ gives $\rho_z=8$ independently of the
+fixed-lattice calculation. All successive exponents differ by half
+integers, since the seed has integral weights.
+
+Denote the four twisted traces by $Z_{00},Z_{01},Z_{10},Z_{11}$, with
+the anomaly-free choice of the twisted parity and integral twisted
+ground state. The dual twisted module is
+\[
+ W^-\oplus W(z)^-,
+\]
+where the first summand is the swap-odd untwisted subspace and the second
+is the half-integral-weight twisted subspace. Their lowest weights are
+1 and $8+1/2$, respectively. Thus the dual has lowest weight 1 and
+half-integral spectrum. Independently its twining trace and its modular
+transform are
+\[
+ Z_{z^*}=\tfrac12(Z_{00}+Z_{01}-Z_{10}-Z_{11}),\qquad
+ Z_{z^*}|S=\tfrac12(Z_{00}-Z_{01}+Z_{10}-Z_{11}).
+\]
+The first difference starts with the 128 antisymmetric currents at
+weight one; the second has no term below $8+1/2$. This independently
+recovers the dual minimum and spectrum. The action at each vertex has
+only one involution, so these checks exhaust it.
+
+\paragraph{What is minimal, and what is not.}
+Rank one is the smallest nontrivial elementary group, and the orbit has
+the smallest possible two vertices. Among these odd-parameter
+Barnes--Wall seed models, $m=7$ is the first with minimum norm greater
+than four and seed rank greater than 32. We do \emph{not} claim that 256
+is the least central charge of any transport obstruction.
+The test for a KILL is conclusive for this pair:
+$8r=8<1280=5c$. The example is already covered by $b\le c/8$. Its
+one-dimensional sign code has nonzero weight 128, so an abstract
+triply-even code certificate also exists without any transport or frame.
+Consequently a normal-form theorem whose premise is $8r>5c$, or whose
+stopping rules include the small-image case, is not refuted here.
+
+\section{A uniform modular bound from a nonsingular component}
+
+This section uses the standard modular transformation theorem for the
+positive regular orbifold in Section 1. We prove the ensuing modular-form
+and arithmetic argument explicitly. Positivity holds for the lattice
+orbifolds considered here by K10's stable-Cartan twisted-weight argument.
+
+\begin{theorem}\label{modular}
+Let a faithful anomaly-free $\F^r$, $r>0$, act in the positive regular
+holomorphic orbifold setting at charge $c=8k$, $k\ge1$. Then
+\[
+ \boxed{r\le c-3.}
+\]
+In particular this proves B905 at $c=8$, but is weaker than B905 for
+$c\ge16$.
+\end{theorem}
+\begin{proof}
+Let $f_a$ be the individual irreducible characters of $W^E$ and put
+$g_a=\eta^c f_a$. The elementary hyperbolic discriminant form gives
+\[
+ g_a|_{4k}S=2^{-r}\sum_b(-1)^{\beta(a,b)}g_b,\qquad
+ g_a|_{4k}T=(-1)^{Q(a)}g_a.
+\]
+The representation factors through $\mathrm{SL}_2(\F)$: these are the
+hyperbolic binary Weil matrices, with $S^2=T^2=(ST)^3=1$. Every component
+is therefore a weight-$4k$ modular form on $\Gamma(2)$. Positivity makes
+it holomorphic at every cusp; its constant at infinity is one only for
+the vacuum component and zero otherwise. In particular
+\begin{equation}\label{cusp}
+ (g_a|S)(\infty)=2^{-r}\quad\hbox{for every }a.
+\end{equation}
+These statements use individual module multiplicities, which are
+nonnegative integers, not only aggregate character sums.
+
+Put $x=\theta_2^4$, $y=\theta_4^4$, so $\theta_3^4=x+y$.
+The weight-$4k$ forms on $\Gamma(2)$ are homogeneous polynomials of
+degree $2k$ in $x,y$. One elementary proof of this standard ring fact
+is to note that $x$ has a simple zero at the infinity cusp in the local
+coordinate $q^{1/2}$ and no other zeros, while $y$ has nonzero value
+there. Subtract the appropriate multiple of $y^{2k}$ and divide by $x$;
+the quotient is holomorphic and has weight two less. Repeating ends in
+a constant. This uses the theta product formulas (nonvanishing in the
+upper half-plane) and the three theta transforms at the three cusps.
+
+Under $T$ we have $(x,y)\mapsto(-x,x+y)$. With $z=x+2y$, this is
+$(x,z)\mapsto(-x,z)$. Choose $a$ with $Q(a)=1$, which exists since
+$r>0$. Its polynomial is odd in $x$ and has even total degree, hence
+has the form $xz$ times a homogeneous polynomial in $x^2,z^2$.
+Define
+\[
+ C=z/2=2E_2(2\tau)-E_2(\tau),\quad
+ D=x^2/256=\eta(2\tau)^{16}/\eta(\tau)^8,\quad
+ A=xz/32.
+\]
+It follows that, uniquely,
+\begin{equation}\label{oddexpansion}
+ g_a=A\sum_{j=0}^{k-1}a_jC^{2k-2-2j}D^j,\qquad a_j\in\Z.
+\end{equation}
+Here integrality deserves justification: $A=q^{1/2}(1+q\Z[[q]])$,
+$C\in1+q\Z[[q]]$, and $D=q(1+q\Z[[q]])$. The left side has integral
+$q^{1/2}$-coefficients and is odd under $T$. Successively subtract its
+leading multiple of each displayed monic basis element. Each coefficient
+$a_j$ is an integer. No assertion of coefficientwise positivity for
+these $a_j$ is needed.
+
+The weight-two slash $S$ takes $x$ to $-y$ and $y$ to $-x$.
+Consequently
+\[
+ (A|_4S)(\infty)=1/32,\quad
+ (C|_2S)(\infty)=-1/2,\quad
+ (D|_4S)(\infty)=1/256.
+\]
+Equations~\eqref{cusp}--\eqref{oddexpansion} give
+\[
+ 2^{-r}=\sum_{j=0}^{k-1}a_j2^{-(2k+3+6j)}
+       =2^{-(8k-3)}\sum_{j=0}^{k-1}a_j2^{6(k-1-j)}.
+\]
+The last sum is an integer, and the equality makes it positive. Thus
+$2^{8k-3-r}$ is a positive integer, forcing $r\le8k-3$.
+\end{proof}
+
+\begin{proposition}[Sharpness of this single-component test]\label{modlimit}
+For every $k\ge1$ the single component
+\[
+ F_k=\frac{A D^{k-1}}{\eta^{8k}}
+ =C\,\frac{\eta(2\tau)^{16k-8}}{\eta(\tau)^{16k-4}}
+\]
+has nonnegative integral coefficients, lowest conformal weight $k-1/2$,
+and $S$-cusp constant $2^{-(8k-3)}$ after multiplication by $\eta^{8k}$.
+This is a single modular component, not a proposed VOA or a full
+$2^{2r}$-component character vector.
+\end{proposition}
+\begin{proof}
+The cusp constant is the last term of the proof above. The product is
+\[
+ F_k=q^{2k/3-1/2}C\prod_{j\ge1}
+          \frac{(1+q^j)^{16k-8}}{(1-q^j)^4}.
+\]
+Every factor has nonnegative integral coefficients, and
+$C=1+24\sum_{n\ge1}\sigma_1(n_{\rm odd})q^n$ has the same property.
+The leading exponent plus $c/24=k/3$ is $k-1/2$.
+The homogeneous polynomial $AD^{k-1}$ is a genuine $T$-odd
+$\Gamma(2)$ form, so this is not a truncated-series construction.
+\end{proof}
+
+For charges $8,16,24,32$, Theorem~\ref{modular} gives $5,13,21,29$,
+respectively; B905 asks for $5,10,15,20$. Proposition~\ref{modlimit}
+shows exactly where the denominator method stops. It does not prove
+that a compatible full character vector exists at these larger ranks.
+The full Fourier coupling between all sectors and their OPE structure
+could still supply a stronger uniform argument. K2 already rules out
+using aggregate positivity alone; we do not rebrand that relaxation as
+a counterexample to the VOA statement.
+
+\section{Permutation doubling: a genuine anomaly cancellation test}
+
+\begin{theorem}[A uniform family that cannot kill B905]\label{doubling}
+Let $N$ be any even unimodular lattice of positive rank $n$, let
+$s\ge1$, and take $2^s$ copies of $V_N$. On the copies act the regular
+translations $P\cong\F^s$. Diagonally act
+\[
+ H=T_N[2]\times\langle\theta\rangle\cong\F^{n+1},
+\]
+where $\theta$ is the standard lattice negation. Then
+$E=\operatorname{diag}(H)\times P$ is faithful and anomaly-free, with
+\[
+ r=n+1+s,\qquad c=n2^s,\qquad 8r\le5c.
+\]
+Equality holds exactly when $n=8,s=1$.
+\end{theorem}
+\begin{proof}
+Negation conjugates a toral character to its inverse, so it commutes with
+all of $T_N[2]$. Its standard lift has square one, and its nontrivial
+Heisenberg action makes it independent of the toral group. The diagonal
+group commutes with permutations, and the two subgroups have trivial
+intersection, proving the rank and faithfulness.
+
+For $(h,0)$ the twisted module is the tensor product of $2^s$ copies
+of the $h$-twisted seed module. An involution has spectrum in
+$\rho_h+\tfrac12\Z$, with $\rho_h\in\tfrac14\Z$. The even number
+of factors makes its total ground weight half-integral. For a nonzero
+translation, all cycles have length two. On each cycle the operator
+$(h,h)\operatorname{swap}$ is conjugate to the swap by $(1,h)$, because
+$h^2=1$. Its twisted lowest weight is therefore
+\[
+ 2^{s-1}\frac{n}{16}=\frac{c}{32}\in\tfrac12\Z.
+\]
+All remaining spectral increments are half-integral. This checks every
+element, including the mixed ones; cyclic detection proves the full
+anomaly vanishes.
+
+An even unimodular positive lattice has $n\ge8$ and $8\mid n$.
+At $s=1$ the inequality is $8(n+2)\le10n$, equivalent to $n\ge8$.
+Increasing $s$ adds eight to its left side and doubles its right side,
+which was already at least eighty. Thus induction proves the inequality
+and strictness for every $s>1$, with the asserted equality case.
+\end{proof}
+
+\subsection{Two methods on every involution of the sharp double}
+For $N=E_8$, use $E_8=D_8\cup((1/2)^8+D_8)$ and the rational basis
+stored in \path{results/e8_diagonal_double.json}. A toral element is
+$t_v$ with $v\in E_8/2E_8$. Exact closest-vector minimization in the
+two parity sectors gives
+\[
+ \rho_{t_v}=\begin{cases}
+ 0&v=0,\\1/4&q(v)=1,\\1/2&v\ne0,\ q(v)=0.
+ \end{cases}
+\]
+The verifier independently enumerates all 240 norm-two vectors and all
+2160 norm-four vectors. They cover, respectively, 120 and 135 distinct
+nonzero classes modulo $2E_8$, with multiplicities two and sixteen.
+Evenness and the absence of shorter nonzero vectors prove these are
+the exact coset minima. This verifies the parity dynamic program
+independently, without a numerical closest-vector tolerance.
+
+The first twisted-weight method applies the tensor and permutation
+formulas in Theorem~\ref{doubling}, with
+$\rho_{t_v\theta}=1/2$ by torus conjugacy to $\theta$.
+The second uses the actual fixed lattices for the four Heisenberg images:
+identity, negation, swap, and negative swap. Their fixed ranks are
+$16,0,8,8$. For the latter two the fixed lattices are diagonal or
+antidiagonal $E_8$ with Gram $2G_{E_8}$; the toral character on each is
+trivial, so zero lies in the fixed momentum coset. The oscillator
+formula therefore gives $1/2$ for both. Full negation gives one; the
+identity image uses the two exact toral coset minima.
+The methods agree on all 1024 elements, with histogram
+\[
+\begin{array}{c|rrr}
+\rho&0&1/2&1\\\hline
+\#\text{ elements}&1&632&391.
+\end{array}
+\]
+Every one of the 1023 involutions has a half-integral full spectrum.
+Here $c=16,r=10$, so this is equality, not a KILL. The larger family
+was considered as a possible way to exploit anomaly cancellation;
+Theorem~\ref{doubling} closes that construction uniformly, not by
+listing individual glue ranks.
+
+\section{Formalization boundary and reproducibility}
+
+\path{K12_CORE.lean} contains proved finite statements for the arithmetic
+part of Theorem~\ref{modular}, the permutation-family inequality, and the
+finite hyperbolic-space observation underlying the two-vertex orbit.
+It compiles with Lean 4.35.0-rc3 using only \texttt{Std}; all four
+\texttt{\#print axioms} checks are free of \texttt{sorryAx}.
+\path{results/lean_check.log} records that check.
+\path{ARISTOTLE_TARGETS.txt} states the further matrix and Boolean-code
+lemmas, including their quantifiers. These do not assert the still-open
+\path{B905.LatticeL.lattice_core_L} from the supplied file.
+The VOA extension and twisted-module inputs remain mathematical
+dependencies; a finite arithmetic check is not their formal verification.
+
+All code was written in this directory, all supplied inputs were read
+only, and all tests use the requested environment. Reproduce with
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/certify_uniform_routes.py
+python scripts/verify_results.py
+lean +leanprover/lean4:v4.35.0-rc3 K12_CORE.lean
+python scripts/compile_report.py
+\end{verbatim}
+The producer records the complete rank-128 integer basis and Gram matrix,
+the two-vertex obstruction, every element of the sharp doubled example,
+the modular series coefficients and denominator identities, and hashes
+of every input. The independent verifier imports no producer code. It
+checks the determinant by exact elimination, the integral Boolean inverse,
+the complete $E_8$ shells, all doubled twisted minima, the modular
+polynomial transformations, and the unchanged input hashes.
+The small Reed--Muller enumerations are regression checks only; the
+all-vector minimum proof is Proposition~\ref{bw}.
+\path{results/verification.json} records the finite verification result.
+The optional PDF builder accepts \texttt{--engine} and \texttt{--bundle};
+its defaults use the existing read-only Tectonic executable and TeX asset
+bundle. Its writable cache stays in this directory. These are typesetting
+tools, not additional mathematical inputs.
+
+\section{Continuation: consequences of minimality in every charge}
+\label{continuationminimal}
+
+Assume Statement L fails, and choose a counterexample with $c$ minimal
+and, for this $c$, $r$ maximal. Write
+\[
+ s=r-5c/8\ge1,\quad k=\dim K=c/2-\delta,\quad
+ b=\dim B=c/8+\delta+s.
+\]
+The inherited results imply $c\ge32$, $\delta\ge1$, and $d\ge5$.
+At $c=32$ K11's completed small-glue arguments strengthen this to
+$d\ge6$. Its stated universal theorem is $d\le4$; the stronger
+charge-32 conclusion must not silently be applied at other charges.
+Our modular bound adds $s\le3c/8-3$.
+Every proper invariant unimodular summand of rank $n$ has image rank
+at least $n/8+s$. Every transported lattice vertex of the same specified
+action is another charge-minimal, rank-maximal counterexample.
+We may, additionally, choose a vertex minimizing $d$; only with this
+extra choice may one assert that no toral neighbour lowers $d$.
+Minimality in $c$ and maximality in $r$ alone do not imply it.
+
+Put
+\[
+ M=\{x\in L:\bar x\in K\},\quad
+ D=\{x\in L:(x,M)\subset2\Z\},\quad
+ \mathcal E=D^*/D.
+\]
+K11 proves $D^*=M/2$, $2D^*\subset D$, and that
+$\mathcal E$ is a hyperbolic binary quadratic space of dimension $2k$,
+with $Q([y])=y^2\bmod2$. The image $B$ acts trivially on it.
+Every even unimodular overlattice of $D$ is an actual toral-transport
+vertex, retaining the full action and its phases.
+
+\begin{lemma}[An even projected cut forces a tensor factor]\label{projectedcut}
+Let $e$ be an orthogonal rational projector commuting with $B$.
+Suppose $P=eD$ is an even integral lattice of rank $n$, where
+$0<n<c$ and $8\mid n$. Then some toral-transport vertex splits as
+$U\perp R$, with $U$ even unimodular of rank $n$ and rational space
+$e(L\otimes\Q)$. Consequently, at a charge-minimal counterexample,
+\[
+ \dim(B|_{e(L\otimes\Q)})\ge n/8+s.
+\]
+\end{lemma}
+\begin{proof}
+Set $P'=(1-e)D$. For $x\in D$, orthogonality gives
+$((1-e)x)^2=x^2-(ex)^2\in2\Z$; polarization gives integrality.
+Thus $J=P\perp P'$ is even integral, contains $D$, and lies in
+$D^*$. Its discriminant is $I^\perp/I$, where $I=J/D$ is totally
+singular in $\mathcal E$. This discriminant is again hyperbolic
+binary. Each orthogonal factor has a nondegenerate binary quadratic
+discriminant: $2J^*\subset J$, and all vectors of $J^*$ have integral
+norm because they lie in $D^*$. The signature Gauss-sum formula
+identifies the normalized Gauss sum of $P^*/P$ with
+$\exp(2\pi i n/8)=1$. Hence it is hyperbolic; the complementary
+discriminant is hyperbolic as well. Choose maximal singular spaces in
+the two discriminants. Their inverse images give even unimodular
+$U\supset P$ and $R\supset P'$. The lattice $U\perp R$ contains $D$,
+so K11's actual transport theorem supplies the required full action.
+Its rational image on $U$ is unchanged. K11's strict-slack peeling
+would give a smaller-charge violation if that image rank were
+less than $n/8+s$.
+\end{proof}
+
+\begin{theorem}[A forced failure of projected evenness]\label{projectionfailure}
+In a charge-minimal counterexample, some simultaneous rational
+character projector $e_\chi$ satisfies
+\[
+             \boxed{\quad (e_\chi x)^2\notin2\Z
+                    \quad\text{for some }x\in D.\quad}
+\]
+In particular the assertion that all character projections of $D$
+are even, if forced by strict violation, would finish Statement L.
+This is a condition on $D$, not just on $L$ or the rescaled lattice $M$.
+\end{theorem}
+\begin{proof}
+Suppose all $P_\chi=e_\chi D$ are even. Then
+$J=\bigoplus_\chi P_\chi$ is an even overlattice of $D$ inside $D^*$.
+As in Lemma~\ref{projectedcut}, all its factor discriminants are binary
+quadratic spaces. Their Gauss sums are $\pm1$, so every occurring
+rank $n_\chi$ is $0$ or $4$ modulo eight.
+
+A character of rank divisible by eight has scalar image rank at most
+one. If proper, Lemma~\ref{projectedcut} contradicts
+$1<n_\chi/8+s$; if it is the whole space, $b\le1$ is already settled.
+Thus all ranks are $4$ modulo eight. There are an even number of them.
+If any rank is at least twelve, combine it with a second character.
+Their sum has rank $n\ge16$ divisible by eight and image rank at most
+two. If the cut is proper, $2<n/8+s$ contradicts the lemma.
+If it is the whole space, $b\le2\le c/8+1$ is already settled.
+Therefore every character has rank four.
+
+Pair these rank-four spaces arbitrarily. The two discriminant Gauss
+sums are both $-1$, so each pair is hyperbolic and admits an even
+unimodular overlattice of rank eight. Such a lattice is $E_8$.
+The direct sum of these overlattices contains $D$ and is therefore
+an actual toral-transport vertex on $E_8^{c/8}$. K11's all-charge
+theorem for that family excludes the transported violation. This
+contradiction proves the assertion. Notice that this argument neither
+classifies rank-four lattices nor assumes that their discriminants
+have dimension two.
+\end{proof}
+
+\subsection{What rank maximality forces on all commuting toral elements}
+For $\sigma\in B$ choose a lift $g_\sigma\in E$, and write
+\[
+ F=(L/2L)^B,\qquad
+ f_\sigma(v)=a(g_\sigma t_v)-a(g_\sigma)\in\F,
+ \quad a(g)=4\rho_g\bmod2.
+\]
+Here $f_1=q$ for the identity image. The exact fixed-shift formula
+makes each $f_\sigma$ a quadratic function of $v\in F$, with
+polar form
+$\beta_\sigma(v,w)=(\pi_\sigma v,\pi_\sigma w)\bmod2$.
+All these functions vanish on $K$; no phase term is dropped.
+Define
+\[
+ W=\{v\in F:\beta_\sigma(v,K)=0\text{ for every }\sigma\in B\}.
+\]
+Then $K\subset W$, and the functions descend to quadratic functions
+$\bar f_\sigma$ on $W/K$.
+
+\begin{proposition}[A simultaneous anisotropy constraint]\label{maxquad}
+At a rank-maximal counterexample, the common zero set of
+$\bar f_\sigma$ on $W/K$ is exactly $\{0\}$.
+Let $t$ be the dimension of their span as binary polynomial functions,
+and $\ell$ the dimension of the linear-function subspace of that span.
+Then
+\[
+                        \dim(W/K)\le2t-\ell.
+\]
+\end{proposition}
+\begin{proof}
+For $v\in W$ and $u\in K$,
+$f_\sigma(v+u)=f_\sigma(v)$, proving descent.
+If every $f_\sigma(v)$ vanishes, all products of $t_v$ with elements
+$g_\sigma t_u\in E$ have type zero. Since $v\in F$, $t_v$ commutes
+with $E$. If $v\notin K$, adjoining it gives an anomaly-free elementary
+group of rank $r+1$, contradicting maximality. Conversely $K$ consists
+of zeros. This uses all translates, not only the chosen lifts.
+
+Choose a basis for the polynomial-function span consisting of $\ell$
+linear functions and $t-\ell$ quadratics. If $N=\dim(W/K)>2t-\ell$,
+the polynomial $\prod_i(1+f_i)$ has degree less than $N$.
+Its sum over $\F^N$ is zero modulo two: every monomial omits some
+variable and its sum has a factor $1+1=0$. But that sum counts the
+common zeros, of which there is exactly one. This contradiction is
+the required elementary Chevalley--Warning argument.
+\end{proof}
+
+This constraint is uniform in $c$. It does not supply an upper bound
+for $t$ sharp enough to imply five-eighths. Likewise
+Theorem~\ref{projectionfailure} produces an obstruction to an even
+projection, not a proof that an admissible neighbour lowers $d$.
+
+\subsection{A precise conditional use of the weighted code theorem}
+Let $w_\chi=\dim V_\chi$ and let $B\hookrightarrow\F^{\{\chi\}}$
+be its faithful weighted sign code. If the full phase corrections happen
+to make every sign weight divisible by eight, weighted triply-evenness
+gives $16b\le5c$. Consequently a violation in this branch must have
+\[
+                  k>b,\qquad \delta<3c/16.
+\]
+Indeed $k\le b$ would give $8r\le16b\le5c$, and
+$r=k+b\le13c/16-\delta$ proves the second assertion.
+Thus a minimal violation with $k\le b$ or $\delta\ge3c/16$ must have
+a genuine non-triply-even sign word compensated by its fixed-lattice
+phase. The exact congruence in Statement L does not forbid such a word.
+This conditional code bound does not identify $r$ with $b$.
+
+\section{Continuation: the full modular program at charge sixteen}
+\label{fullip}
+
+The lattice oscillator inequality used here is
+\[
+               \rho_g\ge n_-(g)/16,
+\]
+where $n_-(g)$ is the \emph{dimension} of the negative eigenspace.
+There is no additional factor of $c$; equivalently it is $c/16$ times
+the \emph{fraction} of negative directions. The swap in this report
+already distinguishes the two interpretations.
+
+Write $v=2^r$, and use the hyperbolic label space $\mathcal D$,
+its polar pairing $\beta$, and $Q$ as before. Let $\mathcal S$
+include zero and consist of the singular labels, and let $\mathcal A$
+consist of the nonsingular labels. For a vector on $\mathcal D$ define
+the unnormalized Fourier transform
+\[
+       (\mathcal F z)_a=\sum_{b\in\mathcal D}(-1)^{\beta(a,b)}z_b.
+\]
+Set $X=E_4/\eta^8$ and define the following genuine modular functions
+with the appropriate common central-charge multiplier:
+\[
+ U=\frac{C^2D-64D^2}{\eta^{16}}
+   =\frac{\eta(2\tau)^8}{\eta(\tau)^8},\quad
+ P=\frac{D^2}{\eta^{16}}
+   =\frac{\eta(2\tau)^{32}}{\eta(\tau)^{32}},\quad
+ V=\frac{A(C^2-64D)}{\eta^{16}}=\frac C{\eta^4},\quad
+ Z=\frac{AD}{\eta^{16}}.
+\]
+The symbol $V$ in this display is a scalar function, not a VOA.
+Each function has a nonnegative integral product expansion. Their
+lowest conformal weights at charge 16 are respectively $1,2,1/2,3/2$.
+For $Z$, use Proposition~\ref{modlimit}; for the others use the eta
+products and the positive coefficients of $C$.
+
+\begin{theorem}[An exact all-component finite IP at $c=16$]\label{c16ip}
+For $1\le r\le13$, a positive integral full formal character vector with the
+specified Weil law and unique vacuum constant one is equivalent to
+nonnegative integer vectors $n$ on $\mathcal S$ and $m$ on
+$\mathcal A$, extended by zero to the other labels, satisfying
+\begin{equation}\label{c16equations}
+ \begin{aligned}
+  (\mathcal Fm)_a&=v m_a/2 &&(a\in\mathcal A),\\
+  (\mathcal Fm)_a&=v\,1_{a=0}+v n_a/16-32
+                                      &&(a\in\mathcal S).
+ \end{aligned}
+\end{equation}
+The corresponding characters are exactly
+\begin{equation}\label{c16characters}
+ f_a=\begin{cases}
+ 1_{a=0}X(2\tau)+n_aU+(65536/v)P,&a\in\mathcal S,\\
+ m_aV+(8192/v)Z,&a\in\mathcal A.
+ \end{cases}
+\end{equation}
+Every maximal singular $H$ automatically satisfies
+\[
+       \sum_{a\in H}n_a=496,\qquad
+       \sum_{a\in H}f_a=X^2.
+\]
+Thus this IP includes every holomorphic Lagrangian character, not only
+the original extension. It is not a finite truncation of positivity.
+Feasibility asserts modular series with these properties, not VOA or
+lattice realization.
+\end{theorem}
+\begin{proof}
+The even $\Gamma(2)$ basis at weight eight is
+$C^4,C^2D,D^2$, and the odd basis is $AC^2,AD$.
+Triangular integrality, the infinity constant, and the common $S$-cusp
+constant $1/v$ give exactly \eqref{c16characters}. Here
+\[
+ \eta^{16}X(2\tau)=C^4-112C^2D+3072D^2;
+\]
+in particular $n_a$ and $m_a$ are the coefficients at conformal
+weights one and one-half. They must be nonnegative integers.
+The coefficients $65536/v$ and $8192/v$ are integral in the stated
+range, so conversely positivity and integrality at \emph{all} orders
+follow from the positive products. The earlier denominator theorem
+already excludes $r>13$.
+
+Equating the coefficient at weight one-half in the full $S$ law gives
+\eqref{c16equations}. These equations are also sufficient for the
+entire polynomial $S$ law. To check this without omitting any component,
+use $\mathcal F^2=v^2$, $\mathcal F1_{\mathcal S}
+=v^2\delta_0/2+v(-1)^Q/2$, and \eqref{c16equations} to obtain
+\[
+ \mathcal Fn=12v m-\tfrac v2 n+248v\delta_0
+                   +496\,1_{\mathcal S}-272\,1_{\mathcal A}.
+\]
+Substitution in the five displayed polynomial basis functions, with
+$(x,y)|S=(-y,-x)$, verifies each coefficient of the degree-four
+polynomials. The $T$ law follows from their even or odd parity.
+This coefficient identity is independently checked by the verifier.
+
+Finally $H=H^\perp$ and $m$ vanishes on $H$, so summing
+\eqref{c16equations} over $a\in H$ gives
+$0=v+v\sum_Hn_a/16-32v$. This proves the weight-one sum. The full
+character identity follows from
+\[
+           X^2=X(2\tau)+496U+65536P.
+\]
+It also follows from the one-dimensional space $M_8(\mathrm{SL}_2(\Z))$.
+\end{proof}
+
+The program is finite: every $n_a\le496$, and the equation at zero gives
+\begin{equation}\label{totalhalf}
+ \sum_{a\in\mathcal A}m_a=v-32+(v/16)n_0\le32v-32.
+\end{equation}
+Given a proposed lattice sign representation, the oscillator condition
+is added \emph{component by component}. In charge sixteen, if
+$n_-(a)>8$, it forces $m_{(a,\chi)}=0$ for every $\chi(a)=1$.
+The positive even components start at weight one and the remaining
+odd components at weight three-halves, so this is the only additional
+oscillator cutoff for $0\le n_-(a)\le16$. One may also impose the
+actual Heisenberg multiplicities in the untwisted weight-one components.
+Neither a choice of these integers nor a modular character vector
+constructs the lift phases of Statement L.
+
+\subsection{A joint-component gap theorem and forced low twisted weight}
+\begin{theorem}[The cost of having no half-weight module]\label{halfgap}
+Suppose no nonsingular component has a state of conformal weight
+$1/2$. At charge sixteen one has $r\le5$. At charge $c=8k$ with
+$k\ge3$ one has
+\[
+                    r\le8k-11+\nu_2(k-2),
+\]
+where $\nu_2$ denotes the two-adic valuation. In particular the bounds
+at charges $16,24,32,40$ are $5,13,22,29$.
+If the corresponding rank exceeds this bound for an actual lattice
+action, some nontrivial involution has $\rho_g=1/2$ and
+$n_-(g)\le8$.
+\end{theorem}
+\begin{proof}
+At charge sixteen, \eqref{totalhalf} with $m=0$ says
+$n_0=512/v-16\ge0$, hence $v\le32$.
+For general $k$, write the odd polynomial of any nonsingular
+component in the integral basis
+\[
+ g=A\sum_{j=0}^{k-1}a_jC^{2k-2-2j}D^j.
+\]
+The infinity gap gives $a_0=0$. More importantly, the gap in
+\emph{every} component makes the coefficient of $t=q^{1/2}$ in
+$g|S$ zero, by the full Fourier transformation law. Multiplication
+by $\eta^{8k}$ changes no coefficient at this first half-weight.
+The $j$th basis element has $S$-cusp constant
+$2^{-(2k+3+6j)}$ and first-$t$ coefficient equal to this constant times
+$16(3k-2-4j)$. This follows by substituting
+$x=16t+O(t^3)$ and $y=1-8t+O(t^2)$ into
+\[
+ (AC^{2k-2-2j}D^j)|S
+ =\frac{y^{2j+1}(2x+y)^{2k-1-2j}}{2^{2k+3+6j}}.
+\]
+Put $N=2^{8k-3-r}$, a positive integer by the denominator theorem,
+and set $l=k-1-j$. The cusp and first-coefficient equations imply
+\[
+ N=\sum_{l=0}^{k-1}64^l a_{k-1-l},\qquad
+ (k-2)N=4\sum_{l=1}^{k-1}l\,64^l a_{k-1-l}\in256\Z.
+\]
+For $k\ge3$, taking two-adic valuations proves the asserted bound.
+This argument needs the full character law: an individual component's
+gap would not imply the gap in its $S$ transform.
+
+In the contrary rank range, positivity and integrality therefore force
+an actual state at weight $1/2$ in a nonsingular module. Such a label
+$(a,\chi)$ has $a\ne0$, so it lies in a nontrivial twisted module.
+The latter has positive half-integral lowest weight, hence exactly
+$1/2$. The oscillator lower bound then gives $n_-(a)\le8$.
+\end{proof}
+
+This supplies a forced element in a definite rank range, rather than
+an assumed unshifted sign word. For a minimal charge-32 violation it
+applies whenever $r\ge23$; the cases $r=21,22$ remain outside it.
+Even when the involution is forced, its orbifold is not proved here to
+split off a lattice tensor factor. The involution may also be toral.
+
+\section{The exact rational LP optimum and the integer boundary}
+\label{fullLP}
+
+\begin{theorem}[Unbounded rank for the full rational LP]\label{unboundedLP}
+For every $r\ge5$ there is a full $4^r$-component rational character
+vector of charge sixteen with nonnegative coefficients at every order,
+the exact Weil transformation law, unique vacuum constant one, and
+every Lagrangian sum equal to $X^2$. Consequently the rational
+character LP, without a specified lattice sign representation, has
+rank optimum $+\infty$. The same holds at charges 24, 32, and 40.
+\end{theorem}
+\begin{proof}
+In \eqref{c16characters} put
+\[
+ n_0=0,\qquad n_a=\frac{496}{v-1}\ (a\in\mathcal S\setminus\{0\}),
+ \qquad m_a=\frac{2(v-32)}{v(v-1)}\ (a\in\mathcal A).
+\]
+The hyperbolic Gauss sums give
+$|\mathcal A|=v(v-1)/2$, and the Fourier sums of its indicator are
+$-v/2$ at nonzero singular labels and $v/2$ at nonsingular labels.
+These values verify \eqref{c16equations} exactly. The proof of modular
+covariance there is rational and has no restriction $r\le13$.
+Every coefficient in \eqref{c16characters} is nonnegative for $v\ge32$,
+and the product proof establishes all-order positivity. Every Lagrangian
+sum is $X^2$, as already proved. Multiplication of every component by
+$X^{k-2}$ proves the charge-$8k$ assertion for $k=3,4,5$; the
+Lagrangian sum becomes $X^k$, with nonnegative weight-one dimension
+$248k$ and the required scalar modular law.
+\end{proof}
+
+This is a full-vector relaxation, stronger than K2's aggregate example.
+It is still \emph{not} a solution of the integer program: for example
+$n_a=496/(2^r-1)$ is nonintegral at every $r\ge10$.
+If the extrinsic finite-data cutoff $r\le2c$ is imposed on this rational
+program, its optimum is $2c$, rather than infinity. That cutoff is not
+a consequence of modularity. Nor does this construction automatically
+satisfy an arbitrarily supplied lattice sign representation: its
+nonzero twisted sectors start at one-half, so an element with more
+than eight negative directions violates the oscillator cutoff.
+An abstract sign representation moving at most eight coordinates
+passes that cutoff, but this says nothing about its phase completion
+or Heisenberg multiplicities. No realization or KILL is inferred.
+
+For each of the four charges, the first violating rank $5c/8+1$ can
+be assigned a proposed image of rank eight on one $E_8$ root frame,
+with toral ranks $3,8,13,18$, respectively. These are within $c/2$,
+and every negative eigenspace has dimension at most eight. Thus even
+the oscillator inequalities from these actual lattice isometries do
+not remove the displayed \emph{rational} examples. This assignment
+fails the full lift equations, as the realization audit below shows.
+
+\subsection{Exact computations and their scope}
+The producer \path{scripts/modular_block_search.py} solves the full
+polynomial Weil equations, using the integral triangular bases, after
+imposing the explicitly stated symmetry
+$\prod_iO^+(2r_i,2)$. Its three orbit labels in each factor are zero,
+nonzero singular, and nonsingular. The exact unnormalized orbit Fourier
+matrix for $v_i=2^{r_i}$ is
+\[
+ \begin{pmatrix}
+ 1&(v_i^2+v_i-2)/2&(v_i^2-v_i)/2\\
+ 1&v_i/2-1&-v_i/2\\
+ 1&-v_i/2-1&v_i/2
+ \end{pmatrix}.
+\]
+Tensoring these matrices checks all components of an orbit-invariant
+vector. It does not assert that arbitrary integral vectors can be
+averaged to integral orbit values. Hermite normal forms of the
+integer coefficient matrix $A$ and $[A\mid b]$ decide whether even the
+integral modular equations are consistent in each tested symmetry.
+SMT checks use exact integers and rationals; timeouts are recorded as
+unknown. Finite coefficient positivity in those generic searches is
+labelled as such, except in the charge-sixteen positive-basis program.
+
+The files in \path{results/} record the attempted partitions and outcomes.
+For example, the following exclusions were checked by exact integer
+Hermite normal forms, independently reconstructed by the verifier:
+\[
+\begin{array}{c|r|c|l}
+c&r&(r_i)&\text{result within this symmetry}\\\hline
+16&11&(3,4,4)&\text{no integral modular vector}\\
+24&16&(5,5,6)&\text{no integral modular vector}\\
+32&21&(7,7,7)&\text{no integral modular vector}\\
+40&26&(8,9,9)&\text{no integral modular vector}
+\end{array}
+\]
+The last three also have exact SMT exclusions before imposing any
+positive-degree Fourier inequalities. These are obstructions to the
+imposed symmetries. In particular even-order averaging cannot promote
+them to unrestricted integer exclusions.
+The known tensor products of the charge-eight rank-five vector supply
+integer full-vector feasible points $(c,r)=(16,10),(24,15),(32,20),(40,25)$.
+They are verified by polynomial identities and positive tensor products.
+The unrestricted integer maxima are \emph{not computed} by these
+symmetry searches. Their rigorous currently certified intervals remain
+\[
+\begin{array}{c|rrrr}
+c&16&24&32&40\\\hline
+\text{integer feasible lower bound}&10&15&20&25\\
+\text{unrestricted integral upper bound}&13&21&29&37\\
+\text{rational LP rank optimum}&\infty&\infty&\infty&\infty
+\end{array}
+\]
+Thus it would be incorrect to report the lower endpoints as full IP
+optima, or to report a symmetry UNSAT result as a proof of five-eighths.
+
+\subsection{An attempted unrestricted arithmetic cut}
+To test whether the symmetry obstruction survives without an assumption,
+we also average over the \emph{odd-order} group
+$\mathbb F_{2^r}^{\times}$ acting on labels $(a,b)$ by
+$(a,b)\mapsto(ta,t^{-1}b)$, with $Q(a,b)=\operatorname{Tr}(ab)$.
+For a half-weight multiplicity vector $m$, the orbit sums $u_z$ for
+$\operatorname{Tr}(z)=1$ obey
+\[
+ \sum_{\operatorname{Tr}(w)=1}K(zw)u_w=2^{r-1}u_z,
+ \qquad K(t)=\sum_{x\ne0}(-1)^{\operatorname{Tr}(x+t/x)}.
+\]
+Their sum is exactly $\sum m_a$, without division by the orbit size.
+An integer row-Hermite computation on the augmented matrix
+$[K-2^{r-1}I\mid\mathbf1]$ therefore gives a genuine divisibility
+restriction on \eqref{totalhalf}. For ranks 2 through 10 the computed
+gcds of integer-kernel sums are
+\[
+                       2,4,4,8,8,8,16,32,32.
+\]
+These are arithmetic constraints, not positive IP solutions.
+The stronger charge-sixteen congruence system, including the even-label
+Fourier integrality conditions, is feasible modulo $2^{18}$ at $r=11$;
+the exact residue witness is saved and checked. Thus this attempted
+arithmetic exclusion does not close the first violating rank.
+A second test uses the odd-order product of Singer groups of ranks five
+and six, of order $31\cdot63=1953$. Its 2,244 congruence equations in
+1,120 orbit variables are also feasible modulo $2^{18}$.
+The witness is stored in \path{results/modular_odd_singer_5_6.json}.
+For comparison, mixed orthogonal/Singer \emph{integer positive} searches
+recover the rank-ten control, while the exact rank-eleven searches with
+198 and 390 orbits have not returned a certified feasible point.
+Numerical MILP infeasibility screens are retained with status unknown
+unless an exact proof is also available.
+A modular residue solution is neither a full integral character vector
+nor a lattice action. It is not advanced to a KILL claim.
+
+\subsection{A concrete realization attempt rejected before the anomaly test}
+Take a norm-two frame in $E_8$, whose glue code is the extended Hamming
+code $C=\mathrm{RM}(1,3)\le\F^8$, of minimum weight four, and propose
+all eight individual root signs as the image. K11's root-phase lemma,
+which allows arbitrary original phase denominators, first conjugates
+the root phases to a linear map $a:B\to\F^8$ on a complement to the
+toral kernel. Its necessary square and commutator equations are
+\[
+ b+a(b)+b\,a(b)\in C,\qquad
+ e_i a(e_j)+e_j a(e_i)\in C\quad(i\ne j).
+\]
+The second word has support at most two, so it is zero. This forces
+all off-diagonal phase entries to vanish. The first word at $b=e_i$
+is then $e_i$, which is not in $C$, a contradiction. Extra $E_8$
+factors cannot repair these equations: projection to this factor's
+glue code retains the same contradiction.
+
+An independent binary linear elimination imposes the square equations
+on the eight basis vectors and the commutator equations on all 28
+pairs, pairing each with the four code generators. Its 144 affine
+equations in 64 phase variables have coefficient rank 56 and augmented
+rank 57. The full masks and right sides are saved in
+\path{results/root_sign_realization_rejection.json}. This supplies two
+checks of non-realizability of the proposed image. There is no actual
+elementary action on which to compute twisted weights, so this is
+explicitly not a two-method KILL verification.
+
+\subsection{Continuation reproduction and verification}
+All continuation scripts require the requested conda environment.
+The exact LP at the first violating rank in each charge is run by
+\path{scripts/certify_continuation.py} using SymPy's rational simplex;
+the global rank optimum follows from Theorem~\ref{unboundedLP}.
+The independent verifier imports none of the producers. It reconstructs
+the four integer coefficient matrices, checks the root-phase ranks by
+a different pivot convention, computes the binary-field Kloosterman
+sums directly instead of using the producer's Walsh transform, and
+checks full polynomial $S$ covariance at five determining points for
+the nonsymmetric rank-ten control. The following are the short
+reproduction commands; the report's earlier commands remain valid:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/certify_continuation.py
+python scripts/verify_continuation.py
+python scripts/modular_block_search.py --c 16 --blocks 3 4 4 --hnf --order 0
+python scripts/modular_block_search.py --c 24 --blocks 5 5 6 --hnf --order 0
+python scripts/modular_block_search.py --c 32 --blocks 7 7 7 --hnf --order 0
+python scripts/modular_block_search.py --c 40 --blocks 8 9 9 --hnf --order 0
+python scripts/singer_divisibility.py --ranks 10 11 --c16-system
+python scripts/modular_odd_product.py --a 5 --b 6
+\end{verbatim}
+\begin{flushleft}\small
+Principal continuation records:\\
+\path{results/full_character_lp.json}\\
+\path{results/continuation_polynomial_certificates.json}\\
+\path{results/continuation_structural_results.json}\\
+\path{results/continuation_verification.json}
+\end{flushleft}
+These accompany the individual search records.
+The uniform proofs of projected evenness
+and simultaneous anisotropy are mathematical proofs above, not claims
+that the original open Lean lattice theorem has been compiled.
+
+\section{Round three: combining the structural restrictions}
+\label{roundthree}
+
+All assertions in this section retain the full square, commutator and
+fixed-lattice congruences of Statement L. The weighted-code assertions
+are explicitly conditional on triply-even sign weights. Write
+$z=\dim Z$ for K11's \emph{radical} phase span; it is different from
+$t=\dim\Span\{\bar f_\sigma\}$ on $W/K$ in
+Proposition~\ref{maxquad}. Likewise $g=\log_2|L/L'|$ is not the
+glue generator rank $d$ unless the glue is elementary.
+
+\subsection{The span of the anomaly quadratics}
+
+\begin{proposition}[Uniform polynomial-span bounds]\label{r3span}
+Use the notation of Proposition~\ref{maxquad}, and put $N=\dim(W/K)$.
+For every complete action, without a minimality assumption,
+\[
+ \boxed{\quad t\le1+b+\binom b2,\qquad
+               t-\ell\le b+1,\qquad N\le2\delta.\quad}
+\]
+If the character glue is elementary and $H_B=0$, then also
+\[
+ t-\ell\le\min\{b+1,c/2-d\},\qquad
+ t\le\min\left\{1+b+\binom b2,\,
+                 \ell+\min(b+1,c/2-d)\right\}.
+\]
+These upper bounds do not imply $b\le c/8+\delta$.
+\end{proposition}
+\begin{proof}
+For $v,w\in F$, the vectors $(\sigma-1)v$ and $(\tau-1)w$
+belong to $2L$. Commuting self-adjoint involutions satisfy
+\[
+ \pi_{\sigma\tau}-\pi_\sigma-\pi_\tau+1
+       =\tfrac12(\sigma-1)(\tau-1).
+\]
+Pairing the right side with $v,w$ gives an even integer. Therefore
+\[
+ \beta_{\sigma\tau}=\beta_\sigma+\beta_\tau+\beta_0
+ \quad\hbox{on }F,
+\]
+where $0$ denotes the identity image in additive notation. A change
+$v\mapsto v+2x$ changes the projected pairing by
+$2(x,\pi_\sigma w)$, so these binary forms are well defined.
+Their span has dimension at most $b+1$. The kernel of polarization
+on quadratic functions vanishing at zero is exactly the linear
+functions, proving $t-\ell\le b+1$ after restriction and descent.
+
+For the bound on $t$ itself, choose a linear complement to $K$ in
+$E$. The commuting toral group $T_F$ and this complement form an
+elementary group with coordinates $(x,v)\in B\oplus F$.
+K10's type-I, II and III cocycle calculation expresses its anomaly
+as a square-free polynomial of degree at most three. Its restriction
+to $B$ is zero, and its restriction to $F$ is $q(v)$, a quadratic.
+Consequently its exact expression has the form
+\[
+ a(x,v)=q(v)+\sum_{i=1}^b x_i h_i(v)
+                  +\sum_{i<j}x_ix_j\lambda_{ij}(v),
+\]
+where $h_i$ are quadratic and $\lambda_{ij}$ are linear, all
+vanishing at zero. The functions $h_i=f_{e_i}+f_0$ and
+$\lambda_{ij}=f_{e_i+e_j}+f_{e_i}+f_{e_j}+f_0$ descend to $W/K$.
+Their span with $f_0$ is exactly the span of all $f_x$.
+There are $1+b+\binom b2$ of them. Changing the chosen lift by an
+element of $K$ changes no descended function, by the defining
+polar-orthogonality of $W$.
+
+Since $\beta_0$ is the original nondegenerate alternating pairing,
+$W\subset K^\perp$. Thus
+$N\le\dim(K^\perp/K)=c-2k=2\delta$.
+For elementary glue and $H_B=0$, K11 identifies
+\[
+ F=J/2L,\quad R=2J^*/2L=\operatorname{rad}F,\quad
+ F/R=\bigoplus_i L_i/2L_i^*.
+\]
+Here $\dim R=d$, and the last quotient has dimension $c-2d$.
+Each projected polar form is a sum of the block pairings. A nonzero
+block pairing has even rank at least two, so at most $c/2-d$ such
+blocks occur. Their span bounds the polar dimension as asserted.
+
+At rank maximality Chevalley--Warning now gives only
+$N\le2(b+1)+\ell$ from the uniform polar bound, alongside
+$N\le2\delta$. It supplies no lower bound on $N$ in terms of $b$.
+For example in the charge-32 weighted branch $\delta\le5$ and
+$b\ge6$, so $2\delta\le10<2(b+1)$. These estimates alone cannot
+contradict that branch.
+\end{proof}
+
+\begin{theorem}[Chevalley--Warning at toral saturation]\label{r3saturation}
+Suppose the glue is elementary, $H_B=0$, and the radical phase bound
+is attained: $k=c/2-z$. Then
+\[
+                   W=K+R,\qquad N=t=\ell=z.
+\]
+In particular the simultaneous anisotropy conclusion already follows
+from saturation, and its dimension bound is an equality.
+\end{theorem}
+\begin{proof}
+K11's two separate bounds are
+\[
+ \dim(K\cap R)\le d-z,\qquad
+ \dim\overline K\le c/2-d\quad(\overline K\subset F/R).
+\]
+Equality in their sum forces equality in both. Thus $\overline K$
+is Lagrangian for the original pairing on $F/R$, and its orthogonal
+preimage in $F$ is $K+R$. The condition for $\beta_0$ gives
+$W\subset K+R$. Conversely every projected pairing vanishes on
+$K\times K$ and has $R$ in its radical, giving $K+R\subset W$.
+It follows that $N=d-(d-z)=z$ and all polar forms on $W/K$ vanish.
+
+On $R$ the functions $f_\sigma$ are exactly the linear functionals
+$p+q_\sigma$ from K11; their span is $Z$, since $f_0=p$.
+Its dimension is $z$, and its common kernel is $K\cap R$ by the
+dimension equality. Therefore the descended functions are linear,
+span the whole dual of $W/K$, and have common zero set $\{0\}$.
+This proves $t=\ell=N=z$ without requiring rank maximality.
+\end{proof}
+
+\begin{lemma}[An odd character rank forces the required projection failure]
+\label{r3oddprojection}
+For the common lattice $D$ in Section~\ref{continuationminimal},
+if $eD$ is even for an orthogonal rational projector $e$, then
+$\rank e\equiv0\pmod4$. Thus an odd-rank character space cannot
+have even projection of $D$.
+\end{lemma}
+\begin{proof}
+As in Lemma~\ref{projectedcut}, $eD\perp(1-e)D$ is an even
+overlattice of $D$ whose factors have binary quadratic discriminants
+with integral dual norms. Their normalized Gauss sums are $\pm1$.
+The signature formula gives $\exp(2\pi i\rank(e)/8)=\pm1$,
+which is precisely the stated divisibility by four.
+\end{proof}
+
+The extremal elementary-six count point retained by K11 is
+\[
+ (c,d,u,v,b,z,k,r)=(32,6,6,3,8,3,13,21).
+\]
+It saturates the radical bound, so Theorem~\ref{r3saturation} gives
+$N=t=\ell=3$, not a contradiction. Its discriminant-length budget
+$u+2v=12$ makes the six nonalternating blocks length one.
+Their ranks are odd: for an even Gram matrix with elementary
+discriminant length $a$, reduction modulo two has even rank $n-a$.
+Lemma~\ref{r3oddprojection} therefore forces the required projection
+failure on each of these six blocks. The parity obstruction is
+\emph{satisfied}, rather than contradicted.
+
+The certificate supplies a binary model with $\dim F=26$, radical
+dimension six, $\dim K=13$, $\dim W=16$, and the three independent
+linear functions on $W/K$. Its illustrative rank list is
+$1,1,1,1,1,7,4,4,12$, with discriminant lengths $1^6,2^3$.
+This verifies the compatibility of these numerical and quadratic
+tests only. No compatible integral glue, full phase section or
+Statement L instance is asserted for this model.
+
+\subsection{Completing the rank-at-least-22 elementary-six exclusion}
+
+We retain K11's low-charge lattice inputs, determinant-two pair
+exclusion, phase compression and multiplicity lemma. Its completed
+reductions say that a charge-32 elementary-six violation has
+$6\le b\le8$, mixed alternating and nonalternating character
+discriminants, and dependent signs. If $H_B=0$, it has $b=8$ and
+at least six nonalternating blocks. K11's strict count bound already
+gives $r\le21$ in that zero-fixed-glue case. The next argument also
+removes nonzero fixed glue when $r\ge22$.
+
+\begin{lemma}[Nonzero fixed glue at elementary six]\label{r3fixedglue}
+A charge-32 elementary-six violation with $H_B\ne0$ must have
+\[
+                         b=6,\quad k=15,\quad r=21.
+\]
+\end{lemma}
+\begin{proof}
+There are no unimodular character blocks at a violation, by peeling.
+Choose $0\ne h\in H_B$, with block support $S$ of size $m$ and
+total discriminant length $A_S$. The affine evaluation code
+\[
+ C_S=\Span\{(1)_{i\in S},(x_i(\sigma))_{i\in S}:\sigma\in B\}
+\]
+maps injectively into $H$ by coordinate multiplication by $h_i$.
+Let $a=\dim C_S\le6$. Distinct character labels give distinct
+affine columns, so $m\le2^{a-1}$. Saturation forbids a coordinate
+unit vector, whence $a<m$. Therefore $m\ge4$. If $m=5$, necessarily
+$a=4$; a codimension-one code without units is the even-weight code,
+which cannot contain the odd-weight all-one word. Hence $m\ne5$.
+
+Let $T$ consist of the selected components with
+$\beta_i(h_i,h_i)=1$, and put $w=|T|$. The restriction of $C_S$
+to $T$ is self-orthogonal, has distinct affine columns, and contains
+one. For $w>0$ its dimension $a_T$ satisfies
+\[
+ w\text{ even},\qquad w\le2^{a_T-1},\qquad a_T\le w/2.
+\]
+Thus $w\notin\{2,4,6\}$ and $w\in\{0,8,10,12\}$.
+The restriction kernel has no coordinate unit vector either, so
+\[
+ a-a_T\le\max\{0,m-w-1\},\qquad A_S\ge2m-w,
+\]
+with $a_T=0$ when $w=0$. If $h_{\rm out}$ character blocks lie
+outside $S$, then
+\[
+ b\le a+h_{\rm out},\qquad h_{\rm out}\le12-A_S.
+\]
+When $w=m$, every selected block is nonalternating, so the required
+alternating block lies outside; this strengthens the last bound to
+$h_{\rm out}\le11-A_S$.
+
+For clarity, these integer inequalities have exactly two possibilities
+with $b\ge7$:
+\[
+\begin{array}{c|rrrrrr}
+ &m&w&A_S&a&h_{\rm out}&b\\\hline
+ \mathrm{I}&4&0&8&3&4&7\\
+ \mathrm{II}&8&8&8&4&3&7
+\end{array}
+\]
+Here is also a direct coverage argument. For $w=0$, $2m\le12$
+and $m\ne5$ leave $m=4,6$; the latter gives $b\le5$, and the
+former forces row I. For $w=8$, $a_T=4$ and $m\le10$.
+At $m=9$ the restriction kernel is zero and $b\le6$; at $m=10$
+it has dimension at most one and $b\le5$. At $m=8$, the extra
+outside alternating cost forces row II. For $w=10$, $m=10,11$;
+the same bounds give $b\le6$. For $w=12$, all twelve bits are
+selected length-one blocks, leaving no alternating block.
+
+In row I the four outside blocks all have determinant two. Attaining
+$b=3+4$ makes their signs independent of the support image and of
+one another. Their four residues are distinct at a violation:
+equal residues are K11's excluded unimodular determinant-two pair.
+The determinant-two sign lemma gives $\delta\ge4$, so
+$r=16-\delta+7\le19$, a contradiction.
+
+In row II the eight selected length-one blocks carry a self-dual
+binary code of dimension four. It splits off from $H$ by
+self-duality. Outside are two length-one blocks and one alternating
+plane, with bilinear space $I_1\perp I_1\perp U_2$. Its residual
+self-dual glue contains the characteristic vector $(1,1,0)$.
+Every residual glue vector has equal first two coordinates; subtracting
+that characteristic vector when necessary leaves a vector supported
+on the single alternating block. Dimension two of the residual glue
+forces such a vector to be nonzero, violating saturation. Explicitly,
+all three isotropic planes have bases $(3,4)$, $(3,8)$ and $(3,12)$
+in four binary coordinates, where the last two coordinates are the
+alternating block. Every plane contains the displayed single-block word.
+Both rows are impossible. Hence $b\le6$. Finally $k\le15$ and
+$b+k\ge21$ force exactly $b=6,k=15,r=21$.
+\end{proof}
+
+\begin{theorem}[Elementary-six rank bound and the rank-23 consequence]
+\label{r3sixbound}
+Every charge-32 complete action with elementary glue of generator
+rank six satisfies $r\le21$. A violation can only have
+\[
+ \begin{array}{c|rrrr}
+  &b&k&\delta&r\\\hline
+ H_B=0&8&13&3&21\\
+ H_B\ne0&6&15&1&21.
+ \end{array}
+\]
+In the first row $z=3$. Consequently every charge-32 violation
+with $r\ge23$ has $d\ge7$. At non-elementary $d=6$, the only
+possible rank-22 parameters are $b=7,k=15,\delta=1$.
+\end{theorem}
+\begin{proof}
+The nonzero-fixed-glue case is Lemma~\ref{r3fixedglue}. For zero
+fixed glue one may directly apply K11's $r\le15+d$ bound. We give
+a separate short phase proof that also fixes $z$ at rank 21.
+K11 gives $b=8$, $u\ge6$, $v\ge1$, $u+v\ge9$ and
+$u+2v\le12$. Since $k\le16-z$, rank at least 22 would require
+$z\le2$. The phase-function multiplicity bound
+$u\le3\,2^{z-1}$ forces $(u,v,z)=(6,3,2)$ whenever $z\le2$.
+Under $r\ge22$ this also forces $k=14$, leaving only
+\[
+                   (u,v,b,z,k)=(6,3,8,2,14).
+\]
+All six nonalternating blocks are length one. Identify the glue
+annihilator with the glue by the discriminant pairing and write the
+phase plane as $Z=\langle p,z_1\rangle$. The characteristic vector
+$p$ is one on these six coordinates and zero on the alternating
+blocks. Isotropy gives $(p,z_1)=0$, so the numbers of zeros and ones
+of $z_1$ on those six coordinates are both even. Each group has at
+most three members: equal evaluations on $Z$ give the same phase
+function, and K11's multiplicity lemma permits at most three distinct
+character labels per such function. Two even numbers at most three
+cannot sum to six. This excludes $z\le2$ altogether in this branch.
+Therefore $z\ge3$, $k\le13$, and a violation forces
+$k=13,z=3,r=21$.
+
+K11 excludes $d\le5$ at charge 32. For non-elementary $d=6$ it
+leaves only $\Z/4\oplus(\Z/2)^5$, common-head dimension three,
+$b=6,7$, and an alternating residual Jordan block. Since $k\le15$,
+these have $r\le22$, with the stated unique rank-22 parameters.
+Combining this with the elementary result proves the $d\ge7$
+consequence at $r\ge23$. It does not exclude that higher-glue range.
+\end{proof}
+
+\subsection{What the toral and glue bounds give in the weighted branch}
+
+\begin{proposition}[Exact charge-32 weighted-branch ledger]\label{r3weighted}
+Suppose all sign weights are divisible by eight. A charge-32 violation
+satisfies $21\le r\le25$, and its possible numerical parameters are
+exactly the following ledger before additional lattice constraints:
+\[
+ \begin{array}{c|c|c|c}
+ r&\delta&b&k\\\hline
+ 21&1,\ldots,5&5+\delta&16-\delta\\
+ 22&1,\ldots,4&6+\delta&16-\delta\\
+ 23&1,\ldots,3&7+\delta&16-\delta\\
+ 24&1,2&8+\delta&16-\delta\\
+ 25&1&10&15
+ \end{array}
+\]
+The toral and glue estimates together do not eliminate any of these
+fifteen count points when $g\ge6$.
+\end{proposition}
+\begin{proof}
+Weighted triply-evenness gives $b\le10$. The maximal-toral theorem
+excludes $k=16$ at a violation, so $k\le15$ and $r\le25$.
+Putting $s=r-20$ gives $b=4+\delta+s$ and
+$1\le\delta\le6-s$. These ranges already imply $k>b$ and
+$\delta<6$, giving the table.
+In general the glue and toral bounds combine as
+\[
+ r\le5c/8+\lfloor7g/4\rfloor-\delta,
+ \qquad \delta+s\le\lfloor7g/4\rfloor
+ \quad\hbox{at a violation}.
+\]
+For the table, $\delta+s\le6$, whereas $g\ge d\ge6$ gives
+$\lfloor7g/4\rfloor\ge10$. Thus this bound has slack at every
+listed point. Taking $g=6$ certifies numerical compatibility with
+the glue inequality; it does not assert elementary glue is realizable
+at each point, or replace $g$ by $d$ in the non-elementary case.
+All fixed-lattice anomaly congruences remain necessary. They were
+used in the quadratic and radical arguments above, but no further
+inequality charging this glue order to $\delta$ follows here.
+\end{proof}
+
+Outside the triply-even branch this rank-25 bound is unavailable;
+the previously proved modular bound remains $r\le29$ at charge 32.
+The hypotheses $k>b$ and $\delta<6$ are necessary consequences
+\emph{within} the triply-even branch, not a sufficient condition
+for belonging to it.
+
+\subsection{The precise consequence of a half-weight involution}
+
+\begin{proposition}[Forced shift minimum, with the zero-shift endpoint]
+\label{r3halfshift}
+Let $g$ be a lattice-VOA involution with isometry $\sigma$, negative
+rank $n$, fixed lattice $P=L^\sigma$, and fixed shift $s$ modulo
+$P^*$. If $\rho_g=1/2$, then
+\[
+ 0\le n\le8,\qquad
+ \min_{p\in s+P^*}p^2=1-\frac n8.
+\]
+At $n=8$ the fixed character is trivial, both eigensublattice duals
+have integral norms, and their common discriminant length belongs
+to $\{0,2,4,6,8\}$. Neither unimodularity nor evenness of the
+projection of the common lattice $D$ follows.
+\end{proposition}
+\begin{proof}
+The exact twisted-module lowest weight is
+\[
+ \rho_g=\frac n{16}+\frac12\min_{p\in s+P^*}p^2.
+\]
+The oscillator ground energy is $n/16$, and the ground momentum
+coset is $s+P^*$. Positive definiteness gives the displayed norm
+identity and $n\le8$. At $n<8$ the shift class is nonzero. At
+$n=8$ the minimum is zero, so $s\in P^*$ and the character on
+$P$ is trivial. The lift square identity then reads
+\[
+             1=\eta((1+\sigma)x)=(-1)^{(x,\sigma x)}.
+\]
+Thus $(x,\sigma x)$ is even for every $x\in L$. Since
+$\pi_\pm L=L_\pm^*$ by primitivity and unimodularity,
+\[
+       (\pi_\pm x)^2=\tfrac12\bigl(x^2\pm(x,\sigma x)\bigr)
+                        \in\Z.
+\]
+The two discriminant groups are isomorphic elementary groups of
+order $2^a$, with $a\le8$. An even rank-eight Gram matrix has even
+rank modulo two, namely $8-a$, so $a$ is even. This gives the five
+listed lengths, without selecting $a=0$.
+
+For a minimizing shift representative the type congruence becomes
+\[
+        n+8p^2=n+8(1-n/8)=8\in8\Z.
+\]
+It is automatically consistent, not an additional contradiction.
+\end{proof}
+
+There are exact actual examples for both endpoints at charge 32.
+On $L=E_8^4$ take $v=(2,0,\ldots,0)$ in the first Euclidean
+$E_8=D_8\cup((1/2)^8+D_8)$ factor. The toral involution $t_v$
+has shift $(1,0,\ldots,0)$ and $n=0$. Its integer shifted coset
+consists of odd-sum integer vectors and has minimum norm one;
+the half-integer coset has norm at least $8/4=2$. Hence
+$\rho=1/2$, and $2v^2=8$ is the exact type-zero congruence.
+
+Alternatively swap the first two $E_8$ factors and fix the other
+two. The lift is the canonical tensor permutation. Its fixed and
+negative lattices are
+\[
+ P=\operatorname{diag}(E_8)\perp E_8^2,\qquad
+ L_- =\operatorname{anti\!diag}(E_8),\qquad
+ \det P=\det L_-=2^8.
+\]
+The shift is zero and $n=8$, giving $\rho=8/16=1/2$.
+Independently its twisted character is $X(\tau/2)X(\tau)^2$,
+where $X=\operatorname{ch}V_{E_8}$. Its leading exponent is
+$-8/48-16/24=-5/6$; adding $32/24$ again gives $1/2$.
+For this cyclic action $K=0$ and $D=L$. If $\alpha$ is an $E_8$
+root, then
+\[
+ \pi_-(\alpha,0,0,0)=(\alpha/2,-\alpha/2,0,0),\qquad
+                    \pi_-(\alpha,0,0,0)^2=1.
+\]
+Thus $\pi_-D$ fails evenness although the shift is zero and the
+negative rank is eight. The projected-cut lemma cannot be invoked
+on this cut. The saved matrices verify the full saturated fixed
+and negative kernels, determinant $256$, and the integral swap lift.
+Both examples have group rank one; they refute the proposed automatic
+local implications, not a possible further theorem assuming $r\ge23$.
+
+At $c=32,r\ge23$, Theorem~\ref{halfgap} and
+Theorem~\ref{r3sixbound} therefore force $d\ge7$ and one of the
+nine exact shift alternatives
+$p^2=1,7/8,3/4,5/8,1/2,3/8,1/4,1/8,0$.
+No existence is asserted for every alternative. The endpoints above
+show why neither $n>0$ nor a useful even cut follows just from the
+half-weight formula.
+
+\subsection{The induction attempt and exact verification scope}
+
+For a charge-minimal violation, an even projected cut of rank $n$
+with image rank $b_U<s+n/8$ still gives a strict smaller-charge
+violation by Lemma~\ref{projectedcut} and peeling. This is a valid
+induction step whenever the cut exists. The span calculation does
+not produce that cut: at radical saturation it is already exhausted,
+and odd character ranks force the opposite parity condition.
+The half-weight calculation likewise does not produce an even cut.
+The combined toral/glue bound closes the previously stated sufficient
+range $\delta\ge\lfloor7g/4\rfloor$. For elementary glue with
+$H_B=0$ and no unimodular character blocks, phase compression also
+gives $r\le c/2+d$, which closes $d\le c/8$. These conditional
+steps do not cover the remaining charge-32 count point, nor guarantee
+a decreasing invariant at higher charge. The general induction
+therefore remains unproved, with its charge-32 base still open.
+
+The round-three proofs use K11's stated theorems as inherited inputs;
+their large earlier phase classifications have not been rerun here.
+The new exact certificates are generated and independently checked by
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/certify_round3.py
+python scripts/verify_round3.py
+python scripts/compile_report.py
+\end{verbatim}
+The verifier imports no producer. It separately enumerates every
+support-count profile, all 35 residual binary two-planes, and all
+fifteen weighted-branch count points; reconstructs the cubic coefficient
+indices; checks the binary saturation model with a different pivot
+order; and verifies the swap's cocycle, saturated kernels and rational
+projected norm. Records are in \path{results/round3/}, with input and
+certificate hashes in \path{manifest.json} and \path{verification.json}.
+The finite count model is marked as a relaxation in both the producer
+and verifier. There is no unverified candidate KILL in these outputs.
+
+\section{Remaining obstruction}
+
+The new transport obstruction is a complete, reproducible example showing
+why leaving the lattice category does not automatically produce a framed
+VOA or a useful normal form. The no-frame conclusion holds for the full
+specified orbifold orbit, not just for its lattice vertices. Nevertheless
+the example has no strict slack. We have not found a violation, and we
+have not supplied the missing strict-violation theorem.
+
+The precise unsolved step is still a uniform implication from full
+phase-compatible lattice action data to $8r\le5c$, or a rank-preserving
+reduction forced \emph{only when} $8r>5c$. Such a reduction may stop at
+the already-proved small-image and maximal-toral cases; our obstruction
+does not prevent that. The weighted Liu/master bounds can be applied
+only after constructing the appropriate faithful code data. Merely
+postulating an invariant frame, dropping phase corrections, or choosing
+a favorable non-equivariant lattice neighbour would not provide that
+construction. The modular bound $r\le c-3$ also does not close it.
+The continuation narrows a charge-minimal counterexample to the
+projected-parity obstruction of Theorem~\ref{projectionfailure} and the
+simultaneous quadratic anisotropy of Proposition~\ref{maxquad}.
+Neither has yet been contradicted by the full matrix-and-phase data.
+The rational full-character LP is now ruled out as a sufficient method;
+the integral full-character IP, even in its exact charge-sixteen form,
+has not been solved without extra symmetry. No violating integral
+configuration with a plausible lattice realization has been obtained.
+Round three excludes $r\ge22$ for elementary $d=6$, including nonzero
+fixed glue, and hence excludes all $d\le6$ at $r\ge23$.
+It does not close rank 21, the non-elementary-six rank-22 boundary, or
+higher glue. The weighted branch and half-weight constraints have the
+precise scopes recorded above. There is no justified improvement to the
+first unresolved charge $c=32$, and no completed general induction.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{K10} Supplied \path{inputs/K10_REPORT.tex} and
+\path{inputs/COMBINATORIAL_CORE.md}, exact lattice reduction and lift data.
+\bibitem{K11} Supplied \path{inputs/K11_REPORT.tex} and
+\path{inputs/K11_final_message.md}, prior transport invariants and scope.
+\bibitem{K7} Supplied \path{inputs/K7_REPORT.tex}, specified-group orbifold
+transport and its regularity/extension dependencies.
+\bibitem{K2} Supplied \path{inputs/K2_REPORT.tex}, modular aggregate
+relaxation and permutation-cancellation motivations.
+\bibitem{K9} Supplied \path{inputs/K9_REPORT.tex}, the Barnes--Wall basis
+convention and sharp rank-20 benchmark.
+\bibitem{Lean} Supplied \path{inputs/B905L_v435.lean}; weighted triply-even
+and master bounds are proved there, whereas \path{lattice_core_L}
+contains \texttt{sorry}. We have not represented that theorem as proved.
+\end{thebibliography}
+\end{document}

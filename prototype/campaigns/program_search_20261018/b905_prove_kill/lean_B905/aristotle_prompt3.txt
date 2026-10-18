@@ -1,0 +1,22 @@
+Continue on B905L.lean. Target: the only sorry, `lattice_core_L`: prove it, or prove its negation with an explicit counterexample.
+
+New information from an exact computer campaign, not formalized:
+- L holds for glue generator rank d ≤ 4 at every c.
+- At c = 32, L holds for elementary d = 5 and non-elementary d = 5.
+- A minimal counterexample must have c = 32, r ≥ 21, d ≥ 6, and no unimodular character summand.
+- The relaxed count optimum is 15 + d.
+- Equality cases are D_{8m}^+ (r = 5m) and E8^t (r = 5t), always exactly 5c/8.
+- Case analysis by glue rank has stalled, so look for a UNIFORM argument.
+
+Suggested routes:
+(A) Reduce to the proved `weighted_triplyEven`. Find a weighting of the character eigenspaces of the lattice image B, plus the toral part, so that the whole group gives a weighted code with all weights ≡ 0 mod 8 and Σw ≤ 2c. The toral bound 2r ≤ c suggests the toral part costs weight 16/5 per generator or less.
+(B) Strong induction on c, splitting L ⊗ ℚ along the eigenspaces of one element, as in the master bound for 4-divisible codes.
+(C) Transport. Replacing a toral generator by its Kneser-neighbour dual keeps r and changes Γ; find a decreasing invariant.
+
+Intermediate NEW theorems are valuable: L for d ≤ 4, L under integral projectors (8r ≤ 5c − 4δ), and L at c ≤ 24.
+
+Rules (unchanged):
+- Keep all existing statements and definitions.
+- No axiom, admit, opaque, implemented_by or native_decide.
+- #print axioms must show only propext, Classical.choice and Quot.sound.
+- Write robust proofs. Record progress in B905L_STATUS.md.

@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "rational_LP_charges": [
+    16,
+    24,
+    32,
+    40
+  ],
+  "independent_integer_HNF_exclusions": [
+    {
+      "c": 16,
+      "blocks": [
+        3,
+        4,
+        4
+      ]
+    },
+    {
+      "c": 24,
+      "blocks": [
+        5,
+        5,
+        6
+      ]
+    },
+    {
+      "c": 32,
+      "blocks": [
+        7,
+        7,
+        7
+      ]
+    },
+    {
+      "c": 40,
+      "blocks": [
+        8,
+        9,
+        9
+      ]
+    }
+  ],
+  "independently_verified_Singer_residue_ranks": [
+    10,
+    11
+  ],
+  "independently_verified_odd_product_congruences": [
+    2244,
+    1120
+  ],
+  "full_S_verified_mixed_integer_vectors": [
+    "modular_c16_mixed_5_5.json"
+  ],
+  "quadratic_functions_checked": 1088,
+  "root_phase_ranks": [
+    56,
+    57
+  ],
+  "input_files_unchanged": true,
+  "full_Statement_L_proved": false,
+  "joint_half_weight_gap_bounds": [
+    5,
+    13,
+    22,
+    29
+  ],
+  "unrestricted_integer_IP_optimum": "unresolved",
+  "tex_sha256": "45b6abb5107f86cac8cb24d175c964551dd40f7f55b1a7e38f4f00b88c3ecb0e"
+}

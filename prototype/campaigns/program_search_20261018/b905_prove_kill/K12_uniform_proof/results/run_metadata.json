@@ -1,0 +1,17 @@
+{
+  "conda_env": "instrMCPdev",
+  "executable": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "input_sha256": {
+    "inputs/B905L_v435.lean": "8f4214835898376ae7a9f14a6a0cd599761d06fda2ef721babe09d9bf0b473d8",
+    "inputs/COMBINATORIAL_CORE.md": "8f0749c0228f98fee9d644049901f2eb5f1fba2c7cb96b093dfb4263369e7986",
+    "inputs/K10_REPORT.tex": "853d9447cb17a5612d84f53dbad2c492aa9b146804ab2e6f53b42cc95371971d",
+    "inputs/K11_REPORT.tex": "18ec9c1823199290fd013551d94d6e0fcb1527f350ca4e7bdc919ad6812abce4",
+    "inputs/K11_final_message.md": "0cd31ebe6c10a349690c436b5c5c5f503be929a04c425caafbf06aa21398955c",
+    "inputs/K2_REPORT.tex": "1941d133bd24f390661ee2bd22562ac6ac8eeae6a5cce23466daca813c130ec0",
+    "inputs/K7_REPORT.tex": "ce70bb8994ce5f095a3e8599e7044c36d14783bfd03d30601aa3468616d5b131",
+    "inputs/K9_REPORT.tex": "ba5460e03295da74c17e0daccf083fa16546fd85b9895eeafb38aa3b5ebcc944"
+  },
+  "method": "exact integers and rationals; universal proofs are in K12_REPORT.tex",
+  "python": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "script_sha256": "a16e66be76240a405f517a43a53fdf97985a90ed2c413752b0d950180331bef5"
+}

@@ -1,0 +1,31 @@
+- [x] Read the stated task, local instructions, and the finite core of the supplied reduction.
+- [x] Create the required early status file.
+- [x] Audit prior uniform transport and frame obstructions without extending glue-rank cases.
+- [x] Identify a uniform swap-orbifold obstruction to the unconditional transport/frame normal form.
+- [x] Develop and test transport/frame obstructions and a uniform modular bound.
+- [x] Check the swap obstruction and all 1,023 involutions of the sharp doubled E8 example by two twisted-weight methods; neither is a KILL.
+- [x] Write complete proofs, isolate the strict-violation bridge, and compile the finite Lean core without sorryAx.
+- [x] Complete K12_REPORT.tex, reproducible scripts/results, and final status; run checks in instrMCPdev.
+- [x] Earlier run: compile the nine-page PDF and visually inspect every rendered page.
+- [ ] Prove the unrestricted lattice inequality or find a KILL: OPEN; a strict-violation transport or faithful-code bridge remains missing.
+- [x] Continuation: reread all prior conclusions and distinguish full-component integrality from aggregate and rational relaxations.
+- [x] Derive uniform projected-parity and simultaneous quadratic-anisotropy conditions for a charge-minimal, rank-maximal counterexample.
+- [x] Give an exact all-order full-component IP at charge 16 and prove the rational full-character LP rank optimum is unbounded at 16, 24, 32, and 40.
+- [x] Run exact coupled rational LPs and symmetry-restricted integer modular screens at charges 16, 24, 32, and 40; record the scope of each result.
+- [ ] Determine the unrestricted full-component integer optima (certified intervals: [10,13], [15,21], [20,29], [25,37]).
+- [x] Test odd-order Singer averaging without an extra symmetry assumption; save exact rank-eleven modular residue witnesses rather than claiming IP feasibility.
+- [x] Prove a joint-component half-weight gap bound, forcing an involution with rho=1/2 and negative rank at most eight when c=32 and r>=23.
+- [x] Investigate the violating rational configurations for lattice realization; reject the independent-root-sign candidate by two exact lift obstructions before the twisted-weight stage.
+- [x] Update the report, formalization targets, status file, and independently verified computation records.
+- [x] Rebuild the expanded PDF, inspect the rendered pages, and retain OPEN status in all three requested deliverables.
+- [x] Round 3: read K12 and K11, audit the conditional weighted-code branch and the charge scope of the small-glue results.
+- [x] Round 3: derive the cubic-anomaly span bound and identify why Chevalley--Warning is an equality at toral saturation.
+- [x] Round 3: complete and certify the elementary-six fixed-glue reduction, including nonzero fixed glue.
+- [x] Round 3: certify the weighted-branch rank ledger and the exact half-weight shift alternatives.
+- [x] Round 3: update the report and formalization targets, independently verify the new certificates in instrMCPdev, and inspect all 24 pages of the rebuilt PDF.
+- [ ] Round 3 goal: exclude every c=32 violation and establish the general-charge induction; do not mark complete without a proof.
+- [x] Round 4: read the report, status, TODO and round-three producer/certificates; identify the missing glue and phase data in the saved relaxation.
+- [ ] Round 4: construct and verify a rank-32 lattice with the saved rational character representation, then decide its rank-21 phase completion.
+- [ ] Round 4: prove and independently check any all-glue exclusion of the elementary-six zero-fixed-glue boundary.
+- [ ] Round 4: investigate all fifteen weighted count points and the non-elementary-six rank-22 boundary; distinguish exclusions from unresolved cases.
+- [ ] Round 4: update the report, formalization targets and status, verify certificates in instrMCPdev, and rebuild/inspect the PDF.

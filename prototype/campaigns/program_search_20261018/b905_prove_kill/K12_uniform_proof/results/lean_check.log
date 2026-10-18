@@ -1,0 +1,4 @@
+'K12.dyadic_cusp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K12.nonsingular_cusp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K12.permutation_family_bound' depends on axioms: [propext, Quot.sound]
+'K12.hyperbolic_plane_singular_points' does not depend on any axioms

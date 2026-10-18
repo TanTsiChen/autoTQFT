@@ -1,0 +1,26 @@
+[
+  {
+    "c": 16,
+    "forced_involution_above_bound": "rho=1/2, negative rank <=8",
+    "full_integer_rank_upper_bound": 13,
+    "no_half_weight_rank_upper_bound": 5
+  },
+  {
+    "c": 24,
+    "forced_involution_above_bound": "rho=1/2, negative rank <=8",
+    "full_integer_rank_upper_bound": 21,
+    "no_half_weight_rank_upper_bound": 13
+  },
+  {
+    "c": 32,
+    "forced_involution_above_bound": "rho=1/2, negative rank <=8",
+    "full_integer_rank_upper_bound": 29,
+    "no_half_weight_rank_upper_bound": 22
+  },
+  {
+    "c": 40,
+    "forced_involution_above_bound": "rho=1/2, negative rank <=8",
+    "full_integer_rank_upper_bound": 37,
+    "no_half_weight_rank_upper_bound": 29
+  }
+]

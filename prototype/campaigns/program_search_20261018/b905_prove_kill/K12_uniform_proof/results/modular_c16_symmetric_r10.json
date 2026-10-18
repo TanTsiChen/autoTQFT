@@ -1,0 +1,9 @@
+{
+  "c": 16,
+  "r": 10,
+  "symmetry": "O^+(2,2) wr S_r",
+  "scope": "exact orbit-invariant IP; not the unrestricted IP",
+  "result": "unsat",
+  "elapsed_seconds": 0.30920050002168864,
+  "orbit_count": 66
+}

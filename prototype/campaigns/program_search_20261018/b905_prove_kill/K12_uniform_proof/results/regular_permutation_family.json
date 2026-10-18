@@ -1,0 +1,338 @@
+[
+  {
+    "c": 16,
+    "permuting_twist_minimum": "1/2",
+    "r": 10,
+    "seed_rank": 8,
+    "slack_5c_minus_8r": 0,
+    "translation_rank": 1
+  },
+  {
+    "c": 32,
+    "permuting_twist_minimum": "1",
+    "r": 11,
+    "seed_rank": 8,
+    "slack_5c_minus_8r": 72,
+    "translation_rank": 2
+  },
+  {
+    "c": 64,
+    "permuting_twist_minimum": "2",
+    "r": 12,
+    "seed_rank": 8,
+    "slack_5c_minus_8r": 224,
+    "translation_rank": 3
+  },
+  {
+    "c": 128,
+    "permuting_twist_minimum": "4",
+    "r": 13,
+    "seed_rank": 8,
+    "slack_5c_minus_8r": 536,
+    "translation_rank": 4
+  },
+  {
+    "c": 256,
+    "permuting_twist_minimum": "8",
+    "r": 14,
+    "seed_rank": 8,
+    "slack_5c_minus_8r": 1168,
+    "translation_rank": 5
+  },
+  {
+    "c": 512,
+    "permuting_twist_minimum": "16",
+    "r": 15,
+    "seed_rank": 8,
+    "slack_5c_minus_8r": 2440,
+    "translation_rank": 6
+  },
+  {
+    "c": 32,
+    "permuting_twist_minimum": "1",
+    "r": 18,
+    "seed_rank": 16,
+    "slack_5c_minus_8r": 16,
+    "translation_rank": 1
+  },
+  {
+    "c": 64,
+    "permuting_twist_minimum": "2",
+    "r": 19,
+    "seed_rank": 16,
+    "slack_5c_minus_8r": 168,
+    "translation_rank": 2
+  },
+  {
+    "c": 128,
+    "permuting_twist_minimum": "4",
+    "r": 20,
+    "seed_rank": 16,
+    "slack_5c_minus_8r": 480,
+    "translation_rank": 3
+  },
+  {
+    "c": 256,
+    "permuting_twist_minimum": "8",
+    "r": 21,
+    "seed_rank": 16,
+    "slack_5c_minus_8r": 1112,
+    "translation_rank": 4
+  },
+  {
+    "c": 512,
+    "permuting_twist_minimum": "16",
+    "r": 22,
+    "seed_rank": 16,
+    "slack_5c_minus_8r": 2384,
+    "translation_rank": 5
+  },
+  {
+    "c": 1024,
+    "permuting_twist_minimum": "32",
+    "r": 23,
+    "seed_rank": 16,
+    "slack_5c_minus_8r": 4936,
+    "translation_rank": 6
+  },
+  {
+    "c": 48,
+    "permuting_twist_minimum": "3/2",
+    "r": 26,
+    "seed_rank": 24,
+    "slack_5c_minus_8r": 32,
+    "translation_rank": 1
+  },
+  {
+    "c": 96,
+    "permuting_twist_minimum": "3",
+    "r": 27,
+    "seed_rank": 24,
+    "slack_5c_minus_8r": 264,
+    "translation_rank": 2
+  },
+  {
+    "c": 192,
+    "permuting_twist_minimum": "6",
+    "r": 28,
+    "seed_rank": 24,
+    "slack_5c_minus_8r": 736,
+    "translation_rank": 3
+  },
+  {
+    "c": 384,
+    "permuting_twist_minimum": "12",
+    "r": 29,
+    "seed_rank": 24,
+    "slack_5c_minus_8r": 1688,
+    "translation_rank": 4
+  },
+  {
+    "c": 768,
+    "permuting_twist_minimum": "24",
+    "r": 30,
+    "seed_rank": 24,
+    "slack_5c_minus_8r": 3600,
+    "translation_rank": 5
+  },
+  {
+    "c": 1536,
+    "permuting_twist_minimum": "48",
+    "r": 31,
+    "seed_rank": 24,
+    "slack_5c_minus_8r": 7432,
+    "translation_rank": 6
+  },
+  {
+    "c": 64,
+    "permuting_twist_minimum": "2",
+    "r": 34,
+    "seed_rank": 32,
+    "slack_5c_minus_8r": 48,
+    "translation_rank": 1
+  },
+  {
+    "c": 128,
+    "permuting_twist_minimum": "4",
+    "r": 35,
+    "seed_rank": 32,
+    "slack_5c_minus_8r": 360,
+    "translation_rank": 2
+  },
+  {
+    "c": 256,
+    "permuting_twist_minimum": "8",
+    "r": 36,
+    "seed_rank": 32,
+    "slack_5c_minus_8r": 992,
+    "translation_rank": 3
+  },
+  {
+    "c": 512,
+    "permuting_twist_minimum": "16",
+    "r": 37,
+    "seed_rank": 32,
+    "slack_5c_minus_8r": 2264,
+    "translation_rank": 4
+  },
+  {
+    "c": 1024,
+    "permuting_twist_minimum": "32",
+    "r": 38,
+    "seed_rank": 32,
+    "slack_5c_minus_8r": 4816,
+    "translation_rank": 5
+  },
+  {
+    "c": 2048,
+    "permuting_twist_minimum": "64",
+    "r": 39,
+    "seed_rank": 32,
+    "slack_5c_minus_8r": 9928,
+    "translation_rank": 6
+  },
+  {
+    "c": 96,
+    "permuting_twist_minimum": "3",
+    "r": 50,
+    "seed_rank": 48,
+    "slack_5c_minus_8r": 80,
+    "translation_rank": 1
+  },
+  {
+    "c": 192,
+    "permuting_twist_minimum": "6",
+    "r": 51,
+    "seed_rank": 48,
+    "slack_5c_minus_8r": 552,
+    "translation_rank": 2
+  },
+  {
+    "c": 384,
+    "permuting_twist_minimum": "12",
+    "r": 52,
+    "seed_rank": 48,
+    "slack_5c_minus_8r": 1504,
+    "translation_rank": 3
+  },
+  {
+    "c": 768,
+    "permuting_twist_minimum": "24",
+    "r": 53,
+    "seed_rank": 48,
+    "slack_5c_minus_8r": 3416,
+    "translation_rank": 4
+  },
+  {
+    "c": 1536,
+    "permuting_twist_minimum": "48",
+    "r": 54,
+    "seed_rank": 48,
+    "slack_5c_minus_8r": 7248,
+    "translation_rank": 5
+  },
+  {
+    "c": 3072,
+    "permuting_twist_minimum": "96",
+    "r": 55,
+    "seed_rank": 48,
+    "slack_5c_minus_8r": 14920,
+    "translation_rank": 6
+  },
+  {
+    "c": 256,
+    "permuting_twist_minimum": "8",
+    "r": 130,
+    "seed_rank": 128,
+    "slack_5c_minus_8r": 240,
+    "translation_rank": 1
+  },
+  {
+    "c": 512,
+    "permuting_twist_minimum": "16",
+    "r": 131,
+    "seed_rank": 128,
+    "slack_5c_minus_8r": 1512,
+    "translation_rank": 2
+  },
+  {
+    "c": 1024,
+    "permuting_twist_minimum": "32",
+    "r": 132,
+    "seed_rank": 128,
+    "slack_5c_minus_8r": 4064,
+    "translation_rank": 3
+  },
+  {
+    "c": 2048,
+    "permuting_twist_minimum": "64",
+    "r": 133,
+    "seed_rank": 128,
+    "slack_5c_minus_8r": 9176,
+    "translation_rank": 4
+  },
+  {
+    "c": 4096,
+    "permuting_twist_minimum": "128",
+    "r": 134,
+    "seed_rank": 128,
+    "slack_5c_minus_8r": 19408,
+    "translation_rank": 5
+  },
+  {
+    "c": 8192,
+    "permuting_twist_minimum": "256",
+    "r": 135,
+    "seed_rank": 128,
+    "slack_5c_minus_8r": 39880,
+    "translation_rank": 6
+  },
+  {
+    "c": 1024,
+    "permuting_twist_minimum": "32",
+    "r": 514,
+    "seed_rank": 512,
+    "slack_5c_minus_8r": 1008,
+    "translation_rank": 1
+  },
+  {
+    "c": 2048,
+    "permuting_twist_minimum": "64",
+    "r": 515,
+    "seed_rank": 512,
+    "slack_5c_minus_8r": 6120,
+    "translation_rank": 2
+  },
+  {
+    "c": 4096,
+    "permuting_twist_minimum": "128",
+    "r": 516,
+    "seed_rank": 512,
+    "slack_5c_minus_8r": 16352,
+    "translation_rank": 3
+  },
+  {
+    "c": 8192,
+    "permuting_twist_minimum": "256",
+    "r": 517,
+    "seed_rank": 512,
+    "slack_5c_minus_8r": 36824,
+    "translation_rank": 4
+  },
+  {
+    "c": 16384,
+    "permuting_twist_minimum": "512",
+    "r": 518,
+    "seed_rank": 512,
+    "slack_5c_minus_8r": 77776,
+    "translation_rank": 5
+  },
+  {
+    "c": 32768,
+    "permuting_twist_minimum": "1024",
+    "r": 519,
+    "seed_rank": 512,
+    "slack_5c_minus_8r": 159688,
+    "translation_rank": 6
+  }
+]

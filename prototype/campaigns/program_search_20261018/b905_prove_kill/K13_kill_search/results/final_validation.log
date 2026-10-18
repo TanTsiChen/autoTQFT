@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "environment": "<home>/miniforge3/envs/instrMCPdev",
+  "arithmetic_audit": {
+    "affine_systems_exhaustively_compared": 320,
+    "quadratic_spaces_compared_with_all_subspaces": 200
+  },
+  "script_syntax_files": 27,
+  "source_files_verified": 18,
+  "original_full_image_glue_cases": 22,
+  "code_images_excluded": 2414,
+  "code_images_unresolved": 0,
+  "c48_code_images_excluded": 40,
+  "graph_models": 31,
+  "unresolved_orbifold_route_families": 1,
+  "swap_maximal_anomaly_free_rank": 16,
+  "mixed_orbifold_classes": 23,
+  "mixed_orbifold_classes_excluded": 8,
+  "mixed_orbifold_classes_unresolved": 15,
+  "additional_neighbors_excluded": 48,
+  "final_message_characters": 1400,
+  "scope": "PASS validates the recorded constructions, checks and delivery; B905 remains unproved and unrefuted."
+}

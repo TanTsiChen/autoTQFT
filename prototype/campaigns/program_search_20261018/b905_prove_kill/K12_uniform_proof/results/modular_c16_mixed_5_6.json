@@ -1,0 +1,11 @@
+{
+  "c": 16,
+  "r": 11,
+  "orthogonal_rank": 5,
+  "singer_rank": 6,
+  "scope": "all-order full character IP within the stated symmetry",
+  "orbit_count": 198,
+  "result": "unknown",
+  "elapsed_seconds": 120.97148054197896,
+  "reason": "timeout"
+}

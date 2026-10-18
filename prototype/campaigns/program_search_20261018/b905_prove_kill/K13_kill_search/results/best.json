@@ -1,0 +1,79 @@
+{
+  "c32": {
+    "r": 20,
+    "gap": 0,
+    "source": "bw32_witness.json",
+    "alternative": "D4D8_c32_d8_witness.json"
+  },
+  "c40": {
+    "r": 25,
+    "gap": 0,
+    "source": "D4D8_c40_d10_witness.json",
+    "product_factors": [
+      "bw32_witness.json",
+      "e8_witness.json"
+    ],
+    "element_count": 33554432
+  },
+  "c128": {
+    "r": 80,
+    "gap": 0,
+    "source": "bw32_witness.json",
+    "tensor_copies": 4,
+    "nonproduct_BW_rank": 68,
+    "nonproduct_BW_gap": 12
+  },
+  "c512": {
+    "r": 320,
+    "gap": 0,
+    "source": "bw32_witness.json",
+    "tensor_copies": 16,
+    "nonproduct_BW_rank": 260,
+    "nonproduct_BW_gap": 60
+  },
+  "product_reason": "Tensor-product spectra add; actions are faithful on separate factors",
+  "scope": "Best constructed here, not asserted global maxima",
+  "c48": {
+    "r": 30,
+    "gap": 0,
+    "source": "graph_icosahedral_c48_witness.json",
+    "element_count": 1073741824,
+    "product_factors": [
+      "bw32_witness.json",
+      "e8_witness.json",
+      "e8_witness.json"
+    ]
+  },
+  "c56": {
+    "r": 35,
+    "gap": 0,
+    "source": "e8_witness.json",
+    "tensor_copies": 7,
+    "graph_equality_models": [
+      "graph_prism_7_c56",
+      "graph_complete_14_c56",
+      "graph_Heawood_c56",
+      "graph_random_0_c56",
+      "graph_random_1_c56",
+      "graph_random_2_c56",
+      "graph_random_3_c56"
+    ]
+  },
+  "c64": {
+    "r": 40,
+    "gap": 0,
+    "source": "e8_witness.json",
+    "tensor_copies": 8,
+    "graph_equality_models": [
+      "graph_prism_8_c64",
+      "graph_complete_16_c64",
+      "graph_Clebsch_c64",
+      "graph_rook_complement_c64",
+      "graph_Mobius_Kantor_c64",
+      "graph_random_0_c64",
+      "graph_random_1_c64",
+      "graph_random_2_c64",
+      "graph_random_3_c64"
+    ]
+  }
+}

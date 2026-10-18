@@ -1,0 +1,15 @@
+CONTINUATION. Read K13_REPORT.tex (especially "Two new route families remain unresolved"), final_message.md and results/.
+
+Settle the two open non-lattice route families. Either produce a KILL (r > 5c/8, verified by two independent methods) or exclude them with complete arguments.
+
+(1) The moonshine-square swap orbifold W = (V♮ ⊗ V♮)/⟨swap⟩ at c = 48. Determine Aut(W), or at least its 2-local structure.
+- Use the literature: permutation orbifolds (Barron–Dong–Mason), the automorphism groups of permutation orbifolds, and Lam/Shimakura-type results.
+- Decide whether W has automorphisms that do not come from the centralizer of the swap together with the quantum involution, i.e. extra weight-1/weight-2 symmetry.
+- Then compute the maximal anomaly-free elementary abelian 2-rank, which must be ≤ 30 for B905.
+(2) The enhanced automorphisms of orbifold variants of V♮ ⊗ V_{E8^3}, under the same analysis.
+
+Use the weight-2 Griess algebra and the dimension of V_2 to bound the automorphism groups, and any fixed-point/twisted-sector character test.
+
+Then go one level higher: does ANY Z2-orbifold of a product W1 ⊗ W2 by an involution acting diagonally create new anomaly-free 2-rank beyond r(W1) + r(W2)? Prove a general statement if possible.
+
+Keep the status-line convention in final_message.md.

@@ -1,0 +1,13 @@
+CONTINUATION. Read K12_REPORT.tex, final_message.md, TODO.md and results/. You stopped after about 20 minutes. This is a long research task: keep working, write intermediate results, and do not stop at the first obstruction.
+
+Your report identifies the missing step: a rank-preserving reduction forced ONLY WHEN 8r > 5c, or a direct implication from full phase-compatible action data to 8r ≤ 5c. Attack exactly this.
+
+1. MINIMAL COUNTEREXAMPLE ANALYSIS. Assume (Γ, E) is a counterexample to Statement L with c minimal and, given c, r maximal. Derive as many forced structural properties as you can, uniformly in c, not only at c = 32. K11 already knows: d ≥ 6, no unimodular character summand, r ≥ 21 at c = 32. Look for:
+   - forced elements whose orbifold gives a smaller-c tensor factor;
+   - forced toral elements whose Kneser transport lowers d while keeping 8r > 5c;
+   - forced weighted-code data that feed weighted_triplyEven.
+   A chain of forced properties ending in a contradiction is a proof.
+2. STRENGTHEN THE MODULAR ROUTE. You used one nonsingular component and got r ≤ c − 3. Use ALL 4^r components jointly: nonnegative integer coefficients; the Weil-representation transformation law on Γ(2); the vacuum constant term 1; and twisted lowest weights ≥ c/16 times the dimension of the lattice −1 eigenspace (where available, from the lattice structure). Also use the fact that every Lagrangian subgroup gives a holomorphic VOA, so every Lagrangian sum of characters is a holomorphic character (J + const-type at c = 24, E4^{k}-polynomials in general) with nonnegative V_1. Run an exact LP/IP for c = 16, 24, 32, 40 to see whether these constraints alone give r ≤ 5c/8. If yes, prove it; if no, report the LP optimum, which bounds what modular methods can do.
+3. If either route produces a feasible configuration with 8r > 5c that looks realizable, try to realize it as a KILL (verified by two methods).
+
+Update K12_REPORT.tex, ARISTOTLE_TARGETS.txt, and final_message.md with the same status-line convention ("STATUS: PROVED-LATTICE", "STATUS: KILLED", or "STATUS: OPEN <obstruction>").

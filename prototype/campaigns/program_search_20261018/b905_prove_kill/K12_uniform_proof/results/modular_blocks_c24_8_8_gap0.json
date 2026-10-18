@@ -1,0 +1,14 @@
+{
+  "c": 24,
+  "r": 16,
+  "blocks": [
+    8,
+    8
+  ],
+  "scope": "product orthogonal symmetry; finite positivity only",
+  "orbit_count": 9,
+  "order_in_half_weights": 12,
+  "result": "unsat",
+  "half_gap_nonvacuum": 0,
+  "elapsed_seconds": 0.16041354200569913
+}

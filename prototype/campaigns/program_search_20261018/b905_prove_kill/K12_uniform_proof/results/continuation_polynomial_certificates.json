@@ -1,0 +1,32 @@
+{
+  "c16_all_Lagrangian_character_identity": "X(2tau)+496 U+65536 P=X(tau)^2",
+  "c16_full_S_identity": "PASS as an exact polynomial identity with symbolic v",
+  "c8_rank5_seed_full_S_identity": "PASS",
+  "scope": "modular character certificates; not new VOA realization proofs",
+  "tensor_integer_feasible_points": [
+    {
+      "all_order_positivity": "positive seed products",
+      "c": 16,
+      "label_count": 1048576,
+      "r": 10
+    },
+    {
+      "all_order_positivity": "positive seed products",
+      "c": 24,
+      "label_count": 1073741824,
+      "r": 15
+    },
+    {
+      "all_order_positivity": "positive seed products",
+      "c": 32,
+      "label_count": 1099511627776,
+      "r": 20
+    },
+    {
+      "all_order_positivity": "positive seed products",
+      "c": 40,
+      "label_count": 1125899906842624,
+      "r": 25
+    }
+  ]
+}

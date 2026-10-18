@@ -1,0 +1,20 @@
+{
+  "environment": "instrMCPdev",
+  "full_L_proved": false,
+  "proof_document": "K12_REPORT.tex",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "script_hashes": {
+    "scripts/certify_continuation.py": "455a8885e5c3249cbfc78cbddef8c3acfa84a877c3f3515e9fbfb9773cf76dd5",
+    "scripts/certify_round3.py": "3b460d4674e48af1a5dfe93615e9e903e379c29553fdc7a5ef47efc7325cd66d",
+    "scripts/certify_uniform_routes.py": "a16e66be76240a405f517a43a53fdf97985a90ed2c413752b0d950180331bef5",
+    "scripts/compile_report.py": "49d22f7015be2fd36cdfa5709eff2e84ab5f1df2231852f56d0ff1b26d35abd4",
+    "scripts/modular_block_search.py": "0b6046852358f7dee26da27ac65365e753398fd6dab7fad251d12329156de52a",
+    "scripts/modular_c16_mixed_search.py": "a167c6eceb9d0195c624dff6628bb5f88d7be705c4fdadb7396e5031e55c922c",
+    "scripts/modular_c16_search.py": "34ac0675cd5b5907e10a2c4dd4096b2cb0fd705f3ba0646e2bd4533f6dbf8c0a",
+    "scripts/modular_odd_product.py": "2c7ecc2f25a45d3761bf557107938886ef5d36d020d773bd20f075668d08dad6",
+    "scripts/singer_divisibility.py": "752b8ed595afbf5f41c542060a1c0252e85320a6c8f065f83f00a4e16e6e0298",
+    "scripts/verify_continuation.py": "fcccd94b9f4865e003079605daa2da17b79f80da329b17dbe6fffd93be78ee80",
+    "scripts/verify_results.py": "abcdd0059ae08d0c277a6a3ca5fff3e6d89fd3ffa4a687f7493ad87d4431f45f",
+    "scripts/verify_round3.py": "1d47bdfbf7b23ae4c60fd76b2497ed80f5fcc04a16d328b34186d6d7d5aee542"
+  }
+}

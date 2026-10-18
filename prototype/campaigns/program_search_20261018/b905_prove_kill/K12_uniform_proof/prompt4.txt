@@ -1,0 +1,9 @@
+CONTINUATION, round 4. Read K12_REPORT.tex, final_message.md, TODO.md and results/round3.
+
+One rank-21 configuration at c = 32 survives every constraint. It saturates Chevalley–Warning and satisfies the projected-evenness obstruction. This is the single most important object in the B905 campaign: decide it.
+
+1. Write its full numerical data explicitly: b, k, d, δ, the character multiplicities, the glue, and the quadratic system.
+2. Try to REALIZE it. Construct an explicit even unimodular rank-32 lattice, an elementary abelian B ≤ O(L) with that character decomposition and glue, and lifts with phases, making all 2^21 − 1 elements type zero. Search lattices in the genus II_{32} with the required 2-group, e.g. via Kneser neighbours of BW32 / D4^8 / D8^4 / E8^4 with the required B action, or codes of length 32. A realization is a KILL: verify every involution's twisted weight by two independent methods (lattice formula and an independent coordinate enumeration).
+3. If realization fails, find the obstruction and turn it into an exclusion proof. Then do the same for the fifteen numerical possibilities at ranks 21–25 in the triply-even branch, and for non-elementary d = 6 rank 22.
+
+Same status-line convention in final_message.md.

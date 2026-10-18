@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "independent_BW128_gram_determinant": 1,
+  "E8_shell_counts": {
+    "2": 240,
+    "4": 2160
+  },
+  "E8_double_all_elements_checked": 1024,
+  "modular_polynomial_cases": 8,
+  "inputs_unchanged": true,
+  "full_B905_proved": false,
+  "scope": "finite certificate verification; not machine verification of the VOA or modular-form proofs"
+}

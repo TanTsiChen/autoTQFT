@@ -1,0 +1,8 @@
+{
+  "r": 11,
+  "modulus": 64,
+  "field_polynomial": 2053,
+  "matrix_dimension": 1024,
+  "result": "unsat",
+  "elapsed_seconds": 0.9472164999460801
+}

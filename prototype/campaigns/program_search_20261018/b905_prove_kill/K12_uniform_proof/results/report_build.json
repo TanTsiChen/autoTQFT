@@ -1,0 +1,20 @@
+{
+  "command": [
+    "<tmp>",
+    "-X",
+    "compile",
+    "--bundle",
+    "<work>/b905-kill/K2/tools/tex-bundle",
+    "--outdir",
+    "<work>/b905-kill/K12/results",
+    "--keep-logs",
+    "K12_REPORT.tex"
+  ],
+  "exit_code": 0,
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "rendered_pages": 24,
+  "engine_sha256": "7b8efd258bf04fcd4d200e3e64faa47abc82671285a35c3af2018d2f03ecc890",
+  "tex_sha256": "45b6abb5107f86cac8cb24d175c964551dd40f7f55b1a7e38f4f00b88c3ecb0e",
+  "pdf_sha256": "8a7e8ece0c4e9d9e0f24e92f1b1955df81fde72cebc82a3f93b0d927cf917725",
+  "visual_inspection": "PASS: all 24 pages inspected; new proof pages also inspected at full rendered size; no clipping, overlap or missing glyphs"
+}

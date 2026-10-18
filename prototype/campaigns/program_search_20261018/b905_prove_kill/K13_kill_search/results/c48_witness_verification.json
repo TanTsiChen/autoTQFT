@@ -1,0 +1,9 @@
+{
+  "file": "graph_icosahedral_c48_witness.json",
+  "method": "Independent ambient norm polynomial: every single and pair coefficient in every image coset",
+  "quadratic_coefficients_checked": 19200,
+  "all_elements_certified": 1073741824,
+  "involutions_certified": 1073741823,
+  "norm_digest": "63fb1445367989c9dd08b70e50b78d165469260f5b2e584da77f82716bca1d9d",
+  "status": "PASS"
+}

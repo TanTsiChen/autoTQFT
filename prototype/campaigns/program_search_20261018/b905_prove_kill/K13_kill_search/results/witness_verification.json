@@ -1,0 +1,42 @@
+[
+  {
+    "file": "bw32_witness.json",
+    "method": "Direct Euclidean coordinate squares for every word in every image coset",
+    "all_elements_checked": 1048576,
+    "involutions_checked": 1048575,
+    "norm_digest": "9bc5c135d5cc9c309e89faec79a2bc76695e69d8da61ef6fcec1c21d326126a5",
+    "status": "PASS"
+  },
+  {
+    "file": "e8_witness.json",
+    "method": "Direct Euclidean coordinate squares for every word in every image coset",
+    "all_elements_checked": 32,
+    "involutions_checked": 31,
+    "norm_digest": "0abdad782fa42fc409edeffaf2e3c37e28e09efe413318f897898b7a5bed3094",
+    "status": "PASS"
+  },
+  {
+    "file": "D4D8_c32_d8_witness.json",
+    "method": "Direct Euclidean coordinate squares for every word in every image coset",
+    "all_elements_checked": 1048576,
+    "involutions_checked": 1048575,
+    "norm_digest": "419c288069a62484f7cc2f37f36d151d5e0a7693198710c4bfdc8b1b97506aaf",
+    "status": "PASS"
+  },
+  {
+    "file": "D4D8_c40_d10_witness.json",
+    "method": "Direct Euclidean coordinate squares for every word in every image coset",
+    "all_elements_checked": 33554432,
+    "involutions_checked": 33554431,
+    "norm_digest": "ab5a649c68bae1f0d8d58ee4dd1cbf44fbbeacfbb4e4e4dcf4dc2ace7c39aedd",
+    "status": "PASS"
+  },
+  {
+    "construction": "BW32 tensor E8",
+    "c": 40,
+    "r": 25,
+    "elements_certified_by_product": 33554432,
+    "reason": "Every pair of factor spectra is half-integral, and the separate-factor action is faithful",
+    "status": "PASS"
+  }
+]

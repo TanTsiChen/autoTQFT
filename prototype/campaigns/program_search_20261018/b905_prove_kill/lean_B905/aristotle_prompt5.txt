@@ -1,0 +1,11 @@
+Continue on B905L.lean. Your previous task (dc3c4c43) ended COMPLETE_WITH_ERRORS, and the downloaded files were unchanged. FIRST, save into the project every lemma you proved in that task. Record what was attempted and where it failed in B905L_STATUS.md.
+
+Then continue on `lattice_core_L`. The uploaded K12_minimal_counterexample.tex contains new paper proofs about a charge-minimal, rank-maximal counterexample. Formalize them as NEW theorems in the B905.LatticeL namespace. They are building blocks of a proof by minimal counterexample:
+
+(1) The Chevalley–Warning anisotropy bound (Proposition "simultaneous anisotropy"). Use a pure finite statement: if quadratic/linear functions f_1..f_t on F_2^N have only the common zero 0, and ℓ of them are linear, then N ≤ 2t − ℓ. Then connect it to FixedData/TypeZero: if v ∈ W \ K has all f_σ(v) = 0, then E can be enlarged by one generator with all elements still type zero. So, at maximal r, the anisotropy holds.
+(2) The weighted-code branch: if all sign weights are ≡ 0 mod 8, then 16b ≤ 5c (via weighted_triplyEven). Hence 8r ≤ 5c whenever k ≤ b.
+(3) As far as possible, the projected-cut lemma and the forced failure of projected evenness. These need discriminant-form/Gauss-sum facts; formalize the parts that are feasible and state the rest precisely.
+
+Finally, attempt `lattice_core_L` itself by strong induction on c, using these pieces together with the proved E8^t, toral, small-image and glue-range cases.
+
+Rules (unchanged): no statement or definition changes; no axiom, admit, opaque, implemented_by or native_decide; #print axioms shows only propext, Classical.choice and Quot.sound.

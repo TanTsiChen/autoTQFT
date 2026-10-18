@@ -1,0 +1,19 @@
+{
+  "c": 32,
+  "r": 21,
+  "blocks": [
+    7,
+    7,
+    7
+  ],
+  "scope": "exact integral modular equations only; product orthogonal symmetry",
+  "orbit_count": 27,
+  "result": "integer_infeasible",
+  "matrix_shape": [
+    257,
+    122
+  ],
+  "column_lattice_rank": 95,
+  "method": "Hermite normal forms of A and [A|b]",
+  "elapsed_seconds": 2.0357090000179596
+}

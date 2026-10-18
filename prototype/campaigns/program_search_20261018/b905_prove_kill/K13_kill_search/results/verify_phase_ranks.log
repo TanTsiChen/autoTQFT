@@ -1,0 +1,28 @@
+c32_d9 72 72 PASS
+c32_d9 equality_image_rank 5
+c32_d10 90 90 PASS
+c32_d10 equality_image_rank 5
+c32_d11 110 110 PASS
+c32_d11 equality_image_rank 6
+c32_d12 132 132 PASS
+c32_d12 equality_image_rank 6
+c32_d13 156 156 PASS
+c32_d13 equality_image_rank 7
+c32_d14 182 182 PASS
+c32_d14 equality_image_rank 7
+c32_d15 210 210 PASS
+c32_d15 equality_image_rank 8
+c32_d16 240 240 PASS
+c32_d16 equality_image_rank 8
+c40_d11 110 110 PASS
+c40_d11 equality_image_rank 6
+c40_d12 132 132 PASS
+c40_d12 equality_image_rank 6
+c40_d13 156 156 PASS
+c40_d13 equality_image_rank 7
+c40_d14 182 182 PASS
+c40_d14 equality_image_rank 7
+c40_d15 210 210 PASS
+c40_d15 equality_image_rank 8
+c40_d16 240 240 PASS
+c40_d16 equality_image_rank 8

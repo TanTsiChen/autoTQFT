@@ -1,0 +1,18 @@
+CONTINUATION, round 3. Read K12_REPORT.tex, final_message.md and TODO.md.
+
+You now have four structural facts about a charge-minimal, rank-maximal counterexample to Statement L:
+- the forced failure of projected evenness;
+- the projected-cut lemma;
+- the Chevalley–Warning anisotropy bound dim(W/K) ≤ 2t − ℓ;
+- the weighted-code branch: a violation needs k > b and δ < 3c/16.
+At c = 32 the modular constraints force structure for r ≥ 23.
+K11 (inputs/K11_REPORT.tex) proves c = 32 for d ≤ 5 and has the exact d = 6 lemmas.
+
+GOAL: close Statement L at c = 32, i.e. exclude r = 21, 22, and r ≥ 23, by COMBINING these facts with K11's d ≥ 6 data. Then attempt the general c step by induction.
+
+Concretely:
+(a) Bound t, the span dimension of the quadratic functions f_σ, in terms of b and d. Each f_σ has polar form β_σ given by the projection π_σ. Combine with dim(W/K) ≤ 2t − ℓ and r = k + b to see whether 8r ≤ 5c follows. If not, find the extremal configuration and test it against projected evenness.
+(b) In the branch k > b, δ < 3c/16, the toral rank exceeds the image rank. Use the toral bound (dim K ≤ c/2 with the anomaly congruence on the fixed lattice) jointly with the glue bound b ≤ c/8 + ⌊7g/4⌋.
+(c) Use the modular result for r ≥ 23 at c = 32: an involution with twisted minimum 1/2 and at most 8 negative directions. Combine it with the lattice twisted-weight formula: the minimum is ≥ (number of −1 directions)/16 plus the shift. What does that force?
+
+Write every completed exclusion with a full proof and exact certificates. Same status-line convention in final_message.md.

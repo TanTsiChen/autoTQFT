@@ -1,0 +1,99 @@
+{
+  "c32": {
+    "images": 112,
+    "full_phase_kernels": 112,
+    "exhaustive_root_maps_replayed": 72613888,
+    "unresolved": 0
+  },
+  "E8": {
+    "complete_group_elements_independently_checked": 1536,
+    "phase_completions": 4
+  },
+  "extremal48": [
+    {
+      "name": "P48p",
+      "sylow_order": 64,
+      "independent_elementary_rank": 2,
+      "r_upper": 26
+    },
+    {
+      "name": "P48q",
+      "sylow_order": 32,
+      "independent_elementary_rank": 1,
+      "r_upper": 25
+    },
+    {
+      "name": "P48n",
+      "sylow_order": 128,
+      "independent_elementary_rank": 3,
+      "r_upper": 27
+    }
+  ],
+  "graphs": {
+    "graphs": 31,
+    "odd_orders_excluded": [
+      11,
+      13,
+      15
+    ],
+    "strict_excess": 0
+  },
+  "codes48": {
+    "code_models": 8,
+    "image_trials": 40,
+    "unresolved": 0
+  },
+  "graph_permutations": {
+    "images": 10,
+    "excluded": 10
+  },
+  "nonlattice48": {
+    "canonical_phase_variables": 465,
+    "solution_dimension": 0,
+    "unresolved_route_families": 2
+  },
+  "c48_witness": {
+    "file": "graph_icosahedral_c48_witness.json",
+    "method": "Independent ambient norm polynomial: every single and pair coefficient in every image coset",
+    "quadratic_coefficients_checked": 19200,
+    "all_elements_certified": 1073741824,
+    "involutions_certified": 1073741823,
+    "norm_digest": "63fb1445367989c9dd08b70e50b78d165469260f5b2e584da77f82716bca1d9d",
+    "status": "PASS"
+  },
+  "status": "PASS",
+  "artifact_sha256": {
+    "bw32_witness.json": "212c8a3e30d64a74fd4d5f8796206c0481ab302e5a1ac80500e807fbd68ad212",
+    "neighbor_trials.json": "c3461800d8e0edf9188cde440ee03c312d06c5b86f5472856e5e56f9fd2cb9b1",
+    "D4D8_c32_d8_witness.json": "683d0dfd0c1c6f08450101362bbebe4caead05df86f4222bc1be40918bae3bf2",
+    "refined_glue_c40.json": "2a649672f78cade44d188b6e50eec23f49331a4e16edf54b28c2ca13e4627335",
+    "ternary_frames.json": "f15605d53fd16a725c1af2cd28ac38b4788aecc91d72fe5569f853b67f0807b1",
+    "root_scan_progress.json": "cfe21a87404931b1c782777a57b209c35eb60725327153262b81f737ee798ab7",
+    "graph_continuation.json": "a9f0628847d32481f7069131c9fc26d4aad700887a9a7e4156648cf0935d2ac8",
+    "witness_verification.json": "82980fb4262b534a1df787cf890fd848f20be31b68336b4faf260ce4f47b5c55",
+    "best.json": "68d2ae41b8d413166ec03234a2e996419dfcaf31040e314d86723e8510d46b70",
+    "graph_glue.json": "aa72e5a465165c2f82f69ad0574ad44684889dd30ba6d6e128339d3fbb28e48f",
+    "codes48.json": "df76a5a6f5b068a0dc97129d8eea08174965a91f74fe954a62d88986237ee9a9",
+    "extremal48.json": "3834886a512cd73fe674e715eba367d16c316c57518497ad42215a67067a0a3e",
+    "e8_witness.json": "f0026e50c04684d3b94d88267baeffbb4cb372959f2e20c534a3ed39429d1a3f",
+    "z4_frames.json": "fe38e50a7898e455aeb5530c6c3097381817f55af6715e91f5f6c3ccd53a9683",
+    "graph_permutations.json": "3624b8618530cc98d101e425fd74f9af0f2fca50466f3371a65328bb15f36d93",
+    "resolved_c32.json": "3373fc9031ae7e4cdf4b49abd8b10932e5bdc11573865debc176cb3b033fef8f",
+    "local_code_completions.json": "2841b5c1529dbe0d20ba704ef3b1607c12eea2bdd52d63e322d5aec32c06cf4e",
+    "code_lattices.json": "13261dc71267e60ac440246ae858db86a2c087b53000cfdeb6b6bf66f664d2b3",
+    "bw_tower.json": "b2a3b08f04c718e54a95dade4276afa4343561dc1751da0daeed70620b7bfb57",
+    "refined_verification.json": "b63736d3c7c61dde7e3608d0f590df609cbf548cebf0ff4792d467d7305ae066",
+    "nonlattice48.json": "7539add06a087012267b3f964409459bcda1aae75b4f23b92dcfaf1f6ec9de46",
+    "D4D8_c40_d10_witness.json": "3da05db250ea71d88faa03aee79f8690556b2e5f7bcf533ec2ee501bfb8c1910",
+    "refined_glue_c32.json": "158acf9b028ada0606da79180c83acfa1b84ef8543d36f43b3c919d85826dc65",
+    "graph_icosahedral_c48_witness.json": "a1f0c73569210bc553c68d630a594bfa485bda529fdc561e8300d2a0094213bb",
+    "c48_witness_verification.json": "bb7b02d21afd16e50b830b153d5a443ebb658e18e6f08683df9c5eba384f5c26",
+    "extremal48_matrices.json": "94a745290c99091a4448008b1e1cda011e08951976b118316dc2e322257ec50a",
+    "code_search_progress.json": "04420e36cbfd111990aad53268064f6dae88b22f9d808c107abc9a48cc529835",
+    "code_search.json": "6ac1eac735c15633b48fb28609a4d243ac27828a8ddc177ca0119a8f486adf29",
+    "extremal48_gap.json": "647be80c23c2359323d65cc7aa4085558c978937b2707b980c1f62315b14e49c",
+    "root_phase_search.json": "e31b3d93205b917a48f006d42aad3b53ea90ac8096c97407abc15c07bc1b4560",
+    "e8_absorption.json": "589e05cbb85c987bc40746c72e4a5e78ab091226b1281aaf5510c1935b99b05c",
+    "routes.json": "57d3870ac0bf651ca70a1efcc803d5d008d3d327b01914fde29c8f3234f8db6a"
+  }
+}

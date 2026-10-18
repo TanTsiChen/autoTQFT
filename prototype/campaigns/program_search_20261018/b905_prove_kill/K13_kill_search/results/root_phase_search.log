@@ -1,0 +1,13 @@
+root phases 100 excluded 65
+root phases 200 excluded 154
+root phases 300 excluded 223
+root phases 400 excluded 294
+root phases 500 excluded 394
+root phases 600 excluded 488
+root phases 700 excluded 588
+root phases 800 excluded 688
+root phases 900 excluded 788
+root phases 1000 excluded 888
+root phases 1100 excluded 988
+root phases 1200 excluded 1088
+{'systems': 1207, 'excluded': 1095, 'unresolved': 112}

@@ -1,0 +1,280 @@
+STATUS: OPEN c=32 rank 21, non-elementary d=6 rank 22, and higher glue remain unresolved.
+
+K12 finite targets and formalization scope
+========================================
+
+K12_CORE.lean is a standalone Std development of the dyadic denominator
+implication, the regular-permutation inequality, and the two nonzero
+singular points of a binary hyperbolic plane. These are partial cores;
+they neither assume nor prove B905.LatticeL.lattice_core_L.
+
+Target 1: the exact signed cusp numerator (Mathlib statement).
+
+import Mathlib
+open scoped BigOperators
+
+theorem k12_cusp_numerator_bound
+    (k r : Nat) (hk : 0 < k) (a : Fin k -> Int)
+    (h : (2 : Rat)^r *
+      (∑ j : Fin k, (a j : Rat) *
+        (2 : Rat)^(6 * (k - 1 - j.val))) = (2 : Rat)^(8*k - 3)) :
+    r <= 8*k - 3 := by
+  -- Prove, do not assume: the sum is an integer and is positive by h.
+  -- Clear rational casts, convert the positive integer to Nat, and apply
+  -- K12.dyadic_cusp_bound. No modular-form or VOA definitions are needed.
+  sorry
+
+This target is a precise specification, not a claim that this Mathlib
+snippet has been compiled. In contrast, K12_CORE.lean uses executable Lean
+and has been checked with Lean 4.35.0-rc3 without sorryAx.
+
+Target 2: Boolean minimum weight, independent of VOA data.
+
+For natural numbers m,r with r <= m, let f : (Fin m -> ZMod 2) -> ZMod 2
+be a nonzero function representable by a multilinear polynomial of total
+degree at most r. Prove
+
+  2^(m-r) <= Fintype.card {x // f x != 0}.
+
+Use the decomposition f(x,t)=g(x)+t*h(x). If h is zero, double the
+weight of g; otherwise wt(f) >= wt(h) and deg(h) <= r-1. This is the
+only coding input to the Barnes--Wall minimum proof. It is not a claim
+about the dimension of an arbitrary sign or lift code.
+
+Target 3: the integral Boolean lattice, fully quantified.
+
+For odd m >= 3, let I be the subsets of Fin m, ordered by their bit masks.
+Set a=(m+1)/2, d_i=ceil((m-card i)/2),
+Z_ij=1 if j is a subset of i and 0 otherwise, B_ij=2^d_i*Z_ij, and
+G=2^(-a)*B*B^t over Rat. Prove:
+  (i) G has integral entries and even diagonal; it is positive definite;
+  (ii) det G=1;
+  (iii) for every nonzero x in the integer row lattice of B,
+        sum_j x_j^2 >= 2^m;
+  (iv) equality in (iii) occurs at the all-one row.
+Thus the scaled minimum norm is exactly 2^((m-1)/2).
+The coefficient divisibility argument MUST use the integral inverse of Z;
+an unproved assertion about binary reductions of carries is insufficient.
+
+Target 4: the swap glue quotient, with no lattice classification.
+
+For every finite-rank free abelian group M, define
+P={(x,x):x in M} and N={(x,-x):x in M} in M direct_sum M.
+The map (x,y) -> x+y modulo 2M induces an isomorphism
+(M direct_sum M)/(P+N) ~= M/2M.
+For a rank-n lattice with Gram G, the two orthogonal summands have
+Gram 2G; if det G=1 each discriminant has order 2^n.
+
+Target 5: the Heisenberg matrix core.
+
+For every n and symmetric A : Matrix (Fin n) (Fin n) Complex satisfying
+A*A=A, prove trace(A*A) is the natural-number rank of A (cast to Complex).
+In particular trace(A*A) != (1/2 : Complex).
+This follows from the decomposition ker A direct_sum range A; do not add
+a positive-semidefiniteness hypothesis. The VOA OPE identification and
+primary-vector premise are separate, explicitly proved on paper in K12.
+
+Not a formalization target claimed proved here:
+  A useful orbifold/frame move exists whenever 8r > 5c.
+That is the unresolved bridge. Do not insert it as an axiom and call
+Statement L or B905 proved.
+
+CONTINUATION TARGETS (all scopes explicit)
+========================================
+
+Target 6, proved on paper: an even projected cut of the common lattice.
+
+Let D be an even positive integral lattice whose discriminant D*/D is a
+hyperbolic binary quadratic space, with Q(y+D)=norm(y) mod 2. Let e be
+a rational orthogonal projector, 0 < rank(e) < rank(D), with 8 | rank(e).
+Assume norm(e*x) is in 2 Z for every x in D. Prove there are even
+unimodular U and R with rational spaces im(e), ker(e) such that
+    D <= U orthogonal_sum R <= D*.
+
+Proof obligations: (1-e)D is even integral; J=eD + (1-e)D is an even
+overlattice of D; its discriminant is I-perp/I for I=J/D; both factor
+discriminants are binary quadratic; the signature Gauss sum makes the
+rank(e) factor hyperbolic, hence also its complement. Do not assume the
+projections already preserve D, or infer phases merely from B-stability.
+The use of these lattices as actual specified-action vertices depends on
+the supplied K11 toral transport theorem, explicitly outside this target.
+
+Corollary on paper: in a charge-minimal counterexample, at least one
+simultaneous character projection e_chi of D has norm(e_chi*x) not in
+2 Z for some x in D. If all were even, the character ranks would be
+0 or 4 mod 8. A 0 mod 8 character peels off. A character of rank >= 12
+paired with another peels off. The remaining rank-four characters pair
+into rank-eight unimodular lattices, giving an E8 tensor product.
+Use strict slack s >= 1 at each peeling step. A cut equal to the whole
+space is handled by the already-proved small-image bound.
+
+Target 7, proved on paper: the elementary simultaneous-zero bound.
+
+For f_1,...,f_t : (Fin N -> ZMod 2) -> ZMod 2 represented by multilinear
+polynomials of degrees d_i, assume their common zero set is exactly {0}.
+Prove N <= sum_i d_i. Sum product_i (1+f_i) over the Boolean cube: if
+sum d_i < N every monomial omits a coordinate, so the sum is 0, whereas
+the zero-set hypothesis makes it 1. In particular, with ell independent
+linear functions and t-ell quadratics, N <= 2*t-ell.
+
+Application boundary: F=(L/2L)^B; f_sigma(v)=a(g_sigma*t_v)-a(g_sigma);
+W is the common polar orthogonal of K in F. The functions descend to
+W/K. Rank maximality, with ALL translates g_sigma*t_k included, makes
+their common zero set {0}. Omitting the polar-orthogonal condition on W
+would make the descent assertion unjustified.
+
+Target 8, proved on paper and polynomial-checked: exact c=16 modular IP.
+
+Let D=F_2^r + F_2^r, Q(a,chi)=chi(a), beta its polar pairing, v=2^r.
+Let m,n : D -> Nat, with m supported on Q=1 and n on Q=0. Define the
+integer Fourier transform Fm(x)=sum_y (-1)^beta(x,y)*m(y).
+For 1 <= r <= 13 assume
+    2*Fm(x) = v*m(x)                         when Q(x)=1;
+    16*Fm(x) = 16*v*[x=0] + v*n(x) - 512     when Q(x)=0.
+Then every maximal totally singular H satisfies sum_{x in H} n(x)=496,
+and sum_x m(x)=v-32+(v/16)*n(0). Also n(x)<=496 and sum m<=32*v-32.
+The polynomial reconstruction and all-order product positivity are
+Theorem "An exact all-component finite IP at c=16" in K12_REPORT.tex.
+The modular interpretation is separate from this finite arithmetic target.
+
+NEW UNSOLVED FINITE TARGET (do not add as an axiom):
+    Under the hypotheses of Target 8, prove r <= 10, or produce explicit
+    m,n for one of r=11,12,13.
+This is the full integer character problem at c=16 without lattice
+Heisenberg multiplicities or specified negative-eigenspace cutoffs.
+Symmetry-restricted infeasibility is not a proof of this assertion.
+
+Target 9, proved: a full rational LP obstruction at all four charges.
+
+With v=2^r >=32, set n(0)=0, n(nonzero singular)=496/(v-1), and
+m(nonsingular)=2*(v-32)/(v*(v-1)). Verify Target 8's equations over Rat.
+The reconstructed full character vector has all-order nonnegative rational
+coefficients. Every Lagrangian sum is X^2, X=E4/eta^8. Multiplying all
+components by X^(k-2) gives charge 8*k and Lagrangian sum X^k, for
+k=2,3,4,5. Thus the unrestricted rational LP optimum is infinity.
+These generally fractional vectors are not full-IP feasible points and
+are not asserted to have lattice lifts or OPEs.
+
+Target 10, proved on paper: the joint half-weight gap divisibility.
+
+For k >= 3 and integers a_0,...,a_(k-1), let
+    N = sum_{l=0}^{k-1} 64^l * a_(k-1-l).
+Assume N=2^(8*k-3-r)>0, r<=8*k-3, and
+    sum_l (2-k+4*l)*64^l*a_(k-1-l) = 0.
+Prove 256 divides (k-2)*N, and consequently
+    r <= 8*k-11 + v_2(k-2).
+The zero first-half-weight coefficient of EVERY component supplies the
+displayed equation for the S transform of each nonsingular polynomial.
+At k=2 use the separate nonnegative identity
+    0=2^r-32+2^(r-4)*n_0
+with rational powers interpreted without truncated Nat subtraction;
+equivalently 512 = 2^r*(n_0+16), to get r<=5.
+Thus no-half-weight ranks at c=16,24,32,40 are at most 5,13,22,29.
+Above those bounds an actual lattice action has an involution with
+rho=1/2 and negative rank <=8. A further tensor-factor orbifold reduction
+is NOT supplied by this arithmetic fact.
+
+ROUND THREE TARGETS (proved on paper, not claimed Lean-compiled)
+==============================================================
+
+Target 11: cubic coefficient span and the affine polar identity.
+
+Let B,F be finite F_2 vector spaces of dimensions b,m. Let A:B+F -> F_2
+be represented by a square-free polynomial of total degree <=3, with
+A(x,0)=0 and A(0,v)=q(v) of degree <=2. Put f_x(v)=A(x,v).
+Prove that there are degree-at-most-two h_i and linear lambda_ij such that
+  f_x = q + sum_i x_i*h_i + sum_(i<j) x_i*x_j*lambda_ij.
+Consequently the function span has dimension <=1+b+binomial(b,2), and
+its polar image has dimension <=b+1. These bounds persist on any
+restriction and quotient to which every f_x descends.
+
+Separate lattice proof: for commuting self-adjoint involutions sigma,tau
+and vectors v,w fixed modulo 2L,
+  pi_(sigma*tau)-pi_sigma-pi_tau+I = (sigma-I)*(tau-I)/2,
+whose pairing on v,w is in 2Z. Thus beta_(sigma*tau)=beta_sigma+beta_tau+beta_0.
+The cubic anomaly identification is the inherited K10 cocycle theorem;
+do not replace it with an axiom asserting the desired rank inequality.
+
+Target 12: exact saturation of the simultaneous quadratic bound.
+
+Let F have an alternating form beta_0 with radical R of dimension d,
+and nonsingular quotient of dimension 2a. Let beta_i be alternating
+forms with R in every radical. Let f_i be quadratic functions with
+these polar forms, including f_0 with polar beta_0. Suppose:
+  (1) K <= F and every f_i vanishes on K;
+  (2) the span of restrictions f_i|R has dimension z;
+  (3) dim K = a+d-z.
+Put W={v in F: beta_i(v,K)=0 for all i}.
+Prove K intersect R is the common kernel of f_i|R, K maps to a
+Lagrangian in F/R, W=K+R, and the descended span on W/K is its whole
+dual. In particular dim(W/K)=t=ell=z and the common zero is {0}.
+The certificate's a=10,d=6,z=3 instance is a binary relaxation only.
+
+Target 13: elementary-six fixed-glue support core.
+
+All variables below are integers. Suppose
+  4<=m<=12, m!=5, 0<=w<=m, w even, 1<=a<=6,
+  a<m<=2^(a-1), 2*m-w<=A<=12, 0<=h,
+  7<=b<=8, b<=a+h.
+If w=0 set a_T=0. If w>0 require
+  1<=a_T<=a, 2*a_T<=w<=2^(a_T-1).
+Require a-a_T<=max(0,m-w-1), and
+  h<=12-A-1 when m=w; otherwise h<=12-A.
+Prove (m,w,A,a,h,b) is (4,0,8,3,4,7) or (8,8,8,4,3,7).
+This is a small finite integer lemma; exact enumeration is saved.
+
+For the first row, the application additionally uses K11's determinant-two
+sign theorem and exclusion of equal determinant-two residues at a c=32
+violation. It gives delta>=4 and r<=19. For the second row, prove that
+every two-dimensional self-orthogonal subspace of F_2^4 for Gram
+  [[1,0,0,0],[0,1,0,0],[0,0,0,1],[0,0,1,0]]
+contains a nonzero vector supported on the last two coordinates.
+The three such subspaces have bases (3,4), (3,8), (3,12), in bit masks.
+The geometric application uses primitive character lattices to forbid
+single-block glue. Neither finite lemma classifies positive lattices.
+
+Together with K11's zero-fixed-glue bound, this proves r<=21 for
+elementary d=6 at c=32. For H_B!=0 a violating action has b=6,k=15;
+for H_B=0 it has b=8,k=13,z=3. Rank 21 remains open in both branches.
+The non-elementary-six rank-22 case b=7,k=15 remains open.
+
+Target 14: weighted-branch ledger, with its hypothesis retained.
+
+For c=32, integers k,b,delta,r satisfy
+  delta=16-k>=1, r=k+b>=21, 16*b<=160.
+Prove r<=25 and, writing s=r-20, 1<=delta<=6-s.
+These ranges imply k>b and delta<6. There are exactly fifteen tuples.
+For every g>=6 they all satisfy delta+s<=floor(7*g/4).
+This concerns triply-even sign weights. Do not infer that hypothesis
+from k>b and delta<6, or apply r<=25 to arbitrary shifted actions.
+
+Target 15: half-weight shift and an explicit failed even-cut implication.
+
+For n:Nat and mu:Rat with mu>=0 and n/16+mu/2=1/2, prove
+  n<=8, mu=1-n/8, and n+8*mu=8.
+The lattice minimum is attained; hence n=8 implies the shift coset
+contains zero. The lift square identity then gives (x,sigma*x) even,
+so both eigensublattice duals have integral norms. This is not evenness
+of their projections of D and not unimodularity.
+
+The actual c=32 cyclic swap on E8^4 has negative rank eight, zero shift,
+and eigensublattice determinant 256. Its K=0 gives D=L, and projection
+of (alpha,0,0,0), alpha^2=2, is (alpha/2,-alpha/2,0,0) of norm one.
+Exact Gram, isometry, saturated fixed kernels and vector are saved in
+results/round3/half_weight.json. This is rank one, not a KILL and not
+a disproof of a further implication using the high-rank hypothesis.
+
+Target 16: parity test on a saturated count configuration.
+
+For D as in Target 6, if eD is even, the two projected lattices are
+even and have binary quadratic discriminants with integral dual norms.
+Their Gauss sums imply rank(e) divisible by four. Thus a character
+of odd rank necessarily fails projected evenness.
+At the surviving elementary-six count point (u,v,b,z,k)=(6,3,8,3,13),
+the six length-one discriminants force six odd-rank character spaces.
+This SATISFIES the required failure and does not exclude the count point.
+
+Remaining unproved bridge: rule out the full phase-compatible rank-21
+configurations, non-elementary-six rank 22, and higher glue at charge 32.
+The conditional projected-cut induction does not construct its cut.
+Do not report PROVED-LATTICE without completing these steps.

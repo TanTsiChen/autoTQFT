@@ -1,0 +1,86 @@
+[
+  {
+    "m": 1,
+    "minimum": 2,
+    "r": 0,
+    "words_checked": 2
+  },
+  {
+    "m": 1,
+    "minimum": 1,
+    "r": 1,
+    "words_checked": 4
+  },
+  {
+    "m": 2,
+    "minimum": 4,
+    "r": 0,
+    "words_checked": 2
+  },
+  {
+    "m": 2,
+    "minimum": 2,
+    "r": 1,
+    "words_checked": 8
+  },
+  {
+    "m": 2,
+    "minimum": 1,
+    "r": 2,
+    "words_checked": 16
+  },
+  {
+    "m": 3,
+    "minimum": 8,
+    "r": 0,
+    "words_checked": 2
+  },
+  {
+    "m": 3,
+    "minimum": 4,
+    "r": 1,
+    "words_checked": 16
+  },
+  {
+    "m": 3,
+    "minimum": 2,
+    "r": 2,
+    "words_checked": 128
+  },
+  {
+    "m": 3,
+    "minimum": 1,
+    "r": 3,
+    "words_checked": 256
+  },
+  {
+    "m": 4,
+    "minimum": 16,
+    "r": 0,
+    "words_checked": 2
+  },
+  {
+    "m": 4,
+    "minimum": 8,
+    "r": 1,
+    "words_checked": 32
+  },
+  {
+    "m": 4,
+    "minimum": 4,
+    "r": 2,
+    "words_checked": 2048
+  },
+  {
+    "m": 4,
+    "minimum": 2,
+    "r": 3,
+    "words_checked": 32768
+  },
+  {
+    "m": 4,
+    "minimum": 1,
+    "r": 4,
+    "words_checked": 65536
+  }
+]

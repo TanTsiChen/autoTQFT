@@ -1,0 +1,20 @@
+{
+  "KILL": false,
+  "charge_minimal_counterexample": {
+    "b": "c/8+delta+s, s >=1",
+    "c_minimum": 32,
+    "delta": "c/2-k >= 1",
+    "glue_generator_rank_minimum": 5,
+    "glue_generator_rank_minimum_at_c32": 6,
+    "new_projected_parity": "some x in D and character chi have norm(e_chi*x) not in 2 Z",
+    "new_saturation": "common zeros of mixed anomaly quadratics on W/K equal {0}",
+    "quadratic_dimension_bound": "dim(W/K) <= 2*t-ell",
+    "small_glue_scope": "K11 proves d<=4 in all charges and d<=5 at c=32"
+  },
+  "not_proved": [
+    "strict violation forces an even projected cut",
+    "strict violation forces a d-lowering move",
+    "unrestricted full-character IP optimum",
+    "Statement L"
+  ]
+}

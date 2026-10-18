@@ -1286,7 +1286,13 @@ This is OPEN: neither it nor its negation is proved here. Proved special cases:
 (`|image of S|^8 ≤ 2^c`), and (later in this file, following K11) `lattice_core_L_of_maximal_toral`
 (`dim K = c/2`), `lattice_core_L_of_image_le` (`dim B ≤ c/8 + 1`),
 `lattice_core_L_of_index_le_two` and `lattice_core_L_of_cyclic_glue` (glue index `≤ 2` / cyclic
-glue), `lattice_core_L_of_glue`. See `B905L_STATUS.md`. -/
+glue), `lattice_core_L_of_glue`, and (Round 3) `lattice_core_L_of_halfProj` /
+`lattice_core_L_of_halfProj_defect` (integral half-projectors on `M`, any `dim K`; then
+`8 r ≤ 5 c - 4 δ`) and `lattice_core_L_of_invariant_sublattice`; (Round 4, following K12)
+`lattice_core_L_of_zero_bits` (all bits `b_a = 0`), `lattice_core_L_of_weighted_code` /
+`lattice_core_L_of_fixed_corank` (triply-even sign code with `|K| ≤ |B|`), and the reduction
+`LHoldsAt_of_no_minimal_counterexample` with `minimal_counterexample_structure`.
+See `B905L_STATUS.md`. -/
 theorem lattice_core_L (c r : ℕ) (hc : 0 < c) (h8 : 8 ∣ c) (hr : r ≤ 2 * c)
     (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L)
     (hT : ∀ a, a ≠ 0 → TypeZero F a) : 8 * r ≤ 5 * c := by
@@ -4277,23 +4283,2221 @@ theorem lattice_core_L_of_image_le (h8 : 8 ∣ c) (Γ : GramData c) (L : LiftedA
 
 end B905.LatticeL
 
-/-! The v4.35 lattice port qualifies matrix subtraction and ring-homomorphism lemmas, uses
-the nonnegative-factor product inequality, and removes simplification steps that now make
-no progress. The affected lattice proofs select the canonical additive group of `ZMod 2`
-locally, as in Part I.
-All statements, definitions and structures are preserved. The open `lattice_core_L` remains
-unchanged and is deliberately excluded from the following dependency audit. -/
-#print axioms B905.c8_count
-#print axioms B905.cubic_detect
-#print axioms B905.triplyEven_16
-#print axioms B905.triplyEven_16_sharp
-#print axioms B905.triplyEven_32
-#print axioms B905.triplyEven_liu
-#print axioms B905.weighted_triplyEven
-#print axioms B905.semispin_bound
-#print axioms B905.LatticeL.lattice_core_L_of_glue
-#print axioms B905.LatticeL.lattice_core_L_of_cyclic_glue
-#print axioms B905.LatticeL.lattice_core_L_of_maximal_toral
-#print axioms B905.LatticeL.lattice_core_L_of_image_le
-#print axioms B905.LatticeL.K11.even_unimodular_rank_ge_eight
-#print axioms B905.LatticeL.K11.mixed_quad
+
+/-! ## Round 3: Statement L under integral half-projectors, with a toral defect
+
+This section proves K11's Proposition "stable" (without Gauss sums):
+if every half-projector `(1 + S_b)/2` preserves `M = {v : G v mod 2 ∈ τ(K)}`, then
+`8 r ≤ 5 c - 4 δ`, where `δ = c/2 - dim K` (`lattice_core_L_of_halfProj_defect`). In
+particular `8 r ≤ 5 c` (`lattice_core_L_of_halfProj`), without assuming that `K` is maximal.
+
+The ingredients are: the character decomposition of the rescaled lattice `N = M(1/2)`,
+`∏ det N_χ = det N = 2^(2δ)`; `det N_χ ≠ 2` (`false_of_det_two`, since the dual of `N` is
+`2`-elementary with integral norms); rank `N_χ ≥ 4` when `N_χ` is not unimodular
+(`four_le_of_dual_pair`: `A = 2 H⁻¹` is even with `det H · det A = 2^d`, so for `d ≤ 3` it would
+have determinant `1` or `2`); and rank `≥ 8` for unimodular summands
+(`even_unimodular_rank_ge_eight`). No Gauss sums are needed. -/
+
+open Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+/-- The index of `H ℤ^d` in `ℤ^d` is `|det H|`. -/
+lemma card_quot_range_mulVec {d : ℕ} (H : Matrix (Fin d) (Fin d) ℤ) (hH : H.det ≠ 0) :
+    Nat.card ((Fin d → ℤ) ⧸ LinearMap.range H.mulVecLin) = H.det.natAbs := by
+  have hinj : Function.Injective H.mulVecLin := by
+    intro x y hxy
+    by_contra hne
+    apply hH
+    apply Matrix.exists_mulVec_eq_zero_iff.1
+    refine ⟨x - y, sub_ne_zero.2 hne, ?_⟩
+    rw [Matrix.mulVec_sub, sub_eq_zero]
+    exact hxy
+  let e : (Fin d → ℤ) ≃ₗ[ℤ] LinearMap.range H.mulVecLin := LinearEquiv.ofInjective _ hinj
+  rw [← Submodule.natAbs_det_equiv (LinearMap.range H.mulVecLin) e]
+  have h : (LinearMap.range H.mulVecLin).subtype ∘ₗ
+      (e : (Fin d → ℤ) →+ LinearMap.range H.mulVecLin).toIntLinearMap = Matrix.toLin' H := by
+    apply LinearMap.ext
+    intro x
+    rfl
+  rw [h, LinearMap.det_toLin']
+
+/-- An integral symmetric matrix of determinant `2` cannot have an adjugate whose quadratic form
+takes only even values. (Lattice form: an integral lattice of determinant `2` has a dual vector of
+non-integral norm.) -/
+lemma false_of_det_two {d : ℕ} (H : Matrix (Fin d) (Fin d) ℤ) (hsymm : Hᵀ = H)
+    (hdet : H.det = 2) (hQ : ∀ x : Fin d → ℤ, (2 : ℤ) ∣ x ⬝ᵥ (H.adjugate *ᵥ x)) : False := by
+  set A := H.adjugate with hAdef
+  have hAH : A * H = (2 : ℤ) • (1 : Matrix (Fin d) (Fin d) ℤ) := by
+    rw [hAdef, Matrix.adjugate_mul, hdet]
+  have hAsymm : Aᵀ = A := by
+    rw [hAdef, Matrix.adjugate_transpose, hsymm]
+  set R := LinearMap.range H.mulVecLin with hR
+  have hmem : ∀ x ∈ R, ∀ i, (2 : ℤ) ∣ (A *ᵥ x) i := by
+    rintro x ⟨y, rfl⟩ i
+    rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hAH, Matrix.smul_mulVec, Matrix.one_mulVec]
+    exact ⟨y i, by simp⟩
+  have hcard : Nat.card ((Fin d → ℤ) ⧸ R) = 2 := by
+    rw [hR, card_quot_range_mulVec H (by rw [hdet]; norm_num), hdet]
+    rfl
+  have htri : ∀ u v : (Fin d → ℤ) ⧸ R, u = 0 ∨ v = 0 ∨ u = v := by
+    intro u v
+    obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : (Fin d → ℤ) ⧸ R)).1 hcard
+    by_cases hu : u = 0
+    · exact Or.inl hu
+    by_cases hv : v = 0
+    · exact Or.inr (Or.inl hv)
+    exact Or.inr (Or.inr ((hy u hu).trans (hy v hv).symm))
+  have hdiag : ∀ j, (2 : ℤ) ∣ A j j := by
+    intro j
+    have h := hQ (Pi.single j 1)
+    simpa [dotProduct, Matrix.mulVec, Pi.single_apply] using h
+  have hcol : ∀ i j, (A *ᵥ Pi.single j 1) i = A i j := by
+    intro i j
+    simp [Matrix.mulVec, dotProduct, Pi.single_apply]
+  have hAeven : ∀ i j, (2 : ℤ) ∣ A i j := by
+    intro i j
+    rcases htri (Submodule.Quotient.mk (Pi.single j 1)) (Submodule.Quotient.mk (Pi.single i 1))
+      with h | h | h
+    · have := hmem _ ((Submodule.Quotient.mk_eq_zero R).1 h) i
+      rwa [hcol] at this
+    · have := hmem _ ((Submodule.Quotient.mk_eq_zero R).1 h) j
+      rw [hcol] at this
+      have hs : A i j = A j i := by
+        have := congrFun (congrFun hAsymm j) i
+        rw [Matrix.transpose_apply] at this
+        exact this
+      rwa [hs]
+    · have h2 : Pi.single j 1 - Pi.single i 1 ∈ R :=
+        (Submodule.Quotient.eq R).1 h
+      have := hmem _ h2 i
+      rw [Matrix.mulVec_sub, Pi.sub_apply, hcol, hcol] at this
+      have h3 := hdiag i
+      have : (2 : ℤ) ∣ A i j - A i i + A i i := dvd_add this h3
+      simpa using this
+  choose B hB using hAeven
+  have hAB : A = (2 : ℤ) • Matrix.of B := by
+    ext i j
+    simp [hB i j]
+  have hd : d ≠ 0 := by
+    rintro rfl
+    rw [Matrix.det_fin_zero] at hdet
+    norm_num at hdet
+  have h1 : A.det = 2 ^ (d - 1) := by
+    rw [hAdef, Matrix.det_adjugate, hdet, Fintype.card_fin]
+  rw [hAB, Matrix.det_smul, Fintype.card_fin] at h1
+  have h2 : (2 : ℤ) ^ d ∣ 2 ^ (d - 1) := ⟨_, h1.symm⟩
+  have h3 := (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).1
+    (by exact_mod_cast h2 : (2 : ℕ) ^ d ∣ 2 ^ (d - 1))
+  omega
+
+end K11
+end B905.LatticeL
+
+open Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+section Gen
+variable {c r : ℕ} (S : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ)
+
+lemma cGram_symm_gen (G : Matrix (Fin c) (Fin c) ℤ) (hsymm : Gᵀ = G) (l : Fin r → ZMod 2) :
+    (cGram S G l)ᵀ = cGram S G l := by
+  rw [cGram_eq, Matrix.transpose_mul, Matrix.transpose_mul, transpose_transpose, hsymm,
+    Matrix.mul_assoc]
+
+lemma cGram_posDef_gen (G : Matrix (Fin c) (Fin c) ℤ)
+    (hpos : ∀ x : Fin c → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (G *ᵥ x)) (l : Fin r → ZMod 2)
+    (y : Fin (cdim S l) → ℤ) (hy : y ≠ 0) : 0 < y ⬝ᵥ (cGram S G l *ᵥ y) := by
+  rw [cGram_quad]
+  apply hpos
+  intro h
+  apply hy
+  apply cvec_indep S l
+  rw [← cP_mulVec]; exact h
+
+lemma cGram_det_pos_gen (G : Matrix (Fin c) (Fin c) ℤ) (hsymm : Gᵀ = G)
+    (hpos : ∀ x : Fin c → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (G *ᵥ x)) (l : Fin r → ZMod 2) :
+    0 < (cGram S G l).det :=
+  int_posDef_det_pos _ (cGram_symm_gen S G hsymm l) (cGram_posDef_gen S G hpos l)
+
+lemma cM_injective_gen (G : Matrix (Fin c) (Fin c) ℤ) (hsymm : Gᵀ = G)
+    (hpos : ∀ x : Fin c → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (G *ᵥ x))
+    (hiso : ∀ a, (S a)ᵀ * G * S a = G) (g : cIdx S → ℤ)
+    (hg : cM S *ᵥ g = 0) : g = 0 := by
+  have hdet : ((cM S)ᵀ * G * cM S).det ≠ 0 := by
+    rw [det_cM_gram S G hiso]
+    exact (Finset.prod_pos (fun l _ => cGram_det_pos_gen S G hsymm hpos l)).ne'
+  by_contra hne
+  apply hdet
+  apply Matrix.exists_mulVec_eq_zero_iff.1
+  refine ⟨g, hne, ?_⟩
+  rw [← Matrix.mulVec_mulVec, hg, Matrix.mulVec_zero]
+
+lemma card_cIdx_gen (G : Matrix (Fin c) (Fin c) ℤ) (hsymm : Gᵀ = G)
+    (hpos : ∀ x : Fin c → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (G *ᵥ x))
+    (hiso : ∀ a, (S a)ᵀ * G * S a = G) (hS0 : S 0 = 1)
+    (hadd : ∀ a b, S (a + b) = S a * S b) : Fintype.card (cIdx S) = c := by
+  have hinj : Function.Injective (cM S).mulVecLin := by
+    intro g h hgh
+    have := cM_injective_gen S G hsymm hpos hiso (g - h)
+    rw [Matrix.mulVec_sub] at this
+    exact sub_eq_zero.1 (this (sub_eq_zero.2 hgh))
+  apply le_antisymm
+  · have := LinearMap.finrank_le_finrank_of_injective hinj
+    simpa [Module.finrank_fintype_fun_eq_card] using this
+  · let E := LinearEquiv.ofInjective _ hinj
+    let f : (Fin c → ℤ) →ₗ[ℤ] LinearMap.range (cM S).mulVecLin :=
+      LinearMap.codRestrict _ ((2 ^ r : ℤ) • LinearMap.id) (fun x => by
+        rw [← charSum_eq_range S]
+        exact two_pow_mem_charSum S hS0 hadd x)
+    have hf : Function.Injective (E.symm.toLinearMap ∘ₗ f) := by
+      intro x y hxy
+      have h1 := E.symm.injective hxy
+      have h2 := congrArg Subtype.val h1
+      simp only [f, LinearMap.codRestrict_apply, LinearMap.smul_apply, LinearMap.id_apply] at h2
+      exact smul_right_injective _ (by positivity : (2 ^ r : ℤ) ≠ 0) h2
+    have := LinearMap.finrank_le_finrank_of_injective hf
+    simpa [Module.finrank_fintype_fun_eq_card] using this
+
+/-- Generalization of `prod_det_cGram` to a non-unimodular Gram matrix:
+`∏_l det(Gram L_l) = [ℤ^c : L']² · det G`. -/
+lemma prod_det_cGram_gen (G : Matrix (Fin c) (Fin c) ℤ) (hsymm : Gᵀ = G)
+    (hpos : ∀ x : Fin c → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (G *ᵥ x))
+    (hiso : ∀ a, (S a)ᵀ * G * S a = G) (hS0 : S 0 = 1)
+    (hadd : ∀ a b, S (a + b) = S a * S b) :
+    ∏ l, (cGram S G l).det = ((Nat.card ((Fin c → ℤ) ⧸ charSum S) : ℕ) : ℤ) ^ 2 * G.det := by
+  classical
+  have hcard := card_cIdx_gen S G hsymm hpos hiso hS0 hadd
+  let e : cIdx S ≃ Fin c := Fintype.equivFinOfCardEq hcard
+  have hli : LinearIndependent ℤ (fun p : cIdx S => cvec S p.1 p.2) := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg p
+    have := cM_injective_gen S G hsymm hpos hiso g (by rw [cM_mulVec]; exact hg)
+    rw [this]; rfl
+  have hspan : Submodule.span ℤ (Set.range (fun p : cIdx S => cvec S p.1 p.2)) = charSum S := by
+    rw [charSum_eq_range S, Matrix.range_mulVecLin]
+    rfl
+  let bN : Module.Basis (cIdx S) ℤ (charSum S) :=
+    (Module.Basis.span hli).map (LinearEquiv.ofEq _ _ hspan)
+  have hbN : ∀ p, (bN p : Fin c → ℤ) = cvec S p.1 p.2 := by
+    intro p
+    simp [bN, Module.Basis.span_apply]
+  let bE : Module.Basis (cIdx S) ℤ (Fin c → ℤ) := (Pi.basisFun ℤ (Fin c)).reindex e.symm
+  have hidx := Submodule.natAbs_det_basis_change bE (charSum S) bN
+  set Qm : Matrix (cIdx S) (cIdx S) ℤ := (cM S).submatrix e id with hQm
+  have hQ : bE.det ((↑) ∘ bN) = Qm.det := by
+    rw [Module.Basis.det_apply]
+    congr 1
+    ext p q
+    simp [Module.Basis.toMatrix_apply, bE, hbN, hQm, cM]
+  rw [← hidx, hQ, Int.natCast_natAbs, sq_abs, ← det_cM_gram S G hiso]
+  have hG : (cM S)ᵀ * G * cM S = Qmᵀ * G.submatrix e e * Qm := by
+    rw [hQm, Matrix.transpose_submatrix, Matrix.submatrix_mul_equiv,
+      Matrix.submatrix_mul_equiv, Matrix.submatrix_id_id]
+  rw [hG, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, Matrix.det_submatrix_equiv_self]
+  ring
+
+end Gen
+
+end K11
+end B905.LatticeL
+
+open Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+section Defect
+variable {c r : ℕ} (S : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ)
+
+lemma cGram_mulVec_apply (G : Matrix (Fin c) (Fin c) ℤ) (l : Fin r → ZMod 2)
+    (w : Fin (cdim S l) → ℤ) (j : Fin (cdim S l)) :
+    (cGram S G l *ᵥ w) j = cvec S l j ⬝ᵥ (G *ᵥ (cP S l *ᵥ w)) := by
+  rw [cGram_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+  simp only [Matrix.mulVec, dotProduct, transpose_apply, cP, of_apply]
+
+lemma cP_mem (l : Fin r → ZMod 2) (w : Fin (cdim S l) → ℤ) : cP S l *ᵥ w ∈ charLattice S l := by
+  rw [cP_mulVec]
+  exact Submodule.sum_mem _ (fun j _ => Submodule.smul_mem _ _ (cvec_mem S l j))
+
+/-- If the character lattices span, then `G (P_l w)` is divisible by `m` as soon as the
+coordinates of `H_l w` are. -/
+lemma G_cP_dvd (G : Matrix (Fin c) (Fin c) ℤ) (hiso : ∀ a, (S a)ᵀ * G * S a = G)
+    (htop : charSum S = ⊤) (m : ℤ) (l : Fin r → ZMod 2) (w : Fin (cdim S l) → ℤ)
+    (hw : ∀ j, m ∣ (cGram S G l *ᵥ w) j) (i : Fin c) : m ∣ (G *ᵥ (cP S l *ᵥ w)) i := by
+  have hmem : (Pi.single i 1 : Fin c → ℤ) ∈ charSum S := by rw [htop]; trivial
+  rw [charSum_eq_range S] at hmem
+  obtain ⟨g, hg⟩ := hmem
+  rw [Matrix.mulVecLin_apply] at hg
+  have he : (G *ᵥ (cP S l *ᵥ w)) i = (Pi.single i 1 : Fin c → ℤ) ⬝ᵥ (G *ᵥ (cP S l *ᵥ w)) := by
+    simp [dotProduct, Pi.single_apply]
+  rw [he, ← hg, cM_mulVec, sum_dotProduct]
+  apply Finset.dvd_sum
+  rintro ⟨l', j⟩ _
+  rw [smul_dotProduct, smul_eq_mul]
+  apply Dvd.dvd.mul_left
+  by_cases hl : l' = l
+  · subst hl
+    rw [← cGram_mulVec_apply]
+    exact hw j
+  · rw [charLattice_orth S G hiso hl (cvec_mem S l' j) (cP_mem S l w)]
+    exact dvd_zero _
+
+end Defect
+
+end K11
+end B905.LatticeL
+
+open Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+/-- Cancel an invertible (nonzero determinant) integer matrix on the left. -/
+lemma int_mat_cancel_left {d : ℕ} (H X Y : Matrix (Fin d) (Fin d) ℤ) (hH : H.det ≠ 0)
+    (h : H * X = H * Y) : X = Y := by
+  have h2 : H.adjugate * (H * X) = H.adjugate * (H * Y) := by rw [h]
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.adjugate_mul, Matrix.smul_mul,
+    Matrix.smul_mul, Matrix.one_mul, Matrix.one_mul] at h2
+  exact smul_right_injective _ hH h2
+
+/-- Cancel an invertible (nonzero determinant) integer matrix on the right. -/
+lemma int_mat_cancel_right {d : ℕ} (H X Y : Matrix (Fin d) (Fin d) ℤ) (hH : H.det ≠ 0)
+    (h : X * H = Y * H) : X = Y := by
+  have h2 : X * H * H.adjugate = Y * H * H.adjugate := by rw [h]
+  rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_adjugate, Matrix.mul_smul,
+    Matrix.mul_smul, Matrix.mul_one, Matrix.mul_one] at h2
+  exact smul_right_injective _ hH h2
+
+/-- **Rank at least four.** Let `H` be even, symmetric, positive definite of size `d > 0` with
+`det H ≥ 4`, and suppose `A = 2 H⁻¹` is integral with even diagonal (i.e. the dual lattice is
+`2`-elementary and has integral norms). Then `d ≥ 4`. The proof: `det H · det A = 2^d`, so for
+`d ≤ 3` the even positive definite matrix `A` has determinant `1` (impossible below rank `8`) or
+`2` (impossible since `adj A = H` is even). -/
+lemma four_le_of_dual_pair {d : ℕ} (H : Matrix (Fin d) (Fin d) ℤ) (hsymm : Hᵀ = H)
+    (hpos : ∀ x : Fin d → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (H *ᵥ x)) (heven : ∀ i, 2 ∣ H i i)
+    (hd : 0 < d) (hD : 4 ≤ H.det) (A : Matrix (Fin d) (Fin d) ℤ)
+    (hHA : H * A = (2 : ℤ) • (1 : Matrix (Fin d) (Fin d) ℤ)) (hAdiag : ∀ j, 2 ∣ A j j) :
+    4 ≤ d := by
+  have hH0 : H.det ≠ 0 := by omega
+  have hAH : A * H = (2 : ℤ) • (1 : Matrix (Fin d) (Fin d) ℤ) := by
+    apply int_mat_cancel_left H _ _ hH0
+    rw [← Matrix.mul_assoc, hHA, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
+      Matrix.mul_one]
+  have hAsymm : Aᵀ = A := by
+    apply int_mat_cancel_right H _ _ hH0
+    have h1 : (H * A)ᵀ = ((2 : ℤ) • (1 : Matrix (Fin d) (Fin d) ℤ))ᵀ := by rw [hHA]
+    rw [Matrix.transpose_mul, hsymm, Matrix.transpose_smul, Matrix.transpose_one] at h1
+    rw [h1, hAH]
+  have hApos : ∀ x : Fin d → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (A *ᵥ x) := by
+    intro x hx
+    have hy : A *ᵥ x ≠ 0 := by
+      intro h0
+      apply hx
+      have : H *ᵥ (A *ᵥ x) = (2 : ℤ) • x := by
+        rw [Matrix.mulVec_mulVec, hHA, Matrix.smul_mulVec, Matrix.one_mulVec]
+      rw [h0, Matrix.mulVec_zero] at this
+      funext i
+      have := congrFun this i
+      simp at this
+      rw [Pi.zero_apply]
+      linarith
+    have h1 := hpos _ hy
+    have h2 : H *ᵥ (A *ᵥ x) = (2 : ℤ) • x := by
+      rw [Matrix.mulVec_mulVec, hHA, Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [h2, dotProduct_smul, smul_eq_mul, dotProduct_comm] at h1
+    omega
+  have hdetA : 0 < A.det := int_posDef_det_pos A hAsymm hApos
+  have hprod : H.det * A.det = 2 ^ d := by
+    rw [← Matrix.det_mul, hHA, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin]
+  by_contra hlt
+  have hA2 : A.det ≤ 2 := by
+    have h8 : (2 : ℤ) ^ d ≤ 8 := by
+      have : d ≤ 3 := by omega
+      calc (2 : ℤ) ^ d ≤ 2 ^ 3 := pow_le_pow_right₀ (by norm_num) this
+        _ = 8 := by norm_num
+    nlinarith
+  rcases (show A.det = 1 ∨ A.det = 2 by omega) with h1 | h2
+  · have := even_unimodular_rank_ge_eight A hAsymm hApos hAdiag h1 hd
+    omega
+  · apply false_of_det_two A hAsymm h2
+    have hadj : A.adjugate = H := by
+      apply int_mat_cancel_left A _ _ (by omega)
+      rw [Matrix.mul_adjugate, h2, ← hAH]
+    rw [hadj]
+    exact int_quad_even H hsymm heven
+
+end K11
+end B905.LatticeL
+
+open Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+section Defect
+variable {c r : ℕ} (S : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ)
+
+lemma int_eq_two_pow_of_dvd {x : ℤ} {n : ℕ} (hx : 0 < x) (h : x ∣ 2 ^ n) :
+    ∃ e, x = 2 ^ e := by
+  have h1 : x.natAbs ∣ 2 ^ n := by
+    have := Int.natAbs_dvd_natAbs.2 h
+    simpa [Int.natAbs_pow] using this
+  obtain ⟨e, -, he⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
+  refine ⟨e, ?_⟩
+  have : (x.natAbs : ℤ) = x := Int.natAbs_of_nonneg hx.le
+  rw [← this, he]
+  push_cast
+  rfl
+
+open Classical in
+/-- **Defect count.** Let `F₂^r` act isometrically on an even positive definite lattice
+`(ℤ^c, G)` with `det G = 2^(2δ)`, such that the character lattices span `ℤ^c`, and such that
+dual vectors are half-integral (`hPm`) with integral half-norms (`hP`). Then the number `h` of
+nonzero character lattices satisfies `8 h ≤ c + 4 δ`: unimodular ones have rank `≥ 8`, the others
+have determinant `≥ 4` and rank `≥ 4` (`four_le_of_dual_pair`). -/
+lemma defect_count (G : Matrix (Fin c) (Fin c) ℤ) (hsymm : Gᵀ = G)
+    (hpos : ∀ x : Fin c → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (G *ᵥ x)) (heven : ∀ i, 2 ∣ G i i)
+    (hiso : ∀ a, (S a)ᵀ * G * S a = G) (hS0 : S 0 = 1)
+    (hadd : ∀ a b, S (a + b) = S a * S b) (htop : charSum S = ⊤)
+    {δ : ℕ} (hdet : G.det = 2 ^ (2 * δ))
+    (hP : ∀ z : Fin c → ℤ, (∀ i, (2 : ℤ) ∣ (G *ᵥ z) i) → (4 : ℤ) ∣ z ⬝ᵥ (G *ᵥ z))
+    (hPm : ∀ (m : ℤ) (z : Fin c → ℤ), (∀ i, m ∣ (G *ᵥ z) i) → ∀ i, m ∣ 2 * z i) :
+    8 * (Finset.univ.filter (fun l => charLattice S l ≠ ⊥)).card ≤ c + 4 * δ := by
+  set D : (Fin r → ZMod 2) → ℤ := fun l => (cGram S G l).det with hD
+  have hDpos : ∀ l, 0 < D l := fun l => cGram_det_pos_gen S G hsymm hpos l
+  have hprod : ∏ l, D l = 2 ^ (2 * δ) := by
+    have h := prod_det_cGram_gen S G hsymm hpos hiso hS0 hadd
+    have h1 : Nat.card ((Fin c → ℤ) ⧸ charSum S) = 1 := by
+      rw [htop]
+      exact Nat.card_unique
+    rw [h1, hdet] at h
+    rw [hD, h]
+    push_cast
+    ring
+  have hpow : ∀ l, ∃ e, D l = 2 ^ e := by
+    intro l
+    apply int_eq_two_pow_of_dvd (hDpos l) (n := 2 * δ)
+    rw [← hprod]
+    exact Finset.dvd_prod_of_mem _ (Finset.mem_univ l)
+  -- no character lattice has determinant 2
+  have hD2 : ∀ l, D l ≠ 2 := by
+    intro l h2
+    apply false_of_det_two (cGram S G l) (cGram_symm_gen S G hsymm l) h2
+    intro x
+    set A := (cGram S G l).adjugate with hA
+    have hHA : cGram S G l * A = (2 : ℤ) • (1 : Matrix _ _ ℤ) := by
+      rw [hA, Matrix.mul_adjugate]
+      exact congrArg (· • (1 : Matrix _ _ ℤ)) h2
+    have hHAx : cGram S G l *ᵥ (A *ᵥ x) = (2 : ℤ) • x := by
+      rw [Matrix.mulVec_mulVec, hHA, Matrix.smul_mulVec, Matrix.one_mulVec]
+    have hz := hP (cP S l *ᵥ (A *ᵥ x)) (G_cP_dvd S G hiso htop 2 l (A *ᵥ x) (fun j => by
+      rw [hHAx]; exact ⟨x j, by simp⟩))
+    rw [← cGram_quad, hHAx, dotProduct_smul, smul_eq_mul, dotProduct_comm] at hz
+    obtain ⟨k, hk⟩ := hz
+    exact ⟨k, by linarith⟩
+  -- non-unimodular character lattices have determinant divisible by 4
+  have hD4 : ∀ l, D l ≠ 1 → 4 ∣ D l := by
+    intro l h1
+    obtain ⟨e, he⟩ := hpow l
+    have he2 : 2 ≤ e := by
+      rcases e with _ | _ | e
+      · exact absurd he (by simpa using h1)
+      · exact absurd he (by simpa using hD2 l)
+      · omega
+    rw [he]
+    obtain ⟨e', rfl⟩ : ∃ e', e = e' + 2 := ⟨e - 2, by omega⟩
+    exact ⟨2 ^ e', by ring⟩
+  -- non-unimodular character lattices have rank at least 4
+  have hrank4 : ∀ l, D l ≠ 1 → 0 < cdim S l → 4 ≤ cdim S l := by
+    intro l h1 hpos'
+    have h4 := Int.le_of_dvd (hDpos l) (hD4 l h1)
+    have hD0 : D l ≠ 0 := (hDpos l).ne'
+    set H := cGram S G l with hHdef
+    -- `2 adj(H)` is divisible by `det H`: dual vectors are half-integral
+    have hcol : ∀ j, ∃ w : Fin (cdim S l) → ℤ,
+        (2 : ℤ) • (H.adjugate *ᵥ Pi.single j 1) = D l • w := by
+      intro j
+      set z := cP S l *ᵥ (H.adjugate *ᵥ Pi.single j 1) with hz
+      have hHz : H *ᵥ (H.adjugate *ᵥ Pi.single j 1) = D l • Pi.single j 1 := by
+        rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, Matrix.smul_mulVec, Matrix.one_mulVec]
+      have hv := hPm (D l) z (G_cP_dvd S G hiso htop _ l _ (fun j' => by
+        rw [hHz, Pi.smul_apply, smul_eq_mul]; exact dvd_mul_right _ _))
+      choose u hu using hv
+      have hzu : (2 : ℤ) • z = D l • u := by funext i; simp [hu i]
+      have humem : u ∈ charLattice S l := by
+        intro a
+        have h := cP_mem S l (H.adjugate *ᵥ Pi.single j 1) a
+        rw [← hz] at h
+        have h2 : S a *ᵥ ((2 : ℤ) • z) = charSign l a • ((2 : ℤ) • z) := by
+          rw [Matrix.mulVec_smul, h, smul_comm]
+        rw [hzu, Matrix.mulVec_smul, smul_comm] at h2
+        exact smul_right_injective _ hD0 h2
+      obtain ⟨w, hw⟩ := (mem_charLattice_iff S l u).1 humem
+      refine ⟨w, ?_⟩
+      have hP2 : cP S l *ᵥ ((2 : ℤ) • (H.adjugate *ᵥ Pi.single j 1) - D l • w) = 0 := by
+        rw [Matrix.mulVec_sub, Matrix.mulVec_smul, Matrix.mulVec_smul, ← hz, hzu, cP_mulVec,
+          ← hw, sub_self]
+      have := cvec_indep S l _ (by rw [← cP_mulVec]; exact hP2)
+      exact sub_eq_zero.1 this
+    choose w hw using hcol
+    let A : Matrix (Fin (cdim S l)) (Fin (cdim S l)) ℤ := Matrix.of fun k j => w j k
+    have hAcol : ∀ j, A *ᵥ Pi.single j 1 = w j := by
+      intro j
+      funext k
+      simp [A, Matrix.mulVec, dotProduct, Pi.single_apply]
+    have hHA : H * A = (2 : ℤ) • (1 : Matrix _ _ ℤ) := by
+      apply mat_eq_of_mulVec
+      intro y
+      apply smul_right_injective _ hD0
+      have hAy : D l • (A *ᵥ y) = (2 : ℤ) • (H.adjugate *ᵥ y) := by
+        have hy : y = ∑ j, y j • Pi.single j 1 := by
+          funext k; simp [Finset.sum_apply, Pi.single_apply]
+        conv_lhs => rw [hy]
+        conv_rhs => rw [hy]
+        simp only [Matrix.mulVec_sum, Matrix.mulVec_smul, Finset.smul_sum, hAcol]
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        rw [smul_comm, ← hw j, smul_comm]
+      show D l • ((H * A) *ᵥ y) = D l • (((2 : ℤ) • (1 : Matrix _ _ ℤ)) *ᵥ y)
+      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_smul, hAy, Matrix.mulVec_smul,
+        Matrix.mulVec_mulVec, Matrix.mul_adjugate, Matrix.smul_mulVec, Matrix.one_mulVec,
+        Matrix.smul_mulVec, Matrix.one_mulVec, smul_smul, smul_smul, mul_comm]
+    -- the diagonal of `A` is even: dual vectors have integral norm
+    have hAdiag : ∀ j, 2 ∣ A j j := by
+      intro j
+      have hHAj : H *ᵥ (A *ᵥ Pi.single j 1) = (2 : ℤ) • Pi.single j 1 := by
+        rw [Matrix.mulVec_mulVec, hHA, Matrix.smul_mulVec, Matrix.one_mulVec]
+      have hz := hP (cP S l *ᵥ (A *ᵥ Pi.single j 1)) (G_cP_dvd S G hiso htop 2 l _ (fun j' => by
+        rw [hHAj, Pi.smul_apply, smul_eq_mul]; exact dvd_mul_right _ _))
+      rw [← cGram_quad, ← hHdef, hHAj, dotProduct_smul, smul_eq_mul] at hz
+      have he : (A *ᵥ Pi.single j 1) ⬝ᵥ Pi.single j 1 = A j j := by
+        simp [Matrix.mulVec, dotProduct, Pi.single_apply]
+      rw [he] at hz
+      obtain ⟨q, hq⟩ := hz
+      exact ⟨q, by linarith⟩
+    exact four_le_of_dual_pair H (cGram_symm_gen S G hsymm l) (cGram_posDef_gen S G hpos l)
+      (fun j => int_quad_even G hsymm heven _) hpos' h4 A hHA hAdiag
+  set X := Finset.univ.filter (fun l => charLattice S l ≠ ⊥) with hX
+  set X1 := Finset.univ.filter (fun l => D l ≠ 1) with hX1
+  have hX1card : X1.card ≤ δ := by
+    have h1 : ∏ l ∈ X1, D l = 2 ^ (2 * δ) := by
+      rw [← hprod, ← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun l => D l ≠ 1)]
+      have : ∏ l ∈ Finset.univ.filter (fun l => ¬ D l ≠ 1), D l = 1 := by
+        apply Finset.prod_eq_one
+        intro l hl
+        simp only [Finset.mem_filter, not_not] at hl
+        exact hl.2
+      rw [this, mul_one]
+    have h2 : ∏ _l ∈ X1, (4 : ℤ) ≤ ∏ l ∈ X1, D l := by
+      apply Finset.prod_le_prod₀
+      · intro _ _; norm_num
+      · intro l hl
+        simp only [hX1, Finset.mem_filter] at hl
+        exact Int.le_of_dvd (hDpos l) (hD4 l hl.2)
+    rw [Finset.prod_const, h1, show (4 : ℤ) = 2 ^ 2 by norm_num, ← pow_mul] at h2
+    have := (pow_le_pow_iff_right₀ (by norm_num : (1 : ℤ) < 2)).1 h2
+    omega
+  have hrank : ∀ l ∈ X, (if l ∈ X1 then 4 else 8) ≤ cdim S l := by
+    intro l hl
+    simp only [hX, Finset.mem_filter] at hl
+    have hpos' : 0 < cdim S l := by
+      have := (charLattice_eq_bot_iff S l).not.1 hl.2
+      omega
+    split_ifs with h1
+    · simp only [hX1, Finset.mem_filter] at h1
+      exact hrank4 l h1.2 hpos'
+    · simp only [hX1, Finset.mem_filter, not_and, not_not] at h1
+      exact even_unimodular_rank_ge_eight (cGram S G l) (cGram_symm_gen S G hsymm l)
+        (cGram_posDef_gen S G hpos l) (fun j => int_quad_even G hsymm heven _)
+        (h1 (Finset.mem_univ _)) hpos'
+  have hsum : ∑ l, cdim S l = c := by
+    have := card_cIdx_gen S G hsymm hpos hiso hS0 hadd
+    rw [Fintype.card_sigma] at this
+    simpa using this
+  have hle : ∑ l ∈ X, (if l ∈ X1 then 4 else 8) ≤ c := by
+    calc ∑ l ∈ X, (if l ∈ X1 then 4 else 8) ≤ ∑ l ∈ X, cdim S l := Finset.sum_le_sum hrank
+      _ ≤ ∑ l, cdim S l := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+      _ = c := hsum
+  rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, smul_eq_mul, smul_eq_mul] at hle
+  have hsplit := Finset.card_filter_add_card_filter_not (s := X) (fun l => l ∈ X1)
+  have hsub : (X.filter (fun l => l ∈ X1)).card ≤ X1.card :=
+    Finset.card_le_card (fun l hl => (Finset.mem_filter.1 hl).2)
+  omega
+
+end Defect
+
+end K11
+end B905.LatticeL
+
+open Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+variable {c r : ℕ} (S : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ)
+
+theorem card_range_pow_le_of_halfProj_defect (Γ : GramData c)
+    (hiso : ∀ a, (S a)ᵀ * Γ.G * S a = Γ.G) (hS0 : S 0 = 1)
+    (hadd : ∀ a b, S (a + b) = S a * S b) (M : Submodule ℤ (Fin c → ℤ))
+    (hM2 : ∀ v ∈ M, ∀ w ∈ M, (2 : ℤ) ∣ v ⬝ᵥ (Γ.G *ᵥ w))
+    (hM4 : ∀ v ∈ M, (4 : ℤ) ∣ v ⬝ᵥ (Γ.G *ᵥ v))
+    (h2M : ∀ x : Fin c → ℤ, (2 : ℤ) • x ∈ M) {δ : ℕ}
+    (hidx : Nat.card ((Fin c → ℤ) ⧸ M) ^ 2 = 2 ^ (c + 2 * δ))
+    (hproj : ∀ a, ∀ v ∈ M, ∃ w ∈ M, v + S a *ᵥ v = (2 : ℤ) • w) :
+    Nat.card (Set.range S) ^ 8 ≤ 2 ^ (c + 4 * δ) := by
+  classical
+  have hcard0 : Nat.card ((Fin c → ℤ) ⧸ M) ≠ 0 := by
+    intro h
+    rw [h] at hidx
+    exact absurd hidx.symm (by positivity)
+  obtain ⟨bM⟩ := exists_basis_fin_of_finite_index M hcard0
+  let W : Matrix (Fin c) (Fin c) ℤ := Matrix.of fun i j => (bM j : Fin c → ℤ) i
+  have hWv : ∀ y, W *ᵥ y = ∑ j, y j • (bM j : Fin c → ℤ) := by
+    intro y
+    funext i
+    simp [W, Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
+  have hWmem : ∀ y, W *ᵥ y ∈ M := by
+    intro y
+    rw [hWv]
+    exact Submodule.sum_mem _ (fun j _ => Submodule.smul_mem _ _ (bM j).2)
+  have hWrepr : ∀ m (hm : m ∈ M), W *ᵥ (bM.repr ⟨m, hm⟩) = m := by
+    intro m hm
+    rw [hWv]
+    have h2 := congrArg Subtype.val (bM.sum_repr ⟨m, hm⟩)
+    rw [Submodule.coe_sum] at h2
+    simpa using h2
+  have hWinj : Function.Injective W.mulVec := by
+    intro y z hyz
+    have h : ∑ j, (y - z) j • bM j = 0 := by
+      apply Subtype.ext
+      rw [Submodule.coe_sum]
+      simp only [Submodule.coe_smul, Submodule.coe_zero]
+      rw [← hWv, Matrix.mulVec_sub, hyz, sub_self]
+    have := Fintype.linearIndependent_iff.1 bM.linearIndependent (y - z) h
+    funext j
+    exact sub_eq_zero.1 (this j)
+  have hdetW : W.det ^ 2 = 2 ^ (c + 2 * δ) := by
+    have hidx' := Submodule.natAbs_det_basis_change (Pi.basisFun ℤ (Fin c)) M bM
+    have hQ : (Pi.basisFun ℤ (Fin c)).det ((↑) ∘ bM) = W.det := by
+      rw [Module.Basis.det_apply]
+      exact congrArg Matrix.det (by ext i j; simp [Module.Basis.toMatrix_apply, W])
+    rw [hQ] at hidx'
+    have h3 : ((W.det.natAbs : ℕ) : ℤ) ^ 2 = ((2 ^ (c + 2 * δ) : ℕ) : ℤ) := by
+      rw [hidx', ← Nat.cast_pow, hidx]
+    rw [Int.natCast_natAbs, sq_abs] at h3
+    rw [h3, Nat.cast_pow, Nat.cast_ofNat]
+  have hdet0 : W.det ≠ 0 := by
+    intro h
+    rw [h] at hdetW
+    exact absurd hdetW (by
+      rw [zero_pow two_ne_zero]; exact (by positivity : (0 : ℤ) < 2 ^ (c + 2 * δ)).ne)
+  have cancel2 : ∀ X Y : Matrix (Fin c) (Fin c) ℤ, (2 : ℤ) • X = (2 : ℤ) • Y → X = Y :=
+    fun X Y h => smul_right_injective _ (two_ne_zero) h
+  -- the rescaled Gram matrix
+  have hdiv : ∀ i j, (2 : ℤ) ∣ (Wᵀ * Γ.G * W) i j := by
+    intro i j
+    rw [entry_eq_bilin (Wᵀ * Γ.G * W), bilin_conj]
+    exact hM2 _ (hWmem _) _ (hWmem _)
+  let GN : Matrix (Fin c) (Fin c) ℤ := Matrix.of fun i j => (Wᵀ * Γ.G * W) i j / 2
+  have hGN : (2 : ℤ) • GN = Wᵀ * Γ.G * W := by
+    ext i j
+    simp only [GN, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+    exact Int.mul_ediv_cancel' (hdiv i j)
+  have hGNsymm : GNᵀ = GN := by
+    apply cancel2
+    rw [← Matrix.transpose_smul, hGN, Matrix.transpose_mul, Matrix.transpose_mul,
+      Matrix.transpose_transpose, Γ.symm, Matrix.mul_assoc]
+  have hGNquad : ∀ x, 2 * (x ⬝ᵥ (GN *ᵥ x)) = (W *ᵥ x) ⬝ᵥ (Γ.G *ᵥ (W *ᵥ x)) := by
+    intro x
+    rw [← bilin_conj, ← hGN, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+  have hGNpos : ∀ x : Fin c → ℤ, x ≠ 0 → 0 < x ⬝ᵥ (GN *ᵥ x) := by
+    intro x hx
+    have hWx : W *ᵥ x ≠ 0 := by
+      intro h
+      apply hx
+      apply hWinj
+      rw [h, Matrix.mulVec_zero]
+    have := Γ.posDef _ hWx
+    rw [← hGNquad] at this
+    omega
+  have hGNeven : ∀ i, 2 ∣ GN i i := by
+    intro i
+    have h4 : (4 : ℤ) ∣ (Wᵀ * Γ.G * W) i i := by
+      rw [entry_eq_bilin (Wᵀ * Γ.G * W), bilin_conj]
+      exact hM4 _ (hWmem _)
+    show (2 : ℤ) ∣ (Wᵀ * Γ.G * W) i i / 2
+    omega
+  have hGNdet : GN.det = 2 ^ (2 * δ) := by
+    have h1 := congrArg Matrix.det hGN
+    rw [Matrix.det_smul, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, Γ.det_one,
+      Fintype.card_fin, mul_one, ← sq, hdetW, pow_add] at h1
+    have h2 : (2 : ℤ) ^ c ≠ 0 := by positivity
+    exact mul_left_cancel₀ h2 h1
+  -- dual vectors of `GN` are half-integral and have integral half-norms
+  have hm : ∀ i, ∃ m : Fin c → ℤ, W *ᵥ m = (2 : ℤ) • Pi.single i 1 := fun i =>
+    ⟨bM.repr ⟨_, h2M (Pi.single i 1)⟩, hWrepr _ _⟩
+  choose mv hmv using hm
+  have hWdiv : ∀ (m : ℤ) (z : Fin c → ℤ), (∀ i, m ∣ (GN *ᵥ z) i) →
+      ∃ u, W *ᵥ z = m • u := by
+    intro m z hz
+    have hGz : ∀ i, (Γ.G *ᵥ (W *ᵥ z)) i = mv i ⬝ᵥ (GN *ᵥ z) := by
+      intro i
+      have e1 : (2 : ℤ) * (Γ.G *ᵥ (W *ᵥ z)) i = (W *ᵥ mv i) ⬝ᵥ (Γ.G *ᵥ (W *ᵥ z)) := by
+        rw [hmv i, smul_dotProduct, smul_eq_mul]
+        simp [dotProduct, Pi.single_apply]
+      have e2 : (W *ᵥ mv i) ⬝ᵥ (Γ.G *ᵥ (W *ᵥ z)) = 2 * (mv i ⬝ᵥ (GN *ᵥ z)) := by
+        rw [← bilin_conj, ← hGN, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+      have := e1.trans e2
+      omega
+    have hdv : ∀ i, m ∣ (Γ.G *ᵥ (W *ᵥ z)) i := by
+      intro i
+      rw [hGz i]
+      exact Finset.dvd_sum (fun j _ => Dvd.dvd.mul_left (hz j) _)
+    choose g hg using hdv
+    refine ⟨Γ.G.adjugate *ᵥ g, ?_⟩
+    have h1 : Γ.G *ᵥ (W *ᵥ z) = m • g := by funext i; rw [hg i]; simp
+    calc W *ᵥ z = (Γ.G.adjugate * Γ.G) *ᵥ (W *ᵥ z) := by
+          rw [Matrix.adjugate_mul, Γ.det_one, one_smul, Matrix.one_mulVec]
+      _ = m • (Γ.G.adjugate *ᵥ g) := by rw [← Matrix.mulVec_mulVec, h1, Matrix.mulVec_smul]
+  have hPm : ∀ (m : ℤ) (z : Fin c → ℤ), (∀ i, m ∣ (GN *ᵥ z) i) → ∀ i, m ∣ 2 * z i := by
+    intro m z hz i
+    obtain ⟨u, hu⟩ := hWdiv m z hz
+    have h2z : (2 : ℤ) • z = m • ∑ j, u j • mv j := by
+      apply hWinj
+      rw [Matrix.mulVec_smul, hu, Matrix.mulVec_smul, Matrix.mulVec_sum]
+      simp only [Matrix.mulVec_smul, hmv]
+      rw [smul_comm]
+      congr 1
+      funext k
+      simp [Finset.sum_apply, Pi.single_apply, mul_comm]
+    have := congrFun h2z i
+    simp only [Pi.smul_apply, smul_eq_mul] at this
+    rw [this]
+    exact Dvd.intro _ rfl
+  have hP : ∀ z : Fin c → ℤ, (∀ i, (2 : ℤ) ∣ (GN *ᵥ z) i) → (4 : ℤ) ∣ z ⬝ᵥ (GN *ᵥ z) := by
+    intro z hz
+    obtain ⟨u, hu⟩ := hWdiv 2 z hz
+    have h1 := hGNquad z
+    rw [hu, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul,
+      smul_eq_mul] at h1
+    obtain ⟨k, hk⟩ := int_quad_even Γ.G Γ.symm Γ.evenDiag u
+    exact ⟨k, by linarith⟩
+  -- the conjugated action
+  have hSmem : ∀ a, ∀ v ∈ M, S a *ᵥ v ∈ M := by
+    intro a v hv
+    obtain ⟨w, hw, hwe⟩ := hproj a v hv
+    have : S a *ᵥ v = (2 : ℤ) • w - v := by rw [← hwe]; abel
+    rw [this]
+    exact M.sub_mem (M.smul_mem _ hw) hv
+  let SN : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ := fun a =>
+    Matrix.of fun i j => bM.repr ⟨S a *ᵥ (bM j : Fin c → ℤ), hSmem a _ (bM j).2⟩ i
+  have hWSN : ∀ a, W * SN a = S a * W := by
+    intro a
+    ext i j
+    have h := congrFun (hWrepr _ (hSmem a _ (bM j).2)) i
+    exact h
+  have hWcancel : ∀ X Y : Matrix (Fin c) (Fin c) ℤ, W * X = W * Y → X = Y := by
+    intro X Y h
+    ext i j
+    have : W *ᵥ (fun k => X k j) = W *ᵥ (fun k => Y k j) := by
+      funext i'
+      exact congrFun (congrFun h i') j
+    exact congrFun (hWinj this) i
+  have hWcancelR : ∀ X Y : Matrix (Fin c) (Fin c) ℤ, X * W = Y * W → X = Y := by
+    intro X Y h
+    have h2 : X * W * W.adjugate = Y * W * W.adjugate := by rw [h]
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_adjugate, Matrix.mul_smul,
+      Matrix.mul_smul, Matrix.mul_one, Matrix.mul_one] at h2
+    exact smul_right_injective _ hdet0 h2
+  have hSN0 : SN 0 = 1 := hWcancel _ _ (by rw [hWSN, hS0, Matrix.one_mul, Matrix.mul_one])
+  have hSNadd : ∀ a b, SN (a + b) = SN a * SN b := by
+    intro a b
+    apply hWcancel
+    rw [hWSN, hadd, Matrix.mul_assoc, ← hWSN, ← Matrix.mul_assoc, ← hWSN, Matrix.mul_assoc]
+  have hSNiso : ∀ a, (SN a)ᵀ * GN * SN a = GN := by
+    intro a
+    show (SN a)ᵀ * GN * SN a = GN
+    apply cancel2
+    calc (2 : ℤ) • ((SN a)ᵀ * GN * SN a) = (SN a)ᵀ * ((2 : ℤ) • GN) * SN a := by
+          rw [Matrix.mul_smul, Matrix.smul_mul]
+      _ = (W * SN a)ᵀ * Γ.G * (W * SN a) := by
+          rw [hGN, Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+      _ = (S a * W)ᵀ * Γ.G * (S a * W) := by rw [hWSN]
+      _ = Wᵀ * ((S a)ᵀ * Γ.G * S a) * W := by
+          rw [Matrix.transpose_mul]; simp only [Matrix.mul_assoc]
+      _ = (2 : ℤ) • GN := by rw [hiso, hGN]
+  have hiff : ∀ a b, SN a = SN b ↔ S a = S b := by
+    intro a b
+    constructor
+    · intro h
+      apply hWcancelR
+      rw [← hWSN, ← hWSN, h]
+    · intro h
+      apply hWcancel
+      rw [hWSN, hWSN, h]
+  have hrange : Nat.card (Set.range S) = Nat.card (Set.range SN) := by
+    let f : Set.range S → Set.range SN := fun X => ⟨SN (Classical.choose X.2), _, rfl⟩
+    refine Nat.card_congr (Equiv.ofBijective f ⟨?_, ?_⟩)
+    · intro X Y hXY
+      have h := congrArg Subtype.val hXY
+      simp only [f] at h
+      rw [hiff, Classical.choose_spec X.2, Classical.choose_spec Y.2] at h
+      exact Subtype.ext h
+    · rintro ⟨_, a, rfl⟩
+      refine ⟨⟨S a, a, rfl⟩, Subtype.ext ?_⟩
+      simp only [f]
+      rw [hiff]
+      exact Classical.choose_spec (⟨a, rfl⟩ : ∃ b, S b = S a)
+  have htop : charSum SN = ⊤ := by
+    rw [eq_top_iff]
+    intro y _
+    apply mem_charSum_of_proj SN hSN0 hSNadd (0 : Fin r → ZMod 2)
+    intro l _
+    obtain ⟨m, hm, hme⟩ := charProj_mem_smul_of_halfProj S hS0 hadd M hproj l (W *ᵥ y)
+      (hWmem y)
+    refine ⟨bM.repr ⟨m, hm⟩, hWinj ?_⟩
+    rw [Matrix.mulVec_smul, hWrepr, ← hme]
+    unfold charProj
+    rw [Matrix.mulVec_sum]
+    refine Finset.sum_congr rfl (fun a _ => ?_)
+    rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, hWSN, ← Matrix.mulVec_mulVec]
+  have hcnt := defect_count SN GN hGNsymm hGNpos hGNeven hSNiso hSN0 hSNadd htop hGNdet hP hPm
+  have h1 := card_range_le SN hSN0 hSNadd
+  rw [hrange]
+  calc Nat.card (Set.range SN) ^ 8
+      ≤ (2 ^ (Finset.univ.filter (fun l => charLattice SN l ≠ ⊥)).card) ^ 8 :=
+        Nat.pow_le_pow_left h1 8
+    _ = 2 ^ (8 * (Finset.univ.filter (fun l => charLattice SN l ≠ ⊥)).card) := by
+        rw [← pow_mul, mul_comm]
+    _ ≤ 2 ^ (c + 4 * δ) := Nat.pow_le_pow_right (by norm_num) hcnt
+
+end K11
+end B905.LatticeL
+
+open Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+variable {c r : ℕ}
+
+/-- **Integral half-projectors with a toral defect** (K11, Proposition "stable", in a weaker
+form). Let `M = {v : G v mod 2 ∈ τ(K)}` and suppose every half-projector `(1 + S_b)/2` maps `M`
+into `M`. If `|K| = 2^k`, then `|B|^8 ≤ 2^(c + 4 δ)` with `δ = c/2 - k`. -/
+theorem image_card_pow_le_of_halfProj (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L) (hT : ∀ a, a ≠ 0 → TypeZero F a) {k δ : ℕ}
+    (hk : Nat.card {a // L.S a = 1} = 2 ^ k) (hδ : c = 2 * k + 2 * δ)
+    (hproj : ∀ b (v : Fin c → ℤ), (fun i => (((Γ.G *ᵥ v) i : ℤ) : ZMod 2)) ∈ toralSub L →
+      ∃ w : Fin c → ℤ, (fun i => (((Γ.G *ᵥ w) i : ℤ) : ZMod 2)) ∈ toralSub L ∧
+        v + L.S b *ᵥ v = (2 : ℤ) • w) :
+    Nat.card (Set.range L.S) ^ 8 ≤ 2 ^ (c + 4 * δ) := by
+  let : AddCommGroup (ZMod 2) := (ZMod.commRing 2).toAddCommGroup
+  classical
+  set N := Γ.G.adjugate with hNdef
+  have hNsymm : Nᵀ = N := by
+    have h := Matrix.adjugate_transpose Γ.G
+    rw [Γ.symm] at h
+    rw [hNdef]
+    exact h
+  have hNG : N * Γ.G = 1 := by rw [hNdef, Matrix.adjugate_mul, Γ.det_one, one_smul]
+  have hGN : Γ.G * N = 1 := by rw [hNdef, Matrix.mul_adjugate, Γ.det_one, one_smul]
+  set N2 : Matrix (Fin c) (Fin c) (ZMod 2) := N.map (Int.cast : ℤ → ZMod 2) with hN2def
+  have hN2symm : N2ᵀ = N2 := by
+    ext i j
+    have h := congrFun (congrFun hNsymm i) j
+    show ((N j i : ℤ) : ZMod 2) = ((N i j : ℤ) : ZMod 2)
+    rw [show N j i = N i j from h]
+  set BN : LinearMap.BilinForm (ZMod 2) (Fin c → ZMod 2) := Matrix.toLinearMap₂' (ZMod 2) N2
+    with hBNdef
+  have hBN : ∀ x y, BN x y = x ⬝ᵥ (N2 *ᵥ y) := fun x y => Matrix.toLinearMap₂'_apply' N2 x y
+  set T := toralSub L with hTdef
+  have hiso : ∀ x ∈ T, ∀ y ∈ T, BN x y = 0 := by
+    rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+    rw [hBN]
+    exact bilin_zero_of_qlift N hNsymm _ _ (tau2_qlift Γ L F hT a ha) (tau2_qlift Γ L F hT b hb)
+      (by
+        rw [← tau2_add L a b ha hb]
+        exact tau2_qlift Γ L F hT (a + b) (by rw [L.S_add, ha, hb, Matrix.mul_one]))
+  have hrefl : BN.IsRefl := by
+    intro x y h
+    rw [hBN] at h ⊢
+    rw [dotProduct_mulVec_symm N2 hN2symm]
+    exact h
+  have hG2N2 : Γ.G.map (Int.cast : ℤ → ZMod 2) * N2 = 1 := by
+    have := congrArg (Int.castRingHom (ZMod 2)).mapMatrix hGN
+    rw [map_mul, map_one] at this
+    exact this
+  have horth : BN.orthogonal ⊤ = ⊥ := by
+    rw [eq_bot_iff]
+    intro y hy
+    rw [LinearMap.BilinForm.mem_orthogonal_iff] at hy
+    have hNy : N2 *ᵥ y = 0 := by
+      funext i
+      have h : BN (Pi.single i 1) y = 0 := hy (Pi.single i 1) Submodule.mem_top
+      rw [hBN] at h
+      simpa [dotProduct, Pi.single_apply] using h
+    rw [Submodule.mem_bot]
+    calc y = (Γ.G.map (Int.cast : ℤ → ZMod 2) * N2) *ᵥ y := by rw [hG2N2, Matrix.one_mulVec]
+      _ = 0 := by rw [← Matrix.mulVec_mulVec, hNy, Matrix.mulVec_zero]
+  -- the sublattice `M`
+  let ρ : (Fin c → ℤ) →+ (Fin c → ZMod 2) :=
+    { toFun := fun v i => (((Γ.G *ᵥ v) i : ℤ) : ZMod 2)
+      map_zero' := by funext i; simp
+      map_add' := fun v w => by funext i; simp [Matrix.mulVec_add] }
+  have hρ : ∀ v i, ρ v i = (((Γ.G *ᵥ v) i : ℤ) : ZMod 2) := fun _ _ => rfl
+  let M : Submodule ℤ (Fin c → ℤ) := (T.toAddSubgroup.comap ρ).toIntSubmodule
+  have hmemM : ∀ v, v ∈ M ↔ ρ v ∈ T := fun v => Iff.rfl
+  have hdotN : ∀ v w : Fin c → ℤ, (Γ.G *ᵥ v) ⬝ᵥ (N *ᵥ (Γ.G *ᵥ w)) = v ⬝ᵥ (Γ.G *ᵥ w) := by
+    intro v w
+    rw [Matrix.mulVec_mulVec, hNG, Matrix.one_mulVec, dotProduct_comm, dot_G_comm Γ w v]
+  have hcastBN : ∀ v w, (((v ⬝ᵥ (Γ.G *ᵥ w) : ℤ)) : ZMod 2) = BN (ρ v) (ρ w) := by
+    intro v w
+    rw [← hdotN, intCast_bilin, hBN]
+    rfl
+  have hM2 : ∀ v ∈ M, ∀ w ∈ M, (2 : ℤ) ∣ v ⬝ᵥ (Γ.G *ᵥ w) := by
+    intro v hv w hw
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).1
+    rw [hcastBN]
+    exact hiso _ hv _ hw
+  have hM4 : ∀ v ∈ M, (4 : ℤ) ∣ v ⬝ᵥ (Γ.G *ᵥ v) := by
+    intro v hv
+    obtain ⟨a, ha, hav⟩ := (hmemM v).1 hv
+    obtain ⟨w0, hw0, h4⟩ := tau2_qlift Γ L F hT a ha
+    have hm := quad_mod_four N hNsymm (Γ.G *ᵥ v) w0
+      (fun i => ((hw0 i).trans (congrFun hav i)).symm)
+    rw [hdotN] at hm
+    have h4' : (4 : ℤ) ∣ w0 ⬝ᵥ (N *ᵥ w0) := h4
+    omega
+  have hρsurj : Function.Surjective ρ := by
+    intro w
+    refine ⟨N *ᵥ (fun i => ((w i).val : ℤ)), ?_⟩
+    funext i
+    rw [hρ, Matrix.mulVec_mulVec, hGN, Matrix.one_mulVec]
+    simp
+  let ψ : (Fin c → ℤ) →+ ((Fin c → ZMod 2) ⧸ T.toAddSubgroup) :=
+    (QuotientAddGroup.mk' T.toAddSubgroup).comp ρ
+  have hψ : Function.Surjective ψ := (QuotientAddGroup.mk'_surjective _).comp hρsurj
+  have hker : ψ.ker = T.toAddSubgroup.comap ρ := by
+    ext v
+    simp [ψ, AddMonoidHom.mem_ker, QuotientAddGroup.eq_zero_iff]
+  have hidx : Nat.card ((Fin c → ℤ) ⧸ M) ^ 2 = 2 ^ (c + 2 * δ) := by
+    have e1 : Nat.card ((Fin c → ℤ) ⧸ M) =
+        Nat.card ((Fin c → ZMod 2) ⧸ T.toAddSubgroup) := by
+      have := Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective ψ hψ).toEquiv
+      rw [hker] at this
+      exact this
+    have e2 := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup T.toAddSubgroup
+    have e3 : Nat.card T.toAddSubgroup = Nat.card {a // L.S a = 1} := card_toralSub L
+    have e4 : Nat.card (Fin c → ZMod 2) = 2 ^ c := by
+      rw [Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card, Fintype.card_fin]
+    rw [e3, e4, hk] at e2
+    have e5 : Nat.card ((Fin c → ZMod 2) ⧸ T.toAddSubgroup) = 2 ^ (k + 2 * δ) := by
+      have h2 : 2 ^ (k + 2 * δ) * 2 ^ k = 2 ^ c := by rw [← pow_add, hδ]; ring_nf
+      have hpos : 0 < 2 ^ k := by positivity
+      exact Nat.eq_of_mul_eq_mul_right hpos (e2.symm.trans h2.symm)
+    rw [e1, e5, ← pow_mul, hδ]
+    ring_nf
+  have h2M : ∀ x : Fin c → ℤ, (2 : ℤ) • x ∈ M := by
+    intro x
+    rw [hmemM]
+    have : ρ ((2 : ℤ) • x) = 0 := by
+      funext i
+      rw [hρ, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, Int.cast_mul]
+      have : ((2 : ℤ) : ZMod 2) = 0 := by decide
+      rw [this, zero_mul]
+      rfl
+    rw [this]
+    exact T.zero_mem
+  have hproj' : ∀ b, ∀ v ∈ M, ∃ w ∈ M, v + L.S b *ᵥ v = (2 : ℤ) • w := by
+    intro b v hv
+    obtain ⟨w, hw, hwe⟩ := hproj b v hv
+    exact ⟨w, hw, hwe⟩
+  exact card_range_pow_le_of_halfProj_defect L.S Γ L.isometry L.S_zero L.S_add M hM2 hM4 h2M
+    hidx hproj'
+
+end K11
+end B905.LatticeL
+
+open Matrix
+
+namespace B905.LatticeL
+
+open K11
+
+variable {c r : ℕ}
+
+/-- **Statement L under integral half-projectors, with a defect gain.** Let `|K| = 2^k` and
+`δ = c/2 - k`. If every half-projector `(1 + S_b)/2` maps `M = {v : G v mod 2 ∈ τ(K)}` into
+itself, then `8 r ≤ 3 c + 4 k`, i.e. `8 r ≤ 5 c - 4 δ` (K11, Proposition "stable"). -/
+theorem lattice_core_L_of_halfProj_defect (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L) (hT : ∀ a, a ≠ 0 → TypeZero F a) {k : ℕ}
+    (hk : Nat.card {a // L.S a = 1} = 2 ^ k)
+    (hproj : ∀ b (v : Fin c → ℤ), (fun i => (((Γ.G *ᵥ v) i : ℤ) : ZMod 2)) ∈ toralSub L →
+      ∃ w : Fin c → ℤ, (fun i => (((Γ.G *ᵥ w) i : ℤ) : ZMod 2)) ∈ toralSub L ∧
+        v + L.S b *ᵥ v = (2 : ℤ) • w) :
+    8 * r ≤ 3 * c + 4 * k := by
+  have hK := toral_kernel_card_sq_le Γ L F hT
+  rw [hk, ← pow_mul] at hK
+  have h2k := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hK
+  have h4 := four_dvd_of_even_unimodular Γ.G Γ.symm Γ.evenDiag Γ.det_one
+  have hδ : c = 2 * k + 2 * (c / 2 - k) := by omega
+  have hB := image_card_pow_le_of_halfProj Γ L F hT hk hδ hproj
+  have hr := card_eq_kernel_mul_image L
+  rw [hk] at hr
+  have key : 2 ^ (8 * r) ≤ 2 ^ (8 * k + (c + 4 * (c / 2 - k))) := by
+    calc 2 ^ (8 * r) = (2 ^ r) ^ 8 := by rw [← pow_mul, mul_comm]
+      _ = (2 ^ k) ^ 8 * Nat.card (Set.range L.S) ^ 8 := by rw [hr, mul_pow]
+      _ ≤ (2 ^ k) ^ 8 * 2 ^ (c + 4 * (c / 2 - k)) := Nat.mul_le_mul_left _ hB
+      _ = 2 ^ (8 * k + (c + 4 * (c / 2 - k))) := by rw [← pow_mul, ← pow_add, mul_comm k 8]
+  have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 key
+  omega
+
+/-- **Statement L under integral half-projectors**: if every half-projector `(1 + S_b)/2` maps
+`M = {v : G v mod 2 ∈ τ(K)}` into itself, then `8 r ≤ 5 c` (no maximality of `K` needed). -/
+theorem lattice_core_L_of_halfProj (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L) (hT : ∀ a, a ≠ 0 → TypeZero F a)
+    (hproj : ∀ b (v : Fin c → ℤ), (fun i => (((Γ.G *ᵥ v) i : ℤ) : ZMod 2)) ∈ toralSub L →
+      ∃ w : Fin c → ℤ, (fun i => (((Γ.G *ᵥ w) i : ℤ) : ZMod 2)) ∈ toralSub L ∧
+        v + L.S b *ᵥ v = (2 : ℤ) • w) :
+    8 * r ≤ 5 * c := by
+  obtain ⟨k, -, hk⟩ := exists_card_toral_eq_two_pow L
+  have h1 := lattice_core_L_of_halfProj_defect Γ L F hT hk hproj
+  have hK := toral_kernel_card_sq_le Γ L F hT
+  rw [hk, ← pow_mul] at hK
+  have h2k := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hK
+  omega
+
+end B905.LatticeL
+
+open Matrix
+
+namespace B905.LatticeL
+
+open K11
+
+variable {c r : ℕ}
+
+/-- **A sufficient criterion for Statement L.** Let `|K| = 2^k`. Suppose some sublattice
+`M ⊇ 2ℤ^c` with `(M, M) ⊆ 2ℤ`, norms in `4ℤ` and `[ℤ^c : M]² = 2^(c + 2δ')` is preserved by every
+half-projector `(1 + S_a)/2`. If `2k + δ' ≤ c`, then `8 r ≤ 5 c`. (The sublattice need not come
+from the toral kernel.) -/
+theorem lattice_core_L_of_invariant_sublattice (Γ : GramData c) (L : LiftedAction Γ.G r)
+    {k δ' : ℕ} (hk : Nat.card {a // L.S a = 1} = 2 ^ k) (M : Submodule ℤ (Fin c → ℤ))
+    (hM2 : ∀ v ∈ M, ∀ w ∈ M, (2 : ℤ) ∣ v ⬝ᵥ (Γ.G *ᵥ w))
+    (hM4 : ∀ v ∈ M, (4 : ℤ) ∣ v ⬝ᵥ (Γ.G *ᵥ v))
+    (h2M : ∀ x : Fin c → ℤ, (2 : ℤ) • x ∈ M)
+    (hidx : Nat.card ((Fin c → ℤ) ⧸ M) ^ 2 = 2 ^ (c + 2 * δ'))
+    (hproj : ∀ a, ∀ v ∈ M, ∃ w ∈ M, v + L.S a *ᵥ v = (2 : ℤ) • w)
+    (hbal : 2 * k + δ' ≤ c) : 8 * r ≤ 5 * c := by
+  have hB := card_range_pow_le_of_halfProj_defect L.S Γ L.isometry L.S_zero L.S_add M hM2 hM4
+    h2M hidx hproj
+  have hr := card_eq_kernel_mul_image L
+  rw [hk] at hr
+  have key : 2 ^ (8 * r) ≤ 2 ^ (8 * k + (c + 4 * δ')) := by
+    calc 2 ^ (8 * r) = (2 ^ r) ^ 8 := by rw [← pow_mul, mul_comm]
+      _ = (2 ^ k) ^ 8 * Nat.card (Set.range L.S) ^ 8 := by rw [hr, mul_pow]
+      _ ≤ (2 ^ k) ^ 8 * 2 ^ (c + 4 * δ') := Nat.mul_le_mul_left _ hB
+      _ = 2 ^ (8 * k + (c + 4 * δ')) := by rw [← pow_mul, ← pow_add, mul_comm k 8]
+  have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 key
+  omega
+
+end B905.LatticeL
+
+/-! ## Round 4: building blocks for a minimal counterexample (K12)
+
+Formalizations of the paper proofs in `K12_minimal_counterexample.tex`:
+* the Chevalley–Warning anisotropy bound `N ≤ 2t − ℓ` (pure finite statement);
+* enlargement of an action by a commuting toral generator, and hence anisotropy at maximal rank;
+* the weighted sign-code branch (`16 b ≤ 5 c`, and L when `k ≤ b`);
+* the structure of a charge-minimal, rank-maximal counterexample.
+-/
+
+open Finset
+
+namespace B905.LatticeL
+
+/-- A function on `F₂^N` given by a polynomial of degree at most two. -/
+def IsQuadFn {N : ℕ} (f : (Fin N → ZMod 2) → ZMod 2) : Prop :=
+  ∃ (A : Fin N → Fin N → ZMod 2) (β : Fin N → ZMod 2) (γ : ZMod 2),
+    ∀ x, f x = ∑ i, ∑ j, A i j * x i * x j + ∑ i, β i * x i + γ
+
+/-- A function on `F₂^N` given by a polynomial of degree at most one. -/
+def IsAffFn {N : ℕ} (f : (Fin N → ZMod 2) → ZMod 2) : Prop :=
+  ∃ (β : Fin N → ZMod 2) (γ : ZMod 2), ∀ x, f x = ∑ i, β i * x i + γ
+
+namespace CW
+
+noncomputable def quadPoly {N : ℕ} (A : Fin N → Fin N → ZMod 2) (β : Fin N → ZMod 2)
+    (γ : ZMod 2) : MvPolynomial (Fin N) (ZMod 2) :=
+  ∑ i, ∑ j, MvPolynomial.C (A i j) * MvPolynomial.X i * MvPolynomial.X j +
+    ∑ i, MvPolynomial.C (β i) * MvPolynomial.X i + MvPolynomial.C γ
+
+noncomputable def affPoly {N : ℕ} (β : Fin N → ZMod 2) (γ : ZMod 2) :
+    MvPolynomial (Fin N) (ZMod 2) :=
+  ∑ i, MvPolynomial.C (β i) * MvPolynomial.X i + MvPolynomial.C γ
+
+lemma eval_quadPoly {N : ℕ} (A : Fin N → Fin N → ZMod 2) (β : Fin N → ZMod 2) (γ : ZMod 2)
+    (x : Fin N → ZMod 2) :
+    MvPolynomial.eval x (quadPoly A β γ) =
+      ∑ i, ∑ j, A i j * x i * x j + ∑ i, β i * x i + γ := by
+  simp [quadPoly]
+
+lemma eval_affPoly {N : ℕ} (β : Fin N → ZMod 2) (γ : ZMod 2) (x : Fin N → ZMod 2) :
+    MvPolynomial.eval x (affPoly β γ) = ∑ i, β i * x i + γ := by
+  simp [affPoly]
+
+lemma totalDegree_affPoly {N : ℕ} (β : Fin N → ZMod 2) (γ : ZMod 2) :
+    (affPoly β γ).totalDegree ≤ 1 := by
+  unfold affPoly
+  refine (MvPolynomial.totalDegree_add _ _).trans (max_le ?_ ?_)
+  · refine (MvPolynomial.totalDegree_finset_sum _ _).trans (Finset.sup_le fun i _ => ?_)
+    refine (MvPolynomial.totalDegree_mul _ _).trans ?_
+    rw [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X]
+  · rw [MvPolynomial.totalDegree_C]; omega
+
+lemma totalDegree_quadPoly {N : ℕ} (A : Fin N → Fin N → ZMod 2) (β : Fin N → ZMod 2)
+    (γ : ZMod 2) : (quadPoly A β γ).totalDegree ≤ 2 := by
+  unfold quadPoly
+  refine (MvPolynomial.totalDegree_add _ _).trans (max_le ?_ ?_)
+  · refine (MvPolynomial.totalDegree_add _ _).trans (max_le ?_ ?_)
+    · refine (MvPolynomial.totalDegree_finset_sum _ _).trans (Finset.sup_le fun i _ => ?_)
+      refine (MvPolynomial.totalDegree_finset_sum _ _).trans (Finset.sup_le fun j _ => ?_)
+      refine (MvPolynomial.totalDegree_mul _ _).trans ?_
+      refine (Nat.add_le_add_right (MvPolynomial.totalDegree_mul _ _) _).trans ?_
+      rw [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_X]
+    · refine (MvPolynomial.totalDegree_finset_sum _ _).trans (Finset.sup_le fun i _ => ?_)
+      refine (MvPolynomial.totalDegree_mul _ _).trans ?_
+      rw [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X]; omega
+  · rw [MvPolynomial.totalDegree_C]; omega
+
+end CW
+
+/-- **Chevalley–Warning anisotropy bound** (K12, Proposition "simultaneous anisotropy", finite
+form). Let `f₁, …, f_t` be functions on `F₂^N` of degree at most two, of which those indexed by
+`Lin` (`ℓ = |Lin|` of them) have degree at most one. If their only common zero is `0`, then
+`N ≤ 2t − ℓ`. -/
+theorem chevalley_warning_anisotropy {N t : ℕ} (f : Fin t → (Fin N → ZMod 2) → ZMod 2)
+    (Lin : Finset (Fin t)) (hq : ∀ i, IsQuadFn (f i)) (hl : ∀ i ∈ Lin, IsAffFn (f i))
+    (hzero : ∀ x, (∀ i, f i x = 0) ↔ x = 0) :
+    N ≤ 2 * t - Lin.card := by
+  classical
+  -- polynomial representatives
+  have hP : ∀ i, ∃ P : MvPolynomial (Fin N) (ZMod 2),
+      (∀ x, MvPolynomial.eval x P = f i x) ∧
+        P.totalDegree ≤ (if i ∈ Lin then 1 else 2) := by
+    intro i
+    by_cases hi : i ∈ Lin
+    · obtain ⟨β, γ, h⟩ := hl i hi
+      refine ⟨CW.affPoly β γ, fun x => by rw [CW.eval_affPoly, h], ?_⟩
+      rw [if_pos hi]; exact CW.totalDegree_affPoly β γ
+    · obtain ⟨A, β, γ, h⟩ := hq i
+      refine ⟨CW.quadPoly A β γ, fun x => by rw [CW.eval_quadPoly, h], ?_⟩
+      rw [if_neg hi]; exact CW.totalDegree_quadPoly A β γ
+  choose P hPe hPd using hP
+  have hsum : ∑ i, (P i).totalDegree ≤ 2 * t - Lin.card := by
+    have h1 : ∑ i, (P i).totalDegree ≤ ∑ i : Fin t, (if i ∈ Lin then 1 else 2) :=
+      Finset.sum_le_sum fun i _ => hPd i
+    have h2 : ∑ i : Fin t, (if i ∈ Lin then 1 else 2) + Lin.card = 2 * t := by
+      have h3 : Lin.card = ∑ i : Fin t, (if i ∈ Lin then 1 else 0) := by
+        rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.card_eq_sum_ones]
+      rw [h3, ← Finset.sum_add_distrib]
+      rw [Finset.sum_congr rfl (g := fun _ => 2) (fun i _ => by split_ifs <;> rfl)]
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_comm]
+    omega
+  by_contra hN
+  push_neg at hN
+  have hlt : ∑ i, (P i).totalDegree < Fintype.card (Fin N) := by
+    rw [Fintype.card_fin]; omega
+  have hdvd := char_dvd_card_solutions_of_fintype_sum_lt 2 hlt
+  have hu : ∃ y : { x : Fin N → ZMod 2 // ∀ i, MvPolynomial.eval x (P i) = 0 }, ∀ z, z = y := by
+    refine ⟨⟨0, fun i => by rw [hPe]; exact (hzero 0).2 rfl i⟩, ?_⟩
+    rintro ⟨x, hx⟩
+    have : x = 0 := (hzero x).1 fun i => by rw [← hPe]; exact hx i
+    subst this; rfl
+  rw [Fintype.card_eq_nat_card, Nat.card_eq_one_iff_exists.mpr hu] at hdvd
+  omega
+
+end B905.LatticeL
+
+open Finset Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+variable {c r : ℕ}
+
+lemma cdim_eq_finrank (S : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ) (l : Fin r → ZMod 2) :
+    cdim S l = Module.finrank ℤ (charLattice S l) := by
+  rw [Module.finrank_eq_card_basis (cBasis S l).2, Fintype.card_fin]
+
+lemma card_range_eq_of_fiber {α β γ : Type*} (f : α → β) (g : α → γ)
+    (h : ∀ a b, f a = f b ↔ g a = g b) : Nat.card (Set.range f) = Nat.card (Set.range g) := by
+  have hk : Setoid.ker f = Setoid.ker g := Setoid.ext (fun a b => h a b)
+  rw [← Nat.card_congr (Setoid.quotientKerEquivRange f),
+    ← Nat.card_congr (Setoid.quotientKerEquivRange g), hk]
+
+lemma sum_cdim (Γ : GramData c) (S : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ)
+    (hiso : ∀ a, (S a)ᵀ * Γ.G * S a = Γ.G) (hS0 : S 0 = 1)
+    (hadd : ∀ a b, S (a + b) = S a * S b) : ∑ l, cdim S l = c := by
+  have := card_cIdx S Γ hiso hS0 hadd
+  rw [Fintype.card_sigma] at this
+  simpa using this
+
+/-- If `S a = 1` and `L_l ≠ 0` then `l · a = 0`. -/
+lemma dot_eq_zero_of_S_eq_one (S : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ)
+    (l a : Fin r → ZMod 2) (ha : S a = 1) (hl : charLattice S l ≠ ⊥) : l ⬝ᵥ a = 0 := by
+  obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hl
+  have h1 : S a *ᵥ x = charSign l a • x := hx a
+  rw [ha, Matrix.one_mulVec] at h1
+  by_contra hne
+  rw [charSign, if_neg hne] at h1
+  apply hx0
+  funext i
+  have := congrFun h1 i
+  simp only [Pi.smul_apply, smul_eq_mul] at this
+  simp only [Pi.zero_apply]
+  linarith
+
+/-- **Weighted sign-code bound** (K12, "A precise conditional use of the weighted code
+theorem"). Give the character `l` the weight `w_l = rank L_l`. If, for every `a`, the total
+weight of the characters with `χ_l(a) = -1` is divisible by 8, then the isometry image `B`
+satisfies `|B|^16 ≤ 2^(5c)`, i.e. `16 b ≤ 5 c`. -/
+theorem weighted_sign_code_bound (Γ : GramData c)
+    (S : (Fin r → ZMod 2) → Matrix (Fin c) (Fin c) ℤ)
+    (hiso : ∀ a, (S a)ᵀ * Γ.G * S a = Γ.G) (hS0 : S 0 = 1)
+    (hadd : ∀ a b, S (a + b) = S a * S b)
+    (h8 : ∀ a, 8 ∣ ∑ l, if l ⬝ᵥ a ≠ 0 then Module.finrank ℤ (charLattice S l) else 0) :
+    Nat.card (Set.range S) ^ 16 ≤ 2 ^ (5 * c) := by
+  let : AddCommGroup (ZMod 2) := (ZMod.commRing 2).toAddCommGroup
+  classical
+  set X := (univ : Finset (Fin r → ZMod 2)).filter (fun l => cdim S l ≠ 0) with hX
+  let e : Fin X.card ≃ X := X.equivFin.symm
+  let w : Fin X.card → ℕ := fun j => cdim S (e j : Fin r → ZMod 2)
+  let M : Matrix (Fin X.card) (Fin r) (ZMod 2) := Matrix.of fun j i => (e j : Fin r → ZMod 2) i
+  have hMv : ∀ a j, (M *ᵥ a) j = (e j : Fin r → ZMod 2) ⬝ᵥ a := fun a j => rfl
+  have hw : ∀ j, 0 < w j := fun j => Nat.pos_of_ne_zero (mem_filter.1 (e j).2).2
+  have hne : ∀ l, l ∈ X ↔ charLattice S l ≠ ⊥ := by
+    intro l
+    rw [hX, mem_filter, Ne, Ne, charLattice_eq_bot_iff]
+    simp
+  have hSS : ∀ b, S b * S b = 1 := by
+    intro b; rw [← hadd, show b + b = 0 from by funext i; exact CharTwo.add_self_eq_zero (b i), hS0]
+  have hfib : ∀ a b, M *ᵥ a = M *ᵥ b ↔ S a = S b := by
+    intro a b
+    constructor
+    · intro hab
+      have h1 : S (a + b) = 1 := by
+        apply S_eq_one_of_support S hS0 hadd
+        intro l hl
+        have hlX : l ∈ X := (hne l).2 hl
+        have := congrFun hab (X.equivFin ⟨l, hlX⟩)
+        rw [hMv, hMv] at this
+        simp only [e, Equiv.symm_apply_apply] at this
+        rw [dotProduct_add, this, CharTwo.add_self_eq_zero]
+      have h2 : S a = S a * (S b * S b) := by rw [hSS, Matrix.mul_one]
+      rw [h2, ← Matrix.mul_assoc, ← hadd, h1, Matrix.one_mul]
+    · intro hab
+      have h1 : S (a + b) = 1 := by rw [hadd, hab, hSS]
+      funext j
+      rw [hMv, hMv]
+      have := dot_eq_zero_of_S_eq_one S _ _ h1 ((hne _).1 (e j).2)
+      rw [dotProduct_add] at this
+      have key : ∀ x y : ZMod 2, x + y = 0 → x = y := by decide
+      exact key _ _ this
+  let D := LinearMap.range M.mulVecLin
+  have hcardD : Nat.card D = Nat.card (Set.range S) := by
+    have : Nat.card D = Nat.card (Set.range M.mulVecLin) := by
+      rw [← LinearMap.coe_range]; rfl
+    rw [this]
+    exact card_range_eq_of_fiber _ _ (fun a b => hfib a b)
+  have hpow : Nat.card D = 2 ^ Module.finrank (ZMod 2) D := by
+    haveI : Module.Finite (ZMod 2) D := Module.Finite.of_finite
+    rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
+  have hD : ∀ v ∈ D, 8 ∣ ∑ j, (if v j ≠ 0 then w j else 0) := by
+    rintro v ⟨a, rfl⟩
+    have h := h8 a
+    have hre : (∑ j, if (M.mulVecLin a) j ≠ 0 then w j else 0) =
+        ∑ l, if l ⬝ᵥ a ≠ 0 then Module.finrank ℤ (charLattice S l) else 0 := by
+      have h1 : (∑ j, if (M.mulVecLin a) j ≠ 0 then w j else 0) =
+          ∑ l ∈ X, if l ⬝ᵥ a ≠ 0 then cdim S l else 0 := by
+        rw [Finset.sum_subtype X (p := fun l => l ∈ X) (fun _ => Iff.rfl)]
+        exact Fintype.sum_equiv e _ _ (fun j => rfl)
+      rw [h1, Finset.sum_subset (Finset.subset_univ X)]
+      · exact Finset.sum_congr rfl (fun l _ => by rw [cdim_eq_finrank])
+      · intro l _ hl
+        have : cdim S l = 0 := by
+          by_contra h0; exact hl (mem_filter.2 ⟨mem_univ _, h0⟩)
+        rw [this]; simp
+    rw [hre]; exact h
+  have hsum : ∑ j, w j = c := by
+    have h1 : ∑ j, w j = ∑ l ∈ X, cdim S l := by
+      rw [Finset.sum_subtype X (p := fun l => l ∈ X) (fun _ => Iff.rfl)]
+      exact Fintype.sum_equiv e _ _ (fun j => rfl)
+    rw [h1, Finset.sum_subset (Finset.subset_univ X), sum_cdim Γ S hiso hS0 hadd]
+    intro l _ hl
+    by_contra h0; exact hl (mem_filter.2 ⟨mem_univ _, h0⟩)
+  have hW := weighted_triplyEven X.card w hw D hD
+  rw [hsum] at hW
+  rw [← hcardD, hpow, ← pow_mul]
+  exact Nat.pow_le_pow_right (by norm_num) (by linarith)
+
+end K11
+
+open K11
+
+variable {c r : ℕ}
+
+/-- **Statement L in the triply-even sign-code branch when `k ≤ b`** (K12, "A precise
+conditional use of the weighted code theorem"). If every weighted sign weight is divisible
+by 8 and the toral kernel is no larger than the isometry image (`|K| ≤ |B|`), then
+`8 r ≤ 5 c`. -/
+theorem lattice_core_L_of_weighted_code (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (h8 : ∀ a, 8 ∣ ∑ l, if l ⬝ᵥ a ≠ 0 then Module.finrank ℤ (charLattice L.S l) else 0)
+    (hkb : Nat.card {a // L.S a = 1} ≤ Nat.card (Set.range L.S)) : 8 * r ≤ 5 * c := by
+  have hB := weighted_sign_code_bound Γ L.S L.isometry L.S_zero L.S_add h8
+  have hr := card_eq_kernel_mul_image L
+  have key : 2 ^ (16 * r) ≤ 2 ^ (10 * c) := by
+    calc 2 ^ (16 * r) = (2 ^ r) ^ 16 := by rw [← pow_mul, mul_comm]
+      _ = (Nat.card {a // L.S a = 1} * Nat.card (Set.range L.S)) ^ 16 := by rw [hr]
+      _ ≤ (Nat.card (Set.range L.S) * Nat.card (Set.range L.S)) ^ 16 :=
+          Nat.pow_le_pow_left (Nat.mul_le_mul_right _ hkb) _
+      _ = (Nat.card (Set.range L.S) ^ 16) ^ 2 := by ring
+      _ ≤ (2 ^ (5 * c)) ^ 2 := Nat.pow_le_pow_left hB _
+      _ = 2 ^ (10 * c) := by rw [← pow_mul]; ring_nf
+  have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 key
+  omega
+
+/-- **Shape of a violation in the triply-even sign-code branch** (K12): with `|K| = 2^k`,
+`|B| = 2^b`, if every weighted sign weight is divisible by 8 and `8 r > 5 c`, then `k > b` and
+`16 k > 5 c` (i.e. `δ = c/2 − k < 3c/16`). -/
+theorem weighted_code_violation_shape (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (h8 : ∀ a, 8 ∣ ∑ l, if l ⬝ᵥ a ≠ 0 then Module.finrank ℤ (charLattice L.S l) else 0)
+    {k b : ℕ} (hk : Nat.card {a // L.S a = 1} = 2 ^ k) (hb : Nat.card (Set.range L.S) = 2 ^ b)
+    (hviol : 5 * c < 8 * r) : b < k ∧ 5 * c < 16 * k := by
+  have hB := weighted_sign_code_bound Γ L.S L.isometry L.S_zero L.S_add h8
+  rw [hb, ← pow_mul] at hB
+  have h16 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hB
+  have hr := card_eq_kernel_mul_image L
+  rw [hk, hb, ← pow_add] at hr
+  have hrkb : r = k + b := Nat.pow_right_injective (le_refl 2) hr
+  omega
+
+end B905.LatticeL
+
+open Finset Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+variable {c r : ℕ}
+
+/-! ### Enlarging an action by a commuting toral generator -/
+
+/-- The additive embedding `u ↦ 2^r u` as a homomorphism. -/
+def embHom (r : ℕ) : ZMod 2 →+ ZMod (2 ^ (r + 1)) where
+  toFun := emb r
+  map_zero' := emb_zero
+  map_add' := emb_add
+
+lemma emb_mul_intCast (u : ZMod 2) (m : ℤ) :
+    emb r u * ((m : ℤ) : ZMod (2 ^ (r + 1))) = emb r (u * (m : ZMod 2)) := by
+  have hu : u = (((u.val : ℕ) : ℤ) : ZMod 2) := by rw [Int.cast_natCast, ZMod.natCast_zmod_val]
+  conv_rhs => rw [hu, ← Int.cast_mul, emb_intCast]
+  conv_lhs => rw [hu, emb_intCast]
+  push_cast; ring
+
+lemma emb_self_add (u : ZMod 2) : emb r u + emb r u = 0 := by
+  rw [← emb_add, CharTwo.add_self_eq_zero, emb_zero]
+
+/-- The doubling map `ℤ/2^(r+1) → ℤ/2^(r+2)`, `x ↦ 2x`. -/
+def dbl (r : ℕ) : ZMod (2 ^ (r + 1)) →+ ZMod (2 ^ (r + 1 + 1)) :=
+  ZMod.lift (2 ^ (r + 1))
+    ⟨(AddMonoidHom.mulLeft (2 : ZMod (2 ^ (r + 1 + 1)))).comp (Int.castAddHom _), by
+      simp only [AddMonoidHom.coe_comp, Function.comp_apply, Int.coe_castAddHom,
+        AddMonoidHom.coe_mulLeft]
+      have : (2 : ZMod (2 ^ (r + 1 + 1))) * (((2 ^ (r + 1) : ℕ) : ℤ) : ZMod (2 ^ (r + 1 + 1))) =
+          ((2 ^ (r + 1 + 1) : ℕ) : ZMod (2 ^ (r + 1 + 1))) := by
+        push_cast; ring
+      rw [this, ZMod.natCast_self]⟩
+
+lemma dbl_intCast (m : ℤ) : dbl r (m : ZMod (2 ^ (r + 1))) = 2 * (m : ZMod (2 ^ (r + 1 + 1))) := by
+  unfold dbl
+  rw [ZMod.lift_coe]
+  rfl
+
+lemma dbl_mul_intCast (x : ZMod (2 ^ (r + 1))) (m : ℤ) :
+    dbl r (x * (m : ZMod (2 ^ (r + 1)))) = dbl r x * (m : ZMod (2 ^ (r + 1 + 1))) := by
+  have hx : x = (((x.val : ℕ) : ℤ) : ZMod (2 ^ (r + 1))) := by
+    rw [Int.cast_natCast, ZMod.natCast_zmod_val]
+  rw [hx, ← Int.cast_mul, dbl_intCast, dbl_intCast]
+  push_cast; ring
+
+lemma dbl_emb (u : ZMod 2) : dbl r (emb r u) = emb (r + 1) u := by
+  unfold emb
+  have h1 : (2 ^ r : ZMod (2 ^ (r + 1))) * ((u.val : ℕ) : ZMod (2 ^ (r + 1))) =
+      (((2 ^ r * u.val : ℕ) : ℤ) : ZMod (2 ^ (r + 1))) := by push_cast; ring
+  rw [h1, dbl_intCast]
+  push_cast; ring
+
+lemma dbl_injective : Function.Injective (dbl r) := by
+  rw [injective_iff_map_eq_zero]
+  intro x hx
+  have hx' : x = (((x.val : ℕ) : ℤ) : ZMod (2 ^ (r + 1))) := by
+    rw [Int.cast_natCast, ZMod.natCast_zmod_val]
+  rw [hx', dbl_intCast, ← Int.cast_ofNat, ← Int.cast_mul,
+    ZMod.intCast_zmod_eq_zero_iff_dvd] at hx
+  rw [hx', ZMod.intCast_zmod_eq_zero_iff_dvd]
+  push_cast at hx ⊢
+  obtain ⟨k, hk⟩ := hx
+  refine ⟨k, ?_⟩
+  have : (2 : ℤ) * (x.val : ℤ) = 2 * (2 ^ (r + 1) * k) := by rw [hk]; ring
+  linarith
+
+lemma emb_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
+    ∑ j ∈ s, emb r (f j) = emb r (∑ j ∈ s, f j) := by
+  have h := map_sum (embHom r) f s
+  exact h.symm
+
+lemma init_add (a b : Fin (r + 1) → ZMod 2) : Fin.init (a + b) = Fin.init a + Fin.init b := rfl
+
+lemma init_zero : Fin.init (0 : Fin (r + 1) → ZMod 2) = 0 := rfl
+
+lemma eq_zero_of_init_last (a : Fin (r + 1) → ZMod 2) (h1 : Fin.init a = 0)
+    (h2 : a (Fin.last r) = 0) : a = 0 := by
+  funext i
+  refine Fin.lastCases ?_ (fun j => ?_) i
+  · exact h2
+  · exact congrFun h1 j
+
+lemma zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
+  fin_cases x
+  · left; rfl
+  · right; rfl
+
+/-- **Enlarging the action by a toral generator.** Given phases `τ ∈ F₂^c` fixed by every
+`S_aᵀ` (mod 2) and not already realised by a toral element of `L`, the group
+`F₂^(r+1) = F₂^r × F₂` acts by `S'(a, e) = S a`, `t'(a, e) = 2 t_a + 2^(r+1) e τ`. -/
+def extAction {G : Matrix (Fin c) (Fin c) ℤ} (L : LiftedAction G r) (τ : Fin c → ZMod 2)
+    (hinv : ∀ a i, ∑ j, τ j * ((L.S a j i : ℤ) : ZMod 2) = τ i)
+    (hnot : ∀ a, L.S a = 1 → L.t a ≠ fun i => emb r (τ i)) : LiftedAction G (r + 1) where
+  S a := L.S (Fin.init a)
+  t a i := dbl r (L.t (Fin.init a) i) + emb (r + 1) (a (Fin.last r) * τ i)
+  S_zero := L.S_zero
+  t_zero := by
+    funext i
+    show dbl r (L.t 0 i) + emb (r + 1) (0 * τ i) = 0
+    rw [L.t_zero, Pi.zero_apply, map_zero, zero_mul, emb_zero, add_zero]
+  isometry a := L.isometry _
+  S_add a b := L.S_add _ _
+  cocycle a b i := by
+    have hc := L.cocycle (Fin.init a) (Fin.init b) i
+    change _ = _ + _ + emb r _ at hc
+    change dbl r (L.t (Fin.init a + Fin.init b) i) +
+        emb (r + 1) ((a (Fin.last r) + b (Fin.last r)) * τ i) =
+      (dbl r (L.t (Fin.init b) i) + emb (r + 1) (b (Fin.last r) * τ i)) +
+      ∑ j, (dbl r (L.t (Fin.init a) j) + emb (r + 1) (a (Fin.last r) * τ j)) *
+        ((L.S (Fin.init b) j i : ℤ) : ZMod (2 ^ (r + 1 + 1))) +
+      emb (r + 1) (Fbit G (L.S (Fin.init a)) (fun k => L.S (Fin.init b) k i))
+    rw [hc, map_add, map_add, map_sum, dbl_emb]
+    simp only [dbl_mul_intCast, add_mul, Finset.sum_add_distrib, emb_mul_intCast]
+    rw [emb_sum]
+    have h2 : ∑ j, a (Fin.last r) * τ j * ((L.S (Fin.init b) j i : ℤ) : ZMod 2) =
+        a (Fin.last r) * τ i := by
+      rw [← hinv (Fin.init b) i, Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun j _ => by ring)
+    rw [h2, emb_add]
+    abel
+  faithful a hS ht := by
+    have hS' : L.S (Fin.init a) = 1 := hS
+    have ht' : ∀ i, dbl r (L.t (Fin.init a) i) + emb (r + 1) (a (Fin.last r) * τ i) = 0 :=
+      fun i => congrFun ht i
+    rcases zmod2_cases (a (Fin.last r)) with h | h
+    · apply eq_zero_of_init_last a _ h
+      apply L.faithful _ hS'
+      funext i
+      have := ht' i
+      rw [h, zero_mul, emb_zero, add_zero] at this
+      apply dbl_injective
+      rw [this, Pi.zero_apply, map_zero]
+    · exfalso
+      apply hnot _ hS'
+      funext i
+      have := ht' i
+      rw [h, one_mul] at this
+      apply dbl_injective
+      rw [dbl_emb]
+      have h3 := emb_self_add (r := r + 1) (τ i)
+      rw [eq_neg_of_add_eq_zero_left this, neg_eq_of_add_eq_zero_left h3]
+
+/-- The enlarged fixed-lattice data: the same bases, and bits shifted by `e · U_aᵀ τ`. -/
+def extFixed {G : Matrix (Fin c) (Fin c) ℤ} {L : LiftedAction G r} (F : FixedData L)
+    (τ : Fin c → ZMod 2) (hinv : ∀ a i, ∑ j, τ j * ((L.S a j i : ℤ) : ZMod 2) = τ i)
+    (hnot : ∀ a, L.S a = 1 → L.t a ≠ fun i => emb r (τ i)) :
+    FixedData (extAction L τ hinv hnot) where
+  d a := F.d (Fin.init a)
+  U a := F.U (Fin.init a)
+  U_fixed a := F.U_fixed _
+  U_spans a := F.U_spans _
+  U_indep a := F.U_indep _
+  b a j := F.b (Fin.init a) j +
+    a (Fin.last r) * ∑ i, τ i * ((F.U (Fin.init a) i j : ℤ) : ZMod 2)
+  b_spec a j := by
+    have hb := F.b_spec (Fin.init a) j
+    change _ + emb r _ = emb r _ at hb
+    change ∑ i, (dbl r (L.t (Fin.init a) i) + emb (r + 1) (a (Fin.last r) * τ i)) *
+        ((F.U (Fin.init a) i j : ℤ) : ZMod (2 ^ (r + 1 + 1))) +
+      emb (r + 1) (Fbit G (L.S (Fin.init a)) (fun i => F.U (Fin.init a) i j)) =
+      emb (r + 1) (F.b (Fin.init a) j +
+        a (Fin.last r) * ∑ i, τ i * ((F.U (Fin.init a) i j : ℤ) : ZMod 2))
+    have key : dbl r (∑ i, L.t (Fin.init a) i * ((F.U (Fin.init a) i j : ℤ) : ZMod (2 ^ (r + 1)))) +
+        emb (r + 1) (Fbit G (L.S (Fin.init a)) (fun i => F.U (Fin.init a) i j)) =
+        emb (r + 1) (F.b (Fin.init a) j) := by
+      rw [← dbl_emb (Fbit G _ _), ← map_add, hb, dbl_emb]
+    simp only [add_mul, Finset.sum_add_distrib, emb_mul_intCast, ← dbl_mul_intCast]
+    rw [emb_sum, ← map_sum, emb_add, ← key, Finset.mul_sum]
+    have h2 : ∑ i, a (Fin.last r) * τ i * ((F.U (Fin.init a) i j : ℤ) : ZMod 2) =
+        ∑ i, a (Fin.last r) * (τ i * ((F.U (Fin.init a) i j : ℤ) : ZMod 2)) :=
+      Finset.sum_congr rfl (fun i _ => by ring)
+    rw [h2]
+    abel
+
+end K11
+
+open K11
+
+/-- The type-zero congruence for the product of `a` with the toral element of phase vector
+`τ` (K12's condition `f_σ(v) = 0`): the bits of `a` are shifted by `U_aᵀ τ (mod 2)`. -/
+def ShiftTypeZero {c r : ℕ} {G : Matrix (Fin c) (Fin c) ℤ} {L : LiftedAction G r}
+    (F : FixedData L) (a : Fin r → ZMod 2) (τ : Fin c → ZMod 2) : Prop :=
+  ∃ k : ℤ, ((c : ℚ) - (F.d a : ℚ)) +
+    2 * shiftNorm G (F.U a) (fun j => F.b a j + ∑ i, τ i * ((F.U a i j : ℤ) : ZMod 2)) = 8 * k
+
+variable {c r : ℕ}
+
+theorem extFixed_typeZero {G : Matrix (Fin c) (Fin c) ℤ} {L : LiftedAction G r}
+    (F : FixedData L) (τ : Fin c → ZMod 2)
+    (hinv : ∀ a i, ∑ j, τ j * ((L.S a j i : ℤ) : ZMod 2) = τ i)
+    (hnot : ∀ a, L.S a = 1 → L.t a ≠ fun i => emb r (τ i))
+    (hT : ∀ a, a ≠ 0 → TypeZero F a) (hshift : ∀ a, ShiftTypeZero F a τ) :
+    ∀ a, a ≠ 0 → TypeZero (extFixed F τ hinv hnot) a := by
+  intro a ha
+  rcases zmod2_cases (a (Fin.last r)) with h | h
+  · have ha0 : Fin.init a ≠ 0 := fun h0 => ha (eq_zero_of_init_last a h0 h)
+    obtain ⟨k, hk⟩ := hT _ ha0
+    refine ⟨k, ?_⟩
+    have hb : (extFixed F τ hinv hnot).b a = F.b (Fin.init a) := by
+      funext j
+      show F.b (Fin.init a) j + a (Fin.last r) * _ = _
+      rw [h, zero_mul, add_zero]
+    show ((c : ℚ) - (F.d (Fin.init a) : ℚ)) +
+      2 * shiftNorm G (F.U (Fin.init a)) ((extFixed F τ hinv hnot).b a) = 8 * k
+    rw [hb]; exact hk
+  · obtain ⟨k, hk⟩ := hshift (Fin.init a)
+    refine ⟨k, ?_⟩
+    have hb : (extFixed F τ hinv hnot).b a =
+        fun j => F.b (Fin.init a) j + ∑ i, τ i * ((F.U (Fin.init a) i j : ℤ) : ZMod 2) := by
+      funext j
+      show F.b (Fin.init a) j + a (Fin.last r) * _ = _
+      rw [h, one_mul]
+    show ((c : ℚ) - (F.d (Fin.init a) : ℚ)) +
+      2 * shiftNorm G (F.U (Fin.init a)) ((extFixed F τ hinv hnot).b a) = 8 * k
+    rw [hb]; exact hk
+
+/-- **Enlargement by a commuting toral generator** (K12, proof of Proposition "simultaneous
+anisotropy", first paragraph). Let `τ ∈ F₂^c` be a phase vector fixed (mod 2) by every
+`S_aᵀ`, not equal to the phase vector `τ_u` of any toral element `u ∈ K`, and such that every
+product `g_a t_τ` (`a ∈ F₂^r`, including `a = 0` and all translates by `K`) satisfies the
+type-zero congruence. Then the action extends to a faithful lifted action of `F₂^(r+1)` with
+fixed-lattice data all of whose nonzero elements are of type zero. -/
+theorem exists_typeZero_extension (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L)
+    (hT : ∀ a, a ≠ 0 → TypeZero F a) (τ : Fin c → ZMod 2)
+    (hinv : ∀ a i, ∑ j, τ j * ((L.S a j i : ℤ) : ZMod 2) = τ i)
+    (hnot : ∀ a, L.S a = 1 → L.t a ≠ fun i => emb r (τ i))
+    (hshift : ∀ a, ShiftTypeZero F a τ) :
+    ∃ (L' : LiftedAction Γ.G (r + 1)) (F' : FixedData L'),
+      (∀ a, L'.S a = L.S (Fin.init a)) ∧ ∀ a, a ≠ 0 → TypeZero F' a :=
+  ⟨extAction L τ hinv hnot, extFixed F τ hinv hnot, fun _ => rfl,
+    extFixed_typeZero F τ hinv hnot hT hshift⟩
+
+/-- **Anisotropy at maximal rank** (K12, Proposition "simultaneous anisotropy", first part).
+If the action admits no type-zero enlargement to rank `r + 1`, then for every phase vector `τ`
+fixed by all `S_aᵀ` (mod 2) and not realised by a toral element, some product `g_a t_τ`
+fails the type-zero congruence: the functions `f_σ` have no common zero outside `K`. -/
+theorem anisotropy_of_rank_maximal (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L) (hT : ∀ a, a ≠ 0 → TypeZero F a)
+    (hmax : ¬ ∃ (L' : LiftedAction Γ.G (r + 1)) (F' : FixedData L'),
+      ∀ a, a ≠ 0 → TypeZero F' a)
+    (τ : Fin c → ZMod 2) (hinv : ∀ a i, ∑ j, τ j * ((L.S a j i : ℤ) : ZMod 2) = τ i)
+    (hnot : ∀ a, L.S a = 1 → L.t a ≠ fun i => emb r (τ i)) :
+    ∃ a, ¬ ShiftTypeZero F a τ := by
+  by_contra hcon
+  push_neg at hcon
+  obtain ⟨L', F', -, hT'⟩ := exists_typeZero_extension Γ L F hT τ hinv hnot hcon
+  exact hmax ⟨L', F', hT'⟩
+
+/-- **Anisotropy at a rank-maximal counterexample.** If `(L, F)` violates Statement L
+(`5c < 8r`) and there is no counterexample of rank `r + 1` on the same lattice, then (provided
+`r + 1 ≤ 2c`, so that rank `r + 1` is still within the scope of L) every invariant phase vector
+outside the toral image has some `a` with `g_a t_τ` not of type zero. -/
+theorem anisotropy_of_maximal_counterexample (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L) (hT : ∀ a, a ≠ 0 → TypeZero F a) (hviol : 5 * c < 8 * r)
+    (hr : r + 1 ≤ 2 * c)
+    (hmax : ∀ (L' : LiftedAction Γ.G (r + 1)) (F' : FixedData L'),
+      (∀ a, a ≠ 0 → TypeZero F' a) → r + 1 ≤ 2 * c → 8 * (r + 1) ≤ 5 * c)
+    (τ : Fin c → ZMod 2) (hinv : ∀ a i, ∑ j, τ j * ((L.S a j i : ℤ) : ZMod 2) = τ i)
+    (hnot : ∀ a, L.S a = 1 → L.t a ≠ fun i => emb r (τ i)) :
+    ∃ a, ¬ ShiftTypeZero F a τ := by
+  apply anisotropy_of_rank_maximal Γ L F hT _ τ hinv hnot
+  rintro ⟨L', F', hT'⟩
+  have := hmax L' F' hT' hr
+  omega
+
+end B905.LatticeL
+
+open Finset Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+variable {c r : ℕ}
+
+/-- The rank of the fixed lattice of `S a` is the total rank of the characters trivial on `a`. -/
+lemma fixed_rank_eq (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L)
+    (a : Fin r → ZMod 2) :
+    F.d a = ∑ l, if l ⬝ᵥ a = 0 then cdim L.S l else 0 := by
+  classical
+  set S := L.S
+  let I₀ := {p : cIdx S // p.1 ⬝ᵥ a = 0}
+  let v : I₀ → (Fin c → ℤ) := fun p => cvec S p.1.1 p.1.2
+  let φ := Fintype.linearCombination ℤ v
+  have hφ : ∀ g, φ g = ∑ p, g p • v p := fun g => Fintype.linearCombination_apply ℤ v g
+  have hinj : Function.Injective φ := by
+    rw [injective_iff_map_eq_zero]
+    intro g hg
+    let g' : cIdx S → ℤ := fun p => if h : p.1 ⬝ᵥ a = 0 then g ⟨p, h⟩ else 0
+    have h0 : cM S *ᵥ g' = 0 := by
+      rw [cM_mulVec, ← Fintype.sum_subtype_add_sum_subtype (fun p : cIdx S => p.1 ⬝ᵥ a = 0)]
+      have h1 : ∑ p : {p : cIdx S // ¬ p.1 ⬝ᵥ a = 0}, g' p • cvec S p.1.1 p.1.2 = 0 :=
+        Finset.sum_eq_zero (fun p _ => by simp only [g', dif_neg p.2, zero_smul])
+      rw [h1, add_zero, ← hg, hφ]
+      exact Finset.sum_congr rfl (fun p _ => by simp only [g', dif_pos p.2]; rfl)
+    have := cM_injective S Γ L.isometry g' h0
+    funext p
+    have h2 := congrFun this p.1
+    simp only [g', dif_pos p.2] at h2
+    exact h2
+  have hcard : Fintype.card I₀ = ∑ l, if l ⬝ᵥ a = 0 then cdim S l else 0 := by
+    rw [Fintype.card_subtype, Finset.card_eq_sum_ones, Finset.sum_filter, Fintype.sum_sigma]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    split_ifs <;> simp
+  have hdomφ : Module.finrank ℤ (I₀ → ℤ) = Fintype.card I₀ :=
+    Module.finrank_fintype_fun_eq_card ℤ
+  have hrφ := LinearMap.finrank_range_of_inj hinj
+  have hrU := LinearMap.finrank_range_of_inj (f := (F.U a).mulVecLin) (F.U_indep a)
+  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hrU
+  rw [← hcard, ← hdomφ, ← hrφ]
+  -- membership facts
+  have hfixU : ∀ x, S a *ᵥ x = x → x ∈ LinearMap.range (F.U a).mulVecLin := by
+    intro x hx
+    obtain ⟨y, hy⟩ := F.U_spans a x (by rw [Matrix.sub_mulVec, hx, Matrix.one_mulVec, sub_self])
+    exact ⟨y, hy⟩
+  have hUfix : ∀ y, S a *ᵥ (F.U a *ᵥ y) = F.U a *ᵥ y := by
+    intro y
+    have h := congrArg (fun M => M *ᵥ y) (F.U_fixed a)
+    simp only [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec, Matrix.sub_mulVec,
+      Matrix.one_mulVec] at h
+    exact sub_eq_zero.1 h
+  apply le_antisymm
+  · -- range U embeds into range φ after multiplying by 2^r
+    have hmem : ∀ y, (2 ^ r : ℤ) • (F.U a *ᵥ y) ∈ LinearMap.range φ := by
+      intro y
+      set x := F.U a *ᵥ y
+      rw [← sum_charProj S L.S_zero x]
+      refine Submodule.sum_mem _ (fun l _ => ?_)
+      by_cases hl : l ⬝ᵥ a = 0
+      · obtain ⟨z, hz⟩ := (mem_charLattice_iff S l _).1 (charProj_mem S L.S_add l x)
+        rw [hz]
+        refine Submodule.sum_mem _ (fun j _ => Submodule.smul_mem _ _ ?_)
+        refine ⟨Pi.single ⟨⟨l, j⟩, hl⟩ 1, ?_⟩
+        rw [hφ, Finset.sum_eq_single ⟨⟨l, j⟩, hl⟩]
+        · rw [Pi.single_eq_same, one_smul]
+        · intro p _ hp; rw [Pi.single_eq_of_ne hp, zero_smul]
+        · intro h; exact absurd (Finset.mem_univ _) h
+      · have h1 := charProj_comm S L.S_add l a x
+        rw [hUfix, charSign, if_neg hl, neg_one_smul] at h1
+        have h2 : charProj S l x = 0 := by
+          have : (2 : ℤ) • charProj S l x = 0 := by
+            rw [two_smul]; nth_rewrite 1 [h1]; rw [neg_add_cancel]
+          exact (smul_eq_zero.1 this).resolve_left (by norm_num)
+        rw [h2]; exact Submodule.zero_mem _
+    let ψ : (Fin (F.d a) → ℤ) →ₗ[ℤ] LinearMap.range φ :=
+      LinearMap.codRestrict _ ((2 ^ r : ℤ) • (F.U a).mulVecLin) (fun y => hmem y)
+    have hψ : Function.Injective ψ := by
+      intro y z hyz
+      have h1 := congrArg Subtype.val hyz
+      simp only [ψ, LinearMap.codRestrict_apply, LinearMap.smul_apply,
+        Matrix.mulVecLin_apply] at h1
+      exact F.U_indep a (smul_right_injective _ (by positivity : (2 ^ r : ℤ) ≠ 0) h1)
+    have := LinearMap.finrank_le_finrank_of_injective hψ
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at this
+    exact this
+  · rw [← hrU]
+    apply Submodule.finrank_mono
+    rintro x ⟨g, rfl⟩
+    apply hfixU
+    rw [hφ, Matrix.mulVec_sum]
+    refine Finset.sum_congr rfl (fun p _ => ?_)
+    rw [Matrix.mulVec_smul]
+    congr 1
+    have := cvec_mem S p.1.1 p.1.2 a
+    rw [this, charSign, if_pos p.2, one_smul]
+
+/-- **Sign weights are fixed-lattice coranks**: `c − d_a` is the total rank of the characters
+with `χ_l(a) = −1`. -/
+lemma sign_weight_eq (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L)
+    (a : Fin r → ZMod 2) :
+    (∑ l, if l ⬝ᵥ a ≠ 0 then Module.finrank ℤ (charLattice L.S l) else 0) = c - F.d a := by
+  have h1 := fixed_rank_eq Γ L F a
+  have h2 := sum_cdim Γ L.S L.isometry L.S_zero L.S_add
+  have h3 : ∑ l, cdim L.S l = (∑ l, if l ⬝ᵥ a = 0 then cdim L.S l else 0) +
+      ∑ l, if l ⬝ᵥ a ≠ 0 then Module.finrank ℤ (charLattice L.S l) else 0 := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    rw [cdim_eq_finrank]
+    by_cases h : l ⬝ᵥ a = 0 <;> simp [h]
+  omega
+
+lemma fixed_rank_le (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L)
+    (a : Fin r → ZMod 2) : F.d a ≤ c := by
+  have h := sum_cdim Γ L.S L.isometry L.S_zero L.S_add
+  rw [fixed_rank_eq Γ L F a]
+  calc _ ≤ ∑ l, cdim L.S l := Finset.sum_le_sum (fun l _ => by split_ifs <;> omega)
+    _ = c := h
+
+/-- If all bits vanish, the toral kernel is trivial. -/
+lemma toral_trivial_of_zero_bits {G : Matrix (Fin c) (Fin c) ℤ} (L : LiftedAction G r)
+    (F : FixedData L) (hb : ∀ a j, F.b a j = 0) (a : Fin r → ZMod 2) (ha : L.S a = 1) :
+    a = 0 := by
+  apply L.faithful a ha
+  have hcol : ∀ j, ∑ i, L.t a i * ((F.U a i j : ℤ) : ZMod (2 ^ (r + 1))) = 0 := by
+    intro j
+    have h := F.b_spec a j
+    change _ + emb r _ = emb r _ at h
+    rw [hb, emb_zero, ha, Fbit_one, emb_zero, add_zero] at h
+    exact h
+  funext i
+  obtain ⟨y, hy⟩ := F.U_spans a (Pi.single i 1) (by rw [ha, sub_self, Matrix.zero_mulVec])
+  have h1 : L.t a i = ∑ i', L.t a i' * (((Pi.single i (1 : ℤ) : Fin c → ℤ) i' : ℤ) :
+      ZMod (2 ^ (r + 1))) := by
+    rw [Finset.sum_eq_single i]
+    · rw [Pi.single_eq_same, Int.cast_one, mul_one]
+    · intro j _ hj; rw [Pi.single_eq_of_ne hj, Int.cast_zero, mul_zero]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  rw [h1, ← hy, Pi.zero_apply]
+  simp only [Matrix.mulVec, dotProduct, Int.cast_sum, Int.cast_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_eq_zero
+  intro j _
+  have := hcol j
+  calc ∑ i', L.t a i' * (((F.U a i' j : ℤ) : ZMod (2 ^ (r + 1))) * ((y j : ℤ) : ZMod _))
+      = (∑ i', L.t a i' * ((F.U a i' j : ℤ) : ZMod (2 ^ (r + 1)))) * ((y j : ℤ) : ZMod _) := by
+        rw [Finset.sum_mul]; exact Finset.sum_congr rfl (fun _ _ => by ring)
+    _ = 0 := by rw [this, zero_mul]
+
+end K11
+
+open K11
+
+variable {c r : ℕ}
+
+/-- **Statement L when every element's fixed-lattice corank is divisible by 8 and `k ≤ b`.**
+This is the weighted sign-code branch of K12 stated with the data of Statement L: the sign
+weight of `a` is `c − d_a` (`sign_weight_eq`). -/
+theorem lattice_core_L_of_fixed_corank (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L) (h8 : ∀ a, 8 ∣ c - F.d a)
+    (hkb : Nat.card {a // L.S a = 1} ≤ Nat.card (Set.range L.S)) : 8 * r ≤ 5 * c := by
+  apply lattice_core_L_of_weighted_code Γ L _ hkb
+  intro a
+  rw [sign_weight_eq Γ L F a]
+  exact h8 a
+
+/-- **Statement L when all bits vanish** (a special class): if every `b_a = 0`, then the
+type-zero condition reads `8 ∣ c − d_a`, the toral kernel is trivial, and the weighted
+triply-even bound gives `8 r ≤ 5 c` (indeed `16 r ≤ 5 c`). -/
+theorem lattice_core_L_of_zero_bits (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L) (hT : ∀ a, a ≠ 0 → TypeZero F a) (hb : ∀ a j, F.b a j = 0) :
+    8 * r ≤ 5 * c := by
+  apply lattice_core_L_of_fixed_corank Γ L F
+  · intro a
+    by_cases ha : a = 0
+    · subst ha
+      have h := sign_weight_eq Γ L F 0
+      simp only [dotProduct_zero, ne_eq, not_true_eq_false, if_false, Finset.sum_const_zero] at h
+      rw [← h]; exact dvd_zero 8
+    · obtain ⟨k, hk⟩ := hT a ha
+      have hsn : shiftNorm Γ.G (F.U a) (F.b a) = 0 := by
+        unfold shiftNorm
+        have : (fun j => ((F.b a j).val : ℚ)) = 0 := by
+          funext j; rw [hb, ZMod.val_zero, Nat.cast_zero, Pi.zero_apply]
+        rw [this, zero_dotProduct]
+      rw [hsn, mul_zero, add_zero] at hk
+      have hle := fixed_rank_le Γ L F a
+      have h2 : (((c - F.d a : ℕ) : ℤ) : ℚ) = ((8 * k : ℤ) : ℚ) := by
+        push_cast [Nat.cast_sub hle]; exact hk
+      have h3 : ((c - F.d a : ℕ) : ℤ) = 8 * k := by exact_mod_cast h2
+      have h4 : ((8 : ℕ) : ℤ) ∣ ((c - F.d a : ℕ) : ℤ) := ⟨k, by rw [h3]; norm_num⟩
+      exact Int.natCast_dvd_natCast.mp h4
+  · have h1 : Nat.card {a // L.S a = 1} = 1 := by
+      rw [Nat.card_eq_one_iff_exists]
+      refine ⟨⟨0, L.S_zero⟩, fun x => Subtype.ext (toral_trivial_of_zero_bits L F hb x.1 x.2)⟩
+    rw [h1, Nat.one_le_iff_ne_zero]
+    exact Nat.card_ne_zero.2 ⟨⟨_, Set.mem_range_self 0⟩, inferInstance⟩
+
+end B905.LatticeL
+
+open Finset Matrix
+
+namespace B905.LatticeL
+
+open K11
+
+variable {c r : ℕ}
+
+lemma shiftTypeZero_zero_iff {G : Matrix (Fin c) (Fin c) ℤ} {L : LiftedAction G r}
+    (F : FixedData L) (a : Fin r → ZMod 2) : ShiftTypeZero F a 0 ↔ TypeZero F a := by
+  have : (fun j => F.b a j + ∑ i, (0 : Fin c → ZMod 2) i * ((F.U a i j : ℤ) : ZMod 2)) = F.b a := by
+    funext j; simp
+  unfold ShiftTypeZero TypeZero
+  rw [this]
+
+lemma bits_zero_elem {G : Matrix (Fin c) (Fin c) ℤ} {L : LiftedAction G r} (F : FixedData L)
+    (j : Fin (F.d 0)) : F.b 0 j = 0 := by
+  have h := F.b_spec 0 j
+  change _ + emb r _ = emb r _ at h
+  rw [L.t_zero, L.S_zero, Fbit_one, emb_zero, add_zero] at h
+  simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero] at h
+  have h2 : emb r (F.b 0 j) = emb r 0 := by rw [← h, emb_zero]
+  unfold emb at h2
+  rcases zmod2_cases (F.b 0 j) with h3 | h3
+  · exact h3
+  · exfalso
+    rw [h3, ZMod.val_one, ZMod.val_zero, Nat.cast_one, Nat.cast_zero, mul_one, mul_zero] at h2
+    have h4 : ((2 ^ r : ℕ) : ZMod (2 ^ (r + 1))) = 0 := by exact_mod_cast h2
+    rw [ZMod.natCast_eq_zero_iff] at h4
+    have h5 := Nat.le_of_dvd (by positivity) h4
+    rw [pow_succ] at h5
+    have : 0 < 2 ^ r := by positivity
+    omega
+
+lemma typeZero_zero (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L) :
+    TypeZero F 0 := by
+  refine ⟨0, ?_⟩
+  have hd : F.d 0 = c := by
+    rw [fixed_rank_eq Γ L F 0]
+    simp only [dotProduct_zero, if_true]
+    exact sum_cdim Γ L.S L.isometry L.S_zero L.S_add
+  have hsn : shiftNorm Γ.G (F.U 0) (F.b 0) = 0 := by
+    unfold shiftNorm
+    have : (fun j => ((F.b 0 j).val : ℚ)) = 0 := by
+      funext j; rw [bits_zero_elem F j, ZMod.val_zero, Nat.cast_zero, Pi.zero_apply]
+    rw [this, zero_dotProduct]
+  rw [hsn, mul_zero, add_zero, hd]; push_cast; ring
+
+/-- **Simultaneous anisotropy bound** (K12, Proposition "simultaneous anisotropy", combined
+form). Suppose the action admits no type-zero enlargement to rank `r + 1`. Let
+`φ : F₂^N → F₂^c` be a linear parametrisation of phase vectors fixed (mod 2) by every
+`S_aᵀ`, whose nonzero values are never toral phase vectors (so `φ` embeds `F₂^N` in `W/K`).
+Let `f₁, …, f_t` be functions on `F₂^N` of degree at most two, `ℓ` of them affine, whose common
+zeros are exactly the `x` with every product `g_a t_{φ x}` of type zero (this is where K12's
+"exact fixed-shift formula" enters: it says the type-zero defects are quadratic). Then
+`N ≤ 2t − ℓ`. -/
+theorem anisotropy_dimension_bound (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L)
+    (hT : ∀ a, a ≠ 0 → TypeZero F a)
+    (hmax : ¬ ∃ (L' : LiftedAction Γ.G (r + 1)) (F' : FixedData L'),
+      ∀ a, a ≠ 0 → TypeZero F' a)
+    {N : ℕ} (φ : (Fin N → ZMod 2) →ₗ[ZMod 2] (Fin c → ZMod 2))
+    (hφinv : ∀ x a i, ∑ j, φ x j * ((L.S a j i : ℤ) : ZMod 2) = φ x i)
+    (hφK : ∀ x, x ≠ 0 → ∀ a, L.S a = 1 → L.t a ≠ fun i => emb r (φ x i))
+    {t : ℕ} (f : Fin t → (Fin N → ZMod 2) → ZMod 2) (Lin : Finset (Fin t))
+    (hq : ∀ i, IsQuadFn (f i)) (hl : ∀ i ∈ Lin, IsAffFn (f i))
+    (hf : ∀ x, (∀ i, f i x = 0) ↔ ∀ a, ShiftTypeZero F a (φ x)) :
+    N ≤ 2 * t - Lin.card := by
+  apply chevalley_warning_anisotropy f Lin hq hl
+  intro x
+  constructor
+  · intro hx
+    by_contra hne
+    obtain ⟨a, ha⟩ := anisotropy_of_rank_maximal Γ L F hT hmax (φ x) (hφinv x) (hφK x hne)
+    exact ha ((hf x).1 hx a)
+  · rintro rfl
+    apply (hf 0).2
+    intro a
+    rw [map_zero, shiftTypeZero_zero_iff]
+    by_cases ha : a = 0
+    · subst ha; exact typeZero_zero Γ L F
+    · exact hT a ha
+
+end B905.LatticeL
+
+open Finset Matrix
+
+namespace B905.LatticeL
+
+open K11
+
+variable {c r : ℕ}
+
+/-- The isometry image of any lifted action has rank at most `c`. -/
+theorem image_card_le_two_pow (Γ : GramData c) (L : LiftedAction Γ.G r) :
+    Nat.card (Set.range L.S) ≤ 2 ^ c := by
+  classical
+  refine (card_range_le L.S L.S_zero L.S_add).trans (Nat.pow_le_pow_right (by norm_num) ?_)
+  have hsum := sum_cdim Γ L.S L.isometry L.S_zero L.S_add
+  calc (univ.filter (fun l => charLattice L.S l ≠ ⊥)).card
+      = ∑ l ∈ univ.filter (fun l => charLattice L.S l ≠ ⊥), 1 := Finset.card_eq_sum_ones _
+    _ ≤ ∑ l ∈ univ.filter (fun l => charLattice L.S l ≠ ⊥), cdim L.S l := by
+        refine Finset.sum_le_sum (fun l hl => ?_)
+        have h := (mem_filter.1 hl).2
+        rw [Ne, charLattice_eq_bot_iff] at h
+        omega
+    _ ≤ ∑ l, cdim L.S l := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+    _ = c := hsum
+
+/-- Under the hypotheses of Statement L, `2 r ≤ 3 c` (so `r < 2c` when `c > 0`). -/
+theorem two_mul_rank_le (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L)
+    (hT : ∀ a, a ≠ 0 → TypeZero F a) : 2 * r ≤ 3 * c := by
+  have hK := toral_kernel_card_sq_le Γ L F hT
+  have hB := image_card_le_two_pow Γ L
+  have hr := card_eq_kernel_mul_image L
+  have key : 2 ^ (2 * r) ≤ 2 ^ (3 * c) := by
+    calc 2 ^ (2 * r) = (2 ^ r) ^ 2 := by rw [← pow_mul, mul_comm]
+      _ = Nat.card {a // L.S a = 1} ^ 2 * Nat.card (Set.range L.S) ^ 2 := by rw [hr, mul_pow]
+      _ ≤ 2 ^ c * (2 ^ c) ^ 2 := Nat.mul_le_mul hK (Nat.pow_le_pow_left hB 2)
+      _ = 2 ^ (3 * c) := by rw [← pow_mul, ← pow_add]; ring_nf
+  exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 key
+
+/-- Statement L for all instances of rank `c` (the conclusion of `lattice_core_L` at fixed `c`). -/
+def LHoldsAt (c : ℕ) : Prop :=
+  ∀ r : ℕ, 0 < c → 8 ∣ c → r ≤ 2 * c → ∀ (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L), (∀ a, a ≠ 0 → TypeZero F a) → 8 * r ≤ 5 * c
+
+/-- A counterexample to Statement L of rank `c` and group rank `r`. -/
+def IsLCounterexample (c r : ℕ) (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L) :
+    Prop :=
+  0 < c ∧ 8 ∣ c ∧ r ≤ 2 * c ∧ (∀ a, a ≠ 0 → TypeZero F a) ∧ 5 * c < 8 * r
+
+/-- A **charge-minimal, rank-maximal counterexample** (K12): a counterexample with `c` minimal,
+and, for this `c`, `r` maximal (over all lattices of rank `c`). -/
+def IsMinimalLCounterexample (c r : ℕ) (Γ : GramData c) (L : LiftedAction Γ.G r)
+    (F : FixedData L) : Prop :=
+  IsLCounterexample c r Γ L F ∧ (∀ c' < c, LHoldsAt c') ∧
+    ∀ (r' : ℕ) (Γ' : GramData c) (L' : LiftedAction Γ'.G r') (F' : FixedData L'),
+      r < r' → ¬ IsLCounterexample c r' Γ' L' F'
+
+/-- **Existence of a minimal counterexample.** If Statement L fails for some `c`, then there is
+a charge-minimal, rank-maximal counterexample. -/
+theorem exists_minimal_counterexample (h : ¬ ∀ c, LHoldsAt c) :
+    ∃ (c r : ℕ) (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L),
+      IsMinimalLCounterexample c r Γ L F := by
+  classical
+  have hex : ∃ c, ¬ LHoldsAt c := by push_neg at h; exact h
+  let c := Nat.find hex
+  have hc : ¬ LHoldsAt c := Nat.find_spec hex
+  have hmin : ∀ c' < c, LHoldsAt c' := fun c' hc' => by
+    by_contra h'; exact Nat.find_min hex hc' h'
+  let P : ℕ → Prop := fun r => ∃ (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L),
+    IsLCounterexample c r Γ L F
+  have hP : ∃ r, r ≤ 2 * c ∧ P r := by
+    unfold LHoldsAt at hc
+    push_neg at hc
+    obtain ⟨r, hc0, h8, hr, Γ, L, F, hT, hv⟩ := hc
+    exact ⟨r, hr, Γ, L, F, hc0, h8, hr, hT, hv⟩
+  obtain ⟨r0, hr0, hPr0⟩ := hP
+  let r := Nat.findGreatest P (2 * c)
+  have hPr : P r := Nat.findGreatest_spec hr0 hPr0
+  obtain ⟨Γ, L, F, hce⟩ := hPr
+  refine ⟨c, r, Γ, L, F, hce, hmin, ?_⟩
+  intro r' Γ' L' F' hrr' hce'
+  exact Nat.findGreatest_is_greatest hrr' hce'.2.2.1 ⟨Γ', L', F', hce'⟩
+
+/-- **Structure of a charge-minimal, rank-maximal counterexample.** Collects the constraints
+proved in this file. With `|K| = 2^k`, `|B| = 2^b`, `δ = c/2 − k`:
+1. `dim K < c/2` (maximal toral case);
+2. `b ≥ c/8 + 2` (small-image case);
+3. glue index `[ℤ^c : L'] > 2`, and the glue group is not cyclic;
+4. the half-projectors are not all integral on `M`;
+5. not all bits vanish;
+6. if every fixed-lattice corank `c − d_a` is divisible by 8, then `|B| < |K|`;
+7. anisotropy: every invariant phase vector outside the toral image gives some `g_a t_τ`
+   that is not of type zero;
+8. glue range: if `[ℤ^c : L'] = 2^g` then `δ < ⌊7g/4⌋`. -/
+theorem minimal_counterexample_structure {c r : ℕ} {Γ : GramData c} {L : LiftedAction Γ.G r}
+    {F : FixedData L} (hmin : IsMinimalLCounterexample c r Γ L F) :
+    Nat.card {a // L.S a = 1} ^ 2 < 2 ^ c ∧
+    2 ^ (c / 8 + 1) < Nat.card (Set.range L.S) ∧
+    2 < Nat.card ((Fin c → ℤ) ⧸ charSum L.S) ∧
+    ¬ IsAddCyclic ((Fin c → ℤ) ⧸ charSum L.S) ∧
+    (¬ ∀ b (v : Fin c → ℤ), (fun i => (((Γ.G *ᵥ v) i : ℤ) : ZMod 2)) ∈ toralSub L →
+      ∃ w : Fin c → ℤ, (fun i => (((Γ.G *ᵥ w) i : ℤ) : ZMod 2)) ∈ toralSub L ∧
+        v + L.S b *ᵥ v = (2 : ℤ) • w) ∧
+    (∃ a j, F.b a j ≠ 0) ∧
+    ((∀ a, 8 ∣ c - F.d a) → Nat.card (Set.range L.S) < Nat.card {a // L.S a = 1}) ∧
+    (∀ τ : Fin c → ZMod 2, (∀ a i, ∑ j, τ j * ((L.S a j i : ℤ) : ZMod 2) = τ i) →
+      (∀ a, L.S a = 1 → L.t a ≠ fun i => emb r (τ i)) → ∃ a, ¬ ShiftTypeZero F a τ) ∧
+    (∀ g k : ℕ, Nat.card ((Fin c → ℤ) ⧸ charSum L.S) = 2 ^ g →
+      Nat.card {a // L.S a = 1} = 2 ^ k → c / 2 - k < 7 * g / 4) := by
+  obtain ⟨⟨hc, h8, hr, hT, hv⟩, -, hmax⟩ := hmin
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have hK := toral_kernel_card_sq_le Γ L F hT
+    rcases lt_or_eq_of_le hK with h | h
+    · exact h
+    · have := lattice_core_L_of_maximal_toral Γ L F hT h; omega
+  · by_contra h; push_neg at h
+    have := lattice_core_L_of_image_le h8 Γ L F hT h; omega
+  · by_contra h; push_neg at h
+    have := lattice_core_L_of_index_le_two h8 Γ L F hT h; omega
+  · intro h
+    have := lattice_core_L_of_cyclic_glue h8 Γ L F hT h; omega
+  · intro h
+    have := lattice_core_L_of_halfProj Γ L F hT h; omega
+  · by_contra h; push_neg at h
+    have := lattice_core_L_of_zero_bits Γ L F hT h; omega
+  · intro h8'
+    by_contra h; push_neg at h
+    have := lattice_core_L_of_fixed_corank Γ L F h8' h; omega
+  · intro τ hinv hnot
+    have h2 := two_mul_rank_le Γ L F hT
+    apply anisotropy_of_rank_maximal Γ L F hT _ τ hinv hnot
+    rintro ⟨L', F', hT'⟩
+    apply hmax (r + 1) Γ L' F' (Nat.lt_succ_self r)
+    exact ⟨hc, h8, by omega, hT', by omega⟩
+  · intro g k hg hk
+    by_contra h; push_neg at h
+    have := lattice_core_L_of_glue h8 Γ L F hT hg hk h; omega
+
+/-- **Reduction of Statement L to excluding minimal counterexamples.** If no charge-minimal,
+rank-maximal counterexample exists (for instance, if the constraints of
+`minimal_counterexample_structure` are contradictory), then Statement L holds for every `c`. -/
+theorem LHoldsAt_of_no_minimal_counterexample
+    (h : ∀ (c r : ℕ) (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L),
+      ¬ IsMinimalLCounterexample c r Γ L F) (c : ℕ) : LHoldsAt c := by
+  by_contra hc
+  obtain ⟨c', r, Γ, L, F, hm⟩ := exists_minimal_counterexample (fun hall => hc (hall c))
+  exact h c' r Γ L F hm
+
+end B905.LatticeL
+
+open Finset Matrix
+
+namespace B905.LatticeL
+namespace K11
+
+variable {c r : ℕ}
+
+/-- The rational bilinear form `(u, v) = uᵀ G v`. -/
+def qbil (G : Matrix (Fin c) (Fin c) ℤ) (u v : Fin c → ℚ) : ℚ := u ⬝ᵥ (qm G *ᵥ v)
+
+lemma qbil_add_left (G : Matrix (Fin c) (Fin c) ℤ) (u u' v : Fin c → ℚ) :
+    qbil G (u + u') v = qbil G u v + qbil G u' v := by
+  unfold qbil; rw [add_dotProduct]
+
+lemma qbil_add_right (G : Matrix (Fin c) (Fin c) ℤ) (u v v' : Fin c → ℚ) :
+    qbil G u (v + v') = qbil G u v + qbil G u v' := by
+  unfold qbil; rw [Matrix.mulVec_add, dotProduct_add]
+
+lemma qbil_sub_left (G : Matrix (Fin c) (Fin c) ℤ) (u u' v : Fin c → ℚ) :
+    qbil G (u - u') v = qbil G u v - qbil G u' v := by
+  unfold qbil; rw [sub_dotProduct]
+
+lemma qbil_sub_right (G : Matrix (Fin c) (Fin c) ℤ) (u v v' : Fin c → ℚ) :
+    qbil G u (v - v') = qbil G u v - qbil G u v' := by
+  unfold qbil; rw [Matrix.mulVec_sub, dotProduct_sub]
+
+lemma qbil_symm (G : Matrix (Fin c) (Fin c) ℤ) (hG : Gᵀ = G) (u v : Fin c → ℚ) :
+    qbil G u v = qbil G v u := by
+  unfold qbil
+  rw [dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm]
+  congr 2
+  rw [← Matrix.transpose_map, hG]
+
+lemma qbil_int (G : Matrix (Fin c) (Fin c) ℤ) (x y : Fin c → ℤ) :
+    qbil G (qv x) (qv y) = ((x ⬝ᵥ (G *ᵥ y) : ℤ) : ℚ) := by
+  unfold qbil; rw [qv_dot, qv_mulVec]
+
+/-- A `G`-self-adjoint rational idempotent `e`: `(e u, v) = (u, e v)`. -/
+lemma qbil_proj_left (G : Matrix (Fin c) (Fin c) ℤ) (e : Matrix (Fin c) (Fin c) ℚ)
+    (hadj : eᵀ * qm G = qm G * e) (u v : Fin c → ℚ) :
+    qbil G (e *ᵥ u) v = qbil G u (e *ᵥ v) := by
+  unfold qbil
+  rw [← Matrix.vecMul_transpose, ← dotProduct_mulVec, Matrix.mulVec_mulVec, hadj,
+    ← Matrix.mulVec_mulVec]
+
+lemma qbil_proj_orth (G : Matrix (Fin c) (Fin c) ℤ) (e : Matrix (Fin c) (Fin c) ℚ)
+    (he : e * e = e) (hadj : eᵀ * qm G = qm G * e) (u v : Fin c → ℚ) :
+    qbil G (e *ᵥ u) (v - e *ᵥ v) = 0 := by
+  rw [qbil_proj_left G e hadj, Matrix.mulVec_sub, Matrix.mulVec_mulVec, he, sub_self]
+  unfold qbil; rw [Matrix.mulVec_zero, dotProduct_zero]
+
+/-- **Projected evenness gives an even overlattice inside the dual** (K12, first step of the
+proof of Lemma "projected cut"). Let `D ⊆ ℤ^c` be a sublattice with even norms, and `e` a
+`G`-self-adjoint rational idempotent. If every projection `e x` (`x ∈ D`) has even norm, then for
+all `x, y, x₁, x₂, w ∈ D`:
+* the complementary projections `x − e x` have even norm;
+* `(e x, e y)` and `(x − e x, y − e y)` are integers;
+* `J = eD + (1 − e)D` is even (`z = e x₁ + (x₂ − e x₂)` has even norm), and `J ⊆ D^*`
+  (`(z, w) ∈ ℤ`). -/
+theorem projected_even_overlattice (G : Matrix (Fin c) (Fin c) ℤ) (hG : Gᵀ = G)
+    (D : Submodule ℤ (Fin c → ℤ)) (hDeven : ∀ x ∈ D, (2 : ℤ) ∣ x ⬝ᵥ (G *ᵥ x))
+    (e : Matrix (Fin c) (Fin c) ℚ) (he : e * e = e) (hadj : eᵀ * qm G = qm G * e)
+    (hP : ∀ x ∈ D, ∃ m : ℤ, qbil G (e *ᵥ qv x) (e *ᵥ qv x) = 2 * m) :
+    (∀ x ∈ D, ∃ m : ℤ, qbil G (qv x - e *ᵥ qv x) (qv x - e *ᵥ qv x) = 2 * m) ∧
+    (∀ x ∈ D, ∀ y ∈ D, ∃ m : ℤ, qbil G (e *ᵥ qv x) (e *ᵥ qv y) = m) ∧
+    (∀ x ∈ D, ∀ y ∈ D, ∃ m : ℤ, qbil G (qv x - e *ᵥ qv x) (qv y - e *ᵥ qv y) = m) ∧
+    (∀ x₁ ∈ D, ∀ x₂ ∈ D, ∃ m : ℤ,
+      qbil G (e *ᵥ qv x₁ + (qv x₂ - e *ᵥ qv x₂)) (e *ᵥ qv x₁ + (qv x₂ - e *ᵥ qv x₂)) = 2 * m) ∧
+    (∀ x₁ ∈ D, ∀ x₂ ∈ D, ∀ w ∈ D, ∃ m : ℤ,
+      qbil G (e *ᵥ qv x₁ + (qv x₂ - e *ᵥ qv x₂)) (qv w) = m) := by
+  -- orthogonality in both orders
+  have horth : ∀ u v, qbil G (e *ᵥ u) (v - e *ᵥ v) = 0 := qbil_proj_orth G e he hadj
+  have horth' : ∀ u v, qbil G (v - e *ᵥ v) (e *ᵥ u) = 0 := fun u v => by
+    rw [qbil_symm G hG]; exact horth u v
+  -- splitting of the form
+  have hsplit : ∀ u v, qbil G u v = qbil G (e *ᵥ u) (e *ᵥ v) +
+      qbil G (u - e *ᵥ u) (v - e *ᵥ v) := by
+    intro u v
+    have h1 : qbil G u v = qbil G (e *ᵥ u + (u - e *ᵥ u)) (e *ᵥ v + (v - e *ᵥ v)) := by
+      congr 1 <;> abel
+    rw [h1, qbil_add_left, qbil_add_right, qbil_add_right, horth, horth']
+    ring
+  have hint : ∀ x y : Fin c → ℤ, ∃ m : ℤ, qbil G (qv x) (qv y) = m :=
+    fun x y => ⟨_, qbil_int G x y⟩
+  have hev : ∀ x ∈ D, ∃ m : ℤ, qbil G (qv x) (qv x) = 2 * m := by
+    intro x hx
+    obtain ⟨m, hm⟩ := hDeven x hx
+    exact ⟨m, by rw [qbil_int, hm]; push_cast; ring⟩
+  have hqv_add : ∀ x y : Fin c → ℤ, qv (x + y) = qv x + qv y := fun x y => by
+    funext i; simp [qv]
+  -- (ii) integrality of the projected form
+  have h2 : ∀ x ∈ D, ∀ y ∈ D, ∃ m : ℤ, qbil G (e *ᵥ qv x) (e *ᵥ qv y) = m := by
+    intro x hx y hy
+    obtain ⟨m1, hm1⟩ := hP (x + y) (D.add_mem hx hy)
+    obtain ⟨m2, hm2⟩ := hP x hx
+    obtain ⟨m3, hm3⟩ := hP y hy
+    refine ⟨m1 - m2 - m3, ?_⟩
+    rw [hqv_add, Matrix.mulVec_add, qbil_add_left, qbil_add_right, qbil_add_right,
+      qbil_symm G hG (e *ᵥ qv y) (e *ᵥ qv x)] at hm1
+    push_cast
+    linarith
+  -- (i) complementary norms
+  have h1 : ∀ x ∈ D, ∃ m : ℤ, qbil G (qv x - e *ᵥ qv x) (qv x - e *ᵥ qv x) = 2 * m := by
+    intro x hx
+    obtain ⟨m1, hm1⟩ := hev x hx
+    obtain ⟨m2, hm2⟩ := hP x hx
+    refine ⟨m1 - m2, ?_⟩
+    have := hsplit (qv x) (qv x)
+    push_cast
+    linarith
+  -- (iii)
+  have h3 : ∀ x ∈ D, ∀ y ∈ D, ∃ m : ℤ, qbil G (qv x - e *ᵥ qv x) (qv y - e *ᵥ qv y) = m := by
+    intro x hx y hy
+    obtain ⟨m1, hm1⟩ := hint x y
+    obtain ⟨m2, hm2⟩ := h2 x hx y hy
+    refine ⟨m1 - m2, ?_⟩
+    have := hsplit (qv x) (qv y)
+    push_cast
+    linarith
+  refine ⟨h1, h2, h3, ?_, ?_⟩
+  · intro x₁ hx₁ x₂ hx₂
+    obtain ⟨m1, hm1⟩ := hP x₁ hx₁
+    obtain ⟨m2, hm2⟩ := h1 x₂ hx₂
+    refine ⟨m1 + m2, ?_⟩
+    rw [qbil_add_left, qbil_add_right, qbil_add_right, horth, horth']
+    push_cast
+    linarith
+  · intro x₁ hx₁ x₂ hx₂ w hw
+    obtain ⟨m1, hm1⟩ := h2 x₁ hx₁ w hw
+    obtain ⟨m2, hm2⟩ := h3 x₂ hx₂ w hw
+    refine ⟨m1 + m2, ?_⟩
+    have hw' := hsplit (qv w) (qv w)
+    rw [qbil_add_left]
+    have e1 : qbil G (e *ᵥ qv x₁) (qv w) = qbil G (e *ᵥ qv x₁) (e *ᵥ qv w) := by
+      have h := qbil_proj_left G e hadj (e *ᵥ qv x₁) (qv w)
+      rw [Matrix.mulVec_mulVec, he] at h
+      exact h
+    have e2 : qbil G (qv x₂ - e *ᵥ qv x₂) (qv w) =
+        qbil G (qv x₂ - e *ᵥ qv x₂) (qv w - e *ᵥ qv w) := by
+      rw [qbil_sub_right G _ (qv w) (e *ᵥ qv w), horth' (qv w) (qv x₂), sub_zero]
+    rw [e1, e2]
+    push_cast
+    linarith
+
+end K11
+end B905.LatticeL
+
+open Finset Matrix
+
+namespace B905.LatticeL
+
+open K11
+
+variable {c r : ℕ}
+
+/-- K11/K12's lattice `D = {x ∈ ℤ^c : (x, v) ∈ 2ℤ for all v ∈ M}`, where
+`M = {v : G v mod 2 ∈ τ(K)}`. -/
+def Dlat (Γ : GramData c) (L : LiftedAction Γ.G r) : Submodule ℤ (Fin c → ℤ) where
+  carrier := {x | ∀ v : Fin c → ℤ, (fun i => (((Γ.G *ᵥ v) i : ℤ) : ZMod 2)) ∈ toralSub L →
+    (2 : ℤ) ∣ x ⬝ᵥ (Γ.G *ᵥ v)}
+  add_mem' := by
+    intro x y hx hy v hv
+    rw [add_dotProduct]; exact dvd_add (hx v hv) (hy v hv)
+  zero_mem' := by intro v _; rw [zero_dotProduct]; exact dvd_zero 2
+  smul_mem' := by
+    intro k x hx v hv
+    rw [smul_dotProduct]; exact Dvd.dvd.mul_left (hx v hv) k
+
+/-- **Lemma "projected cut" of K12, stated precisely (not proved here).** At a charge-minimal,
+rank-maximal counterexample, let `e` be a `G`-orthogonal rational projector commuting with every
+`S_a`, such that `P = eD` is even, of rank `n = rank e` with `0 < n < c` and `8 ∣ n`. Then the
+image of the action on `e(ℚ^c)` has rank at least `n/8 + s`, `s = r − 5c/8`; in exponential form
+`2^(n + 8r) ≤ 2^(5c) · |{S_a e}|^8`.
+The proof in K12 needs discriminant forms, the signature Gauss-sum formula, the existence of
+even unimodular overlattices from maximal singular subspaces, and K11's transport and
+strict-slack peeling theorems; none of these is formalized. Its first step is
+`K11.projected_even_overlattice`. -/
+def ProjectedCutClaim (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L) : Prop :=
+  IsMinimalLCounterexample c r Γ L F →
+    ∀ e : Matrix (Fin c) (Fin c) ℚ, e * e = e → eᵀ * qm Γ.G = qm Γ.G * e →
+      (∀ a, e * qm (L.S a) = qm (L.S a) * e) →
+      (∀ x ∈ Dlat Γ L, ∃ m : ℤ, qbil Γ.G (e *ᵥ qv x) (e *ᵥ qv x) = 2 * m) →
+      0 < e.rank → e.rank < c → 8 ∣ e.rank →
+      2 ^ (e.rank + 8 * r) ≤ 2 ^ (5 * c) * Nat.card (Set.range fun a => qm (L.S a) * e) ^ 8
+
+/-- All character projections of `D` are even: `(e_χ x)² ∈ 2ℤ` for every `x ∈ D`, where
+`e_χ = 2^{-r} charProj χ`; equivalently `2^(2r+1) ∣ (charProj χ x)²`. -/
+def AllCharProjEven (Γ : GramData c) (L : LiftedAction Γ.G r) : Prop :=
+  ∀ l : Fin r → ZMod 2, ∀ x ∈ Dlat Γ L,
+    (2 ^ (2 * r + 1) : ℤ) ∣ charProj L.S l x ⬝ᵥ (Γ.G *ᵥ charProj L.S l x)
+
+/-- **Theorem "forced failure of projected evenness" of K12, stated precisely (not proved
+here).** At a charge-minimal counterexample some character projection of `D` is not even.
+K12's proof uses the Gauss-sum classification of the binary discriminant forms, the uniqueness
+of `E₈`, and K11's all-charge theorem for `E₈^{c/8}` (none formalized). -/
+def ProjectionFailureClaim (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L) : Prop :=
+  IsMinimalLCounterexample c r Γ L F → ¬ AllCharProjEven Γ L
+
+/-- The precise sense in which "all character projections of `D` are even, if forced by strict
+violation, would finish Statement L": if `ProjectionFailureClaim` holds and every
+charge-minimal, rank-maximal counterexample has all character projections even, then
+Statement L holds for every `c`. -/
+theorem LHoldsAt_of_projectionFailure
+    (hfail : ∀ (c r : ℕ) (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L),
+      ProjectionFailureClaim Γ L F)
+    (heven : ∀ (c r : ℕ) (Γ : GramData c) (L : LiftedAction Γ.G r) (F : FixedData L),
+      IsMinimalLCounterexample c r Γ L F → AllCharProjEven Γ L) (c : ℕ) : LHoldsAt c :=
+  LHoldsAt_of_no_minimal_counterexample
+    (fun c r Γ L F hm => hfail c r Γ L F hm (heven c r Γ L F hm)) c
+
+end B905.LatticeL

@@ -1,0 +1,178 @@
+{
+  "all_elementary_six_excluded": false,
+  "fixed_glue_b_at_least_7_profiles": [
+    [
+      4,
+      0,
+      8,
+      3,
+      4,
+      7
+    ],
+    [
+      8,
+      8,
+      8,
+      4,
+      3,
+      7
+    ]
+  ],
+  "non_elementary_six_r22": {
+    "b": 7,
+    "delta": 1,
+    "k": 15,
+    "status": "unresolved"
+  },
+  "profile_columns": [
+    "support_size",
+    "odd_self_pairing_count",
+    "support_discriminant_length",
+    "affine_code_dimension",
+    "outside_character_count",
+    "image_rank"
+  ],
+  "profile_exclusions": [
+    {
+      "delta_lower_bound": 4,
+      "individual_determinant_two_signs": 4,
+      "profile": [
+        4,
+        0,
+        8,
+        3,
+        4,
+        7
+      ],
+      "r_upper_bound": 19
+    },
+    {
+      "all_two_spaces": 35,
+      "failure": "each residual self-dual space has forbidden single-character glue",
+      "isotropic_residual_spaces": [
+        {
+          "single_alternating_block_word": 4,
+          "words": [
+            0,
+            3,
+            4,
+            7
+          ]
+        },
+        {
+          "single_alternating_block_word": 8,
+          "words": [
+            0,
+            3,
+            8,
+            11
+          ]
+        },
+        {
+          "single_alternating_block_word": 12,
+          "words": [
+            0,
+            3,
+            12,
+            15
+          ]
+        }
+      ],
+      "profile": [
+        8,
+        8,
+        8,
+        4,
+        3,
+        7
+      ],
+      "residual_bilinear_form": "I_1 + I_1 + U_2",
+      "support_code_basis": [
+        255,
+        170,
+        204,
+        240
+      ]
+    }
+  ],
+  "remaining_nonzero_fixed_glue": {
+    "b": 6,
+    "delta": 1,
+    "k": 15
+  },
+  "remaining_violating_rank": 21,
+  "remaining_zero_fixed_glue": {
+    "b": 8,
+    "delta": 3,
+    "k": 13,
+    "z": 3
+  },
+  "scope": "c=32, elementary d=6, complete actions; inherited low-charge and K11 phase theorems",
+  "six_length_one_phase_evaluation_splits": [
+    {
+      "both_at_most_three": false,
+      "both_even": true,
+      "sizes": [
+        0,
+        6
+      ]
+    },
+    {
+      "both_at_most_three": false,
+      "both_even": false,
+      "sizes": [
+        1,
+        5
+      ]
+    },
+    {
+      "both_at_most_three": false,
+      "both_even": true,
+      "sizes": [
+        2,
+        4
+      ]
+    },
+    {
+      "both_at_most_three": true,
+      "both_even": false,
+      "sizes": [
+        3,
+        3
+      ]
+    },
+    {
+      "both_at_most_three": false,
+      "both_even": true,
+      "sizes": [
+        4,
+        2
+      ]
+    },
+    {
+      "both_at_most_three": false,
+      "both_even": false,
+      "sizes": [
+        5,
+        1
+      ]
+    },
+    {
+      "both_at_most_three": false,
+      "both_even": true,
+      "sizes": [
+        6,
+        0
+      ]
+    }
+  ],
+  "zero_fixed_glue_r_at_least_22_count_survivors": [
+    [
+      6,
+      3,
+      8,
+      2,
+      14
+    ]
+  ]
+}

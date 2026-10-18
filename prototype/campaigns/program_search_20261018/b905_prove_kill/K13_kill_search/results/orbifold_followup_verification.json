@@ -1,0 +1,39 @@
+{
+  "characters": {
+    "mixed_classes": 23,
+    "independent_method": "Residue generating functions and eta S-transforms",
+    "swap_dimensions": {
+      "1": 0,
+      "2": 196884,
+      "3": 42987520
+    }
+  },
+  "neighbour": {
+    "original_determinant": 1,
+    "fixed_determinant": 4,
+    "neighbour_determinant": 1,
+    "d24_roots_embedded": 1104,
+    "a24_nontrivial_glue_minima": [
+      4,
+      6,
+      6,
+      4
+    ]
+  },
+  "d24_witness": {
+    "elements_certified": 32768,
+    "independent_method": "Exact closest vectors in integer and half-integer D24^+ sectors",
+    "ground_weight_counts": {
+      "0": 1,
+      "1/2": 181,
+      "1": 5406,
+      "3/2": 27180
+    }
+  },
+  "status": "PASS",
+  "environment": "<home>/miniforge3/envs/instrMCPdev",
+  "source_files_verified": 11,
+  "artifact_sha256": "07c7bb47dde2563d2a956eb5fe2b03dfda9023670fd4b2d0e8b8683fc1b02025",
+  "unresolved_route_families": 1,
+  "scope": "Arithmetic verification only. Group proofs and literature dependencies are in K13_REPORT.tex; 15 mixed classes remain unresolved."
+}

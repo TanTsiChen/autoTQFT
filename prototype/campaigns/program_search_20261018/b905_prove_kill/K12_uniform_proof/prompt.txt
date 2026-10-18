@@ -1,0 +1,23 @@
+You are a VOA, lattice and orbifold theorist. GOAL: a UNIFORM PROOF of B905 for all lattice VOAs, or a KILL. Write code only in this directory. Use the instrMCPdev environment. Network access is enabled.
+
+B905: a holomorphic VOA W of central charge c has anomaly-free elementary abelian 2-rank r ≤ 5c/8. Anomaly-free for (Z/2)^r means every involution's twisted module has L0-weights in (1/2)Z; cyclic restrictions detect the full anomaly.
+
+Inputs, read-only, are in inputs/:
+- K10_REPORT: reduction to Statement L (Lean `lattice_core_L` in B905L_v435.lean).
+- K11_REPORT and its final message: case-by-case glue-rank analysis. L is proved for glue rank d ≤ 4 and elementary d = 5. It STALLED at c = 32 for d ≥ 6; seven rounds made no progress.
+- K7_REPORT: the transport lemma. A Z2-orbifold by z ∈ E preserves the anomaly-free rank, with z replaced by the dual involution.
+- K9 (BW32 attains 20), K2, COMBINATORIAL_CORE.
+
+DO NOT continue the glue-rank case analysis. Pursue NEW uniform routes:
+(A) TRANSPORT NORMAL FORM. Orbifold by a toral z ∈ E ∩ T to get a Kneser 2-neighbour lattice VOA. Orbifold by lattice-type z to change the lattice or leave the lattice class. Find a monotone invariant (glue rank d, |B|, toral rank, the fixed-lattice discriminant) that strictly improves under a suitable choice of z, so that every (V_L, E) is transported to a configuration already covered: d ≤ 4, toral, a framed/triply-even code (Liu's bound, proved in Lean), or a D_{8m}^+/E8^t case. Watch for orbifolds that leave the lattice class: then use framed-VOA or code-VOA structure instead.
+(B) FRAME REDUCTION. Show that an anomaly-free E normalizes, or can be transported to normalize, a Virasoro frame or a sublattice frame (A1^c or D-type) on which E acts by a triply-even (weighted) code. Then apply the proved weighted triply-even bound 16·dim ≤ 5·Σw.
+(C) Any other uniform argument: modular invariance of the 2^r twisted characters, the Lagrangian counting of D(E), or an induction on c via the Lean master bound for 4-divisible codes.
+
+If an argument fails, find the minimal obstruction and test whether it yields an actual counterexample (a KILL; verify every involution's twisted weight by two methods). If an argument succeeds, write its combinatorial core as a precise Lean statement for Aristotle.
+
+Deliverables, written in this directory:
+- K12_REPORT.tex.
+- Scripts and results/.
+- final_message.md, under 2,500 characters, written early and updated, beginning with exactly one status line: "STATUS: PROVED-LATTICE", "STATUS: KILLED", or "STATUS: OPEN <one-line obstruction>".
+
+Honesty: every claimed theorem needs a complete proof; label heuristics.

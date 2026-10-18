@@ -300,3 +300,308 @@ patched build, `#print axioms` for them shows only `propext`, `Classical.choice`
   `g_a g_b = g_{a+b}`.
 * **W** is formalized (as in the Lean target) only in the `P = I = D` form. The general weighted
   `(P, I)` statement follows by the same replication argument but is not stated here.
+
+## Round 3 (this continuation)
+
+**Status of the main target.** `lattice_core_L` is still open and still `sorry`. I proved neither
+it nor its negation, and found no counterexample. The computer-campaign facts in the Round 3 brief
+(L for glue rank `d ≤ 4`, the `c = 32` cases with `d = 5`, the shape of a minimal counterexample,
+the equality cases) are **not** formalized here. I did not rely on them.
+
+### New theorems (appended at the end of `B905L.lean`, section "Round 3")
+
+| Item | Lean name | Status |
+|---|---|---|
+| **L under integral half-projectors, any `dim K`** (K11 Prop. "stable"): `8r ≤ 3c + 4k`, i.e. `8r ≤ 5c − 4δ` | `B905.LatticeL.lattice_core_L_of_halfProj_defect` | **proved** |
+| L under integral half-projectors: `8r ≤ 5c` | `B905.LatticeL.lattice_core_L_of_halfProj` | **proved** |
+| Image bound under integral half-projectors: `|B|^8 ≤ 2^(c+4δ)`, i.e. `b ≤ c/8 + δ/2` | `B905.LatticeL.K11.image_card_pow_le_of_halfProj` | **proved** |
+| Projector criterion for any sublattice `M ⊇ 2ℤ^c` with `(M,M) ⊆ 2ℤ`, norms in `4ℤ`, `[ℤ^c : M]² = 2^(c+2δ)`: `|B|^8 ≤ 2^(c+4δ)` | `B905.LatticeL.K11.card_range_pow_le_of_halfProj_defect` | **proved** |
+| Sufficient criterion: such an invariant `M` with `2k + δ' ≤ c` gives L | `B905.LatticeL.lattice_core_L_of_invariant_sublattice` | **proved** |
+| Character-lattice count for a non-unimodular even lattice: `8h ≤ c + 4δ` | `B905.LatticeL.K11.defect_count` | **proved** |
+| Rank `≥ 4` for an even lattice of determinant `≥ 4` whose dual is 2-elementary with integral norms | `B905.LatticeL.K11.four_le_of_dual_pair` | **proved** |
+| An integral symmetric matrix of determinant 2 has a dual vector of non-integral norm | `B905.LatticeL.K11.false_of_det_two` | **proved** |
+
+Notation:
+* `k = dim K`, with `|K| = 2^k`, and `δ = c/2 − k`.
+* `M = {v : G v mod 2 ∈ τ(K)}`, the same `M` as in the maximal-toral theorem.
+* The hypothesis "integral half-projectors" is `∀ b, ∀ v ∈ M, ∃ w ∈ M, v + S_b v = 2w`.
+
+This is the intermediate target "L under integral projectors (`8r ≤ 5c − 4δ`)", with K11's full
+constant. `8 ∣ c` is not assumed. The proof uses **no Gauss sums**: the rank-`≥ 4` step that K11
+derived from the signature formula is replaced by an elementary argument (step 4 below).
+
+### Proof outline
+
+1. *Rescaling.* Conjugate the action to a basis `W` of `M`. Then `N = WᵀGW/2` is even,
+   positive definite, and `det N = [ℤ^c : M]²/2^c = 2^(2δ)`. The half-projector hypothesis
+   makes all character projectors integral on `N` (reusing `charProj_mem_smul_of_halfProj`), so
+   `N = ⊕_χ N_χ`.
+2. *Determinants.* `∏_χ det N_χ = det N = 2^(2δ)` (`prod_det_cGram_gen`, the non-unimodular
+   version of the existing glue identity). In particular every `det N_χ` is a power of 2.
+3. *Duals.* Because `2ℤ^c ⊆ M` and `det G = 1`, dual vectors of `N` are half-integral
+   (`hPm`: `m ∣ (N z)_i ∀ i ⇒ m ∣ 2 z_i`) and have integral `N`-norm (`hP`). Since `N` is the
+   orthogonal sum of the `N_χ` (`G_cP_dvd`), the same holds for each `N_χ`.
+4. *Each non-unimodular summand `N_χ` (Gram `H`, rank `d`) has `det H ≥ 4` and `d ≥ 4`.*
+   * `det H ≠ 2` (`false_of_det_two`). If `det H = 2` then `ℤ^d / Hℤ^d` has order 2 (via
+     Mathlib's `Submodule.natAbs_det_equiv`), so `adj H = 2H⁻¹` would be even. That contradicts
+     `det(adj H) = 2^(d−1)`. Hence `det H ≥ 4`, and there are at most `δ` such summands.
+   * `d ≥ 4` (`four_le_of_dual_pair`). Step 3 gives that `A = 2H⁻¹` is integral, symmetric,
+     positive definite, and has even diagonal. Also `HA = 2I`, so `det H · det A = 2^d`.
+     If `d ≤ 3`, then `det A ≤ 2^d/4 ≤ 2`. But:
+     * `det A = 1` is impossible, since even unimodular lattices have rank `≥ 8`;
+     * `det A = 2` is impossible by `false_of_det_two` applied to `A`, because `adj A = H` is
+       even.
+   * Unimodular summands have rank `≥ 8` (`even_unimodular_rank_ge_eight`).
+5. *Counting.* `8h_0 + 4h_1 ≤ c` and `h_1 ≤ δ` give `8h ≤ c + 4δ`. With `|B| ≤ 2^h`
+   (`card_range_le`) this is `b ≤ c/8 + δ/2`.
+6. *Conclusion.* Adding `2^r = |K|·|B|` gives `8r ≤ 8k + c + 4δ = 5c − 4δ`.
+
+### Why this does not close L
+
+* `lattice_core_L_of_invariant_sublattice` reduces L to finding a half-projector-invariant
+  sublattice `M'` with `2ℤ^c ⊆ M'`, `(M', M') ⊆ 2ℤ`, norms in `4ℤ`, `[ℤ^c : M']² = 2^(c + 2δ')`,
+  and `δ' ≤ c − 2k`. That last condition is implied by `δ' ≤ 2δ`.
+* Half-projector-invariant lattices are exactly the decomposable ones, `M' = ⊕ (M' ∩ V_χ)`. So
+  `2ℤ^c ⊆ M'` forces `2L_χ^* ⊆ M' ∩ V_χ ⊆ L_χ`, and each summand must be "doubly even".
+* K11's sharp `E8` example (`k = 3`, `b = 2`, `r = 5 = 5c/8`) has character lattices of ranks 1
+  and 7. The rank-1 one is `ℤα` with `α` a root and `2L_χ^* = L_χ`, which is not doubly even. So
+  **no** invariant `M'` exists there, and this criterion cannot prove L in general.
+* The gap is therefore exactly K11's: the bound `b ≤ c/8 + δ` when some half-projector is not
+  integral on `M`.
+
+### Routes from the brief that I considered but did not complete
+
+* **(A) Weighted code.** A faithful sign representation `R` of `A` with `dim R ≤ 2c`, in which
+  every element's `−1`-eigenspace has dimension `≡ 0 (mod 8)`, would give L via
+  `weighted_triplyEven`. The obvious choices fail:
+  * `L ⊗ ℂ` (rank `c`) is not faithful on `K`;
+  * for `E8` with `r = 5`, the code must be `RM(1,4)` (length 16), so toral elements cannot act
+    trivially on any 8-dimensional summand.
+
+  A disjoint union of a toral code and an image code just reproduces the inequality
+  `b ≤ c/8 + δ`.
+* **(B) Induction on `c` by eigenspace splitting.** This needs an induction hypothesis for
+  non-unimodular (2-elementary) lattices, with a defect term. The statement
+  `card_range_pow_le_of_halfProj_defect` (arbitrary `M`, defect `δ`) is a first piece of such a
+  generalized statement, but I did not find the full inductive invariant.
+* **(C) Transport.** Not attempted beyond K11's observations.
+
+### Verification and caveats
+
+* **Toolchain.** As before, the pinned Lean `v4.35.0-rc3` could not be downloaded. The whole
+  file was compiled with Lean `v4.28.0` and the pinned Mathlib commit.
+  * Errors: only the 9 pre-existing, API-related errors in the untouched pre-Round-2 part
+    (`c8_count`, `ite_eq_left`/`ite_eq_right`, `dotB` unfolding in `dotB_orthogonal_top`,
+    `selfOrth_bound`, `master_bound`). The Round 3 code compiles with no errors.
+  * `sorry`: the only one in the file is still `lattice_core_L`.
+* **Axioms.** In a local copy with those 9 old proofs replaced by `sorry` (the copy is not
+  delivered), `#print axioms` gives:
+  * `defect_count`, `card_range_pow_le_of_halfProj_defect`, `image_card_pow_le_of_halfProj` and
+    `lattice_core_L_of_invariant_sublattice`: `propext`, `Classical.choice`, `Quot.sound`;
+  * `lattice_core_L_of_halfProj(_defect)`: the same three, plus the `sorryAx` inherited in that
+    copy from the patched `dotB_orthogonal_top`, which is used by `toral_kernel_card_sq_le`.
+    `dotB_orthogonal_top` is proved in the delivered file.
+* **Rules.** There is no `axiom`, `admit`, `opaque`, `implemented_by` or `native_decide`. No
+  existing statement or definition was changed; only the docstring of `lattice_core_L` was
+  extended to list the new special cases.
+* **Flags on the markdown/brief.** No new issues with Statement L itself. K11 derives rank
+  `≡ 0 (mod 4)` for the non-unimodular summands from the Gauss-sum signature formula. Only rank
+  `≥ 4` is needed for `8r ≤ 5c − 4δ`, and it has the elementary proof above.
+
+## Round 4 (this continuation): K12 minimal-counterexample building blocks
+
+### Step 0: the lemmas of the previous task (dc3c4c43) are in the project
+
+I checked the delivered `B905L.lean` against the Round 3 list above. Every Round 3 declaration is
+present and compiles: `card_quot_range_mulVec`, `false_of_det_two`, the `*_gen` glue lemmas
+(`cGram_symm_gen`, `cGram_posDef_gen`, `cGram_det_pos_gen`, `cM_injective_gen`, `card_cIdx_gen`,
+`prod_det_cGram_gen`), `cGram_mulVec_apply`, `cP_mem`, `G_cP_dvd`, `int_mat_cancel_left/right`,
+`four_le_of_dual_pair`, `int_eq_two_pow_of_dvd`, `defect_count`,
+`card_range_pow_le_of_halfProj_defect`, `image_card_pow_le_of_halfProj`,
+`lattice_core_L_of_halfProj_defect`, `lattice_core_L_of_halfProj` and
+`lattice_core_L_of_invariant_sublattice`. Nothing had to be restored.
+
+**What went wrong in that task.** That task ended with errors because the final build check could
+not run. `lean-toolchain` pins Lean `v4.35.0-rc3`, which cannot be downloaded in this
+environment (`lake` fails with an SSL/download error before compiling anything). The only local
+toolchain is Lean `v4.28.0`, with Mathlib at the pinned commit `8f9d9cf`. With it:
+
+* the unchanged pre-Round-2 part produces the same 9 API-version errors as before (`c8_count`,
+  `ite_eq_left`/`ite_eq_right` in `sum2_ind`/`sum3_ind`, `dotB_orthogonal_top`,
+  `selfOrth_bound`, `master_bound`). These proofs are written for the newer Mathlib, and I am
+  not allowed to change them;
+* everything after "Round 2 targets", including all Round 3 and Round 4 material, compiles with
+  no errors and no warnings.
+
+So no Lake target can be reported as built here. The same caveat applies to this round.
+
+### New results (end of `B905L.lean`, section "Round 4")
+
+| Item (K12) | Lean name | Status |
+|---|---|---|
+| (1) Chevalley–Warning, finite form: `f₁..f_t` of degree `≤ 2` on `F₂^N`, `ℓ` of them affine, common zero set `{0}` ⇒ `N ≤ 2t − ℓ` | `B905.LatticeL.chevalley_warning_anisotropy` (with `IsQuadFn`, `IsAffFn`) | **proved** (uses Mathlib's `char_dvd_card_solutions_of_fintype_sum_lt`) |
+| (1) Enlargement: given an invariant phase vector `τ ∉ τ(K)` such that every product `g_a t_τ` is of type zero, the action extends to rank `r+1` with all nonzero elements of type zero | `exists_typeZero_extension` (constructions `K11.extAction`, `K11.extFixed`, condition `ShiftTypeZero`) | **proved** |
+| (1) Anisotropy at maximal rank | `anisotropy_of_rank_maximal`, `anisotropy_of_maximal_counterexample` | **proved** |
+| (1) Combined dimension bound `dim(W/K) ≤ 2t − ℓ`, given quadratic representatives of the type-zero conditions | `anisotropy_dimension_bound` | **proved** (the quadratic nature of the `f_σ` is a hypothesis; see below) |
+| (2) Weighted sign code: all sign weights `≡ 0 (mod 8)` ⇒ `16 b ≤ 5 c` | `K11.weighted_sign_code_bound` | **proved** (via `weighted_triplyEven`) |
+| (2) ⇒ L when `|K| ≤ |B|` | `lattice_core_L_of_weighted_code` | **proved** |
+| (2) Shape of a violation in this branch: `k > b` and `16k > 5c` (`δ < 3c/16`) | `weighted_code_violation_shape` | **proved** |
+| Sign weight of `a` = fixed-lattice corank `c − d_a` | `K11.fixed_rank_eq`, `K11.sign_weight_eq` | **proved** |
+| (2) in the language of L: `8 ∣ c − d_a` for all `a` and `|K| ≤ |B|` ⇒ L | `lattice_core_L_of_fixed_corank` | **proved** |
+| New special class: **L when all bits vanish** (`b_a = 0` for all `a`) | `lattice_core_L_of_zero_bits` | **proved** |
+| (3) Projected cut, first step: `eD` even ⇒ `(1−e)D` even, both projected forms integral, `J = eD + (1−e)D` even and `J ⊆ D^*` | `K11.projected_even_overlattice` | **proved** |
+| (3) Lemma "projected cut", full statement | `ProjectedCutClaim` (a `Prop`, with `Dlat` = K12's `D`) | **stated only** |
+| (3) Theorem "forced failure of projected evenness", full statement | `ProjectionFailureClaim`, `AllCharProjEven` | **stated only** |
+| (3) "would finish Statement L", made precise | `LHoldsAt_of_projectionFailure` | **proved** (logical reduction) |
+| Image rank `b ≤ c` and `2r ≤ 3c` under L's hypotheses | `image_card_le_two_pow`, `two_mul_rank_le` | **proved** |
+| (4) Existence of a charge-minimal, rank-maximal counterexample | `exists_minimal_counterexample` (`LHoldsAt`, `IsLCounterexample`, `IsMinimalLCounterexample`) | **proved** |
+| (4) Structure of such a counterexample (all constraints proved so far) | `minimal_counterexample_structure` | **proved** |
+| (4) L reduces to excluding minimal counterexamples | `LHoldsAt_of_no_minimal_counterexample` | **proved** |
+| `lattice_core_L` | — | **still open** (`sorry`) |
+
+### Formalization choices
+
+* **Chevalley–Warning.** "Quadratic function" means given by a polynomial of degree `≤ 2`,
+  `∑ A_ij x_i x_j + ∑ β_i x_i + γ`; "linear" means degree `≤ 1`. The family is indexed by
+  `Fin t` and `Lin ⊆ Fin t` marks the affine ones, so `t` is the number of functions. K12's `t`
+  (the dimension of the span) is the special case of a basis: a common zero of a basis is a
+  common zero of the span.
+* **The enlarged action.** `A' = F₂^(r+1)`, with `a' = (Fin.init a', a' (last))`. Then
+  `S'(a') = S(init a')` and `t'(a') = 2·t(init a') + 2^(r+1)·e·τ` in `ℤ/2^(r+2)`. The doubling map
+  `ℤ/2^(r+1) → ℤ/2^(r+2)` is `K11.dbl`.
+  * The cocycle law needs exactly `S_aᵀ τ ≡ τ (mod 2)` (hypothesis `hinv`); this is K12's
+    `v ∈ F = (L/2L)^B` written in dual coordinates.
+  * Faithfulness needs exactly `τ ≠ τ_u` for toral `u` (hypothesis `hnot`); this is `v ∉ K`.
+  * The new bits are `b_a + e·U_aᵀ τ (mod 2)`. Hence the type-zero condition for `(a, 1)` is
+    `ShiftTypeZero F a τ`, which is K12's `f_σ(v) = 0` for every `a` (all translates by `K`
+    included, as K12 requires).
+  * The W-condition `β_σ(v, K) = 0` is not needed for the enlargement; it is only needed for the
+    descent of the `f_σ` to `W/K`.
+* **Rank maximality.** It is stated either as "no type-zero action of rank `r+1` exists on `Γ`"
+  (`anisotropy_of_rank_maximal`) or as "no counterexample of rank `r+1`"
+  (`anisotropy_of_maximal_counterexample`). The extra condition `r + 1 ≤ 2c` that L's scope
+  requires is automatic for a counterexample, because `2r ≤ 3c` (`two_mul_rank_le`).
+* **Sign weights.** K12's weighted sign code has the characters `χ` with `w_χ = dim V_χ` as
+  coordinates. I used `w_l = rank (charLattice S l)`, with characters of `F₂^r`. Characters
+  with `L_l = 0` get weight 0 and are dropped. The code is the image of `a ↦ (l·a)_l`, which has
+  `|B|` elements. I proved that the sign weight of `a` equals `c − d_a` (`sign_weight_eq`), so
+  "all sign weights `≡ 0 (mod 8)`" can be stated with either quantity.
+* **Minimal counterexample.** "Charge-minimal" means L holds for every `c' < c`. "Rank-maximal"
+  means no counterexample with the same `c` and larger `r` exists, over **all** Gram matrices
+  of size `c`, as in K12. `exists_minimal_counterexample` builds one with `Nat.find` and
+  `Nat.findGreatest`. `ProjectionFailureClaim` assumes this (stronger) minimality, so it is
+  formally weaker than K12's theorem, which assumes only charge-minimality.
+* **`D`.** `Dlat Γ L = {x : (x, v) ∈ 2ℤ for all v with G v mod 2 ∈ τ(K)}`. This is K12's `D`,
+  with `M = {v : v̄ ∈ K}` written as in K11 under `L/2L ≅ Hom(L, F₂)`.
+* **Character projectors.** `e_χ = 2^{-r} charProj χ`, so "`(e_χ x)² ∈ 2ℤ`" becomes
+  `2^(2r+1) ∣ (charProj χ x)ᵀ G (charProj χ x)`.
+
+### What is not proved, and why
+
+* **The "exact fixed-shift formula"** (each `f_σ` is a quadratic function on `F` with polar
+  form `(π_σ v, π_σ w) mod 2`) is not formalized. It is what turns the type-zero conditions into
+  the degree-`≤ 2` functions that Chevalley–Warning needs. `anisotropy_dimension_bound` takes
+  the quadratic representatives as a hypothesis (`hf`, `hq`, `hl`). The difficulty is that the
+  defect `2(b + Uᵀτ)ᵀ H⁻¹ (b + Uᵀτ) − 2bᵀH⁻¹b (mod 8)` is only well defined after the
+  representative-independence of `typeZero_transfer`, and its quadraticity mod 2 needs
+  integrality of `2H⁻¹` together with the characteristic-vector property. I did not finish this.
+* **Lemma "projected cut" and Theorem "forced failure".** Only the first step (the even
+  overlattice `J`) is proved. The rest needs:
+  * discriminant forms of `J`;
+  * the signature Gauss-sum formula (Gauss sum `= exp(2πi n/8)`);
+  * even unimodular overlattices from maximal singular subspaces;
+  * uniqueness of `E₈`;
+  * K11's transport, strict-slack peeling and all-charge `E₈^{c/8}` theorems.
+
+  None of these is in Mathlib or in this file. Both statements are recorded precisely as the
+  `Prop`s `ProjectedCutClaim` and `ProjectionFailureClaim`. They are definitions, not theorems,
+  and contain no `sorry`.
+* **The `E₈^t` case.** K11's all-charge theorem for `E₈^{c/8}` is **not** formalized. Only the
+  toral `E₈` example (`toral_bound_attained`) is. So the final step of the "forced failure"
+  proof is not available.
+
+### The attempt at `lattice_core_L` by strong induction on `c`
+
+The induction itself is formalized. `exists_minimal_counterexample` turns a failure of L into a
+charge-minimal, rank-maximal counterexample, and `LHoldsAt_of_no_minimal_counterexample` turns
+the absence of one into L for every `c`.
+
+`minimal_counterexample_structure` proves that such a counterexample satisfies all of the
+following:
+1. `dim K < c/2`;
+2. `b ≥ c/8 + 2`;
+3. glue index `> 2`, and non-cyclic glue;
+4. not all half-projectors integral on `M`;
+5. not all bits zero;
+6. if all `c − d_a ≡ 0 (mod 8)` then `|B| < |K|`;
+7. simultaneous anisotropy;
+8. `δ < ⌊7g/4⌋`.
+
+**Where it fails.** These constraints are not contradictory with what is proved: K12 itself says
+the anisotropy bound is "uniform in c" and "does not supply an upper bound for t sharp enough to
+imply five-eighths". Closing the induction would need at least one of:
+* the forced-failure theorem plus a proof that evenness of all character projections is forced
+  (K12 calls this the open point);
+* a bound `b ≤ c/8 + δ` when some half-projector is non-integral (K11's gap).
+
+The minimality in `c` is also not exploited by any proved lemma. The only route to it in K12 is
+the projected-cut lemma, which needs the unformalized discriminant-form theory. So
+**`lattice_core_L` remains `sorry`**. I found no counterexample, and the results above give no
+evidence either way.
+
+### Places where K12 looks wrong or needs care
+
+* **`r + 1 ≤ 2c` at a rank-maximal counterexample.** Statement L assumes `r ≤ 2c`, so
+  "rank-maximal" only makes sense inside that range. This is harmless, because `2r ≤ 3c` always
+  holds (`two_mul_rank_le`: `dim K ≤ c/2` and `b ≤ c`).
+* **Anisotropy needs `τ` invariant under every `S_aᵀ`.** For the toral generator to commute with
+  the lifts, the enlargement needs `S_aᵀ τ ≡ τ (mod 2)` for all `a`. K12's `F = (L/2L)^B` is this
+  condition after the identification `L/2L ≅ L^*/2L^*` by `G`. Under that identification the
+  invariance is for `S_aᵀ`, not `S_a`, which is easy to get wrong when writing coordinates.
+* **The weighted-code branch.** K12's hypothesis "the full phase corrections make every sign
+  weight divisible by eight" is ambiguous. The sign weight itself is `c − d_a`
+  (`sign_weight_eq`), and the phase correction `2bᵀH⁻¹b` is a separate term. The theorem needs
+  `8 ∣ c − d_a`, which with type zero is equivalent to `8 ∣ 2 b_aᵀ H_a⁻¹ b_a`. When all bits
+  vanish this holds and the toral kernel is trivial, so L follows outright
+  (`lattice_core_L_of_zero_bits`).
+* **"The inherited results imply c ≥ 32, δ ≥ 1, d ≥ 6".** Only `δ ≥ 1` (item 1 above) and
+  `b ≥ c/8 + 2` are formalized. `c ≥ 32` and `d ≥ 6` rest on K11 computer campaigns and are not
+  used here.
+
+### Verification of this round
+
+* The whole file compiles on Lean `4.28.0` with Mathlib `8f9d9cf`. The only errors are the 9
+  pre-existing, version-dependent ones before "Round 2 targets". The only `sorry` is still
+  `lattice_core_L`.
+* `#print axioms` was checked on a local copy in which those 9 old proofs are replaced by
+  `sorry` (the copy is not delivered). It shows only `propext`, `Classical.choice`,
+  `Quot.sound` for:
+  * `chevalley_warning_anisotropy`;
+  * `exists_typeZero_extension`, `anisotropy_of_rank_maximal`,
+    `anisotropy_of_maximal_counterexample`, `anisotropy_dimension_bound`;
+  * `K11.fixed_rank_eq`, `K11.sign_weight_eq`;
+  * `K11.projected_even_overlattice`;
+  * `exists_minimal_counterexample`, `LHoldsAt_of_projectionFailure`;
+  * `image_card_le_two_pow`.
+
+  In that copy, the results that go through `weighted_triplyEven` (that is, `master_bound`) or
+  `toral_kernel_card_sq_le` (that is, `dotB_orthogonal_top`) also show `sorryAx`, inherited
+  from the replaced old proofs. Those old proofs are complete in the delivered file. This
+  applies to `weighted_sign_code_bound`, `lattice_core_L_of_weighted_code`,
+  `weighted_code_violation_shape`, `lattice_core_L_of_fixed_corank`,
+  `lattice_core_L_of_zero_bits`, `two_mul_rank_le` and `minimal_counterexample_structure`.
+* There is no `axiom`, `admit`, `opaque`, `implemented_by` or `native_decide`. No existing
+  statement or definition was changed; only the docstring of `lattice_core_L` gained a list of
+  the new cases.
+
+## Local v4.35 verification (2026-10-18, rounds 3–4)
+
+Aristotle built on Lean v4.28. The delivered file was merged three-way with the earlier
+verified v4.35 port. Three version fixes were needed:
+- `Finset.prod_le_prod₀` for the nonnegative-factor product inequality;
+- the canonical local `AddCommGroup (ZMod 2)` in `image_card_pow_le_of_halfProj`;
+- the same local instance in `weighted_sign_code_bound`.
+
+The whole file compiles on Lean v4.35.0-rc3. Its only `sorry` is `lattice_core_L`. Its first
+612 lines and the statement of `lattice_core_L` are byte-identical to the previous port. The 16
+new main results depend only on `propext`, `Classical.choice` and `Quot.sound`.

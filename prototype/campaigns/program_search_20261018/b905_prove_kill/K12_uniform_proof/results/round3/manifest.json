@@ -1,0 +1,19 @@
+{
+  "KILL": false,
+  "c32_closed": false,
+  "completed_exclusions": [
+    "elementary d=6 and c=32: r>=22",
+    "arbitrary d=6 and c=32: r>=23 (with inherited non-elementary b<=7)",
+    "triply-even sign-code branch at c=32: r>=26"
+  ],
+  "conda_environment": "instrMCPdev",
+  "general_induction_closed": false,
+  "input_sha256": {
+    "inputs/K10_REPORT.tex": "853d9447cb17a5612d84f53dbad2c492aa9b146804ab2e6f53b42cc95371971d",
+    "inputs/K11_REPORT.tex": "18ec9c1823199290fd013551d94d6e0fcb1527f350ca4e7bdc919ad6812abce4",
+    "results/e8_diagonal_double.json": "a6d025825539429420f28cacda58559f284c4d22132818e8a418af8911bd8b1f"
+  },
+  "producer_sha256": "3b460d4674e48af1a5dfe93615e9e903e379c29553fdc7a5ef47efc7325cd66d",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "verifier_sha256": "1d47bdfbf7b23ae4c60fd76b2497ed80f5fcc04a16d328b34186d6d7d5aee542"
+}

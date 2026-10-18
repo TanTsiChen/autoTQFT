@@ -1,0 +1,59 @@
+{
+  "status": "PASS",
+  "final_message_characters": 1272,
+  "status_line": "STATUS: OPEN c=32 rank 21, non-elementary d=6 rank 22, and higher glue remain unresolved.",
+  "pdf_pages": 24,
+  "lean_core_no_sorryAx": true,
+  "lean_scope": "unchanged earlier partial core; new mathematical arguments are not claimed Lean-formalized",
+  "input_hashes_unchanged": true,
+  "mathematical_status": "OPEN",
+  "unrestricted_theorem_proved": false,
+  "counterexample_found": false,
+  "continuation_verification": "PASS",
+  "rational_full_character_LP_optima": {
+    "16": "unbounded",
+    "24": "unbounded",
+    "32": "unbounded",
+    "40": "unbounded"
+  },
+  "unrestricted_modular_IP_intervals": {
+    "16": [
+      10,
+      13
+    ],
+    "24": [
+      15,
+      21
+    ],
+    "32": [
+      20,
+      29
+    ],
+    "40": [
+      25,
+      37
+    ]
+  },
+  "joint_half_weight_gap_bounds": [
+    5,
+    13,
+    22,
+    29
+  ],
+  "search_scope_note": "unfinished searches and floating-point infeasibility screens are not treated as exact exclusions",
+  "final_tex_sha256": "45b6abb5107f86cac8cb24d175c964551dd40f7f55b1a7e38f4f00b88c3ecb0e",
+  "final_pdf_sha256": "8a7e8ece0c4e9d9e0f24e92f1b1955df81fde72cebc82a3f93b0d927cf917725",
+  "round3_verification": "PASS",
+  "round3_completed_exclusions": [
+    "elementary d=6 and c=32: r>=22",
+    "arbitrary d=6 and c=32: r>=23 (with inherited non-elementary b<=7)",
+    "triply-even sign-code branch at c=32: r>=26"
+  ],
+  "round3_unresolved": [
+    "c=32 rank 21",
+    "c=32 non-elementary d=6 rank 22",
+    "c=32 higher glue",
+    "general-charge induction"
+  ],
+  "all_pdf_pages_visually_inspected": true
+}

@@ -1,0 +1,20 @@
+{
+  "scope": "Unfinished experiments have no mathematical conclusion. Only completed exact certificates are used in K12_REPORT.tex.",
+  "solver_timeout_note": "Z3 and HiGHS limits apply after model construction; HNF calls do not have an internal time limit.",
+  "unfinished_experiments": [
+    {
+      "experiment": "Singer integer-kernel HNF at r=11",
+      "outcome": "No result retained; an interrupt was requested. The report uses exact completed r<=10 gcds and verified rank-eleven residue witnesses instead."
+    },
+    {
+      "experiment": "Large product-orthogonal HNF at c=40, blocks 5,5,5,5,6",
+      "outcome": "No result retained; not used in any reported bound."
+    },
+    {
+      "experiment": "Large c24/c32 generic SMT model construction",
+      "outcome": "No completed certificate used. Smaller exact exclusions at all four charges were independently verified."
+    }
+  ],
+  "reported_unrestricted_integer_optimum": "unresolved",
+  "KILL": false
+}

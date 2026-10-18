@@ -1,0 +1,35 @@
+{
+  "actual_cyclic_swap_saturated_fixed_and_negative_kernels": true,
+  "c32_closed": false,
+  "certificate_sha256": {
+    "elementary_six.json": "618e20ba619566a2db4ec8f190037a7f741f5d10dec6ed110b0d80d52a6a347c",
+    "half_weight.json": "40e5892e06e13447d4129c972794bec5d32473ad855db0bf80abf57eae8c0426",
+    "manifest.json": "05941f5978687ea6c5e22806d947fd48f0a1b8dc0417068da460e2d04b6c0d27",
+    "quadratic_saturation.json": "a1d45604bf415211eda3687f387c8f569016d5f8b066a1fc6bd67304a3aecbfd",
+    "weighted_rank_ledger.json": "7d3d446da7409c4485263814ac49b38bf541d099126c4e7c81ef8f34d4c5f3c4"
+  },
+  "conda_environment": "instrMCPdev",
+  "cubic_span_bounds_b_0_through_8": [
+    1,
+    2,
+    4,
+    7,
+    11,
+    16,
+    22,
+    29,
+    37
+  ],
+  "exact_shift_alternatives": 9,
+  "fixed_glue_profiles": 2,
+  "projected_evenness_counterimplication_norm": 1,
+  "quadratic_saturation_N_t_ell": [
+    3,
+    3,
+    3
+  ],
+  "residual_isotropic_spaces": 3,
+  "status": "PASS",
+  "tex_sha256": "45b6abb5107f86cac8cb24d175c964551dd40f7f55b1a7e38f4f00b88c3ecb0e",
+  "weighted_branch_count_points": 15
+}

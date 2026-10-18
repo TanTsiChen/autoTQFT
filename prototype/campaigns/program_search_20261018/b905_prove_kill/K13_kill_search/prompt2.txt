@@ -1,0 +1,12 @@
+CONTINUATION. Read K13_REPORT.tex, final_message.md, USAGE.txt and results/.
+
+1. RESOLVE THE 112 UNRESOLVED c = 32 code-lattice/neighbour image trials completely. For each, solve the full phase system, or find a realization with r ≥ 21 (a KILL; verify every involution by two independent methods). Report each one as excluded (with certificate) or killed.
+2. Extend to c = 48, where 5c/8 = 30. Candidates:
+   - extremal even unimodular lattices P48p/q/n and lattices with large 2-groups;
+   - Construction A from triply-even/doubly-even codes of length 48;
+   - D4^12 and A1^48 glue built from strongly regular graphs or designs (generalize your Petersen-glue D4^10);
+   - non-lattice V♮ ⊗ V_{E8^3} variants and the V♮ ⊗ V♮ swap orbifolds.
+   Solve the phase systems; look for rank ≥ 31.
+3. Explain WHY the Petersen-glue D4^10 attains exactly 25. Is there a family of graph glues D4^n with rank = 5n/2 + (graph-dependent excess)? Search graph glues on 10–16 vertices for strict excess.
+
+Keep the status-line convention in final_message.md ("STATUS: KILLED" or "STATUS: NOT-KILLED best=<c:r list>; unresolved=<count>"). Write it early and update it.

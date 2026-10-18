@@ -1,0 +1,11 @@
+Petersen no fixed-point-free involution in the complete graph automorphism enumeration
+icosahedral 1 r <= 25 phase consistent True
+icosahedral 2 r <= 25 phase consistent True
+Heawood 1 r <= 29 phase consistent True
+Heawood 2 r <= 29 phase consistent True
+Clebsch 1 r <= 33 phase consistent True
+Clebsch 2 r <= 33 phase consistent True
+rook_complement 1 r <= 33 phase consistent True
+rook_complement 2 r <= 33 phase consistent True
+Mobius_Kantor 1 r <= 33 phase consistent True
+Mobius_Kantor 2 r <= 33 phase consistent True

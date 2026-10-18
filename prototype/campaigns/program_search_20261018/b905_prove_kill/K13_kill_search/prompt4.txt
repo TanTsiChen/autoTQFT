@@ -1,0 +1,8 @@
+CONTINUATION, round 4. Read K13_REPORT.tex, final_message.md and TODO.md.
+
+The swap family is excluded. The mixed family, orbifold variants of V♮ ⊗ V_{E8^3} at c = 48, has fifteen of its 23 involution classes unresolved. You also found an orbifold that increases rank 28 → 30 when one factor is fixed. That is the mechanism a KILL needs.
+
+1. Settle all fifteen remaining involution classes. For each, compute the orbifold W_g, the 2-local structure of Aut(W_g) as far as needed (weight-1 Lie algebra and its level, the inner group, and the outer part from the quantum involution and the centralizer), and the maximal anomaly-free elementary 2-rank. Exclude it with a complete argument, or exhibit rank ≥ 31 (a KILL, verified by two independent methods).
+2. Push the 28 → 30 increase mechanism as hard as possible. Iterate orbifolds, combine with other fixed factors (V♮ ⊗ V_{D16+}, V♮ ⊗ V_{E8} ⊗ V_{BW32}, products of Schellekens VOAs with large inner 2-groups), and look for any configuration in which the increase exceeds what the product already had at 5c/8. Characterize exactly when an orbifold by z commuting with E increases the anomaly-free rank, and by how much at most. A general bound "increase ≤ ..." would be a strong proof ingredient. Prove it if true.
+
+Keep the status-line convention in final_message.md.

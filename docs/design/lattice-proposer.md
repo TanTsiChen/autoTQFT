@@ -65,6 +65,9 @@ an operational diagnostic in the host log; it does not negate scientific data.
 An explicit interruption still prevents automatic dispatch of another role,
 even when `delivery_available` is true. Explicit later reentry may select that
 original product without replaying the old interruption or recomputing it.
+Receive replacement check selections before invoking lattice feedback, so an
+interrupted consumer cannot revive a superseded failure. This reception does
+not supply the missing decision or authorize another role after interruption.
 Missing or changed evidence never becomes accepted because the process exited
 successfully. Host outcomes propagate through batch callers and CLI exit status.
 
@@ -955,10 +958,28 @@ bytes and declares `expected_status`; `diagnostic` reports an investigation of
 its own explicit input. Controls/diagnostics name `subject_resource` in a draft;
 the writer binds and retains those bytes. Status reports that row's observed
 claim outcome. An expected failed mutation is distinct from a failed claim
-about the submitted model. Only failed definition/source `subject_claim` rows
-request model repair. Historical unlabelled rows remain readable and keep the
+about the submitted model. Failed definition/source `subject_claim` rows
+request correction of their actual subject, which can include a derivation
+without requiring changed Hamiltonian bytes. Historical unlabelled rows remain readable and keep the
 prior conservative failure routing; their meaning is never inferred from prose.
 Exploratory numerical eligibility establishes no qualified source conformance.
+
+When such failures remain on a selected study, the existing bounded research
+loop returns them to the lattice proposer as correction feedback. It does not
+launch numerics or treat a correction note as checked evidence. An explicitly
+selected check of the same model/source receives the prior failures, their
+evidence and a `repair-questions.json` mapping from response IDs to original
+report bindings and row IDs. Each response concerns the current correction,
+not the truth of the original failed statement. Explicit `subject_claim`
+responses for every mapped item can replace those active reports: `passed`
+resolves that scoped correction question; `failed` keeps it active without
+duplicating the original failure. Omission, an unrelated pass or a nonresult
+leaves the original failure active. New failures remain active. Original reports stay immutable historical context,
+including in cold continuation; corrected physical candidates need fresh checks.
+The existing research allocation bounds corrective turns. Exhaustion retains
+the outstanding questions and does not refute the model or require another
+controller. This changes check-feedback consumption, not the lattice contract,
+numerical policy or the scientific authority of generated checks.
 
 The generated checker and report remain unqualified until their actual claims
 and methods receive separate scientific qualification. A fresh context is
@@ -1262,9 +1283,16 @@ exposes it as `--literature-access`; omission preserves the historical enabled
 behavior. `describe` reports the frozen choice. Disabled `search` and `fetch`
 retain an unavailable request without reaching retrieval or pacing; drafts
 cannot change it. Confined diagnostics and supplied-resource reading keep their
-existing boundaries. Independent proposal-check feedback and later comparison
-feedback preserve the policy. Construction reuse obeys the destination task's
-policy while retaining the historical policy as source context. This permission
+existing boundaries. Check, correction and numerical/comparison feedback preserve
+the current task's permission and soft research preference. The candidate's
+creation-time settings remain historical references when a current task is
+selected; they cannot restore an old permission or preference. Absence in that
+current task means its documented defaults (enabled literature, neutral
+preference), not inheritance from the candidate. A standalone candidate reuse
+without a separately selected task inherits its original settings. Construction
+reuse likewise obeys the destination task's settings. These settings travel
+separately from blind numerical inputs and are bound for feedback recovery.
+This permission
 does not certify source independence, remove imported literature, select a
 model family or enter the physical/numerical contract.
 

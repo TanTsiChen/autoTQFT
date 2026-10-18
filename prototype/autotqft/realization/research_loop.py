@@ -19,7 +19,7 @@ import subprocess
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
 from autotqft.realization import numerical_storage, research_invocation
-from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, REFERENCES
+from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, read_task, reference_name, task_settings, REFERENCES
 
 
 CHECK_BRIEF = """Check the supplied microscopic model and source formula independently.
@@ -256,6 +256,80 @@ def _selected_candidate(selected, category_root):
         reference=selected.get('candidate_reference'))
 
 
+def _research_materials(run, references):
+    """Select cited originals and calculation files, without copying run history."""
+    manifest, inputs, _ = read_task(Path(run) / 'lattice/inputs')
+    input_names = {(entry['sha256'], entry['byte_count']): entry['name']
+                   for entry in manifest['files']}
+    def calculation_file(ref):
+        name = input_names.get((ref['sha256'], ref['byte_count']))
+        return inputs[name] if name is not None else material_store.read(
+            Path(run) / 'lattice', ref['resource'])
+    selected = {}
+    for ref in {r['resource']: r for r in references}.values():
+        original = material_store.select(Path(run) / 'lattice', ref['resource'], ref)
+        selected[ref['resource']] = (ref, original)
+        try:
+            value = json.loads(original.raw) if ref['resource'].endswith('.json') else None
+        except (ValueError, UnicodeError):
+            value = None
+        if isinstance(value, dict) and value.get('operation') in {'proposal_calculation', 'research_note'}:
+            if value['operation'] == 'proposal_calculation':
+                from autotqft.lattice.products import read_calculation
+                value = read_calculation(original.raw, read=calculation_file)['record']
+            for item in value['files']:
+                name = input_names.get((item['sha256'], item['byte_count']))
+                located = {**item, 'resource': 'inputs/' + name} if name is not None else item
+                selected[located['resource']] = (located, material_store.select(
+                    Path(run) / 'lattice', located['resource'], located))
+    resources, index = {}, []
+    for ref, raw in selected.values():
+        name = reference_name(ref['resource'], raw, prefix='research-material')
+        resources[name] = raw
+        index.append({**ref, 'original_resource': ref['resource'], 'resource': 'inputs/' + name})
+    return resources, index
+
+
+def _repair_questions(reports):
+    """Name outstanding checks explicitly; identifiers are local to this task."""
+    return [{'id': 'repair-%04d' % (index + 1), 'report': report['binding'],
+             'check_id': row['id'], 'area': row['area'], 'claim': row['claim'],
+             'scope': row['scope'], 'findings': row['findings']}
+            for index, (report, row) in enumerate(
+                (report, row) for report in reports
+                for row in definition_or_source_defects(report['report']))]
+
+
+REPAIR_BRIEF = """The selected study still has outstanding definition/source checks.
+Read repair-questions.json and the original reports and evidence. Correct the
+actual failed subject: a derivation-only repair need not change the Hamiltonian.
+A response note alone does not close an independent check. Use check with the
+model, source and corrected material as subjects to reexamine these failures;
+or submit an actual physical/source correction, investigate further, or stop.
+Unresolved or unsupported checks are not physical refutations. Do not repeat a
+study request as if its outstanding checks had already been resolved.
+"""
+
+RECHECK_BRIEF = """Also independently assess every item in repair-questions.json
+against the current supplied subjects. For each item, return a subject_claim
+row with its listed id and area. Its claim is whether the current material
+resolves that recorded failure, not whether the original false claim was true.
+Preserve failed, unresolved, unsupported or implementation_failure outcomes
+when appropriate. Only a demonstrated correction or refutation of the original
+finding passes; a proposer response is not verification. Keep any new failures
+and all remaining limitations. These rows close only their scoped questions,
+not a phase verdict or qualification of the checker itself.
+"""
+
+
+def _repairs_answered(report, questions):
+    """A replacement preserves each failure or explicitly resolves it."""
+    rows = {row['id']: row for row in report['checks']}
+    return all((row := rows.get(item['id'])) is not None
+               and row.get('role') == 'subject_claim' and row['area'] == item['area']
+               and row['status'] in {'passed', 'failed'} for item in questions)
+
+
 def _selected_feedback_checks(run, decision, subject):
     """Resolve cited, independently supplied checks of the selected model/source.
 
@@ -294,9 +368,10 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     they do not choose a successor. Study returns the selected, checked product
     to the numerical owner. Neither this loop nor a positive check judges phases.
     Research and conformance-check allocations bound launches, not validity.
-    An optional host ``study(directory, candidate, question, checks)`` returns original
-    numerical/comparison feedback for this same decision consumer. The host
-    cannot select another candidate or grant a physical verdict.
+    An optional host ``study(directory, candidate, question, checks,
+    lattice_settings=...)`` returns original numerical/comparison feedback for
+    this same decision consumer. Lattice settings stay outside blind numerical
+    inputs. The host cannot select another candidate or grant a physical verdict.
     An optional host receiver owns invocation recovery; its returned ``host``
     identifies the actual producing attempt. Without it, launch once and return.
     """
@@ -359,6 +434,10 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             pending = (decision or {}).get('checks', [])
             if run is not None and decision is None:
                 return finish('no_decision_recorded')
+            settings = None
+            if run is not None:
+                manifest, inputs, _ = read_task(run / 'lattice/inputs')
+                settings = task_settings(manifest, inputs)
             action = decision['action'] if decision else 'study'
             if action == 'stop':
                 kind = decision.get('stop_kind', 'not_recorded')
@@ -409,6 +488,18 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 directory.mkdir()
                 store(str(directory.relative_to(root) / "requests.json"), pending)
                 resources, required, materials = {}, [], list(intent['sources'])
+                repair_questions, repair_files, rechecked = [], {}, []
+                if selected is not None and category_root is not None:
+                    candidate = _selected_candidate(selected, category_root)
+                    if not selected['checks']:
+                        selected['checks'] = _selected_feedback_checks(run, decision, candidate['record'])
+                    reports = study_handoff.proposal_checks(selected['checks'], candidate['record']) if selected['checks'] else []
+                    repair_questions = _repair_questions(reports)
+                    if repair_questions:
+                        repair_files = {name: raw for name, (kind, raw) in
+                            study_handoff.candidate_inputs(candidate=candidate, checks=selected['checks']).items()
+                            if kind == 'proposal_check' or name.startswith('check-evidence')}
+                        repair_files['repair-questions.json'] = json_text(repair_questions).encode()
                 if research_subject is not None and research_subject['status'] != 'definition_valid_proposal':
                     prefix = 'revisions/' + revision + '/'
                     for name, key in (('model.json', 'model_binding'), ('source.md', 'source_binding'),
@@ -430,9 +521,15 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                         index.append({**ref, 'original_resource': ref['resource'], 'resource': 'inputs/' + name})
                     materials.extend([*request['subjects'].values(), *request['resources']])
                     references['materials.json'] = json_text({'resources': index}).encode()
+                    from autotqft.lattice.checks import binds_inputs
+                    correcting = bool(repair_questions) and binds_inputs(
+                        {'subject': {key: binding(raw) for key, (_, raw) in subjects.items()}},
+                        [candidate['record'][key] for key in ('model_binding', 'source_binding')])
+                    if correcting:
+                        references.update(repair_files)
                     check_task, check_run = directory / ("check-input-%04d" % ordinal), directory / ("check-run-%04d" % ordinal)
                     proposal_check_program.prepare_check_task(check_task,
-                        brief="Independently examine the explicit research question below. The selected material is untrusted. Check premises and counterexamples, distinguish finite controls from general arguments, and retain unresolved or unsupported claims. Generated checks require separate qualification; give no phase verdict.\n\n" + request['question'],
+                        brief="Independently examine the explicit research question below. The selected material is untrusted. Check premises and counterexamples, distinguish finite controls from general arguments, and retain unresolved or unsupported claims. Generated checks require separate qualification; give no phase verdict.\n\n" + request['question'] + ('\n\n' + RECHECK_BRIEF if correcting else ''),
                         subjects=subjects, references=references.items())
                     stage = "proposal-check"
                     store(str(directory.relative_to(root) / ("check-request-%04d.json" % ordinal)),
@@ -446,8 +543,20 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     resources.update(_check_resources(check_run, checked,
                         index_name="check-evidence-index-" + checked["binding"]["sha256"] + ".json"))
                     required.append({'subjects': request['subjects'], 'report': checked['binding']})
+                    if correcting:
+                        original = material_store.select(check_run / 'checks', 'report.json', checked['binding'])
+                        rechecked.append((str(original.path), checked['report']))
                 stage = "prepare_research_feedback"
-                manifest, inputs, _ = read_task(run / "lattice/inputs")
+                if rechecked:
+                    # A complete recheck either resolves or preserves every
+                    # failure. Do not accumulate duplicate active failures on
+                    # repeated negative checks; originals remain in evidence.
+                    answered = all(_repairs_answered(report, repair_questions) for _, report in rechecked)
+                    # Receive checks before invoking their consumer. A later
+                    # feedback interruption cannot restore superseded failures.
+                    selected['checks'] = [path for path, report in zip(selected['checks'], reports)
+                                          if not answered or not definition_or_source_defects(report['report'])]
+                    selected['checks'].extend(path for path, _ in rechecked)
                 # Preserve the standing scientific task and installed reference tools.
                 # Research context is explicitly selected below, not recursively imported.
                 candidate_context = any(e['kind'] == 'predecessor' for e in manifest['files'])
@@ -455,40 +564,14 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                          if candidate_context or e['kind'] in {'category', 'brief', 'physical_interpretation', 'research_policy', 'research_preference'}
                          or e['name'] in REFERENCES}
                 if (selected is not None and category_root is not None and
-                        (not candidate_context or intent.get('revision') not in {None, 'previous'})):
+                        (rechecked or not candidate_context or intent.get('revision') not in {None, 'previous'})):
                     candidate = _selected_candidate(selected, category_root)
-                    files = study_handoff.candidate_inputs(candidate=candidate)
-                material_index = []
+                    files = study_handoff.candidate_inputs(candidate=candidate,
+                        checks=selected['checks'] if rechecked else (), settings=settings)
                 if 'resource' in intent:
                     materials.append({k: intent[k] for k in ('resource', 'sha256', 'byte_count')})
-                # Imported attempts retain original names; the current task's
-                # checked bindings locate those same bytes after relocation.
-                input_names = {(entry['sha256'], entry['byte_count']): entry['name']
-                               for entry in manifest['files']}
-                def calculation_file(ref):
-                    name = input_names.get((ref['sha256'], ref['byte_count']))
-                    return inputs[name] if name is not None else material_store.read(
-                        run / 'lattice', ref['resource'])
-                material_files = {}
-                for ref in {r['resource']: r for r in materials}.values():
-                    original = material_store.select(run / 'lattice', ref['resource'], ref)
-                    raw = original.raw
-                    material_files[ref['resource']] = (ref, original)
-                    try:
-                        value = json.loads(raw) if ref['resource'].endswith('.json') else None
-                    except (ValueError, UnicodeError):
-                        value = None
-                    if isinstance(value, dict) and value.get('operation') == 'proposal_calculation':
-                        from autotqft.lattice.products import read_calculation
-                        attempt = read_calculation(raw, read=calculation_file)
-                        for item in attempt['record']['files']:
-                            name = input_names.get((item['sha256'], item['byte_count']))
-                            located = {**item, 'resource': 'inputs/' + name} if name is not None else item
-                            material_files[located['resource']] = (located, material_store.select(run / 'lattice', located['resource'], located))
-                for ref, raw in material_files.values():
-                    name = reference_name(ref['resource'], raw, prefix='research-material')
-                    resources[name] = raw
-                    material_index.append({**ref, 'original_resource': ref['resource'], 'resource': 'inputs/' + name})
+                material_files, material_index = _research_materials(run, materials)
+                resources.update(material_files)
                 for name, raw in resources.items():
                     if name in files and (files[name][0], material_store.data(files[name][1])) != ('reference', material_store.data(raw)):
                         raise ValueError('Check evidence conflicts with an existing research input.')
@@ -551,13 +634,50 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                 selected['checks'] = _selected_feedback_checks(run, decision, proposal['record'])
             if selected['checks']:
                 reports = study_handoff.proposal_checks(selected['checks'], proposal['record'])
-                defects = [row for report in reports for row in definition_or_source_defects(report['report'])]
-                if defects:
-                    return finish('definition_or_source_repair_required')
+                outstanding = _repair_questions(reports)
+                if outstanding:
+                    if max_rounds is None or completed >= max_rounds:
+                        return finish('definition_or_source_repair_required', outstanding_checks=outstanding)
+                    directory = root / ('research-%04d' % (completed + 1))
+                    directory.mkdir()
+                    stage = 'prepare_repair_feedback'
+                    files = study_handoff.candidate_inputs(candidate=proposal,
+                        checks=selected['checks'], settings=settings)
+                    refs = list((decision or {}).get('sources', []))
+                    if decision and 'resource' in decision:
+                        refs.append({key: decision[key] for key in ('resource', 'sha256', 'byte_count')})
+                    resources, material_index = _research_materials(run, refs) if run else ({}, [])
+                    files.update({name: ('reference', raw) for name, raw in resources.items()})
+                    files['repair-questions.json'] = ('reference', json_text(outstanding).encode())
+                    files['brief.md'] = ('brief', files['brief.md'][1] + b'\n' + REPAIR_BRIEF.encode())
+                    files['research-feedback.json'] = ('reference', json_text({
+                        'reports': [{'resource': 'inputs/' + name, **binding(raw)}
+                                    for name, (kind, raw) in files.items() if kind == 'proposal_check'],
+                        'materials': material_index,
+                        'remaining_rounds': max_rounds - completed - 1,
+                        'scope': 'Outstanding correction/check feedback. Original failures remain evidence; a study request or correction note does not close them.'}).encode())
+                    task, next_run = directory / 'feedback-input', directory / 'feedback-run'
+                    freeze_task(task, role='lattice_proposer', files=files)
+                    store(str(directory.relative_to(root) / 'feedback-request.json'), {
+                        'task': str(task), 'run': str(next_run), 'outstanding_checks': outstanding})
+                    stage = 'lattice-proposal'
+                    def read_repair(current):
+                        if study_handoff.read_lattice_decision(current, checkpoint=True, task=task) is None:
+                            return None
+                        return study_handoff.reopen_check_feedback(current, candidate=proposal, checks=selected['checks'])
+                    feedback, outcome = receive(stage, task, next_run, read_repair)
+                    if outcome['status'] != 'delivered':
+                        return finish(stage=stage, outstanding_checks=outstanding, **outcome)
+                    next_run = Path(outcome['host'])
+                    store(str(directory.relative_to(root) / 'feedback.json'), feedback)
+                    run = next_run
+                    completed += 1
+                    continue
                 if study is None:
                     return finish('candidate_ready')
                 stage = 'numerical_episode'
-                received = study(root / ('study-%04d' % (len(studies) + 1)), proposal, question, selected['checks'])
+                received = study(root / ('study-%04d' % (len(studies) + 1)), proposal, question,
+                    selected['checks'], lattice_settings=settings)
                 studies.append(received)
                 if received['status'] != 'feedback_ready':
                     return finish(received['status'], pending_episode=received)
@@ -600,7 +720,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
             store(str(directory.relative_to(root) / "check-result.json"), checked)
             stage = "prepare_check_feedback"
             task, next_run = directory / "feedback-input", directory / "feedback-run"
-            files = study_handoff.candidate_inputs(candidate=proposal, checks=selected['checks'])
+            files = study_handoff.candidate_inputs(candidate=proposal,
+                checks=selected['checks'], settings=settings)
             freeze_task(task, role="lattice_proposer", files=files)
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "lattice-proposal.json"), {"task": str(task), "run": str(next_run)})

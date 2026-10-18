@@ -56,7 +56,12 @@ class Requirements(unittest.TestCase):
                             planned = r.local_variance_requirements(state,model.H_MPO,terms)
                         json.dumps(planned,allow_nan=False)
                         native_insert = mps_moments._insert
-                        cached = []
+                        native_contraction = npc.tensordot
+                        cached, contractions = [], []
+                        def contract(a,b,*args,**kwargs):
+                            result = native_contraction(a,b,*args,**kwargs)
+                            contractions.append(sum(payload(v) for v in (a,b,result)))
+                            return result
                         def inspect(environment,factors):
                             value = native_insert(environment,factors)
                             tensors = {id(v):v for v in [*environment.cache.values(),
@@ -65,12 +70,14 @@ class Requirements(unittest.TestCase):
                             return value
                         tracemalloc.start()
                         try:
-                            with patch.object(mps_moments,'_insert',inspect):
+                            with (patch.object(mps_moments,'_insert',inspect),
+                                  patch.object(npc,'tensordot',contract)):
                                 result = mps_moments.variance(state,model.H_MPO,terms)
                             peak = tracemalloc.get_traced_memory()[1]
                         finally:
                             tracemalloc.stop()
                         self.assertLessEqual(max(cached),planned['environment_bytes'])
+                        self.assertLessEqual(max(contractions),max(planned['stage_workspace_bytes'].values()))
                         self.assertLessEqual(peak,planned['estimated_peak_bytes']-planned['resident_bytes'])
                         native_value = model.H_MPO.variance(state)
                         self.assertLess(abs(result['variance']-native_value),2e-11)

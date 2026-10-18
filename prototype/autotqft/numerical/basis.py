@@ -7,12 +7,24 @@ Equal bases permit contractions, not an assertion that two states are equal.
 
 from dataclasses import dataclass
 import math
+import operator
 from itertools import combinations
 
 import numpy as np
 
 from autotqft.numerical.precision import double_array
 from autotqft.numerical import product_indices
+
+
+def _factor_indices(values):
+    """Exact integer scalars, preserving order; physical validity stays with the caller."""
+    values = tuple(values)
+    if any(isinstance(value, (bool, np.bool_)) for value in values):
+        raise ValueError('Use integer physical factor indices, not booleans.')
+    try:
+        return tuple(map(operator.index, values))
+    except TypeError as error:
+        raise ValueError('Use exact integer physical factor indices.') from error
 
 
 def charge_parity_weights(tables, moduli, parities):
@@ -108,9 +120,9 @@ class ProductBasis:
 
     def partition(self, region):
         """A physical set; each side preserves the original chain order."""
-        region = tuple(region)
+        region = _factor_indices(region)
         if (not region or len(region) >= len(self.factors)
-                or any(type(i) is not int or not 0 <= i < len(self.factors) for i in region)
+                or any(not 0 <= i < len(self.factors) for i in region)
                 or len(set(region)) != len(region)):
             raise ValueError('Select a nonempty proper region of distinct physical factor indices.')
         selected = set(region)
@@ -136,7 +148,8 @@ def reorder_factors(states, dimensions, parities, order):
     """
     states = double_array(states, 'Ordered physical states')
     count = len(dimensions)
-    if (any(type(i) is not int for i in order) or sorted(order) != list(range(count)) or
+    order = _factor_indices(order)
+    if (sorted(order) != list(range(count)) or
             states.ndim != 2 or states.shape[0] != math.prod(dimensions) or
             len(parities) != count or
             any(len(p) != d or any(v not in (-1, 1) for v in p) for d, p in zip(dimensions, parities))):

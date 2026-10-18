@@ -179,7 +179,9 @@ class EntropySubtraction(unittest.TestCase):
             retained, coordinates, support = vectors.load(root/'ray.npz')
             state, mb = mps.load(root/'ray.h5')
             for construction in ('kitaev_preskill', 'levin_wen'):
-                options = dict(regions=[[2, 0], [1], [4]], construction=construction)
+                options = dict(regions=[np.array([2, 0], dtype=np.int64),
+                                        np.array([1], dtype=np.uint64), [np.int32(4)]],
+                               construction=construction)
                 reference = entropy_subtraction(lambda r: independent_schmidt(column, basis, r), **options)
                 dense = entropy_subtraction(lambda r: vectors.entropy(retained, coordinates,
                     indices=support, region=r)['states'][0]['entropy_nats'], **options)
@@ -270,7 +272,9 @@ class EntropySubtraction(unittest.TestCase):
         self.assertAlmostEqual(value['gamma_finite_nats'], reference['gamma_finite_nats'], places=10)
 
     def test_bad_sets_are_rejected_before_measurement_and_errors_propagate(self):
-        for regions in ([[0], [0, 1], [2]], [[0, 0], [1], [2]], [[-1], [0], [1]], [[], [0], [1]]):
+        for regions in ([[0], [0, 1], [2]], [[0, 0], [1], [2]], [[-1], [0], [1]],
+                        [[], [0], [1]], [[False], [1], [2]], [[np.bool_(False)], [1], [2]],
+                        [[0.], [1], [2]], [['0'], [1], [2]]):
             entropy = Mock(return_value=0.)
             with self.subTest(regions=regions), self.assertRaises(ValueError):
                 entropy_subtraction(entropy, regions=regions)

@@ -204,6 +204,22 @@ answer nor a developer-supplied method recipe may substitute for testing the
 agent's judgment; targeted diagnostic instructions qualify only their stated
 scope. Long E2E runs do not suspend focused development.
 
+Cases expose general research limitations; they are not implementation keys.
+Repair the responsible mathematical, numerical, interface or research-decision
+capability. Do not add benchmark-name branches or case-specific solver/parameter
+recipes to common tools or role instructions. Keep benchmark answers, expected
+ranks/phases and other answer-bearing hints outside target-blind research
+context. Independent diagnostic references remain evaluator-owned. Legitimate
+role inputs retain their existing boundaries: the lattice proposer receives
+its category target, numerical research receives the physical model and
+conditions, and target comparison separately receives the theory predictions.
+The agent may infer structure and choose
+case-specific experiments from the supplied physical input and its own
+evidence. Such autonomous research is distinct from a developer programming
+the desired benchmark trajectory. Qualify a claimed reusable improvement on
+the original failure and an appropriate distinct control; passing the fixed
+catalog does not establish unrestricted generality.
+
 The existing checkpoint needs only the selected outcome, choice over the
 alternative, ending/reconsideration condition and next decision. Do not add a
 scoring system, template file or duplicated task registry. At the boundary,

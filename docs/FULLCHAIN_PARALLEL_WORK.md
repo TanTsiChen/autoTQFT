@@ -223,6 +223,12 @@ scope.
 
 ### Real E2E acceptance of numerical scientific deliveries
 
+The [full E2E release scope](ROADMAP.md#first-release-benchmark-and-publication-boundary)
+covers all models in testsets 1 and 2. A focused delivery receives only its
+demonstrated scope; neither session can replace full acceptance with a mature
+subset or model-specific repair instructions. Use the same general tools and
+role, keeping evaluator answers outside the numerical agent's context.
+
 Every delivery affecting the numerical scientific core requires real-agent E2E
 evidence for acceptance, including incremental changes to solvers, state or
 measurement semantics, convergence assessment and scientific interpretation.

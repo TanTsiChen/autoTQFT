@@ -127,6 +127,12 @@ Reusing a physical input does not disclose a target TQFT or a successful
 size/geometry/bond recipe.
 
 The [roadmap](../../../docs/ROADMAP.md) owns the scientific release scope.
+Full E2E acceptance covers every model in testsets 1 and 2 under the
+[release boundary](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
+Selected cases can qualify a focused repair but cannot stand for that complete
+scope. Repairs develop general capabilities; benchmark-specific hints and
+implementation recipes remain prohibited by the
+[shared validation rule](../../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
 Review actual state accuracy, low-energy coverage, geometry and gap reasoning,
 degeneracy origin, applicable TEE/MES/S/T, useful finite judgment and stopping.
 Literature expectations are references, not values to fit. Opposing controls

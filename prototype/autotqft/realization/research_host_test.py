@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -1041,9 +1040,11 @@ os._exit(19)
         original = {p: p.read_bytes() for p in first.rglob('*') if p.is_file()}
         selected = {'candidate_root': str(first/'candidate'), 'revision': 'r0001',
                     'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+        # Research workspaces may exceed the Unix socket address-length limit.
+        workspace = self.root/('long-workspace-' + 'x' * 108)
         for mode in ('connection_refused', 'command_failed', 'reply_lost'):
             with self.subTest(mode=mode):
-                destination = self.root/mode
+                destination = workspace/mode
                 prepared, attempts = [], []
                 def study(root, candidate, question, checks, *, lattice_settings):
                     prepared.append(self.host.prepare(root, candidate, question, self.category,
@@ -1052,13 +1053,11 @@ os._exit(19)
                     attempts.append(1)
                     if mode == 'connection_refused':
                         # A real refused local connection, independent of network/firewall policy.
-                        with socket.socket(socket.AF_UNIX) as endpoint:
-                            address = self.root/(mode+'.sock')
-                            endpoint.bind(str(address))
-                            command = [sys.executable, '-c',
-                                'import socket,sys;socket.socket(socket.AF_UNIX).connect(sys.argv[1])',
-                                str(address)]
-                            subprocess.run(command, capture_output=True, check=True)
+                        command = [sys.executable, '-c',
+                            'import socket;endpoint=socket.socket(socket.AF_UNIX);'
+                            'endpoint.bind("refused.sock");'
+                            'socket.socket(socket.AF_UNIX).connect("refused.sock")']
+                        subprocess.run(command, cwd=root, capture_output=True, check=True)
                     elif mode == 'command_failed':
                         subprocess.run([sys.executable, '-c',
                             "import sys;sys.stderr.write('preparation destination is read-only');sys.exit(17)"],

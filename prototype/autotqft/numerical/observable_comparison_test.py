@@ -57,7 +57,8 @@ def measured_case(shape):
     states = [as_mps(full[:, j], native.H_MPO.sites) for j in range(2)]
     # Same operators at two translated positions; extra density probes are
     # absent from this Hamiltonian. IDs intentionally carry no physics.
-    originals = [t for t in model.terms if t.source[0] == 't0' and not t.generated_adjoint]
+    originals = [t for t in model.terms if t.source[0] == 't0'
+                 and t.source[2][0] == 'r0' and not t.generated_adjoint]
     probes = []
     expected = {}
     for position, term in enumerate(originals[:2]):

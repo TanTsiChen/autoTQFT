@@ -180,6 +180,13 @@ class MomentumBasis:
         return result
 
     def compress(self, states):
+        """Apply Q-dagger on exactly self.indices in their recorded row order.
+
+        expand(compress(V)) is the unnormalized momentum component of V,
+        not a statement that V belongs to this sector or spans its low states.
+        Inspect its norm and recheck H after normalizing a selected component;
+        projection can amplify state error. No solve or normalization occurs.
+        """
         states = double_array(states, 'Physical state coordinates')
         if states.ndim != 2 or len(states) != len(self.indices) or not np.all(np.isfinite(states)):
             raise ValueError('Supply finite columns on this physical product support.')

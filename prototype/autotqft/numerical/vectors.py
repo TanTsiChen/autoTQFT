@@ -134,6 +134,12 @@ def project(states, images, basis, *, indices=None, image_indices=None):
     Source rank, norms, Gram change and leakage remain numerical observations,
     not physical acceptance gates. Images may come from an explicit microscopic
     operation or another independently computed frame, without a solve receipt.
+    For a symmetry action, leakage checks span closure, not individual eigenrays.
+    Even zero leakage does not make the original columns symmetry eigenvectors.
+    A phase of matrix's diagonal is not a quantum number: check W[:, j]-lambda*V[:, j]
+    in aligned physical coordinates for each proposed symmetry eigenvalue.
+    An energy window cutting a degenerate multiplet can fail closure even when
+    all retained vectors are accurate energy eigenstates.
     """
     states, indices = _columns(states, basis, indices)
     images, image_indices = _columns(images, basis, image_indices)

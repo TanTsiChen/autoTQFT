@@ -667,22 +667,17 @@ end
         @test any(event.phase==phase && event.state=="RETURNED" for event in fallback_events)
     end
 
-    token_decoder = Verify._ExactSpecValueDecoder()
-    token_first, first_token =
-        Verify._decode_exact_spec_value_and_token!(
-            token_decoder, repeated_literal)
-    token_second, second_token =
-        Verify._decode_exact_spec_value_and_token!(
-            token_decoder, deepcopy(repeated_literal))
-    @test first_token == second_token ==
-          Verify._EXACT_LITERAL_ONE_TOKEN
-    @test token_first == token_second == token_decoder.token_values[
-        first_token]
-    @test token_first !== token_second
-    @test length(token_decoder.token_values) == 2
-    Verify.Nemo.zero!(token_first)
-    @test token_second == token_decoder.token_values[first_token] ==
-          Verify.QQBAR(1)
+    for literal in (repeated_literal, algebraic_literal)
+        reader = Verify._ExactSpecValueDecoder()
+        borrowed = Verify._decode_exact_spec_value!(reader, literal; read_only=true)
+        repeated = Verify._decode_exact_spec_value!(reader, deepcopy(literal); read_only=true)
+        editable = Verify._decode_exact_spec_value!(reader, literal)
+        @test borrowed === repeated === only(values(reader.values))
+        @test editable == borrowed && editable !== borrowed
+        Verify.Nemo.zero!(editable)
+        @test borrowed == Verify.rebuild_exact(literal)
+        @test (reader.misses, reader.hits) == (1, 2)
+    end
 
     # Reuse is structural, not algebraic: a noncanonical encoding of the
     # already decoded value 1 must still pass through the exact contract and

@@ -13,8 +13,8 @@ import .ClosedScalar: verify_based_ring, fk_closure, _scalar_metadata_gate,
 import .SpecIO: Exact, SPEC_FIELDS, SPEC_V3_FIELDS, SpecificationInputError,
     VerifierCapabilityError, is_json_integer, load_spec_document, rebuild_exact,
     _exact_fields, _machine_integer, _load_common, _load_spec_v3_scalar_envelope,
-    _ExactSpecValueDecoder, _exact_literal_key, _decode_exact_spec_value!,
-    _decode_exact_spec_value_and_token!, _EquationProgressTracker,
+    _ExactSpecValueDecoder, _decode_exact_spec_value!,
+    _EquationProgressTracker,
     _EQUATION_PROGRESS_TARGET_CHECKS, _EQUATION_PROGRESS_MIN_INTERVAL_NS,
     _emit_equation_progress, start_progress, advance_progress!, fail_progress!,
     finish_progress!
@@ -42,14 +42,15 @@ export verify_based_ring, verify_fusion_category, verify_braided,
 
 const QQBAR = QQBarField()
 
-function _load_complete_category(path; progress=nothing)
+function _load_complete_category(path; progress=nothing, decoder=nothing)
     document = load_spec_document(path)
     get(document, "schema", nothing) == "spec@v3" ||
         throw(SpecificationInputError("complete category input requires exact spec@v3"))
     scalar = get(document, "indexing", nothing) == "scalar@v1"
     loaded = scalar ?
         _load_spec_v3_scalar_envelope(path; document=document, progress=progress) :
-        _load_matrix_spec_envelope(path; document=document, progress=progress, read_only=true)
+        _load_matrix_spec_envelope(path; document=document, progress=progress,
+            read_only=true, decoder=decoder)
     scalar, loaded
 end
 
@@ -68,34 +69,43 @@ function verify_category(path; braided::Bool, dependent::Bool=false, progress=no
     fusion = braiding = nothing
     stage = dependent ? :braiding : :fusion
     try
-        scalar, loaded = _load_complete_category(path; progress=progress)
-        !braided && !isempty(loaded.data[5]) &&
-            throw(SpecificationInputError("N/F input must not supply an R table"))
-        scalar && (splitting_path !== nothing || coefficient_path !== nothing || near_group_source !== nothing) &&
-            throw(VerifierCapabilityError("auxiliary matrix witnesses require matrix indexing"))
-        dependent && (splitting_path !== nothing || near_group_source !== nothing) &&
-            throw(VerifierCapabilityError("conditional R does not use a fusion witness"))
-        near_group_source !== nothing && splitting_path !== nothing &&
-            throw(VerifierCapabilityError("select one fusion proof route, not two auxiliary witnesses"))
-        # Auxiliary coordinates propose arithmetic, not category data. Failed
-        # parsing/embedding remains a nonresult of the selected operation.
-        home = if coefficient_path === nothing
-            nothing
-        else
-            try
-                started = time_ns()
-                observation = progress === nothing ? nothing :
-                    (phase,kind,id,ordinal,count,state;message=nothing) -> progress((
-                        phase=phase, state=state, total=count,
-                        completed=state=="RETURNED" ? ordinal : max(0,ordinal-1),
-                        coordinate=(kind,id,message), orientation="coefficient-coordinates",
-                        elapsed_nanoseconds=Int(time_ns()-started)))
-                CoefficientFields.coefficient_home_from_coordinates(
-                    load_spec_document(coefficient_path); decode_scalar=SpecIO.rebuild_exact,
-                    progress=observation)
-            catch error
-                throw(ErrorException("coefficient coordinates could not be checked: " * sprint(showerror,error)))
+        # Category and arithmetic witnesses use the same exact literals. Decode
+        # each literal once during intake; neither the memo nor its JSON keys
+        # belong to the mathematical kernels or a later verification call.
+        scalar, loaded, home = let decoder = coefficient_path === nothing ? nothing : _ExactSpecValueDecoder()
+            scalar, loaded = _load_complete_category(path; progress=progress, decoder=decoder)
+            !braided && !isempty(loaded.data[5]) &&
+                throw(SpecificationInputError("N/F input must not supply an R table"))
+            scalar && (splitting_path !== nothing || coefficient_path !== nothing || near_group_source !== nothing) &&
+                throw(VerifierCapabilityError("auxiliary matrix witnesses require matrix indexing"))
+            dependent && (splitting_path !== nothing || near_group_source !== nothing) &&
+                throw(VerifierCapabilityError("conditional R does not use a fusion witness"))
+            near_group_source !== nothing && splitting_path !== nothing &&
+                throw(VerifierCapabilityError("select one fusion proof route, not two auxiliary witnesses"))
+            # Auxiliary coordinates propose arithmetic, not category data. Failed
+            # parsing/embedding remains a nonresult of the selected operation.
+            home = if coefficient_path === nothing
+                nothing
+            else
+                try
+                    started = time_ns()
+                    observation = progress === nothing ? nothing :
+                        (phase,kind,id,ordinal,count,state;message=nothing) -> progress((
+                            phase=phase, state=state, total=count,
+                            completed=state=="RETURNED" ? ordinal : max(0,ordinal-1),
+                            coordinate=(kind,id,message), orientation="coefficient-coordinates",
+                            unique_values=length(decoder.values), cache_hits=decoder.hits,
+                            cache_misses=decoder.misses,
+                            elapsed_nanoseconds=Int(time_ns()-started)))
+                    CoefficientFields.coefficient_home_from_coordinates(
+                        load_spec_document(coefficient_path);
+                        decode_scalar=x -> _decode_exact_spec_value!(decoder, x; read_only=true),
+                        progress=observation)
+                catch error
+                    throw(ErrorException("coefficient coordinates could not be checked: " * sprint(showerror,error)))
+                end
             end
+            (scalar, loaded, home)
         end
         splittings = if splitting_path === nothing
             nothing
@@ -450,7 +460,7 @@ within one call. Kernels must not mutate them. Ordinary mathematical readers
 retain independent mutable elements and blocks; neither mode alters the document.
 """
 function _load_matrix_spec_envelope(path; document = nothing, progress = nothing,
-        read_only::Bool=false)
+        read_only::Bool=false, decoder=nothing)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
         _load_common(
             path, "spec@v3";
@@ -462,7 +472,7 @@ function _load_matrix_spec_envelope(path; document = nothing, progress = nothing
     exact_progress = start_progress(
         progress, "EXACT_SPEC_VALUE_RECONSTRUCTION",
         () -> length(j["F"]) + length(j["R"]))
-    decoder = _ExactSpecValueDecoder()
+    decoder === nothing && (decoder = _ExactSpecValueDecoder())
     label_values = Dict(label => label for label in labels)
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
     FM = Dict{
@@ -737,8 +747,6 @@ unlabelled verifier black box.  Observer failures remain verdict-inert.
     result
 end
 
-const _EXACT_LITERAL_ZERO_TOKEN = 1
-const _EXACT_LITERAL_ONE_TOKEN = 2
 # Representation choice only; all equations and determinant fallback remain.
 const _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION = 16
 # A large number of small blocks can dominate just as much as one large block.
@@ -1115,7 +1123,7 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
             all(plane isa AbstractVector && length(plane)==order &&
                 all(row isa AbstractVector && length(row)==order for row in plane) for plane in raw),
             "complete ambient associator")
-        ambient=[first(_decode_exact_spec_value_and_token!(decoder,raw[g][h][k]))
+        ambient=[_decode_exact_spec_value!(decoder,raw[g][h][k])
             for g in 1:order,h in 1:order,k in 1:order]
         require(all(!iszero,ambient),"invertible ambient associator")
         require(all(ambient[neutral,g,h]==ambient[g,neutral,h]==ambient[g,h,neutral]==1
@@ -1131,7 +1139,7 @@ function _check_complete_splitting_basis(loaded,data;progress=nothing)
                 all(r isa AbstractVector && length(r)==dims[c] for r in raw),"map shape")
             entries=Dict{Tuple{Int,Int},QQBarFieldElem}()
             for i in eachindex(raw), j in eachindex(raw[i])
-                v=first(_decode_exact_spec_value_and_token!(decoder,raw[i][j]))
+                v=_decode_exact_spec_value!(decoder,raw[i][j])
                 iszero(v) && continue
                 if ambient!==nothing
                     require(multiplication[grades[a][div(i-1,dims[b])+1],grades[b][mod(i-1,dims[b])+1]]==grades[c][j],

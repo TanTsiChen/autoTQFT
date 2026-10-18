@@ -4,6 +4,7 @@ import json
 import tempfile
 import tracemalloc
 import unittest
+import warnings
 from unittest.mock import patch
 
 import numpy as np
@@ -314,7 +315,12 @@ class Requirements(unittest.TestCase):
                         return flat_svd(*args, **kwargs)
                     tracemalloc.start()
                     try:
-                        with (patch.object(npc, 'svd_flat', trigger), patch.object(scipy.linalg, 'svd', fail)):
+                        # Count numerical work and warning objects, not the
+                        # first warning renderer's source-file/linecache load.
+                        # That Python runtime cost has its separate allowance.
+                        with (warnings.catch_warnings(record=True) as messages,
+                              patch.object(npc, 'svd_flat', trigger), patch.object(scipy.linalg, 'svd', fail)):
+                            warnings.simplefilter('always')
                             result = npc.qr(matrix) if method=='qr' else npc.svd(matrix)
                         peak = tracemalloc.get_traced_memory()[1]
                     finally:
@@ -322,6 +328,9 @@ class Requirements(unittest.TestCase):
                     self.assertLessEqual(peak+payload(matrix), planned)
                     if method=='svd_nan':
                         self.assertEqual(attempted, ['gesdd', 'gesvd']*3)
+                        self.assertEqual(sum('NaNs' in str(w.message) for w in messages),3)
+                    if method=='svd_exception':
+                        self.assertEqual(sum('backup' in str(w.message) for w in messages),3)
                     if method=='qr':
                         reconstructed = npc.tensordot(*result, axes=1)
                     else:

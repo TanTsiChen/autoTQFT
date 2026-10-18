@@ -857,6 +857,119 @@ def _overlap_workspace(a, b):
     return 16*(sum(env)+4*max(env)+6*intermediate)
 
 
+def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
+    """Estimate one ``mps_moments.variance`` on a prepared finite native MPS.
+
+    Supply the same complete MPO/native TermList as the measurement and a
+    native state or its saved path. Read charge/shape metadata only; do not
+    contract, prepare a state, or form H|psi>. A path includes load preparation.
+    This selected route retains single-MPO exterior caches and local-product
+    workspaces, not a double-MPO cache or any preceding solve. Native variance
+    is a different operation and is not covered by this estimate.
+
+    Charge-homogeneous insertions can shift the partial contraction's charge.
+    Count those actual shifts, including the intermediate physical leg. Centering
+    can add at most two neutral MPO channels; bound them without constructing
+    another MPO. Complete stage peaks are maximized, not accumulated. The
+    existing runtime/allocator allowances remain explicit estimates, not bounds
+    on OS RSS, admission decisions, or evidence that the state is accurate.
+    """
+    layout = _source(state)
+    length = len(layout['dimensions'])
+    if mpo.bc != 'finite' or mpo.L != length or mpo.explicit_plus_hc:
+        raise ValueError('Estimate a matching complete finite MPO.')
+    if tuple(s.dim for s in mpo.sites) != tuple(layout['dimensions']):
+        raise ValueError('Match the native MPS and MPO physical dimensions.')
+    require_double_dtype(mpo.dtype, 'Hamiltonian MPO estimate')
+    mod, blocks, bonds = layout['mod'], layout['blocks'], layout['bonds']
+    zero = (0,)*len(mod)
+    item = np.result_type(layout['dtype'], mpo.dtype).itemsize
+    kernels = []
+    for cut in range(length+1):
+        w = mpo.get_W(min(cut, length-1))
+        leg = w.get_leg('wL' if cut < length else 'wR')
+        if tuple(map(int,leg.chinfo.mod)) != mod:
+            raise ValueError('Match the native MPS and MPO charge conventions.')
+        kernel = _histogram(leg)
+        # Native addition merges existing Id channels. This also covers a
+        # zero/scalar MPO lacking one of those paths before the energy shift.
+        kernel[zero] = kernel.get(zero,0)+2
+        for q,n in list(kernel.items()):
+            opposite = _add(zero,q,mod,-1)
+            kernel[opposite] = max(kernel.get(opposite,0),n)
+        kernels.append(kernel)
+
+    def count(i, j, kernel, shift):
+        # Kernels cover conjugate channels; insertion conventions can reverse
+        # the partial product's charge, independently of the physical leg.
+        return item*max(_outer(blocks[i],blocks[j],bonds[i],bonds[j],
+            {_add(q,shift,mod,sign):n for q,n in kernel.items()},mod)
+            for sign in (-1,1))
+
+    @lru_cache(maxsize=None)
+    def environment(cut, shift=zero):
+        return count(cut,cut,kernels[cut],shift)
+
+    @lru_cache(maxsize=None)
+    def middle(site, cut, shift=zero):
+        return count(site,site+1,_product(layout['physical'][site],kernels[cut],mod),shift)
+
+    site_bytes = [item*_entries(layout,i) for i in range(length)]
+    arrays = [mpo.get_W(i) for i in range(length)]
+    arrays += [s.get_op(name) for s in {id(s):s for s in mpo.sites}.values() for name in s.opnames]
+    mpo_bytes = sum(a.size*np.dtype(a.dtype).itemsize for a in {id(a):a for a in arrays}.values())
+    centered = []
+    for i in range(length):
+        w = mpo.get_W(i)
+        extra = (2*w.get_leg('wL').ind_len+2*w.get_leg('wR').ind_len+4)*layout['dimensions'][i]**2
+        centered.append(int((w.size+extra)*np.dtype(mpo.dtype).itemsize))
+    env = [environment(i) for i in range(length+1)]
+    updates = [_environment_workspace(env[i],env[i+1],site_bytes[i],
+               middle(i,i),middle(i,i+1),centered[i]) for i in range(length)]
+    suffix_update = [0]*(length+1)
+    for i in range(length-1,-1,-1):
+        suffix_update[i] = max(updates[i],suffix_update[i+1])
+    work, last_lp, first_rp, supports = max(updates,default=0), 0, length, 0
+    for term, coefficient in terms:
+        indices = [i for _,i in term]
+        if indices != sorted(set(indices)) or any(i < 0 or i >= length for i in indices):
+            raise ValueError('Native terms need ordered, distinct sites in this finite chain.')
+        if not indices:
+            continue
+        factors = {i:mpo.sites[i].get_op(name) for name,i in term}
+        first,last = indices[0],indices[-1]
+        last_lp,first_rp = max(last_lp,first),min(first_rp,last+1)
+        shift = zero
+        for i in range(first,last+1):
+            before = environment(i,shift)
+            a,b = middle(i,i,shift),middle(i,i+1,shift)
+            work = max(work,2*before+2*site_bytes[i]+a,2*a+centered[i]+b)
+            if i in factors:
+                operator = factors[i]
+                shift = _add(shift,tuple(map(int,operator.qtotal)),mod)
+                after = middle(i,i+1,shift)
+                work = max(work,2*b+operator.size*np.dtype(operator.dtype).itemsize+after)
+                b = after
+            out = environment(i+1,shift)
+            work = max(work,2*b+2*site_bytes[i]+out)
+            supports += 1
+        # Retain the insertion while obtaining an uncached right environment;
+        # subsequent Schmidt scaling / inner-product packing are separate.
+        work = max(work,out+suffix_update[last+1],2*out+env[last+1])
+    cache = sum(env[:last_lp+1])+sum(env[first_rp:])
+    # The final scalar insertion uses a native full contraction without storing
+    # its intermediate environments; the completed energy stage is released.
+    work = max(work,max(env,default=0)+max(updates,default=0),3*max(env,default=0))
+    stages = {'energy':2*max(env,default=0)+max(updates,default=0),
+              'center_mpo':2*sum(centered), 'local_products':work}
+    return _finish(layout['payload_bytes']+mpo_bytes,stages,runtime_bytes=runtime_bytes,
+        load_workspace_bytes=layout['load_workspace_bytes'],
+        stage_resident_bytes={'local_products':sum(centered)+cache},
+        method='native_environment_local_products',environment_bytes=cache,
+        centered_mpo_bytes=sum(centered),contracted_sites=supports,
+        dtype=np.result_type(layout['dtype'],mpo.dtype).name)
+
+
 def mes_requirements(states, *, region, trunc_params=None, runtime_bytes=320*2**20):
     """Native cut preparation, triangular frame addition and purity search.
 

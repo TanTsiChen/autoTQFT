@@ -76,6 +76,8 @@ text = json.dumps(json_values(diagnostics), allow_nan=False)
 
 Finite values are unchanged; complex components remain explicit and nonfinite
 diagnostics become the strings `"NaN"`, `"Infinity"` or `"-Infinity"`.
+Native integer mapping keys such as `chi_list` sweep numbers use their decimal
+JSON spelling; colliding keys are rejected instead of dropping an entry.
 This does not make them finite measurements or convergence evidence. Unsupported
 native objects must be recorded through their own meaningful fields; they are
 not silently stringified. Keep wavefunctions/MPS in their binary state files.

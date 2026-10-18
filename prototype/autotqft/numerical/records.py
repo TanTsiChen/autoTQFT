@@ -19,8 +19,9 @@ def json_values(value):
     are preserved without rounding. Inputs are not modified.
 
     Use this for selected small result records, not wavefunctions or native
-    MPS/MPO objects. Unsupported objects and non-string mapping keys raise
-    TypeError; no repr fallback or implicit key conversion hides information.
+    MPS/MPO objects. Integer mapping keys (e.g. native chi_list sweep numbers)
+    use their decimal JSON spelling. Collisions and unsupported objects/keys
+    raise TypeError; no repr fallback or overwritten entry hides information.
     This representation describes observations, not an archive round-trip
     codec or a qualification of their scientific validity.
     """
@@ -32,9 +33,18 @@ def json_values(value):
             raise TypeError(f"Unsupported diagnostic scalar: {type(value).__name__}")
         return json_values(scalar)
     if isinstance(value, Mapping):
-        if any(not isinstance(key, str) for key in value):
-            raise TypeError("Diagnostic record keys must be strings.")
-        return {key: json_values(item) for key, item in value.items()}
+        result = {}
+        for key, item in value.items():
+            if isinstance(key, str):
+                name = key
+            elif isinstance(key, (int, np.integer)) and not isinstance(key, (bool, np.bool_)):
+                name = str(int(key))
+            else:
+                raise TypeError("Diagnostic record keys must be strings or integers.")
+            if name in result:
+                raise TypeError(f"Diagnostic keys collide in JSON: {name!r}")
+            result[name] = json_values(item)
+        return result
     if isinstance(value, (list, tuple)):
         return [json_values(item) for item in value]
     if value is None or isinstance(value, (str, bool, int)):

@@ -483,7 +483,14 @@ def remote_call(config, operation, arguments):
             return {'file': str(target), 'sha256': reference['sha256'], 'byte_count': expected_size}
         finally:
             if temporary is not None:
-                temporary.unlink(missing_ok=True)
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError as error:
+                    # Cleanup cannot revoke checked text or hide a binding error.
+                    try:
+                        print(f'Received text staging cleanup failed (errno {error.errno}).', file=sys.stderr)
+                    except OSError:
+                        pass
 
     report = receive(result)
     records = {name: receive(ref) for name, ref in result.get('files', {}).items()}

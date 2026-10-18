@@ -9,9 +9,9 @@ import { apply } from '../src/research-files.js'
 
 vi.mock('node:fs', async importOriginal => {
   const actual = await importOriginal<typeof import('node:fs')>()
-  return { ...actual, writeFileSync: vi.fn(actual.writeFileSync), fsyncSync: vi.fn(actual.fsyncSync) }
+  return { ...actual, writeFileSync: vi.fn(actual.writeFileSync), fsyncSync: vi.fn(actual.fsyncSync), rmSync: vi.fn(actual.rmSync) }
 })
-afterEach(() => { vi.clearAllMocks(); vi.unstubAllEnvs() })
+afterEach(() => { vi.clearAllMocks(); vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
 it.each(['delivered.json', 'pending.json', 'access-failure.json'])('never publishes partial %s', async name => {
   const actual = await vi.importActual<typeof import('node:fs')>('node:fs')
@@ -62,7 +62,42 @@ it.each(['native-session.json', 'turn.json'])('retains the prior %s when updatin
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
-it('allows the actual finish tool to retry failed local publication without a new command', async () => {
+it.each(['delivered.json', 'pending.json', 'access-failure.json', 'native-session.json', 'turn.json'])(
+  'keeps the committed %s when staging cleanup fails', name => {
+    const root = fs.mkdtempSync(join(tmpdir(), 'research-cleanup-'))
+    const target = join(root, name), exclusive = !['native-session.json', 'turn.json'].includes(name)
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      if (!exclusive) writeRecord(target, '{"prior":true}\n')
+      vi.mocked(fs.rmSync).mockImplementationOnce(() => {
+        throw Object.assign(new Error('Injected cleanup failure'), { code: 'EIO' })
+      })
+      writeRecord(target, '{"committed":true}\n', exclusive)
+      expect(JSON.parse(fs.readFileSync(target, 'utf8'))).toEqual({ committed: true })
+      expect(warning).toHaveBeenCalledWith('Research record staging cleanup failed (%s).', 'EIO')
+      if (exclusive) expect(() => writeRecord(target, '{}\n', true)).toThrow(/EEXIST/)
+    } finally { fs.rmSync(root, { recursive: true, force: true }) }
+  },
+)
+
+it.each([true, false])('preserves the write failure when cleanup also fails (exclusive=%s)', exclusive => {
+  const root = fs.mkdtempSync(join(tmpdir(), 'research-cleanup-'))
+  const target = join(root, 'record.json')
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    if (!exclusive) writeRecord(target, '{"prior":true}\n')
+    const failure = Object.assign(new Error('Injected write failure'), { code: 'ENOSPC' })
+    vi.mocked(fs.writeFileSync).mockImplementationOnce(() => { throw failure })
+    vi.mocked(fs.rmSync).mockImplementationOnce(() => {
+      throw Object.assign(new Error('Injected cleanup failure'), { code: 'EIO' })
+    })
+    expect(() => writeRecord(target, '{}\n', exclusive)).toThrow(failure)
+    if (exclusive) expect(fs.existsSync(target)).toBe(false)
+    else expect(JSON.parse(fs.readFileSync(target, 'utf8'))).toEqual({ prior: true })
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+it.each(['finish', 'pause'])('preserves the actual %s outcome across write and cleanup failures', async operation => {
   const actual = await vi.importActual<typeof import('node:fs')>('node:fs')
   const python = process.env.AUTOTQFT_PYTHON
   if (!python) throw new Error('Set the qualified Python for the original file owner.')
@@ -82,22 +117,36 @@ it('allows the actual finish tool to retry failed local publication without a ne
     const ctx = { effect: vi.fn(), on: vi.fn(), systemPrompt: { section: vi.fn() },
       tools: { register: (tool: { name: string; execute: (args: unknown, exec: unknown) => Promise<unknown> }) => tools.set(tool.name, tool) } }
     apply(ctx as unknown as Context)
-    const finish = tools.get('research_finish')!
+    const finish = tools.get('research_' + operation)!
+    const args = operation === 'finish' ? { report: 'report.md' }
+      : { reason: 'Original research is waiting for review.', review_after_seconds: 30 }
+    const target = join(host, operation === 'finish' ? 'delivered.json' : 'pending.json')
     const exec = { concludeTurn: vi.fn() }
     vi.mocked(fs.writeFileSync).mockImplementationOnce((file, data) => {
       actual.writeFileSync(file, String(data).slice(0, 9))
       throw Object.assign(new Error('Injected full disk'), { code: 'ENOSPC' })
     })
-    await expect(finish.execute({ report: 'report.md' }, exec)).rejects.toThrow('full disk')
-    expect(fs.existsSync(join(host, 'delivered.json'))).toBe(false)
+    await expect(finish.execute(args, exec)).rejects.toThrow('full disk')
+    expect(fs.existsSync(target)).toBe(false)
     expect(exec.concludeTurn).not.toHaveBeenCalled()
-    await finish.execute({ report: 'report.md' }, exec)
-    const receipt = JSON.parse(fs.readFileSync(join(host, 'delivered.json'), 'utf8'))
-    expect(receipt.file).toBe(report)
-    expect(receipt.bytes).toBe(original.length)
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.mocked(fs.rmSync).mockImplementationOnce(() => {
+      throw Object.assign(new Error('Injected cleanup failure'), { code: 'EIO' })
+    })
+    await finish.execute(args, exec)
+    const receipt = JSON.parse(fs.readFileSync(target, 'utf8'))
+    if (operation === 'finish') {
+      expect(receipt.file).toBe(report)
+      expect(receipt.bytes).toBe(original.length)
+    } else {
+      expect(receipt.reason).toBe(args.reason)
+      expect(Number.isFinite(receipt.review_at)).toBe(true)
+    }
+    expect(warning).toHaveBeenCalledWith('Research record staging cleanup failed (%s).', 'EIO')
     expect(fs.readFileSync(report)).toEqual(original)
     expect(exec.concludeTurn).toHaveBeenCalledTimes(1)
     expect(fs.existsSync(join(root, 'unused-pool'))).toBe(false)
-    await expect(finish.execute({ report: 'report.md' }, exec)).rejects.toThrow('already returned')
+    await expect(finish.execute(args, exec)).rejects.toThrow('already returned')
+    await expect(tools.get('research_read')!.execute({ path: 'report.md' }, exec)).rejects.toThrow('already returned')
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })

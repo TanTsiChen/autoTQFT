@@ -5,6 +5,7 @@ mathematical-reader fixture is substituted; no positive proof is invented.
 """
 
 import errno
+import io
 import json
 import os
 from pathlib import Path
@@ -91,6 +92,67 @@ class ResearchRecordTest(unittest.TestCase):
             with self.assertRaises(FileExistsError): research_host.store(path, {'replacement': True})
             self.assertEqual(path.read_bytes(), raw)
             self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_receiving_commit_survives_cleanup_failure_without_relaunch(self):
+        from autotqft.realization import research_invocation
+
+        for role in ('numerical', 'comparison'):
+            with self.subTest(role=role), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                runtime = {'read_paths': [], 'runtime_paths': [], 'python': sys.executable,
+                           'pool': str(root/'unused-pool'), 'environment': {}}
+                launches = []
+                def launch(program, task, run, **options):
+                    launches.append(run.name)
+                    report = root/role/'report.md'
+                    report.write_text('Transport control; no scientific conclusion.\n')
+                    ref = research_host.selected_file(report)
+                    research_host.store(run/'delivered.json', {'file': ref['file'],
+                        'sha256': ref['sha256'], 'bytes': ref['byte_count'], 'files': {}})
+                    return 0
+                host = research_host.Host(runtime, launch=launch)
+                remove = shutil.rmtree
+                def cleanup(path, *args, **kwargs):
+                    if Path(path).name.startswith('.'+role+'-report.json-'):
+                        raise OSError(errno.EIO, 'Injected post-publication cleanup failure')
+                    return remove(path, *args, **kwargs)
+                step = lambda: host._files_role(root, role, [], 'Transport only')
+                warning = io.StringIO()
+                with patch.object(shutil, 'rmtree', cleanup), patch.object(sys, 'stderr', warning):
+                    result = research_invocation.supervise(step, root/'continuation.json', follow=False)
+                self.assertEqual(result['status'], 'delivered')
+                raw = (root/(role+'-report.json')).read_bytes()
+                self.assertEqual(step(), result)
+                self.assertEqual((root/(role+'-report.json')).read_bytes(), raw)
+                self.assertEqual(launches, [role+'-0001'])
+                self.assertFalse((root/'unused-pool').exists())
+                self.assertIn('staging cleanup failed', warning.getvalue())
+                self.assertNotIn(str(root), warning.getvalue())
+
+    def test_cleanup_and_diagnostic_failures_cannot_change_publication_outcome(self):
+        class UnavailableDiagnostic:
+            def write(self, text): raise OSError(errno.ENOSPC, 'Diagnostic sink unavailable')
+
+        for boundary in ('write', 'existing', 'committed'):
+            for diagnostic_available in (True, False):
+                with self.subTest(boundary=boundary, diagnostic_available=diagnostic_available), tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory)/'record.json'
+                    if boundary == 'existing': research_host.store(path, {'original': True})
+                    failure = OSError(errno.ENOSPC, 'Injected write failure') if boundary == 'write' else None
+                    sink = io.StringIO() if diagnostic_available else UnavailableDiagnostic()
+                    with patch.object(shutil, 'rmtree', side_effect=OSError(errno.EIO, 'Cleanup failed')), \
+                         patch.object(os, 'fsync', side_effect=failure), patch.object(sys, 'stderr', sink):
+                        if boundary == 'committed':
+                            research_host.store(path, {'committed': True})
+                        else:
+                            with self.assertRaises(OSError) as caught:
+                                research_host.store(path, {'committed': True})
+                            self.assertEqual(caught.exception.errno, errno.ENOSPC if boundary == 'write' else errno.EEXIST)
+                    if boundary == 'write':
+                        self.assertFalse(path.exists())
+                    else:
+                        self.assertEqual(json.loads(path.read_bytes()),
+                                         {'original': True} if boundary == 'existing' else {'committed': True})
 
 
 class ResearchHostTest(unittest.TestCase):

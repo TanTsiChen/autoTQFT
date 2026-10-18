@@ -40,14 +40,24 @@ def store(path, value):
     """Publish a complete immutable record; failed writes leave no commitment."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.' + path.name + '-', dir=path.parent) as directory:
-        temporary = Path(directory) / path.name
+    directory = Path(tempfile.mkdtemp(prefix='.' + path.name + '-', dir=path.parent))
+    try:
+        temporary = directory / path.name
         with temporary.open('x', encoding='utf-8') as stream:
             stream.write(json_text(value))
             stream.flush()
             os.fsync(stream.fileno())
         # Unlike replace(), link() preserves the original exclusive-create rule.
         os.link(temporary, path)
+    finally:
+        # Cleanup cannot revoke a published record or hide a publication error.
+        try:
+            shutil.rmtree(directory)
+        except OSError as error:
+            try:
+                print(f'Research record staging cleanup failed (errno {error.errno}).', file=sys.stderr)
+            except OSError:
+                pass  # Even an unavailable diagnostic sink cannot change the outcome.
 
 
 def selected_file(path):

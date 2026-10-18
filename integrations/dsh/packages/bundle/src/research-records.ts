@@ -15,5 +15,12 @@ export function writeRecord(path: string, text: string, exclusive = false): void
     } finally { closeSync(descriptor) }
     if (exclusive) linkSync(temporary, path)
     else renameSync(temporary, path)
-  } finally { rmSync(staging, { recursive: true, force: true }) }
+  } finally {
+    // Publication is the commitment. Cleanup cannot revoke it or replace the
+    // original write/flush/publication error when no commitment was made.
+    try { rmSync(staging, { recursive: true, force: true }) }
+    catch (error) {
+      console.warn('Research record staging cleanup failed (%s).', (error as NodeJS.ErrnoException).code ?? 'unknown')
+    }
+  }
 }

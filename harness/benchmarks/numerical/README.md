@@ -81,6 +81,13 @@ Catalog membership, a prepared input and a scientifically qualified result are
 different facts. A campaign explicitly records the cases it ran and the cases
 left unprepared or untested; a runnable subset is not a whole-set pass.
 Catalog inclusion does not enlarge every development test into a campaign.
+Select cases by the [current capability gap](../../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
+Set 1's six original models provide mature controls; their passes do not
+qualify failures exposed by set 2 or other actual research. Conversely, no
+testset is a mandatory replacement suite for every change. Original failure
+validation, regression and transfer have distinct purposes. The evaluator
+records that scope without disclosing model labels, expected answers or
+successful parameter recipes to the scientific agent.
 
 The six original inputs, now under `set-1/`, retain the exact physical bytes used in the
 [native-capability campaign](../../../docs/reports/numerical-contract-benchmarks-publication-2026-10-10.md#physical-input-and-qualification).
@@ -120,6 +127,12 @@ Reusing a physical input does not disclose a target TQFT or a successful
 size/geometry/bond recipe.
 
 The [roadmap](../../../docs/ROADMAP.md) owns the scientific release scope.
+Full E2E acceptance covers every model in testsets 1 and 2 under the
+[release boundary](../../../docs/ROADMAP.md#first-release-benchmark-and-publication-boundary).
+Selected cases can qualify a focused repair but cannot stand for that complete
+scope. Repairs develop general capabilities; benchmark-specific hints and
+implementation recipes remain prohibited by the
+[shared validation rule](../../../PROJECT_CONTINUITY.md#periodic-scientific-focus-review).
 Review actual state accuracy, low-energy coverage, geometry and gap reasoning,
 degeneracy origin, applicable TEE/MES/S/T, useful finite judgment and stopping.
 Literature expectations are references, not values to fit. Opposing controls

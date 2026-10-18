@@ -1,0 +1,52 @@
+K10 reproduction
+
+Run every Python check in the requested environment, from this directory:
+
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/check_lattice_core.py
+
+This writes results/lattice_checks.json. It checks an integral E8 basis,
+all 256 sign-valued lifts of each of two lattice involutions, 65,536
+cocycle pairs per isometry, fixed-lattice saturation, exact rational
+twisted-weight congruences, a faithful rank-five anomaly-free E8 action,
+and RM(1,4). It does not search all lattices or prove the open inequality.
+It also checks all 20,480 mixed-anomaly comparisons for commuting toral
+translations of these lifts, and a genuinely fourth-root-valued lift.
+
+Optional primary-source download and text extraction:
+
+  PYTHONDONTWRITEBYTECODE=1 python scripts/fetch_sources.py
+
+This needs requests and pdftotext, reuses already downloaded PDFs, and
+writes results/sources.json with URLs and SHA-256 hashes. Source files
+are stored in sources/. Reproduction of the arithmetic is offline.
+
+K10_REPORT.tex contains the mathematical proofs and the exact remaining
+gap. COMBINATORIAL_CORE.md is the requested formalization handoff. The
+supplied Lean core is read-only. The report distinguishes its supplied
+machine-check status from any additional local verification.
+
+No K1-K8 scripts or JSON certificates are present in inputs/. Their
+reported computational classifications have not been independently
+reproduced here; the new proofs do not use those enumerations.
+
+Optional PDF build (same conda environment):
+
+  PYTHONDONTWRITEBYTECODE=1 python scripts/compile_report.py
+
+The default engine is <tmp> and the
+default bundle is the existing ../K2/tools/tex-bundle. Both are read-only
+dependencies, not copied or modified. Override them with --engine and
+--bundle on another machine. All output and cache writes go to results/.
+The build manifest records the engine, TeX, and PDF hashes. The requested
+TeX source and arithmetic reproduction do not require this PDF toolchain.
+
+After building the PDF, check the final evidence and artifact hashes:
+
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_delivery.py
+
+This writes results/verification.json and checks unchanged input hashes,
+coverage counts, the status wording, the 2,500-character limit, and the
+current PDF/TeX hashes and build warnings. Page images used for visual
+review are in results/pdf_pages/.

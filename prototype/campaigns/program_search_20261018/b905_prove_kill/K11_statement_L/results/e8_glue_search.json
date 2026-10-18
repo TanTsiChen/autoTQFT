@@ -1,0 +1,969 @@
+{
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "scope": "all image subspaces containing -1 in the specified E8 root-sign 2^8; arbitrary phases allowed by normalization",
+  "image_subspaces": 29212,
+  "singular_toral_subspaces": 4006,
+  "all_mixed_conditions_used": true,
+  "image_rank_counts": {
+    "1": 1,
+    "2": 127,
+    "3": 2667,
+    "4": 11811,
+    "5": 11811,
+    "6": 2667,
+    "7": 127,
+    "8": 1
+  },
+  "screen_counts": {
+    "toral and all mixed-polar equations": 3749,
+    "no elementary lift section": 25463
+  },
+  "first_screen_upper_rank_counts": {
+    "5": 128,
+    "6": 1687,
+    "None": 25463,
+    "7": 1779,
+    "8": 155
+  },
+  "enumeration_sha256": "49aaab610e8ff398019a9340a85d5aa47e8261417af537881c16ec8f78bc9c0e",
+  "first_screen_survivors": 3621,
+  "frame_permutation_group_order": 1344,
+  "residual_image_orbits": 36,
+  "phase_representatives_enumerated": 49184,
+  "orbit_records": [
+    {
+      "basis": [
+        128,
+        64,
+        32,
+        23,
+        8
+      ],
+      "orbit_size": 56,
+      "image_rank": 5,
+      "section_affine_dimension": 16,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 4096,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 0,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          64,
+          32,
+          23
+        ],
+        "phase_assignment": 1449555163,
+        "toral_basis_masks": []
+      }
+    },
+    {
+      "basis": [
+        128,
+        64,
+        32,
+        31
+      ],
+      "orbit_size": 56,
+      "image_rank": 4,
+      "section_affine_dimension": 15,
+      "torus_conjugation_dimension": 3,
+      "section_representatives": 4096,
+      "type_zero_sections": 96,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          64,
+          32
+        ],
+        "phase_assignment": 5264755,
+        "toral_basis_masks": [
+          80
+        ]
+      }
+    },
+    {
+      "basis": [
+        128,
+        64,
+        33,
+        30
+      ],
+      "orbit_size": 336,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          64,
+          33
+        ],
+        "phase_assignment": 6703707,
+        "toral_basis_masks": [
+          66
+        ]
+      }
+    },
+    {
+      "basis": [
+        128,
+        64,
+        37,
+        26
+      ],
+      "orbit_size": 112,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 0,
+      "maximum_toral_dimension": -1,
+      "maximum_rank": null,
+      "witness": null
+    },
+    {
+      "basis": [
+        128,
+        64,
+        63
+      ],
+      "orbit_size": 28,
+      "image_rank": 3,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 2,
+      "section_representatives": 1024,
+      "type_zero_sections": 160,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          64
+        ],
+        "phase_assignment": 1101,
+        "toral_basis_masks": [
+          72,
+          18
+        ]
+      }
+    },
+    {
+      "basis": [
+        128,
+        65,
+        33,
+        22,
+        9
+      ],
+      "orbit_size": 56,
+      "image_rank": 5,
+      "section_affine_dimension": 16,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 4096,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 0,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          65,
+          33,
+          22
+        ],
+        "phase_assignment": 1450079443,
+        "toral_basis_masks": []
+      }
+    },
+    {
+      "basis": [
+        128,
+        65,
+        33,
+        31
+      ],
+      "orbit_size": 224,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 4,
+      "maximum_toral_dimension": 0,
+      "maximum_rank": 4,
+      "witness": {
+        "generator_words": [
+          128,
+          65,
+          33
+        ],
+        "phase_assignment": 6708339,
+        "toral_basis_masks": []
+      }
+    },
+    {
+      "basis": [
+        128,
+        65,
+        40,
+        22
+      ],
+      "orbit_size": 168,
+      "image_rank": 4,
+      "section_affine_dimension": 13,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 512,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          65,
+          40
+        ],
+        "phase_assignment": 5796947,
+        "toral_basis_masks": [
+          80
+        ]
+      }
+    },
+    {
+      "basis": [
+        128,
+        65,
+        62
+      ],
+      "orbit_size": 168,
+      "image_rank": 3,
+      "section_affine_dimension": 10,
+      "torus_conjugation_dimension": 3,
+      "section_representatives": 128,
+      "type_zero_sections": 24,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          65
+        ],
+        "phase_assignment": 1107,
+        "toral_basis_masks": [
+          66,
+          18
+        ]
+      }
+    },
+    {
+      "basis": [
+        128,
+        67,
+        37,
+        22,
+        15
+      ],
+      "orbit_size": 8,
+      "image_rank": 5,
+      "section_affine_dimension": 17,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 8192,
+      "type_zero_sections": 16,
+      "maximum_toral_dimension": 0,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          67,
+          37,
+          22
+        ],
+        "phase_assignment": 1451128671,
+        "toral_basis_masks": []
+      }
+    },
+    {
+      "basis": [
+        128,
+        67,
+        37,
+        25
+      ],
+      "orbit_size": 56,
+      "image_rank": 4,
+      "section_affine_dimension": 13,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 512,
+      "type_zero_sections": 16,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          67,
+          37
+        ],
+        "phase_assignment": 5660535,
+        "toral_basis_masks": [
+          86
+        ]
+      }
+    },
+    {
+      "basis": [
+        128,
+        67,
+        60
+      ],
+      "orbit_size": 56,
+      "image_rank": 3,
+      "section_affine_dimension": 10,
+      "torus_conjugation_dimension": 3,
+      "section_representatives": 128,
+      "type_zero_sections": 24,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          67
+        ],
+        "phase_assignment": 22062,
+        "toral_basis_masks": [
+          80,
+          6
+        ]
+      }
+    },
+    {
+      "basis": [
+        128,
+        69,
+        58
+      ],
+      "orbit_size": 224,
+      "image_rank": 3,
+      "section_affine_dimension": 8,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 16,
+      "type_zero_sections": 4,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          128,
+          69
+        ],
+        "phase_assignment": 21506,
+        "toral_basis_masks": [
+          68,
+          20
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        65,
+        33,
+        30
+      ],
+      "orbit_size": 56,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          65,
+          33
+        ],
+        "phase_assignment": 6708300,
+        "toral_basis_masks": [
+          68
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        65,
+        35,
+        28
+      ],
+      "orbit_size": 224,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          65,
+          35
+        ],
+        "phase_assignment": 6708300,
+        "toral_basis_masks": [
+          68
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        65,
+        60,
+        3
+      ],
+      "orbit_size": 14,
+      "image_rank": 4,
+      "section_affine_dimension": 15,
+      "torus_conjugation_dimension": 3,
+      "section_representatives": 4096,
+      "type_zero_sections": 96,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          65,
+          60
+        ],
+        "phase_assignment": 5639453,
+        "toral_basis_masks": [
+          66
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        65,
+        63
+      ],
+      "orbit_size": 56,
+      "image_rank": 3,
+      "section_affine_dimension": 10,
+      "torus_conjugation_dimension": 3,
+      "section_representatives": 128,
+      "type_zero_sections": 16,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 4,
+      "witness": {
+        "generator_words": [
+          129,
+          65
+        ],
+        "phase_assignment": 1100,
+        "toral_basis_masks": [
+          18
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        66,
+        35,
+        24,
+        7
+      ],
+      "orbit_size": 28,
+      "image_rank": 5,
+      "section_affine_dimension": 16,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 4096,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 0,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          66,
+          35,
+          24
+        ],
+        "phase_assignment": 1449544421,
+        "toral_basis_masks": []
+      }
+    },
+    {
+      "basis": [
+        129,
+        66,
+        35,
+        31
+      ],
+      "orbit_size": 168,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 4,
+      "maximum_toral_dimension": 0,
+      "maximum_rank": 4,
+      "witness": {
+        "generator_words": [
+          129,
+          66,
+          35
+        ],
+        "phase_assignment": 6703717,
+        "toral_basis_masks": []
+      }
+    },
+    {
+      "basis": [
+        129,
+        66,
+        36,
+        23,
+        15
+      ],
+      "orbit_size": 7,
+      "image_rank": 5,
+      "section_affine_dimension": 16,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 4096,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 0,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          66,
+          36,
+          23
+        ],
+        "phase_assignment": 1450606431,
+        "toral_basis_masks": []
+      }
+    },
+    {
+      "basis": [
+        129,
+        66,
+        36,
+        24
+      ],
+      "orbit_size": 7,
+      "image_rank": 4,
+      "section_affine_dimension": 15,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 2048,
+      "type_zero_sections": 40,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          66,
+          36
+        ],
+        "phase_assignment": 5641013,
+        "toral_basis_masks": [
+          86
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        66,
+        40,
+        20
+      ],
+      "orbit_size": 42,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 0,
+      "maximum_toral_dimension": -1,
+      "maximum_rank": null,
+      "witness": null
+    },
+    {
+      "basis": [
+        129,
+        66,
+        41,
+        21
+      ],
+      "orbit_size": 168,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          66,
+          41
+        ],
+        "phase_assignment": 284454,
+        "toral_basis_masks": [
+          80
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        66,
+        43,
+        23
+      ],
+      "orbit_size": 84,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          66,
+          43
+        ],
+        "phase_assignment": 5660543,
+        "toral_basis_masks": [
+          80
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        66,
+        60
+      ],
+      "orbit_size": 42,
+      "image_rank": 3,
+      "section_affine_dimension": 11,
+      "torus_conjugation_dimension": 3,
+      "section_representatives": 256,
+      "type_zero_sections": 48,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          66
+        ],
+        "phase_assignment": 16916,
+        "toral_basis_masks": [
+          66,
+          20
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        68,
+        58
+      ],
+      "orbit_size": 168,
+      "image_rank": 3,
+      "section_affine_dimension": 8,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 16,
+      "type_zero_sections": 4,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          68
+        ],
+        "phase_assignment": 4933,
+        "toral_basis_masks": [
+          68,
+          18
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        69,
+        59
+      ],
+      "orbit_size": 336,
+      "image_rank": 3,
+      "section_affine_dimension": 8,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 16,
+      "type_zero_sections": 2,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 4,
+      "witness": {
+        "generator_words": [
+          129,
+          69
+        ],
+        "phase_assignment": 21580,
+        "toral_basis_masks": [
+          68
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        70,
+        56
+      ],
+      "orbit_size": 168,
+      "image_rank": 3,
+      "section_affine_dimension": 9,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 32,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          70
+        ],
+        "phase_assignment": 22062,
+        "toral_basis_masks": [
+          80,
+          6
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        76,
+        50
+      ],
+      "orbit_size": 112,
+      "image_rank": 3,
+      "section_affine_dimension": 8,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 16,
+      "type_zero_sections": 4,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          76
+        ],
+        "phase_assignment": 4214,
+        "toral_basis_masks": [
+          66,
+          6
+        ]
+      }
+    },
+    {
+      "basis": [
+        129,
+        77,
+        51
+      ],
+      "orbit_size": 112,
+      "image_rank": 3,
+      "section_affine_dimension": 8,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 16,
+      "type_zero_sections": 4,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          129,
+          77
+        ],
+        "phase_assignment": 22102,
+        "toral_basis_masks": [
+          66,
+          6
+        ]
+      }
+    },
+    {
+      "basis": [
+        131,
+        79,
+        38,
+        21
+      ],
+      "orbit_size": 56,
+      "image_rank": 4,
+      "section_affine_dimension": 13,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 512,
+      "type_zero_sections": 12,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          131,
+          79,
+          38
+        ],
+        "phase_assignment": 5658462,
+        "toral_basis_masks": [
+          66
+        ]
+      }
+    },
+    {
+      "basis": [
+        131,
+        79,
+        51
+      ],
+      "orbit_size": 168,
+      "image_rank": 3,
+      "section_affine_dimension": 9,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 32,
+      "type_zero_sections": 6,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          131,
+          79
+        ],
+        "phase_assignment": 22110,
+        "toral_basis_masks": [
+          66,
+          6
+        ]
+      }
+    },
+    {
+      "basis": [
+        135,
+        75,
+        45,
+        30
+      ],
+      "orbit_size": 7,
+      "image_rank": 4,
+      "section_affine_dimension": 12,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 256,
+      "type_zero_sections": 8,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          135,
+          75,
+          45
+        ],
+        "phase_assignment": 5660503,
+        "toral_basis_masks": [
+          68
+        ]
+      }
+    },
+    {
+      "basis": [
+        135,
+        75,
+        51
+      ],
+      "orbit_size": 42,
+      "image_rank": 3,
+      "section_affine_dimension": 8,
+      "torus_conjugation_dimension": 4,
+      "section_representatives": 16,
+      "type_zero_sections": 4,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          135,
+          75
+        ],
+        "phase_assignment": 22110,
+        "toral_basis_masks": [
+          66,
+          6
+        ]
+      }
+    },
+    {
+      "basis": [
+        150,
+        85,
+        51,
+        15
+      ],
+      "orbit_size": 1,
+      "image_rank": 4,
+      "section_affine_dimension": 16,
+      "torus_conjugation_dimension": 3,
+      "section_representatives": 8192,
+      "type_zero_sections": 177,
+      "maximum_toral_dimension": 1,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          150,
+          85,
+          51
+        ],
+        "phase_assignment": 1078573,
+        "toral_basis_masks": [
+          200
+        ]
+      }
+    },
+    {
+      "basis": [
+        150,
+        85,
+        60
+      ],
+      "orbit_size": 7,
+      "image_rank": 3,
+      "section_affine_dimension": 11,
+      "torus_conjugation_dimension": 3,
+      "section_representatives": 256,
+      "type_zero_sections": 41,
+      "maximum_toral_dimension": 2,
+      "maximum_rank": 5,
+      "witness": {
+        "generator_words": [
+          150,
+          85
+        ],
+        "phase_assignment": 21517,
+        "toral_basis_masks": [
+          152,
+          80
+        ]
+      }
+    }
+  ],
+  "not_excluded": 0,
+  "status": "every image excluded for rank >=6, using complete anomaly checks on residual lift representatives"
+}

@@ -1,0 +1,13 @@
+You are a lattice/VOA/coding-theory expert. GOAL: KILL candidate B905 at central charge 32. B905: a holomorphic VOA of central charge c has anomaly-free elementary abelian 2-rank ≤ 5c/8; at c = 32 that is ≤ 20. A KILL is any holomorphic c = 32 VOA W with a faithful (Z/2)^21 ≤ Aut(W) in which EVERY involution's twisted module has L0-spectrum in (1/2)Z. For (Z/2)^r, cyclic restrictions detect the full anomaly. Write code only in this directory. Use the instrMCPdev environment; GAP is at ../K1/gap (read-only reuse). Network access is enabled.
+
+Inputs, read-only, are in inputs/. B905 is proved at c ≤ 24 (all 71 VOAs at c = 24). K2_REPORT records the best known c = 32 non-product rank, 18; Barnes–Wall asymptotics give slope 1/2. Products reach exactly 20 at c = 32. The anomaly-free rank is invariant under Z2-orbifold by an element of the group (K7's transport lemma).
+
+STRUCTURE TO EXPLOIT. For a lattice VOA V_L, an elementary abelian E ≤ Aut(V_L) has a lattice image B ≤ O(L) (elementary abelian) and a toral kernel E ∩ T. Decompose L⊗Q under B into character eigenspaces of dimensions d_χ. An element with lattice part b has twisted weight dim(L^{−b})/16 + (shift contribution). Anomaly-freeness therefore forces weight conditions like those of a triply-even code on the weighted multiset {χ with multiplicity d_χ}. The toral part lives in the B-fixed sublattice with q(v) = (v,v)/2 mod 2 totally singular, plus lift corrections. Use this to SEARCH for configurations whose total rank exceeds 5c/8 = 20:
+- Candidate lattices: E8^4, E8^2 ⊕ D16^+, D16^+ ⊕ D16^+, D32^+, Barnes–Wall BW32, and the extremal even unimodular lattices in dimension 32 (Quebbemann; Construction A from extremal doubly-even codes of length 32; the Koch–Venkov/King classification of extremal 32-dimensional lattices), plus lattices with large 2-groups in O(L) (Kneser neighbours of E8^4).
+- Then orbifolds: Z2-orbifolds of these by elements outside the group, and the c = 32 framed VOAs (bounded by Liu, so skip them).
+Identify the theoretical maximum over all lattice VOAs at c = 32 if possible (this connects to the K10 proof attempt), and test non-lattice c = 32 constructions such as V♮ ⊗ V_E8 (Monster 2-rank 15 + 5 = 20) and their orbifold neighbours.
+
+Deliverables, written in this directory:
+- K9_REPORT.tex, with the verdict KILLED (explicit W and E, with every involution's twisted weight verified by two methods) / NOT-KILLED (exactly what was searched and the best rank found).
+- Scripts, and results/.
+- final_message.md, under 2,500 characters, written early and updated.

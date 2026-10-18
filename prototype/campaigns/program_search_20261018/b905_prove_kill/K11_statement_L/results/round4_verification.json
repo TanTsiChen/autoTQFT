@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "families": [
+    {
+      "t": 1,
+      "lattices_verified": 2,
+      "edges_verified": 1,
+      "d_histogram": {
+        "7": 2
+      },
+      "minimum_d": 7,
+      "D_and_N_unchanged": true,
+      "graph_connected": true
+    },
+    {
+      "t": 2,
+      "lattices_verified": 6,
+      "edges_verified": 9,
+      "d_histogram": {
+        "14": 4,
+        "15": 2
+      },
+      "minimum_d": 14,
+      "D_and_N_unchanged": true,
+      "graph_connected": true
+    },
+    {
+      "t": 3,
+      "lattices_verified": 30,
+      "edges_verified": 105,
+      "d_histogram": {
+        "21": 16,
+        "22": 12,
+        "23": 2
+      },
+      "minimum_d": 21,
+      "D_and_N_unchanged": true,
+      "graph_connected": true
+    },
+    {
+      "t": 4,
+      "lattices_verified": 270,
+      "edges_verified": 2025,
+      "d_histogram": {
+        "28": 128,
+        "29": 112,
+        "30": 28,
+        "31": 2
+      },
+      "minimum_d": 28,
+      "D_and_N_unchanged": true,
+      "graph_connected": true
+    }
+  ],
+  "lattices_verified": 308,
+  "complete_transported_actions_verified": 8,
+  "exact_type_congruences_verified": 6208,
+  "generator_square_checks": 70,
+  "generator_commutator_checks": 290,
+  "universal_Statement_L": "open; no KILL",
+  "result_sha256": {
+    "round4_toral_orbit.json": "bc31ad7054cc27ea6e40ad822c65e1c1847fe95149d8735be7c30be0b53c0153",
+    "round3_glue.json": "421e1bf28ea6f9921fb5972105f337d367488a2fc69c93e5afdbd3adac071de3",
+    "round4_actions.json": "f425c2aa6083ed4a29077e6a9fb4ff4e95a36ba792a5915ccc962c67c279461b"
+  }
+}

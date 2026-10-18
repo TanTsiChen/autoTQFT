@@ -1,0 +1,109 @@
+{
+  "status": "exact finite certificates; universal Statement L remains open",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "runs": [
+    {
+      "name": "E8_1",
+      "c": 8,
+      "k": 4,
+      "b": 1,
+      "r": 5,
+      "congruence_checks_after_character_fibers": 17,
+      "group_elements_covered": 32,
+      "component_ranks": [
+        8
+      ],
+      "seconds": 0.015
+    },
+    {
+      "name": "E8_2",
+      "c": 16,
+      "k": 8,
+      "b": 2,
+      "r": 10,
+      "congruence_checks_after_character_fibers": 289,
+      "group_elements_covered": 1024,
+      "component_ranks": [
+        8,
+        8
+      ],
+      "seconds": 0.054
+    },
+    {
+      "name": "E8_3",
+      "c": 24,
+      "k": 12,
+      "b": 3,
+      "r": 15,
+      "congruence_checks_after_character_fibers": 4913,
+      "group_elements_covered": 32768,
+      "component_ranks": [
+        8,
+        8,
+        8
+      ],
+      "seconds": 0.219
+    },
+    {
+      "name": "D16plus",
+      "c": 16,
+      "k": 8,
+      "b": 2,
+      "r": 10,
+      "congruence_checks_after_character_fibers": 273,
+      "group_elements_covered": 1024,
+      "component_ranks": [
+        8,
+        8
+      ],
+      "seconds": 0.095
+    },
+    {
+      "name": "D24plus",
+      "c": 24,
+      "k": 12,
+      "b": 3,
+      "r": 15,
+      "congruence_checks_after_character_fibers": 4505,
+      "group_elements_covered": 32768,
+      "component_ranks": [
+        8,
+        8,
+        8
+      ],
+      "seconds": 0.517
+    },
+    {
+      "name": "BW32",
+      "c": 32,
+      "k": 16,
+      "b": 4,
+      "r": 20,
+      "congruence_checks_after_character_fibers": 66661,
+      "group_elements_covered": 1048576,
+      "component_ranks": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "seconds": 2.486
+    }
+  ],
+  "input_sha256": {
+    "inputs/B905_lean_core.lean": "ab5a0847a61face8feb28ec6ff67bd3e0f638667bcaa033069a018c85d430233",
+    "inputs/COMBINATORIAL_CORE.md": "8f0749c0228f98fee9d644049901f2eb5f1fba2c7cb96b093dfb4263369e7986",
+    "inputs/K10_REPORT.tex": "853d9447cb17a5612d84f53dbad2c492aa9b146804ab2e6f53b42cc95371971d",
+    "inputs/K10_results/latex_build.json": "31cf93753f7c5ea83121e93ed6d39ed44f153a7cc9b1531d8f8bc19f8d18416b",
+    "inputs/K10_results/latex_build.txt": "2d36513e52587b8b5a2283b21a2b1d50767b8eee8cf70539f70caa392c6c73d9",
+    "inputs/K10_results/lattice_checks.json": "228ea42d3450444f3d921166d79412992775249cba58f1c6ea45c5471fe396c4",
+    "inputs/K10_results/sources.json": "213208645df01a1326fe7988718b5e00621a5c3404541694dde09830ed122254",
+    "inputs/K10_results/verification.json": "bbb09dd9f099a0eec52d92997e7eb516717c949dd2348b04a52713906f1fc7c1",
+    "inputs/K10_scripts/check_lattice_core.py": "05039e80e6535c1ae211ea170259c01b816ac4de34cf66ff2dc7d41240705fb7",
+    "inputs/K10_scripts/compile_report.py": "129a4af8e2f2927e11978a4a38c66a3e37b8c3c97e618742d48f798ce752a8d2",
+    "inputs/K10_scripts/fetch_sources.py": "ad913cbea3377a42a994cf514128bccc0fe817aa1ec2b75bd14496e8cf9d6c9a",
+    "inputs/K10_scripts/verify_delivery.py": "cacc43c73438d020d1ebf098ebde893d844f17c60395db1c528b4b805855f696",
+    "inputs/K9_REPORT.tex": "ba5460e03295da74c17e0daccf083fa16546fd85b9895eeafb38aa3b5ebcc944",
+    "inputs/final_message.md": "e6eb464e9c2fc2959333b9c42177075d931b96b1d6bfb12496a35f7efcd65aad"
+  }
+}

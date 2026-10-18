@@ -1,0 +1,733 @@
+{
+  "status": "exact checks only; universal inequality unproved",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "e8_basis_columns": [
+    [
+      "1/2",
+      "-1/2",
+      "-1/2",
+      "-1/2",
+      "-1/2",
+      "-1/2",
+      "-1/2",
+      "1/2"
+    ],
+    [
+      "1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "-1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "-1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "-1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "-1",
+      "1",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "-1",
+      "1",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "-1",
+      "1",
+      "0"
+    ]
+  ],
+  "e8_gram": [
+    [
+      2,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      -1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      -1,
+      0,
+      2,
+      -1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      -1,
+      -1,
+      2,
+      -1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2,
+      -1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -1,
+      2
+    ]
+  ],
+  "e8_determinant": 1,
+  "lifts": {
+    "four_signs": {
+      "minus_dimension": 4,
+      "fixed_gram": [
+        [
+          2,
+          -1,
+          0,
+          0
+        ],
+        [
+          -1,
+          2,
+          -1,
+          -1
+        ],
+        [
+          0,
+          -1,
+          2,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          2
+        ]
+      ],
+      "counts": {
+        "order2_type0_nonstandard": 48,
+        "order2_type1_standard": 16,
+        "order4_nonstandard": 192
+      },
+      "witnesses": {
+        "order2_type1_standard": {
+          "phase_mask": 0,
+          "fixed_character": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "s_coordinates": [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "weight_representative": "1/4"
+        },
+        "order2_type0_nonstandard": {
+          "phase_mask": 64,
+          "fixed_character": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "s_coordinates": [
+            "0",
+            "1",
+            "1",
+            "2",
+            "2",
+            "2",
+            "1",
+            "1/2"
+          ],
+          "weight_representative": "1"
+        }
+      },
+      "cocycle_pairs_checked": 65536,
+      "commuting_toral_translations_per_lift": 64,
+      "mixed_anomaly_checks": 4096,
+      "isometry_matrix": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          -1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          -1,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          -1,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "fixed_basis": [
+        [
+          0,
+          0,
+          -2,
+          2
+        ],
+        [
+          0,
+          0,
+          -2,
+          3
+        ],
+        [
+          0,
+          0,
+          -3,
+          4
+        ],
+        [
+          0,
+          0,
+          -4,
+          6
+        ],
+        [
+          0,
+          0,
+          -3,
+          5
+        ],
+        [
+          0,
+          0,
+          -2,
+          4
+        ],
+        [
+          -1,
+          0,
+          -1,
+          3
+        ],
+        [
+          0,
+          -1,
+          0,
+          2
+        ]
+      ]
+    },
+    "root_reflection": {
+      "minus_dimension": 1,
+      "fixed_gram": [
+        [
+          2,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          -2,
+          -2,
+          0,
+          0,
+          0
+        ],
+        [
+          -1,
+          -2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -2,
+          0,
+          2,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          -1,
+          2,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          -1,
+          2,
+          -1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          2
+        ]
+      ],
+      "counts": {
+        "order2_type0_nonstandard": 72,
+        "order2_type1_nonstandard": 56,
+        "order4_nonstandard": 126,
+        "order4_standard": 2
+      },
+      "witnesses": {
+        "order2_type0_nonstandard": {
+          "phase_mask": 2,
+          "fixed_character": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "s_coordinates": [
+            "5/2",
+            "15/4",
+            "5",
+            "15/2",
+            "6",
+            "9/2",
+            "3",
+            "3/2"
+          ],
+          "weight_representative": "1"
+        },
+        "order2_type1_nonstandard": {
+          "phase_mask": 3,
+          "fixed_character": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "s_coordinates": [
+            "9/2",
+            "25/4",
+            "17/2",
+            "25/2",
+            "10",
+            "15/2",
+            "5",
+            "5/2"
+          ],
+          "weight_representative": "11/4"
+        }
+      },
+      "cocycle_pairs_checked": 65536,
+      "commuting_toral_translations_per_lift": 128,
+      "mixed_anomaly_checks": 16384,
+      "isometry_matrix": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "fixed_basis": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "mu4_involution": {
+    "phase_vector_mod4": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "isometry": "root_reflection",
+    "anomaly": 0,
+    "all_generator_square_equations_checked": true
+  },
+  "sharp_e8_seed": {
+    "quadratic_value_counts": {
+      "0": 136,
+      "1": 120
+    },
+    "singular_basis_masks": [
+      3,
+      17,
+      65,
+      140
+    ],
+    "toral_rank": 4,
+    "with_negation_rank": 5,
+    "group_products_checked": 1024,
+    "all_31_nonidentity_involutions_type_zero": true
+  },
+  "rm_1_4": {
+    "length": 16,
+    "dimension": 5,
+    "weight_counts": {
+      "0": 1,
+      "8": 30,
+      "16": 1
+    },
+    "master_hypothesis_pair_checks": 1024
+  },
+  "four_sign_shift_example": {
+    "h": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "1/2",
+      "1/2",
+      "0",
+      "0"
+    ],
+    "h_norm": "1/2",
+    "oscillator_weight": "1/4",
+    "lowest_weight": "1/2",
+    "sign_weight": 4,
+    "anomaly": 0
+  },
+  "input_sha256": {
+    "inputs/B905_DECISION.tex": "79210c64fe58493d03a0fa5fa1db6917627e470c851e30180540e26bb8d53ee3",
+    "inputs/B905_lean_core.lean": "ab5a0847a61face8feb28ec6ff67bd3e0f638667bcaa033069a018c85d430233",
+    "inputs/K1_K1_REPORT.tex": "675a979091d0ef8707af430df4440afbf71b596afceba9b8e36471f56d4a56e3",
+    "inputs/K2_K2_REPORT.tex": "1941d133bd24f390661ee2bd22562ac6ac8eeae6a5cce23466daca813c130ec0",
+    "inputs/K3_K3_REPORT.tex": "ecaf5c652f9f57f1beb3ffafcfb322d72e4247fcf202c744dcd133f02a720c18",
+    "inputs/K4_K4_AUDIT.tex": "0f3337f0e6ff62b3df239d82dccc82dcef6c81e5171a78893f851a920a6195a6",
+    "inputs/K5_K5_REPORT.tex": "5bbf51f1d2f4cc22ab7803ad8d8686376117778a05553ec32072b697610f4225",
+    "inputs/K6_K6_REPORT.tex": "f27442ac1e25d32a3acee3352d474a0a9e757b37efd4db745eaafdb44d5f9eb3",
+    "inputs/K7_K7_REPORT.tex": "ce70bb8994ce5f095a3e8599e7044c36d14783bfd03d30601aa3468616d5b131",
+    "inputs/K8_K8_AUDIT.tex": "ba4eaadabd1d5f72670943b9e2486edce1dccbf2de56311b0d17f3ceda07b0d7"
+  }
+}

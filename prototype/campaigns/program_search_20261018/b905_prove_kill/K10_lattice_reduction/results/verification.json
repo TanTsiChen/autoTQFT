@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "input_files_unchanged": 10,
+  "final_message_characters": 1376,
+  "pdf_pages": 12,
+  "latex_layout_or_reference_warnings": 0,
+  "all_lattice_inequality_status": "open",
+  "semispin_family_status": "proof in report, using supplied Liu and standard E8 involution classification",
+  "lean_status": "supplied machine-checked core; not recompiled locally",
+  "sha256": {
+    "K10_REPORT.tex": "853d9447cb17a5612d84f53dbad2c492aa9b146804ab2e6f53b42cc95371971d",
+    "COMBINATORIAL_CORE.md": "8f0749c0228f98fee9d644049901f2eb5f1fba2c7cb96b093dfb4263369e7986",
+    "REPRODUCE.txt": "d2d8cb8d37b7c7d5a2ec6559114e30a272baa0b542a22df0b9e79aaf3935a24e",
+    "final_message.md": "29dea08c40464cc0c14a5bcdb93ca764e49a1ab8ff9075126e6e4667a4bfb315",
+    "TODO.md": "bea87111ff22482e9d4fb7109835bf884ae4a87c2b5033cd72ae27fdd5b8c084",
+    "results/K10_REPORT.pdf": "636775daf9a7a76ca47b3a19593aaf58c66a89bce44c3281c205b816de36bae1"
+  },
+  "scripts_sha256": {
+    "scripts/check_lattice_core.py": "05039e80e6535c1ae211ea170259c01b816ac4de34cf66ff2dc7d41240705fb7",
+    "scripts/compile_report.py": "129a4af8e2f2927e11978a4a38c66a3e37b8c3c97e618742d48f798ce752a8d2",
+    "scripts/fetch_sources.py": "ad913cbea3377a42a994cf514128bccc0fe817aa1ec2b75bd14496e8cf9d6c9a",
+    "scripts/verify_delivery.py": "cacc43c73438d020d1ebf098ebde893d844f17c60395db1c528b4b805855f696"
+  }
+}

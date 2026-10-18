@@ -1,0 +1,56 @@
+{
+  "cohomology": {
+    "all_rank_three_classes": 128,
+    "cocycle_equations": 28672,
+    "cyclic_restriction_rank": 7,
+    "general_proof": "Square-free monomials and Mobius inversion, in the report.",
+    "normalized_cocycle_generators": 7
+  },
+  "transport": {
+    "general_proof": "Complementary isotropic subspaces L,Lprime and all coset weights.",
+    "metric_group_checks": [
+      {
+        "nonzero_central_choices": 1,
+        "rank": 1,
+        "transported_rank": 1,
+        "twisted_sectors_checked": 2
+      },
+      {
+        "nonzero_central_choices": 3,
+        "rank": 2,
+        "transported_rank": 2,
+        "twisted_sectors_checked": 12
+      },
+      {
+        "nonzero_central_choices": 7,
+        "rank": 3,
+        "transported_rank": 3,
+        "twisted_sectors_checked": 56
+      },
+      {
+        "nonzero_central_choices": 15,
+        "rank": 4,
+        "transported_rank": 4,
+        "twisted_sectors_checked": 240
+      },
+      {
+        "nonzero_central_choices": 31,
+        "rank": 5,
+        "transported_rank": 5,
+        "twisted_sectors_checked": 992
+      }
+    ],
+    "outer_shift_example": [
+      {
+        "anomaly": 0,
+        "rho": "1/2",
+        "shift": "0"
+      },
+      {
+        "anomaly": 1,
+        "rho": "3/4",
+        "shift": "root/2 in the fixed E8 factor"
+      }
+    ]
+  }
+}

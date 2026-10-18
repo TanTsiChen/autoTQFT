@@ -15,9 +15,13 @@
 \newtheorem{lemma}[proposition]{Lemma}
 \title{K8: Independent adversarial audit of the charge-24 rank claim}
 \author{Independent code, exact finite certificates, and proof audit}
-\date{17 October 2026}
+\date{18 October 2026}
 \begin{document}
 \maketitle
+
+\noindent\emph{Final continuation: the method, mixed outer anomalies,
+rank transport, and dependency review are complete. Previously completed
+priority computations were preserved without rerunning them.}
 
 \noindent\textbf{Verdict: PARTIALLY CONFIRMED.}
 The delicate finite calculations checked here support the reported bounds,
@@ -40,6 +44,13 @@ The statements below concern strongly regular holomorphic VOAs of CFT
 type, the setting of the cited classification and orbifold theorems.
 They do not extend those theorems to arbitrary VOAs without their
 rationality and finiteness hypotheses.
+
+For the \textbf{71 known examples}, the supplied exclusion chain survives
+this audit, with the retained dependencies identified below. For
+\textbf{all} strongly regular holomorphic charge-24 VOAs, the claim is
+\textbf{not unconditionally established}. The overall verdict is partial
+confirmation, rather than an independently reproduced end-to-end proof
+of all 71 exclusions or an unconditional classification theorem.
 
 \section{Findings and exact scope}
 \begin{longtable}{p{.23\linewidth}p{.46\linewidth}p{.23\linewidth}}
@@ -98,10 +109,13 @@ matrix group.
 \subsection{Exact sequences, not an assumed semidirect product}
 For a rootful Niemeier lattice $N$ with root lattice $R$, put
 $C=N/R$ and let $\widetilde G$ be the product of simply connected compact
-root groups. The relevant sequences are
+root groups. Finite subgroups of the complex algebraic automorphism
+group are conjugate into a maximal compact subgroup $\mathcal A$.
+Working in this compact form loses no elementary group. The relevant
+sequences are
 \[
  G=\widetilde G/C,\qquad
- 1\longrightarrow G\longrightarrow\Aut(V_N)\longrightarrow
+ 1\longrightarrow G\longrightarrow\mathcal A\longrightarrow
  H=O(N)/W(R)\longrightarrow1.
 \]
 The component group is the stabilizer of the \emph{full} glue in diagram
@@ -131,6 +145,17 @@ Thus projection to one factor per orbit is injective on $U$. Arbitrary
 inner twists of the component lift do not invalidate this injection.
 They can impose additional conditions; discarding those conditions in
 an upper bound is legitimate.
+
+This is a necessary-condition enumeration. Every actual $E$ maps to
+one of its enumerated $B,K,U$ alternatives, but an alternative need
+not lift to an actual group. Allowing impossible lift squares,
+commutators, or mixed anomalies can only enlarge an upper bound.
+When the bound is attained, however, existence needs a separate
+witness, and an orbifold replacement needs the actual full-group
+anomaly. For the non-lattice cases, BLS Theorem~1.1 gives
+$\ker(\Aut(V)\to\Aut(V_1))\subseteq\Inn(V)$; it rules out an
+additional invisible component kernel. The level-sensitive central
+quotient must still be determined, as in Nos.~16 and 25.
 
 \subsection{Commutators and squares}
 Lifts of $E_0$ to $\widetilde G$ form a class-two group. Their
@@ -171,6 +196,18 @@ covering model is legitimate. Checking only faithful irreducible
 models would not have been sufficient. K8 constructs the nine
 dimension-eight and twelve dimension-sixteen real, complex and
 quaternionic covers using independent exact signed matrices.
+Here is the completeness mechanism. After factoring out the radical
+of the scalar commutator pairing, the active lifts form an extraspecial
+group. Its irreducible real modules have dimension $2^s$ in real type
+and $2^{s+1}$ in quaternionic type. A radical square $-I$ gives the
+complex type, also of real dimension $2^{s+1}$. The commuting
+involutions on the multiplicity space can be simultaneously
+diagonalized into signs; one removes the common scalar sign in the
+projective quotient. Determinant-one conditions can only reduce this
+space. A nonmaximal local image is a restriction of a cover, not
+necessarily an entire cover. This last distinction is essential for
+the $D_6^4$ polar-support calculation: its 27 restriction profiles,
+rather than just its six maximal covers, are an explicit dependency.
 
 \subsection{The anomaly is a function on every element}
 For an involution, write
@@ -214,15 +251,21 @@ rank or by joint square equations. This distinction survives the
 independent No.~25 computation.
 
 \subsection{Outer lifts: the full twisted-weight formula}
+H\"ohn--M\"oller Theorem~2.13 \cite{HM} ensures that every individual
+finite-order automorphism of a lattice VOA is conjugate to a lattice
+lift times an invariant rational torus shift. Thus the formula below
+covers arbitrary inner twists of a diagram action. No simultaneous
+Cartan for the entire elementary group is assumed.
 Let $\nu$ be an involutive lattice isometry on a stable Cartan,
 $\pi=(1+\nu)/2$, and let $s$ include both the actual lift character on
 $N^\nu$ and the invariant inner shift. Bakalov--Kac, the nonstandard-lift
-version in vEMS Theorem~7.6, and M\"oller's discussion give
+version in vEMS Theorem~7.6, and M\"oller's discussion
+\cite{BK,vEMS,Moller,MP} give
 \begin{equation}\label{twisted}
  L_0=\frac{\dim\mathfrak h^-}{16}
        +\frac{\|s+\pi(\lambda)\|^2}{2}
        +\sum_j n_j,
- \qquad \lambda\in N,quad n_j\in\tfrac12\mathbb Z_{\ge0},
+ \qquad \lambda\in N,\quad n_j\in\tfrac12\mathbb Z_{\ge0},
 \end{equation}
 with oscillator frequencies appropriate to the eigenspaces. More
 generally the oscillator constant for order $n$ is
@@ -237,6 +280,32 @@ Heisenberg space. A standard lift can also have order four when
 $\nu$ has order two; the order-doubling criterion is the existence
 of $\alpha\in N$ with $(\alpha,\nu\alpha)$ odd. Actual involutions
 must satisfy the lift-order condition as well.
+Equivalently, if a chosen lift has square
+$\widehat\nu^{\,2}=\sigma_a$, then
+$(\sigma_h\widehat\nu)^2=\sigma_{h+\nu h+a}$; for unimodular $N$
+the order-two condition is $h+\nu h+a\in N$. For an actual
+involution the full formula gives
+\[
+ f(g)=\frac{\dim\mathfrak h^-}{4}
+      +2\min_{p\in\pi(N)}\|s+p\|^2\pmod2.
+\]
+Its two summands need not individually be integers. The sum must
+be formed before reducing modulo two. Multiplication by a central
+torus element represented by $v$ changes the momentum shift by
+$\pi(v)$; in particular a zero projection preserves the complete
+twisted spectrum. In $A_7^2D_5^2$ this spectral statement is also
+proved by conjugacy, so no choice of a standard lift enters the proof.
+
+For a concrete check, exchange the first two factors of $V_{E_8}^{\otimes3}$.
+The oscillator constant is $8/16=1/2$ and the standard swap has
+anomaly zero. Composing it with the order-two inner shift $\alpha/2$
+in the third factor, where $\alpha$ is a root, leaves the same
+Cartan action but adds $1/4$ to the lowest weight. The result has
+lowest weight $3/4$ and anomaly one. Indeed the shifted $E_8$ coset
+has minimum norm $1/2$: $2\lambda+\alpha$ is a nonzero $E_8$
+vector of norm at least two, with equality at $\lambda=0$.
+Thus even for genuine involutive lifts the component isometry alone
+does not determine the anomaly.
 
 K7's mixed argument avoids these traps by proving conjugacy of the
 relevant central translates and, equivalently, showing that the
@@ -245,7 +314,8 @@ component bounds need no asserted anomaly for the outer lift.
 The arguments that use orbifolding require the anomaly of the
 \emph{entire} elementary group, not just its inner kernel.
 
-M\"oller's general nonnegativity theorem must not be misquoted as a
+M\"oller's general nonnegativity theorem \cite[Theorem 1.4]{MP}
+must not be misquoted as a
 general strict-positivity theorem. For the lattice actions used here,
 the oscillator term or a nontrivial inner momentum coset proves
 strict positivity directly. For the specific No.~5 and No.~25
@@ -265,10 +335,28 @@ entire anomaly class is zero, including its type-III part. Checking
 generators alone would miss even $x_1x_2$. K8 checks the evaluation
 ranks through $r=10$; Boolean inversion proves the assertion for
 every $r$.
+The K\"unneth calculation gives
+$H^3(A,U(1))\cong C_2^{\,r+\binom r2+\binom r3}$, so these
+independently detected classes exhaust the cohomology.
+Explicit normalized cocycle representatives, written as exponents
+of $(-1)$, are
+\[
+ a_i b_i c_i,\qquad a_i b_j c_j\ (i<j),\qquad
+ a_i b_j c_k\ (i<j<k).
+\]
+On the line through $x$ their value on $(x,x,x)$ is exactly the
+listed monomial; for $C_2$ this value detects its $H^3$ class.
+If $f(x)=0$ on all lines, the coefficient of each monomial with
+support $S$ is recovered as
+$\sum_{T\subseteq S}f(\mathbf1_T)=0$ over $\F$.
+This proves injectivity for all ranks, including the type-III terms;
+the finite evaluation checks are corroboration, not an extrapolation.
 
 In the regular holomorphic orbifold setting, the equivariantization
 results of Carnahan--Miyamoto and McRae identify the zero-anomaly
-orbifold category with the untwisted double. Its metric group is
+orbifold category with the untwisted double \cite{CM,McRae}.
+The simple-current extension theorem is \cite[Theorem 4.2]{vEMS}.
+The metric group of $V^A$ is
 \[
  D=A\oplus A^*,\qquad q(a,\chi)=\chi(a)/2\pmod1.
 \]
@@ -283,6 +371,29 @@ are complementary isotropic $r$-spaces. The extension associated
 with $L$ is the type-zero cyclic orbifold of $V$ by $z$. Its grading
 characters form $L^*\cong C_2^r$ and act faithfully. The complement
 $L'$ shows that their new anomaly is trivial.
+More explicitly, the bilinear pairing identifies $L'$ with $L^*$.
+For $b\in L'$ and $\ell\in L$, the modules in the corresponding
+twisted sector have conformal weights modulo one
+\[
+ q(b+\ell)=q(b)+q(\ell)+\langle b,\ell\rangle
+          =\chi_b(\ell)/2\in\{0,\tfrac12\}.
+\]
+Consequently every transported involution has its entire spectrum
+in $\tfrac12\mathbb Z$. Every homogeneous summand of the extension
+is nonzero, so the grading-character action is faithful. This gives
+both the exact rank $r$ and the full anomaly assertion, not merely
+a rank-$r-1$ quotient or an unspecified central extension.
+
+For the lattice application, strict positivity for every nonidentity
+twist follows from the preceding conjugacy theorem and twisted-weight
+formula, so the extension theorem's hypotheses hold. For the two K6
+applications, the required cyclic extension is already supplied by
+the chosen involution's lower bound $\rho_z\ge1$ and the cyclic
+orbifold theorem. Its decomposition over $V^A$ is the same $L$
+extension, so the grading and coset argument applies to that existing
+VOA. One need not infer strict positivity for every other twist from
+M\"oller's nonnegativity theorem, or invoke an unrestricted positivity
+conjecture to construct the extension anew.
 
 This proves more than retention of an abstract quotient
 $A/\langle z\rangle$: it kills the possible lift squares and
@@ -381,7 +492,7 @@ In both cases the transport lemma applies to a group containing
 $z$. K7's $D_{10}E_7^2$ upper bound then excludes rank sixteen.
 Its exceptional-group input is not replaced by a component-only
 calculation: Yu's Lemma~7.2 supplies the square-zero subgroup of
-codimension at most two in an adjoint $E_7$ image. The remaining
+codimension at most two in an adjoint $E_7$ image \cite{Yu}. The remaining
 spin and exceptional anomaly bounds use the audited $E_8$ models
 and the triply-even length-40 bound eleven. The original statements
 of Yu's lemma and the code bound agree with those uses.
@@ -405,6 +516,17 @@ extension enumeration gives
  \end{array}
 \]
 These are not full-group conjugacy-class counts.
+
+The code permits a single global Frobenius choice; this does not
+omit mixed diagram actions. Any coordinatewise Frobenius pattern
+preserving the $\mathbb F_4$-linear hexacode would conjugate global
+multiplication by $\omega$ to a diagonal map with entries
+$\omega,\omega^2$. Subtracting $\omega I$ shows that coordinate
+projection onto either part of the pattern preserves the code.
+A nontrivial partition has a part of size at most three, whose
+shortened code is zero by minimum distance four. Full support then
+contradicts invariance of that projection. Hence the Frobenius choice
+is necessarily global; all $S_3^6$ diagram possibilities are covered.
 
 The dimension-eight signed-matrix constructions verify that, after
 an appropriate triality choice, one of the three central square
@@ -615,6 +737,7 @@ $\boxed{\af(V_5)=15}$.
 
 \subsection{No.~16: $A_{3,2}^4A_{1,1}^4$}
 The source generators in $C_4^4\times C_2^4$ are
+\cite[Section 6.2.2]{Sh}
 \[
  (2000;1111),\ (1100;1100),\ (0101;0101),\ (1111;0000).
 \]
@@ -659,6 +782,7 @@ it as a permutation.
 
 \subsection{No.~25: $D_{4,2}^2B_{2,1}^4$}
 The level-sensitive center kernel is
+\cite[Section 6.2.3]{Sh}
 \[
  C=\langle(v,v;0000),(s,s;0000),(0,0;1111),
                     (v,0;1100),(s,0;1010)\rangle.
@@ -781,11 +905,90 @@ These checks, and the coordinate-root $A_7^2D_5^2$
 neighbor audit, exceed the requested three additional
 lattice spot checks.
 
+The continuation adds independent checks in
+\path{scripts/continuation_checks.py}, without rerunning the priority
+calculations. For $D_{12}^2$ it derives all nine dimension-24
+projective bounds from irreducible module dimensions and determinant
+conditions, rather than accepting the saved list of six exceptional
+bounds; their maximum is nine. It also checks the full glue stabilizer
+and the sharp 64-word saturation code. For $A_{17}E_7$, the inclusion
+$A_{17}\subset A_{17}+\mathbb Z\omega_6$ has odd index three and
+induces an isometry modulo two. Thus the original Cartan matrix gives
+an independent check: its polar rank is sixteen and the radical vector
+has ones in positions $1,3,\ldots,17$, with quadratic value one.
+The determinant is $18/3^2=2$ and the singular index is eight,
+agreeing with the earlier Hermite-normal-form calculation.
+For $D_8^3$, all twelve independently generated square tables are
+rechecked directly, including their scalar polar ranks, Gauss sums,
+replaceable characters, and the final swap inequality; the four
+previously computed neighbor certificates are retained. These are
+spot checks of the stated finite reductions, with their Lie-group
+and code-classification inputs still explicit.
+
+\section{Final dependency review}
+The coverage is disjoint and complete \emph{as a list of known examples}:
+24 Niemeier lattice VOAs, 46 non-lattice VOAs with nonzero weight one,
+and the constructed moonshine VOA. BLS Table~1 numbers the first 70;
+the zero-weight-one case is treated separately. The 24 lattice cases
+split as $2+7+10+5$ across K1/K4, the inherited validity report, K5,
+and K7. The 46 non-lattice cases split as $23+23$ across the validity
+report and K6. The exact number lists and their disjoint-union check
+are recorded in \path{results/dependency_review.json}.
+
+The critical order of the exclusion arguments is:
+\begin{center}\small
+\begin{tabular}{p{.26\linewidth}p{.62\linewidth}}
+\toprule
+Exclusion&Prior inputs needed\\\midrule
+Leech & Audited Conway fixed-space bound; no moonshine uniqueness.\\
+$D_{16}E_8$, $D_{12}^2$ & Audited $E_8$ anomaly families and/or
+triply-even code bounds.\\
+$D_8^3\to D_4^6$ & $D_8^3$ uses $E_8^3,D_{16}E_8$;
+$D_4^6$ then uses its $D_8^3$ neighbors.\\
+$D_6^4\to A_3^8$ & $D_6^4$ uses $D_{12}^2$;
+$A_3^8$ then uses $D_6^4$ neighbors.\\
+$A_1^{24}$ & First its nontrivial images use $D_4^6$;
+then the connected proof uses those image bounds, $A_3^8$,
+$A_2^{12}$, and Leech.\\
+$A_7^2D_5^2$ & $D_{10}E_7^2$, whose proof uses $E_8$ models,
+Yu's $E_7$ lemma, and code bounds, independently of $A_7^2D_5^2$.\\
+No.~5 & Constructed moonshine and lattice-orbifold identification;
+no uniqueness theorem for arbitrary $V_1=0$ VOAs.\\
+No.~25 & Nos.~5--11, with Nos.~5 and 7 in K6 and the other five
+already excluded in the validity report.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The arrows here indicate proof order. In particular the self-neighbor
+in the connected $A_1^{24}$ argument uses the already proved
+\emph{nontrivial-image} bound, not the connected conclusion being
+proved. Within $D_6^4$ the four nonzero allowed central-line branches
+are proved before the zero-center branch invokes their exclusions.
+The directed dependency graph, split at precisely these points, is
+acyclic. The finite graph check audits the documented order; it does
+not certify the mathematical premises by itself.
+
+The remaining substantial computational dependency is K5's global
+$D_6^4$ restriction-profile coverage and maximization. K8 verifies
+all nine support LPs independently with rational certificates and
+checks the branch order, but does not claim to have reproduced that
+whole global search. This dependency propagates through $A_3^8$ to
+the connected $A_1^{24}$ upper bound. The missing final $A_3^8$
+artifact is repaired by K8's independent 161-image computation.
+K6's reported No.~19 source-table discrepancy does not reopen its
+exclusion: its proof explicitly handles both candidate central
+kernels. Other nonpriority exclusions retain their supplied proofs.
+No cycle, omitted component case in the checked reductions, or
+numerical contradiction was found. No named VOA is newly reopened
+by an error established in this audit; this is distinct from having
+independently rerun every premise.
+
 \section{What is unconditional}
-BLS states explicitly in its Introduction and
-Theorem~1.1 that its uniqueness and automorphism-group
-results apply to strongly regular holomorphic VOAs
-of central charge 24 with $V_1\ne0$ \cite{BLS}.
+BLS states the nonzero-weight-one uniqueness result explicitly in
+Introduction item~(c), and proves it again using Theorem~1.4 and
+the paragraph following Remark~1.5. Theorem~1.1 is the
+automorphism-group statement, also with the hypothesis $V_1\ne0$
+\cite{BLS}.
 The classification facts are:
 \begin{enumerate}
 \item There are exactly 71 possible weight-one Lie
@@ -820,8 +1023,8 @@ makes no statement about other central charges.
 \section{Reproduction and evidence boundary}
 All code is in \path{scripts/}, generated data and
 logs in \path{results/}, and the required short status
-file is \path{final_message.md}. To run the complete
-finite audit:
+file is \path{final_message.md}. The original finite audit was run
+successfully before this continuation:
 \begin{verbatim}
 source ~/miniforge3/etc/profile.d/conda.sh
 conda activate instrMCPdev
@@ -834,6 +1037,22 @@ hashes, and verifies that the input hashes are
 unchanged. Primary-paper URLs and SHA-256 hashes
 are in \path{results/sources/manifest.json}.
 
+To check this continuation while preserving those completed results:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/continuation_checks.py
+\end{verbatim}
+This verifies the original input and script hashes, the primary PDF
+hashes, explicit normalized cohomology cocycles in rank three, all
+nonzero central choices for the metric-group transport in ranks one
+through five, the three additional lattice checks, and the dependency
+accounting. The arbitrary-rank cohomology and transport assertions
+are proved above; they are not inferred from these finite tests.
+All preexisting JSON result hashes are recorded and unchanged in
+\path{results/continuation_run.json}. No completed priority
+recomputation is executed by this command.
+
 The principal certificates are
 \path{a1_components.json}, \path{a1_neighbors.json},
 \path{d4_components.json}, \path{so8_models.json},
@@ -842,6 +1061,18 @@ The principal certificates are
 \path{no5_independent.json}, \path{no16_independent.json},
 \path{no25_independent.json}, and \path{anomaly_checks.json},
 all under \path{results/}.
+The continuation adds \path{method_transport_checks.json},
+\path{additional_spotchecks.json}, and \path{dependency_review.json}.
+
+Final source validation is recorded in
+\path{results/document_validation.json}: balanced groups and math
+delimiters, matching environments, resolved labels and bibliography,
+the short-message length limit, and preserved result hashes.
+An optional PDF build was attempted with the available Tectonic
+engine, but the sandbox returned \texttt{Operation not permitted}
+before TeX evaluation, including with local cache and bundle copies.
+No successful typesetting or rendered-layout check is claimed;
+\path{results/latex_build.log} retains the diagnostic.
 
 Published inputs not machine-proved here include the
 projective compact-group classification, the
@@ -858,7 +1089,8 @@ checks into a universal classification theorem.
 \bibitem{BLS} K.~Betsumiya, C.~H.~Lam, H.~Shimakura,
 \emph{Automorphism groups and uniqueness of holomorphic vertex
 operator algebras of central charge 24}, arXiv:2203.15992v3,
-Introduction and Theorem~1.1.
+Introduction items (a)--(c), Theorems~1.1 and 1.4,
+and the paragraph following Remark~1.5.
 \url{https://arxiv.org/abs/2203.15992v3}.
 \bibitem{Sh} H.~Shimakura, \emph{Automorphism groups of the holomorphic
 vertex operator algebras associated with Niemeier lattices and the
@@ -887,7 +1119,7 @@ arXiv:1910.13226, Theorems~4.15 and 4.17.
 \url{https://arxiv.org/abs/1910.13226}.
 \bibitem{HM} G.~H\"ohn, S.~M\"oller, \emph{Systematic Orbifold
 Constructions of Schellekens' Vertex Operator Algebras from Niemeier
-Lattices}, arXiv:2010.00849, Section~3, Corollary~3.2.
+Lattices}, arXiv:2010.00849, Theorem~2.13 and Corollary~3.2.
 \url{https://arxiv.org/abs/2010.00849}.
 \bibitem{BM} K.~Betsumiya, A.~Munemasa, \emph{On triply even binary
 codes}, arXiv:1012.4134v3, Theorems~29--30 and Table~2.

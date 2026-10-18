@@ -1,0 +1,264 @@
+K11 computational documentation
+
+All scripts are local and use column lattice coordinates. Activate the required
+environment before any run:
+
+  source ~/miniforge3/etc/profile.d/conda.sh
+  conda activate instrMCPdev
+  PYTHONDONTWRITEBYTECODE=1 python scripts/check_certificates.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/e8_exhaustive.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/check_niemeier.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/search_bw32.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/glue_neighbors.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/search_e8_glue.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/search_expanded.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/search_frame_phases.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_continuation.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round3_glue.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round3.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round4_toral_orbit.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round4.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/round5_minimal_search.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_round5.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_results.py
+
+The search commands create arithmetic outputs. verify_continuation.py
+reads the continuation certificates and independently re-enumerates the residual
+root-phase rank bounds. verify_results.py checks the original action certificates,
+tests the quadratic-form routine against all forms in dimensions zero through
+four, and records hashes of all arithmetic outputs. Run verify_continuation.py
+and verify_round3.py, verify_round4.py and verify_round5.py before verify_results.py, and all before
+the delivery check. The universal proof/KILL item remains unchecked in TODO.md;
+passing delivery checks does not mean that the mathematical target was achieved.
+The scripts assert that the running Python prefix is instrMCPdev.
+
+Catalogue data are archived under sources/niemeier/. Recreate missing pages with:
+
+  PYTHONDONTWRITEBYTECODE=1 python scripts/check_niemeier.py --fetch
+
+The 24 exact source URLs and SHA-256 hashes are in results/niemeier.json.
+No network access is needed for the arithmetic runs when the archive is present.
+
+Optional LaTeX build and page rendering:
+
+  PYTHONDONTWRITEBYTECODE=1 python scripts/compile_report.py
+  PYTHONDONTWRITEBYTECODE=1 python scripts/verify_delivery.py
+
+This uses the already-installed ARM Tectonic binary and the read-only local TeX
+bundle used by K10. Override --engine and --bundle to use different installations.
+Caches, the PDF, logs and rendered pages stay in results/. The PDF is an auxiliary
+rendering of the requested K11_REPORT.tex.
+The delivery check validates PDF/source hashes, references and layout warnings,
+the status file's length and wording, the explicit unresolved checklist item,
+and source integrity.
+
+SymPy supplies exact integer/rational arithmetic, Hermite bases, and Smith
+transformations. Integer kernels are certified saturated by unimodular Smith
+transformations and an integral left inverse. Binary subspaces use Python integer
+bitmasks. Any NumPy integer batch calculation is checked against an explicit
+overflow bound before use.
+
+File conventions:
+  * Gram matrices and isometries act on columns.
+  * Binary masks use the least significant bit for lattice coordinate zero.
+  * A sign-lift phase mask p represents t=(m/2)*bits(p), m=2^(r+1).
+  * The image list has binary-generator order; image i times image j is i XOR j.
+  * Toral columns v represent characters (-1)^(v^T G x).
+  * Fixed characters b are reduced to 0/1 before evaluating b^T H^(-1) b.
+  * Character fibers have equal size; counts explicitly record their multiplicity.
+
+Coverage:
+  Six sharp actions on E8, E8^2, E8^3, D16+, D24+, BW32; one sharp E8 action
+  with toral defect one; one rank-13 action on each of 24 Niemeier models.
+  All group elements of these specified actions are checked.
+  The E8 audit exhausts all singular subspaces and the stated root-sign/lift
+  families. It does not exhaust O(E8) or every phase denominator.
+  The BW32 search exhausts all 417,199 subspaces of the specified eight-dimensional
+  quadratic-sign space, including those omitting negation. It does not exhaust
+  RM(2,5), the full Barnes-Wall automorphism group, or all lattices.
+
+Continuation coverage and files:
+  glue_neighbors.py -> results/glue_neighbors.json:
+    Character-sublattice Smith forms for all six sharp certificates, the sharp
+    E8 defect-one example and all seven of its nonzero toral neighbours; an
+    exponent-four glue example; an explicitly inconsistent rank-eight relaxed
+    E8 example. The latter is NOT a counterexample to Statement L.
+  search_e8_glue.py -> results/e8_glue_search.json:
+    All 29,212 subspaces containing negation in the E8 root-sign 2^8.
+    All 4,006 singular toral subspaces enter the necessary screen. After
+    25,463 nonsplitting images and 128 bounded images, 3,621 images reduce
+    to 36 actual lattice-isometry orbits. All 49,184 sign-lift representatives
+    modulo torus two-torsion conjugation are checked for full anomaly and
+    toral extension. Normalizing negation justifies arbitrary initial phases.
+    This does not cover images omitting negation or all of O(E8).
+  search_expanded.py -> results/expanded_search.json:
+    All 65,536 coordinate subspaces of the 16 monomials of RM(2,5), plus
+    384 seeded general subspaces; all excluded for rank 21 by necessary bounds.
+    118 invariant two-neighbour trials from BW32, all 24 Niemeier models,
+    E8^k (1<=k<=6), D_(8m)^+ (2<=m<=6). There are 111 distinct seed-label/
+    residue pairs; these counts are NOT lattice isometry-class counts.
+    Seed 905110218. Eight images remain for the next stage; the JSON's
+    neighbours_not_excluded field deliberately preserves that stage boundary.
+  search_frame_phases.py -> results/frame_phase_search.json:
+    All 339,968 normalized root-phase maps for those eight remaining images
+    on a single A1^32-frame neighbour. The square and pair equations are a
+    necessary overapproximation, valid for arbitrary original phases even
+    without negation. Every root-phase map has rank(Z)>=b-1, proving r<=18.
+    Combining stages excludes a violation on every sampled neighbour image.
+  verify_continuation.py -> results/continuation_verification.json:
+    Exact Smith-form checks, all neighbour Gram and isometry checks, all 34
+    stored E8 maximal witnesses against the rational anomaly formula, and
+    independent row reduction on all 339,968 residual root-phase maps.
+
+The new root-phase formula is r <= b + dim(F) - dim(Z), with F the fixed
+space in L/2L and Z spanned by (1+b)*(1+a(b)). Root phases are normalized
+coordinatewise; square laws force b+a(b)+b*a(b) into the frame glue code.
+The full proof, the cyclic-glue base case, the bound b<=c/8+floor(7g/4),
+the orthogonal-root theorem, and the unchanged general proof boundary are
+in K11_REPORT.tex. No full-root-frame reduction for arbitrary lattices is assumed.
+
+MAXIMAL_TORAL_BRIDGE.txt gives a precise finite specification of the proved
+maximal-toral bridge. It is not compiled Lean source. The supplied Lean core is
+used as an input and was not rebuilt here.
+
+Round-three coverage and proof boundary:
+  The report now proves L for character-glue generator rank d<=2. This glue
+  is necessarily elementary with logarithmic index g=d<=2. It also proves
+  that d=3 permits only H=(Z/2)^3 (g=3) or H=Z/4 x (Z/2)^2 (g=4).
+  For the first type only delta=1,2 remain; for the second only delta=1 remains.
+  The general d>=4 gap is not closed. No KILL was found.
+
+  round3_glue.py -> results/round3_glue.json:
+    One additional E8 image, the coordinate sign code RM(1,3) on the Euclidean
+    D8+ model. It has eight norm-four character lines. All 2,048 sign-lift
+    classes modulo torus two-torsion conjugation are exhausted. Negation is
+    normalized, so arbitrary initial phases are allowed for this image.
+    Exactly 24 lift classes are type zero on the image, each allowing maximal
+    toral dimension one. The saved witness has (c,b,k,r,delta,g,d)=(8,4,1,5,3,8,7).
+    Its glue is Z/4 x (Z/2)^6, disproving the proposed 2d<=c dimension premise
+    under the FULL hypotheses of L. It has 8r=5c and is not a KILL.
+    Its sole nonzero toral neighbour and reciprocal basis are saved. Both
+    embedded lattices have glue index 256 and the same invariant factors.
+
+  verify_round3.py -> results/round3_verification.json:
+    Independently checks the complete rank-five action using the raw modular
+    phase law (8,192 coordinate equations) and all 32 exact anomaly congruences.
+    Fixed bases are checked saturated by Smith form and rational kernel rank.
+    Independently checks all glue bases and neighbour/return inclusions.
+    Independently re-enumerates all 2,048 lift classes; for each type-zero one,
+    enumerates every possible toral vector and rules out every two-space.
+    Independently enumerates the extremal determinant/rank patterns used in
+    the index-four and elementary-index-eight proofs. These finite checks
+    audit the universal mathematical proofs, not replace them.
+
+  ROUND3_LEAN_STATEMENTS.txt:
+    Exact hypotheses, quantifiers, finite signed-group lemmas, lattice
+    consequences, index-four and index-eight equality cases, the explicit
+    action generators, and the reciprocal-neighbour statement for Aristotle.
+    These statements are not compiled Lean, and the universal target is
+    explicitly left unproved rather than introduced as an axiom.
+
+Round-four uniform result and unchanged boundary:
+  No new case-by-case d range is asserted. The report proves that the lattice
+  D={x in L : (x,K) is even}, the restricted B-action on V_D, and the rescaled
+  N=(2D*, pairing/2) are fixed throughout specified toral transport. The orbit
+  is the connected graph of maximal singular subspaces in the hyperbolic
+  discriminant group D*/D. The lattice theorem uses finite quadratic spaces;
+  actual type-zero transport uses the previously stated K10 orbifold theorem.
+
+  The exact orbit objective is
+    g(L_U)=k+g_D-sum_chi dim(U intersect C_chi),
+    C_chi=(D* intersect V_chi)/(D intersect V_chi).
+  The C_chi need not be disjoint. This formula is for log index g, not d.
+
+  Tensor powers of the complete round-three action give, for every t>=1,
+    (c,r,b,k,delta)=(8t,5t,4t,t,3t), D=D8^t.
+  All toral-orbit lattices have g=8t and d=7t+dim(U intersect R), where R is
+  the span of the t anisotropic vector classes. Thus 7t<=d<=8t-1, and the
+  original product has minimum d=7t. No toral chain from it decreases d.
+  These are equality actions and NOT KILLs. The theorem does not exclude
+  descent restricted to strict violations or a change of Cartan representation.
+
+  round4_toral_orbit.py -> results/round4_toral_orbit.json:
+    Exact bases and Smith forms for all 2,6,30,270 maximal singular spaces
+    at t=1,2,3,4, totaling 308 embedded lattices (not isometry classes).
+    The all-t theorem is proved mathematically, not inferred from these tests.
+
+  verify_round4.py -> results/round4_verification.json and round4_actions.json:
+    Independently enumerates the finite quadratic spaces by RREF subspaces;
+    checks all primitive character lines, Smith forms, common D and N, and
+    the connected neighbour graphs (1,9,105,2025 edges). For every vertex at
+    t=1,2 it constructs actual lift phases by restricting the tensor seed to D
+    and extending to the new lattice, with the necessary cocycle basis gauge.
+    Directly checks 70 generator squares, 290 generator commutators, faithfulness,
+    saturated fixed bases, and all 6,208 exact rational type congruences.
+    Generator presentation relations certify all full group laws; no count of
+    all pairwise coordinate equations is claimed for these new actions.
+
+  ROUND4_LEAN_STATEMENTS.txt:
+    Precise finite lattice and quadratic-space targets, all-t group type and
+    orbit count, explicit action construction, and separately identified VOA
+    transport dependency. ROUND3_LEAN_STATEMENTS.txt points to this continuation.
+    Neither file is compiled Lean. The general inequality remains OPEN and
+    the round-three unresolved d/defect boundary is unchanged.
+
+Round-five results (supersede the historical d=3 boundary above):
+  Statement L is now proved for d<=3, retaining the inherited charge-at-most-24
+  LATTICE theorems. It is still open in general; no KILL was found. The report
+  proves that an invariant unimodular summand U of rank n and image rank bU
+  transfers strict slack s=r-5c/8 to its complement when bU<n/8+s. The new
+  action has rank at least r-bU-n/2, and its character glue is a quotient of
+  the old glue. Hyperbolic absorption handles cancellation between factor
+  anomalies; the proof does not assume that both projections are type zero.
+
+  A minimal counterexample has no unimodular character components. This
+  reduces d=3 to exactly two rank-32 determinant-two rank patterns, both
+  excluded by the phase-sensitive root theorem. The first open rank is 32,
+  with r>=21, d>=4. Its existence is not asserted. Saturation in r, minimality
+  in d over the toral orbit, and the remaining exact inequalities are stated
+  in the report and ROUND5_LEAN_STATEMENTS.txt.
+
+  sources/round5_inputs/ and results/round5_inputs.json:
+    Verbatim archival copies of K1, K5, K7 and K8, read to audit the inherited
+    low-charge theorem boundary. Original paths and SHA-256 hashes are saved.
+    No complete subgroup classification is rerun or certified by these hashes.
+    The first-open-rank assertion uses these theorem inputs explicitly. The
+    moonshine-uniqueness gap for arbitrary weight-one-zero VOAs does not affect
+    the lattice cases. All pre-existing inputs/ files remain unchanged.
+
+  round5_minimal_search.py -> results/round5_minimal_search.json:
+    Exhausts every image subspace of
+      Q9=<1,x0,x1,x2,x3,x4,x0*x1,x0*x2,x1*x2> <= RM(2,5)
+    on BW32, allowing omission of negation and arbitrary phases. Covers all
+    8,283,458 subspaces: 7,451,476 low-dimensional images are excluded by
+    uniform theorems, and all 831,982 higher-dimensional images are explicitly
+    enumerated. 831,981 are excluded by fixed-space dimension alone. The
+    remaining image RM(1,5) has fixed dimension 16 and mixed polar rank eight,
+    giving k<=12, r<=18. There are zero candidates needing phase solving.
+    The upper-rank histogram is
+      {16:666881, 17:146432, 18:62175, 19:788476, 20:6619494}.
+    Exact GL(5,2) coordinate-isometry generators also extend the exclusion
+    to 155 conjugate ambient spaces; these families overlap. This is not a
+    full RM(2,5), full automorphism-group or all-rank-32 lattice exhaustion.
+
+  verify_round5.py -> results/round5_verification.json:
+    Does not import the producer's enumeration or binary elimination. Uses
+    orthogonal complements, least-pivot elimination and Gray-code enumeration
+    to independently check all 831,982 larger subspaces. Rebuilds all 512
+    rational isometry matrices, verifies five GL(5,2) generators, all exclusion
+    counts, 75 small quadratic forms under hyperbolic absorption, the two
+    rank patterns, and a concrete cancellation of factor anomalies.
+    Checks hashes of the four archived theorem sources. These finite checks
+    audit the mathematical argument; they do not constitute a Lean proof.
+
+  ROUND5_LEAN_STATEMENTS.txt:
+    Exact finite quadratic lemma, factor descent with phase normalization and
+    quotient-glue tracking, minimality consequences, d<=3 theorem, involution
+    splitting identities, saturation, the optional E8-function-model branch,
+    and the precise residual configuration and computational scope. Earlier
+    statement files point to it. No unproved general descent is introduced as
+    an axiom. LowChargeLattice is identified as an inherited theorem dependency.
+
+The maximal-toral argument and its proof boundary are recorded in K11_REPORT.tex.
+Finite examples and restricted searches must not be read as an all-lattice
+classification. The input reports and certificates are read-only.

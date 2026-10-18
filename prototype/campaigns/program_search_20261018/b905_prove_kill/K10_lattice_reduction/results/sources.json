@@ -1,0 +1,17 @@
+[
+  {
+    "file": "sources/BK_math0402315.pdf",
+    "url": "https://arxiv.org/pdf/math/0402315",
+    "sha256": "40ce87ba4635d3837dff38bc6fefef6657dbfff4579393b44fc2308408cc1c7f"
+  },
+  {
+    "file": "sources/vEMS_1507.08142.pdf",
+    "url": "https://arxiv.org/pdf/1507.08142",
+    "sha256": "ddd2cfd617a3cb2cd1d673587a857072269f4dba40445810fcad6191acd51fce"
+  },
+  {
+    "file": "sources/Moller_1803.03702.pdf",
+    "url": "https://arxiv.org/pdf/1803.03702",
+    "sha256": "901490395007eaa4cd5a414b1128594e0a9ac3d202d3c8ee1c8d9b1b8f078489"
+  }
+]

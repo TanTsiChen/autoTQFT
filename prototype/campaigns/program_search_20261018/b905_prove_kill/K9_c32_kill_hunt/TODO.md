@@ -1,0 +1,11 @@
+- [x] Inspect the supplied reports and confirm the instrMCPdev testing environment.
+- [x] Write the requested early final_message.md status file.
+- [x] Audit the lattice-image, fixed-space, and anomaly assumptions.
+- [x] Build exact lattice and binary-code search tools with reproducible outputs.
+- [x] Search specified dimension-32 lattice families and useful neighbours, with finite coverage recorded.
+- [x] Assess orbifold and non-lattice routes, recording unresolved scope precisely.
+- [x] Verify the explicit actions independently (rank 20 on D32+ and BW32, plus the rank-18 and rank-19 BW32 subgroups).
+- [x] Improve the rootless BW32 witness to rank 20 and compute its full isometry centralizer on the toral kernel.
+- [x] Complete and validate K9_REPORT.tex and update final_message.md.
+- [x] Regenerate every finite search in instrMCPdev; independent GAP checks and the full verification pass.
+- [x] Compile the nine-page PDF without TeX warnings, inspect the rendered pages, and audit the final report tables and hashes.

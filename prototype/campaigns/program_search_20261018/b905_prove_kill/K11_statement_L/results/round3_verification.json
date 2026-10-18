@@ -1,0 +1,87 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "group_elements_verified": 32,
+  "phase_group_equations_verified": 8192,
+  "exact_type_congruences_verified": 32,
+  "lift_classes_independently_exhausted": 2048,
+  "type_zero_lift_classes": 24,
+  "maximum_rank_for_this_image": 5,
+  "counterexample_to_2d_le_c": {
+    "c": 8,
+    "d": 7,
+    "satisfies_full_L_hypotheses": true
+  },
+  "neighbour_glue_invariant_factors": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    4
+  ],
+  "toral_neighbour_returns_to_original": true,
+  "index_four_extremal_rank_exponent_patterns": [
+    [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        6,
+        2
+      ]
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        7,
+        1
+      ]
+    ]
+  ],
+  "elementary_index_eight_extremal_rank_exponent_patterns": [
+    [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        4,
+        2
+      ]
+    ]
+  ],
+  "result_sha256": {
+    "round3_glue.json": "421e1bf28ea6f9921fb5972105f337d367488a2fc69c93e5afdbd3adac071de3"
+  },
+  "universal_Statement_L": "open; no KILL"
+}

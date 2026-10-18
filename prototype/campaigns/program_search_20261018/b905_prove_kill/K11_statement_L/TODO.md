@@ -1,0 +1,32 @@
+- [x] Read the exact formulation of Statement L and initialize the requested status file.
+- [x] Audit K10's reduction and the available K9 and Lean inputs.
+- [x] Refute one-coordinate-per-isotypic-component compression and prove the maximal-toral case.
+- [x] Prove the integral-projector criterion and certify a sharp positive-defect obstruction.
+- [x] Implement exact certificates, check all 24 Niemeier models, and exhaust the specified 417,199 Barnes-Wall image subspaces.
+- [x] Write K11_REPORT.tex with the proved partial results and precise remaining gap.
+- [x] Independently verify saved certificates and all 1099 quadratic forms in dimensions at most four.
+- [x] Verify computations and report, inspect all rendered pages, update documentation, and finalize final_message.md.
+- [x] Read the continuation request and refresh final_message.md early.
+- [x] Derive exact glue and neighbour identities and audit the proposed transport reduction.
+- [x] Attack the remaining bound by glue induction or a sharper finite obstruction.
+- [x] Extend exhaustive finite-family searches and sample exact lattice neighbours.
+- [x] Update the report, reproduction documentation, and status with verified scope.
+- [x] Run the continuation checks in instrMCPdev and verify the final report rendering.
+- [x] Start continuation round 3, audit the residual notation, and refresh final_message.md early.
+- [x] Investigate the residual gap: prove the two-generator case, narrow the three-generator case, and record the unresolved larger gap; no KILL found.
+- [x] Record all new proved lemmas with Lean-ready precise statements.
+- [x] Update the report and reproduction documentation with the round-3 outcome.
+- [x] Verify round-3 computations and both prior suites in instrMCPdev, rebuild the report, and inspect the rendered pages.
+- [x] Start continuation round 4 and refresh final_message.md with the exact unresolved target.
+- [x] Audit the all-rank invariant and possible neighbour/orbifold induction, including type-zero transport.
+- [x] Prove the fixed-D and fixed-N orbit theorem, exact glue objective, and the all-rank equality-family obstruction to unconditional toral descent.
+- [x] Verify 308 embedded toral-orbit lattices and construct all 8 transported actions at t=1,2 with 6,208 exact type congruences.
+- [ ] Resolve Statement L uniformly for all d, or construct and exactly verify a strict counterexample with 8r > 5c.
+- [x] Update K11_REPORT.tex, Lean-ready statements, reproduction documentation, and final_message.md with the round-4 outcome.
+- [x] Run the relevant verification in instrMCPdev and check the rebuilt report.
+- [x] Start continuation round 5, read the inherited status, and refresh final_message.md early.
+- [x] Audit minimal-counterexample reductions and identify rank 32 as the first open rank, retaining the explicit inherited low-charge lattice theorems.
+- [x] Prove strict-slack peeling, settle d<=3 using the inherited low-charge lattice theorems, and state the residual minimum without an unproved splitting.
+- [x] Exhaust all 8,283,458 subspaces of Q9 at rank 32, independently re-enumerate all 831,982 larger images, and verify that no necessary-bound candidate survives.
+- [x] Update the report, Lean-ready statements, reproduction documentation, and final_message.md with round-5 results.
+- [x] Run round-five and aggregate arithmetic checks in instrMCPdev, rebuild the report, and inspect the changed pages without layout or reference warnings.

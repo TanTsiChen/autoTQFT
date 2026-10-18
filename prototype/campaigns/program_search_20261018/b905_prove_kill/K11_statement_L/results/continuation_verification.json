@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "E8_image_subspaces": 29212,
+  "E8_lift_representatives": 49184,
+  "E8_maximal_witnesses_rechecked": 34,
+  "BW_coordinate_subspaces": 65536,
+  "BW_random_subspaces": 384,
+  "neighbour_trials": 118,
+  "distinct_seed_residue_pairs": 111,
+  "independently_reenumerated_root_phase_maps": 339968,
+  "unexcluded_neighbour_images_after_all_stages": 0,
+  "universal_Statement_L": "open",
+  "result_sha256": {
+    "glue_neighbors.json": "8e47a2cae54f047f722719f78d172b44404f60f4a70edb0f6027be29b2000f2d",
+    "e8_glue_search.json": "252cbe1fc5a2b93d5c5ffcd5b2f8ded93df5d0af7c3c393c30b56eac43e65cd7",
+    "expanded_search.json": "e447a7d1098006c1d9cc388c8232e78c89e5da0a2e3f4ca53131c404fa8affb8",
+    "frame_phase_search.json": "ccd3528c51d04154a0e51361748bc583202c17c71227558c455c345c84dfaf91"
+  }
+}

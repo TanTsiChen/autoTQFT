@@ -164,9 +164,27 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     - The main workflow checked the transport lemma by hand. Orbifolding by an element z of an
       anomaly-free C2^r preserves anomaly-free rank, because the complementary Lagrangians
       L = ⟨(z,0)⟩ ⊕ Ann(z) and L′ = U ⊕ ⟨χ_z⟩ split the double.
-    - K8's method-level audit of the uniform central-glue argument was cut off by a provider
-      outage and remains to be done.
+    - K8's method-level audit later passed: the uniform central-glue method and the A7^2D5^2
+      transport preserve rank and the full anomaly. The verdict is still PARTIALLY CONFIRMED,
+      because K5's global D6^4 search is retained as a dependency.
     - B905 for c ≥ 32 remains open.
+- **c = 32 (K9).** An anomaly-free (Z/2)^20 on the rootless Barnes–Wall VOA V_{BW32}, with all
+  1,048,575 involutions checked, **attains the bound 5·32/8 = 20** with a non-product example.
+  Rank 21 was not found.
+- **All lattice VOAs (K10, K11, Aristotle).**
+  - **Reduction.** K10 reduces B905 for every lattice VOA to one finite inequality,
+    "Statement L" (`K10_lattice_reduction/COMBINATORIAL_CORE.md`): integer Gram matrix, lifted
+    isometries with phases, and type-zero congruences, with conclusion 8r ≤ 5c.
+  - **The D_{8m}^+ family.** Proved: r₂⁰(V_{D_{8m}⁺}) = 5m for every m.
+  - **Lean.** Aristotle formalized L as `lattice_core_L` (`lean_B905/B905L.lean`, compiled on
+    v4.35; L is the only sorry). It proved the weighted Liu bound, the semispin bound, the toral
+    case 2r ≤ c, and that L holds whenever |image|^8 ≤ 2^c.
+  - **K11.** L holds whenever the glue generator rank d ≤ 3, and also under integral projectors
+    (8r ≤ 5c − 4δ). Unconditional descent in d fails, because equality actions (8t, 5t, 7t) keep
+    d ≥ 7t.
+  - **Remaining gap.** A minimal counterexample to L must have **c = 32, r ≥ 21, d ≥ 4 and no
+    unimodular character summands**. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).
 - **Proof attempt (K3).** No general proof. Assuming positive non-vacuum orbifold modules gives

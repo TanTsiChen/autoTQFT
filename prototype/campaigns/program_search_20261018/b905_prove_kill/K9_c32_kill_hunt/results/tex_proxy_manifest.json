@@ -1,0 +1,23 @@
+[
+  {
+    "key": "a732f5e6aeaff0b3656047ed66ff911012bd5fb2c30bf44156c28e8135f4d86e",
+    "url": "https://data1b.fullyjustified.net/tlextras-2022.0r0.tar",
+    "range": null,
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "key": "a28ab03719b1e0dc9f82a21d254a722c3a9427d2375912d27edecbd6dbacc934",
+    "url": "https://data1b.fullyjustified.net/tlextras-2022.0r0.tar.index.gz",
+    "range": null,
+    "bytes": 1276215,
+    "sha256": "979a52178eb353c803dde1f66efe43ff7ae2ab908000323d4fef29e98e382ebd"
+  },
+  {
+    "key": "3ae6c8cc1022f2cc1ae08ca41afd594905e2b4b3bf4a3e0086ac68854adedeeb",
+    "url": "https://data1b.fullyjustified.net/tlextras-2022.0r0.tar",
+    "range": "bytes=2881560576-2881560639",
+    "bytes": 64,
+    "sha256": "1b952aaa88ab17c20de48112d24061b2e619d9237b2920796182c6783cbe5cab"
+  }
+]

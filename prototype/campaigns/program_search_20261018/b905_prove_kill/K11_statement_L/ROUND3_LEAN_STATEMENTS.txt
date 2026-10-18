@@ -1,0 +1,266 @@
+ROUND 3: PRECISE STATEMENTS FOR ARISTOTLE
+
+Round-five update: ROUND5_LEAN_STATEMENTS.txt supersedes the historical d=3
+residual ranges below, proving d<=3 by strict-slack descent and the explicitly
+inherited charge-at-most-24 lattice inputs. General L is still OPEN.
+
+Round-four continuation: see ROUND4_LEAN_STATEMENTS.txt for the fixed toral
+orbit lattice, exact glue objective, and an obstruction to unconditional
+toral d-descent for every positive tensor power of R3.9. The general target
+and the remaining boundary below are unchanged; no KILL has been obtained.
+
+Status: mathematical proofs are in K11_REPORT.tex, the round-three section.
+This is a theorem specification, not compiled Lean. No conclusion of Statement
+L is an axiom. The general statement is still OPEN. Standard discriminant-duality
+and signature-Gauss-sum facts are explicit dependencies below.
+
+COMMON NOTATION AND FINITE CONVENTIONS
+
+F2 = ZMod 2. B = Fin b -> F2, with addition. A character is an F2-linear map
+B -> F2; bit 0 acts as +1 and bit 1 as -1. Finite abelian groups are additive.
+For such a group T, 2T denotes the image of x |-> 2 • x, NOT its 2-torsion.
+Write T[2] = {x | 2 • x = 0}. Generator rank d means |T/2T| = 2^d for a
+finite abelian 2-group. Here • denotes integer/natural repeated addition.
+
+Lean data for the finite-group targets can be:
+  b d n : Nat; T : Type; [AddCommGroup T] [Finite T];
+  rho : Multiplicative (Fin b -> ZMod 2) ->* AddAut T;
+  chi : Fin n -> ((Fin b -> ZMod 2) ->L[ZMod 2] ZMod 2);
+  E : Fin n -> AddSubgroup T.
+The ASCII ->L notation denotes Lean's linear-map arrow, not a new axiom.
+Require: exists s : Nat, forall x : T, (2^s) • x = 0;
+chi is injective; E_i is a signed eigensubgroup:
+  forall a i x, x in E_i -> rho(a)(x) = if chi_i(a)=0 then x else -x.
+Require sup_i E_i = top AND forall i, sup_{j != i} E_j = top.
+The first requirement covers the empty index-set case explicitly.
+
+For lattice statements: c>0, 8 divides c, G : Matrix (Fin c) (Fin c) Int
+is symmetric, positive definite over Q, even on the diagonal, det G=1.
+L=Z^c with pairing x^T G y. S : B -> GL(c,Z) is an injective homomorphism
+with S(a)^T G S(a)=G. Its rational character space V_chi consists of x with
+S(a)x=(-1)^(chi(a))x for every a. L_chi=L intersect V_chi. Let I be the finite
+set of chi with V_chi nonzero, L'=sum_{chi in I} L_chi (orthogonal sum),
+H=L/L', 2^g=|H|, and 2^d=|H/2H|. Define
+  L_chi^* = {y in V_chi | forall x in L_chi, y^T G x is an integer},
+  D_chi = L_chi^*/L_chi,
+  q_chi([y]) = (y^T G y)/2 modulo Z.
+All groups D_chi are finite. Each nonzero L_chi is positive even integral.
+
+LData means ALL hypotheses 1--5 of inputs/COMBINATORIAL_CORE.md, Statement L,
+including its phase law, faithfulness, saturated fixed bases, and exact rational
+congruences. This abbreviation is a definition by that file, not just the mixed
+necessary conditions. For LData, A=(Fin r -> F2), B is the image of S, k is the
+dimension of ker S, delta=c/2-k, and r=b+k. Let K <= L/2L be the toral kernel
+identified by the unimodular pairing. LData uses m=2^(r+1). In particular the
+phase-free countermodels from earlier rounds are not instances of LData.
+
+R3.1. DISCRIMINANT COORDINATE DELETION (report: deletecoordinate)
+
+For the preceding lattice data, the map
+  H -> direct_sum_{chi in I} D_chi,
+  [x] |-> ([e_chi x])_chi
+is injective. Its projection to every D_chi is surjective. Its intersection
+with any single coordinate D_chi is zero. Put
+  T = Hom_Add(H, Q/Z),
+  E_chi = image(Hom_Add(D_chi,Q/Z) -> T)
+using pullback along the coordinate projection. Then this pullback is injective,
+E_chi is acted on by the sign chi, sup_chi E_chi=T, and deleting any E_chi still
+leaves a generating sum. The dual action is rho(a)(f)=f composed with S(a)^(-1).
+
+Proof dependencies: L_chi primitive in L; primitive integer functionals extend;
+unimodularity identifies L with its dual; finite abelian group duality. The
+single-coordinate intersection follows by subtracting the other integral
+components and using L intersect V_chi=L_chi.
+
+Elementary-glue dimension corollary: if 2H=0, then g=d and 2*g<=c.
+Precisely, D_chi is an F2 vector space of dimension a_chi<=rank(L_chi),
+and sum_chi a_chi=2*g. This uses the surjective projections just proved,
+the determinant-index identity, and the Smith bound on discriminant generators.
+It does not apply to the non-elementary action of R3.9.
+
+R3.2. SMALL-GENERATOR SIGNED GROUP LEMMA (report: smallgenerators)
+
+Under COMMON finite-group hypotheses and |T/2T|=2^d:
+(a) If d<=2, forall x:T, 2 • x=0.
+(b) If d=3 and exists x:T, 2 • x != 0, then
+    T is additively isomorphic to ZMod 4 x ZMod 2 x ZMod 2.
+    There exist four distinct indices i0,i1,i2,i3 such that
+      chi_i0 + chi_i1 + chi_i2 + chi_i3 = 0 as linear maps;
+      each E_ij is cyclic of cardinality 4;
+      forall i not among these four, E_i <= 2T;
+      |2T|=2.
+
+Auxiliary facts explicitly used in the proof (also formalization targets):
+1. If finite 2-group Q satisfies 2Q=Q, then Q=0. Consequently elements whose
+   classes span T/2T generate T. A basis can be selected from a generating
+   union of subgroups, with each lifted basis element in one subgroup.
+2. For distinct alpha,beta,gamma in B*, there exists a in B with
+   alpha(a)=beta(a) and gamma(a)!=alpha(a). For a character eta outside the
+   affine span of alpha_1,...,alpha_t, there exists a in B on which all alpha_j
+   agree and eta has the opposite value. This is finite F2 linear separation.
+3. If T is generated by E_alpha+E_beta (alpha!=beta) under deletion, then
+   2T=0, regardless of the number of generators inside those two subgroups.
+
+For (b), choose generators x1,x2,x3 from three distinct character groups.
+Twist the action by the first character; the three characters become 0,p,q,
+with p,q independent. Groups outside {0,p,q,p+q} have exponent two.
+Choose U,V with signs (+,-,+) and (+,+,-) on x1,x2,x3. Deletion makes
+(1+U)(1+V), (1-U)(1+V), (1+U)(1-V) the zero endomorphism on T, so 4T=0.
+Put ui=2xi and write residues using the basis xi modulo 2T. For E_0,E_p,E_q
+all products vj*uj except the indicated one are zero; for E_(p+q),
+v1*u1=v2*u2=v3*u3; for other E all are zero. Deletion and 2T!=0 force
+u1=u2=u3!=0. These equalities give the claimed group types and orders.
+
+R3.3. SMALL-GENERATOR CHARACTER GLUE (report: threeglue)
+
+Under COMMON lattice hypotheses:
+(a) If d<=2 then H is isomorphic to (ZMod 2)^d, g=d, and [L:L']<=4.
+(b) If d=3 then precisely one of the following holds:
+    H is isomorphic to (ZMod 2)^3 and g=3;
+    H is isomorphic to ZMod 4 x (ZMod 2)^2 and g=4.
+(c) In the second case of (b), there are exactly four nonunimodular L_chi;
+    each D_chi is cyclic of order 4, their four characters sum to zero,
+    and 8*b <= c+16.
+
+Dependencies: R3.1, R3.2; product_chi |D_chi|=|H|^2; finite abelian group
+duality preserves invariant factors; positive even unimodular rank is a
+positive multiple of eight. Four cyclic order-four discriminants use all of
+|H|^2=256. Their character span has dimension at most three and their ranks
+have positive total divisible by eight. No phase law is needed for R3.3.
+
+R3.4. DETERMINANT-TWO RANK (part of report: determinanttwo)
+
+Let P be a positive even integral lattice of rank n>0, determinant 2.
+Then n mod 8 belongs to {1,7}. If n=1, P has a basis alpha with alpha^2=2.
+
+Dependencies: q on D(P)=Z/2 takes the nonzero value +1/4 or -1/4 modulo Z;
+normalized Gauss sum is exp(+/-2*pi*i/8); the signature Gauss sum formula.
+Also used: for any integral rank-n lattice, its discriminant group has
+generator rank at most n (Smith normal form of its n by n Gram matrix).
+
+R3.5. ROOT PRESENCE FORCES DEFECT (part of report: determinanttwo)
+
+Let LData be given. Let alpha_1,...,alpha_t in Z^c have
+  alpha_i^T G alpha_j = 2 if i=j, else 0.
+Define s_i=I-alpha_i alpha_i^T G. Assume -I and every s_i belong to image(S).
+Do NOT assume that these are all the image generators.
+Then their residues in L/2L are linearly independent, and 2*k+2*t<=c,
+equivalently delta>=t.
+
+Proof: restrict A to S^(-1)(span(-I,s_1,...,s_t)); its toral kernel is the
+same K. Apply the earlier orthogonal-root theorem (rootbound), whose hypotheses
+include the actual phase and anomaly laws on this subgroup. This is not a
+claim about all arbitrary subgroups of a root-sign group.
+
+R3.6. INDEX-FOUR LATTICE BOUND AND EQUALITY (report: indexfour)
+
+Under COMMON lattice hypotheses, assume [L:L']=4. Then 8*b<=c+16.
+If 8*b=c+16, all unimodular L_chi have rank 8, the occurring characters form
+a basis of B*, and the multiset of (rank,determinant) for nonunimodular L_chi is
+exactly one of
+  {(1,2),(1,2),(6,4)},
+  {(1,2),(1,2),(7,2),(7,2)}.
+In particular the image contains -I and two individual orthogonal root
+reflections. If the data are LData, equality implies delta>=2 by R3.5.
+
+Arithmetic proof target (can be formalized separately without lattices):
+For each nonunimodular component choose a_i in {1,2}, n_i>=a_i, sum a_i=4,
+sum n_i positive and divisible by 8, and n_i mod 8 in {1,7} when a_i=1.
+Then #i - (sum n_i)/8 <= 2. Equality implies the two displayed rank-exponent
+multisets {(1,1),(1,1),(6,2)} or {(1,1),(1,1),(7,1),(7,1)}.
+Add h0 unimodular components of rank >=8 and b<=h0+#i to get the lattice result.
+
+R3.7. STATEMENT L FOR d<=2
+
+For every LData with |(L/L')/2(L/L')|<=4, 8*r<=5*c.
+More precisely, if [L:L']<=4 then
+  b <= c/8 + min(delta,2).
+Proof dependencies: R3.3(a), R3.6, the earlier maximal-toral theorem at delta=0,
+the earlier index-zero and index-two bounds, and r=b+c/2-delta.
+This closes the entire former d=2 gap, not only elementary glue by assumption.
+
+R3.8. ELEMENTARY INDEX-EIGHT BOUND (report: elementarythree)
+
+Under COMMON lattice hypotheses assume H is isomorphic to (ZMod 2)^3.
+Then 8*b<=c+32. If equality holds, there are exactly five nonunimodular
+components with rank-determinant multiset {(1,2),(1,2),(1,2),(1,2),(4,4)},
+all unimodular components have rank 8, and all occurring characters are
+independent. For LData, equality implies delta>=4.
+Consequently, for LData:
+  if d=3 and delta>=3, then 8*r<=5*c;
+  if d=3, 2H!=0, and delta>=2, then 8*r<=5*c.
+
+Proof: nonzero discriminant exponents a_i<=3 sum to 6. At most four components
+give b-c/8<=3. Five components have exponents 2,1,1,1,1; equality at surplus 4
+forces their ranks to be 4,1,1,1,1. Six components all have determinant 2;
+their six rank residues +/-1 must have three of each sign, hence total rank
+at least 24, giving surplus <=3. Apply R3.5 to four roots in the equality
+case. The non-elementary conclusion instead uses R3.3(c).
+
+R3.9. EXACT COUNTEREXAMPLE TO THE PROPOSED DIMENSION LEMMA (NOT TO L)
+
+There exists LData with c=8, r=5, b=4, k=1, delta=3,
+  L/L' isomorphic to ZMod 4 x (ZMod 2)^6,
+  g=8, d=7, and some half-projector does not preserve M.
+Thus neither 2*d<=c nor 2*g<=c follows from the FULL hypotheses of L without
+an additional elementary-glue assumption; under that assumption R3.1 proves it.
+The example satisfies 8*r=5*c, so it is NOT a KILL.
+
+Fully explicit finite construction (zero-based indexing):
+In Q^8 with ordinary dot product and standard basis e0,...,e7, put
+  h=(e0+...+e7)/2,
+  Q=[2*e0, e0+e1, e0+e2, ..., e0+e6, h], G=Q^T Q.
+Let S_j = Q^(-1) diag_i((-1)^bit_j(i)) Q for j=0,1,2; let S_3=-I.
+The generator sign-phase masks for S_0,S_1,S_2,S_3 are 22,102,42,0.
+A mask p means eta(x)=(-1)^(sum_i bit_i(p)*x_i + F_S(x)), with F_S exactly
+as in Statement L and C the lower-triangular half-Gram convention there.
+The fifth generator is (I, phase mask 128), the toral character of lattice
+coordinate e0, whose Euclidean vector is 2*e0. These five generators commute,
+square to the identity, and are independent. Define all 32 elements by their
+products; use m=64 and t_a=32*bits(p_a) modulo 64. For each image choose the
+full saturated fixed lattice. Every exact congruence of Statement L holds.
+All 32 matrices/phases/fixed-basis records are determined from the 16 image
+records and the single toral mask in results/round3_glue.json.
+
+Verification dependency is finite exact arithmetic, implemented independently
+in scripts/verify_round3.py: all 8,192 coordinate group-law equations, all 32
+congruences, all primitive fixed bases, positive definiteness, evenness,
+unimodularity, faithfulness, and the Smith invariants of L/L'. No numerical
+approximation or relaxed polar-only data are used.
+
+R3.10. RECIPROCAL TORAL NEIGHBOUR AND RESIDUAL CYCLE (report: residualcycle)
+
+General lattice lemma: let L be positive even unimodular, v in L nonzero
+modulo 2L with v^2 divisible by 4, v0=v modulo 2L with v0^2 divisible by 8,
+  D={x in L | (v,x) even}, Lv=D+Z*(v0/2).
+Choose w in L with (v,w) odd. Then 2w belongs to Lv, is nonzero modulo 2Lv,
+has norm divisible by 8, and
+  {y in Lv | (2w,y) even}=D,
+  neighbour(Lv, 2w)=D+Z*w=L.
+The toral character (-1)^((2w,y)) on Lv is the dual involution of the
+type-zero toral orbifold. The purely lattice equalities need no VOA axioms.
+
+For R3.9, the toral kernel has rank one. Under the previously established
+specified-action transport with inherited Heisenberg spaces it stays rank
+one, so there is exactly one nontrivial toral step at each stage; it returns
+after two steps. Both embedded lattices have glue invariants [2,2,2,2,2,2,4].
+Throughout any such chain the eight rational character ranks are all one,
+(c,b,k,r,delta)=(8,4,1,5,3), and g>=4, because the product of the eight positive
+even rank-one determinants is at least 2^8=2^(2g_min).
+Consequently no stage has delta>=floor(7*g/4), integral half-projectors on
+M (which would force the character ranks of N to be divisible by four),
+or d<=2 (which would imply g<=2 by R3.3).
+
+This rules out a blanket descent from EVERY residual action to those sufficient
+ranges. It says nothing against a descent restricted to 8*r>5*c, or one that
+changes Cartan spaces and hence changes the rational representation.
+
+EXACT REMAINING BOUNDARY (NOT A PROVED THEOREM)
+
+The universal target is still b<=c/8+delta for LData. A counterexample must
+have nonintegral half-projectors, d>=3, g>=3, delta>=1,
+delta<floor(7*g/4), and b>=c/8+delta+1. If d=3, only these cases remain:
+  H=(Z/2)^3, g=3, delta in {1,2}; or
+  H=Z/4 x (Z/2)^2, g=4, delta=1.
+For d>=4 no unrestricted descent or bound closing the remaining interval
+has been proved here. Do not introduce the universal target as an axiom.

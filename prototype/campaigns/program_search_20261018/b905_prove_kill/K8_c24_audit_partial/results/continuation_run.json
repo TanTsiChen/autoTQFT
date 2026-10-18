@@ -1,0 +1,33 @@
+{
+  "all_continuation_checks_passed": true,
+  "completed_priority_recomputations_rerun": false,
+  "environment": "instrMCPdev",
+  "new_results": {
+    "additional_spotchecks.json": "ea652b2a6359492b8d5b36a9073e7a49eded10b90dc72bf8abcd38304e099a5c",
+    "dependency_review.json": "383c2c20a22c666e9833c0b573524c4f85d33bb2d0a026290ec848dfedf9da46",
+    "method_transport_checks.json": "26e6141245806e38a78220d9d2b8175394c3f8699fefe8533451f3c7571805bc"
+  },
+  "original_input_and_script_hashes_match": true,
+  "primary_pdf_hashes_match": true,
+  "python": "3.11.14 (main, Oct 21 2025, 18:27:30) [Clang 20.1.8 ]",
+  "retained_result_sha256": {
+    "results/a1_components.json": "e2f71f3ed2f9aae2c9edb6b7cec72b3e5406ff441701c62a86193bf3babebe44",
+    "results/a1_neighbors.json": "a06d2dc08a236a5b189a54a3da5de06c2a1c5f883a369c31d684a59e929b94d9",
+    "results/a3_dependency.json": "43b24981207e7791db0ca4f7e6b4d970118f7cd6eced0e5a3ecf044d3112ad3f",
+    "results/affine_native.json": "3f51fff50690c2658e6b5c3e008ea6b50dfbbffe2f311c09e07ba2d538e9c06b",
+    "results/anomaly_checks.json": "b69da948d89dd9e8939ab246bd1d2feaebd9897cc6b81416e32251f9ae12d137",
+    "results/d4_components.json": "833f3173b8d2c8dadd4d41e7f65b666c8ff36ca4d345a611ef2fdafe7b941195",
+    "results/d6_support_audit.json": "81bd74788f81d7702352106573a9d2bfd5cae72d8d1838b48acf2830b18c9a26",
+    "results/d8_dependency.json": "df77230cef9b9dd8a76231e4d05b13843e33b3414f8c3a3cf2e4df6c5fc87460",
+    "results/lattice_spotchecks.json": "09181b54de4e10f6cf840cc3ca146e8b9bf00b4ed2e110fd3c73d72d8e3f65e5",
+    "results/mathieu_native.json": "ec958fd4f16e9e7290c678454ca097ce7d10ea2afbe820f71aba4a0b0c2b4db4",
+    "results/no16_independent.json": "1c3a2718d083d20b1f57fb9c3045c6a5e29ab9b6ba2e2a0946b6747f4305b586",
+    "results/no25_independent.json": "a02188a19f1aa108f2e5404bd24a6425ceeea814c289aef2bc7ce8f2d4ed4a81",
+    "results/no5_independent.json": "479aafa0617298cd82481b74a5896cb06cd1bbe57f8f730a9a205d59a0e99295",
+    "results/run.json": "71ea01dc40d877ff599a0eeca053a739f398d61495d6007fafd9d6b2a0771cf1",
+    "results/so8_models.json": "6e5d88318efd541cf38b890e9fb72f16205e81450071e80f27f950942df22169"
+  },
+  "retained_results_unchanged": true,
+  "script_sha256": "96d03e51c1059c5d4f5a5f313d35031e5dc411325f9ee8a1f3280483872bba1a",
+  "timestamp_utc": "2026-10-18T02:06:38.901650+00:00"
+}

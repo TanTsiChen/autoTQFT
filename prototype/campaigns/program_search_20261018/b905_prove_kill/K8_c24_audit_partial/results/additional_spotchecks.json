@@ -1,0 +1,247 @@
+{
+  "A17E7": {
+    "bound_with_E7_kernel_and_component": 15,
+    "construction": "Odd-index inclusion A17 into A17+Z omega6",
+    "dependency": "Audited E8 anomaly models imply simply connected E7 kernel bound four",
+    "determinant": 2,
+    "nonzero_unitary_pairing_rank": 2,
+    "polar_rank": 16,
+    "projective_bound": 10,
+    "quadratic_radical_value": 1,
+    "singular_index": 8
+  },
+  "D12^2": {
+    "bound_with_saturated_kernel": 15,
+    "code_weight_counts": {
+      "0": 1,
+      "8": 31,
+      "16": 31,
+      "24": 1
+    },
+    "covers": [
+      {
+        "projective_rank": 22,
+        "real_irreducible_dimension": 1,
+        "replaceable": true,
+        "s": 0,
+        "type": "R"
+      },
+      {
+        "projective_rank": 13,
+        "real_irreducible_dimension": 2,
+        "replaceable": true,
+        "s": 1,
+        "type": "R"
+      },
+      {
+        "projective_rank": 9,
+        "real_irreducible_dimension": 4,
+        "replaceable": false,
+        "s": 2,
+        "type": "R"
+      },
+      {
+        "projective_rank": 8,
+        "real_irreducible_dimension": 8,
+        "replaceable": false,
+        "s": 3,
+        "type": "R"
+      },
+      {
+        "projective_rank": 7,
+        "real_irreducible_dimension": 4,
+        "replaceable": false,
+        "s": 1,
+        "type": "H"
+      },
+      {
+        "projective_rank": 6,
+        "real_irreducible_dimension": 8,
+        "replaceable": false,
+        "s": 2,
+        "type": "H"
+      },
+      {
+        "projective_rank": 12,
+        "real_irreducible_dimension": 2,
+        "replaceable": true,
+        "s": 0,
+        "type": "C"
+      },
+      {
+        "projective_rank": 8,
+        "real_irreducible_dimension": 4,
+        "replaceable": false,
+        "s": 1,
+        "type": "C"
+      },
+      {
+        "projective_rank": 7,
+        "real_irreducible_dimension": 8,
+        "replaceable": false,
+        "s": 2,
+        "type": "C"
+      }
+    ],
+    "dependencies": [
+      "Triply-even length-24 dimension bound six",
+      "Central derivative forces an exceptional kernel below rank seven"
+    ],
+    "exceptional_projective_bound": 9,
+    "full_glue_stabilizers": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "saturation_code_dimension": 6
+  },
+  "D8^3": {
+    "central_neighbor_certificates": 4,
+    "dependencies": [
+      "E8^3",
+      "D16E8",
+      "Triply-even length-48 classification"
+    ],
+    "full_bound": 15,
+    "local_table_checks": [
+      {
+        "rank": 14,
+        "s": 0,
+        "scalar_singular_indices": [
+          7,
+          14,
+          7
+        ],
+        "type": "R"
+      },
+      {
+        "rank": 9,
+        "s": 1,
+        "scalar_singular_indices": [
+          8,
+          8,
+          8
+        ],
+        "type": "R"
+      },
+      {
+        "rank": 7,
+        "s": 2,
+        "scalar_singular_indices": [
+          7,
+          5,
+          5
+        ],
+        "type": "R"
+      },
+      {
+        "rank": 7,
+        "s": 3,
+        "scalar_singular_indices": [
+          7,
+          4,
+          4
+        ],
+        "type": "R"
+      },
+      {
+        "rank": 8,
+        "s": 4,
+        "scalar_singular_indices": [
+          8,
+          4,
+          4
+        ],
+        "type": "R"
+      },
+      {
+        "rank": 5,
+        "s": 1,
+        "scalar_singular_indices": [
+          5,
+          3,
+          3
+        ],
+        "type": "H"
+      },
+      {
+        "rank": 5,
+        "s": 2,
+        "scalar_singular_indices": [
+          5,
+          2,
+          2
+        ],
+        "type": "H"
+      },
+      {
+        "rank": 6,
+        "s": 3,
+        "scalar_singular_indices": [
+          6,
+          2,
+          2
+        ],
+        "type": "H"
+      },
+      {
+        "rank": 8,
+        "s": 0,
+        "scalar_singular_indices": [
+          7,
+          7,
+          7
+        ],
+        "type": "C"
+      },
+      {
+        "rank": 6,
+        "s": 1,
+        "scalar_singular_indices": [
+          6,
+          4,
+          4
+        ],
+        "type": "C"
+      },
+      {
+        "rank": 6,
+        "s": 2,
+        "scalar_singular_indices": [
+          6,
+          3,
+          3
+        ],
+        "type": "C"
+      },
+      {
+        "rank": 7,
+        "s": 3,
+        "scalar_singular_indices": [
+          7,
+          3,
+          3
+        ],
+        "type": "C"
+      }
+    ],
+    "outer_bounds": [
+      13,
+      14,
+      15,
+      14,
+      13,
+      12,
+      11,
+      10
+    ],
+    "scope": "Saved independent matrix/root certificates revalidated; producer not rerun"
+  }
+}

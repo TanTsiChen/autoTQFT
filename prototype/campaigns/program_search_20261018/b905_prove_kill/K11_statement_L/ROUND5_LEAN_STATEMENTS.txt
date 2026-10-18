@@ -1,0 +1,229 @@
+ROUND 5: STRICT-SLACK DESCENT AND THE THREE-GENERATOR THEOREM
+
+Status: precise mathematical specifications, NOT compiled Lean. Statement L
+remains OPEN and no KILL is asserted. The d<=3 theorem below uses the explicit
+inherited low-charge lattice results. It does not assume the unrestricted L.
+Use COMMON NOTATION and full LData from ROUND3_LEAN_STATEMENTS.txt. The old
+round-three residual d=3 ranges are superseded by R5.5, with its additional
+dependency stated below. Round-four toral invariance remains unchanged.
+
+DEPENDENCIES TO KEEP EXPLICIT
+
+LowChargeLattice: for every full LData of positive rank c in {8,16,24},
+8r<=5c. This is an inherited theorem package, not a theorem newly verified
+by the 24 rank-thirteen certificates in results/niemeier.json. K9 used it;
+the final K1, K5, K7 and K8 reports record its lattice cases and dependencies.
+Verbatim archival copies and SHA-256 hashes are in sources/round5_inputs/
+and results/round5_inputs.json. No independent repeat of the complete
+low-charge subgroup classifications is claimed. The possible unclassified
+V_1=0 charge-24 VOAs are irrelevant to lattice VOAs, whose Heisenberg space
+has dimension 24.
+
+Other dependencies: the exact anomaly/lift equivalence and phase-normalization
+argument in K10; even-unimodular rank divisibility and mod-two hyperbolicity;
+finite binary quadratic-space classification; R3.1--R3.6; the root-reflection
+defect lemma; and the already proved maximal-toral theorem. The optional
+E8-factor branch R5.7 additionally uses the audited E8 anomaly-function
+classification in K1. These are not disguised assumptions of Statement L.
+
+R5.1. HYPERBOLIC ABSORPTION (report: absorption)
+
+Let P be a finite-dimensional F2-vector space, q:P->F2 a quadratic function
+with q(0)=0. Let w(q) be the maximum dimension of a linear subspace on which
+q vanishes identically. Let H be a nonsingular hyperbolic quadratic space
+of dimension 2a. Then
+  w(q_H orthogonal_sum q) = a+w(q).
+This includes nonzero q on its polar radical.
+
+Equivalent explicit formulas: if z is the polar-radical dimension and 2h
+the polar rank, then w(q)=z+h-1 when q on the radical is nonzero; otherwise
+w(q)=z+h-epsilon, epsilon the Arf invariant of the nonsingular quotient.
+
+More generally let f:P->F2 be any function with f(0)=0, and let E be a
+linear subspace of H direct_sum P, surjecting onto P. Assume
+  forall (u,p) in E, q_H(u)+f(p)=0.
+Then f is quadratic and there is a linear P0<=P such that
+  f|P0=0 and dim E <= a+dim P0.
+Proof: choose a linear section p |-> (u(p),p), giving f=q_H composed with u;
+then E is a singular subspace and the first identity applies.
+
+R5.2. PHASE-PRESERVING PEELING OF A UNIMODULAR SUMMAND (report: peeling)
+
+Let LData have rank c and group rank r. Let U<=L be a B-invariant integral
+unimodular sublattice of rank n, with 0<n<c. Define R=L intersect U^perp.
+Then L=U orthogonal_sum R; both factors are positive even unimodular and
+8 divides n. Let bU=dim(image(B->O(U))). There exists full LData on R of
+group rank rR with
+  rR >= r-bU-n/2,
+and with character glue H_R_new a quotient of H=L/L'. Consequently
+  d_R_new<=d and g_R_new<=g.
+
+For an integer s satisfying r=5c/8+s, the conclusion gives
+  rR-5(c-n)/8 >= s+n/8-bU.
+In particular s>0 and bU<s+n/8 imply a strict violation at smaller c.
+Use integer inequalities or the equivalent denominator-free form in Lean;
+the subtraction above is in Z, not truncated Nat subtraction.
+
+Proof details necessary for formalization:
+1. A pairing functional on U is represented by an element of U. Subtracting
+   it splits L integrally as U plus its perpendicular R. B preserves both.
+2. In a concatenated basis, the canonical lower-triangular cocycle and all
+   phase actions factor. Let A0 be the kernel of the image on U, rank r-bU.
+3. On U, A0 acts by order-two characters. Identify these with U/2U by the
+   unimodular pairing; their anomaly is q_U(v)=v^2/2 mod 2. This is the
+   nonsingular hyperbolic quadratic space of dimension n.
+4. Let P be the actual faithful action image of A0 on R; it is elementary.
+   The map A0 -> (U/2U) direct_sum P is injective and surjects onto P.
+   Its type-zero equation is q_U(v)+f_P(p)=0. f_P need not initially be
+   quadratic or zero. Apply R5.1 and retain a singular subgroup P0 of P.
+5. Restriction to P0 gives the required faithful anomaly-free action on R.
+   The K10 phase-normalization lemma supplies modulus 2^(dim(P0)+1).
+   Merely truncating the old modulus is NOT justified. Torus conjugation
+   does not change the rational image or its character spaces.
+6. Original character sums split over U and R. Thus old glue on R is a
+   quotient of H. Restricting to P0 merges rational character spaces, so
+   their new integral sum contains the old one. This gives a further
+   quotient. In particular the operation preserves every class d<=D.
+
+R5.3. MINIMALITY CONSEQUENCES (report: nounimodular)
+
+Assume a counterexample exists, and choose c minimal, then r maximal, then
+d minimal. These extrema exist: c,d are natural and r<=2c. Put s=r-5c/8>=1.
+Then every proper B-invariant unimodular summand U of rank n satisfies
+  bU >= n/8+s.
+In particular every occurring L_chi has determinant >1. A unimodular
+character summand has n>=8 and bU<=1<s+n/8, contradicting R5.2. If it is
+all of L, the small-image bound already excludes it.
+
+The same conclusions hold if c is minimal only among violations with d<=D,
+because R5.2 preserves this class. This version is required in R5.5; it
+does NOT assume L for arbitrary smaller-rank actions.
+
+Also d=c-dim(image(L' -> L/2L)) and
+  d <= c-max_chi(rank L_chi) <= c-1.
+Proof: H/2H=L/(L'+2L); primitivity of L_chi implies its reduction has
+dimension rank L_chi. Its image is contained in the image of L'.
+
+R5.4. THE LAST ELEMENTARY THREE-GENERATOR PATTERNS
+
+Suppose c>=32, H=F2^3, no L_chi is unimodular, and a strict LData violation
+exists. The positive integers a_chi=log2(det L_chi) sum to six, so
+  b<=h<=6.
+Combining delta>=1 and b>=c/8+delta+1 gives exactly
+  c=32, b=h=6, delta=1, r=21, and a_chi=1 for every chi.
+The six positive ranks each have residue 1 or 7 mod 8 and sum to 32.
+Up to ordering their multisets are exactly
+  (1,1,1,7,7,15) or (1,1,7,7,7,9).
+Thus at least two components are rank-one norm-two root lattices.
+Since b=h the occurring characters are independent, so the image contains
+scalar negation and the individual reflections of these roots. The full
+phase-sensitive root theorem forces delta>=2, contradiction.
+
+The rank-pattern classification is finite integer arithmetic: three ranks
+are 1 mod 8 and three are 7 mod 8, with eight added to their minimum sum 24.
+No classification of all positive lattices of these ranks is being assumed.
+
+R5.5. STATEMENT L FOR d<=3 (report: roundfiveglue)
+
+Assume LowChargeLattice, and let full LData have d<=3. Then 8r<=5c.
+
+Proof: if false choose minimal c within this subclass. The previously
+proved theorem handles d<=2, so d=3. LowChargeLattice gives c>=32.
+R5.3 removes all unimodular character components. If H=Z/4 x (Z/2)^2,
+R3.3 leaves exactly four nonunimodular components whose four characters
+sum to zero; hence b<=3, contradicting b>=c/8+delta+1>=6.
+If H=F2^3, apply R5.4. This is well-founded induction within d<=3.
+
+R5.6. INVOLUTION SPLITTING AND SATURATION: EXACT LIMITS
+
+For an involution sigma in O(L), set Lplus=ker_Z(sigma-I) and
+Lminus=ker_Z(sigma+I). There is a natural a>=0 with
+  [L:Lplus orthogonal_sum Lminus]=det Lplus=det Lminus=2^a,
+  a<=min(rank Lplus,rank Lminus).
+The discriminant groups are elementary of rank a. The glue projects
+isomorphically onto each of them, and 2L is in their orthogonal sum.
+Only a=0 gives unimodular factors. Type zero does not imply a=0; the
+already certified E8 root-reflection action has ranks 1,7 and a=1.
+
+At a maximum in r, no involution z outside A can centralize A while
+all za, a in A, have type zero. Otherwise <A,z> is a larger anomaly-free
+elementary group. This assertion uses actual phases and all cyclic types.
+For toral z it includes every mixed anomaly test, not only polar equations.
+
+Factorwise anomaly freeness is false: in E8 orthogonal_sum E8, the toral
+generator represented by (alpha,alpha), alpha^2=2, has total anomaly zero
+and factor anomalies one and one. This is an equality of anomalies, not
+a KILL. R5.2 avoids this error by hyperbolic absorption.
+
+R5.7. OPTIONAL FULL-E8 FACTOR REFINEMENT
+
+Suppose V_L=V_E8 tensor V_R is A-invariant factorwise.
+(a) If the E8 projection P_E has a linear injective anomaly-function
+    embedding into (F2 direct_sum F2^8, f(t,v)=(1+t)q_plus(v)), then the
+    complement has a faithful anomaly-free elementary subgroup of rank
+    at least r-5. Set t=0 (cost <=1), then use R5.1 (cost <=4).
+    A strict violation transfers to smaller c, and restricting the actual
+    rational action on R again cannot increase character glue.
+(b) If P_E is contained in an elementary E8 group with nonzero anomaly
+    translation z (f(x+z)=f(x) for all x), then (z,1) centralizes A and can
+    be adjoined without changing anomaly. At a maximal r it already lies
+    in A. Its E8 centralizer is HSpin(16). This is a structure statement,
+    NOT a proof that either factor projection is anomaly-free.
+The audited E8 classification in K1 supplies the alternatives. No descent
+in branch (b) is claimed without further hypotheses on the other factor.
+
+R5.8. RESIDUAL MINIMUM, WITHOUT AN EXISTENCE CLAIM
+
+Relative to LowChargeLattice, a hypothetical minimal violation satisfies
+  c>=32; r=5c/8+s with s>=1;
+  1<=delta<=c/2; k=c/2-delta; b=c/8+delta+s;
+  4<=d<=c-1; delta<floor(7g/4);
+  det L_chi>=2 for every occurring chi;
+  exists sigma in B with pi_sigma(M) not_subset M;
+  every proper invariant unimodular U obeys bU>=rank(U)/8+s.
+It is saturated as in R5.6 and minimizes d on its actual toral-transport
+orbit, whose D,N and rational representation stay fixed by R4.1--R4.2.
+The first rank not excluded is 32, where
+  r=20+s>=21, k=16-delta, b=4+delta+s, 4<=d<=31, b<=32.
+This does NOT assert that the global minimum equals 32 or exists.
+An r-maximal counterexample need not have r=21; a rank-21 subgroup suffices
+for a computational KILL and restriction cannot increase character glue.
+The semispin theorem excludes D32+ itself; K9 also excludes E8^4. A supplied
+valid weighted-Liu bridge would exclude an action, but its existence for
+arbitrary residual data is unproved. No indecomposability conclusion is made.
+
+R5.9. EXACT FINITE SEARCH SCOPE
+
+On the rank-32 BW lattice with B=bw32_basis() and Gram B^t B/8, let Q9 be
+the sign functions span(1,x0,x1,x2,x3,x4,x0*x1,x0*x2,x1*x2) on F2^5.
+Every image subspace of Q9 is excluded for r>=21, for all lift phases and
+all toral kernels, using necessary bounds only. Counts by image dimension:
+  1,511,43435,788035,3309747,3309747,788035,43435,511,1.
+Total 8,283,458; lower dimensions <=5 (7,451,476 subspaces) are excluded
+uniformly. All 831,982 larger subspaces are explicitly enumerated twice,
+with independent RREF directions, enumeration orders and row reduction.
+831,981 have b+min(15,dim F)<=20, F=(L/2L)^B. The only remaining image is
+RM(1,5), rank six, with dim F=16 and a mixed polar form of rank eight;
+this gives k<=12 and r<=18. There are no phase-analysis candidates.
+
+Upper-rank histogram:
+  {16:666881, 17:146432, 18:62175, 19:788476, 20:6619494}.
+Exact coordinate permutations generating GL(5,2) preserve BW32, so the
+same theorem holds for 155 conjugate ambient spaces, corresponding to
+three-spaces W of linear forms and quadratic parts in exterior_square(W).
+The conjugate families overlap. The polynomial statement is modulo affine
+functions; in characteristic two a linear change can add affine terms.
+
+Files: scripts/round5_minimal_search.py, scripts/verify_round5.py,
+results/round5_minimal_search.json, results/round5_verification.json.
+The verifier also checks 75 small degenerate/nondegenerate quadratic forms
+under hyperbolic absorption, the two rank patterns, and anomaly cancellation.
+These finite checks audit the universal proofs rather than replace them.
+
+UNCHANGED GENERAL GAP
+
+Prove that every strict violation in R5.8 admits a valid further reduction,
+or directly bound its remaining phase-compatible glue, or provide a full
+LData counterexample. The report has not proved such an existence theorem.
+The Q9 exhaustion is not an exhaustion of RM(2,5), O(BW32), or all rank-32
+lattices. No untested sign or polar-only data are presented as a KILL.

@@ -1,0 +1,22 @@
+You are a mathematician in lattices, coding theory and VOAs. GOAL: PROVE or REFUTE "Statement L" in inputs/COMBINATORIAL_CORE.md. L is the finite lattice matrix-and-phase inequality 8r ≤ 5c, to which K10 reduced B905 for ALL lattice VOAs (see inputs/K10_REPORT.tex). Write code only in this directory and use the instrMCPdev environment. Network access is enabled.
+
+Known facts:
+- L holds with equality for E8^k and D_{8m}^+ (r = 5m).
+- K9 found an anomaly-free 2^20 on BW32 (equality at c = 32).
+- The Lean core proves Liu's master bound for 4-divisible pairs (P, I).
+- The weighted version W follows by replication.
+- The bridge from the lattice data (eigenspaces of the S_a, the toral phases t_a, the shift bits b_a) to a weighted pair (P, I) with r ≤ dim P + dim I and total weight c is the MISSING piece.
+
+Approach ideas:
+- Build (P, I) from the B-eigenspace decomposition together with the toral kernel: coordinates = isotypic components weighted by dimension; P = codewords of the lattice image; I = toral directions embedded via the shift bits.
+- Prove the 4-divisibility conditions from the congruence c − d_a + 2 bᵀH⁻¹b ∈ 8Z, possibly after a Z2-orbifold transport to reduce to the case where the toral kernel is maximal.
+- Alternatively, induct directly on c by splitting L⊗Q along the eigenspaces of one element, mirroring Liu's master_bound induction.
+- Test any candidate bridge exhaustively on E8, D16^+, E8^2, D24^+, the Niemeier lattices and BW32 data.
+
+If the bridge fails, search for a counterexample to L itself (8r > 5c) among lattices with large 2-groups. That would be a KILL of B905.
+
+Deliverables, written in this directory:
+- K11_REPORT.tex, with a complete proof of L (B905 for all lattice VOAs) / a counterexample / the precise remaining gap.
+- If proved, a precise Lean-ready statement of the bridge lemma.
+- Scripts, and results/.
+- final_message.md, under 2,500 characters, written early and updated.

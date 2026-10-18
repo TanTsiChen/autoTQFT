@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "subspaces_covered": 8283458,
+  "subspaces_independently_enumerated": 831982,
+  "enumeration_method": "orthogonal complements; least-pivot Gray-code RREF",
+  "upper_rank_counts": {
+    "16": 666881,
+    "17": 146432,
+    "18": 62175,
+    "19": 788476,
+    "20": 6619494
+  },
+  "mixed_polar_exceptions": [
+    {
+      "image_basis": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "fixed_dimension": 16,
+      "polar_rank": 8,
+      "upper_rank": 18
+    }
+  ],
+  "not_excluded": 0,
+  "exact_rational_image_matrices_checked": 512,
+  "GL5_generators_checked": 5,
+  "conjugate_ambient_spaces": 155,
+  "hyperbolic_absorption_small_form_checks": 75,
+  "rank32_determinant_two_patterns": [
+    [
+      1,
+      1,
+      1,
+      7,
+      7,
+      15
+    ],
+    [
+      1,
+      1,
+      7,
+      7,
+      7,
+      9
+    ]
+  ],
+  "factor_anomaly_cancellation_checked": true,
+  "inherited_low_charge_reports_hashed": 4,
+  "proved_range": "d<=3, retaining the inherited charge-at-most-24 lattice theorems",
+  "universal_Statement_L": "OPEN; no KILL; no unrestricted rank-32 exhaustion",
+  "elapsed_seconds": 9.439,
+  "result_sha256": {
+    "round5_minimal_search.json": "45f41c3499445d1b6880577d5434d83303ade67d5217831f6b45d683606c124e",
+    "round5_inputs.json": "9ad09bbfa085abe16abfaa48a1064927308f04760a57a5630b734ea97ba2510e"
+  }
+}

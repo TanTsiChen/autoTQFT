@@ -1,0 +1,10 @@
+{
+  "omega10_order": 23499295948800,
+  "ordered_singular_pairs": 142290,
+  "full_centralizer_order": 84557168640,
+  "restriction_image_order": 5284823040,
+  "restriction_kernel_order": 16,
+  "witness_image_order": 16,
+  "witness_maximal_by_inclusion": true,
+  "global_rank_bound_claimed": false
+}

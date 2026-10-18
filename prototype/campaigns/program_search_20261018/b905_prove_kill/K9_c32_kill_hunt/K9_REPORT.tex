@@ -1,0 +1,649 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\setlength{\emergencystretch}{3em}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\RM}{\operatorname{RM}}
+\newcommand{\rad}{\operatorname{rad}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{K9: central-charge-32 attack on B905\\
+An explicit rootless rank-20 action and exact search certificates}
+\author{Lattice, VOA and binary-code investigation}
+\date{18 October 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\textbf{Verdict: NOT-KILLED.} No faithful anomaly-free $2^{21}$ was
+constructed. The best certified rank is \textbf{20}, now attained on
+the \emph{rootless} Barnes--Wall lattice VOA $V_{BW_{32}}$, improving
+the supplied rootless benchmark 18. Explicit integral matrices,
+sixteen toral generators, commuting standard lifts, and two independent
+arithmetic verifications cover all $1{,}048{,}575$ involutions.
+The rank-20 group cannot be enlarged to an anomaly-free elementary
+group in the full automorphism group of this VOA; this does not exclude
+larger groups elsewhere in that automorphism group.
+An indecomposable rooted example $V_{D_{32}^{+}}$ also attains 20,
+with independent fermionic and lattice closest-vector checks.
+The finite searches cover 196,608 specified basis-subset projections,
+7,700 sampled code-sign projections, 7,751 sampled commuting images in
+15 catalogue lattices, and additional root-lattice and neighbour screens.
+The maximum over \emph{all} holomorphic lattice VOAs at charge 32 is
+not determined. All finite coverage and remaining gaps are stated below.
+\end{abstract}
+
+\section{Conventions, inputs, and limits of the reduction}
+The supplied reports in \path{inputs/} are read-only. Their charge-at-most-24
+theorems, the Monster rank bound, and K7's orbifold transport lemma are
+used as inputs, not independently reproved. No separate framed-VOA
+classification search was undertaken, as requested.
+We use the cyclic type
+\[
+ a(g)=4\rho_g\pmod2,
+\]
+where $\rho_g$ is the lowest conformal weight of the unique twisted
+module. For an involution, the spectrum is contained in
+$\rho_g+\tfrac12\Z$. Thus $a(g)=0$ is exactly the required
+half-integral-spectrum condition. Cyclic restrictions detect the
+full anomaly of an elementary abelian 2-group, as stipulated in the
+question and proved in K7. A generator-only anomaly check would not suffice.
+
+For a rootless lattice, $\Aut(V_L)=T\cdot O(\widehat L)$ and
+the quotient by the torus is $O(L)$ \cite{DN}. For a lattice with roots,
+this quotient statement applies to the \emph{normalizer of the chosen
+Cartan torus}, not automatically to every VOA automorphism. Our
+root-lattice matrix searches concern specified torus-normalizing actions.
+The full-group assertions in Section~\ref{fullgroups} use separate Lie-group
+arguments.
+
+There are two other relevant distinctions. First, the toral kernel
+centralizing a lattice image $B$ belongs to $(L/2L)^B$, not necessarily
+the reduction of the rational fixed lattice $L^B$. For example, scalar
+negation fixes all of $L/2L$ and no nonzero rational vector. Second,
+ordinary binary Construction A from a doubly-even self-dual length-32
+code has the norm-two vectors $\sqrt2 e_i$. Even an extremal code does
+not make that lattice extremal. We use its specified even 2-neighbour
+to obtain minimum norm four.
+
+\section{An explicit rank-20 action on the rootless Barnes--Wall VOA}
+\label{bw}
+Index rows and columns by integers $0\leq i,j<32$, identified with
+$\F_2^5$ with least significant coordinate $x_0$. Define
+\[
+ d_i=\left\lceil\frac{5-\wt(i)}2\right\rceil,
+ \qquad B_{ij}=\begin{cases}2^{d_i}&j\subseteq i,\\0&\text{otherwise},\end{cases}
+ \qquad G=\frac18BB^t.
+\]
+The row lattice with Euclidean scale $1/8$ is $BW_{32}$ in the
+Keller--Roberts--Roberts convention \cite[Appendix A]{KRR}. The code
+checks that $G$ is integral, even and has determinant one.
+The published Barnes--Wall identification gives minimum norm four;
+in particular the VOA is holomorphic of charge 32 and rootless.
+
+For a Boolean function $f$ let
+\[
+ S_f=B\operatorname{diag}_{j}((-1)^{f(j)})B^{-1}.
+\]
+Take the four-dimensional lattice image
+\[
+ P=\{S_f:f\in\langle1,x_0,x_1,x_0x_1\rangle\}.
+\]
+It consists of all independent sign choices on the four eight-coordinate
+blocks specified by $(x_0,x_1)$. All its matrices are integral isometries.
+Let $b_i$ be row $i$ of $B$, with the above scale. Set
+\begin{equation}\label{indices}
+ I=\{0,4,5,6,8,9,10,12,16,17,18,20,24,28,29,30\},
+ \qquad A=\langle b_i+2L:i\in I\rangle\subset L/2L.
+\end{equation}
+These are sixteen distinct basis vectors modulo $2L$, hence independent.
+Exact elimination gives
+\[
+ (L/2L)^P=A,\qquad \dim A=16.
+\]
+Write $t_v=\exp(\pi i v_0)$. The proposed group is
+\begin{equation}\label{witness}
+ E=\langle t_{b_i}\ (i\in I),\ \widehat S_1,
+                 \widehat S_{x_0},\widehat S_{x_1},
+                 \widehat S_{x_0x_1}\rangle.
+\end{equation}
+
+\subsection{Orders, lifts, commutation, and faithfulness}
+Use the lattice cocycle $\epsilon(u,v)=(-1)^{uHv^t}$ on integral
+basis coordinates, where
+\[
+ H_{ij}=\begin{cases}G_{ij}&i>j,\\G_{ii}/2&i=j,\\0&i<j.\end{cases}
+\]
+For each of the four displayed sign generators the certificate verifies
+\[
+ H-S_fHS_f^t\equiv0\pmod2.
+\]
+Consequently the lift $e^\alpha\mapsto e^{S_f\alpha}$ has
+\emph{identically trivial} cocycle correction. These lifts commute,
+have order two and are standard on every fixed lattice. This also holds
+for all their products, not merely for the generators.
+Since $S_fv\equiv v\pmod{2L}$ for $v\in A$, the toral generators
+commute with all lifts. The toral action is faithful by unimodularity:
+$t_v=1$ if and only if $v\in2L$. The distinct lattice images are
+faithfully visible on the Heisenberg space. Therefore
+\[
+ \boxed{E\cong C_2^{20}.}
+\]
+
+\subsection{Every involution: two arithmetic verifications}
+For a standard involution lift $S$ and $v+2L\in A$, put
+$p_S(v)=(v+Sv)/2\in L$. The standard lattice twisted-module and
+inner-shift formulas \cite{KRR,Li} give
+\begin{equation}\label{shift}
+ \rho_{t_v\widehat S}\equiv
+ \frac{d_-(S)}{16}+\frac{(p_S(v),p_S(v))}{8}
+                    \pmod{\tfrac12\Z}.
+\end{equation}
+This states the required spectrum congruence; it does not assert that
+this particular momentum always minimizes the norm.
+
+Method 1 uses exact quadratic identities. For every one of the sixteen
+$S\in P$, let $W_S$ have rows $p_S(b_i)$ for $i\in I$.
+The stored matrices verify
+\[
+ (W_SGW_S^t)_{ij}\equiv0\pmod2,\qquad
+ (W_SGW_S^t)_{ii}\equiv0\pmod4,
+\]
+where $W_S$ here denotes coordinates in the lattice basis.
+It follows for every binary linear combination that
+$(p_S(v),p_S(v))\in4\Z$. The lattice images have the following
+complete distribution:
+\begin{center}
+\begin{tabular}{c|rrrrr}
+$d_-(S)$&0&8&16&24&32\\\hline
+number of images&1&4&6&4&1\\
+oscillator contribution&0&$1/2$&1&$3/2$&2
+\end{tabular}
+\end{center}
+Equation~\eqref{shift} is therefore half-integral in all sixteen cosets.
+The first coset checks all toral elements; the last is also verified by
+torus conjugacy to standard negation, whose twisted weight is 2.
+
+Method 2 enumerates all $2^{16}$ toral words in each of the sixteen
+cosets. It evaluates the projected vectors in the original Euclidean
+coordinate model $B/\sqrt8$ and sums coordinate squares directly,
+without using the polarized Gram certificates. All $2^{20}$ cases,
+including the identity, satisfy $(p_S(v),p_S(v))\equiv0\pmod4$.
+Both methods use the same established VOA formula; they are independent
+arithmetic implementations, not two independently proved VOA theorems.
+The identity is removed when counting involutions.
+
+\begin{theorem}
+The holomorphic rootless VOA $V_{BW_{32}}$ admits the faithful
+anomaly-free group~\eqref{witness} of rank 20. Every one of its
+$1{,}048{,}575$ involutions has twisted spectrum in $\tfrac12\Z$.
+\end{theorem}
+The full certificate is \path{results/bw_rank20.json}. The same toral
+space, retaining only $1,x_0,x_1$, gives a rank-19 subgroup with
+extraspecial lattice image. This attains K2's upper bound 19 for
+\emph{all} extraspecial lattice images and arbitrary torus-shifted lifts.
+The earlier rank-18 witness is also reconstructed for regression checking.
+
+\subsection{Why this rank-20 witness cannot simply be enlarged}
+\label{centralizer}
+Let $Q=2_+^{1+10}\triangleleft O(BW_{32})$, so
+$O(BW_{32})/Q=\Omega^+(10,2)$ \cite{KRR}.
+The signs $Z_0=S_{x_0}$ and $Z_1=S_{x_1}$ give two independent
+orthogonal singular vectors in $Q/Z(Q)$. Since $S_{x_0x_1}$ is a
+polynomial in the two commuting operators $Z_0,Z_1$, their common
+centralizer is exactly $C_{O(L)}(P)$.
+
+There are $(2^4+1)(2^5-1)=527$ nonzero singular vectors in the plus
+ten-space and $2(2^3+1)(2^4-1)=270$ choices for the second vector.
+The pointwise stabilizer of an ordered singular pair in
+$\Omega^+(10,2)$ has order $2^{13}|\Omega^+(6,2)|$.
+Inner conjugation by $Q$ independently corrects both lift signs;
+the kernel centralizing the two lifts has order $2^9$. Therefore
+\begin{equation}\label{centralizerorder}
+ |C_{O(L)}(P)|=2^{22}\cdot20160=84{,}557{,}168{,}640.
+\end{equation}
+
+We construct explicit centralizing isometries: all quadratic signs,
+affine permutations fixing $x_0,x_1$ pointwise, and a double Hadamard
+on $x_2,x_3$. Their restrictions to $A$ are exact $16\times16$
+binary matrices. GAP, reused read-only from \path{../K1/gap}, computes
+\[
+ |\operatorname{im}(C\longrightarrow\mathrm{GL}(A))|
+     =5{,}284{,}823{,}040=2^{18}\cdot20160.
+\]
+The subgroup constructed is contained in $C$ and its kernel contains
+the order-16 group $P$. The displayed order and~\eqref{centralizerorder}
+force equality with the full centralizer and force its pointwise kernel
+on $A$ to be exactly $P$. As a check, the monomial subgroup has order
+$2^{25}\cdot168$ and restriction image of order $352{,}321{,}536$,
+again with kernel 16.
+
+If an elementary anomaly-free $E'$ contains $E$, its lattice image
+centralizes $P$ and fixes $A$ pointwise, so is contained in $P$.
+Its toral kernel contains $A$, a maximal singular subspace of the
+nonsingular plus space $L/2L$, and hence equals $A$. Thus $E'=E$.
+\emph{This is maximality by inclusion of this witness, not a bound on
+every elementary subgroup of $\Aut(V_{BW_{32}})$.}
+The matrices and GAP order outputs are in
+\path{results/centralizer_input.json}, \path{results/centralizer.g}, and
+\path{results/centralizer_gap.log}.
+
+\section{An independent rooted rank-20 witness}
+\label{d32}
+Let $L=D_{32}^{+}$ and $C=\RM(1,4)^{\oplus4}\subset\F_2^{64}$.
+This is a dimension-20 triply-even code containing the all-one word.
+In the real Clifford algebra write $e_c=\prod_{i:c_i=1}e_i$.
+The preimage of the sign code in $\operatorname{Spin}(64)$ has order
+$2^{21}$; quotient by the positive volume element
+$\omega=e_1\cdots e_{64}$ gives a group $E_D$ of order $2^{20}$ in
+$\operatorname{HSpin}(64)=\Aut(V_{D_{32}^{+}})$.
+For $c,d\in C$, $\wt(c)\equiv0\pmod8$ and
+$|\operatorname{supp}(c)\cap\operatorname{supp}(d)|\equiv0\pmod4$.
+These facts verify the Clifford squares and commutators. A complement
+to $\langle\mathbf1\rangle$ in $C$, together with the residual central
+$-1$, gives twenty independent generators. Their bit masks are stored.
+
+The fermionic calculation gives Ramond vacuum contributions $k/16$
+and $(64-k)/16$ for a sign word of weight $0<k<64$. Hence
+\[
+ \rho=\min(k,64-k)/16\quad(0<k<64).
+\]
+At $k=0$, the identity has weight zero and the residual center has
+twisted weight $1/2$.
+Independently, conjugate each element to the lattice inner automorphism
+with shift
+\[
+ h=(\underbrace{1/2,\ldots,1/2}_{k/2},0,\ldots,0)+\varepsilon e_1.
+\]
+The script minimizes $\|\alpha+h\|^2/2$ exactly over both the integer
+and half-integer parity sectors of $D_{32}^{+}$ using a two-state
+dynamic program. The coordinate range used includes the closest
+integer of each parity, so it is an exact closest-vector calculation,
+not a numerical truncation. Both methods yield:
+\begin{center}
+\begin{tabular}{c|rrrrr}
+$\rho$&0&$1/2$&1&$3/2$&2\\\hline
+number of elements&1&241&10808&216720&820806
+\end{tabular}
+\end{center}
+Furthermore $2h\in L$ and $h^2\in\Z$, so every shifted lattice
+momentum has half-integral conformal weight; integral oscillators
+preserve this property. This verifies the full spectra, not only the
+ground-state values. See \path{results/d32_rank20.json}.
+The lattice has irreducible full-rank root system $D_{32}$, so this is
+an indecomposable lattice example; the rootless example of
+Section~\ref{bw} is the stronger new benchmark.
+
+\section{Exact necessary conditions used in the searches}
+\label{filters}
+Suppose $E$ normalizes the lattice torus, with image $B$ of rank $s$
+and toral kernel $K$. Put $F=(L/2L)^B$. Then
+\[
+ K\subset F,\qquad q(v)=v^2/2\pmod2\text{ vanishes on }K,
+ \qquad\rk E=s+\dim K.
+\]
+For unimodular rank 32, the nonsingular plus quadratic space $L/2L$
+has Witt index 16. We also compute the exact singular index of
+$q|_F$, including a potentially defective radical.
+
+For each selected involution $b\in B$, any order-two lift has a mixed
+anomaly of the form
+\[
+ a(t_v\widehat b)=\text{constant}+\text{linear}(v)
+                  +q\bigl((v+bv)/2\bigr),\qquad v\in F.
+\]
+Its polarization is therefore independent of the chosen lift:
+\[
+ M_b(v,w)=\left((v+bv)/2,(w+bw)/2\right)\pmod2.
+\]
+Consequently $K$ is isotropic for every such $M_b$. The upper bound used is
+\begin{equation}\label{bound}
+ \dim K\leq\min\left(16,\dim F,w(q|_F),
+                 \dim F-\tfrac12\max_b\rk M_b\right).
+\end{equation}
+Testing just some $b$ weakens this bound but cannot produce a false
+exclusion. Searches stop tightening a case once its upper bound is at
+most 20. Histogram entries are \emph{upper bounds}, not attained ranks
+or exact maxima. Lifts and their orders are not assumed to exist when
+using these necessary conditions.
+
+A supplementary exact observation is useful at equality. If an
+alternating form on an $f$-space has rank $r$ and an isotropic
+$K$ has dimension $f-r/2$, then $\rad M\subset K$. Taking sums of
+these forced radicals can rule out a proposed dimension. This lowers
+K2's bound for its second maximal extraspecial orbit from 19 to 18.
+For two linear signs the forced radical span instead has dimension 16
+and all four quadratic forms vanish on it; it constructs the rank-19
+witness rather than ruling it out. See
+\path{results/extraspecial_refinement.json}.
+
+\section{Precisely what was searched}
+\label{coverage}
+\subsection{Barnes--Wall quadratic signs}
+The fifteen nonconstant monomials $x_i,x_ix_j$ give a basis for
+quadratic signs modulo negation. All $2^{15}=32768$ spans of
+\emph{subsets of this fixed basis}, with negation adjoined, were tested.
+The recorded upper-bound histogram is
+\[
+ 17:27632,\quad18:3586,\quad19:1290,\quad20:260.
+\]
+Thus none permits rank 21. This does not enumerate every subspace of
+$\RM(2,5)$: general linear combinations give many additional subspaces.
+We separately sampled 200 subspaces at each nonconstant dimension
+$4,\ldots,14$, for 2200 samples with seed 90532. All were excluded for
+rank 21. The matrices, seeds, sampled bases and bounds are retained.
+
+\subsection{All five extremal binary-code neighbours}
+We downloaded the Harada--Munemasa list of all 85 Type II binary
+self-dual codes of length 32 \cite{Codes}. All $65536$ words of each
+code were enumerated; self-duality and double evenness were checked.
+Precisely database entries 81--85 have minimum weight eight.
+For each such $C$, put
+\[
+ L_0(C)=\{x/\sqrt2:x\bmod2\in C,\ \textstyle\sum_i x_i\equiv0\pmod4\},
+ \quad
+ \Lambda(C)=L_0(C)\cup\bigl(\mathbf1/(2\sqrt2)+L_0(C)\bigr).
+\]
+An exact Hermite-normal-form construction gives an even unimodular
+Gram matrix. Its minimum is four: the integer branch has no roots
+(weight-four codewords are absent and the coordinate roots violate
+the sum condition), while every half-coordinate vector has norm at
+least $32/8=4$, attained by the displayed translate.
+
+The coordinate sign group preserving this neighbour is $C$ itself.
+In a specified basis complementary to $\mathbf1$, all 32768 subset
+spans were screened for each of the five codes, as well as 1100 sampled
+subspaces per code. Every case has upper bound at most 20.
+\begin{center}
+\begin{tabular}{r|rrrr|r}
+database entry&bound 17&bound 18&bound 19&bound 20&samples\\\hline
+81&30023&2172&454&119&1100\\
+82&30111&2002&560&95&1100\\
+83&29714&2275&589&190&1100\\
+84&29666&2320&607&175&1100\\
+85&28820&2806&999&143&1100
+\end{tabular}
+\end{center}
+These are bases of specific coordinate sign groups, not a classification
+of all elementary actions on these lattices. Some constructions overlap
+up to isometry with other rows of this report; counts are search runs,
+not numbers of pairwise nonconjugate actions.
+
+\subsection{Fifteen catalogue lattices, beyond prescribed sign groups}
+We archived the Nebe--Sloane Gram matrices and isometry generators
+\cite{Catalogue} for
+\[
+ \Lambda(\mathrm{RM}),\Lambda(\mathrm{QR}),\Lambda(G),\Lambda(F),\Lambda(U),
+ \Lambda(C_1),\ldots,\Lambda(C_5),
+ \Lambda(G_1),\ldots,\Lambda(G_4),\Lambda(S_3).
+\]
+All fifteen Gram matrices were checked exactly for positive
+definiteness, evenness and determinant one. Every supplied generator
+was checked against its Gram matrix, including the row/column convention.
+The catalogue supplies their minimum four and full group orders.
+The search uses 600 random-walk draws and 60 greedy commuting-extension
+trials per lattice, retaining exact matrices at every stage.
+\begin{center}
+\begin{tabular}{lrr|lrr}
+lattice&image tests&largest image rank&lattice&image tests&largest image rank\\\hline
+RM&356&11&QR&721&16\\
+G&832&16&F&544&15\\
+U&711&16&C1&497&11\\
+C2&435&10&C3&431&9\\
+C4&439&9&C5&445&9\\
+G1&468&9&G2&440&9\\
+G3&522&10&G4&450&9\\
+S3&460&9&&&
+\end{tabular}
+\end{center}
+There are 3909 distinct sampled involutions in total, counted separately
+in each lattice, and 7751 prefix image tests \emph{with repetitions}.
+All tested images are excluded for rank 21 by~\eqref{bound}. These are
+not exhaustive Sylow-subgroup searches. The catalogue and these
+Koch--Venkov examples are not treated as a complete classification of
+all extremal even unimodular 32-lattices; no King mass calculation is
+substituted for such a classification.
+
+\subsection{Quebbemann source audit and unimodular overlattices}
+The catalogue entries named $Q32$ and $Q32'$ (file $Q32a$) both have
+determinant $65536=2^{16}$ and stated minimum six. Thus they do not
+themselves define holomorphic lattice VOAs. We additionally construct
+one even unimodular overlattice of each. The exponent-two discriminant
+space has dimension 16 and plus quadratic type; an explicitly computed
+singular eight-space gives an index-$2^8$ integral even extension.
+Both resulting Gram determinants are one.
+Each carries a certified toral-plus-negation rank-17 action. In 300
+random-walk draws in each original isometry group, the only retained
+distinct involution preserving the chosen glue was negation. We do
+\emph{not} determine the minima, full automorphism groups, or isometry
+classes of these overlattices. This explores two specified Quebbemann
+extensions, not all Quebbemann constructions or all invariant glues.
+
+\subsection{Root lattices and all first-neighbour orbits of \texorpdfstring{$E_8^4$}{E8 to the fourth power}}
+For the four requested root-lattice models, we sampled the even
+coordinate-sign groups, allowing arbitrary lifts in the necessary
+bound. Each row has 1800 sampled projection spaces:
+\begin{center}
+\begin{tabular}{lrr}
+lattice&excluded for rank 21 by the filter&not excluded by the filter\\\hline
+$E_8^4$&1200&600\\
+$E_8^2\perp D_{16}^{+}$&1378&422\\
+$D_{16}^{+}\perp D_{16}^{+}$&1400&400\\
+$D_{32}^{+}$&625&1175
+\end{tabular}
+\end{center}
+The survivors have not been promoted to elementary VOA actions.
+They illustrate that toral and mixed polar bounds alone miss lift
+commutators and pure-image anomalies. The separate full-group arguments
+below exclude the first and last rows globally. Rank 20 is attained
+on all four lattices by the $E_8$ rank-five and $D_{16}^{+}$ rank-ten
+seeds and their products, or by Section~\ref{d32}.
+
+For $E_8^4$, a nonzero singular class in $L/2L$ is classified under
+$O(E_8)\wr S_4$ by the counts of zero, nonzero singular ($S$), and
+nonsingular ($N$) components. The number of $N$ components must be
+even. The eight possibilities are
+\[
+ S000,\ SS00,\ SSS0,\ SSSS,\ NN00,\ NNS0,\ NNSS,\ NNNN.
+\]
+For each we construct the even 2-neighbour
+\[
+ L_v=\{x\in L:(x,v)\in2\Z\}+\Z(v/2),\qquad v^2\in8\Z,
+\]
+adjusting $v$ by $2L$ when necessary. Every Gram matrix is exactly even
+unimodular. The retained coordinate-sign symmetries were sampled in
+4260 tests: 2878 were excluded by the filter and 1382 were not.
+These are all first-neighbour \emph{orbits}, but neither their full
+automorphism groups nor iterated neighbours have been exhausted.
+
+\section{Full-group bounds and non-lattice routes}
+\label{fullgroups}
+\subsection{The needed coding bound has a primary-source proof}
+Liu's thesis \cite[Theorem 4.8, printed p.~60]{Liu} explicitly states
+that triply-even binary codes of length $n=16,32,48,64,80,96$ have
+dimension at most $5n/16$. In particular the length-64 bound is
+\emph{unconditional}. The PDF page was inspected and archived.
+No unrestricted all-length version of Liu's induction is required here.
+This repairs the source qualification in K2 for the specific
+charge-32 semispin calculation. It does not imply that an arbitrary
+elementary action on an arbitrary framed VOA is a frame-grading action.
+
+\begin{proposition}
+The full anomaly-free elementary ranks of $V_{D_{32}^{+}}$,
+$V_{E_8}^{\otimes4}$, and $V^\natural\otimes V_{E_8}$ are all 20.
+\end{proposition}
+For $D_{32}^{+}$, apply K2's semispin reduction with $N=64$.
+An elementary group containing the residual center gives a triply-even
+length-64 sign code of the same rank, hence rank at most 20. For a
+group omitting it, let the projective orthogonal commutator have rank
+$2s$ and let $\varepsilon\in\{0,1\}$ denote the nonzero-radical-square
+case. With $d=2^{s+\varepsilon}\leq64$, the reduction gives
+\[
+ r\leq2s+B_d-(1-\varepsilon),\quad
+ B_1=20,\quad B_2=16,\quad B_4=15,\quad B_d=64/d\ (d\geq8).
+\]
+The maximum of these cases is 19. The input semispin argument handles
+all lifts and both projective-square types; only its formerly
+qualified code bound needed the above primary-source check.
+
+For $E_8^4$, extend K1's audited $E_8$ anomaly-function argument by one
+factor. Each projection either extends to a group with a nonzero
+anomaly translation, or its function embeds in
+$(1+t)q_+(v)$ on a nine-space. If all four use translations, adjoin the
+four single-factor translations; the resulting orthogonal sign code
+has length 64, giving rank at most 20. Otherwise impose $t=0$ in the
+$a\geq1$ function-model factors. Their $4a$ hyperbolic planes increase
+the singular index by $4a$. The other $b=4-a\leq3$ actual factors
+have anomaly-free rank at most $5b$ by the supplied charge-at-most-24
+results. Restoring the $a$ lost coordinates gives $4a+5b+a=20$.
+For factor permutations, orbit sizes are 1, 2 or 4. A two-factor
+orbit has diagonal kernel of ordinary rank at most 9 and one swap;
+on this kernel its anomaly is doubled, hence zero. The remaining two
+singleton factors have anomaly-free rank at most 10. Two two-factor
+orbits give at most $9+9+2=20$; a regular four-factor orbit gives
+at most $9+2=11$. These cover the elementary permutation images.
+
+Finally, the weight-one generated subVOA of
+$V^\natural\otimes V_{E_8}$ is the $E_8$ factor, with commutant
+$V^\natural$. Its automorphism group is the direct product.
+Both Monster involution classes have zero cyclic anomaly, so the
+$E_8$ projection of any anomaly-free elementary group must itself
+be anomaly-free. K1 gives Monster rank at most 15, and the $E_8$
+bound is 5. Their known witnesses attain the sum 20.
+
+\subsection{Orbifolds and what remains outside the search}
+K7's transport lemma preserves the rank of an anomaly-free elementary
+group when orbifolding by one of its nonidentity elements. It therefore
+produces more rank-20 examples from Section~\ref{bw}, but no rank gain
+by merely replacing the gauged generator with its dual.
+
+For a type-zero involution $h$ outside the chosen group, new
+automorphisms of the neighbour remain a possible route. If an
+anomaly-free elementary group on the neighbour contains the quantum
+involution, transport returns an equal-rank group on the original VOA.
+Thus, for neighbours of the three full-group rank-20 VOAs above, a
+rank-21 action must fail this containment (or fail to allow an
+anomaly-free enlargement by the quantum involution). We do not assume
+that this quantum involution is central in the full automorphism group.
+
+On $V^\natural\otimes V_{E_8}$ the five nontrivial type-zero product
+involution classes come from the two Monster classes with either the
+identity or $E_8$ class $2B$, and from $(1,2B)$. Class $2A$ of $E_8$
+has nonzero anomaly and cannot be cancelled by a Monster involution.
+This class-level audit identifies the neighbouring constructions; it
+does not compute all their new automorphisms or exclude actions
+omitting the quantum involution.
+
+For the Barnes--Wall negation orbifold with group $2^{27}.E_6(2)$,
+K2's bound 18 concerns subgroups of the normal $2^{27}$ only.
+The new rank-20 group here contains negation, so its transported
+rank-20 group on that non-lattice orbifold has image of rank at least
+two in the $E_6(2)$ quotient. The orbifold is visibly non-lattice:
+negation removes the Heisenberg weight-one space and its twisted
+module starts at weight 2, so the orbifold has zero weight-one space.
+There is no contradiction: the entire orbifold
+automorphism group was not bounded by 18. This is a further explicit
+rank-20 non-lattice construction via the transport theorem, with its
+anomaly certified categorically. Rank 21 with nontrivial quotient
+image remains unexcluded.
+
+\section{Verdict, theoretical maximum, and reproduction}
+There is no KILL. The achieved maximum in this investigation is 20,
+including a rootless lattice witness and its non-lattice negation
+orbifold. The general maximum over rank-32 even unimodular lattices is
+not identified: it is at least 20. K2 supplies the upper bound 32 under
+its regular positive-orbifold hypotheses, but no argument here narrows
+that global interval to a single value.
+
+The unsearched or unresolved cases are substantive: arbitrary
+subspaces of the quadratic sign groups; arbitrary elementary
+subgroups in full lattice isometry groups; root-lattice filter
+survivors and lift equations outside the full-group exclusions;
+other extremal or nonextremal unimodular lattices; further Quebbemann
+glues; iterated neighbours; and extra symmetries of orbifolds by
+elements outside the transported group. The finite exclusions do not
+constitute a proof of B905 at charge 32.
+
+Run all calculations in the requested environment:
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/verify.py --full
+\end{verbatim}
+The verifier checks binary algebra, both rank-20 witnesses, the
+extraspecial refinement, independent GAP ranks and centralizer orders,
+source hashes, and the scope counts. With \texttt{--full} it regenerates
+all finite searches. All computations are local to this directory;
+the GAP installation is reused without modification. No personal
+configuration or external repository is written.
+An optional PDF can be built on this macOS host with
+\texttt{python scripts/build\_report.py}; the official Tectonic engine,
+TeX resources, format cache and rendered output all stay in this directory.
+The primary deliverable \path{K9_REPORT.tex} also uses ordinary LaTeX packages.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{.38\textwidth}>{\raggedright\arraybackslash}p{.55\textwidth}}
+\toprule
+script / output&purpose\\\midrule
+\path{scripts/binary.py}, \path{scripts/lattices.py}&Exact binary elimination,
+quadratic singular indices and integral lattice models.\\
+\path{scripts/witnesses.py}&Explicit $D_{32}^{+}$ rank 20 and $BW_{32}$ ranks
+18, 19, 20; all-element certificates in corresponding JSON files.\\
+\path{scripts/extraspecial.py}&Simultaneous-radical bounds and K2 orbit representatives.\\
+\path{scripts/centralizer.py}&Restriction matrices and GAP input for the
+rank-20 Barnes--Wall witness centralizer.\\
+\path{scripts/search_lattices.py}&32768 Barnes--Wall subset spans, 2200
+quadratic-sign samples and 7200 root-lattice samples.\\
+\path{scripts/codes_neighbours.py}&All 85 binary codes, five extremal-code
+neighbours, and eight $E_8^4$ neighbour orbits.\\
+\path{scripts/catalogue.py}&Exact public-data validation and 7751 sampled
+commuting-image tests in 15 lattice models.\\
+\path{scripts/quebbemann.py}&Two explicit unimodular overlattices of the
+2-modular catalogue entries, with rank-17 certificates.\\
+\path{scripts/fetch_sources.py}&Public source archive and SHA-256 manifest;
+reuses cached files without network requests.\\
+\path{scripts/build_report.py}&Optional reproducible PDF build with local
+resource caching and verified upstream TLS.\\
+\path{results/verification.json}&Arithmetic checks, independent GAP output,
+scope totals, and artifact hashes. PASS certifies these checks, not the
+unsearched global theorem.\\\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{99}
+\bibitem{Inputs} Supplied reports \path{inputs/K1_K1_REPORT.tex},
+\path{inputs/K2_K2_REPORT.tex}, \path{inputs/K7_K7_REPORT.tex},
+\path{inputs/K8_K8_AUDIT.tex}, and the other supplied charge-at-most-24 reports.
+\bibitem{KRR} C.~A. Keller, A.~W. Roberts and J.~Roberts,
+\emph{CFTs with Large Gap from Barnes--Wall Lattice Orbifolds},
+\url{https://arxiv.org/html/2411.13646v2}, Sections 2--3 and Appendix A.
+\bibitem{DN} C. Dong and K. Nagatomo,
+\emph{Automorphism groups and twisted modules for lattice vertex
+operator algebras}, Contemp. Math. 248 (1999), 117--133.
+\bibitem{Li} H. Li, \emph{Local systems of twisted vertex operators,
+vertex operator superalgebras and twisted modules}, Contemp. Math.
+193 (1996), 203--236; the inner-shift construction is also discussed
+in \cite{KRR}, Section 2.3.
+\bibitem{Liu} X. Liu, \emph{On divisible codes over finite fields},
+Caltech PhD thesis (2006), Theorem 4.8, printed p.~60 (PDF page 67),
+\url{https://thesis.caltech.edu/2055/1/thesis.pdf}.
+\bibitem{Codes} M. Harada and A. Munemasa,
+\emph{Database of self-dual codes}, binary Type II length-32 data,
+\url{https://www.math.is.tohoku.ac.jp/~munemasa/research/codes/sd2.htm}.
+\bibitem{Catalogue} G. Nebe and N. J. A. Sloane,
+\emph{A Catalogue of Lattices}, dimension-32 entries and source references,
+\url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/}.
+The individual downloaded URLs and SHA-256 hashes are in
+\path{results/sources/manifest.json}.
+\bibitem{Shim} H. Shimakura,
+\emph{The automorphism group of the $\Z_2$-orbifold of the Barnes--Wall
+lattice vertex operator algebra of central charge 32},
+\url{https://arxiv.org/abs/1310.6832}.
+\end{thebibliography}
+\end{document}

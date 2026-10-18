@@ -1,0 +1,7 @@
+- [x] Create the required early status file.
+- [x] Audit supplied reports and Lean hypotheses (historical certificates are not included).
+- [x] Derive the correct lattice-normalizer and twisted-weight statements.
+- [x] Investigate an all-rank inequality and test finite obstructions (the universal inequality remains open).
+- [x] State the exact finite core, with proven and unproven implications separated.
+- [x] Write K10_REPORT.tex and reproduction documentation.
+- [x] Run exact checks in instrMCPdev and update final_message.md.

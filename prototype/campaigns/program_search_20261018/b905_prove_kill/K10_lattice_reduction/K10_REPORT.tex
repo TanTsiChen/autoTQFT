@@ -1,0 +1,921 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Inn}{\operatorname{Inn}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\Spin}{\operatorname{Spin}}
+\newcommand{\HSpin}{\operatorname{HSpin}}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\PSO}{\operatorname{PSO}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\af}{r_2^0}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{problem}[theorem]{Open finite problem}
+\newtheorem{example}[theorem]{Example}
+\title{K10: lattice VOAs, exact lift data, and the remaining finite inequality for B905}
+\author{VOA and coding-theory investigation}
+\date{18 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Verdict: the all-lattice theorem remains unproved here; no KILL is claimed.}
+We give a finite matrix-and-phase statement equivalent to B905 for all
+positive-definite even unimodular lattice VOAs, including arbitrary
+elementary subgroups of their full automorphism groups. The reduction
+retains nonstandard lifts, order doubling, fixed-lattice discriminants,
+and every mixed toral anomaly. We prove the weighted version of the
+supplied Liu master bound, but do not prove the missing implication
+from this lattice data to its hypotheses.
+
+There is a complete all-charge result:
+\(\af(V_{D_{8m}^{+}})=5m\) for every \(m\ge1\).
+The proof covers arbitrary semispin elementary subgroups, including
+ones omitting the center. Exact \(E_8\) calculations also exhibit
+anomaly-free involutions whose Heisenberg negative eigenspaces have
+dimensions 1 and 4. Thus the uncorrected eigenspace sign code need
+not even be doubly even, much less triply even.
+Finally, we prove transport of a specified anomaly-free group under
+an orbifold by one of its elements and explain why this does not
+give equality of the maximal ranks of arbitrary orbifold partners.
+\end{abstract}
+
+\section{Scope, inputs, and conventions}
+
+Throughout, a lattice is positive definite. For an even unimodular
+lattice \(L\) of rank \(c\), the VOA \(V_L\) is strongly rational,
+holomorphic, of CFT type, and has central charge \(c\in8\Z_{\ge0}\).
+The zero-rank case is trivial. All other statements concern \(c>0\).
+An elementary group is faithful unless explicitly called an image.
+For an involution \(g\), write
+\[
+ a(g)=4\rho_g\pmod2,
+ \qquad \Spec L_0|_{V_L(g)}\subseteq\rho_g+\tfrac12\Z.
+\]
+Type zero is equivalent to a half-integral twisted spectrum, not
+necessarily integral lowest weight. We use the lattice twisted-module
+theorem of Bakalov--Kac and its nonstandard-lift formulation in
+vEMS, Theorem 7.6; the cyclic type convention is vEMS, Section 5
+\cite{BK,vEMS}. M\"oller's Section 4.2 explicitly records the extension
+to torus-shifted lifts and the relevant positivity \cite{Moller}.
+
+The read-only inputs are exactly the nine reports and one Lean file
+listed in \path{results/lattice_checks.json}, with SHA-256 hashes.
+K1 and K4 concern the Monster and related finite calculations; K5 and
+K7 cover the Niemeier cases; K6 covers the specified non-lattice
+charge-24 cases; K8 audits their scope. K2 studies higher charges and
+already sketches the semispin route used below. K3 explicitly identifies
+the missing equivariant-frame step in applying a framed grading code
+to an arbitrary action. Those reports' scripts and certificates are
+\emph{not} among the supplied inputs and have not been rerun here.
+None of the new general reductions uses their finite subgroup
+enumerations as an unexplained black box.
+
+The supplied \path{inputs/B905_lean_core.lean} contains completed
+proofs of the master bound and Liu's bound, under the names
+\path{B905.Codes.master_bound},
+\path{B905.Codes.liu_bound}, and
+\path{B905.triplyEven_liu}. Its ``OPEN'' headings are stale.
+We use its machine-checked status as supplied, not as a claim of a new
+local Lean build. Its mathematical statement is
+\begin{equation}\label{liu}
+ 16\dim D\le5n\quad\text{for every binary triply-even code }D\le\F^n.
+\end{equation}
+This removes the historical source qualification in K2 and K3 about
+the all-length coding bound. It does not supply lattice coordinates
+for an arbitrary action.
+
+\begin{lemma}[Full binary anomaly detection]\label{cyclic}
+Restriction to all cyclic subgroups is injective on
+\(H^3(\F^r,U(1))\). Hence a faithful elementary action is anomaly-free
+if and only if every nonidentity element has type zero.
+\end{lemma}
+\begin{proof}
+The standard type-I, II, and III cocycle representatives are
+\((-1)^{a_i b_i c_i}\), \((-1)^{a_i b_j c_j}\) for \(i<j\), and
+\((-1)^{a_i b_j c_k}\) for \(i<j<k\). They are a basis of the
+\(r+\binom r2+\binom r3\) binary factors of this cohomology group.
+On the cyclic subgroup generated by \(x\), their classes evaluate as
+\(x_i,x_ix_j,x_ix_jx_k\). Distinct square-free monomials are linearly
+independent as functions on \(\F^r\), by Boolean inversion. Their
+constant terms vanish, so testing all nonzero \(x\) suffices.
+The type formula identifies these restrictions with \(a(x)\).
+\end{proof}
+
+\section{The correct automorphism reduction}
+
+Fix the usual Cartan Heisenberg space \(\mathfrak h=L\otimes\C\), and
+put \(T=\operatorname{Hom}(L,\C^\times)\). The correct structure is
+\begin{equation}\label{normalizer}
+ \begin{gathered}
+ \Aut(V_L)=\Inn(V_L)\,O(\widehat L),\\
+ 1\longrightarrow T\longrightarrow N_{\Aut(V_L)}(T)
+       \longrightarrow O(L)\longrightarrow1.
+ \end{gathered}
+\end{equation}
+Here the first equality is the lattice automorphism theorem, recorded
+in \cite[Section 4.2]{Moller}; the second follows from the usual lattice
+lift construction. In particular, \(T\,O(\widehat L)\) is the
+\emph{normalizer}, not generally the full group. For \(L=E_8\),
+the full connected group is \(E_8(\C)\). For a rootless lattice,
+\(\Inn(V_L)=T\), so the two groups coincide.
+
+\begin{proposition}[An elementary group has a stable Cartan]\label{stable}
+Every finite 2-subgroup of \(\Aut(V_L)\) is conjugate into the
+normalizer in \eqref{normalizer}. Consequently every elementary
+\(E\) has, after conjugation, an exact sequence
+\[
+ 1\longrightarrow K\longrightarrow E\longrightarrow B\longrightarrow1,
+ \quad K=E\cap T,\quad B\le O(L),\quad
+ \rank E=\dim K+\dim B.
+\]
+No splitting of the ambient normalizer is asserted.
+\end{proposition}
+\begin{proof}
+The full lattice automorphism group is a complex reductive algebraic
+group with finitely many components; its identity component has
+rank \(c\). We use the standard compact-form theorem for such groups:
+a finite subgroup is conjugate into a maximal compact subgroup.
+Let \(J\) be such a compact subgroup containing the given 2-group,
+and let \(J^0\) be its identity component. Conjugation by the finite
+group acts on the space \(X\) of maximal tori of \(J^0\).
+For a maximal torus \(T_c\),
+\[
+ X=J^0/N_{J^0}(T_c),\qquad
+ \chi(J^0/T_c)=|W|,\qquad \chi(X)=1,
+\]
+since \(J^0/T_c\to X\) is a free \(W\)-covering. These statements
+also include a central torus factor in \(J^0\).
+
+A smooth action of a finite group on a compact manifold has a finite
+equivariant triangulation. After subdivision, a simplex stabilizer
+fixes that simplex pointwise. Every orbit of simplices not fixed by
+the entire 2-group has even size. Alternating the numbers of simplices
+therefore gives \(\chi(X^E)\equiv\chi(X)=1\pmod2\).
+In particular \(X^E\ne\varnothing\): there is an invariant maximal
+torus. Complexify it and conjugate it to the chosen \(T\).
+
+An automorphism normalizing \(T\) preserves its Cartan Lie algebra
+and the lattice of Heisenberg momenta. It induces an isometry of
+\(L\), and acts on the one-dimensional highest-momentum line
+\(\C e^\lambda\) by a scalar times \(e^{\sigma\lambda}\).
+If the isometry is the identity, these scalars are a character of
+\(L\), giving exactly the kernel \(T\). Every lattice isometry has
+a lift. This proves the exact sequence and the rank identity.
+\end{proof}
+
+Write the real simultaneous character decomposition as
+\begin{equation}\label{characters}
+ L\otimes\R=\bigoplus_{\chi\in B^*}V_\chi,
+ \qquad n_\chi=\dim V_\chi,
+ \qquad d_-(b)=\sum_{\chi(b)=1}n_\chi.
+\end{equation}
+The positive multiplicities give a weighted sign code of dimension
+\(\dim B\). Its weights are \(d_-(b)\). This construction by itself
+gives no eight-divisibility assertion.
+
+\section{Exact fixed momenta, lift order, and mixed anomalies}
+
+Let \(g\) be an actual involution in the normalizer, with lattice
+isometry \(\sigma\), and write
+\[
+ g(e^\lambda)=\eta(\lambda)e^{\sigma\lambda},\qquad
+ M=L^\sigma,\qquad \pi=(1+\sigma)/2.
+\]
+On \(M\), the lifting cocycle cancels, so \(\eta|_M\) is a character.
+Moreover \(\eta|_M\in\{\pm1\}\), since \(g^2=1\). Choose
+\(s\in M\otimes\Q\) with
+\begin{equation}\label{charshift}
+ \eta(\lambda)=e^{2\pi i(s,\lambda)}\ (\lambda\in M),
+ \qquad 2s\in M^*.
+\end{equation}
+The class of \(s\) is determined modulo \(M^*\).
+
+\begin{lemma}[Projection and gluing]\label{projection}
+For an involution of an even unimodular lattice,
+\(\pi L=M^*\), and \(2M^*\subseteq M\).
+If \(N=L^{-\sigma}\), then
+\[
+ L/(M\oplus N)\simeq M^*/M\simeq N^*/N.
+\]
+In particular these discriminant groups are elementary binary,
+and their orders need not be one.
+\end{lemma}
+\begin{proof}
+The fixed lattice is primitive: if a nonzero integer multiple of
+\(x\in L\) is fixed, then \(x\) is fixed. Any integer-valued
+functional on \(M\) extends to \(L\), because \(L/M\) is free.
+Unimodularity represents the extended functional by a vector of
+\(L\), whose projection is the prescribed member of \(M^*\).
+Thus \(\pi L=M^*\). Also \(2\pi\lambda=\lambda+\sigma\lambda\in M\).
+The map \(L\to M^*/M\), \(\lambda\mapsto\pi\lambda+M\), is
+surjective and has kernel \(M\oplus N\). Use the other projection
+to obtain the second isomorphism.
+\end{proof}
+
+\begin{theorem}[Twisted spectrum and its type]\label{spectrum}
+With the preceding notation, the exact twisted weights are
+\begin{equation}\label{exactweight}
+ \frac{d_-(\sigma)}{16}+\frac{(s+p,s+p)}2+\sum_j n_j,
+ \qquad p\in M^*=\pi L,
+\end{equation}
+where the \(n_j\) are the allowed positive integral or half-integral
+oscillator frequencies with multiplicity. In particular
+\begin{align}
+ \rho_g&=\frac{d_-(\sigma)}{16}
+              +\min_{p\in M^*}\frac{(s+p,s+p)}2,\label{minweight}\\
+ a(g)&\equiv\frac{d_-(\sigma)}4+2(s,s)\pmod2.\label{type}
+\end{align}
+The right side of \eqref{type} is an integer modulo 2 for an actual
+involution. No minimization is required to test type zero.
+\end{theorem}
+\begin{proof}
+For a sign-valued lift this is precisely vEMS, Theorem 7.6, using
+\(\pi L=M^*\). Its oscillator constant is
+\(\frac1{4n^2}\sum_{j=1}^{n-1}j(n-j)\dim\mathfrak h_j\),
+which is \(d_-/16\) when the lattice isometry has order two.
+For \(\sigma=1\) the oscillator constant is zero.
+For a general actual involution, \(\eta|_M\) is sign-valued and
+extends to a sign character of \(L\) by primitivity. Multiply a
+standard lift by such a character to match this restriction.
+Two lifts with the same restriction are conjugate by a torus
+character: their ratio factors through \((1-\sigma)L\), and a
+character there extends to \(L\) by taking roots in \(\C^\times\).
+This is the proof of vEMS, Proposition 7.1, with arbitrary torus
+characters allowed. Hence the same spectrum applies.
+
+For completeness, the choice of momentum representative does not
+affect \eqref{type}. The lift multiplication law and \(g^2=1\) give
+\[
+ \eta((1+\sigma)\lambda)=(-1)^{(\lambda,\sigma\lambda)}.
+\]
+For \(p=\pi\lambda\), this says
+\(2(s,p)\equiv(\lambda,\sigma\lambda)/2\pmod\Z\).
+As \(p^2=(\lambda^2+(\lambda,\sigma\lambda))/2\),
+\[
+ 2(s,p)+p^2\equiv0\pmod\Z.
+\]
+The two momentum energies consequently differ by a half-integer.
+Equation \eqref{type} follows from \eqref{exactweight}. Integrality
+of \(4\rho_g\) is also the order-two case of the cyclic type theorem
+in \cite[Section 5]{vEMS}.
+\end{proof}
+
+A standard lift means \(\eta|_M=1\), so one may take \(s=0\).
+But its square acts as
+\begin{equation}\label{doubling}
+ \widehat\sigma^{\,2}(e^\lambda)
+       =(-1)^{(\lambda,\sigma\lambda)}e^\lambda.
+\end{equation}
+Thus the standard lift has order four if this pairing is odd for
+some \(\lambda\). This is vEMS, Proposition 7.4, or follows directly
+from the preceding multiplication identity with \(s=0\).
+One must first impose the order-two condition before using the
+oscillator constant as an involution anomaly.
+
+\begin{proposition}[Toral and mixed quadratic conditions]\label{mixed}
+Identify \(T[2]\) with \(L/2L\) by
+\(t_v(e^\lambda)=(-1)^{(v,\lambda)}e^\lambda\).
+An anomaly-free elementary group in the normalizer satisfies
+\begin{align}
+ K&\subseteq(L/2L)^B, & q(v)&=(v,v)/2=0\pmod2\quad(v\in K),\label{toral}\\
+ \dim K&\le c/2.&&\label{toralbound}
+\end{align}
+For \(g\) with isometry \(\sigma\) and shift \(s\), choose
+\(v\in L\) representing a member of \(K\), and put
+\(w=(v+\sigma v)/2\in M\). Then
+\begin{equation}\label{mixedtype}
+ a(gt_v)-a(g)\equiv 2(s,w)+(w,w)/2\pmod2.
+\end{equation}
+In particular, this quadratic function vanishes on all of \(K\),
+and its polar form gives
+\begin{equation}\label{mixedpolar}
+ (\pi v,\pi v')=0\pmod2\qquad(v,v'\in K).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Unimodularity identifies the order-two characters with \(L/2L\).
+Putting \(\sigma=1\) and \(s=v/2\) in \eqref{type} gives \(q(v)\).
+Its polar form is the nonsingular alternating form
+\((v,v')\bmod2\); hence every totally singular subspace has dimension
+at most \(c/2\). Commutation of \(g\) with \(t_v\) means
+\(\sigma v-v\in2L\), so \(w\in L\cap\mathfrak h^\sigma=M\).
+On \(M\), the extra character changes the shift to \(s+w/2\).
+Expanding \eqref{type} gives \eqref{mixedtype}.
+Both terms are integral since \(2s\in M^*\) and \(M\) is even.
+Polarization yields \eqref{mixedpolar}.
+
+The complete expression in \eqref{mixedtype}, not its two separate
+terms, is independent of the representative of \(v\).
+Indeed replacing \(v\) by \(v+2\lambda\) changes \(w\) by
+\(t=(1+\sigma)\lambda\). The change of the expression is
+\(2(s,t)+(w,t)+t^2/2\).
+Here \((w,t)\) is even, and the lifting identity in the proof of
+Theorem~\ref{spectrum} makes the remaining sum even.
+The polar form is separately well defined, since
+\((t,w')=2(\lambda,w')\) is even for \(w'\in M\).
+\end{proof}
+
+\begin{corollary}\label{smallimage}
+If the lattice image of an anomaly-free elementary group has rank
+at most \(c/8\), then B905 holds for that group.
+\end{corollary}
+\begin{proof}
+Use \(\rank E=\dim K+\dim B\le c/2+c/8\).
+\end{proof}
+
+The mixed conditions are necessary, and together with the actual
+group law and type zero for one representative of every coset they
+are sufficient. They are not conditions only on the real
+multiplicities \(n_\chi\): integral projections and the characters
+\(s\) on fixed lattices remain essential.
+
+\section{A concrete failure of the direct sign-code reduction}
+
+\begin{example}[A type-zero word of sign weight four]\label{example4}
+Realize
+\[
+ E_8=D_8\ \cup\ ((1/2,\ldots,1/2)+D_8),\qquad
+ D_8=\{x\in\Z^8:\textstyle\sum x_i\text{ is even}\}.
+\]
+Let \(\sigma\) negate the first four coordinates and fix the last
+four. Then \(M=N=D_4\), and \([E_8:M\oplus N]=4\).
+For an integral vector, \((\lambda,\sigma\lambda)\) is even.
+For a half-integral vector the sum of the squares of its first four
+coordinates is an odd integer, so this pairing is again even.
+Thus a standard lift \(\widehat\sigma\) has order two, with
+\(\rho_{\widehat\sigma}=4/16=1/4\).
+
+Set
+\[
+ h=(0,0,0,0,1/2,1/2,0,0),\qquad
+ g=\exp(2\pi i h_0)\widehat\sigma.
+\]
+The shift is fixed by \(\sigma\), and \(2h\in E_8\), so \(g^2=1\).
+Now \(h^2=1/2\). The dual of the fixed \(D_4\) is
+\(\Z^4\cup(\Z+1/2)^4\). In \(h+D_4^*\), every vector has at
+least two half-integral coordinates, so its norm is at least \(1/2\),
+with equality at \(h\). Therefore
+\[
+ \rho_g=1/4+1/4=1/2,
+\]
+and \(\langle g\rangle\) is anomaly-free. Its sign code has the
+nonzero word \(11110000\), of weight four.
+This is a counterexample to the proposed uncorrected triply-even
+reduction, \emph{not} a counterexample to B905.
+\end{example}
+
+The exact script also treats reflection in a root of \(E_8\).
+Its standard lift has order four, but among the 256 sign-valued
+lifts, 128 have order two: 72 have type zero and 56 have type one.
+Thus even sign weight one occurs for actual anomaly-free cyclic
+actions. These counts are counts of lift characters in a fixed
+cocycle model, not conjugacy classes. The recorded witness gives
+its matrix, fixed-lattice basis, phase mask, and rational shift.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+isometry&$d_-$&order-two type zero&order-two type one&order four\\
+\midrule
+four coordinate signs&4&48&16&192\\
+root reflection&1&72&56&128\\
+\bottomrule
+\end{tabular}
+\end{center}
+All 65,536 cocycle pairs on \(E_8/2E_8\) are checked for each
+isometry; all 256 lift characters are checked. The fixed lattices
+are certified primitive by gcds of maximal minors. Momentum-energy
+congruences are checked by the integral coefficients of the exact
+quadratic polynomial, not by numerical minimization.
+There are also 4,096 and 16,384 exact checks of the mixed anomaly
+formula, respectively, using every commuting toral involution for
+each order-two lift. A torus conjugate of the reflection witness
+has genuinely fourth-root phases; its finite phase equations and
+unchanged fixed character are checked separately.
+
+\section{What Liu's induction does and does not supply}
+
+The supplied master bound has the following hypotheses on binary
+codes \(I\le P\le\F^n\), supported on a word \(y\):
+\[
+ yp=p,\qquad 4\mid\wt(p),\qquad
+ 4\mid\wt(ip)\quad(i\in I,p\in P).
+\]
+Its conclusion is
+\begin{equation}\label{master}
+ 8(\dim P+\dim I)\le5\wt(y).
+\end{equation}
+For reference, when \(g\in I\setminus\{0,y\}\), its induction
+splits the support into \(g\) and \(y+g\). On the former use
+\[
+ (gI+K,\ gI\cap K),\qquad K=\{p\in P:gp=p\},
+\]
+and on the latter use
+\[
+ ((y+g)P,\ \{i\in I:gi=0\}).
+\]
+Both pairs satisfy the same hypotheses. Rank-nullity and the
+dimension formula for sum and intersection give exact additivity
+of \(\dim P+\dim I\). The terminal case \(I\subseteq\{0,y\}\)
+uses self-orthogonality, with a separate support-size-four case.
+These are precisely the invariant hypotheses checked in the Lean file.
+
+\begin{proposition}[Weighted master bound]\label{weighted}
+Let \(J\) be finite, \(w_j\) positive integers, and
+\(I\le P\le\F^J\). Define
+\(\wt_w(p)=\sum_{j:p_j=1}w_j\).
+If every \(p\in P\) has weighted weight divisible by four and
+\(4\mid\wt_w(ip)\) for every \(i\in I,p\in P\), then
+\[
+ 8(\dim P+\dim I)\le5\sum_jw_j.
+\]
+In particular a weighted triply-even code satisfies
+\(16\dim D\le5\sum_jw_j\).
+\end{proposition}
+\begin{proof}
+Replicate coordinate \(j\) exactly \(w_j\) times. Positivity of
+the weights makes this map injective. It is linear, preserves
+coordinatewise products, and takes weighted weights to ordinary
+weights. Apply \eqref{master} to its images and the all-one support.
+For \(P=I=D\), the identity
+\(\wt_w(x+y)=\wt_w(x)+\wt_w(y)-2\wt_w(xy)\)
+gives the required four-divisibility of intersections from
+eight-divisibility of \(D\).
+\end{proof}
+
+\paragraph{The precise induction gap.}
+The real eigenspace splitting in \eqref{characters} does not produce
+the two code pairs above. It splits a unimodular lattice into
+nonunimodular fixed and anti-fixed lattices with nontrivial glue.
+Example~\ref{example4} already splits rank eight into two copies of
+\(D_4\), of determinant four each, with glue of order four.
+Neither factor is an even unimodular lattice or a holomorphic
+lattice VOA. Moreover the corrected divisibility condition is
+\begin{equation}\label{correcteddiv}
+ d_-(b)+8(s_b,s_b)\in8\Z,
+\end{equation}
+not \(8\mid d_-(b)\). Shifts of different elements are constrained
+by the lattice cocycle, rather than by a supplied coordinatewise
+product. Consequently neither closure of a proposed induction
+hypothesis nor the rank identity needed for that induction has
+been established. A proof would need to retain the discriminant
+and phase data, or construct actual master-bound codes of total
+weight \(c\) and combined dimension at least \(\rank E\).
+Proposition~\ref{weighted} alone supplies neither assertion.
+
+Similarly, a framed VOA has a triply-even structure code of length
+\(2c\), so \eqref{liu} bounds its specified grading action. An
+arbitrary subgroup is not thereby identified with that grading.
+The required equivariant reduction is an additional assertion,
+as the supplied K3 discussion also records.
+
+\section{An exact finite core for all lattice actions}
+
+We now isolate one explicit open inequality, without any undefined
+``compatible lifts'' hypothesis. Use column lattice coordinates
+\(L=\Z^c\) with Gram matrix \(G\), symmetric, integral, positive
+definite, even on the diagonal, and \(\det G=1\). Put
+\[
+ C_{ij}=\begin{cases}G_{ij}&i>j,\\G_{ii}/2&i=j,\\0&i<j,\end{cases}
+ \qquad \epsilon(x,y)=(-1)^{x^tCy}.
+\]
+Then \(C+C^t=G\). For an integral isometry \(S\), set
+\begin{equation}\label{FS}
+ F_S(x)=\sum_{i<j}(C-S^tCS)_{ij}x_ix_j\pmod2.
+\end{equation}
+The matrix \(C-S^tCS\) is skew-symmetric over the integers, hence
+alternating and symmetric modulo two. Therefore
+\[
+ F_S(x+y)-F_S(x)-F_S(y)=x^t(C-S^tCS)y\pmod2.
+\]
+It follows directly that \((-1)^{F_S(x)}e^{Sx}\) defines a lift
+on the lattice group algebra. Also \(F_S(e_i)=0\).
+
+\begin{lemma}[A uniform finite denominator for a group of lifts]\label{denominator}
+If a finite group \(A\) of order \(N\) acts in the torus normalizer,
+then a single torus conjugation makes all its lift phases take
+values in \(\mu_{2N}\).
+\end{lemma}
+\begin{proof}
+Write its lift functions as \(\eta_a\). Their squares
+\(\psi_a=\eta_a^2\) are lattice characters, since the cocycle
+defects are signs. The group law gives
+\(\psi_{ab}=\psi_b(\psi_a\circ S_b)\).
+Set \(u=\prod_{a\in A}\psi_a\), a character of \(L\).
+Multiplying this identity over \(a\) gives
+\[
+ \psi_b^N=u/(u\circ S_b).
+\]
+The torus is divisible, so choose a character \(v\) with
+\(v^{2N}=u\). Conjugation by \(v\) changes \(\eta_b(x)\) to
+\(\eta_b(x)v(S_bx)/v(x)\), whose \(2N\)-th power is one.
+This is a simultaneous conjugation; separate choices of lift phases
+for different group elements would not suffice.
+\end{proof}
+
+\begin{problem}[Lattice matrix-and-phase inequality]\label{core}
+Let \(A=\F^r\), \(0\le r\le2c\), and \(m=2^{r+1}\).
+For each \(a\in A\) give an integral isometry \(S_a\) and a phase
+vector \(t_a\in(\Z/m)^c\), subject to
+\begin{align}
+ S_0&=I,&t_0&=0,&S_{a+b}&=S_aS_b,\label{matrixlaw}\\
+ t_{a+b,i}&=t_{b,i}+\sum_jt_{a,j}(S_b)_{ji}
+                 +(m/2)F_{S_a}(S_be_i)\pmod m.\label{phaselaw}
+\end{align}
+Require that \(S_a=I,t_a=0\) implies \(a=0\).
+Let \(U_a\) have as columns a basis of the full integer fixed
+lattice \(\ker_{\Z}(S_a-I)\), of rank \(d_a\), and put
+\(H_a=U_a^tGU_a\). For its columns \(u_j\), define bits \(b_{a,j}\)
+by
+\begin{equation}\label{fixedbits}
+ t_a\cdot u_j+(m/2)F_{S_a}(u_j)
+       \equiv(m/2)b_{a,j}\pmod m.
+\end{equation}
+The bits exist by \eqref{phaselaw} and \(a+a=0\).
+Suppose for every \(a\ne0\) that
+\begin{equation}\label{finiteanomaly}
+ c-d_a+2b_a^tH_a^{-1}b_a\in8\Z.
+\end{equation}
+For rank-zero fixed lattices, the empty quadratic term is zero.
+Prove, or give an explicit counterexample to,
+\[
+ \boxed{8r\le5c.}
+\]
+\end{problem}
+
+\begin{theorem}[Exactness of the reduction]\label{equivalence}
+Problem~\ref{core} is equivalent to B905 for all lattice VOAs.
+This theorem asserts the equivalence, not the open inequality.
+\end{theorem}
+\begin{proof}
+Given its finite data, set
+\[
+ g_a(e^x)=\exp\left(\frac{2\pi i}{m}
+     (t_a\cdot x+(m/2)F_{S_a}(x))\right)e^{S_ax},
+\]
+and use \(S_a\) on the Heisenberg oscillators. The polarization
+identity for \(F_S\) is exactly the lattice cocycle condition, so
+these are VOA automorphisms. Two lifts of the same isometry differ
+by a character. Thus checking their equality on \(e_i\) suffices,
+and \eqref{phaselaw} is precisely \(g_ag_b=g_{a+b}\).
+The faithfulness condition makes the group isomorphic to \(A\).
+
+The fixed character is \eqref{fixedbits}, so one may take
+\[
+ s_a=\tfrac12 U_aH_a^{-1}b_a,
+ \qquad \frac{s_a^tGs_a}{2}=\frac{b_a^tH_a^{-1}b_a}{8}.
+\]
+Theorem~\ref{spectrum} identifies \eqref{finiteanomaly} with type
+zero. Lemma~\ref{cyclic} gives the full anomaly-free condition.
+Hence a counterexample to the finite problem constructs a genuine
+B905 counterexample, not merely formal sector data.
+
+Conversely, Proposition~\ref{stable} puts any elementary lattice-VOA
+action in this normalizer. Lemma~\ref{denominator} puts its phases
+in \(\mu_m\). Dividing each phase function by \((-1)^{F_{S_a}}\)
+gives a character, determined by the vector \(t_a\).
+The group and faithfulness laws follow, and type zero gives
+\eqref{finiteanomaly}. Finally, the image \(B\) has a faithful
+real sign representation of dimension \(c\), so its characters
+span \(B^*\) and \(\dim B\le c\). Also \(K\le T[2]\) has
+rank at most \(c\). Thus \(r\le2c\) loses no actual groups.
+\end{proof}
+
+This is a finite-data arithmetic statement: for fixed \(G,c,r\)
+the isometry group, phase vectors, and group-element checks are all
+finite. An integer kernel basis can be certified by its rational
+rank and the gcd-one condition on its maximal minors. The
+condition \eqref{finiteanomaly} involves only exact rational
+matrix arithmetic. No shortest-vector oracle or quantification over
+infinitely many momenta is needed. Across all ranks and Gram
+matrices, the statement remains universally quantified; we do not
+claim to have replaced it by one finite search or a binary-code-only
+theorem. The formalization handoff is \path{COMBINATORIAL_CORE.md}.
+
+\section{A complete all-charge theorem: the semispin family}
+
+We now close one unrestricted family using \eqref{liu}. This sharpens
+the semispin discussion in the supplied K2 by removing its coding
+qualification and checking all center-omitting parameters uniformly.
+
+Put \(\ell=8m\), \(N=2\ell=16m\), and let
+\(\omega=e_1\cdots e_N\) be a volume element in \(\Spin(N)\),
+with the chirality chosen for \(D_\ell^+\). Set
+\[
+ H=\Spin(N)/\langle\omega\rangle,\qquad z=\text{image of }-1.
+\]
+There is an exact sequence
+\begin{equation}\label{semispinseq}
+ 1\longrightarrow\langle z\rangle\longrightarrow H
+       \longrightarrow\PSO(N)\longrightarrow1.
+\end{equation}
+For \(\ell\ge16\), \(\Aut(V_{D_\ell^+})=H(\C)\).
+Indeed \((V_{D_\ell^+})_1\) is the Lie algebra \(D_\ell\), and
+the VOA is the sum of its level-one vacuum and one half-spin
+module. The spin action on this sum has precisely the indicated
+central kernel. Its diagram involution exchanges the two different
+half-spin modules, so cannot extend to this VOA. An automorphism
+trivial on the affine vacuum algebra is scalar on the irreducible
+half-spin summand; multiplication of that summand with itself
+forces its scalar to be \(\pm1\), already provided by the center.
+This proves the full-group assertion. For \(\ell=8\), the extension
+is \(V_{E_8}\) and \(H\) is its usual semispin subgroup.
+
+\begin{lemma}[Cyclic types in the semispin cover]\label{spintypes}
+Let \(g\in H\) be an involution and \(R\in\SO(N)\) an orthogonal
+representative of its image in \(\PSO(N)\).
+If \(R^2=I\) and \(w=\dim\ker(R+I)\), then \(4\mid w\) and
+\(a(g)=w/4\pmod2\); the two lifts differing by \(z\) have the
+same anomaly. If \(R^2=-I\), those two lifts have opposite
+anomalies. The involution \(z\) has anomaly zero.
+\end{lemma}
+\begin{proof}
+For \(R^2=I\), its Clifford lift has square \((-1)^{w/2}\).
+Since \(-1\) survives in the semispin quotient, an involution
+requires \(4\mid w\). In a maximal torus its shift has \(w/2\)
+coordinates \(1/2\) and the others zero. The lattice inner-shift
+formula \(a=2h^2\pmod2\) gives \(w/4\).
+The central \(z\) is represented by adding a unit coordinate vector
+to the shift. This changes \(2h^2\) by \(4h_j+2\), which is even
+for half-integral \(h_j\). If \(R^2=-I\), all rotation parameters
+are quarter-integral, so \(4h_j+2\) is odd instead. Finally
+\(z\) itself has shift a unit vector, giving type zero.
+\end{proof}
+
+\begin{lemma}[Groups containing the center]\label{centercontains}
+An anomaly-free elementary \(E\le H\) containing \(z\) produces
+a triply-even binary code of length \(N\) and dimension \(\rank E\).
+\end{lemma}
+\begin{proof}
+An orthogonal representative squaring to \(-I\) would give
+\(g,zg\in E\) with opposite anomalies. Hence all representatives
+square to \(I\). If two anticommute, their product squares to
+\(-I\), also impossible. Their simultaneous real diagonalization
+gives sign matrices. The projective image has rank \(\rank E-1\),
+and taking its full preimage of sign matrices adds the scalar
+\(-I\), giving a code of rank \(\rank E\). Each negative support
+has size divisible by eight by Lemma~\ref{spintypes}; replacing
+\(R\) by \(-R\) preserves this divisibility since \(8\mid N\).
+\end{proof}
+
+\begin{lemma}[Groups omitting the center]\label{centeromits}
+Let \(E\le H\) be anomaly-free and \(z\notin E\), of rank \(r\).
+There exist \(s\ge0\), \(\varepsilon\in\{0,1\}\), and a code
+\(D\) of length \(N/d\), where \(d=2^{s+\varepsilon}\mid N\),
+such that
+\begin{equation}\label{compressed}
+ r=2s+\varepsilon+\dim D-1,
+ \qquad \frac8{\gcd(8,d)}\mid\wt(x)\quad(x\in D).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The projective image \(F\le\PSO(N)\) is isomorphic to \(E\).
+Choose representatives \(R_x\) and define
+\[
+ R_x^2=(-I)^{\mu(x)},\qquad
+ [R_x,R_y]=(-I)^{b(x,y)}.
+\]
+These bits are independent of changing signs of representatives.
+The square identity shows that \(\mu\) is quadratic with
+alternating polar form \(b\). Write \(\rank b=2s\),
+\(R_0=\rad b\), and let \(\varepsilon\) be zero or one according
+as \(\mu|_{R_0}\) vanishes or not. The kernel
+\(K_0=\ker(\mu|_{R_0})\) has dimension \(r-2s-\varepsilon\).
+
+Its full orthogonal preimage is a commuting group of involutions
+containing \(-I\), so is a sign group of rank
+\(k+1\), where \(k=r-2s-\varepsilon\). Decompose \(\R^N\)
+into its joint character spaces. On every such space the
+representatives of \(F\) act, because \(K_0\) is in the radical.
+The symplectic part of \(b\) supplies \(s\) pairs of invertible
+operators anticommuting within each pair and commuting across pairs.
+Over \(\C\) the algebra of one pair is \(M_2(\C)\); the tensor
+product is \(M_{2^s}(\C)\). Thus each character-space dimension
+is divisible by \(2^s\). If \(\varepsilon=1\), a radical
+representative with square \(-I\) supplies a commuting real
+complex structure. Regard that space as complex first; its complex
+dimension is divisible by \(2^s\), so its real dimension is
+divisible by \(2^{s+1}\). Quaternionic restrictions can increase
+these divisibilities and are harmless for this upper bound.
+
+Compress each character multiplicity by \(d\). This gives a
+faithful sign code \(D\) of length \(N/d\), of dimension \(k+1\).
+For any element of \(K_0\), a sign representative corresponds
+to an element of \(E\), so its negative support has size divisible
+by eight. Its negative also has that property since \(8\mid N\).
+Dividing multiplicities by \(d\) gives the stated divisibility
+of compressed weights, and the dimension formula gives
+\eqref{compressed}.
+\end{proof}
+
+\begin{lemma}[Uniform numerical estimate]\label{numerical}
+For \(N\ge32\), divisible by 16, all data in \eqref{compressed}
+satisfy \(r\le5N/16\).
+\end{lemma}
+\begin{proof}
+Put \(t=s+\varepsilon\), so \(2s+\varepsilon\le2t\).
+For \(d=1\), use Liu's bound. For \(d=2\), the compressed code
+is doubly even, hence self-orthogonal and of dimension at most
+\(N/4\). For \(d=4\), it is even, so its dimension is at most
+\(N/4-1\). For \(d\ge8\), use its length. The resulting bounds are
+\[
+\begin{array}{c|ccccc}
+ t&0&1&2&3&\ge4\\\hline
+ r\le&5N/16-1&N/4+1&N/4+2&N/8+5&N/2^t+2t-1.
+\end{array}
+\]
+The first four are at most \(5N/16\) for \(N\ge32\).
+For \(t=4,5\), check the smallest allowed \(N=32\); the difference
+\(5N/16-N/2^t\) then increases with \(N\). For \(t\ge6\),
+\(N\ge2^t\). At that smallest value the claim is
+\(2t\le5\cdot2^{t-4}\), true at \(t=6\) and preserved by
+induction, since \(2(t+1)\le2(2t)\). The same positive-slope
+argument finishes all larger \(N\).
+\end{proof}
+
+\begin{theorem}[Sharp all-charge semispin family]\label{family}
+For every integer \(m\ge1\),
+\[
+ \boxed{\af(V_{D_{8m}^{+}})=5m=\frac58c.}
+\]
+\end{theorem}
+\begin{proof}
+For \(m\ge2\), conjugate a finite subgroup of the full complex
+semispin group into its compact form. If it contains \(z\),
+Lemma~\ref{centercontains} and Liu give the upper bound; otherwise
+Lemmas~\ref{centeromits} and \ref{numerical} do so.
+
+For \(m=1\), the VOA is \(V_{E_8}\). Use the classical two-class
+involution classification of \(E_8\), also recorded with its
+sources in the supplied decision report: the centralizers have
+Lie types \(A_1E_7\) and \(D_8\), of dimensions 136 and 120.
+Representatives have inner shifts \(\alpha/2\), \(\alpha^2=2\),
+and a unit vector, respectively. Their types are one and zero by
+the inner-shift formula. Thus every nonidentity element of an
+anomaly-free elementary group has adjoint trace
+\(2\cdot120-248=-8\). Averaging its character gives
+\[
+ 0\le\dim(V_{E_8})_1^E
+    =\frac{248-8(2^r-1)}{2^r}=2^{8-r}-8,
+\]
+and hence \(r\le5\). The two-class classification is the explicit
+standard Lie-theory input here; no unlisted subgroup enumeration
+is needed.
+
+For the lower bound at every \(m\), let \(D\) be the direct sum
+of \(m\) copies of \(\mathrm{RM}(1,4)\). It has length \(N=16m\),
+dimension \(5m\), contains the all-one word, and is triply even.
+Realize it as diagonal sign matrices in \(\SO(N)\). The full
+preimage in \(\Spin(N)\) has rank \(5m+1\): an even support of
+size divisible by eight has Clifford square one, and two codeword
+supports meet in a multiple of four by polarization, so their
+lifts commute. This preimage contains the chosen volume element
+\(\omega\), since the all-one word belongs to \(D\). Quotient by
+\(\langle\omega\rangle\) gives a faithful elementary subgroup
+of \(H\) of rank \(5m\). Lemma~\ref{spintypes} makes every one
+of its involutions type zero, and Lemma~\ref{cyclic} gives full
+anomaly freeness. For \(m=1\) use \(H\le E_8\).
+\end{proof}
+
+This theorem proves a full infinite family, not every even unimodular
+lattice of ranks \(8m\). Its lower-bound code does not imply that
+an arbitrary lattice has that particular semispin automorphism group.
+
+\section{Orbifold transport: the valid implication and its limit}
+
+\begin{proposition}[Transport of a specified action]\label{transport}
+Let a holomorphic VOA \(W\) carry a faithful anomaly-free action
+\(A\simeq\F^r\), and let \(0\ne z\in A\). In the regular,
+positive orbifold and simple-current extension setting, the
+type-zero orbifold of \(W\) by \(\langle z\rangle\) carries a
+faithful anomaly-free elementary group of rank \(r\).
+\end{proposition}
+\begin{proof}
+The untwisted double of \(A\) is the pointed metric group
+\[
+ D=A\oplus A^*,\qquad q(a,\chi)=\chi(a)/2\pmod\Z.
+\]
+This identifies the simple objects of \(\operatorname{Rep}(W^A)\)
+with their twists, by the anomaly-free orbifold theorem
+\cite{CM,McRae}. Write \(A=\langle z\rangle\oplus U\) and let
+\(\chi_z(z)=1\), \(\chi_z|_U=0\). The subspaces
+\[
+ P=\langle(z,0)\rangle\oplus(0\oplus\operatorname{Ann}(z)),
+ \quad Q=(U\oplus0)\oplus\langle(0,\chi_z)\rangle
+\]
+are complementary isotropic spaces of dimension \(r\).
+The extension corresponding to \(P\) is the cyclic orbifold by
+\(z\): its untwisted part sums the characters trivial on \(z\),
+and its other summands are the corresponding integral twisted
+sectors. The grading characters \(P^*\simeq\F^r\) act faithfully
+on this extension. The isotropic complement \(Q\) identifies its
+de-equivariantized category with the trivial associator category,
+so this grading action has anomaly zero. This proves the claim.
+The extension existence and equivariantization theorems are used
+under the stated regularity and positivity hypotheses.
+\end{proof}
+
+For the lattice actions considered here, strict positivity of every
+nonidentity twisted module follows from \eqref{minweight}: a
+nonidentity lattice part contributes a positive oscillator constant;
+for a nontrivial toral part the shifted coset has positive minimum.
+Solvable fixed-point regularity supplies the required regularity.
+This does not rely on replacing M\"oller's general nonnegativity
+theorem by a nonexistent general strict-positivity theorem.
+
+\paragraph{Why an all-lattice theorem would not automatically cover all orbifolds.}
+Proposition~\ref{transport} preserves the rank of the
+\emph{specified group containing the orbifold involution}.
+It does not assert
+\(\af(W)=\af(W^{\mathrm{orb}(z)})\).
+To transport an arbitrary elementary group on the target back to
+the lattice, it must contain the inverse dual involution, or be
+enlarged to an elementary anomaly-free group containing it. Such
+an enlargement requires commutation, order, and all mixed anomaly
+conditions, and is not automatic. Repeated transport is valid for
+a compatible chain of specified actions, but no reduction of every
+action on every elementary-abelian lattice orbifold to such a chain
+is proved here. This is a separate gap from Problem~\ref{core}.
+
+\section{Verification, deliverables, and exact stopping point}
+
+The scripts were run with
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+PYTHONDONTWRITEBYTECODE=1 python scripts/check_lattice_core.py
+\end{verbatim}
+They use exact integers and SymPy rationals, not floating point.
+The recorded checks include the two exhaustive \(E_8\) lift tables,
+the finite cocycle equations, fixed-lattice primitivity, and a
+faithful anomaly-free rank-five \(E_8\) group. The latter uses a
+four-dimensional singular subspace of \(E_8/2E_8\), together with
+negation, and checks all 1,024 group products. The script also
+checks the 32 words and all pair intersections of
+\(\mathrm{RM}(1,4)\). These computations verify concrete examples
+and the encoding, not the universal open inequality.
+
+\path{scripts/fetch_sources.py} records primary-source URLs and
+hashes in \path{results/sources.json}; the three inspected primary
+papers are archived locally. Arithmetic reproduction is offline.
+\path{REPRODUCE.txt} documents the commands and evidence boundary.
+All code and new outputs are in this directory, and inputs remain
+unchanged. \path{final_message.md} was written at the start and
+updated after major progress; \path{TODO.md} tracks completion.
+
+\paragraph{Exact outcome.}
+Theorems~\ref{equivalence} and \ref{family}, the weighted master
+bound, the mixed anomaly equations, and the scope of orbifold
+transport are proved above using the named standard structural
+inputs. Problem~\ref{core} is the precise remaining all-lattice
+inequality. It is neither proved nor refuted by the \(E_8\) checks.
+No B905 KILL, all-lattice theorem, or unrestricted orbifold theorem
+is asserted. A formal proof of that finite inequality would prove
+the lattice theorem through the established reduction; a verified
+violating instance would construct a genuine lattice-VOA KILL.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{BK} B.~Bakalov and V.~G.~Kac,
+\emph{Twisted modules over lattice vertex algebras},
+\url{https://arxiv.org/abs/math/0402315}, Section 4.
+\bibitem{vEMS} J.~van Ekeren, S.~M\"oller, and N.~R.~Scheithauer,
+\emph{Construction and classification of holomorphic vertex operator
+algebras}, \url{https://arxiv.org/abs/1507.08142},
+Section 5, Propositions 7.1--7.4, and Theorem 7.6.
+\bibitem{Moller} S.~M\"oller,
+\emph{Orbifold vertex operator algebras and the positivity condition},
+\url{https://arxiv.org/abs/1803.03702}, Section 4.2 and Proposition 4.2.
+\bibitem{CM} S.~Carnahan and M.~Miyamoto,
+\emph{Regularity of fixed-point vertex operator subalgebras},
+\url{https://arxiv.org/abs/1603.05645}.
+\bibitem{McRae} R.~McRae,
+\emph{Twisted modules and $G$-equivariantization in logarithmic
+conformal field theory}, \url{https://arxiv.org/abs/1910.13226}.
+\bibitem{Input} Supplied reports
+\path{inputs/B905_DECISION.tex},
+\path{inputs/K1_K1_REPORT.tex}, \path{inputs/K2_K2_REPORT.tex},
+\path{inputs/K3_K3_REPORT.tex}, \path{inputs/K4_K4_AUDIT.tex},
+\path{inputs/K5_K5_REPORT.tex}, \path{inputs/K6_K6_REPORT.tex},
+\path{inputs/K7_K7_REPORT.tex}, \path{inputs/K8_K8_AUDIT.tex}.
+\bibitem{Lean} Supplied machine-checked coding core,
+\path{inputs/B905_lean_core.lean}, especially
+\texttt{B905.Codes.master\_bound} and
+\texttt{B905.Codes.liu\_bound}.
+\end{thebibliography}
+\end{document}

@@ -61,3 +61,42 @@ Primary sources can be downloaded with ``python scripts/fetch_sources.py``.
 Their SHA-256 hashes and extracted texts are saved under ``results/sources/``.
 The report distinguishes finite recomputation from external classification
 theorems and from arguments inspected mathematically.
+
+Continuation without repeating completed computations
+-----------------------------------------------------
+
+The completed priority runs are retained. To verify only the continuation::
+
+    source ~/miniforge3/etc/profile.d/conda.sh
+    conda activate instrMCPdev
+    python scripts/continuation_checks.py
+
+This checks the original input/script hashes and primary PDF hashes, then
+checks explicit cohomology cocycles, the metric-group rank transport,
+three additional lattice reductions, and the dependency graph. It never
+runs the A1, D4, No. 5/16/25, or A7-neighbor producers. The mathematical
+proofs establish the arbitrary-rank statements; the finite checks are
+corroborating certificates. Existing JSON results are hashed before and
+after and remain unchanged.
+
+New certificates are ``results/method_transport_checks.json``,
+``results/additional_spotchecks.json``, ``results/dependency_review.json``,
+and ``results/continuation_run.json``. The D12 spot check derives all
+dimension-24 projective bounds from module dimensions. The A17 torus
+check uses its odd-index inclusion instead of the earlier Hermite normal
+form. The D8 check revalidates all twelve independent square tables and
+the saved neighbor certificates.
+
+The final report distinguishes the 71 known examples from all strongly
+regular holomorphic charge-24 VOAs. The latter claim still needs FLM
+uniqueness or a separate bound for hypothetical additional zero-weight-one
+VOAs. K5's global D6 profile covering/maximization remains an explicit
+computational dependency; its nine support LPs were independently checked.
+
+``python scripts/verify_documents.py`` verifies the TeX source structure,
+cross-references and bibliography, the short final-message limit, completed
+TODO items, and preserved result hashes. Its record is
+``results/document_validation.json``. An optional Tectonic rendering attempt
+was blocked by sandbox filesystem permissions before TeX evaluation, even
+with local cache and resource copies. No successful PDF build or visual
+layout verification is claimed; ``results/latex_build.log`` records the error.

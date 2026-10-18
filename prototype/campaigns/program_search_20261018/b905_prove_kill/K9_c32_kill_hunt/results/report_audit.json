@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "arithmetic_artifacts_unchanged_since_full_run": true,
+  "catalogue_table_rows_checked": 15,
+  "extremal_code_table_rows_checked": 5,
+  "explicit_BW_toral_indices_checked": [
+    0,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    16,
+    17,
+    18,
+    20,
+    24,
+    28,
+    29,
+    30
+  ],
+  "pdf_pages": 9,
+  "tex_warnings": 0,
+  "visual_review": "All nine pages reviewed in the contact sheet; pages 2, 3, 6, 8 additionally reviewed at full size. No clipping, overlap, or table defects found.",
+  "sha256": {
+    "K9_REPORT.tex": "ba5460e03295da74c17e0daccf083fa16546fd85b9895eeafb38aa3b5ebcc944",
+    "results/K9_REPORT.pdf": "741e33400c17165d2fdea24208a1be41a3d1fbbd47c8667c3e6fe0e83b51e733",
+    "results/K9_page-1.png": "f8d258ada0e877fea2d8539548e08bc388621d32b53444b200a3fd216972d743",
+    "results/K9_page-2.png": "e3dc5310de7ef6989217bf6d0475ba53ec535d96f0dd9464902ec7d1f691e575",
+    "results/K9_page-3.png": "383251b1d5362052bdd51726e9bf060a62d308c57d4a542c6428a725db664c74",
+    "results/K9_page-4.png": "70c00f5fd32f24998a93653242ca2a3a2cd4a1b39da06b427f14786d87d3e1c4",
+    "results/K9_page-5.png": "3e6bcdb03f9b75cabef0177adabca6f0da0379e368d306cc7cb66b418d4fab29",
+    "results/K9_page-6.png": "a6c043af17acaec9d4a1cc3b0e02d0612f709565713608cc029e4606048301fa",
+    "results/K9_page-7.png": "23b36648571ab6fa00af3525a42a66eb0a25d84d38179d306fc9f3736cedcbb0",
+    "results/K9_page-8.png": "60a37e6ec8cfbfcd76ac3d217e87a51dc1328458b6f81670f34ffb4a20aa9c1c",
+    "results/K9_page-9.png": "e7ff8790143185e2ad0ae392dd49ef33599851673feed7baf179479950683707"
+  }
+}

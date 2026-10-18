@@ -1,0 +1,18 @@
+[
+  {
+    "source": "Q32",
+    "overlattice_determinant": 1,
+    "extremality": "not determined",
+    "retained_sampled_involutions": 1,
+    "random_walk_draws": 300,
+    "certified_rank": 17
+  },
+  {
+    "source": "Q32a",
+    "overlattice_determinant": 1,
+    "extremality": "not determined",
+    "retained_sampled_involutions": 1,
+    "random_walk_draws": 300,
+    "certified_rank": 17
+  }
+]

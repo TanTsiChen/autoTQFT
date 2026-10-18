@@ -1,0 +1,85 @@
+{
+  "orbits": [
+    {
+      "orbit_types": [
+        "S",
+        "0",
+        "0",
+        "0"
+      ],
+      "samples": 540,
+      "unexcluded_images": 180
+    },
+    {
+      "orbit_types": [
+        "S",
+        "S",
+        "0",
+        "0"
+      ],
+      "samples": 540,
+      "unexcluded_images": 180
+    },
+    {
+      "orbit_types": [
+        "S",
+        "S",
+        "S",
+        "0"
+      ],
+      "samples": 540,
+      "unexcluded_images": 180
+    },
+    {
+      "orbit_types": [
+        "S",
+        "S",
+        "S",
+        "S"
+      ],
+      "samples": 540,
+      "unexcluded_images": 180
+    },
+    {
+      "orbit_types": [
+        "N",
+        "N",
+        "0",
+        "0"
+      ],
+      "samples": 540,
+      "unexcluded_images": 180
+    },
+    {
+      "orbit_types": [
+        "N",
+        "N",
+        "S",
+        "0"
+      ],
+      "samples": 540,
+      "unexcluded_images": 180
+    },
+    {
+      "orbit_types": [
+        "N",
+        "N",
+        "S",
+        "S"
+      ],
+      "samples": 540,
+      "unexcluded_images": 180
+    },
+    {
+      "orbit_types": [
+        "N",
+        "N",
+        "N",
+        "N"
+      ],
+      "samples": 480,
+      "unexcluded_images": 122
+    }
+  ],
+  "orbit_coverage": "all nonzero singular-vector orbits of E8^4/2E8^4 under O(E8) wr S4; not all automorphism groups or iterated neighbours."
+}

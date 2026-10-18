@@ -1,0 +1,39 @@
+{
+  "all_TODO_items_completed": true,
+  "all_retained_evidence_hashes_unchanged": true,
+  "artifact_sha256": {
+    "K8_AUDIT.tex": "c737ced21d38c7df1a6a3626be99a2dab9c69536cb1fe2f99139e831e507f11d",
+    "README.rst": "87475769a4f15d84ac8d04b1bedfc4ee0c91174cfa48b632868fdb5a1ec0d9ac",
+    "TODO.md": "3ab50d206806440946884d7cfefd331620fee073d3e190a4554edebceb43a1df",
+    "final_message.md": "1ab4a97e9b3a8a3524e5831710218f21d70a5f92ef2d7ff3d0b4326e9058fc47",
+    "scripts/continuation_checks.py": "96d03e51c1059c5d4f5a5f313d35031e5dc411325f9ee8a1f3280483872bba1a",
+    "scripts/verify_documents.py": "a59dc743901faf68eaa7ce5566aaf4bcb079396d21db8f7136d302bd9142d281"
+  },
+  "balanced_braces_and_math": true,
+  "citation_keys_resolved": [
+    "BK",
+    "BLS",
+    "BM",
+    "CM",
+    "HM",
+    "MP",
+    "McRae",
+    "Moller",
+    "Sh",
+    "Yu",
+    "vEMS"
+  ],
+  "environment": "instrMCPdev",
+  "final_message_characters": 1768,
+  "labels_resolved": true,
+  "matching_environments": 19,
+  "scope": "Source validation is not a successful TeX compilation or visual layout check.",
+  "source_checks_passed": true,
+  "tex_compilation": {
+    "error": "Sandbox filesystem permissions: Operation not permitted (os error 1)",
+    "log": "results/latex_build.log",
+    "pdf_produced": false,
+    "rendered_layout_verified": false,
+    "status": "BLOCKED_BEFORE_TEX_EVALUATION"
+  }
+}

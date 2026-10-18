@@ -1,0 +1,1929 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Span}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\title{K11: character glue, minimal counterexamples,\\
+and the remaining lattice bridge}
+\author{Lattice, coding-theory and VOA investigation}
+\date{18 October 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Statement L remains open in general in this report. We prove it for
+every action whose toral kernel has dimension half the lattice rank.
+Round five proves the bound for character-glue generator rank at most
+three, using the explicitly inherited charge-at-most-24 lattice theorems.
+Round three also classifies glue of generator rank three and proves
+additional defect ranges. A general glue estimate gives another
+sufficient range. We also strengthen the integral-projector estimate.
+The proof constructs a rescaled even unimodular lattice on which all
+simultaneous character projectors are integral. Its character summands
+have ranks divisible by eight. This also supplies an explicit code
+bridge in this case. In contrast, the proposed bridge with one weighted
+coordinate per isotypic component is impossible already for the sharp
+rank-five action on $E_8$, by dimension alone. No counterexample to L
+is asserted. The sharp defect-one $E_8$ action obstructs any blanket
+reduction by toral neighbours with its rational action unchanged.
+All seven compatible toral neighbours retain glue index two.
+A second, fully verified sharp $E_8$ action lies in the former residual
+gap with glue generator rank seven, disproving the proposed inequality
+$2d\le c$ even under the full hypotheses. Its rank-one toral kernel
+gives a two-neighbour cycle with glue index $256$ at both vertices.
+An enlarged exhaustive $E_8$ image-and-lift audit, Barnes--Wall screens,
+and exact sampled neighbours are distinguished below from an
+unrestricted classification. Round four proves that toral transport
+fixes the entire common invariant lattice $D$ and the rescaled lattice
+$N$, and gives an exact finite-quadratic-space description of its orbit.
+A uniform equality family has $(c,r)=(8t,5t)$, constant glue order
+$2^{8t}$ throughout that orbit, and minimum glue generator rank $7t$.
+It rules out unrestricted toral descent in every tensor power.
+The new strict-slack reduction removes any proper invariant unimodular
+summand of rank $n$ with image rank $b_0<s+n/8$, where
+$s=r-5c/8>0$. In particular a minimal counterexample has no unimodular
+character summand. Its first possible rank is $32$, with $r\ge21$
+and glue generator rank at least four. An exhaustive search covers all
+$8{,}283{,}458$ subspaces of a specified nine-dimensional Barnes--Wall
+sign group; none survives necessary bounds. This does not exhaust
+rank-32 lattices or their actions, and does not close L.
+\end{abstract}
+
+\section{Exact problem and notation}
+We use Statement L of \path{inputs/COMBINATORIAL_CORE.md}, with its
+full phase law, saturated fixed lattices and exact rational congruence.
+Let $L=(\Z^c,G)$, let $A$ be its faithful elementary group of rank $r$,
+let $B$ be the image of $a\mapsto S_a$, and let $K$ be its toral kernel.
+Write $b=\dim B$, $k=\dim K$, so $r=b+k$. We identify $K$ with a
+subspace of $V=L/2L$ using the unimodular pairing. Put
+\[
+ q(\bar v)=(v,v)/2\pmod2,\qquad
+ \beta(\bar v,\bar w)=(v,w)\pmod2.
+\]
+The form $\beta$ is nondegenerate alternating. K10's mixed quadratic
+conditions, obtained from the exact congruence for a lift and all its
+toral translates, imply
+\begin{equation}\label{necessary}
+ \begin{gathered}
+ q|_K=0,\qquad B|_K=1,\qquad \pi_\sigma=\frac{1+\sigma}{2},\\
+ (\pi_\sigma v,\pi_\sigma w)\in2\Z
+ \quad(\bar v,\bar w\in K,\ \sigma\in B).
+ \end{gathered}
+\end{equation}
+Here $\pi_\sigma v\in L$, since $\sigma v-v\in2L$.
+In particular $k\le c/2$. We give the algebraic justification for
+the mixed polar implication below; no unshifted sign-weight condition
+is substituted for the actual congruence.
+
+\begin{lemma}[The necessary conditions follow from finite data]\label{mixedproof}
+The hypotheses of Statement L imply \eqref{necessary}, without using
+a VOA definition.
+\end{lemma}
+\begin{proof}
+On the kernel of the lattice action the phase law gives characters
+$\eta_v(x)=(-1)^{(v,x)}$, with $\bar v\in L/2L$; unimodularity and
+faithfulness identify their parameter space with $K$.
+For these elements the congruence of L is $q(\bar v)=0$.
+Indeed a shift representative is $v/2$ and its congruence is
+$2(v,v)\in8\Z$; changing the representative by $2L$ does not change
+$q$. Commutation with a lift of $\sigma$ says
+$\sigma v-v\in2L$. Thus $\pi_\sigma v\in L$.
+
+For completeness we verify the effect of changing shift representatives.
+Let $M_\sigma=L^\sigma$, with Gram matrix $H$, and let
+$s=\frac12UH^{-1}b$ represent its fixed character. Primitivity of
+$M_\sigma$ and unimodularity of $L$ give
+$\pi_\sigma L=M_\sigma^*$: an integer functional on the primitive
+fixed lattice extends to $L$, is represented there by unimodularity,
+and then projects to its prescribed dual vector.
+The cocycle and square equations give, for $x\in L$,
+\[
+ \eta((1+\sigma)x)=(-1)^{(x,\sigma x)}.
+\]
+For $p=\pi_\sigma x$, it follows that
+$2(s,p)\equiv(x,\sigma x)/2\pmod\Z$. Since
+$p^2=(x^2+(x,\sigma x))/2$, we have
+$2(s,p)+p^2\in\Z$. Hence the value
+\[
+ a(g)=(c-\rk M_\sigma)/4+2s^2\pmod2
+\]
+is independent of $s$ modulo $M_\sigma^*$ and is zero by the exact
+congruence in L. For a commuting toral character put
+$w=\pi_\sigma v$. Its multiplication changes the fixed shift to
+$s+w/2$ modulo $M_\sigma^*$, giving
+\[
+ 0=a(gt_v)-a(g)=2(s,w)+w^2/2\pmod2.
+\]
+Apply this identity to $v,v'$ and $v+v'$. Its polarization is
+$(\pi_\sigma v,\pi_\sigma v')\equiv0\pmod2$, as required.
+All changes of basis of a saturated fixed lattice amount to the
+same changes of shift representatives, so the calculation applies
+to the specific bases in Statement L.
+\end{proof}
+
+\section{A complete theorem when the toral kernel is maximal}
+\begin{theorem}[Integral projectors from a maximal toral kernel]\label{maximal}
+Let $L$ be positive definite, even and unimodular of rank $c>0$.
+Let $B\le O(L)$ be an elementary abelian group, and suppose that
+$K\le L/2L$ has dimension $c/2$ and satisfies \eqref{necessary}.
+Define
+\[
+ M=\{v\in L:\bar v\in K\},\qquad N=(M,(\ ,\ )/2).
+\]
+Then $N$ is even unimodular and every $\pi_\sigma$ preserves $M$.
+Consequently $N$ is the orthogonal direct sum of its nonzero
+simultaneous $B$-character sublattices, each of which is even
+unimodular. In particular
+\[
+ \dim B\le c/8,\qquad 8(\dim B+\dim K)\le5c.
+\]
+Thus Statement L holds whenever its toral kernel is maximal.
+\end{theorem}
+\begin{proof}
+Because $K$ is totally singular, $(M,M)\subset2\Z$ and
+$(v,v)\in4\Z$ for $v\in M$. Hence $N$ is integral and even.
+The index is $[L:M]=2^{c/2}$, so
+\[
+ \det N=2^{-c}[L:M]^2\det L=1.
+\]
+For $v,w\in M$, equation \eqref{necessary} and self-adjointness of
+the projection give
+\[
+ (\pi_\sigma v,w)=(\pi_\sigma v,\pi_\sigma w)\in2\Z.
+\]
+We already know $\pi_\sigma v\in L$. Thus its residue is in
+$K^\perp=K$, proving $\pi_\sigma M\subset M$.
+
+Choose generators $\sigma_1,\ldots,\sigma_b$ of $B$.
+For each character $\chi:B\to\{\pm1\}$, its rational projector is
+\[
+ e_\chi=\prod_{j=1}^b\frac{1+\chi(\sigma_j)\sigma_j}{2}.
+\]
+Every factor preserves $M$: the negative projector is $1-\pi_{\sigma_j}$.
+The commuting self-adjoint projectors are mutually orthogonal and
+sum to the identity, so
+$M=\bigoplus_\chi e_\chi M$ as an integral orthogonal direct sum.
+Each nonzero summand of $N$ is positive definite, even and integral.
+Their positive integer determinants multiply to $1$, hence each
+determinant is $1$. The rank of a positive-definite even unimodular
+lattice is a positive multiple of eight. If $h$ characters occur,
+then $8h\le c$. The rank divisibility is the standard even-unimodular
+signature theorem (equivalently, the trivial-discriminant case of the
+signature Gauss sum formula; see \cite{SPLAG}).
+Their evaluations embed $B$ in $\{\pm1\}^h$,
+because its action on $L\otimes\Q$ is faithful; hence $b\le h$.
+Adding $k=c/2$ proves the assertion.
+\end{proof}
+
+\begin{corollary}[Equality in the maximal-toral case]\label{equality}
+If $k=c/2$ and $r=5c/8$, then there are exactly $c/8$ nonzero
+character components, each of rank eight, and their characters
+are linearly independent in $B^*$. The rescaled lattice $N$ is
+therefore isometric to $E_8^{c/8}$.
+\end{corollary}
+\begin{proof}
+Both inequalities $b\le h\le c/8$ must be equalities. Each summand
+is an even unimodular rank-eight lattice, hence $E_8$. The last
+identification uses the standard uniqueness of that lattice;
+the bound itself does not need this classification.
+\end{proof}
+
+\begin{corollary}[Necessary shape of a counterexample]\label{defect}
+If Statement L fails, then $k\le c/2-1$ and
+$b\ge c/8+2$. More precisely, setting $\delta=c/2-k$, any
+counterexample has $\delta\ge1$ and $b\ge c/8+\delta+1$.
+\end{corollary}
+\begin{proof}
+The maximal case is excluded by Theorem~\ref{maximal}.
+The remaining inequality follows from $b+k>5c/8$ and integrality.
+\end{proof}
+In particular every action with $b\le c/8+1$ satisfies L. This
+improves K10's immediate small-image range $b\le c/8$ by one.
+
+\section{Why isotypic compression is not the desired bridge}
+The sharp $E_8$ seed has $k=4$, $b=1$, $B=\{1,-1\}$ and $r=5$.
+Its real representation has exactly one isotypic component, of weight
+eight. Two binary codes $I\le P\le\F^{\{1\}}$ satisfy
+$\dim P+\dim I\le2<5$, regardless of weight divisibility.
+Thus the proposed one-coordinate-per-isotypic-component bridge is
+false even when the conclusion of L is sharp. Replication after
+choosing these codes preserves their dimensions and cannot repair
+this loss. The rank-20 Barnes--Wall witness analogously has four
+components and a dimension capacity of only eight.
+
+For Theorem~\ref{maximal} there is a valid refinement. Write the
+nonzero ranks as $n_\chi=8m_\chi$ and divide each character component
+formally into $m_\chi$ blocks of eight coordinates. No orthogonal
+decomposition into actual rank-eight lattices is needed here.
+On each block take the extended Hamming code
+$H_8=\mathrm{RM}(1,3)$, of dimension four, and let $P$ be their
+direct sum. Let $I$ be the sign code of $B$, constant on each block.
+Since $0,1^8\in H_8$, we have $I\le P$;
+$\dim P=c/2$ and $\dim I=b$. Each $P$-word has weight divisible
+by four, and multiplying it by an $I$-word merely selects complete
+blocks, so every intersection weight is divisible by four as well.
+This proves a master-bound bridge of length $c$ with combined
+dimension exactly $r$, for the maximal-toral case.
+
+The eight-bit Hamming block is completely explicit: take the span
+of the constant function and the three coordinate functions on
+$\F^3$. The zero and constant-one functions have weights zero and
+eight, and every nonconstant affine function has weight four.
+The block construction therefore needs no unproved coding assertion.
+Applying the supplied Liu master bound to it is valid, but the
+projector theorem has already proved the needed numerical bound.
+
+\paragraph{Lean-ready scope.}
+\path{MAXIMAL_TORAL_BRIDGE.txt} states a finite matrix version with
+all quantifiers and congruences, followed by the precise code
+conclusion proved above. It is a specification for formalization,
+not a claimed Lean build. The corresponding unrestricted bridge,
+with the maximal-toral hypothesis removed, is not proved.
+
+\section{The remaining discriminant obstruction}
+For an arbitrary $k$, define the same $M$ and $N$ as above, and put
+$M_\perp=\{v\in L:\bar v\in K^\perp\}$.
+Then
+\[
+ \det N=2^{c-2k}=2^{2\delta},\qquad
+ N^*=M_\perp,\qquad N^*/N\simeq K^\perp/K,
+\]
+where the dual is taken for the pairing $(\ ,\ )/2$.
+Indeed $y\in N^*$ means $(y,M)\subset2\Z$; since $2L\subset M$
+and $L$ is unimodular, it first implies $y\in L$, and then exactly
+$\bar y\in K^\perp$. The mixed polar calculation now gives only
+$\pi_\sigma M\subset M_\perp=N^*$. It does not give
+$\pi_\sigma M\subset M$. Thus the projector proof stops at a
+discriminant space of dimension $2\delta$.
+
+\begin{proposition}[A sufficient projector criterion beyond maximality]\label{stable}
+For an action satisfying L's hypotheses, suppose additionally that
+$\pi_\sigma M\subset M$ for every $\sigma\in B$.
+Then, more sharply,
+\[
+ b\le c/8+\delta/2,\qquad 8r\le5c-4\delta.
+\]
+In particular, if $\delta>0$, the inequality is strict.
+\end{proposition}
+\begin{proof}
+The projectors again split $N$ as an orthogonal direct sum of even
+integral character lattices $N_\chi$. Write
+$\det N_\chi=2^{a_\chi}$, so $\sum a_\chi=2\delta$.
+The discriminant group $N^*/N=K^\perp/K$ has exponent two.
+Every vector in $N^*=M_\perp\subset L$ has integral norm for
+the pairing $(\ ,\ )/2$. The same statements hold for each
+orthogonal summand and its dual. Consequently the nonsingular
+discriminant linking form of each summand, multiplied by two and
+viewed over $\F$, is alternating. Thus each $a_\chi$ is even.
+
+The discriminant quadratic values are $0$ or $1/2$ modulo $\Z$.
+Its normalized Gauss sum is therefore real, hence is $1$ or $-1$.
+The signature Gauss sum formula gives
+$\exp(2\pi i\rk N_\chi/8)\in\{1,-1\}$, so every such rank is
+divisible by four. Let $h_0$ and $h_1$ count the unimodular and
+nonunimodular nonzero summands. Their ranks are at least eight and
+four, respectively. Also $a_\chi\ge2$ for each of the latter, so
+\[
+ 8h_0+4h_1\le c,\qquad h_1\le\delta,\qquad
+ b\le h_0+h_1\le c/8+\delta/2.
+\]
+Adding $k=c/2-\delta$ proves the stronger assertion.
+\end{proof}
+
+\begin{example}[A sharp action with nonintegral projectors]\label{defectexample}
+Use the $E_8$ Gram basis of the supplied K10 certificate, reproduced
+in \path{results/E8_1.json}. Let $\alpha=e_2$ (one-based lattice
+basis indexing), $\sigma=1-\alpha\alpha^tG$, and
+\[
+ g(e^x)=(-1)^{x_2+F_\sigma(x)}e^{\sigma x},\qquad
+ \theta(e^x)=e^{-x},\qquad
+ K=\langle e_1+e_7,\ e_3+e_6,\ e_1+e_5\rangle\pmod{2L}.
+\]
+The certificate checks that $g,\theta$ and the three toral characters
+commute and have order two. They generate a faithful rank-five
+group, with image rank two and toral rank three. For the four
+lattice-image cosets, the fixed ranks and numbers of distinct
+fixed characters are respectively
+\[
+ (d,\#\text{characters})=(8,8),(7,8),(0,1),(1,1).
+\]
+The exact congruence in L vanishes in all these cases; the last
+two characters have fibers of size eight. This checks all 32 group
+elements, including identity. In particular $r=5=5c/8$.
+
+The simultaneous character dimensions are one and seven.
+For $M$ constructed from this $K$, $\det N=4$. Let $T$ be its Hermite
+basis matrix stored in \path{results/e8_exhaustive.json}. Entry $(2,4)$
+of $T^{-1}(1+\sigma)T/2$ is $1/2$ (one-based indexing).
+Thus the projector criterion genuinely fails for valid, sharp data.
+Nor can this $K$ be extended to a maximal compatible toral subspace
+while retaining $\sigma$: Theorem~\ref{maximal} would force the
+negative eigenspace of $\sigma$ to have rank divisible by eight,
+whereas it has rank one.
+\end{example}
+
+The exact numerical statement still needed is
+\[
+ \boxed{\quad b\le c/8+\delta\quad}
+\]
+for data with $\delta>0$ and a nonintegral half-projector, retaining
+all lift squares, commutators, and mixed quadratic functions.
+An alternative would be a valid replacement/transport theorem taking
+every potentially violating action to the proved case, without lowering
+its rank or changing its central charge. K10's rank-preserving orbifold transport does not
+assert such a reduction, does not assert that all intermediate VOAs
+are lattice VOAs, and supplies no terminating invariant. We do not
+make any of those additional assertions.
+
+\section{Continuation: exact glue accounting and a new proved range}
+Let $V_\chi$ be the simultaneous rational character spaces and define
+\[
+ L'=\bigoplus_\chi L_\chi,\qquad L_\chi=L\cap V_\chi,
+ \qquad [L:L']=2^g.
+\]
+Here and below zero character spaces are omitted. The exponent $g$
+is the logarithm of the index, not the minimum number of generators
+of the glue group.
+
+\begin{lemma}[Exact character-glue accounting]\label{glueidentity}
+The quotient $L/L'$ is a finite $2$-group of exponent at most $2^b$.
+All $\det L_\chi$ are powers of two and
+\[
+ \prod_\chi\det L_\chi=2^{2g}.
+\]
+Writing $J=\bigoplus_\chi(N\cap V_\chi)$ and $[N:J]=2^h$, one has
+\[
+ |D(J)|=2^{2\delta+2h},\quad E=N/J\subset D(J),\quad
+ q_J|_E=0,\quad D(N)\simeq E^\perp/E.
+\]
+Thus replacing $N$ by its integral character sum adds $2h$ to the
+logarithm of its discriminant order.
+\end{lemma}
+\begin{proof}
+The character projector is
+$e_\chi=2^{-b}\sum_{\sigma\in B}\chi(\sigma)\sigma$.
+Thus $2^b e_\chi L\subset L_\chi$, and summing over $\chi$ shows
+$2^bL\subset L'$. The determinant-index formula and orthogonality
+give the first product identity. Each factor is a positive integer,
+so each is a power of two. The same argument applies to $N,J$.
+The overlattice $N$ is integral and even, so its image $E$ in the
+discriminant quadratic group of $J$ is isotropic. A vector of $J^*$
+pairs integrally with $N$ precisely when its class lies in $E^\perp$.
+Taking the quotient by $N$ gives $D(N)=E^\perp/E$ and the asserted
+order formula. No assertion that $E$ or $D(J)$ has exponent two
+is used.
+\end{proof}
+
+\begin{theorem}[A glue bound and the index-two case]\label{smallglue}
+For any faithful elementary isometry group $B$ of an even unimodular
+positive lattice,
+\[
+ \boxed{\ b\le c/8+\lfloor7g/4\rfloor.\ }
+\]
+Consequently Statement L holds if
+$\delta\ge\lfloor7g/4\rfloor$. Together with the maximal-toral
+theorem, this proves L for every action with $[L:L']\le2$.
+\end{theorem}
+\begin{proof}
+Let $h_0,h_1$ count the unimodular and nonunimodular character
+lattices. The former have rank at least eight. Every latter has
+positive rank and determinant at least two. Lemma~\ref{glueidentity}
+therefore gives
+\[
+ 8h_0+h_1\le c,\qquad h_1\le2g.
+\]
+Faithfulness gives $b\le h_0+h_1$, whence
+$b\le c/8+7h_1/8\le c/8+7g/4$. Since $c/8$ and $b$ are integers,
+the displayed bound follows. Adding $k=c/2-\delta$ proves the
+sufficient range. For $g=0$ it applies directly; for $g=1$ it
+applies when $\delta\ge1$, and Theorem~\ref{maximal} handles
+$\delta=0$.
+\end{proof}
+
+\begin{lemma}[Cyclic character glue has order at most two]\label{cyclicglue}
+If $L/L'$ has generator rank at most one, then $[L:L']\le2$.
+Thus Theorem~\ref{smallglue} also establishes the generator-rank-zero
+and generator-rank-one base cases for the proposed glue induction.
+\end{lemma}
+\begin{proof}
+View $H=L/L'$ as an isotropic subgroup of
+$\bigoplus_\chi D(L_\chi)$. Its intersection with any single
+coordinate discriminant group is zero: a lattice vector whose
+other components lie in their $L_\psi$ can be adjusted by those
+components to a vector in $L\cap V_\chi=L_\chi$.
+Suppose $H=\langle h\rangle$ has order $2^s\ge4$.
+At least two distinct character components of $h$ must have order
+$2^s$; otherwise $2^{s-1}h$ would be nonzero and supported on just
+one component. Each $\sigma\in B$ acts on the cyclic group $H$
+by a unit $u_\sigma$ modulo $2^s$. On a component of full order
+it acts by the character sign, so
+$u_\sigma\equiv\chi(\sigma)\pmod{2^s}$ for every such component.
+Since $1\not\equiv-1\pmod{2^s}$, the two distinct occurring
+characters would agree on all of $B$, a contradiction.
+\end{proof}
+
+This estimate accounts for glue but does not charge it to the toral
+defect in the required ratio in general. Indeed the rank-eight
+orthogonal-root sign group on $E_8$, with $K=0$, has $g=4$,
+$\delta=4$ and $b=8$. It saturates the glue estimate
+$8=1+7$, but violates the desired relaxed inequality $8\le1+4$.
+All three conditions in \eqref{necessary} hold: the first two are
+vacuous, and for $v=2x,w=2y$ the projected pairing is
+$((1+\sigma)x,(1+\sigma)y)=2(x,(1+\sigma)y)$.
+This is \emph{not} a counterexample to L. Its lift equations are
+inconsistent. In the supplied basis the 64 sign-phase variables
+give 288 square/commutator equations of coefficient rank 32 and
+augmented rank 33. Because the image contains $-1$, arbitrary
+phases can first be normalized to sign phases as proved below.
+Thus even the existence of an elementary lift fails.
+An induction using only \eqref{necessary}, ranks and discriminant
+orders would therefore prove a false statement.
+
+\paragraph{The two different glues in the sharp example.}
+For Example~\ref{defectexample}, $L/L'\simeq\Z/2$ and the two
+character lattices have ranks $1,7$ and determinants $2,2$.
+For its rescaled $N$, one instead has $N/J\simeq\Z/2$, with
+component determinants $4,4$ and $\det N=4$.
+Thus $|D(J)|=16$, although $|D(N)|=4$.
+The components of $J$ do not inherit the integral-dual-norm
+hypothesis of Proposition~\ref{stable}; applying that proposition
+to them would be invalid. The new index-two theorem does prove L
+for this example, without pretending that its projectors are integral.
+
+Nor is the original character glue always elementary. On the
+Euclidean $D_8^+=E_8$ model, let two permutations act on coordinates
+$0,1,2,3$ by $j\mapsto j\mathbin{\mathrm{xor}}1$ and
+$j\mapsto j\mathbin{\mathrm{xor}}2$, fixing the other coordinates.
+Their Klein group is integral and isometric, and the saturated
+character sum has quotient
+\[
+ L/L'\simeq\Z/2\oplus\Z/2\oplus\Z/4.
+\]
+Its glue has generator rank three and logarithmic order four.
+This example concerns lattice glue only; no anomaly-free lift is
+claimed for it. Smith forms and all bases are stored in
+\path{results/glue_neighbors.json}.
+
+\section{What toral neighbours preserve, and what induction still needs}
+\paragraph{Round-three update.}
+The two-generator glue case is now also settled; the proofs and exact
+formalization statements are developed in the new round-three section
+below. The unrestricted statement is still open. Throughout this report
+$g=\log_2[L:L']$ is distinguished from
+$d=\dim_{\F}((L/L')/2(L/L'))$, the minimum number of glue generators.
+
+\begin{proposition}[The toral orbifold is a precise two-neighbour]\label{neighbour}
+Let $0\ne\bar v\in K$ and choose $v_0\equiv v\pmod{2L}$ with
+$v_0^2\in8\Z$. Put
+\[
+ D_v=\{x\in L:(v,x)\in2\Z\},\qquad
+ L_v=D_v+\Z(v_0/2).
+\]
+Then $L_v$ is even unimodular, $L\cap L_v=D_v$, and both
+$[L:D_v]$ and $[L_v:D_v]$ are two. The toral type-zero orbifold
+by $t_v$ is $V_{L_v}$. Transport of the specified $A$ preserves
+$c,r,b,k$, the rational $B$-representation, and every $\dim V_\chi$.
+\end{proposition}
+\begin{proof}
+Since $v^2\in4\Z$, changing $v$ to $v+2x$ with $(v,x)$ odd
+toggles its norm modulo eight. Such an $x$ exists by unimodularity
+and $\bar v\ne0$. This gives $v_0$. The sublattice $D_v$ has
+index two; $v_0/2$ pairs integrally with it and has even norm.
+It is outside $L$, and twice it belongs to $D_v$. The resulting
+even lattice has determinant $4/2^2=1$ and the asserted intersections.
+
+The $t_v$-twisted momentum set is $v_0/2+L$. Its integral-weight
+part consists exactly of $v_0/2+D_v$, since
+$(v_0/2+x)^2/2=v_0^2/8+(v_0,x)/2+x^2/2$.
+Together with the invariant untwisted lattice $D_v$, this is $L_v$.
+Every $\sigma\in B$ fixes $\bar v$ and preserves $D_v$.
+Writing $\sigma v_0=v_0+2w$, equality of norms gives
+$(v_0,w)=-w^2\in2\Z$, so $w\in D_v$ and $\sigma L_v=L_v$.
+
+In the specified-action transport of K10, take a complement to
+$\langle t_v\rangle$ in $A$. Its lifts retain their action on the
+Heisenberg space; the new dual involution is toral. Thus the image
+remains the same faithful $B$, the transported group has rank $r$,
+and its toral kernel has rank $r-b=k$. This uses the valid
+rank-preserving transport theorem, not an equality of maximal ranks
+of arbitrary orbifold partners.
+\end{proof}
+
+\begin{corollary}[No blanket toral-neighbour reduction]\label{notransport}
+The sharp action of Example~\ref{defectexample} cannot be taken,
+by any chain of these toral orbifolds using their inherited
+Heisenberg spaces, to the integral-projector case. It also cannot be taken to
+an even unimodular lattice with integral character projectors for
+the same rational $B$-representation.
+\end{corollary}
+\begin{proof}
+Throughout the chain, $(c,r,b,k,\delta)=(8,5,2,3,1)$.
+The strict bound of Proposition~\ref{stable} excludes integral
+projectors on the associated $N$. Independently, integral projectors
+on an even unimodular $L_v$ would split it into even unimodular
+summands of ranks one and seven, impossible by rank divisibility.
+For $N$ the strengthened criterion requires ranks divisible by
+four, which also excludes these character dimensions.
+\end{proof}
+
+The arithmetic check exhausts all seven nonzero $\bar v\in K$
+in this example. Every neighbour is even unimodular, preserves
+the two given isometries, and has character-glue index two again.
+In particular no toral step strictly lowers the order or generator
+rank of this glue. A non-toral orbifold could change the Cartan
+action and its character dimensions, but K10 does not prove that
+such an orbifold stays a lattice VOA or improves any integer
+invariant. Even unimodular neighbours in one rational quadratic
+space cannot change the dimensions of a fixed rational action.
+Changing the Cartan space by a further conjugation could change
+$b$ and $k$ even without changing the VOA; this is not ruled out.
+Such a change, with a terminating invariant, is an additional step
+that the neighbour formula itself does not supply.
+
+An induction on $g$ or on the generator rank of $L/L'$ therefore
+needs a new phase-compatible descent lemma: outside the proved
+ranges, construct another complete action satisfying L's hypotheses,
+preserve $c$ and at least $r$, stay in the lattice category, and
+strictly decrease a specified well-founded invariant. The induction
+must handle non-elementary glue and retain all lift and anomaly
+conditions. The index-zero and index-two cases are now established
+base cases for an order-based induction; Lemma~\ref{cyclicglue}
+also settles generator ranks zero and one. No general descent step
+has been proved here.
+
+\section{A phase-sensitive theorem for complete root-reflection images}
+The following additional result arose from the neighbour search. It
+uses small fixed lattices to force phase conditions that the polar
+screen alone misses.
+
+\begin{theorem}[Orthogonal roots and scalar negation]\label{rootbound}
+Suppose the image $B$ is generated by $-1$ and the individual
+reflections in $t$ pairwise orthogonal roots
+$\alpha_1,\ldots,\alpha_t$ of norm two. For any complete action
+satisfying Statement L, their residues in $L/2L$ are independent,
+$t<c$, $b=t+1$, and
+\[
+ k\le c/2-t,\qquad r\le c/2+1\le5c/8.
+\]
+In particular, dependent root residues rule out such an
+anomaly-free action altogether. This theorem requires the
+\emph{individual} reflections in the image; it does not assert the
+same result for an arbitrary subgroup of their sign group.
+\end{theorem}
+\begin{proof}
+Conjugate a chosen lift of $-1$ by a toral character to make it
+the canonical lift $\theta$. Commutation with $\theta$ then forces
+all other lift phases to be signs: $F_S(-x)=F_S(x)$ and the linear
+character must agree on $x$ and $-x$. Choose lifts $g_i$ of the
+root reflections $s_i$.
+
+The fixed lattice of $\theta g_i$ is $\Z\alpha_i$ with Gram $(2)$.
+Its exact anomaly congruence is $c-1+b_i\in8\Z$, hence its fixed
+character on $\alpha_i$ is $-1$. For $i\ne j$, the fixed lattice
+of $\theta g_i g_j$ is exactly
+$\Z\alpha_i\perp\Z\alpha_j$: its dual has only the possible
+nonintegral cosets represented by half of one or both roots, whose
+norms are $1/2,1/2,1$, none even. Its Gram matrix is $2I_2$,
+so the congruence forces both fixed-character bits to be one.
+Since sign lifts take the same phase on $\alpha$ and $-\alpha$,
+these statements imply
+\[
+ \eta_{g_i}(\alpha_i)=-1,\qquad
+ \eta_{g_i}(\alpha_j)=1\quad(i\ne j).
+\]
+
+Let $R\subset L/2L$ be spanned by the root residues, and put
+$F=R^\perp$ for the original alternating form $\beta$.
+For $\bar v\in F$, $s_i$ fixes $\bar v$ and
+$\pi_i v=v-(v,\alpha_i)\alpha_i/2$ is integral. Let
+\[
+ f_i(\bar v)=a(g_i t_v)-a(g_i),\qquad
+ \lambda_i=f_i+q|_F\quad\text{in }\F.
+\]
+Lemma~\ref{mixedproof} proves that $f_i$ is well defined. Its polarization is
+$(\pi_i v,\pi_i w)\bmod2$, which equals $\beta(v,w)$ because
+both root pairings are even. Consequently $\lambda_i$ is linear.
+The preceding fixed characters and $q(\bar\alpha_j)=1$ give
+\[
+ \lambda_i(\bar\alpha_j)=\begin{cases}1&i=j,\\0&i\ne j.\end{cases}
+\]
+Thus the root residues are independent and $\dim R=t$.
+For $\bar v\in K$ both $f_i(\bar v)$ and $q(\bar v)$ vanish,
+so $K\cap R=0$. Also $K\subset F$ and $\beta|_K=0$.
+Since $R$ is isotropic, $F/R$ is a nondegenerate alternating space
+of dimension $c-2t$. The image of $K$ is isotropic and injective,
+giving $k\le(c-2t)/2$. Independence implies $t\le c/2<c$;
+the rational sign actions of $-1,s_1,\ldots,s_t$ therefore have
+rank $t+1$. Adding this rank proves the result.
+\end{proof}
+
+\section{A finite root-frame reduction that retains arbitrary phases}
+\begin{proposition}[Root-phase functional bound]\label{framebound}
+Suppose $L$ contains an orthogonal norm-two frame
+$\alpha_1,\ldots,\alpha_c$ and $B$ acts on it by signs.
+Identify $B$ with its sign code in $\F^c$, and write
+\[
+ L=\left\{\tfrac12\sum_i x_i\alpha_i:
+       x\in\Z^c,\ \bar x\in C\right\}.
+\]
+Then $C$ is a doubly-even self-dual binary code. After a torus
+conjugation, a complement to $K$ in $A$ has root phases
+$(-1)^{a_i(b)}$, where $a:B\to\F^c$ is linear, and
+\[
+ q_b=b+a(b)+b\,a(b)\in C.
+\]
+Define $F=(L/2L)^B$, $z_b=(1+b)(1+a(b))=1+q_b$, and
+$Z=\Span\{z_b:b\in B\}\subset C$. Then
+\[
+ \boxed{\quad r\le b+\dim F-\dim Z.\quad}
+\]
+For a basis $b_1,\ldots,b_b$ of $B$, the conditions $q_b\in C$
+are linear equations in the $bc$ root-phase bits: impose them on
+the basis, together with
+$b_i a(b_j)+b_j a(b_i)\in C$ for all pairs.
+The space $Z$ is generated by $1$, all $z_{b_i}$, and these pair
+polarizations. This reduction does not assume $-1\in B$ or
+restrict the original phase denominators.
+\end{proposition}
+\begin{proof}
+The root-frame lattice has Gram matrix $2I_c$ and lies in $L$,
+which lies in its dual. Evenness and unimodularity give precisely
+the doubly-even self-dual code $C$. In particular $1\in C$.
+For each root coordinate flipped by some element, choose one such
+element and conjugate by a toral character so that its phase on
+that root is $+1$. These choices can be made independently because
+the roots form a real basis. Commutation forces every other root
+phase in that coordinate to equal its inverse, hence to be a sign.
+If no element flips a coordinate, its root phases are already
+signs by the square law. The group law on roots then makes their
+bits linear on $A$, hence on a chosen complement to $K$.
+
+For a lift $g_b$ and $x=\frac12\sum x_i\alpha_i\in L$, the square
+law from Lemma~\ref{mixedproof} gives
+\[
+ \eta_{g_b}((1+S_b)x)=(-1)^{(x,S_bx)}.
+\]
+The left side is $(-1)^{\sum_i a_i(b)(1+b_i)x_i}$, because the
+argument is a sum of fixed roots. The right side is
+$(-1)^{\sum_i b_i x_i}$, since $x^2$ is even. Thus
+$q_b\in C^\perp=C$. Polarizing this quadratic expression gives
+the stated pair equations and generators for $Z$.
+
+Let $R\subset L/2L$ be the root span. Then
+$R\simeq\F^c/C$ has dimension $c/2$ and lies in $F$.
+For $v=\sum_i y_i\alpha_i$, the mixed anomaly difference is
+\[
+ a(g_b t_v)-a(g_b)
+ =\sum_{i:b_i=0}(a_i(b)+1)y_i
+ =y\cdot z_b\pmod2.
+\]
+The pairing between $\F^c/C$ and $C$ is perfect, so
+$\dim(K\cap R)\le c/2-\dim Z$. The image of $K$ in $F/R$
+has dimension at most $\dim F-c/2$. Adding proves
+$k\le\dim F-\dim Z$. The independent bound $k\le c/2$ remains
+available when it is sharper.
+\end{proof}
+
+This is a finite, phase-sensitive reduction for sign actions on
+root-frame lattices. It is not the missing unrestricted bridge:
+arbitrary lattices need not have such a frame, and the displayed
+bound need not alone be sharp enough for an arbitrary $B,C,a$.
+It does give complete exclusions for the difficult neighbour
+images below by exhaustive binary linear algebra.
+
+\section{Round three: two-generator glue is settled}
+Write $H=L/L'$ and $d=\dim_{\F}(H/2H)$. The following argument
+uses the signed action on finite glue; it does not assume that glue
+is elementary. In particular $d$ and $g=\log_2|H|$ must not be
+identified.
+
+\begin{lemma}[Deleting a discriminant coordinate]\label{deletecoordinate}
+Put $D_i=L_i^*/L_i$ for each nonzero character lattice. The glue
+$H\subset\bigoplus_iD_i$ projects onto every $D_i$, and its
+intersection with each single coordinate is zero. For the character
+dual $T=\operatorname{Hom}(H,\Q/\Z)$, let
+$E_i\subset T$ be the image of $\operatorname{Hom}(D_i,\Q/\Z)$.
+Then $E_i\simeq D_i^\vee$, $B$ acts on $E_i$ by the sign $\chi_i$,
+and
+\[
+ T=\sum_i E_i=\sum_{j\ne i}E_j\quad\hbox{for every }i.
+\]
+\end{lemma}
+\begin{proof}
+The sublattice $L_i$ is primitive in the unimodular lattice $L$.
+An integer functional on $L_i$ extends to $L$, so projection of
+$L$ to $V_i$ is all of $L_i^*$. This proves surjectivity on $D_i$.
+The single-coordinate intersection is zero by saturation, as in
+Lemma~\ref{cyclicglue}. Dualizing the injective map from $H$ to the
+sum of all coordinates except $i$ gives the last equality. These
+are finite abelian group duals, so an injective map dualizes to a
+surjective map. The action on each coordinate is its specified sign.
+\end{proof}
+
+\begin{lemma}[Small-generator signed glue]\label{smallgenerators}
+Let a finite abelian $2$-group $T$ have an action of an elementary
+abelian $B$. Suppose subgroups $E_i$, indexed by distinct characters
+$\chi_i\in B^*$, satisfy
+$\sigma x=(-1)^{\chi_i(\sigma)}x$ on $E_i$. Assume that the $E_i$
+generate $T$, and deleting any one $E_i$ still leaves subgroups
+generating $T$.
+If $T$ is generated by at most two elements, then $2T=0$.
+If $T$ has generator rank three and $2T\ne0$, then
+\[
+ T\simeq\Z/4\oplus(\Z/2)^2.
+\]
+In the latter case four of the $E_i$ are cyclic of order four;
+their characters are distinct and sum to zero. Every other $E_i$
+is contained in the order-two subgroup $2T$.
+\end{lemma}
+\begin{proof}
+Choose a basis of $T/2T$ from the images of the $E_i$ and lift it
+to generators of $T$. They generate by the elementary finite-group
+form of Nakayama's lemma: a quotient $Q=2Q$ of a finite $2$-group
+is zero. If all chosen generators lie in one $E_i$, then $E_i=T$;
+every other $E_j$ has exponent two, by separating $\chi_i,\chi_j$.
+Deletion then implies $2T=0$.
+
+If the generators lie in two groups $E_\alpha,E_\beta$, every
+other $E_\gamma$ has exponent two. Indeed there is a $\sigma$
+with $\alpha(\sigma)=\beta(\sigma)\ne\gamma(\sigma)$; it acts
+as one scalar on $T$ and the opposite scalar on $E_\gamma$.
+Choose a $\sigma$ separating $\alpha,\beta$. Since deleting
+$E_\alpha$ still generates $T$, this $\sigma$ acts as the scalar
+$(-1)^{\beta(\sigma)}$ on all of $T$; hence $2E_\alpha=0$.
+Interchanging $\alpha,\beta$ finishes this case.
+
+For three generators and $2T\ne0$, therefore choose $x_1,x_2,x_3$
+in three distinct character groups. Twist the action by the first
+character. Their characters become $0,p,q$ with $p,q$ independent.
+Every group outside the affine character plane
+$\{0,p,q,p+q\}$ has exponent two, by the same separating argument.
+Choose action operators $U,V$ with signs on $(x_1,x_2,x_3)$ equal
+to $(+,-,+)$ and $(+,+,-)$, respectively. The operator
+$(1+U)(1+V)$ annihilates every character group except $E_0$:
+on the groups outside the plane even the factor $1+U$ is zero.
+Deletion implies that this operator is zero on $T$, whence
+$4x_1=0$. The operators $(1-U)(1+V)$ and $(1+U)(1-V)$ similarly
+give $4x_2=4x_3=0$.
+
+Put $u_i=2x_i\in2T$. Write an arbitrary element modulo $2T$ as
+$v_1x_1+v_2x_2+v_3x_3$, $v_i\in\F$. For elements of $E_0$,
+$E_p$, and $E_q$, respectively, the eigenvalue equations force
+all $v_ju_j$ except the corresponding one to vanish. For $E_{p+q}$
+they force
+\[
+ v_1u_1=v_2u_2=v_3u_3.
+\]
+For every other $E_i$ all three products vanish: its elements
+have order two and are fixed by $U,V$. If some $u_i\ne0$,
+deletion of its corresponding group must still supply the $i$th
+coordinate in $T/2T$. Only $E_{p+q}$ can do so. The displayed
+identity implies that all three $u_i$ are equal and nonzero.
+Thus $|2T|=2$ and $T\simeq\Z/4\oplus(\Z/2)^2$.
+Each of the four groups in the plane has one-dimensional image
+modulo $2T$, contains an element of order four, and has order four.
+All the other groups lie in $2T$, proving the complete assertion.
+\end{proof}
+
+\begin{corollary}[Glue of generator rank at most three]\label{threeglue}
+If $d\le2$, then $H\simeq(\Z/2)^d$ and $g=d\le2$.
+If $d=3$, then either $H\simeq(\Z/2)^3$ and $g=3$, or
+$H\simeq\Z/4\oplus(\Z/2)^2$ and $g=4$. In the latter case
+there are exactly four nonunimodular character lattices, all with
+cyclic discriminant group of order four, and their four characters
+sum to zero. In particular
+\[
+ b\le c/8+2\qquad(d=3,\ 2H\ne0).
+\]
+\end{corollary}
+\begin{proof}
+Apply Lemmas~\ref{deletecoordinate} and~\ref{smallgenerators}.
+In the non-elementary case $|D(L')|=|H|^2=2^8$; the four
+order-four coordinate groups already account for this entire
+order, so all other coordinates are unimodular. Their characters
+span a space of dimension at most three. The four nonunimodular
+ranks have positive sum divisible by eight, since the remaining
+unimodular ranks are divisible by eight. Consequently, writing
+$h_0$ for the number of unimodular components,
+$b\le h_0+3\le c/8+2$.
+\end{proof}
+
+\begin{lemma}[Determinant two and roots]\label{determinanttwo}
+A positive even lattice of determinant two has rank congruent to
+$1$ or $7$ modulo eight. In rank one it is generated by a norm-two
+root. If an action satisfying L contains scalar negation and the
+individual reflections in $t$ orthogonal roots in its image, then
+$\delta\ge t$, even if its image has further generators.
+\end{lemma}
+\begin{proof}
+The nonzero element of the discriminant group of order two has
+quadratic value $1/4$ or $-1/4$ modulo $\Z$. Its normalized Gauss
+sum is $\exp(\pm2\pi i/8)$, giving the rank congruence by the
+signature formula. The rank-one Gram matrix is $(2)$.
+For the last assertion restrict the action to the inverse image
+of the group generated by the listed reflections and negation.
+Its toral kernel is still $K$. Apply Theorem~\ref{rootbound}.
+\end{proof}
+
+\begin{theorem}[Statement L for two-generated glue]\label{indexfour}
+If $[L:L']=4$, then
+\[
+ b\le c/8+2.
+\]
+If equality holds, all unimodular character lattices have rank
+eight, all occurring characters are independent, and the
+nonunimodular rank--determinant pairs, up to order, are exactly
+\[
+ ((1,2),(1,2),(6,4))\quad\hbox{or}\quad
+ ((1,2),(1,2),(7,2),(7,2)).
+\]
+For an action satisfying L, equality forces $\delta\ge2$.
+Thus Statement L holds whenever $d\le2$, including its previously
+unresolved nonintegral-projector case $g=2,\delta=1$.
+\end{theorem}
+\begin{proof}
+Cyclic glue of order four is impossible, so $H\simeq\F^2$.
+Every coordinate discriminant group is a quotient of $H$.
+The nonzero exponents $a_i=\log_2\det L_i$ are therefore at most
+two and sum to four. Their partitions are
+$(2,2)$, $(2,1,1)$, or $(1,1,1,1)$.
+Let $h_0$ count unimodular components. Their ranks total at least
+$8h_0$, and the other ranks have positive total divisible by eight.
+
+For $(2,2)$ this gives $b\le h_0+2\le c/8+1$.
+For $(2,1,1)$ it gives $b\le c/8+2$; equality requires total
+nonunimodular rank eight and $b=h_0+3$. A lattice with
+discriminant group $\F^2$ has rank at least two (the discriminant
+group of a rank-$n$ lattice has at most $n$ generators).
+By Lemma~\ref{determinanttwo}, each of the determinant-two ranks
+is therefore one, leaving rank six for determinant four.
+For $(1,1,1,1)$ the four ranks are $1$ or $7$ modulo eight.
+Their sum is divisible by eight only if two are of each kind;
+their sum is at least sixteen. Again $b\le c/8+2$, with equality
+only for ranks $1,1,7,7$ and $b=h_0+4$.
+
+In either equality case $b$ is the number of occurring characters.
+Faithfulness makes them a basis of $B^*$, so the sign evaluation
+map from $B$ onto all sign choices is an isomorphism. In particular
+the image contains scalar negation and the individual reflections
+in the two rank-one roots. Lemma~\ref{determinanttwo} gives
+$\delta\ge2$. If $\delta=0$, Theorem~\ref{maximal} already
+applies; if $\delta=1$, equality is excluded and integrality gives
+$b\le c/8+1$; if $\delta\ge2$, the lattice bound itself suffices.
+Corollary~\ref{threeglue} and the earlier index-zero and index-two
+cases complete the result for $d\le2$.
+\end{proof}
+
+\begin{proposition}[A further three-generator range]\label{elementarythree}
+If $H\simeq\F^3$, then $b\le c/8+4$. Equality for an action
+satisfying L forces $\delta\ge4$. Consequently L holds when
+$d=3$ and $\delta\ge3$; when $d=3$ and $2H\ne0$ it already
+holds for $\delta\ge2$.
+\end{proposition}
+\begin{proof}
+The nonunimodular discriminant exponents are at most three and sum
+to six. If their number $s$ is at most four, their positive total
+rank, a multiple of eight, gives $b-c/8\le s-1\le3$.
+If $s=5$, the exponents are $2,1,1,1,1$, giving $b-c/8\le4$.
+Equality requires $b=h_0+5$, all unimodular ranks eight, and total
+nonunimodular rank eight. The four determinant-two ranks must all
+be one; any rank at least seven would make the total exceed eight.
+There are four individual root reflections and negation in the
+image, forcing $\delta\ge4$. If $s=6$, all determinants are two.
+The sum of their ranks is divisible by eight; among six residues
+$\pm1$ exactly three must have each sign. The total is at least
+$3+3\cdot7=24$, giving $b-c/8\le6-3=3$.
+The stated ranges follow, using Corollary~\ref{threeglue} in the
+non-elementary case and Theorem~\ref{maximal} for $\delta=0$.
+\end{proof}
+
+\subsection{A fully valid obstruction to the dimension-pairing premise}
+For \emph{elementary} glue $H\simeq\F^g$, the proposed dimension
+estimate does hold: surjectivity onto each $D_i$ makes it elementary
+of dimension $a_i\le\rk L_i$, so
+$2g=\sum_i a_i\le\sum_i\rk L_i=c$. This estimate alone does
+not relate glue to the toral defect $\delta$. The elementary
+hypothesis cannot be omitted or inferred from Statement L.
+
+The proposed inequality $2d\le c$ is false even for data satisfying
+every hypothesis of L. In the Euclidean model
+\[
+ L=D_8^+=\{z\in\Z^8:\textstyle\sum z_i\in2\Z\}
+       +\Z(\tfrac12,\ldots,\tfrac12),
+\]
+let $B$ be the four-dimensional sign code $\mathrm{RM}(1,3)$ on
+the eight coordinates indexed by $\F^3$. All its signs have even
+weight, so they preserve $L$. Its eight character spaces are the
+coordinate lines and $L_i=2\Z e_i$. Hence
+\[
+ L'=2\Z^8,\qquad
+ H\simeq\Z/4\oplus(\Z/2)^6,\qquad (g,d)=(8,7).
+\]
+The type of this group also follows without Smith computation:
+the even integer vectors modulo $2\Z^8$ form $\F^7$, the half-one
+vector has order four, and its double is the all-one vector.
+
+\path{results/round3_glue.json} supplies integral matrices and sign
+phases for an exact action with
+\[
+ (c,b,k,r,\delta)=(8,4,1,5,3).
+\]
+Thus $2d=14>8=c$, and also $2g=16>c$. This example lies in the
+previous residual gap and has nonintegral projectors, but
+$8r=5c$: it is \emph{not} a KILL. The independent verifier checks
+all group laws and all 32 exact rational congruences, including
+saturation of every fixed lattice. There is no relaxation of L in
+this example.
+
+The search exhausts 2,048 sign-lift classes modulo torus two-torsion
+conjugation for this one image. Exactly 24 are type zero on the
+whole image; each has maximal compatible toral dimension one.
+The other 2,024 fail an image-element type test. Each of the 4,006
+singular toral subspaces is available in this audit. Normalizing
+negation justifies arbitrary initial phase denominators. This is
+one additional complete image-and-phase family, not all of $O(E_8)$.
+
+\begin{proposition}[A residual obstruction to toral descent]\label{residualcycle}
+For this rank-five example, the graph of toral two-neighbours of
+the transported specified action, using inherited Heisenberg
+spaces, has two lattice vertices and returns after two steps.
+Neither the large-defect glue estimate nor integral projectors
+can be reached by such a chain, nor can glue generator rank at
+most two be reached.
+\end{proposition}
+\begin{proof}
+The toral kernel has rank one, so it has exactly one nonzero
+element. Its neighbour is $L_v$ of Proposition~\ref{neighbour}.
+Choose $w\in L$ with $(v,w)$ odd. On $L_v$ the dual toral
+character is represented by $2w$: it is trivial on $D_v$ and
+negative on $v_0/2+D_v$. Its norm is divisible by eight, and its
+two-neighbour is $D_v+\Z w=L$. Thus no other branch is possible.
+The exact neighbour bases and the return basis are in the certificate.
+Both lattice vertices have invariant factors $2,2,2,2,2,2,4$.
+
+More intrinsically every inherited rational character space still
+has rank one. On any even lattice with these eight spaces each
+character lattice has determinant at least two; hence $2g\ge8$.
+Throughout transport $\delta=3$, so
+$\delta<\lfloor7g/4\rfloor$ remains true. Integral projectors on
+$N$ would require character ranks divisible by four, and $d\le2$
+would require $g\le2$; both are impossible.
+\end{proof}
+
+This disproves a blanket descent from all actions in the residual
+gap to the earlier sufficient ranges. It does not disprove a descent
+restricted to strictly violating actions, or a change of Cartan
+that changes $b,k$ and the rational character ranks. Those stronger
+steps still require proof. In particular this exact equality
+example cannot be promoted to a counterexample to L.
+
+\paragraph{Formalization boundary.}
+\path{ROUND3_LEAN_STATEMENTS.txt} specifies every new lemma, its
+quantifiers, finite-group and matrix conventions, and dependencies.
+It is an Aristotle-ready mathematical specification, not a claimed
+compiled Lean development. The numerical partitions used above are
+independently enumerated in \path{scripts/verify_round3.py}; this
+supports the proof audit and is not used to replace the universal proofs.
+
+\section{Round four: a fixed lattice throughout the toral orbit}
+This round seeks an all-rank argument, not additional isolated glue
+cases. The invariant below makes the proposed toral induction much
+more precise, but does not close the numerical inequality. In this
+section $D$ denotes an integral lattice, rather than a discriminant
+group; its discriminant group is denoted $\mathcal E$.
+
+\begin{theorem}[The common lattice of toral transport]\label{toralinvariant}
+For data of L, put
+\[
+ D=\{x\in L:(x,M)\subset2\Z\}=M_\perp,
+ \qquad M=\{x\in L:\bar x\in K\}.
+\]
+Duals in this section use the original pairing of $L$. Then
+\[
+ [L:D]=2^k,\qquad D^*=\tfrac12M,\qquad
+ 2D^*\subset D,\qquad \mathcal E=D^*/D\simeq\F^{2k}.
+\]
+The form $Q_{\mathcal E}([y])=y^2\pmod2$ is well defined and
+nondegenerate, with polarization $2(y,z)\pmod2$. It is hyperbolic,
+and $U=L/D$ is a maximal totally singular $k$-space. The image $B$
+acts trivially on $\mathcal E$.
+
+Every maximal totally singular $U'\le\mathcal E$ gives a positive
+even unimodular overlattice $L_{U'}$ of $D$, stable under the same
+rational $B$-action. Its natural toral space is
+\[
+ K_{U'}=2D^*/2L_{U'}\le L_{U'}/2L_{U'},\qquad \dim K_{U'}=k.
+\]
+Its annihilator lattice is again $D$, and its rescaled lattice is
+exactly $N=(2D^*,(\ ,\ )/2)$.
+
+Under the specified-action toral transport of K10, these are precisely
+the lattice vertices obtainable with inherited Heisenberg spaces.
+Adjacent vertices have $\dim(U'\cap U'')=k-1$. In particular the
+embedded lattice $N$, its $B$-action, its character glue, and its
+half-projector integrality are invariant throughout the orbit.
+\end{theorem}
+\begin{proof}
+Unimodularity gives $D^*=L+\tfrac12M=\tfrac12M$, since $2L\subset M$.
+The singularity of $K$ gives $M\subset D$ and $v^2\in4\Z$ for
+$v\in M$. Thus every $y\in D^*$ has integral norm, and
+$2D^*=M\subset D$. The usual discriminant pairing is nondegenerate;
+multiplying it by two gives the asserted binary quadratic space.
+Its order is $\det D=2^{2k}$, and $L/D$ is a singular $k$-space,
+so the space is hyperbolic.
+
+Since $B$ fixes $K$ modulo two, $(\sigma-1)L\subset D$.
+The mixed polar conditions give $\pi_\sigma M\subset D$;
+therefore
+\[
+ (\sigma-1)(v/2)=\pi_\sigma v-v\in D\quad(v\in M).
+\]
+This proves triviality of the action on all of $\mathcal E$.
+The elementary even-overlattice correspondence now proves the claims
+about $L_{U'}$. For its stated toral space,
+\[
+ \{x\in L_{U'}:(x,2D^*)\subset2\Z\}=D,
+ \qquad [2D^*:2L_{U'}]=[D^*:L_{U'}]=2^k.
+\]
+It is singular because $(2y)^2\in4\Z$ for $y\in D^*$.
+Moreover $\pi_\sigma(2D^*)\subset D$ still holds, so all the
+necessary mixed polar conditions persist.
+
+A nonzero toral character cuts out a hyperplane $W$ of $U'$.
+There are exactly two maximal singular spaces containing $W$:
+they correspond to the two singular lines of the hyperbolic plane
+$W^\perp/W$. Their overlattices are the two even neighbours of
+the character's kernel lattice. K10's specified-action transport
+preserves the full elementary action and its type-zero congruences.
+The transported toral generators are trivial on $V_D$ and have
+rank $k$, hence their annihilator lattice is exactly $D$.
+This also retains the restricted $B$-action on $V_D$, including
+its lift phases, up to a change of lattice cocycle basis.
+
+The adjacency graph is connected. Given distinct maximal singular
+spaces $U',V$, choose $v\in V\setminus U'$. Then
+$W=U'\cap v^\perp$ is a hyperplane of $U'$, and
+$W+\langle v\rangle$ is an adjacent maximal singular space whose
+intersection with $V$ has larger dimension. Iteration reaches $V$.
+Consequently every stated lattice vertex is reachable. The equality
+$M=2D^*$ at every vertex proves the final invariance claims.
+\end{proof}
+
+The lattice assertions in this theorem use only finite integral
+and quadratic-space data. The assertion about preservation of
+\emph{actual phases and type zero} uses the previously stated K10
+transport theorem. It is not inferred merely from $B$-stability of
+an overlattice. Below, phase extensions are also constructed and
+checked directly for the complete smallest two orbits.
+For $k>0$ the number of embedded lattice vertices is
+$2\prod_{j=1}^{k-1}(2^j+1)$, and each vertex has $2^k-1$ neighbours.
+These are embedded lattices, not lattice isometry classes.
+
+\begin{proposition}[The exact glue objective on the orbit]\label{orbitglue}
+Write $D_\chi=D\cap V_\chi$, $D'=\bigoplus_\chi D_\chi$,
+and $[D:D']=2^{g_D}$. Regard
+\[
+ C_\chi=(D^*\cap V_\chi)/D_\chi
+\]
+as a subspace of $\mathcal E$. Then, for every maximal singular $U$,
+\[
+ g(L_U)=k+g_D-\sum_\chi\dim(U\cap C_\chi).
+\]
+The subspaces $C_\chi$ can intersect each other in $\mathcal E$;
+no direct-sum assertion about them is made.
+\end{proposition}
+\begin{proof}
+The map to $\mathcal E$ has kernel $D_\chi$, and
+$(L_U\cap V_\chi)/D_\chi=U\cap C_\chi$.
+Since $\det D'=2^{2k+2g_D}$, enlarging each orthogonal character
+lattice by its indicated index changes the determinant by
+$2^{-2\sum_\chi\dim(U\cap C_\chi)}$.
+The unimodularity of $L_U$ identifies the resulting determinant
+with $2^{2g(L_U)}$.
+\end{proof}
+
+\begin{theorem}[An obstruction at arbitrarily large glue rank]\label{allrankobstruction}
+For every integer $t\ge1$ there is complete data of L with
+\[
+ (c,r,b,k,\delta)=(8t,5t,4t,t,3t),\qquad (g,d)=(8t,7t).
+\]
+In its entire toral-transport orbit with inherited Heisenberg spaces,
+\[
+ g=8t,\qquad 7t\le d\le8t-1.
+\]
+Every integer in this interval occurs. In particular the starting
+action admits no toral step, or chain of toral steps, leading to
+smaller $d$. Every vertex still has $8r=5c$, not $8r>5c$.
+\end{theorem}
+\begin{proof}
+Take the $t$-fold orthogonal tensor product of the complete
+rank-five $E_8$ action of round three. The Gram and phase equations
+are block diagonal, the saturated fixed lattices are direct sums,
+and each anomaly expression is a sum of multiples of eight.
+With $m=2^{5t+1}$ the same sign-phase bits therefore give complete
+data of L. The image is a product of $t$ copies of
+$\mathrm{RM}(1,3)$, acting by signs on $8t$ distinct rational
+coordinate characters. Each block's toral vector is $2e_0$.
+Its common fixed lattice is consequently
+\[
+ D=D_8^t,\qquad D_8=\{z\in\Z^8:\textstyle\sum z_i\in2\Z\}.
+\]
+
+In the $j$th discriminant plane choose singular classes $s_j,c_j$
+represented by $h_j=(1/2)^8$ and $h_j-e_0$. They satisfy
+$\beta(s_j,c_j)=1$. The class
+$a_j=s_j+c_j$ is anisotropic and is also represented by $e_0$.
+Thus $\mathcal E=\bigoplus_{j=1}^t\langle s_j,c_j\rangle$ is an
+orthogonal sum of hyperbolic planes.
+For each of the eight coordinate characters in block $j$,
+\[
+ D_\chi=2\Z e_i,\qquad C_\chi=\langle a_j\rangle.
+\]
+No singular $U$ contains $a_j$. Proposition~\ref{orbitglue} gives
+$g=t+7t=8t$ for every vertex; more explicitly all its character
+lattices are still exactly $2\Z e_i$.
+
+Put $R=\langle a_1,\ldots,a_t\rangle$ and
+$w=\dim(U\cap R)$. The half-coordinate map
+\[
+ h:\mathcal E\longrightarrow\F^t,\qquad
+ h\Big(\sum_j x_js_j+y_jc_j\Big)=(x_j+y_j)_j
+\]
+has kernel $R$, so $s=\rk(h|_U)=t-w$.
+For $H_U=L_U/(2\Z^{8t})$, multiplication by two has image of
+dimension $s$: in each block it detects exactly whether the
+coordinates were half integral, and then returns the all-one
+integer vector modulo $2\Z^8$. Since $4H_U=0$ and
+$|H_U|=2^{8t}$, its complete invariant-factor type is
+\[
+ H_U\simeq(\Z/4)^s\oplus(\Z/2)^{8t-2s},\qquad
+ d=8t-s=7t+w.
+\]
+The restriction of $Q_{\mathcal E}$ to $R$ is the nonzero linear
+form $Q(\sum z_ja_j)=\sum z_j$. Therefore $0\le w\le t-1$.
+The original product overlattice has $U=\langle s_1,\ldots,s_t\rangle$
+and $w=0$, attaining the minimum.
+
+For completeness the number of vertices with a given $w$ is
+\[
+ \begin{bmatrix}t-1\\w\end{bmatrix}_{\!2}
+ \,2^{1+\binom{t-w}{2}},\qquad 0\le w<t,
+\]
+where the bracket is a Gaussian binomial coefficient. Choose a
+$w$-space $W$ in the singular hyperplane of $R$ and pass to
+$W^\perp/W$. Its dimension is $2\ell$, $\ell=t-w$; $R/W$ is
+a symplectic Lagrangian on which the quadratic form is nonzero.
+Choose a transverse singular Lagrangian and coordinates so that
+$Q(x,y)=x_1+x\cdot y$. A transverse maximal singular space is
+the graph $x=Ay$, with $A$ symmetric and
+$A_{jj}=A_{1j}$ for $j>1$. These are $\ell-1$ independent
+conditions on a symmetric matrix, leaving
+$1+\binom{\ell}{2}$ free entries. This proves the count and
+attainability of every stated value. To obtain these coordinates,
+pair a basis of $\ker(Q|_{R/W})$ with singular dual vectors and
+split off $\ell-1$ hyperbolic planes. The remaining plane is also
+hyperbolic; it has a singular line transverse to the remaining
+anisotropic line of $R/W$.
+\end{proof}
+
+In this family $\delta=3t<\lfloor7g/4\rfloor=14t$ at every
+vertex. The half-projectors on $N$ also never become integral:
+in a block, $M=2D_8^*$ consists of the integer vectors whose
+coordinates all have the same parity. Projecting the all-one
+vector to the four positive coordinates of a weight-four sign
+violates this parity condition. This is a uniform obstruction,
+not an enumeration of additional small-$d$ cases.
+
+It does \emph{not} show that a uniform proof of L is impossible.
+In particular it leaves open a theorem asserting a useful move
+only when $8r>5c$, or a move that changes the Cartan representation.
+Neither the constant lattice $N$ nor an unconditional decrease of
+$d$ can serve as the proposed terminating invariant for toral
+transport. A proof that type-zero phases force
+$b\le c/8+\delta$ at the remaining minima is still missing.
+The exact remaining boundary from round three is unchanged.
+
+\paragraph{Formalization boundary.}
+\path{ROUND4_LEAN_STATEMENTS.txt} separates the finite lattice
+lemmas, the explicit all-$t$ family, the quadratic-space count,
+and the previously proved VOA transport dependency. It neither
+assumes L nor claims a Lean compilation.
+
+\section{Round five: strict slack and minimal counterexamples}
+This section supersedes the historical three-generator residual ranges
+above. It does not prove the all-rank statement. Define the integer slack
+\[
+ s=r-5c/8.
+\]
+A strict violation has $s\ge1$. If any violation exists, choose one with
+$c$ minimal, then $r$ maximal, then $d$ minimal. These choices exist:
+$c$ and $d$ are nonnegative integers and $r\le2c$ in LData.
+For the separate proof concerning $d\le3$, make the same minimal-rank
+choice within that subclass; the reduction below preserves this subclass.
+
+\subsection{The low-rank input and the first open rank}
+We retain the charge-at-most-24 \emph{lattice} theorems already used by
+K9. At rank eight the lattice is $E_8$; K10's adjoint-character argument
+gives $r\le5$. At rank sixteen the two lattices are $E_8^2$ and
+$D_{16}^+$, covered by the inherited charge-sixteen result and the
+semispin theorem. All 24 rank-24 even unimodular lattices are covered by
+the earlier Niemeier exclusions \cite{LowCharge}. The final K5 and K7 reports account for
+the formerly open cases; K8's dependency review explicitly covers all
+24 lattice VOAs and retains the stated finite-classification dependencies.
+The issue concerning hypothetical additional weight-one-zero charge-24
+VOAs does not concern lattice VOAs: their Heisenberg space already has
+dimension 24.
+
+These are theorem inputs, \emph{not} consequences of this workspace's
+24 rank-thirteen sample actions. The four reports read for this audit
+are archived verbatim in \path{sources/round5_inputs/}, with hashes in
+\path{results/round5_inputs.json}. Their full subgroup classifications
+have not been independently rerun in this round. Relative to these
+explicit inherited inputs, the smallest rank not excluded is
+\[
+ \boxed{c=32,\qquad r\ge21.}
+\]
+This means the first open rank, not an assertion that a violation exists
+there or that a hypothetical global minimum must equal 32.
+
+\subsection{A valid descent despite cancellation between factors}
+For a binary quadratic function $q$ on a finite vector space, write
+$w(q)$ for the largest dimension of a subspace on which $q$ is identically
+zero. The definition includes degenerate forms and forms nonzero on
+their polar radical.
+
+\begin{lemma}[Hyperbolic absorption]\label{absorption}
+If $H_{2a}$ is the nonsingular hyperbolic quadratic space of dimension
+$2a$ and $q$ is any binary quadratic function, then
+\[
+ w(H_{2a}\perp q)=a+w(q).
+\]
+Suppose $P$ is a binary vector space with an arbitrary function
+$f:P\to\F$, $f(0)=0$, and $E\le H_{2a}\oplus P$ projects onto $P$.
+If $q_H(u)+f(p)=0$ for every $(u,p)\in E$, then $f$ is quadratic and
+there is a subspace $P_0\le P$ with
+\[
+ f|_{P_0}=0,\qquad \dim P_0\ge\dim E-a.
+\]
+\end{lemma}
+\begin{proof}
+Let the polar radical of $q$ have dimension $z$ and its polar rank
+be $2h$. If $q$ is nonzero on its radical, then
+$w(q)=z+h-1$. Otherwise $w(q)=z+h-\epsilon$, where $\epsilon=0,1$
+is the Arf invariant of its nonsingular quotient. These formulas follow
+by splitting off hyperbolic planes and, in the latter case, the possible
+anisotropic plane. In the former case a radical vector of value one
+adjusts the quadratic values of a symplectic Lagrangian, leaving
+$z-1$ singular radical directions. Adding $a$ hyperbolic planes changes
+$h$ to $h+a$ and neither $z$ nor these alternatives, proving the identity.
+
+Choose a linear section $p\mapsto(u(p),p)$ of $E\to P$. The relation
+gives $f(p)=q_H(u(p))$, so $f$ is quadratic. Now $E$ is a totally
+singular subspace of $H_{2a}\perp(P,f)$, whence
+$\dim E\le a+w(f)$. Take a largest singular subspace of $P$.
+\end{proof}
+
+\begin{theorem}[Peeling a unimodular summand with strict slack]\label{peeling}
+Let an action of LData on $L$ have slack $s>0$. Suppose
+\[
+ L=U\perp R,\qquad 0<n=\rk U<c,
+\]
+where $U$ is unimodular and the lattice image preserves $U$. Let $b_U$
+be the rank of its isometry image on $U$. There is a faithful
+anomaly-free elementary action on $V_R$ of rank $r_R$ with
+\[
+ r_R\ge r-b_U-n/2,\qquad
+ r_R-5(c-n)/8\ge s+n/8-b_U.
+\]
+Its character-glue group is a quotient of the original character-glue
+group. In particular its generator rank does not exceed $d$.
+If $b_U<s+n/8$, this is a strict violation at smaller rank.
+\end{theorem}
+\begin{proof}
+Both $U$ and $R$ are positive even unimodular. More generally, an
+embedded unimodular integral $U\subset L$ splits in this way: the
+pairing of any $x\in L$ with $U$ is represented by a vector of $U$,
+and subtracting that vector leaves $U^\perp\cap L$. Stability of $U$
+implies stability of $R$. In a concatenated integral basis the lattice
+cocycle and all lifted actions factor over $U\perp R$.
+
+Let $A_0$ be the kernel of the isometry image on $U$; it has rank
+$r-b_U$. Its action on $U$ is toral and has order dividing two, so its
+toral coordinate lies in $U/2U$. Let $P$ be its actual faithful image
+on $V_R$. Then $A_0$ embeds in $(U/2U)\oplus P$ and surjects onto $P$.
+Write $f_P$ for the cyclic anomaly on $P$, which need not initially be
+zero or quadratic. Additivity of the exact anomaly expression gives
+\[
+ q_U(v)+f_P(p)=0\quad((v,p)\in A_0),\qquad q_U(v)=v^2/2\pmod2.
+\]
+The mod-two quadratic space of an even unimodular lattice of rank $n$
+is hyperbolic of dimension $n$. Apply Lemma~\ref{absorption} with
+$a=n/2$. It produces a singular subgroup $P_0$ of rank at least
+$r-b_U-n/2$. Its action on $V_R$ is faithful and every involution has
+type zero; binary cyclic detection supplies anomaly freeness.
+K10's phase-normalization argument converts this finite elementary
+action to LData with modulus $2^{\dim P_0+1}$ if necessary. No reduction
+of the old phase modulus without that argument is assumed.
+
+For the glue assertion, the old character lattice splits as
+\[
+ L'=\bigl(\bigoplus_\chi U\cap V_\chi\bigr)
+       \perp\bigl(\bigoplus_\chi R\cap V_\chi\bigr).
+\]
+Projecting to $R$ makes its character glue a quotient of $L/L'$.
+Restricting the rational image to $P_0$ can only merge character spaces.
+The sum of the new character lattices therefore contains the old sum
+on $R$, and its glue is a further quotient. Quotients of finite
+abelian groups cannot increase their generator rank. The second
+displayed inequality is the first after subtracting $5(c-n)/8$.
+\end{proof}
+
+This explicitly uses the strict slack. It even permits
+$b_U>n/8$ when $s$ is sufficiently large. It does not require the
+projections of the original group to be anomaly-free. That stronger
+assertion would be false: take a root $\alpha$ in each of two $E_8$
+factors. The toral involution represented by $(\alpha,\alpha)$ has
+anomaly $1+1=0$, while each factor involution has anomaly one.
+
+\begin{corollary}[No unimodular character component at a minimum]\label{nounimodular}
+In a counterexample of minimal lattice rank, every proper invariant
+unimodular summand satisfies $b_U\ge n/8+s$. Every occurring character
+lattice $L_\chi$ is nonunimodular. The same statements hold at a
+minimum within the class $d\le D$ for any fixed $D$.
+\end{corollary}
+\begin{proof}
+The first statement and its restricted-class version follow from
+Theorem~\ref{peeling}, including its glue-quotient assertion. A
+unimodular character summand has rank $n\ge8$ and scalar image of
+rank at most one, so $b_U\le1<s+n/8$. If it is the whole lattice,
+$b\le1\le c/8$ already proves L by the toral bound. Otherwise the
+descent contradicts minimality.
+\end{proof}
+
+\begin{theorem}[Three-generator glue is also settled]\label{roundfiveglue}
+Retaining the stated charge-at-most-24 lattice inputs, Statement L
+holds whenever $d\le3$.
+\end{theorem}
+\begin{proof}
+Suppose otherwise and choose a counterexample of smallest rank in
+this subclass. The earlier results give $d=3$, and the low-rank inputs
+give $c\ge32$. Corollary~\ref{nounimodular} says there are no
+unimodular character components. For
+$H=\Z/4\oplus(\Z/2)^2$, Corollary~\ref{threeglue} therefore leaves
+exactly four characters with sum zero, so $b\le3$, impossible.
+
+For $H=\F^3$, write $h$ for the number of character components and
+$a_i=\log_2\det L_i$. Every $a_i\ge1$ and $\sum_i a_i=6$,
+so $b\le h\le6$. A violation requires
+$b\ge c/8+\delta+1$ and $\delta\ge1$. Consequently
+\[
+ c=32,\quad b=h=6,\quad \delta=1,\quad r=21,
+ \quad\det L_i=2\quad(1\le i\le6).
+\]
+Every rank is $1$ or $7$ modulo eight. Their sum 32 forces three
+of each residue, with just eight ranks beyond the minimum total 24.
+Thus, up to order, the rank multiset is precisely
+\[
+ (1,1,1,7,7,15)\quad\hbox{or}\quad(1,1,7,7,7,9).
+\]
+There are at least two rank-one norm-two roots. Since $b=h$, the
+six characters are independent, and the image contains negation
+and their individual root reflections. Lemma~\ref{determinanttwo}
+forces $\delta\ge2$, a contradiction. The peeling step stayed
+within $d\le3$, so this is a valid induction, not an invocation of
+the unknown full statement at smaller rank.
+\end{proof}
+
+\subsection{Why a useful split or orbifold has not been forced}
+For an image involution $\sigma$, put $L_+=L^\sigma$ and
+$L_-=L\cap\ker(1+\sigma)$. Primitivity and unimodularity give
+\[
+ [L:L_+\perp L_-]=\det L_+=\det L_-=2^a,
+ \qquad 0\le a\le\min(\rk L_+,\rk L_-).
+\]
+Indeed $2L\subset L_+\perp L_-$, and the glue projects isomorphically
+onto either discriminant group. If $a>0$, these factors are not
+unimodular and are not lower-rank instances of L. Type zero does
+not force $a=0$: the already certified $E_8$ root reflection has
+ranks $1,7$ and determinants $2,2$. If $a=0$, a proper factor to
+which Theorem~\ref{peeling} applies gives the desired descent; no
+argument forces such a factor for every violating action.
+
+Maximality in $r$ does imply genuine saturation. There is no involution
+$z\notin A$ centralizing $A$ with $a(za)=0$ for every $a\in A$:
+otherwise $\langle A,z\rangle$ is an anomaly-free elementary group
+of larger rank. This includes toral extensions obeying \emph{all}
+mixed anomaly functions. It is stronger than maximality among singular
+subspaces for the polar conditions alone.
+
+For example, if an $A$-invariant $E_8$ direct factor has projection
+whose anomaly embeds into $(t,v)\mapsto(1+t)q_+(v)$ on
+$\F\oplus\F^8$, impose $t=0$ and apply
+Lemma~\ref{absorption}. This produces an action on the complementary
+lattice of rank at least $r-5$, and so preserves strict slack.
+In the other branch of the audited $E_8$ anomaly dichotomy in K1,
+the projection extends to an elementary group with a nonzero anomaly
+translation $z$. At a maximum in $r$, the supported element $(z,1)$
+must already belong to $A$. Its $E_8$ centralizer is the semispin
+group. This supplies a supported type-zero involution, but the
+semispin bound on anomaly-free subgroups of that factor cannot simply
+be applied to a projection with cancelling anomaly. A general further
+reduction in this branch has not been proved here.
+
+The semispin theorem excludes $L\simeq D_{8m}^+$ itself. The
+weighted Liu theorem excludes any action for which its specified
+code bridge has been constructed. Neither theorem supplies an
+invariant unimodular summand in an arbitrary lattice. A full-rank
+finite-index sublattice made from root or semispin blocks still has
+glue, so an orthogonal decomposition of that sublattice alone does
+not justify tensor-factor descent.
+
+Finally every toral orbifold at a minimal $(c,-r,d)$ retains $c,r$
+and must have glue generator rank at least $d$. The common $D$ and
+$N$ and their nonintegral half-projectors persist by round four.
+A non-toral orbifold could escape this orbit, but needs a proof that
+its target is a lattice VOA with a smaller invariant or in a proved
+family. Rank-preserving orbifold transport alone supplies neither.
+There is no strict-violation structure theorem filling this gap.
+
+\subsection{Precise residual configuration and the new finite search}
+A hypothetical global minimal counterexample has $c\ge32$ and
+\[
+ \begin{gathered}
+ s=r-5c/8\ge1,\quad 1\le\delta\le c/2,\quad
+ k=c/2-\delta,\quad b=c/8+\delta+s,\\
+ d\ge4,\quad \delta<\lfloor7g/4\rfloor,\quad
+ \det L_\chi\ge2\text{ for every occurring }\chi,\quad
+ \pi_\sigma M\not\subset M\text{ for some }\sigma.
+ \end{gathered}
+\]
+Every proper invariant unimodular summand has
+$b_U\ge\rk(U)/8+s$; the action is saturated as above and minimizes
+$d$ throughout its actual toral orbit. All original phase, saturated
+fixed-lattice and exact type-zero conditions remain required.
+Also
+\[
+ d=c-\dim_{\F}\operatorname{im}(L'\to L/2L)
+       \le c-\max_\chi\rk L_\chi\le c-1,
+\]
+because each $L_\chi$ is primitive. Thus the first open rank has
+\[
+ \boxed{c=32,\quad s\ge1,\quad r=20+s,\quad
+ k=16-\delta,\quad b=4+\delta+s,\quad4\le d\le31.}
+\]
+Here $1\le\delta\le16$ and $b\le32$ still apply. This is a necessary
+configuration, not a constructed action. The $r$-maximal choice need
+not have $r=21$; searching rank 21 suffices for a KILL since any larger
+action contains such a subgroup. The theorem excludes $D_{32}^+$,
+and K9's full-group argument also excludes $E_8^4$. We do not infer
+indecomposability of all remaining lattices.
+
+At rank 32 the new search uses the rootless Barnes--Wall model and
+\[
+ Q_9=\langle1,x_0,x_1,x_2,x_3,x_4,x_0x_1,x_0x_2,x_1x_2\rangle
+       \subset\mathrm{RM}(2,5).
+\]
+It covers \emph{every} subspace, allowing omission of negation and
+arbitrary lift phases. The complete counts by dimension are
+\[
+ 1,511,43435,788035,3309747,3309747,788035,43435,511,1.
+\]
+The $7{,}451{,}476$ spaces of dimension at most five are excluded
+uniformly by $k\le16$ and the maximal-toral theorem. All $831{,}982$
+remaining spaces are explicitly enumerated. For $831{,}981$ of them,
+\[
+ r\le b+\min(15,\dim (L/2L)^B)\le20.
+\]
+The one exception is $B=\mathrm{RM}(1,5)$; its fixed space has
+dimension 16 and a tested mixed polar form has rank eight, giving
+$k\le12$ and $r\le18$. No candidate requires phase solving, and
+none is a KILL. The resulting histogram is
+\begin{center}
+\begin{tabular}{c|rrrrr}
+upper bound on $r$&16&17&18&19&20\\\hline
+subspaces&666881&146432&62175&788476&6619494
+\end{tabular}
+\end{center}
+Five integral coordinate-permutation matrices generating
+$\mathrm{GL}(5,2)$ are also verified. Conjugation therefore proves
+the same exclusion for the 155 conjugate ambient spaces obtained
+by choosing any three-space $W$ of linear forms: the quadratic part
+lies in $\bigwedge^2W$, and all affine functions are allowed.
+These families overlap; their counts must not be multiplied to
+claim a number of distinct images.
+
+The search script \path{scripts/round5_minimal_search.py} records its
+exact matrices, necessary-bound witnesses and enumeration hash in
+\path{results/round5_minimal_search.json}.
+\path{scripts/verify_round5.py} independently enumerates the subspaces
+and recomputes the binary and rational checks. This is a larger
+complete image-family search at the first open rank, \emph{not}
+an exhaustion of $O(BW_{32})$, all subspaces of $\mathrm{RM}(2,5)$,
+or all rank-32 lattices. No complete catalogue of their action data
+has been enumerated in this workspace. The residual configuration
+above remains open.
+
+\section{Computational evidence and reproduction}
+\subsection{Six sharp certificates and the refined bridge}
+\path{scripts/check_certificates.py} reconstructs the following
+actions, without assuming a splitting of the lift extension.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Lattice&$c$&$k$&$b$&$r$&elements covered&congruences tested\\
+\midrule
+$E_8$&8&4&1&5&32&17\\
+$E_8^2$&16&8&2&10&1,024&289\\
+$E_8^3$&24&12&3&15&32,768&4,913\\
+$D_{16}^+$&16&8&2&10&1,024&273\\
+$D_{24}^+$&24&12&3&15&32,768&4,505\\
+$BW_{32}$&32&16&4&20&1,048,576&66,661\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last column, all toral elements with the same fixed-character
+bit vector share one exact test of
+$c-d+2b^tH^{-1}b\in8\Z$; the recorded equal fiber sizes give the
+preceding column. Identity is included in the counts. A separate
+enumeration evaluates the norms of all projected toral words, without
+using the inverse fixed Gram matrices. The two calculations cover
+every element of each specified action.
+
+Smith decompositions supply saturated fixed lattices, with unimodular
+transformation checks and integral left inverses. The verifier separately
+checks their Smith invariant factors are all one. Full lattice-image
+phase multiplication tables, toral faithfulness, and toral commutation
+are checked. For the $D_n^+$ models, a binary linear system solves for
+the standard lift phases of every image product, subject to all group
+laws. For the other displayed models the cocycle corrections vanish
+on the chosen image groups. These are properties checked in the
+specific bases, not assumptions about arbitrary lifts.
+
+The Barnes--Wall Gram matrix and sixteen toral basis indices are
+reconstructed from K9's explicit formula, using transposes to convert
+its row convention to our column convention. No missing K9 certificate
+is silently assumed to have been rerun. In all six cases the lattice
+$N$ splits into rank-eight even unimodular character components.
+The explicit Hamming-block pairs are checked on every word and every
+intersection; the largest such check has $2^{20}$ pairs.
+
+\subsection{Exhaustive \texorpdfstring{$E_8$}{E8} subspace and lift checks}
+\path{scripts/e8_exhaustive.py} enumerates every totally singular
+subspace of $E_8/2E_8$. The counts by dimension $0,1,2,3,4$ are
+\[
+ 1,\quad135,\quad1575,\quad2025,\quad270.
+\]
+Choose the eight mutually perpendicular roots
+$e_1\pm e_2,e_3\pm e_4,e_5\pm e_6,e_7\pm e_8$ in Euclidean
+coordinates, and all $256$ products of their reflections.
+Across the $256\cdot270=69,120$ pairs with maximal singular toral
+spaces, 624 fix the toral space pointwise modulo two; precisely 540
+also satisfy the mixed polar condition. Those 540 are exactly the
+270 instances each of the identity and scalar negation.
+
+For the one root reflection in Example~\ref{defectexample}, all 256
+sign-valued lifts are tested: 128 have order four, 72 have order two
+and type zero, and 56 have order two and type one. For each of the
+72 type-zero lifts, every singular toral subspace is tested for
+compatibility. The largest compatible dimension is three, and the
+rank-five example above includes scalar negation as well. These are
+complete enumerations of the stated finite families, not of every
+element of $O(E_8)$ or of all possible phase denominators.
+
+\subsection{Continuation: a complete root-sign image-and-phase family on \texorpdfstring{$E_8$}{E8}}
+\path{scripts/search_e8_glue.py} now exhausts all 29,212 subspaces
+of the root-sign $2^8$ that contain scalar negation. Counts by image
+rank one through eight are
+\[
+ 1,127,2667,11811,11811,2667,127,1.
+\]
+For each image it allows every singular toral subspace, including
+nonmaximal ones, and checks all mixed polar forms. A chosen lift
+of $-1$ can be conjugated to the canonical lift; its commutation
+with every element forces all phases to be signs. Thus this family
+has no restriction on the original phase denominators.
+
+Toral and mixed polar bounds first exclude 128 images. Inconsistent
+square and commutator equations exclude another 25,463. The remaining
+3,621 images form 36 orbits under the 1,344 permutations preserving
+the root-frame glue code $H_8$. These permutations are actual
+lattice isometries: the root lattice together with its glue code
+recovers $E_8$. Their sign lifts commute with canonical negation.
+For each orbit representative the script solves all lift equations
+and enumerates the affine solution space modulo torus two-torsion
+conjugation. Across these representatives it checks 49,184 lift
+classes. Every product, its product with negation, and every possible
+singular toral extension is tested by the exact congruence.
+The maximum is five, and no rank-six candidate survives.
+
+There are 34 stored maximal witnesses; two residual image orbits
+have no type-zero section. These witnesses are independently checked
+again by the original rational anomaly formula. This is an exhaustive
+finite image-and-phase family, not an enumeration of images omitting
+negation or of all of $O(E_8)$.
+
+\subsection{All 24 Niemeier models}
+\path{scripts/check_niemeier.py} archives and reads the exact Gram
+matrices for the 23 rooted Niemeier lattices and the Leech lattice
+from the Nebe--Sloane catalogue \cite{Catalogue}. All 24 are checked
+independently for symmetry, integrality, evenness, positive definiteness
+by exact LDL decomposition, and determinant one. Their catalogue
+names and the classification are attributed to the source; a root
+enumeration or independent classification is not claimed.
+
+In each model, binary symplectic elimination constructs a maximal
+singular twelve-space $K$. Together with scalar negation it gives a
+specified rank-thirteen elementary action. The exact congruence is
+checked on all $2^{13}=8192$ elements, with an independent projected
+norm enumeration, and the refined code pair is checked exhaustively.
+This gives 196,608 additional group-element checks. Here the unique
+isotypic component has rank 24; the three Hamming blocks are formal
+coding blocks, not an asserted $E_8^3$ decomposition of that lattice.
+
+This covers all 24 lattice models for these specified actions.
+It does not exhaust their elementary subgroups, nor does it purport
+to reprove the earlier low-charge full-group classification results.
+
+\subsection{Counterexample screen in a Barnes--Wall family}
+Index the 32 Euclidean coordinates by $x\in\F^5$. Consider the
+eight-dimensional space of sign functions
+\[
+ Q=\langle1,x_0,x_1,x_2,x_0x_1,x_0x_2,x_1x_2,x_3\rangle.
+\]
+All its sign matrices are checked integral and isometric.
+\path{scripts/search_bw32.py} enumerates \emph{every} subspace of
+$Q$, including those omitting scalar negation. The counts by image
+rank zero through eight are
+\[
+ 1,255,10795,97155,200787,97155,10795,255,1,
+\]
+whose sum is 417,199. Each subspace is generated once by its unique
+binary reduced echelon basis; a digest of the full sequence is saved.
+
+Ranks at most four are excluded as counterexamples by $k\le16$;
+rank five is excluded by Theorem~\ref{maximal} and integrality.
+For the 11,051 higher-rank subspaces, the script computes
+$F=(L/2L)^B$ and bounds
+\[
+ k\le\min\bigl(15,\dim F,w(q|_F),
+      \dim F-\tfrac12\rk M_\sigma\bigr),\qquad
+ M_\sigma(v,w)=(\pi_\sigma v,\pi_\sigma w)\pmod2.
+\]
+Here $w(q|_F)$ is the exact maximal singular dimension, computed
+using its radical and the Arf invariant of its nonsingular part.
+Forms $M_\sigma$ are tested until exclusion is obtained; testing
+fewer forms can only weaken a necessary bound. All stored bounds
+are therefore valid for \emph{arbitrary} lift phases, including
+those not used by our sharp witnesses.
+
+All 417,199 image subspaces are excluded for a rank-21 action.
+The histogram of upper bounds on $r$ is
+\begin{center}
+\begin{tabular}{c|rrrrr}
+upper bound&16&17&18&19&20\\\hline
+number&7,809&3,232&11,054&97,162&297,942
+\end{tabular}
+\end{center}
+These are upper bounds, not asserted attained ranks. The family
+$Q$ is a proper subspace of $\mathrm{RM}(2,5)$, and its sign group
+is a proper subgroup of $O(BW_{32})$. This search is not a full
+Barnes--Wall subgroup classification, an all-rank lattice search,
+or an exclusion of every possible counterexample to L.
+
+\subsection{Continuation: full monomial screens and invariant neighbours}
+\path{scripts/search_expanded.py} uses all sixteen monomials of
+$\mathrm{RM}(2,5)$: $1$, the five variables, and the ten quadratic
+monomials. It exhausts the 65,536 subspaces spanned by subsets of
+this particular basis, allowing omission of negation. It also tests
+384 reproducibly sampled general subspaces of ranks six through
+sixteen. Every image is excluded for rank 21 by necessary bounds,
+so this statement allows arbitrary lift phases. The coordinate
+family has upper-rank histogram
+\begin{center}
+\begin{tabular}{c|rrrrr}
+upper bound&16&17&18&19&20\\\hline
+number&26,970&30,387&1,311&680&6,188
+\end{tabular}
+\end{center}
+These coordinate subspaces are a small, specified part of the
+subspace lattice of a sixteen-dimensional space. Neither they nor
+the 384 samples exhaust all subspaces of $\mathrm{RM}(2,5)$.
+
+The same script constructs 118 exact invariant two-neighbour trials:
+48 from $BW_{32}$; two from each of the 24 Niemeier Gram models;
+two from each $E_8^k$ seed, $1\le k\le6$; and two from each
+$D_{8m}^+$ seed, $2\le m\le6$. The seed is 905110218.
+There are 111 distinct (seed label, singular residue) pairs;
+neither 118 nor 111 is a count of lattice isometry classes.
+Every rational neighbour basis, integral Gram matrix and retained
+image matrix is saved and verified. On the rooted seeds the image
+is generated by negation and a deterministic orthogonal-root set
+chosen from roots $e_i,e_i\pm e_j$ in the archived Gram basis.
+The Leech seed uses negation alone. These are explicitly selected
+actions, not all elementary groups on the resulting lattices.
+
+Initially 76 neighbour images exceed the target under the weak
+toral/polar screen. Theorem~\ref{rootbound} resolves 68 of them.
+The other eight lie on the same $A_1^{32}$-frame neighbour of $BW_{32}$,
+corresponding to toral residue $e_0$. They have image ranks
+\[
+ 15,16,15,16,12,13,16,16,
+ \qquad\dim (L_v/2L_v)^B=17.
+\]
+Some omit negation. Their exact frame glue is a doubly-even self-dual
+code of dimension sixteen. Applying Proposition~\ref{framebound},
+\path{scripts/search_frame_phases.py} solves the binary square and
+pair equations with one root-phase gauge per coordinate. The
+affine solution dimension is $b$ in each case, giving respectively
+\[
+ 32,768;\ 65,536;\ 32,768;\ 65,536;\ 4,096;\ 8,192;\ 65,536;\ 65,536
+\]
+root-phase maps, a total of 339,968. All of them satisfy
+$\dim Z\ge b-1$, hence
+\[
+ r\le b+17-(b-1)=18<21.
+\]
+This exhausts a necessary overapproximation to the possible root
+phases, so arbitrary original phases and all toral kernels are
+excluded for a violation on these eight specified images. All 118
+neighbour-image trials are therefore excluded after the final stage.
+No root-phase solution is presented as an actual action without
+checking its remaining lift and anomaly conditions.
+
+The previously supplied all-$m$ upper theorem for $D_{8m}^+$ remains
+an input from K10, not a new computer classification. Direct products
+of the sharp $E_8$ action give equality witnesses for every $E_8^k$;
+the original exact certificate table instantiates $k\le3$.
+The neighbour tests above extend the lattice ranks tested but do
+not exhaust the infinitely many lattice models in either family,
+or their full elementary-subgroup spaces.
+
+\subsection{Reproduction and independent validation}
+To verify the delivered certificates, run
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+PYTHONDONTWRITEBYTECODE=1 python scripts/verify_results.py
+\end{verbatim}
+Commands to regenerate every data file are in \path{REPRODUCE.txt}.
+The Niemeier pages are already archived; \texttt{--fetch} is only
+needed to recreate that archive. \path{REPRODUCE.txt} gives build
+and file-format details. Rational calculations use SymPy, binary
+linear algebra uses integer bitmasks, and every NumPy integer batch
+is bounded explicitly against overflow. No floating-point norm
+rounding or heuristic fixed-lattice saturation is used.
+
+\path{scripts/verify_results.py} rereads the certificates, verifies
+their primitive fixed bases and exact group/phase laws, rechecks
+their anomaly congruences and code intersections, and checks source
+and input hashes. It validates 1,312,832 group-element instances
+across the specified actions (not distinct elements of one group).
+As an independent test of the search's quadratic-form routine,
+every one of the 1099 quadratic forms on binary spaces of dimensions
+zero through four is compared with exhaustive enumeration of its
+singular subspaces. All checks pass. All 14 supplied input files
+are unchanged. The supplied Lean core is used as supplied; neither
+it nor the new lattice bridge is claimed as newly compiled Lean.
+
+For the continuation, run \path{scripts/verify_continuation.py}
+in the same environment. It checks the character-glue Smith forms,
+all stored neighbour bases and isometries, the maximal $E_8$
+witnesses, and re-enumerates all 339,968 residual root-phase maps
+using a separate row-reduction implementation. All eight residual
+images meet the required rank bound. The complete regeneration
+order, exact finite coverage and output files are documented in
+\path{REPRODUCE.txt}. New searches supplement the original
+1,312,832 group-element instances; these different kinds of counts
+are not added together as if they measured the same objects.
+
+For round three, regenerate \path{results/round3_glue.json} with
+\path{scripts/round3_glue.py} and run \path{scripts/verify_round3.py}
+in the same environment. The independent verifier checks all 32
+elements of the new action, its 8,192 coordinate phase equations,
+both neighbour bases, every primitive fixed basis and glue Smith
+form, and all 2,048 lift classes for the specified image. It also
+enumerates the extremal rank--determinant patterns in the new
+proofs. Run both continuation verifiers before
+\path{scripts/verify_results.py}, which records all result hashes.
+
+For round four, run \path{scripts/round4_toral_orbit.py} and
+\path{scripts/verify_round4.py} before the result-hash and delivery
+checks. The producer grows singular subspaces; the verifier separately
+enumerates reduced-echelon subspaces. The complete finite coverage is
+\begin{center}
+\begin{tabular}{crrl}
+\toprule
+$t$&embedded lattices&neighbour edges&generator-rank histogram\\
+\midrule
+1&2&1&$7:2$\\
+2&6&9&$14:4,\ 15:2$\\
+3&30&105&$21:16,\ 22:12,\ 23:2$\\
+4&270&2025&$28:128,\ 29:112,\ 30:28,\ 31:2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every supplied Gram matrix, character-glue Smith form, primitive
+character line, common $D$ and common $N$ is checked exactly.
+These 308 vertices audit Theorem~\ref{allrankobstruction}; the
+universal theorem is not inferred from the sample of four values of $t$.
+
+On all eight vertices at $t=1,2$, the verifier also constructs
+actual phase extensions. It restricts the tensor seed to $D$,
+using the quadratic gauge between the two lower-triangular lattice
+cocycles, and solves the binary phase-extension equations on each
+new lattice. It then checks 70 generator squares, 290 generator
+commutators, image and toral-kernel faithfulness, all 1,568 saturated
+fixed bases, and all 6,208 exact rational type congruences.
+The presentation by commuting involutions certifies every group
+law; we do not claim to have enumerated every pairwise coordinate
+equation for these new actions. The phase generators are saved in
+\path{results/round4_actions.json}. These are complete equality
+actions, not necessary-condition screens. No new strict violation
+was found or asserted.
+
+For round five, run \path{scripts/round5_minimal_search.py} and then
+\path{scripts/verify_round5.py}. The latter independently enumerates
+orthogonal complements using least-pivot elimination and Gray code.
+It checks all $831{,}982$ larger images, the uniform exclusions for
+the other $7{,}451{,}476$, the exact matrices, quadratic absorption,
+rank patterns, anomaly cancellation and archived source hashes.
+The low-charge theorem content remains an identified input.
+Run this verifier before the aggregate result-hash and delivery checks.
+
+\clearpage
+\section{Verdict and exact stopping point}
+\textbf{Statement L is neither proved in full nor refuted.}
+The maximal-toral and integral-projector cases, the glue and root-phase
+theorems remain valid. Round five proves a strict-slack descent and
+settles L for $d\le3$, retaining the explicit inherited
+charge-at-most-24 lattice results. The new formalization targets are
+in \path{ROUND5_LEAN_STATEMENTS.txt}; no Lean compilation is claimed.
+
+At a minimal counterexample, with $s=r-5c/8\ge1$, every proper
+invariant unimodular summand $U$ must satisfy
+$b_U\ge\rk(U)/8+s$. In particular there are no unimodular character
+components. The first rank still not excluded is
+\[
+ c=32,\quad r=20+s\ge21,\quad b=4+\delta+s,\quad
+ k=16-\delta,\quad 4\le d\le31.
+\]
+Here $1\le\delta\le16$, $b\le32$,
+$\delta<\lfloor7g/4\rfloor$, and some half-projector on $M$ is
+nonintegral. The minimality, saturation and exact phase conditions
+are detailed in the round-five section. No existence at rank 32 is
+asserted. For a root-frame sign action the earlier necessary condition
+also remains
+\[
+ \dim Z<b+\dim F-5c/8,
+\]
+along with all original square, commutator and anomaly laws.
+
+The new exhaustive finite-family search excludes all $8{,}283{,}458$
+subspaces of $Q_9$ on $BW_{32}$ and, by verified conjugacy, all 155
+overlapping conjugate ambient families. It does not exhaust all
+rank-32 lattices or their actions. No necessary-bound survivor or
+KILL was found in that search.
+
+The missing step remains a bound on phase-compatible character glue
+or a theorem forcing a useful reduction at the remaining strict minima.
+Toral transport fixes
+$D$, $N=(2D^*,(\ ,\ )/2)$ and the rational $B$-action. For every
+$t\ge1$, the equality family starts at $(c,r,d)=(8t,5t,7t)$, and
+every toral-orbit vertex has $g=8t$ and $d\ge7t$. In particular
+$2d\le c$ is false and unconditional toral descent cannot suffice.
+The new conditional descent uses strict slack, but no argument forces
+its required summand, a usable fixed/coinvariant split, or a better
+lattice orbifold at every residual minimum. No unrestricted code bridge
+is asserted. No B905 KILL was found. The full closure has not been achieved;
+the former three-generator gap is now closed with the stated dependencies.
+
+\begin{thebibliography}{9}
+\bibitem{K10} Supplied \path{inputs/K10_REPORT.tex} and
+\path{inputs/COMBINATORIAL_CORE.md}, exact finite lattice reduction.
+\bibitem{K9} Supplied \path{inputs/K9_REPORT.tex}, explicit Barnes--Wall action.
+\bibitem{LowCharge} Inherited K1, K5 and K7 reports and K8's dependency audit,
+archived verbatim in \path{sources/round5_inputs/}; source paths and hashes
+in \path{results/round5_inputs.json}. These supply the retained low-charge
+lattice results, with their mathematical and computational dependencies.
+\bibitem{Lean} Supplied \path{inputs/B905_lean_core.lean}, Liu master bound.
+\bibitem{SPLAG} J.~H.~Conway and N.~J.~A.~Sloane,
+\emph{Sphere Packings, Lattices and Groups}, 3rd edition, Springer, 1999.
+\bibitem{Catalogue} G.~Nebe and N.~J.~A.~Sloane, \emph{A Catalogue of Lattices},
+\url{https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/}.
+The 24 archived entry URLs and SHA-256 hashes are in
+\path{results/niemeier.json}.
+\end{thebibliography}
+\end{document}

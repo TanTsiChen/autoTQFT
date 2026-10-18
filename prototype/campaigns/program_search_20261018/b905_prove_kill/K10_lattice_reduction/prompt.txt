@@ -1,0 +1,24 @@
+You are a VOA theorist and coding theorist. GOAL: PROVE B905 for the class of ALL LATTICE VOAs (and ideally their elementary-abelian orbifolds), at EVERY central charge, as a rigorous theorem. B905: a holomorphic VOA W of central charge c has anomaly-free elementary abelian 2-rank r_2^0(W) ≤ 5c/8. Anomaly-free for (Z/2)^r means every involution's twisted module has L0-spectrum in (1/2)Z; cyclic restrictions detect the full anomaly. Write code only in this directory. Use the instrMCPdev environment. Network access is enabled for the literature.
+
+Inputs, read-only, are in inputs/:
+- the reports K1–K8;
+- the Lean core: Liu's triply-even bound 16·dim ≤ 5n is machine-checked; its proof is a strong induction on a master bound for 4-divisible codes;
+- the framed-VOA proof via triply-even codes.
+
+PLAN:
+1. Set up the precise structure for V_L, L even unimodular of rank c. Aut(V_L) = T.O(L)-lift, with T = Hom(L, C^×). Let E be elementary abelian with lattice image B and toral kernel K = E ∩ T.
+   - Decompose L⊗R under B into character eigenspaces V_χ.
+   - Derive the exact twisted weight of every element (σ, toral shift), using Bakalov–Kac, Möller, van Ekeren–Möller–Scheithauer and the standard-lift subtleties.
+   - Turn anomaly-freeness of all of E into combinatorial conditions: a weighted triply-even-type code over the characters of B, plus a totally singular condition on the toral part inside the appropriate fixed lattice and discriminant data.
+2. Prove r ≤ 5c/8 from these conditions. Generalize Liu's inductive master-bound proof, now available in Lean, to this weighted/lattice setting. The induction splits coordinates along a codeword's support; here it would split L⊗R along eigenspaces of an element of B.
+3. If successful, extend to orbifolds of lattice VOAs by elementary abelian groups, which covers most known holomorphic VOAs, using the orbifold transport lemma (rank is invariant under Z2-orbifold by an element of the group).
+4. If the lattice bound FAILS, the failure is a KILL of B905 at that c. Construct the explicit counterexample and verify it.
+5. Formulate the purely combinatorial core as a clean finite statement that could be formalized in Lean (it will be sent to Aristotle).
+
+Deliverables, written in this directory:
+- K10_REPORT.tex, with a complete proof or the precise gap/counterexample.
+- COMBINATORIAL_CORE.md, the exact finite statement for formalization.
+- Scripts, and results/.
+- final_message.md, under 2,500 characters, written early and updated.
+
+Honesty: every claimed theorem needs a complete proof; label anything else as a heuristic.

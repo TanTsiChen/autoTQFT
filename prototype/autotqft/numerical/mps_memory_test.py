@@ -24,6 +24,82 @@ def payload(value):
 
 
 class Requirements(unittest.TestCase):
+    def test_local_variance_charge_shifts_and_native_live_allocations(self):
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian, mps_moments
+        from autotqft.numerical.hamiltonian_test import chain
+        from autotqft.numerical.mps_moments_test import native_ray
+        rng = np.random.default_rng(173)
+        for family,length in (('spinless_fermion',10),('spin_one',5)):
+            dimension = 2 if family == 'spinless_fermion' else 3
+            for target in (None,1,length//2):
+                for complex_action in (False,True):
+                    with self.subTest(family=family,target=target,complex=complex_action):
+                        document = chain(family,length)
+                        document['instance']['periodic'] = [True]
+                        if complex_action:
+                            document['terms'][0]['coefficient'] = {'complex':[-.6,.17]}
+                        charges = None if target is None else [list(range(dimension))]*length
+                        model,terms = hamiltonian.mpo(interpret(document),charges=charges,return_terms=True)
+                        digits = np.indices([dimension]*length).reshape(length,-1)
+                        ray = rng.normal(size=dimension**length)
+                        if complex_action:
+                            ray = ray+1j*rng.normal(size=ray.size)
+                        if target is not None:
+                            ray[digits.sum(axis=0) != target] = 0
+                        ray /= np.linalg.norm(ray)
+                        state = native_ray(ray,model.H_MPO.sites,[] if target is None else [target])
+                        with (patch.object(npc,'tensordot',side_effect=AssertionError('planning contraction')),
+                              patch.object(MPS,'canonical_form',side_effect=AssertionError('planning preparation')),
+                              patch.object(npc.Array,'to_ndarray',side_effect=AssertionError('planning densification'))):
+                            planned = r.local_variance_requirements(state,model.H_MPO,terms)
+                        json.dumps(planned,allow_nan=False)
+                        native_insert = mps_moments._insert
+                        cached = []
+                        def inspect(environment,factors):
+                            value = native_insert(environment,factors)
+                            tensors = {id(v):v for v in [*environment.cache.values(),
+                                *environment.cache.short_term_cache.values()] if isinstance(v,npc.Array)}
+                            cached.append(sum(payload(v) for v in tensors.values()))
+                            return value
+                        tracemalloc.start()
+                        try:
+                            with patch.object(mps_moments,'_insert',inspect):
+                                result = mps_moments.variance(state,model.H_MPO,terms)
+                            peak = tracemalloc.get_traced_memory()[1]
+                        finally:
+                            tracemalloc.stop()
+                        self.assertLessEqual(max(cached),planned['environment_bytes'])
+                        self.assertLessEqual(peak,planned['estimated_peak_bytes']-planned['resident_bytes'])
+                        native_value = model.H_MPO.variance(state)
+                        self.assertLess(abs(result['variance']-native_value),2e-11)
+                        self.assertEqual(planned['contracted_sites'],result['contracted_sites'])
+                        self.assertNotIn('local_solve',planned['stage_workspace_bytes'])
+
+    def test_local_variance_archive_planning_reads_metadata_only(self):
+        import h5py
+        from autotqft.lattice import interpret
+        from autotqft.numerical import hamiltonian
+        from autotqft.numerical.hamiltonian_test import chain
+        state = dicke(14,7)
+        model,terms = hamiltonian.mpo(interpret(chain('hardcore_boson',14)),
+                                      charges=[[0,1]]*14,return_terms=True)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'state.h5'
+            mps.save(path,state,basis_for([2]*14,[(1,-1)]*14))
+            read = h5py.Dataset.__getitem__
+            def metadata(dataset,key):
+                if '/tensors/' in dataset.name and '/data/' in dataset.name:
+                    raise AssertionError('amplitude read')
+                return read(dataset,key)
+            with patch.object(h5py.Dataset,'__getitem__',metadata):
+                stored = r.local_variance_requirements(path,model.H_MPO,terms)
+            resident = r.local_variance_requirements(state,model.H_MPO,terms)
+            for key in ('environment_bytes','centered_mpo_bytes','contracted_sites','dtype'):
+                self.assertEqual(stored[key],resident[key])
+            self.assertGreater(stored['stage_workspace_bytes']['load_preparation'],0)
+            self.assertNotIn('load_preparation',resident['stage_workspace_bytes'])
+
     def test_incomplete_solve_query_names_settings_before_loading_states(self):
         # A real retained-state study omitted max_sweeps during planning.
         # The query must explain the same required settings as the solve,

@@ -118,9 +118,12 @@ route repeats canonicalization or modifies the original state file.
 The local-product route can reduce peak workspace at a cost in total time;
 it is not automatically selected and does not replace native variance. Count
 its retained state, MPOs, native environment caches and contraction workspace
-when planning the actual command. It does not need the completed solve's
-workspace. A small-state or one-bond measurement does not qualify arbitrary
-larger-bond cost. The current controls and remaining cost/consumer scope are
+with `mps_memory.local_variance_requirements(state_or_path, native.H_MPO, terms)`.
+This metadata query covers that operation and, for a path, load preparation;
+it does not include a completed solve or reserve the different native variance
+route. Other work retained by a custom command needs separate accounting.
+A small-state or one-bond measurement does not qualify arbitrary larger-bond
+cost. The current controls and remaining cost/consumer scope are
 tracked by [#153](https://github.com/TanTsiChen/autoTQFT/issues/153).
 
 ## Regional entropy and rearrangement

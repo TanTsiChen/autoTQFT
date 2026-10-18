@@ -13,8 +13,9 @@ import type {} from '@deepseek-ai/dsh-cmdline'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import type {} from './run-startup.js'
 import { randomUUID } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { writeRecord } from './research-records.js'
 
 export const name = 'autotqft-files-run'
 export const inject = ['agentDefaultModel', 'agents', 'sessions', 'autotqftRunStartup']
@@ -35,11 +36,11 @@ async function run(ctx: Context): Promise<number> {
   const firstSeq = agent.session.seq
   const receipt = { session_id: agent.session.id, start_seq: firstSeq }
   const path = join(process.env.AUTOTQFT_RUN_ROOT!, 'native-session.json')
-  writeFileSync(path, JSON.stringify(receipt) + '\n', { flag: 'wx' })
+  writeRecord(path, JSON.stringify(receipt) + '\n', true)
   agent.followup(createUserMessage({ content: [{ type: 'text', text: ctx.autotqftRunStartup.task }], source: { kind: 'user' } }))
   await agent.whenIdle()
   await ctx.sessions.flush(agent.session)
-  writeFileSync(path, JSON.stringify({ ...receipt, end_seq: agent.session.seq }) + '\n')
+  writeRecord(path, JSON.stringify({ ...receipt, end_seq: agent.session.seq }) + '\n')
   let completed = false, finalText = ''
   for (let seq = firstSeq; seq < agent.session.seq; seq++) {
     const event = agent.session.eventAt(SessionSeq(seq))

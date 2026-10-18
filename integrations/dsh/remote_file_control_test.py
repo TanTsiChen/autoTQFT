@@ -1,5 +1,7 @@
 """Real JSON subprocess controls, without numerical work or an SSH fixture."""
 import hashlib
+import errno
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -123,6 +125,43 @@ class RemoteFileControlTest(unittest.TestCase):
         self.assertEqual(result['remote_originals']['file'], str(self.remote/'report.md'))
         self.assertFalse((self.receive/'state.npz').exists())
         self.assertEqual(self.call('finish', report='report.md', files=['observation.json']), result)
+
+    def test_cleanup_failure_preserves_checked_delivery_without_execution(self):
+        (self.remote/'report.md').write_text('Original scoped report.\n')
+        (self.remote/'observation.json').write_text('{"measured": true}\n')
+        originals = {name: (self.remote/name).read_bytes() for name in ('report.md', 'observation.json')}
+        warning = io.StringIO()
+        with patch.object(Path, 'unlink', side_effect=OSError(errno.EIO, 'Cleanup failed')), \
+             patch.object(sys, 'stderr', warning):
+            result = self.call('finish', report='report.md', files=['observation.json'])
+        self.assertIn('staging cleanup failed', warning.getvalue())
+        self.assertNotIn(str(self.root), warning.getvalue())
+        self.assertEqual(self.call('finish', report='report.md', files=['observation.json']), result)
+        for name, raw in originals.items():
+            self.assertEqual((self.remote/name).read_bytes(), raw)
+            self.assertEqual((self.receive/name).read_bytes(), raw)
+        self.assertFalse((self.root/'unused-pool').exists())
+
+    def test_cleanup_cannot_hide_corruption_or_overwrite_errors(self):
+        (self.remote/'report.md').write_text('new')
+        target = self.receive/'report.md'
+        for boundary in ('corrupt', 'existing'):
+            with self.subTest(boundary=boundary):
+                if boundary == 'existing': target.write_text('original')
+                run = subprocess.run
+                def changed(*args, **kwargs):
+                    result = run(*args, **kwargs)
+                    if boundary == 'corrupt' and json.loads(kwargs['input'])['operation'] == 'read':
+                        body = json.loads(result.stdout)
+                        body['result']['text'] = 'corrupted'
+                        result.stdout = json.dumps(body)
+                    return result
+                with patch.object(Path, 'unlink', side_effect=OSError(errno.EIO, 'Cleanup failed')), \
+                     patch.object(sys, 'stderr', io.StringIO()), patch('research_files.subprocess.run', side_effect=changed):
+                    with self.assertRaisesRegex(ValueError, 'changed during receiving' if boundary == 'corrupt' else 'earlier received'):
+                        self.call('finish', report='report.md')
+                if boundary == 'corrupt': self.assertFalse(target.exists())
+                else: self.assertEqual(target.read_text(), 'original')
 
     def test_remote_scientific_grants_still_apply(self):
         outside = self.root/'target.json'; outside.write_text('UNEXPOSED')

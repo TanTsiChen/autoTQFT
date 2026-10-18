@@ -105,6 +105,43 @@ Preparation normalizes the tensor representation and retains the same physical
 ray; native `state.norm` metadata is unchanged. It modifies the in-memory object,
 not its file; use a native copy when the caller also needs the original representation.
 
+## Optional energy variance
+
+Native `MPO.variance` measures an optional state-accuracy diagnostic. For a
+large MPO and state bond, its double-MPO contraction can need substantially
+more workspace than energy or the preceding solve. Small variance alone does
+not establish a ground state, its spectral index or manifold completeness.
+
+`mps_moments.variance` is an explicit alternative using cached native exterior
+environments and local products. It does no truncation or state solve. Obtain
+matching complete terms from the same MPO constructor; their charge splitting
+and JW strings are already included:
+
+```python
+from autotqft.numerical import hamiltonian, mps, mps_moments
+
+native, terms = hamiltonian.mpo(physical, charges=charges, moduli=moduli,
+                              return_terms=True)
+state, basis = mps.load(state_path)
+result = mps_moments.variance(state, native.H_MPO, terms, observer=observe)
+```
+
+The caller supplies the same physical basis/conditions as the retained state.
+An independently changed MPO requires matching terms; no second compilation
+checks equality during measurement. The operation centers H using the measured
+real energy, then returns raw complex energy/variance and finite-loop progress.
+It neither clips roundoff nor turns a reference tolerance into a physical gate.
+Prepare independently modified native tensors once, as above. Neither read-only
+route repeats canonicalization or modifies the original state file.
+
+The local-product route can reduce peak workspace at a cost in total time;
+it is not automatically selected and does not replace native variance. Count
+its retained state, MPOs, native environment caches and contraction workspace
+when planning the actual command. It does not need the completed solve's
+workspace. A small-state or one-bond measurement does not qualify arbitrary
+larger-bond cost. The current controls and remaining cost/consumer scope are
+tracked by [#153](https://github.com/TanTsiChen/autoTQFT/issues/153).
+
 ## Regional entropy and rearrangement
 
 `mps.entropy(psi, basis, region=...)` returns one `entropy_nats` and the actual

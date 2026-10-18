@@ -1,0 +1,15 @@
+Persistence failed again. Task 39c3bc69 ended COMPLETE_WITH_ERRORS, and its new files are NOT in the downloadable project:
+- B905L_R8.lean, B905L_R8_Peel.lean, B905L_R8_Transport.lean, B905L_R8_Assembly.lean and B905L_R8_Example.lean are missing;
+- lakefile.toml still lists only B905L, B905L_R56 and B905L_Milgram;
+- ARISTOTLE_SUMMARY.md is 4.5 KB, with no source pasted.
+
+The previous recovery task, which ended COMPLETE, persisted correctly. So:
+(1) Re-create all five Round 8 files exactly as in 39c3bc69: peel_block, peel_block_violation, cut_image_rank_of_transport, overlattice_invariant, CutTransport/CutTransportTor, projectedCutClaim_of_transportTor, no_proper_char_rank_div_eight, lattice_core_L_of_route and toral_image_on_summand_can_exceed_half. Re-prove anything lost.
+(2) Add them to lakefile.toml.
+(3) Paste their full source at the end of ARISTOTLE_SUMMARY.md.
+(4) Add the Round 8 section to B905L_STATUS.md.
+(5) Make sure the task ends cleanly. Do not leave the final build check failing because of the 9 known v4.28 errors in the protected part of B905L.lean. If your final check needs a target, build only the new modules.
+
+Only after the files are saved, continue with part (C) of the remaining statement (R): exclude the rank-four case using K11's all-charge E8^{c/8} theorem (lattice_core_L for E8^t is proved in B905L.lean; check its exact name) together with the uniqueness of the even unimodular rank-8 lattice, or avoid uniqueness if E8^t is stated for any even unimodular blocks of rank 8.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound.

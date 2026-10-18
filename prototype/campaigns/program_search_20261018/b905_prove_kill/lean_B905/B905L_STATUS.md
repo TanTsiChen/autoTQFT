@@ -941,22 +941,233 @@ claimed. The reduction chain is unchanged (`gap_bound_iff`, `LHoldsAt_of_gap_bou
   explicit `I² = −1` normalizer, not fixed `ring_nf` normal forms. Mathlib names were checked
   against the pinned commit.
 
-## Local v4.35 verification of Rounds 5–7 (2026-10-19)
+## Round 8: peeling (P) proved, transport (T) reduced, assembly of K12's route
 
-`B905L_R56.lean` and `B905L_Milgram.lean` were built as modules on Lean v4.35.0-rc3 on top of the
-verified `B905L.lean`. Port changes:
-- both files disable `instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent`, through which this Mathlib
-  version finds a non-reducibly-equal `AddCommGroup (ZMod 2)`;
-- `Finset.induction_on_max` cases are renamed to `empty`/`insert`;
-- `decide` is used for `zmod2_eq_zero_or_one`;
-- `jacobiTheta₂` is unfolded in one `simpa`;
-- a `show` replaces a `Matrix.map_apply` simp step.
+New files, each importing the previous one: `B905L_R8.lean` ← `B905L_R8_Peel.lean` ←
+`B905L_R8_Transport.lean` ← `B905L_R8_Assembly.lean` ← `B905L_R8_Example.lean`. The first one
+imports `B905L_Milgram`. Everything is in namespace `B905.LatticeL.R8`. Existing files,
+statements and definitions are unchanged. None of the five files contains `sorry`, `axiom`,
+`admit`, `opaque`, `implemented_by` or `native_decide`. `#print axioms` for
+`peel_block_violation`, `overlattice_invariant`, `lattice_core_L_of_route` and
+`toral_image_on_summand_can_exceed_half` shows only `[propext, Classical.choice, Quot.sound]`.
 
-No statement or definition changed. The build has no `sorry` outside `lattice_core_L`, which is
-still open. These depend only on `propext`, `Classical.choice` and `Quot.sound`: `milgram_sign`,
-`milgramSignClaim_holds`, `gauss_sum_even_modulus`, `exists_evenUnimodular_of_posDef`,
-`four_dvd_rank_of_posDef`, `projected_cut_lattice_step`,
-`exists_evenUnimodular_osumPair_of_rank_four_mod_eight`, `gap_bound_iff`, `LHoldsAt_of_gap_bound`,
-`exists_evenUnimodular_iff_gauss_pos`, `quad_anisotropy_bound(_quotient)`,
-`exists_lagrangian_restrict_orth_iff`, `maxSing_dichotomy`, `isometric_iff_card_eq_and_arf_eq` and
-`exists_lagrangian_iff_gauss_pos`.
+### Formalization choices
+
+* **Orthogonal splitting `Γ = U ⊥ R`.** This is stated in coordinates. The Gram matrix lives on
+  `Fin (n + m)` and is block diagonal (`IsBlockDiag n m n m`). The first `n` coordinates span `U`,
+  the last `m` span `R`. "Both pieces S-invariant" means every `S a` is block diagonal too. Any
+  S-invariant orthogonal splitting with a unimodular `U` can be brought to this form by a change
+  of basis, but that change of basis is **not** formalized. The transport statement
+  (`CutTransport`) therefore asks for the transported vertex directly in block form.
+* **Restriction to a subgroup** (`restrictSub`, `restrictSubFixed`, `restrictSub_typeZero`). An
+  injective `F₂`-linear map `ι : F₂^{r₀} → F₂^r` gives a `LiftedAction` of rank `r₀`. The phases are
+  renormalized from `ZMod (2^{r+1})` to `ZMod (2^{r₀+1})`. This is needed because the phase ring in
+  `LiftedAction` depends on `r`. Type zero is preserved exactly.
+* **Restriction to `R`** (`blockR`, `blockR_typeZero`). If the action is trivial on `U` (identity
+  isometry and zero phases there), it restricts to `R` with Gram matrix `gramR`. Then
+  `det G = det G_U · det G_R` (`det_block`) gives `det G_R = 1` once `det G_U = 1`. Fixed-lattice
+  data on `R` always exist (`exists_fixed_basis`, `exists_bit`, `exists_fixedData`: saturated
+  bases from the structure theorem for submodules of `ℤ^c` (`Submodule.basisOfPid`), and bits from the square law). Type zero transfers because
+  the fixed lattices split as `U ⊕ (fixed part of R)` and the `U`-part contributes `n` to both
+  `c` and `d_a`, plus `0` to the shifted norm.
+
+### (P) Peeling: proved
+
+`peel_block` says: if `Γ = U ⊥ R` (block form), every `S a` preserves both pieces, all nonzero
+elements have type zero, `0 < m`, `8 ∣ m` and **L holds at charge `m`**, then the subgroup `A_U`
+of elements acting trivially on `U` (isometry and phases) satisfies `8 · dim A_U ≤ 5 m`.
+
+`peel_block_violation` gives the exact inequality. Write `r_U := r − dim A_U`. This is the
+**full** image rank on `U`: the image of `a ↦ (S_a|_U, phases on U)` has size `2^{r_U}`. Then
+
+  `8 r ≤ 5 m + 8 r_U`, and if `8 r > 5 (n + m)`, then `8 r_U > 5 n`.
+
+So the slack is `s = r − 5c/8`, and the image rank on `U` is at least `5n/8 + s` (strictly more
+than `5n/8`). L at the smaller charge `m < c` is supplied by strong induction
+(`IsMinimalLCounterexample`). Here `r ≤ r_U + r_R` is the equality `r = r_U + dim A_U`, and
+`dim A_U ≤ 5m/8` is L for the restricted action on `R`. The hypotheses "U even unimodular" and
+`8 ∣ n` are not needed for this inequality; they only enter through `8 ∣ m = c − n`.
+
+`cut_image_rank_of_transport` applies this at a minimal counterexample to any transported
+vertex.
+
+### (T) Toral transport: partly proved, reduced to a precise statement
+
+Proved (`B905L_R8_Transport.lean`), with `M = {x : Gx mod 2 ∈ τ(K)}` (`InM`) and `D = Dlat`:
+
+* `M_pair_even`: `(x, y) ∈ 2ℤ` for `x ∈ M`, `y ∈ D`. (This is the half of `D = M^⊥/2` that is
+  needed.)
+* `S_sub_mem_D`: `S_a x − x ∈ D` for every `x ∈ ℤ^c`.
+* `S_two_mem_D`: `S_a v − v ∈ 2D` for `v ∈ M`. So the isometry image acts trivially on `½M / D`.
+  The proof uses the mixed quadratic identity and polarization of the cocycle.
+* `overlattice_invariant`: **every** additive group `J` with `D ⊆ J ⊆ ½M` is invariant under all
+  `S_a`. Since K11 shows `½M = D^*`, this means every overlattice of `D` (in particular every even
+  unimodular one) is S-invariant. The invariance hypothesis in (T) is therefore automatic. The
+  identity `½M = D^*` is not formalized; `J ⊆ ½M` is taken as the hypothesis instead.
+
+**Not proved:** the existence of a `LiftedAction` + `FixedData` of the same rank on the overlattice
+with all nonzero elements of type zero. This is the "dual toral group" construction: new phases
+from the characters of `D^*/D`. It is stated, in exactly the form the route needs, as
+`CutTransport` (same rank `r`, block form, type zero, and isometric image on `U` equal in size
+to the image of `a ↦ S_a e` on the cut `e`). `CutTransportTor` is `CutTransport` plus the toral
+bound `2 (dim A_U^iso − dim A_U) ≤ n`.
+
+### Flag: K12's "b_U ≥ n/8 + s" needs an extra toral bound, which is not automatic
+
+`ProjectedCutClaim` counts the **isometric** image on the cut (`|{S_a e}|`). Peeling controls
+the **full** image rank `r_U` (isometries and phases). These differ by the toral part
+`dim A_U^iso − dim A_U` (`card_isoImage`: `|iso image| · 2^{dim A_U^iso} = 2^r`). K12's step
+from `r_U ≥ 5n/8 + s` to the projected-cut inequality implicitly uses
+`toral part ≤ n/2`. With that bound, `projectedCutClaim_of_transportTor` proves
+`ProjectedCutClaim` from `CutTransportTor`.
+
+`toral_image_on_summand_can_exceed_half` (`B905L_R8_Example.lean`) shows this bound **does not
+follow from the hypotheses of L**. On `E₈ ⊥ E₈` (`c = 16`), take the diagonal toral action of
+`F₂^8`: `S_a = I`, with phase vector `(a, a)`. All nonzero elements have type zero, `A_U = 0`, and
+`A_U^iso = F₂^8`. So the toral part on the first `E₈` is `8 > 8/2`. This is not a
+counterexample to L (`8·8 ≤ 5·16`), but it shows that the toral bound must come from the
+transport construction itself (for example, from the dual toral group having rank `≤ n/2` on
+`U`). It cannot be derived from type zero. This is the gap in the K12 text.
+
+### Assembly
+
+* `projectedCutClaim_of_transportTor`: `CutTransportTor` for every eligible cut at a minimal
+  counterexample implies `ProjectedCutClaim`.
+* `no_proper_char_rank_div_eight`: from `ProjectedCutClaim` and `AllCharProjEven` at a minimal
+  counterexample, no character projector `e_χ = 2^{-r} ∑ χ(a) S_a` (`eChar`, proved idempotent,
+  self-adjoint and commuting with all `S_a`) has rank `n` with `0 < n < c` and `8 ∣ n`. Its
+  isometric image has at most 2 elements, so the projected cut would give `n + 8r ≤ 5c + 8`.
+* `LHoldsAt_of_route` / `lattice_core_L_of_route`: Statement L (in exactly the form of
+  `lattice_core_L`) holds for all `c`, given three hypotheses at every charge-minimal, rank-maximal
+  counterexample:
+  - **(A)** `CutTransportTor` for every eligible projected cut;
+  - **(B)** `AllCharProjEven`;
+  - **(C)** the "rank-four case" is impossible: no minimal counterexample has all character
+    projections even and no proper character of rank divisible by 8.
+
+### What remains (`lattice_core_L` is still open)
+
+`lattice_core_L` (in `B905L.lean`) is still the only `sorry` in the project. No counterexample is
+claimed. Using `peel_block_violation` (proved), the remaining input is the single statement:
+
+> **(R)** For every charge-minimal, rank-maximal counterexample `(Γ, L, F)`:
+> (A) every eligible projected cut `e` admits a transported vertex as in `CutTransportTor`,
+> **and** (B) all character projections of `D` are even, **and** (C) such a counterexample cannot
+> have all character projections even with no proper character of rank divisible by 8.
+
+The hypothesis list of `lattice_core_L_of_route` is exactly (R). Taken separately:
+(A) is the dual-toral-group construction **plus** a toral bound that type zero alone does not
+give (see the example above). (B) is K12's "forced evenness", which is the opposite of
+`ProjectionFailureClaim`. (C) needs K11's all-charge theorem for `E₈^{c/8}` and the uniqueness of
+`E₈`. None of the three is proved here.
+
+### Verification of this round
+
+As in earlier rounds, only Lean `4.28.0` with the pinned Mathlib commit `8f9d9cf` was available.
+The nine version-dependent errors in the protected part of `B905L.lean` were stubbed in a private
+copy only, and the axiom checks above show that no new result depends on those stubs. The new
+files compile there with no errors.
+
+## Round 9: persistence restored, and part (C) of (R) — the rank-four case
+
+### Persistence
+
+All five Round 8 files (`B905L_R8.lean`, `B905L_R8_Peel.lean`, `B905L_R8_Transport.lean`,
+`B905L_R8_Assembly.lean`, `B905L_R8_Example.lean`) are in the project and listed in
+`lakefile.toml`, together with the new `B905L_R9.lean`. They were recompiled in this round
+(see "Verification" below); nothing had to be re-proved. Their full source, and that of
+`B905L_R9.lean`, is in `B905L_R8_SOURCE.md` (the project summary file is regenerated
+automatically at the end of each run, which is why source pasted into it does not survive).
+
+### Flag: there is no "Statement L for `E₈^t`" theorem
+
+The request refers to "K11's all-charge `E₈^{c/8}` theorem (lattice_core_L for E8^t is proved in
+`B905L.lean`)". **No such theorem exists**, neither in `B905L.lean` (nor `B905L_R56.lean`,
+`B905L_Milgram.lean`, the Round 8 files), nor in `K11_REPORT.tex`:
+* the theorems of `B905L.lean` about `E₈` are `E8_det`, `E8_symm`, `E8_even`, `E8_posDef`,
+  `toralE8_typeZero`, `toral_bound_attained` (one rank-5 action on `E₈`);
+* the closest general results are `lattice_core_L_of_maximal_toral` (`dim K = c/2`),
+  `lattice_core_L_of_image_le` (`dim B ≤ c/8 + 1`), `lattice_core_L_of_small_image`, the glue
+  results, and `lattice_core_L_of_halfProj`; none of them covers arbitrary actions on `E₈^t`;
+* `K11_REPORT.tex` proves the maximal-toral theorem (whose equality case is `E₈^{c/8}`) and
+  reports **computer searches** of specific families on `E₈` (the root-sign family, maximum rank
+  five) and of specific actions on `E₈^2`, `E₈^3`, Niemeier lattices; it contains no
+  theorem asserting L for every action on `E₈^t`.
+
+So the phrase "K11's all-charge theorem for `E₈^{c/8}`" in `K12_minimal_counterexample.tex`
+(proof of "projection failure") has no source to point to. Statement L for every action on
+`E₈^t` is itself a special case of L that is open here. It is stated as the hypothesis
+`LHoldsOnBlocks8` below, for **any** block lattice of rank-8 blocks, so uniqueness of `E₈` is
+not needed. (For a `GramData` that is block diagonal with `8 × 8` blocks, each block is even,
+positive definite and integral, and the block determinants are positive integers with product
+`1`, so each block is even unimodular of rank 8; this remark is not needed by any proof.)
+
+### What is proved (`B905L_R9.lean`, namespace `B905.LatticeL.R9`)
+
+| Result | Lean name | Status |
+|---|---|---|
+| Rank equals trace for a rational idempotent; full-rank idempotent is `1` | `rank_eq_trace_of_idem`, `eq_one_of_rank_eq` | proved |
+| Character projectors are pairwise orthogonal and sum to `1` | `eChar_mul_eChar_of_ne`, `sum_eChar` | proved |
+| At a minimal counterexample the isometric image has more than 4 elements | `four_lt_card_image` | proved |
+| K12 step 2: no character projector of positive rank divisible by 8 (with `ProjectedCutClaim`, `AllCharProjEven`) | `char_rank_not_pos_dvd_eight` | proved |
+| K12 step 3: for `l ≠ m`, `e_l + e_m` cannot have rank `≥ 16` divisible by 8 | `pair_rank_not_ge_sixteen_dvd_eight` | proved |
+| K12 steps 2–3 combined: `CharRankMod8` ⇒ every character has rank `0` or `4` | `allCharRankFour_of_mod8` | proved |
+| Refined route: L from (A), (B), (Mod8), (C₄) | `lattice_core_L_of_route_four` | proved |
+| (C₄) from L on rank-8 block lattices plus transport | `rankFour_false_of_blockTransport` | proved |
+| Fully assembled route: L from (A), (B), (Mod8), (T₄), (E8) | `lattice_core_L_of_route_blocks` | proved |
+
+New definitions: `CharRankMod8 L` (every `rank e_χ` is `0` or `4` mod 8), `AllCharRankFour L`
+(every `rank e_χ ∈ {0, 4}`), `IsBlockGram8 G` (block diagonal with `8 × 8` blocks),
+`LHoldsOnBlocks8 t` (Statement L for all `GramData (8t)` with `IsBlockGram8`),
+`RankFourBlockTransport c r` (some anomaly-free action of the same rank `r` lives on a block
+lattice of rank-8 blocks of rank `c`).
+
+Formalization choices:
+* the whole-space case (`rank e_χ = c`, or `rank (e_l + e_m) = c`) is handled with
+  `minimal_counterexample_structure`: `e = 1` forces the image of `S` to have at most 2 (resp. 4)
+  elements, while a minimal counterexample has more than `2^(c/8+1) ≥ 4`;
+* the projected cut is used through `ProjectedCutClaim`, which Round 8 derives from (A)
+  (`projectedCutClaim_of_transportTor`);
+* step 3 uses `n + 8r ≤ 5c + 16` with `8r ≥ 5c + 8` (since `8 ∣ c`), giving `n ≤ 8`.
+
+### What remains
+
+Part (C) is now reduced to:
+* **(Mod8)** K12's Milgram step: at a minimal counterexample with all character projections
+  even, every `rank e_χ` is `0` or `4` mod 8. Milgram's formula is proved
+  (`B905.Milgram.milgram_sign`, `four_dvd_rank_of_posDef`), but applying it needs `e_χ D` as a
+  `DualPair` (a 2-elementary even lattice with integral dual norms), i.e. `D^* = M/2` and the
+  discriminant of `e_χ D`; that bridge is not formalized.
+* **(C₄)** the rank-four case. It follows (`rankFour_false_of_blockTransport`) from
+  **(T₄)** `RankFourBlockTransport` (pair the rank-4 pieces with
+  `exists_evenUnimodular_osumPair_of_rank_four_mod_eight`, then transport the action, the same
+  construction that (A) needs) and **(E8)** `∀ t, LHoldsOnBlocks8 t`, which is not proved
+  anywhere (see the flag above).
+
+`lattice_core_L` is still the only `sorry` in the project; no counterexample is claimed.
+
+### Verification of this round
+
+Only Lean `4.28.0` with the pinned Mathlib commit `8f9d9cf` was available. As before, the nine
+version-dependent proof errors in the protected part of `B905L.lean` were repaired in a private
+copy only (proof-level edits, no statement changed); your `B905L.lean` is untouched. In that
+setting `B905L_R56`, `B905L_Milgram`, the five Round 8 files and `B905L_R9` compile with no
+errors, and `#print axioms` on every Round 8 and Round 9 result listed above shows only
+`propext`, `Classical.choice`, `Quot.sound`. The new files have not been compiled on Lean 4.35.
+
+## Local v4.35 verification of Rounds 8–9 (2026-10-19)
+
+The six files B905L_R8, _R8_Peel, _R8_Transport, _R8_Assembly, _R8_Example and _R9 build as
+modules on Lean v4.35.0-rc3. Port changes are proof-only:
+- the `AddCommGroup (ZMod 2)` instance line used in the earlier port;
+- removal of two no-op `simp only` steps in `card_isoImage`.
+
+These depend only on `propext`, `Classical.choice` and `Quot.sound`:
+- Round 8: `peel_block`, `peel_block_violation`, `cut_image_rank_of_transport`,
+  `overlattice_invariant`, `projectedCutClaim_of_transportTor`, `no_proper_char_rank_div_eight`,
+  `lattice_core_L_of_route`, `toral_image_on_summand_can_exceed_half`.
+- Round 9: `char_rank_not_pos_dvd_eight`, `pair_rank_not_ge_sixteen_dvd_eight`,
+  `allCharRankFour_of_mod8`, `lattice_core_L_of_route_four`, `rankFour_false_of_blockTransport`,
+  `lattice_core_L_of_route_blocks`.
+
+`lattice_core_L` remains the only `sorry`.

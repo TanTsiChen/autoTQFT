@@ -12,4 +12,4 @@ roots = ["B905"]
 
 [[lean_lib]]
 name = "B905L"
-roots = ["B905L", "B905L_R56", "B905L_Milgram"]
+roots = ["B905L", "B905L_R56", "B905L_Milgram", "B905L_R8", "B905L_R8_Peel", "B905L_R8_Transport", "B905L_R8_Assembly", "B905L_R8_Example", "B905L_R9"]

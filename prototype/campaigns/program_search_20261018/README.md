@@ -220,9 +220,14 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     singular subspaces, Lagrangians via Gauss sums), 2-elementary discriminant/overlattice theory,
     Milgram's formula for positive-definite 2-elementary even lattices (Gauss sum positive iff
     8 | rank, via the theta functional equation), the lattice step of the projected cut, and
-    `gap_bound_iff` (L at an instance is equivalent to K11's bound b ≤ c/8 + δ). Still missing for
-    the projected cut: K11's lattice-level transport and strict-slack peeling. `lattice_core_L`
-    remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    `gap_bound_iff` (L at an instance is equivalent to K11's bound b ≤ c/8 + δ). Rounds 8–9 prove
+    block peeling (8r ≤ 5m + 8r_U when L holds at the smaller charge), overlattice invariance, and
+    the reduction `lattice_core_L_of_route_blocks`: at a minimal counterexample, L follows from
+    (A) dual-toral transport across projected cuts, (B) evenness of all character projections,
+    (Mod8) character ranks 0 or 4 mod 8, a rank-four block transport, and `LHoldsOnBlocks8`
+    (L for block-diagonal Gram matrices with 8×8 blocks, itself open in Lean; K11's E8^t result
+    is a paper/computer proof). An explicit E8 ⊥ E8 toral action shows K12's toral-image step needs
+    the transport construction. `lattice_core_L` remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

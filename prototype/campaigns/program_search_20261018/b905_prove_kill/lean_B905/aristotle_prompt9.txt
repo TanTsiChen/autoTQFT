@@ -1,0 +1,13 @@
+Thank you. Rounds 5–7, including B905L_R56.lean and B905L_Milgram.lean, are verified on Lean v4.35. For future work, note that Mathlib v4.35 needs `attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent`; that is our concern, not yours.
+
+Keep writing new work into NEW files (e.g. B905L_R8.lean importing B905L_Milgram) and paste their full source at the end of ARISTOTLE_SUMMARY.md, as last time.
+
+Next target: the two missing inputs of ProjectedCutClaim, then lattice_core_L. Formulate them at the LATTICE level (GramData / LiftedAction / FixedData) and prove them. You have the freedom to choose the precise formulations that make K12's argument go through.
+
+(T) Toral transport. Let M = {x : G x mod 2 ∈ τ(K)} and D = {x : (x, M) ⊆ 2ℤ}. Every even unimodular overlattice Γ' of D that is invariant under all S_a carries a LiftedAction + FixedData with the same r, the same isometry image, and all nonzero elements still of type zero. That is, the action and its phases transport, with the toral kernel replaced by the dual toral group. If the full statement is too hard, prove the version needed by K12: Γ' = U ⊥ R built from a projected cut.
+
+(P) Peeling. If Γ = U ⊥ R orthogonally, with both pieces S-invariant and U even unimodular of rank n, 8 ∣ n, 0 < n < c, and the action violates L (8r > 5c), then the restriction to R violates L at charge c − n, unless the image rank on U is at least n/8 + s for the appropriate slack s. Work out the exact inequality that makes this true. It is a counting argument: r ≤ r_U + r_R, with r_U ≤ 5n/8 by... (decide what is available: L at smaller charge by strong induction is allowed, since you are proving L by induction on c).
+
+Then assemble: ProjectedCutClaim ⇒ ProjectionFailureClaim ⇒ minimal counterexamples fail projected evenness. Combine with gap_bound_iff and minimal_counterexample_structure and try to close lattice_core_L. If it does not close, state precisely the single remaining combinatorial statement.
+
+Rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound.

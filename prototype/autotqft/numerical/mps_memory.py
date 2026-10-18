@@ -19,7 +19,7 @@ from functools import lru_cache
 import numpy as np
 
 from autotqft.numerical import mps
-from autotqft.numerical.basis import charge_parity_weights
+from autotqft.numerical.basis import charge_parity_weights, _factor_indices
 from autotqft.numerical.precision import require_double_dtype
 
 
@@ -685,6 +685,7 @@ def solve_requirements(model, initial, *, options, orthogonal_to=(), runtime_byt
 
 def _swap(layout, order, trunc_params):
     """Propagate the actual adjacent-swap sequence's charge/rank bounds."""
+    order = _factor_indices(order)
     d, b = list(layout['dimensions']), list(layout['bonds'])
     length, mod = len(d), layout['mod']
     if sorted(order) != list(range(length)):
@@ -783,11 +784,8 @@ def entropy_requirements(state, basis, *, region, method, trunc_params=None, run
     d, b = layout['dimensions'], layout['bonds']
     if tuple(d) != basis.dimensions:
         raise ValueError('Match MPS and physical basis dimensions.')
-    region = sorted(region)
-    if not region or len(region) == len(d) or len(set(region)) != len(region) or any(i < 0 or i >= len(d) for i in region):
-        raise ValueError('Select a nonempty proper physical region.')
+    region, complement = [list(part) for part in basis.partition(region)]
     if method == 'swap':
-        complement = [i for i in range(len(d)) if i not in region]
         swaps = sum(site-i for i,site in enumerate(region))
         if (len(region)*len(complement)-swaps < swaps and
                 charge_parity_weights(layout['charge_tables'], layout['mod'], basis.parities) is not None):
@@ -874,7 +872,7 @@ def mes_requirements(states, *, region, trunc_params=None, runtime_bytes=320*2**
            r['mod'] != first['mod'] or r['blocks'][-1] != first['blocks'][-1] for r in layouts):
         raise ValueError('Estimate native candidates in matching physical coordinates and charge sector.')
     length, q = len(first['dimensions']), len(layouts)
-    region = sorted(region)
+    region = sorted(_factor_indices(region))
     order = region+[i for i in range(length) if i not in region]
     if not region or len(region) == length:
         raise ValueError('Select a nonempty proper cut.')

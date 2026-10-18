@@ -15,7 +15,7 @@ from scipy import linalg
 
 from autotqft.numerical.basis import ProductBasis
 from autotqft.numerical.precision import double_array
-from autotqft.numerical.basis import reorder_factors, reordered_indices
+from autotqft.numerical.basis import reorder_factors, reordered_indices, _factor_indices
 from autotqft.numerical.schmidt import schmidt_data, schmidt_block_data, coefficient_blocks
 from autotqft.numerical import product_indices
 
@@ -111,9 +111,8 @@ def permute(states, basis, order, *, indices=None):
     support; no ambient Hilbert-space array is constructed in that case.
     """
     states, indices = _columns(states, basis, indices)
-    order = tuple(order)
-    if (any(type(i) is not int for i in order) or
-            sorted(order) != list(range(len(basis.factors))) or
+    order = _factor_indices(order)
+    if (sorted(order) != list(range(len(basis.factors))) or
             any(basis.states[j] != basis.states[i] or basis.parities[j] != basis.parities[i]
                 for j, i in enumerate(order))):
         raise ValueError('Use a complete physical permutation preserving local labels and grading.')

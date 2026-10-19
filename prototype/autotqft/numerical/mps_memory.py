@@ -868,9 +868,11 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
     is a different operation and is not covered by this estimate.
 
     Charge-homogeneous insertions can shift the partial contraction's charge.
-    Count those actual shifts, including the intermediate physical leg. Centering
-    can add at most two neutral MPO channels; bound them without constructing
-    another MPO. Complete stage peaks are maximized, not accumulated. The
+    Count those actual shifts, including the intermediate physical leg. Local
+    products can promote contractions to complex even for a real MPS and MPO;
+    their workspace uses the insertion dtypes, while exterior caches keep the
+    MPS/MPO dtype. Centering can add at most two neutral MPO channels; bound them
+    without constructing another MPO. Complete stage peaks are maximized, not accumulated. The
     existing runtime/allocator allowances remain explicit estimates, not bounds
     on OS RSS, admission decisions, or evidence that the state is accurate.
     """
@@ -883,7 +885,8 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
     require_double_dtype(mpo.dtype, 'Hamiltonian MPO estimate')
     mod, blocks, bonds = layout['mod'], layout['blocks'], layout['bonds']
     zero = (0,)*len(mod)
-    item = np.result_type(layout['dtype'], mpo.dtype).itemsize
+    base_dtype = np.result_type(layout['dtype'], mpo.dtype)
+    dtype, item = base_dtype, base_dtype.itemsize
     kernels = []
     for cut in range(length+1):
         w = mpo.get_W(min(cut, length-1))
@@ -937,21 +940,26 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
         if not indices:
             continue
         factors = {i:mpo.sites[i].get_op(name) for name,i in term}
+        product_dtype = np.result_type(base_dtype, *(op.dtype for op in factors.values()))
+        dtype = np.result_type(dtype, product_dtype)
+        # Bound each product's temporaries and native packing/casting in its
+        # working dtype. Scalar coefficients are applied after contraction.
+        scale = product_dtype.itemsize//item
         first,last = indices[0],indices[-1]
         last_lp,first_rp = max(last_lp,first),min(first_rp,last+1)
         shift = zero
         for i in range(first,last+1):
-            before = environment(i,shift)
-            a,b = middle(i,i,shift),middle(i,i+1,shift)
-            work = max(work,2*before+2*site_bytes[i]+a,2*a+centered[i]+b)
+            before = scale*environment(i,shift)
+            a,b = scale*middle(i,i,shift),scale*middle(i,i+1,shift)
+            work = max(work,2*before+2*scale*site_bytes[i]+a,2*a+scale*centered[i]+b)
             if i in factors:
                 operator = factors[i]
                 shift = _add(shift,tuple(map(int,operator.qtotal)),mod)
-                after = middle(i,i+1,shift)
+                after = scale*middle(i,i+1,shift)
                 work = max(work,2*b+operator.size*np.dtype(operator.dtype).itemsize+after)
                 b = after
-            out = environment(i+1,shift)
-            work = max(work,2*b+2*site_bytes[i]+out)
+            out = scale*environment(i+1,shift)
+            work = max(work,2*b+2*scale*site_bytes[i]+out)
             supports += 1
         # Retain the insertion while obtaining an uncached right environment;
         # subsequent Schmidt scaling / inner-product packing are separate.
@@ -967,7 +975,7 @@ def local_variance_requirements(state, mpo, terms, *, runtime_bytes=320*2**20):
         stage_resident_bytes={'local_products':sum(centered)+cache},
         method='native_environment_local_products',environment_bytes=cache,
         centered_mpo_bytes=sum(centered),contracted_sites=supports,
-        dtype=np.result_type(layout['dtype'],mpo.dtype).name)
+        dtype=dtype.name)
 
 
 def mes_requirements(states, *, region, trunc_params=None, runtime_bytes=320*2**20):

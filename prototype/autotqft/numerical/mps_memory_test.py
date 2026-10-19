@@ -1,5 +1,6 @@
 """Native allocation controls for selected-operation estimates; no resource gates."""
 from pathlib import Path
+import gc
 import json
 import tempfile
 import tracemalloc
@@ -24,7 +25,90 @@ def payload(value):
     return value.size*np.dtype(value.dtype).itemsize
 
 
+def phase_products(mpo, terms):
+    """The same H with a complex first factor and compensating coefficient."""
+    from tenpy.networks.terms import TermList
+    products, coefficients = [], []
+    for term, coefficient in terms:
+        changed = list(term)
+        name, i = changed[0]
+        alternate = 'phase_' + name
+        if alternate not in mpo.sites[i].opnames:
+            mpo.sites[i].add_op(alternate, 1j*mpo.sites[i].get_op(name), hc=False)
+        changed[0] = (alternate, i)
+        products.append(changed)
+        coefficients.append(-1j*coefficient)
+    return TermList(products, coefficients)
+
+
 class Requirements(unittest.TestCase):
+    def test_real_variance_with_complex_insertions_matches_matrix_and_live_allocations(self):
+        from tenpy.networks.site import SpinHalfSite
+        from tenpy.networks.terms import TermList
+        from tenpy.networks.mpo import MPOGraph
+        from autotqft.numerical import mps_moments
+        for length, cap in ((6, 8), (18, 64)):
+            with self.subTest(length=length, cap=cap):
+                rng = np.random.default_rng(12018)
+                sites = [SpinHalfSite(conserve=None) for _ in range(length)]
+                products, coefficients = [], []
+                for _ in range(2*length):
+                    locations = [0, *sorted(rng.choice(range(1, length-1), 2, replace=False)), length-1]
+                    products.append([(rng.choice(['Sigmax', 'Sigmaz']), int(i)) for i in locations])
+                    coefficients.append(float(rng.normal()))
+                terms = TermList(products, coefficients)
+                mpo = MPOGraph.from_term_list(terms, sites, 'finite', unit_cell_width=1).build_MPO()
+                phased = phase_products(mpo, terms)
+                bonds = [min(cap, 2**i, 2**(length-i)) for i in range(length+1)]
+                state = MPS.from_Bflat(sites, [rng.normal(size=(2, bonds[i], bonds[i+1]))
+                    for i in range(length)], bc='finite', unit_cell_width=1)
+                state.norm = 1.
+                self.assertEqual(np.dtype(state.dtype), np.float64)
+                self.assertEqual(np.dtype(mpo.dtype), np.float64)
+                ordinary = r.local_variance_requirements(state, mpo, terms, runtime_bytes=0)
+                with (patch.object(npc, 'tensordot', side_effect=AssertionError('planning contraction')),
+                      patch.object(MPS, 'canonical_form', side_effect=AssertionError('planning preparation'))):
+                    planned = r.local_variance_requirements(state, mpo, phased, runtime_bytes=0)
+                self.assertEqual(planned['dtype'], 'complex128')
+                for key in ('resident_bytes', 'environment_bytes', 'centered_mpo_bytes', 'contracted_sites'):
+                    self.assertEqual(planned[key], ordinary[key])
+                for stage in ('energy', 'center_mpo'):
+                    self.assertEqual(planned['stage_workspace_bytes'][stage], ordinary['stage_workspace_bytes'][stage])
+                self.assertGreater(planned['stage_workspace_bytes']['local_products'],
+                                   ordinary['stage_workspace_bytes']['local_products'])
+                # A complex scalar coefficient alone is applied after contraction.
+                complex_coefficients = TermList(terms.terms, np.asarray(terms.strength, np.complex128))
+                self.assertEqual(r.local_variance_requirements(state, mpo, complex_coefficients,
+                                 runtime_bytes=0), ordinary)
+                expected = mps_moments.variance(state, mpo, terms)
+                gc.collect()
+                tracemalloc.start()
+                try:
+                    measured = mps_moments.variance(state, mpo, phased)
+                    peak = tracemalloc.get_traced_memory()[1]
+                finally:
+                    tracemalloc.stop()
+                self.assertLess(abs(measured['variance']-expected['variance']), 1e-10)
+                if length == 18:
+                    # Significant native arrays; no process allowance masks a
+                    # dtype omission. Existing inputs predate this trace.
+                    self.assertLessEqual(peak+planned['resident_bytes'], planned['estimated_peak_bytes'])
+                else:
+                    matrices = []
+                    for selected in (terms, phased):
+                        full = np.zeros((2**length, 2**length), np.complex128)
+                        for term, coefficient in selected:
+                            factors = {i: sites[i].get_op(name).to_ndarray() for name, i in term}
+                            product = np.array([[1.]])
+                            for i in range(length):
+                                product = np.kron(product, factors.get(i, np.eye(2)))
+                            full += coefficient*product
+                        matrices.append(full)
+                    np.testing.assert_allclose(matrices[0], matrices[1], atol=1e-13, rtol=0)
+                    ray = state.get_theta(0, length).to_ndarray().reshape(-1)
+                    residual = matrices[0]@ray-np.vdot(ray, matrices[0]@ray).real*ray
+                    self.assertLess(abs(measured['variance']-np.vdot(residual, residual)), 1e-11)
+
     def test_local_variance_charge_shifts_and_native_live_allocations(self):
         from autotqft.lattice import interpret
         from autotqft.numerical import hamiltonian, mps_moments
@@ -92,6 +176,7 @@ class Requirements(unittest.TestCase):
         state = dicke(14,7)
         model,terms = hamiltonian.mpo(interpret(chain('hardcore_boson',14)),
                                       charges=[[0,1]]*14,return_terms=True)
+        terms = phase_products(model.H_MPO, terms)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)/'state.h5'
             mps.save(path,state,basis_for([2]*14,[(1,-1)]*14))
@@ -100,13 +185,19 @@ class Requirements(unittest.TestCase):
                 if '/tensors/' in dataset.name and '/data/' in dataset.name:
                     raise AssertionError('amplitude read')
                 return read(dataset,key)
-            with patch.object(h5py.Dataset,'__getitem__',metadata):
+            with (patch.object(h5py.Dataset,'__getitem__',metadata),
+                  patch.object(npc,'tensordot',side_effect=AssertionError('planning contraction')),
+                  patch.object(MPS,'canonical_form',side_effect=AssertionError('planning preparation'))):
                 stored = r.local_variance_requirements(path,model.H_MPO,terms)
             resident = r.local_variance_requirements(state,model.H_MPO,terms)
             for key in ('environment_bytes','centered_mpo_bytes','contracted_sites','dtype'):
                 self.assertEqual(stored[key],resident[key])
             self.assertGreater(stored['stage_workspace_bytes']['load_preparation'],0)
             self.assertNotIn('load_preparation',resident['stage_workspace_bytes'])
+            self.assertEqual(stored['dtype'], 'complex128')
+        from autotqft.numerical import mps_moments
+        measured = mps_moments.variance(state,model.H_MPO,terms)
+        self.assertLess(abs(measured['variance']-model.H_MPO.variance(state)), 1e-10)
 
     def test_incomplete_solve_query_names_settings_before_loading_states(self):
         # A real retained-state study omitted max_sweeps during planning.

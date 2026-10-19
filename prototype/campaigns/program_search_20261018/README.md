@@ -240,6 +240,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     equivalences, the 240 roots, a classification of involutive isometries of E8, and a
     weight-one trace bound trc(a) ≤ −4 for every nonzero type-zero element, so
     0 ≤ 248 − 4(2^r − 1) gives r ≤ 5. The trace argument does not extend to E8^t with t ≥ 2.
+    Round 14 proves L on E8^t when every block projection is anomaly-free (and for t = 2 when one
+    is), additivity of the anomaly over blocks, and the swap reduction r ≤ r₁ + 1; t = 2 is
+    reduced to the E8 2-rank bound r ≤ 9 plus the doubly-anomalous block-preserving case.
     `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at

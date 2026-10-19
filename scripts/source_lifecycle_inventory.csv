@@ -634,6 +634,10 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R13_
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R13_Roots.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R13_Trace.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R13_Transport.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R14_Additive.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R14_Local.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R14_Product.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R14_Swap.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R56.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8_Assembly.lean,claim-scoped

@@ -1634,15 +1634,94 @@ Names that may need port edits on Lean 4.35:
 The kernel checks (`decide +kernel`) reduce plain `List`/`ℤ`/`ℕ` computations, plus a few
 `8 × 8` matrix identities.
 
-## Local v4.35 verification of Round 13 (2026-10-19)
+## Round 14: block lattices `E8^t` — block-preserving reductions, and `t = 2` reduced to two lemmas
 
-The eight B905L_R13_* files build on Lean v4.35.0-rc3. Port edits are proof-only:
-- the `AddCommGroup (ZMod 2)` instance line;
-- `Matrix.smul_apply`;
-- `decide` for `∀ u : ZMod 2, -u = u`;
-- `try` before `simp only` steps that no longer make progress.
+New files (all listed in `lakefile.toml`; full source in `B905L_R14_SOURCE.md`):
+`B905L_R14_Local.lean`, `B905L_R14_Product.lean`, `B905L_R14_Swap.lean`, `B905L_R14_Additive.lean`.
+No existing statement or definition was changed, and `B905L.lean` is not touched.
+`#print axioms` for every theorem below shows only `propext`, `Classical.choice`, `Quot.sound`.
 
-These depend only on `propext`, `Classical.choice` and `Quot.sound`: `LHoldsAt_eight` (Statement L
-at c = 8, unconditionally), `rank_le_five_E8`, `rank_le_five_of_gramData8`, `LHoldsFor_E8`,
-`LHoldsOnBlocks8_one`, `LHoldsAt_eight_iff_E8`, `LHoldsFor_transport`, `transFixed_typeZero_iff`,
-`classify_invol` and `trc_le_of_typeZero`. `lattice_core_L` (general c) remains the only `sorry`.
+### New definitions
+* `blockOf M κ`, `embV κ y`: restriction of a matrix to a coordinate block `κ : Fin k → Fin c`,
+  and extension of a vector by zero.
+* `LocalTypeZero L a κ`: the block projection of `a` to the coordinate block `κ` is anomaly-free.
+  That is, the congruence of Statement L holds for the restricted matrix `blockOf (S_a) κ` with
+  the Gram block `blockOf G κ`, using the phases of `L` restricted to vectors supported on `κ`.
+* `IsSwap2 S` (for `c = 16`): `S` maps block 1 onto block 2 and block 2 onto block 1.
+* `E8RankBound`: every lifted action on a rank-8 `GramData` has `r ≤ 9`. This is a hypothesis
+  that is **not proved**; mathematically it is the statement that an elementary abelian
+  2-subgroup of `E8(ℂ)` has rank at most 9.
+
+### Proved theorems
+* `rank_le_of_locallyTypeZero` / `LHoldsOnBlocks8_of_locallyTypeZero`. Suppose the Gram matrix
+  is block-diagonal with `t` rank-8 blocks, every `S_a` preserves each block, and every block
+  projection of every `a` is anomaly-free. Then `r ≤ 5t`, i.e. `8r ≤ 5c`. No global type-zero
+  hypothesis is needed. The proof is by induction on `t`: peel off the last block, use
+  `LHoldsAt_eight` on the projection, and restrict to the kernel of the projection.
+* `rank_le_of_locallyTypeZero_butLast`. Same conclusion `r ≤ 5(t+1)` if the action is
+  globally type zero (the hypothesis of Statement L) and locally type zero on every block except
+  the last.
+* `LHoldsOnBlocks8_two_of_firstBlock`. The case `t = 2`, block-preserving, assuming one block
+  projection is anomaly-free.
+* `typeZero_iff_blocks` (additivity of the anomaly). For a block-diagonal Gram matrix
+  `G = G_U ⊕ G_R` and a block-diagonal `S_a`, assemble a fixed-lattice basis from per-block
+  bases. Then `TypeZero` holds iff the **sum** of the two local quantities
+  `(n − d_U + 2 b_Uᵀ H_U⁻¹ b_U) + (m − d_R + 2 b_Rᵀ H_R⁻¹ b_R)` lies in `8ℤ`. Supporting lemmas:
+  * `basis_congr_of_typeZero` (converse of `typeZero_of_basis`): type zero gives the
+    congruence for *any* saturated fixed basis;
+  * `phase_of_bits`;
+  * `blockMat_fixed_basis`;
+  * `shiftNorm_blockMat`.
+* `block_dichotomy` (`t = 2`). Every isometry of a block lattice with two rank-8 blocks either
+  preserves both blocks or swaps them.
+* `rank_le_of_swap`. If some `S_g` swaps the two blocks, then `r ≤ r₁ + 1` for some lifted action
+  of rank `r₁` on a rank-8 `GramData`. No type-zero hypothesis is needed. The proof restricts to
+  the index-2 subspace of block-preserving elements. Its projection to block 1 is faithful,
+  because an element trivial on block 1 is also trivial on block 2 after conjugating by `g`
+  (`trivial_of_swap`).
+* `rank_le_ten_of_swap`: assuming `E8RankBound`, the swap case gives `r ≤ 10 = 5 · 2`.
+* `LHoldsOnBlocks8_two_of_rankBound`. `E8RankBound`, together with the block-preserving `t = 2`
+  case of L, implies `R9.LHoldsOnBlocks8 2`.
+
+### What remains open for `t = 2`
+1. `E8RankBound`, the 2-rank bound for a single `E8` block.
+2. The block-preserving `t = 2` case when **neither** block projection is anomaly-free.
+   By `typeZero_iff_blocks`, global type zero forces the two local quantities to be
+   congruent to each other's negatives mod 8. So "exactly one block anomaly-free" is impossible
+   for type-zero elements. The remaining case has both blocks anomalous for some `a`.
+
+### Mathematical findings (exploration only, not formally verified)
+* **Swap case.** The `t = 2` swap case appears *equivalent* to `E8RankBound`. Given an action of
+  rank `r₁` on one `E8`, the diagonal action on `E8 ⊕ E8` together with the swap is type zero,
+  so `L` for `E8²` would force `r₁ + 1 ≤ 10`. The swap case therefore cannot be done without the
+  rank-9 bound.
+* **Block-preserving case.** The general block-preserving `t = 2` case seems to reduce to a
+  "self-paired" lemma: if `X` is the subspace acting trivially on block 2 and `N` is the
+  subspace with anomalous projections, then `dim X + dim N ≤ 10`. This was not formalized.
+* **Character methods are insufficient.** Character and trace methods cannot prove the rank
+  bounds on their own. Fake configurations satisfy all the integrality tests for the
+  characters of degree 248, 3875 and 30380. Examples: rank 10 with `n_A = 248` elements of the
+  first trace class, and rank 11. Commutator information (the `Fbit` cocycle) is essential.
+* **Under global type zero.** By additivity, "all blocks but one locally type zero" implies "all
+  blocks locally type zero". So `rank_le_of_locallyTypeZero_butLast` is equivalent in strength
+  to `rank_le_of_locallyTypeZero` restricted to globally type-zero actions.
+
+### Verification of this round
+As before, only Lean `4.28.0` with the pinned Mathlib commit was available. All four files
+compile there with no errors and no `sorry`. The protected part of `B905L.lean` was compiled
+only in a private copy with the proof-level edits listed in Round 10. Your `B905L.lean` is
+untouched.
+
+Names that may need port edits on Lean 4.35:
+* `Fin.val_castSucc`, `Fin.exists_fin_two`;
+* `finrank_span_singleton`, `Submodule.exists_isCompl`;
+* `Submodule.finrank_add_eq_of_isCompl`, `Submodule.finrank_add_le_finrank_add_finrank`.
+
+## Local v4.35 verification of Round 14 (2026-10-19)
+
+The four B905L_R14_* files build on Lean v4.35.0-rc3. The only port edit is the
+`AddCommGroup (ZMod 2)` instance line. These depend only on `propext`, `Classical.choice` and
+`Quot.sound`: `rank_le_of_locallyTypeZero`, `LHoldsOnBlocks8_of_locallyTypeZero`,
+`rank_le_of_locallyTypeZero_butLast`, `LHoldsOnBlocks8_two_of_firstBlock`, `typeZero_iff_blocks`,
+`basis_congr_of_typeZero`, `block_dichotomy`, `rank_le_of_swap` and
+`LHoldsOnBlocks8_two_of_rankBound`.

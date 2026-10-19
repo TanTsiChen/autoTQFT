@@ -1,0 +1,14 @@
+Excellent: LHoldsAt_eight is verified on Lean v4.35, with proof-only port edits. Keep the persistence practice: NEW files, lakefile, publish, *_SOURCE.md, no build targets touching B905L.lean.
+
+Next: LHoldsOnBlocks8 t for t ≥ 2, i.e. Statement L on E8^t with block permutations. Suggested plan:
+
+(1) BLOCK-PRESERVING CASE. Assume every S_a maps each block to itself. Ideas to try:
+- The c = 8 trace argument generalizes if you use a finer invariant. For example, use the vector of per-block traces (trc_1(a), ..., trc_t(a)) and Fourier-analyse over A = F2^r jointly with the per-block anomaly. A type-zero element's anomaly is the sum of per-block local anomalies mod 2 (mod 8 quantity), which ties the blocks together.
+- Alternatively, follow K11's paper proof. Either every block projection has a translation (then a triply-even code of length 16t gives r ≤ 5t via weighted_triplyEven), or the function model applies with the absorption lemma. Use your classify_invol and the 12 models to replace the Lie-theoretic inputs by finite data.
+- Your suggestion: classify commuting pairs of involutions of E8 up to conjugacy, by finite kernel-checked tables, to get per-block rank bounds.
+(2) PERMUTATION CASE via isometry_permutes_blocks and orbit_sum_bound: anomaly cancellation on nonsingleton orbits (you flagged that this needs 4 ∣ n per block, true for rank 8), plus the per-block kernel bound.
+(3) Then assemble LHoldsOnBlocks8 t for all t.
+
+Partial progress is valuable, e.g. t = 2 alone, or the block-preserving case alone.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide (decide +kernel is fine); only propext, Classical.choice and Quot.sound.

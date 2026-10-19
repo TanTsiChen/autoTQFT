@@ -74,10 +74,29 @@ native context re-entry and the existing lost-observation control. The initial
 DSH attempt lacked the already installed package-manager launcher on PATH;
 restoring the existing private tool path resolved setup without a source change.
 
-The selected native input control and normal publication gate are recorded at
-the completion of this work unit. Portable scheduler
-fixtures do not qualify scheduler-selected native placement, useful scientific
-decision-making, all historical proposals or the all-17 identification release.
+Native receiving uses committed implementation 8d5168c5204d17c3b92d386bdceb5e5ef4c59d97
+in a small frozen source bundle and a fresh external root. A direct PBS command
+creates an input on the assigned node's ext4 temporary storage. A separate
+confined hosted command reads that exact input without transfer; its digest
+matches, the input is unchanged and both commands exit successfully. Each
+requests one CPU and 64 MiB for this standard-library-only control. The new
+validation commands explicitly select an already qualified native CPU-pool
+queue on their existing authorized physical host; this is not automatic pool
+placement or a change to live operator profiles.
+
+Cold direct and hosted reuse preserve both original jobs. Attempts to retarget
+either original to another invocation-granted host are refused by the common
+PBS owner. Omitting the restriction when repeating the hosted name also refuses
+reuse. Original operational records remain byte-identical, and this receiving
+phase makes no submission, qalter or qdel call. The two new commands and their
+small input/output evidence remain separate from existing scientific jobs.
+Private receiving retains the producing source hashes, requests, identities,
+native observations and input digest. Publication records the final tip and
+ordinary gate separately; later report-only changes do not alter these sources.
+
+Portable fixtures and this two-command native control do not qualify
+scheduler-selected concurrent pool placement, scientific input interpretation,
+useful checkpoint decisions, all historical proposals or the all-17 release.
 
 Next handoff
 

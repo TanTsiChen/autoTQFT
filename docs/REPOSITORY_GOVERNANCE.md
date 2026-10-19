@@ -46,9 +46,12 @@ the handoff; do not claim that the issue was filed.
 
 Link repairs and validation to the issue. Closing it requires evidence for its
 stated scope, including the affected real E2E path for scientific-core or
-research-loop failures. A focused stage pass, successful push or CI result does
-not establish that an interrupted original study now completes. Preserve
-remaining limitations and link separately owned work before closeout.
+research-loop failures. Follow the
+[failure-based validation rule](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review):
+a focused stage pass, another benchmark's success, successful push or CI result
+does not establish that the original scientific or research-decision gap is
+resolved. Preserve remaining limitations and link separately owned work before
+closeout.
 
 An unresolved physical hypothesis or a justified research stop is not by itself
 a software defect. Distinguish scientific uncertainty from a demonstrated

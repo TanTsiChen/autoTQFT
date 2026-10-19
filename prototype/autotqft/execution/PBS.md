@@ -67,6 +67,25 @@ qualifies the optional reservation through seven real native commands on two
 authorized destinations, including cross-pool contention and hosted re-entry.
 Automatic initial node-pool placement and wider deployment remain separate.
 
+Direct callers restrict each command's `compute_hosts` to destinations where
+its exact inputs, workspace and runtime are available. The hosted
+`research_run` operation exposes the same restriction as `eligible_destinations`,
+a nonempty subset of the names returned by `research_site`. Include the initially
+selected `destination` (or `default` when omitted). For example, a follow-up
+using a state retained only at `default` supplies
+`eligible_destinations=["default"]`. Omission preserves all of the invocation's
+granted destinations, so it is appropriate only when the command can use them.
+
+The common PBS owner retains the resulting host set in the original request;
+its existing startup and queued-job adjustment checks enforce that set.
+`research_job` reports the original `eligible_destinations` using the current
+grant names. Re-entry or a changed grant cannot widen the original job, and
+repeating its name with different eligibility refuses reuse. A new command may
+use another destination after the caller establishes the exact input's
+availability there. The executor neither inspects scientific arrays nor copies
+them; identical path strings do not establish availability. This restriction
+does not implement scheduler-selected initial pool placement.
+
 The caller explicitly selects the executor. Project numerical computation uses
 authorized remote allocations under the [execution policy](../../../AGENTS.md#validation).
 Loading a private profile alone does not route work; no local resource shortage,

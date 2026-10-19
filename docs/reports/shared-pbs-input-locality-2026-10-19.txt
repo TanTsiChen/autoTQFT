@@ -1,0 +1,93 @@
+Shared PBS input locality and initial-placement receiving
+19 October 2026 UTC; full-chain owner; base main 1f0e90ae9
+
+Issue: https://github.com/TanTsiChen/autoTQFT/issues/346
+
+The current task has two distinct requirements: native initial placement within
+an authorized pool, and per-command restrictions for retained inputs. This unit
+implements the missing hosted input restriction through the existing PBS owner.
+It does not complete #346 or add a project scheduler.
+
+Current native dependency
+
+Read-only observations of both configured PBS routes succeeded. The common
+operator authority is unchanged. On the first route, the available non-host
+labels distinguish CPU pools. Matching resource signatures extend beyond each
+authorized physical-host set; the separate dedicated queue contains neither
+set. On the second route, the selected queue includes eight physical hosts
+outside its two-host grant. It supplies no custom resource that narrows that
+queue to the existing grant. A queue name alone therefore does not establish
+authorized placement on either route. These are dated native observations,
+not physical-occupancy or scheduling-throughput measurements.
+
+The site needs a native selector whose eligible physical hosts match the
+operator's existing grant. A scheduler-honored vnode resource or an equivalently
+restricted queue can supply it. A Boolean vnode resource is one possible site
+mechanism; its actual name, values and membership belong to private operator
+configuration. Altair documents the resource-matching responsibility at:
+https://2022.help.altair.com/2022.1.0/control/topics/wlm_scheduler/resource_schedule_on_specify_t.htm
+
+Apply a selected label consistently to every relevant vnode/CPU pool of each
+authorized physical host, and exclude login and other owners' hosts. Receive
+the native resource definition, complete membership and queue/default-chunk
+interaction before removing a host constraint. Native resource reservation
+still owns incompatible-work exclusion; pool membership does not establish
+aggregate admission, actual occupancy or OS limits. No site setting, profile,
+accepted request or original scientific job was changed for this audit.
+
+Implemented responsibility
+
+The direct PBS API already retains per-command compute_hosts and checks them
+before launch and queued-job retargeting. The file host previously passed every
+invocation destination on each submission, so a caller could not narrow one
+follow-up while retaining broader destinations for other work in that session.
+
+research_run now accepts eligible_destinations: a nonempty subset of the names
+from research_site. It maps those names through the existing grant and passes
+the selected physical hosts to the existing PBS request constructor. The
+initial destination must remain in that set. research_job presents the original
+restriction using current grant names. The existing immutable request,
+unchanged-name comparison, startup guard and retarget authorization enforce it;
+there is no new receipt, registry, placement controller or scientific parser.
+
+A follow-up using data retained only at default supplies
+eligible_destinations=["default"]. The caller must establish availability of
+the exact inputs, workspace and runtime before including another destination.
+Equal path strings do not establish equal data. Omission preserves all current
+invocation grants and the behavior of existing unrestricted requests. It is
+appropriate only for work whose inputs and runtime are available throughout
+those grants. Repeating a restricted original without its restriction refuses
+reuse; it cannot widen or replace that job.
+
+Validation
+
+Five new controls fail before the change because the host cannot express the
+restriction. All 152 focused PBS, hosted-PBS and ordinary-file controls pass
+afterward. They exercise a queued original, nondefault input ownership, invalid
+or ungranted subsets, cold re-entry, attempted widening, lost submission replies
+and a separate remote file owner. Restrictions survive while original bytes,
+job identity and once-only submission are preserved. Existing controls retain
+unrestricted portability, queued/start races, native control failures and
+unknown occupancy behavior. TypeScript compilation and 18 DSH checks pass,
+including actual direct/remote PBS-host composition with the new restriction,
+native context re-entry and the existing lost-observation control. The initial
+DSH attempt lacked the already installed package-manager launcher on PATH;
+restoring the existing private tool path resolved setup without a source change.
+
+The selected native input control and normal publication gate are recorded at
+the completion of this work unit. Portable scheduler
+fixtures do not qualify scheduler-selected native placement, useful scientific
+decision-making, all historical proposals or the all-17 identification release.
+
+Next handoff
+
+After the site supplies and qualifies the selector, add its thin native request
+at execution.pbs and receive direct/hosted simultaneous submissions: independent
+whole-host requests on distinct eligible hosts, permitted sharing within
+aggregate reservations, exclusion of unauthorized hosts, and owner-constrained
+follow-ups. Retain missing observations, outside-scheduler load, start races
+and ambiguous replies as explicit cases. Receive a new idle controller's fixed
+grants; do not alter running launches. Theory and numerical owners retain
+their resource policies and scientific caller qualification. #246 retains
+payload CPU/RSS and site isolation; #236 retains consequential checkpoint
+decisions; #333 and #136 retain historical coverage and release obligations.

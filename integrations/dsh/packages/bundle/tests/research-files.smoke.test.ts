@@ -74,6 +74,7 @@ sys.exit(153)
   const location = (path: string) => form === 'relative' ? relative(root, path) : path
   writeFileSync(config, JSON.stringify({ workspace: location(science), read_paths: [location(input)],
     runtime_paths: paths.map(location), ...execution, ...(backend === 'local' ? { pool: location(pool) } : {}), python: location(python),
+    ...(usesPBS ? { pbs_destinations: { alternate: { compute_host: 'alternate.example.invalid' } } } : {}),
     environment: { PYTHONPATH: '', PATH: '/usr/bin:/bin' } }))
   if (isRemote) {
     const owner = join(root, 'owner-grants.json'), receive = join(root, 'received')
@@ -88,11 +89,17 @@ sys.exit(153)
       '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
       '--dsh-patch', join(import.meta.dirname, 'fixtures/mock-files.patch.yml'), 'Exercise ordinary file delivery.'],
     { cwd: root, env: { ...env, AUTOTQFT_MOCK_FILES_INPUT: input,
+      ...(usesPBS ? { AUTOTQFT_MOCK_FILES_ELIGIBLE: '["default"]' } : {}),
       ...(backend === 'remote-pbs' ? { AUTOTQFT_MOCK_FILES_CONTEXT: 'pbs-timeout' } : {}),
       AUTOTQFT_COMPARISON_TASK: '/unexposed/target' }, timeout: 120000 })
     expect(result.stderr).toContain('exiting disposed host after shutdown grace')
     expect(existsSync(join(run, 'worker'))).toBe(false)
     expect(existsSync(join(run, 'numerical'))).toBe(false)
+    if (usesPBS) {
+      const request = JSON.parse(readFileSync(join(root, 'pbs-jobs/control/request.json'), 'utf8'))
+      expect(request.compute_hosts).toEqual([request.compute_host.toLowerCase().split('.')[0]])
+      expect(request.compute_hosts).not.toContain('alternate')
+    }
     const receipt = JSON.parse(readFileSync(join(run, 'delivered.json'), 'utf8'))
     if (isRemote) {
       expect(receipt.file.startsWith(join(root, 'received') + '/')).toBe(true)

@@ -249,8 +249,9 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     reduced to the E8 2-rank bound r ≤ 9 plus the doubly-anomalous block-preserving case.
     Round 15 proves the E8 2-rank bound for images of size ≤ 16 (b ≤ 4) and assembles general t:
     with `E8RankBound` (open only for b ≥ 5) and the block-preserving case, L holds on E8^t for
-    every t; actions moving every block satisfy r ≤ 5t outright. `lattice_core_L` (general c)
-    remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    every t; actions moving every block satisfy r ≤ 5t outright. Round 16 makes the c = 8 trace
+    exact (trc = −8 for type-zero elements, 24 otherwise) and shows `E8RankBound` ⟺ every rank-8
+    image satisfies b + dim fix ≤ 9. `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

@@ -1833,11 +1833,88 @@ Names that may need port edits on Lean 4.35:
 * `ZMod.intCast_eq_intCast_iff_dvd_sub`, `ZMod.natCast_zmod_val`;
 * the `induction x, hx using Nat.le_induction` syntax.
 
-## Local v4.35 verification of Round 15 (2026-10-19)
+## Round 16: the toral mechanism, four orthogonal reflections, and exact traces on `E8`
 
-The nine B905L_R15_* files build on Lean v4.35.0-rc3. Port edits are proof-only: the
-`AddCommGroup (ZMod 2)` instance line, and `Finset.prod_le_prod₀` for the orbit product bound.
-These depend only on `propext`, `Classical.choice` and `Quot.sound`: `toralVec_fixed`,
-`two_pow_le_rowFix_mul_image`, `rank_le_nine_of_image_card_le_eight`, `card_le_four_of_codim_two`,
-`rank_le_nine_of_image_card_le_sixteen`, `E8RankBound_of_large_image`, `rank_le_nine_mul_of_pres`,
-`finrank_presMod_le`, `rank_le_five_mul_of_moved` and `LHoldsOnBlocks8_of_rankBound`.
+New files (all in `lakefile.toml`; full source in `B905L_R16_SOURCE.md`):
+`B905L_R16_FourRoots.lean`, `B905L_R16_Extend.lean`, `B905L_R16_TraceExact.lean`.
+Neither target of this round was closed: **`E8RankBound` for `b ≥ 5` and `BlockPresL` are still
+open.** The proved results below change what the remaining statements actually say.
+
+### Proved results
+* `R16.no_four_orthogonal_reflections` (`B905L_R16_FourRoots`). Take any lifted action on any
+  `GramData c`. Then four mutually orthogonal roots `α₀..α₃` with `α₀+α₁+α₂+α₃ ∈ 2L` can never all
+  be reflections `S_{a_i}` of that action. No type-zero hypothesis is needed. The proof uses the
+  phase cocycle: `phase_comm`, `phase_neg`, `phase_zsmul`, and the bilinear form of a reflection,
+  `bil_refl`. So the obstruction example from Round 15 is already non-realizable at the level of
+  the reflections, before `−1` is added.
+* `R16.exists_full_toral` (`B905L_R16_Extend`). For every lifted action `L` there is another
+  lifted action `L'` with the same image `Set.range L'.S = Set.range L.S` and
+  `2^{r'} = |rowFix L| · |image|`. The construction `extendAction` takes a row-fixed vector
+  `v mod 2` that is not yet toral and adds it as a new toral generator. The cocycle equations
+  still hold for **every** such `v`.
+* `R16.E8RankBound_iff`: `E8RankBound ↔` for every lifted action on every rank-8 `GramData`,
+  `|rowFix L| · |image| ≤ 2^9`, i.e. `b + dim rowFix ≤ 9`.
+  `R16.E8RankBound_of_large_image_fix` is the same statement restricted to the open case
+  `|image| > 16`.
+* `R16.trc_eq_E8` (`B905L_R16_TraceExact`). This is an exact form of the Round 13 trace bound on
+  `E8`. For `a ≠ 0`, `trc(a) = −8` if `a` has type zero, and `trc(a) = 24` otherwise. The proof
+  goes through `classify_invol`, transport, and twelve `decide` checks on the involution models
+  (`model_*_ex`).
+
+`#print axioms` for all five theorems gives `[propext, Classical.choice, Quot.sound]`.
+
+### Flag: the suggested toral mechanism does not hold as stated
+The Round 16 prompt says a toral element `t_v` commutes with the lifts of all `S_a` "only when the
+phase cocycle allows it". `exists_full_toral` shows the opposite. Whenever `v mod 2` is fixed by
+every `S_a`, `t_v` can be added as a toral element that commutes with every lift. So there is no
+extra phase condition, and "each image direction beyond 4 removes a toral dimension" cannot come
+from a commuting condition on toral elements. By `E8RankBound_iff`, the real content of
+`E8RankBound` is a **realizability** statement. An elementary abelian `B ≤ W(E8)` with
+`b + dim (fixed space of B mod 2) ≥ 10` must not lift to an abelian-mod-toral group with a
+consistent phase cocycle. `no_four_orthogonal_reflections` is the first theorem of this kind.
+
+### Computational findings (exploratory Python only, NOT verified in Lean)
+* `W(E8)` has 199951 involutions. Among random commuting pairs of involutions, about 9% are
+  already non-realizable.
+* A greedy search for maximal realizable `B` found `(b, dim fix) ∈ {(5,3), (5,4), (6,2)}`, with
+  the maximum of `b + dim fix` equal to 9, and the same when `−1` is included. This is consistent
+  with `E8RankBound`, but it is not a proof.
+* If `−1` is in the image, then `2 t_b = t_0 (1 − S_b)`. Realizability then becomes a linear
+  system over `F₂`: lifting `B/⟨−1⟩` into the Tits group `2^8 · W(E8)`. A full conjugacy
+  classification of the rank `≥ 5` subgroups, with a `decide` check of each one, looked too large
+  to finish this round. It remains the most direct route.
+
+### Target 2 (self-pairing / `BlockPresL`): what the exact traces give (informal)
+* With `trc_eq_E8` and integrality of the twisted characters, `trc = −8 + 32q + 256δ`. A short
+  computation then gives: `Rad ≠ 0 ⇒ r ≤ 8`, and positivity alone gives `dim Rad ≥ 4 ⇒ r = dim Rad ≤ 5`.
+  The only case left over is `(r, dim Rad) = (8, 3)`, where a fake quadratic function `q̄ ≡ 1` on
+  `F₂^5` passes every character constraint. The case `dim Rad = 0` needs `E8RankBound`.
+  None of this is formalized.
+* The self-pairing bound is **equivalent** to `BlockPresL 2`, by doubling: `A × Rad` acting by
+  `(a, z) ↦ (a + z, a)` on `E8²` has type zero. So it only gives `f = 2`. `BlockPresL f` needs a
+  multi-block version, and that version follows from L on `2m` blocks, so no induction closes on
+  this route. Two-block characters give `r ≤ 8 + min(k₁, k₂)`, with one exceptional case
+  `r = 11`, `k₁ = k₂ = 3`.
+
+### Flags on the markdown statement
+No new issues with `COMBINATORIAL_CORE.md`. The only flag this round is the one on the suggested
+toral mechanism above.
+
+### Verification of this round
+Only Lean `4.28.0` with the pinned Mathlib was available. The three new files compile there with no
+errors and no `sorry`/`admit`/`axiom`/`opaque`/`implemented_by`/`native_decide`.
+`B905L_R16_TraceExact` takes about 65 s because of the `decide` checks. Your `B905L.lean` is
+untouched.
+
+Names that may need port edits on Lean 4.35: `ZMod.lift`, `ZMod.lift_coe`, `Fin.snoc`/`Fin.init`
+lemmas (`Fin.snoc_init_self`, `Fin.init_snoc`), `dotProduct_single`, `Int.eq_nat_or_neg`,
+`Nat.card_le_card_of_surjective`, `Nat.card_pos_iff`, `Nat.pow_le_pow_iff_right`,
+`ZMod.natCast_eq_zero_iff`.
+
+## Local v4.35 verification of Round 16 (2026-10-19)
+
+B905L_R16_FourRoots, _R16_Extend and _R16_TraceExact build on Lean v4.35.0-rc3. The only port
+edit is the `AddCommGroup (ZMod 2)` instance line. These depend only on `propext`,
+`Classical.choice` and `Quot.sound`: `no_four_orthogonal_reflections`, `exists_full_toral`,
+`E8RankBound_iff`, `E8RankBound_of_large_image_fix` and `trc_eq_E8` (on E8, trc(a) = −8 for
+type-zero a ≠ 0 and 24 otherwise).

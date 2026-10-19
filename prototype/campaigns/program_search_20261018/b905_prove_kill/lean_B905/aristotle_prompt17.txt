@@ -1,0 +1,12 @@
+Round 15 is verified on Lean v4.35; the port edits were the instance line and prod_le_prod₀. Thank you. Keep the persistence practice: NEW files, lakefile, publish, *_SOURCE.md, no build targets touching B905L.lean.
+
+Two remaining inputs for L on E8^t:
+
+(1) E8RankBound for images with b ≥ 5. Use E8RankBound_of_large_image. Your obstruction example is: reflections in four orthogonal roots whose sum is in 2L, together with −1, give b = 5 with a 5-dim fixed space. Use the lift data:
+- a toral element t_v commutes with the LIFTS (not just the images) of all S_a only when the phase cocycle allows it;
+- the commutator of lifts g_a, g_b is the toral element with phase determined by Fbit(S_a, S_b).
+Show that each independent image direction beyond 4 removes a toral dimension, so that k ≤ 9 − b for b ≥ 5. A route: B is an elementary abelian subgroup of W(E8) of rank b ≥ 5. Use classify_invol and conjugation to reduce to finitely many normal forms of B up to conjugacy, together with ±1. Then check by `decide` that the commuting-lift constraint leaves at most 9 − b toral dimensions. The elementary abelian 2-subgroups of W(E8) of rank ≥ 5 up to conjugacy are a modest finite list; generate it constructively from your involution models.
+
+(2) The block-preserving case BlockPresL. Your informal reduction is the self-pairing bound r + dim Rad ≤ 10 for single E8 actions. Prove it with the trace method of Round 13, refined: the trace bound trc ≤ −4 for type-zero elements, and the analogous bound for elements in the radical coset. Or find another route.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide (plain decide or decide +kernel is fine); only propext, Classical.choice and Quot.sound.

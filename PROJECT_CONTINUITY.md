@@ -182,6 +182,44 @@ proposed unit with at least one concrete open alternative using existing evidenc
   requires reconsideration? A negative or inconclusive result may answer the
   question; success need not mean a new category or a model advantage.
 
+Choose validation from the capability or failure that motivated the work,
+not by habit from an earlier campaign. In the existing issue or handoff, name
+the original scientific inputs and conditions, affected operation or agent
+decision, and evidence needed to resolve the gap. When new cases expose new
+requirements, reassess that coverage. A benchmark catalog groups examples; it
+does not define every repair's acceptance scope. Mature regression controls
+remain useful without substituting for the newly failing cases.
+
+Focused tests isolate the cause, including faithful smaller reproductions.
+Acceptance then exercises the repaired responsibility in the original affected
+scenario and its consequential consumers. Reuse valid states and completed
+work when that preserves the tested question; require a fresh start when
+fresh autonomous planning or preparation is the claim. Distinct cases check
+transfer, and integrated E2E checks the affected research composition. These
+are different evidence scopes, not a compulsory four-stage campaign for every
+edit. Passing unrelated cases, adding test counts, or changing the question
+does not close the original gap. If that validation cannot run, retain the
+unqualified scope and continue independent work. Neither an expected scientific
+answer nor a developer-supplied method recipe may substitute for testing the
+agent's judgment; targeted diagnostic instructions qualify only their stated
+scope. Long E2E runs do not suspend focused development.
+
+Cases expose general research limitations; they are not implementation keys.
+Repair the responsible mathematical, numerical, interface or research-decision
+capability. Do not add benchmark-name branches or case-specific solver/parameter
+recipes to common tools or role instructions. Keep benchmark answers, expected
+ranks/phases and other answer-bearing hints outside target-blind research
+context. Independent diagnostic references remain evaluator-owned. Legitimate
+role inputs retain their existing boundaries: the lattice proposer receives
+its category target, numerical research receives the physical model and
+conditions, and target comparison separately receives the theory predictions.
+The agent may infer structure and choose
+case-specific experiments from the supplied physical input and its own
+evidence. Such autonomous research is distinct from a developer programming
+the desired benchmark trajectory. Qualify a claimed reusable improvement on
+the original failure and an appropriate distinct control; passing the fixed
+catalog does not establish unrestricted generality.
+
 The existing checkpoint needs only the selected outcome, choice over the
 alternative, ending/reconsideration condition and next decision. Do not add a
 scoring system, template file or duplicated task registry. At the boundary,

@@ -153,6 +153,75 @@ class Geometry:
         return {"factor_indices": selected, "complement_factor_indices": complement,
                 "boundary_cycle": [-normal[1], normal[0]]}
 
+    def support_components(self, factors, edges):
+        """Connected components and periodic windings on an explicit spatial graph.
+
+        ``factors`` contains physical ``(cell, basis_name)`` pairs, as in
+        ``self.factors``. ``edges`` contains pairs of these physical endpoints
+        in the *lifted* lattice. For example, on a length-four periodic axis,
+        an edge from cell 3 to cell 4 crosses the seam; replacing cell 4 by
+        cell 0 would describe a different lifted edge. Both endpoints may be
+        translated together by any whole period. Edges are undirected and
+        restricted to the selected factors; isolated factors remain components.
+        Out-of-sample endpoints on an open axis are rejected, not wrapped.
+
+        Each component returns its indices in this geometry's factor order and
+        an exact integer ``winding_basis`` in units of the declared periods.
+        The basis generates windings of closed graph walks; a seam-crossing
+        tree has an empty basis. SymPy's Hermite normal form preserves integer
+        multiplicities rather than replacing a double winding by a primitive
+        one. The basis has no chosen boundary orientation.
+
+        The caller supplies and justifies the spatial graph. No Hamiltonian
+        coupling graph is inferred. These graph facts do not certify a disk,
+        annulus, absence of pinches, boundary count or a useful physical width.
+        Examine the actual region, its complement and relevant unions as the
+        measurement requires. No state data or phase judgment enters this call.
+        """
+        from sympy.matrices.normalforms import hermite_normal_form
+
+        def endpoint(factor):
+            require(isinstance(factor, (list, tuple)) and len(factor) == 2,
+                    "supply physical (cell, basis_name) endpoints")
+            member = self.member(*factor)
+            require(not member["outside"], "spatial graph endpoint outside open geometry")
+            return self.index[member["factor"]], member["winding"]
+
+        adjacency = {endpoint(f)[0]: [] for f in factors}
+        for edge in edges:
+            require(isinstance(edge, (list, tuple)) and len(edge) == 2,
+                    "supply pairs of lifted physical endpoints")
+            i, left = endpoint(edge[0])
+            j, right = endpoint(edge[1])
+            if i in adjacency and j in adjacency:
+                shift = tuple(b-a for a, b in zip(left, right))
+                adjacency[i].append((j, shift))
+                adjacency[j].append((i, tuple(-x for x in shift)))
+
+        images, result = {}, []
+        for root in sorted(adjacency):
+            if root in images:
+                continue
+            images[root] = (0,)*self.dimension
+            pending, component, cycles = [root], [], set()
+            while pending:
+                i = pending.pop()
+                component.append(i)
+                for j, shift in adjacency[i]:
+                    image = tuple(a+b for a, b in zip(images[i], shift))
+                    if j not in images:
+                        images[j] = image
+                        pending.append(j)
+                    else:
+                        cycle = tuple(a-b for a, b in zip(image, images[j]))
+                        if any(cycle):
+                            cycles.add(cycle)
+            winding = (hermite_normal_form(sp.Matrix(sorted(cycles)).T).T.tolist()
+                       if cycles else [])
+            result.append({"factor_indices": sorted(component),
+                           "winding_basis": [[int(x) for x in row] for row in winding]})
+        return result
+
     def member(self, cell, basis):
         require(isinstance(cell, (list, tuple)) and len(cell) == self.dimension and
                 all(type(x) is int for x in cell), "invalid member cell")

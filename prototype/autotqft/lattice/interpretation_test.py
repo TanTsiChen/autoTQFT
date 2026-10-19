@@ -306,6 +306,121 @@ class GeometryDefinitions(unittest.TestCase):
         with self.assertRaises(DefinitionError):
             Geometry(lattice, instance).torus_band([1, 0])
 
+    def test_spatial_support_reproduces_honeycomb_cut_failure(self):
+        from fractions import Fraction
+        # Explicit geometric nearest-neighbour mesh, independent of H terms.
+        lattice = {'vectors': [[2, 1], [0, 3]], 'origin': [7, -3], 'basis': [
+            {'id': 'a', 'position': [0, 0]},
+            {'id': 'b', 'position': [{'rational': [2, 3]}, {'rational': [4, 3]}]}]}
+        for order in (None, {'axes': [0, 1], 'basis': ['b', 'a']}):
+            geometry = Geometry(lattice, {'shape': [4, 3], 'periodic': [True, True]}, order)
+            edges = [(((x, y), 'a'), ((x+dx, y+dy), 'b'))
+                     for x in range(4) for y in range(3) for dx, dy in [(0, 0), (-1, 0), (0, -1)]]
+            old = {((x, y), b) for x in range(4) for y in range(3) for b in ('a', 'b')
+                   if (Fraction(x, 4)+Fraction(y, 3)) % 1 < Fraction(1, 2)}
+            band = geometry.torus_band([1, 1])
+            fixed = {geometry.factors[i] for i in band['factor_indices']}
+            for region, expected in [(old, []), (fixed, [[-1, 1]])]:
+                for selected in (region, set(geometry.factors)-region):
+                    result = geometry.support_components(selected, edges)
+                    self.assertEqual(len(result), 1)
+                    self.assertEqual(len(result[0]['factor_indices']), 12)
+                    self.assertEqual(result[0]['winding_basis'], expected)
+                    # Reversal and a large common image shift change no graph fact.
+                    shifted = [(((v[0][0]+400, v[0][1]-300), v[1]),
+                                ((u[0][0]+400, u[0][1]-300), u[1])) for u, v in edges]
+                    self.assertEqual(geometry.support_components(selected, shifted), result)
+
+    def test_closed_walks_not_seam_crossings_and_individual_patches(self):
+        geometry = Geometry({'vectors': [[1, 0], [0, 1]],
+                             'basis': [{'id': 's', 'position': [0, 0]}]},
+                            {'shape': [6, 4], 'periodic': [True, True]})
+        edges = [(((x, 1), 's'), ((x+1, 1), 's')) for x in range(6)]
+        first = [((x, 1), 's') for x in range(3)]
+        second = [((x, 1), 's') for x in range(3, 6)]
+        seam_patch = [((5, 1), 's'), ((6, 1), 's')]
+        for region in (first, second, seam_patch):
+            result = geometry.support_components(region, edges)
+            self.assertEqual(len(result), 1)
+            self.assertEqual(result[0]['winding_basis'], [])
+        union = geometry.support_components(first+second, edges)
+        self.assertEqual(union[0]['winding_basis'], [[1, 0]])
+        # A graph loop around a hole inside the sample has no torus winding;
+        # an empty basis is deliberately not an assertion of a physical disk.
+        loop = [((1, 1), 's'), ((2, 1), 's'), ((2, 2), 's'), ((1, 2), 's')]
+        local = geometry.support_components(loop, list(zip(loop, loop[1:]+loop[:1])))
+        self.assertEqual(len(local), 1)
+        self.assertEqual(local[0]['winding_basis'], [])
+        self.assertEqual(set(local[0]), {'factor_indices', 'winding_basis'})
+
+    def test_support_components_keep_isolated_factors_and_integer_windings(self):
+        geometry = Geometry({'vectors': [[1, 0], [0, 1]],
+                             'basis': [{'id': 's', 'position': [0, 0]}]},
+                            {'shape': [4, 3], 'periodic': [True, True]})
+        root, isolated = ((0, 0), 's'), ((1, 1), 's')
+        # Parallel lifted edges/self-loops cannot be collapsed to an ordinary
+        # unlabelled simple graph. Integer subgroup, not just real-vector rank.
+        edges = [(root, ((8, 0), 's')), (root, ((0, 9), 's'))]
+        result = geometry.support_components([root, isolated], edges)
+        self.assertEqual(result[0]['winding_basis'], [[2, 0], [0, 3]])
+        self.assertEqual(result[1], {'factor_indices': [geometry.index[isolated]], 'winding_basis': []})
+        self.assertEqual(geometry.support_components([root], edges+edges)[0], result[0])
+        self.assertEqual(geometry.support_components([], edges), [])
+        edges.append((root, ((12, 0), 's')))
+        self.assertEqual(geometry.support_components([root], edges)[0]['winding_basis'], [[1, 0], [0, 3]])
+
+    def test_support_cylinder_open_edges_and_invalid_descriptions(self):
+        geometry = Geometry({'vectors': [[1, 0], [0, 1]],
+                             'basis': [{'id': 's', 'position': [0, 0]}]},
+                            {'shape': [3, 2], 'periodic': [True, False]})
+        edges = [(((x, 0), 's'), ((x+1, 0), 's')) for x in range(3)]
+        result = geometry.support_components([((x, 0), 's') for x in range(3)], edges)
+        self.assertEqual(result[0]['winding_basis'], [[1, 0]])
+        for factors, bad_edges in [([((0, 2), 's')], []),
+                ([((0, 0), 's')], [(((0, 0), 's'), ((0, 2), 's'))]),
+                ([((0, 0), 'unknown')], []), ([0], []),
+                ([((0, 0), 's')], [(0, 1)]),
+                ([((0, 0), 's')], [(((0, 0), 's'),)])]:
+            with self.subTest(factors=factors, edges=bad_edges), self.assertRaises(DefinitionError):
+                geometry.support_components(factors, bad_edges)
+
+    def test_support_windings_match_independent_simple_cycle_enumeration(self):
+        import random
+        from sympy.matrices.normalforms import hermite_normal_form
+        geometry = Geometry({'vectors': [[1, 0], [0, 1]],
+                             'basis': [{'id': 's', 'position': [0, 0]}]},
+                            {'shape': [4, 2], 'periodic': [True, True]})
+        factors = [((i, 0), 's') for i in range(4)]
+        rng = random.Random(61)
+        for trial in range(40):
+            adjacency = {i: [] for i in range(4)}
+            edges = []
+            for _ in range(7):
+                i, j = rng.randrange(4), rng.randrange(4)
+                dx, dy = rng.randrange(-1, 2), rng.randrange(-1, 2)
+                edges.append((factors[i], ((j+4*dx, 2*dy), 's')))
+                adjacency[i].append((j, dx, dy))
+                adjacency[j].append((i, -dx, -dy))
+            # Enumerate all simple closed paths independently of the production
+            # spanning-tree lifts, including parallel edges and self-loops.
+            for component in geometry.support_components(factors, edges):
+                nodes = component['factor_indices']
+                cycles = set()
+
+                def paths(start, node, visited, x, y):
+                    for other, dx, dy in adjacency[node]:
+                        if other == start:
+                            if x+dx or y+dy:
+                                cycles.add((x+dx, y+dy))
+                        elif other not in visited:
+                            paths(start, other, visited | {other}, x+dx, y+dy)
+
+                for node in nodes:
+                    paths(node, node, {node}, 0, 0)
+                expected = (hermite_normal_form(sp.Matrix(sorted(cycles)).T).T.tolist()
+                            if cycles else [])
+                self.assertEqual(component['winding_basis'], expected, (trial, edges))
+
     def test_six_existing_geometries_and_all_selected_patterns(self):
         data = load(EXAMPLES/"reference-cell-supports.json")
 

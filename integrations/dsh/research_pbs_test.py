@@ -139,6 +139,50 @@ elif name=='pbsnodes':
 
 
 class PBSFilesTest(unittest.TestCase):
+    def test_usage_retains_cost_when_scheduler_history_is_unavailable(self):
+        self.files.write('work.py', 'import time; time.sleep(1.1)\n')
+        self.files.run('timed', 'work.py', 64*1024**2, 2)
+        self.wait('timed')
+        result = self.files.usage()
+        self.assertEqual(result['status'], 'complete')
+        self.assertGreaterEqual(result['known_cpu_slot_seconds'], 2)
+        self.assertEqual(result, Files(self.config).usage())
+        self.assertIsNone(result['jobs'][0]['measured_cpu_seconds'])
+        self.assertIn('one-second', result['jobs'][0]['elapsed_scope'])
+
+    def test_usage_distinguishes_native_running_time_missing_timing_and_clock_reversal(self):
+        rows = [dict(name='running', status='running', requirements={'threads': 2},
+                     usage={'walltime': '25:01:02', 'cput': '00:00:07'}),
+                dict(name='old', status='completed', requirements={'threads': 3},
+                     command_exit={'finished_at': 10, 'exit_code': 0}),
+                dict(name='clock', status='completed', requirements={'threads': 1},
+                     command_exit={'started_at': 11, 'finished_at': 10, 'exit_code': 0})]
+        with patch.object(self.files, 'job', return_value={'jobs': rows}):
+            result = self.files.usage()
+        self.assertEqual(result['known_cpu_slot_seconds'], 2*(25*3600+62))
+        self.assertEqual(result['incomplete_jobs'], ['running', 'old', 'clock'])
+        self.assertIsNone(result['jobs'][0]['measured_cpu_seconds'])
+        self.assertEqual(result['jobs'][0]['scheduler_cpu_seconds'], 7)
+        self.assertTrue(all(x['cpu_slot_seconds'] is None for x in result['jobs'][1:]))
+
+    def test_usage_does_not_promote_unaccounted_payload_cpu_to_measured_zero(self):
+        # The site differential control under #246 consumed about 90 CPU seconds
+        # in the confined payload while native cput remained zero.
+        row = dict(name='confined', status='completed', requirements={'threads': 1},
+                   usage={'walltime': '00:01:30', 'cput': '00:00:00'},
+                   command_exit={'started_at': 100, 'finished_at': 190, 'exit_code': 0})
+        for reported in ('00:00:00', '00:00:07', None):
+            with self.subTest(reported=reported):
+                row['usage']['cput'] = reported
+                with patch.object(self.files, 'job', return_value={'jobs': [row]}):
+                    result = self.files.usage()
+                self.assertEqual(result['status'], 'complete')
+                self.assertEqual(result['known_cpu_slot_seconds'], 90)
+                self.assertIsNone(result['jobs'][0]['measured_cpu_seconds'])
+                self.assertEqual(result['jobs'][0]['scheduler_cpu_seconds'],
+                                 {'00:00:00': 0, '00:00:07': 7, None: None}[reported])
+                self.assertIn('unqualified', result['jobs'][0]['cpu_measurement_scope'])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='autotqft-file-pbs-')
         self.addCleanup(self.temp.cleanup)

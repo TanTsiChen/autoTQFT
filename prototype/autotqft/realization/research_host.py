@@ -473,6 +473,39 @@ class Host:
                 'stage': 'lattice_feedback', 'episode': str(root), 'feedback_run': disposition['host']}
 
 
+def continue_research(root):
+    """Select an explicitly deferred routing decision, not a new inquiry.
+
+    This is completed-caller reuse, not recovery of an interrupted operation.
+    The original decision/product readers remain responsible for their evidence.
+    Completed episodes retain the complete blind history needed by their successor.
+    """
+    root = Path(root).resolve(strict=True)
+    result_path = root / 'research/result.json'
+    result = json.loads(result_path.read_bytes())
+    if result['status'] not in {'study_limit_reached', 'research_round_limit_reached',
+                                'check_round_limit_reached', 'research_continuation_required',
+                                'candidate_checks_required', 'definition_or_source_repair_required'}:
+        raise ValueError('Continue an allocation-deferred decision; recover pending operations at their original episode.')
+    request_path = root / 'request.json'
+    request = json.loads(request_path.read_bytes()) if request_path.exists() else None
+    episodes = [Path(row['episode']).resolve(strict=True) for row in result.get('studies', [])
+                if row['status'] == 'feedback_ready']
+    continued = root / 'continued.json'
+    if not episodes and continued.exists():
+        episodes = [Path(json.loads(continued.read_bytes())['episode']).resolve(strict=True)]
+    if episodes:
+        episode = episodes[-1]
+        history = [*json.loads((episode / 'episode.json').read_bytes())['history'], str(episode)]
+    elif request is not None:
+        history = request['history']
+    else:
+        raise ValueError('The original caller did not retain its history; select an original episode explicitly.')
+    return {'research_run': result['research_run'], 'candidate': result['candidate'],
+            'history': history, 'previous_result': selected_file(result_path),
+            'category_root': None if request is None else request['category_root']}
+
+
 def main():
     from autotqft.realization.research_loop import run_lattice_research
     parser = argparse.ArgumentParser(description=__doc__)
@@ -480,6 +513,7 @@ def main():
     start.add_argument('--proposal-task', help='Existing prepared lattice inputs, including selected theory data.')
     start.add_argument('--research-run', help='Committed lattice decision to follow.')
     start.add_argument('--continue-episode', help='Continue original workspaces and C jobs; do not submit a new episode.')
+    start.add_argument('--continue-research', help='Previous caller output at an allocation boundary; explicitly grant additional work while preserving its latest decision, candidate and blind study history.')
     parser.add_argument('--category-root', required=True)
     parser.add_argument('--runtime', required=True, help='Local research-files grants without workspace; never commit credentials.')
     parser.add_argument('--output', required=True, help='Fresh routing output; original scientific files stay with their owners.')
@@ -495,7 +529,7 @@ def main():
         parser.error('--retry-inference requires --continue-episode.')
     root = Path(args.output).resolve()
     owners = [args.category_root, args.proposal_task, args.research_run,
-              args.continue_episode, args.completed_check_run]
+              args.continue_episode, args.continue_research, args.completed_check_run]
     if any(root.is_relative_to(Path(p).resolve()) for p in owners if p is not None):
         parser.error('Place routing output outside selected scientific and invocation inputs.')
     if min(args.max_studies, args.max_check_rounds, args.max_research_rounds) < 0:
@@ -504,7 +538,16 @@ def main():
     host = Host(json.loads(Path(args.runtime).read_bytes()))
     history = []
     selected = None
-    if args.continue_episode:
+    previous_result = None
+    if args.continue_research:
+        previous = continue_research(args.continue_research)
+        if (previous['category_root'] is not None
+                and Path(previous['category_root']).resolve() != Path(args.category_root).resolve()):
+            raise ValueError('Continue the original target; another category is a separate inquiry.')
+        research = Path(previous['research_run']) if previous['research_run'] else None
+        selected, history = previous['candidate'], previous['history']
+        previous_result = previous['previous_result']
+    elif args.continue_episode:
         received = host.episode(args.continue_episode, follow=not args.once,
                                 retry_inference=args.retry_inference)
         store(root / 'continued.json', received)
@@ -531,6 +574,11 @@ def main():
         research = Path(disposition['host'])
     else:
         research = Path(args.research_run).resolve(strict=True)
+
+    store(root / 'request.json', {'category_root': str(Path(args.category_root).resolve(strict=True)),
+        'history': history, 'previous_result': previous_result,
+        'additional_studies': args.max_studies, 'additional_research_rounds': args.max_research_rounds,
+        'additional_check_rounds': args.max_check_rounds})
 
     def study(directory, candidate, question, checks, *, lattice_settings):
         host.prepare(directory, candidate, question, args.category_root,

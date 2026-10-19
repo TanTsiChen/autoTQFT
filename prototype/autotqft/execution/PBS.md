@@ -368,6 +368,12 @@ file grants. `requests(cluster, directories)` reads selected originals before
 named inspection or mutation. It uses the same batched record reader. A failed
 record is reported for its original job; failed transfers invalidate only their
 own batch. Healthy jobs and other batches retain their observations and costs.
+Every file payload and its read status is encoded before batch framing, then
+decoded independently. Invalid UTF-8 or NUL in one machine record cannot break
+other originals' frames. Requests, job identities and machine facts remain
+strictly decoded and validated; submission diagnostics and output use replacement
+decoding for display. A binary submission warning does not invalidate an otherwise
+valid completed command. Encoding success cannot hide a failed file read.
 Invalid receipt identities remain unavailable and cannot authorize adjustment.
 Malformed native output retains its parse error, native exit code and bounded
 stderr. Inspections also return at most the last 16,000 output bytes, decoded

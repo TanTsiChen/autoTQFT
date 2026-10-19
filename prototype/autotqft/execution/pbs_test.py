@@ -1,5 +1,6 @@
 """Portable command/SSH controls; real PBS receiving is recorded separately."""
 
+import base64
 import json
 import importlib.util
 import os
@@ -889,6 +890,108 @@ elif name=='qdel': (root/'cancelled').touch()
                 self.assertEqual(usage(observed)['known_cpu_slot_seconds'], 129*6)
                 self.assertEqual(len(usage(observed)['incomplete_jobs']), 128)
                 self.assertEqual(observed[-1]['status'], 'completed')
+
+    def test_binary_records_keep_other_originals_across_batches(self):
+        jobs = self.retained_jobs(131)
+        Path(jobs[1], 'submission.err').write_bytes(b'warning\xff\0')
+        Path(jobs[128], 'submission.err').write_bytes(b'warning\0\xff')
+        receipt = Path(jobs[129], 'exit.json')
+        run = self.cluster.run
+        def observe(args, **kwargs):
+            if Path(args[0]).name == 'qstat':
+                records = {key: {'job_state': 'F', 'Exit_status': 0,
+                                'resources_used': {'walltime': '00:00:03'}}
+                           for key in args[args.index('json')+1:]}
+                return subprocess.CompletedProcess(args, 0, json.dumps({'Jobs': records}), '')
+            return run(args, **kwargs)
+        for raw in (None, b'\xff', b'\0'):
+            with self.subTest(receipt=raw):
+                if raw is not None:
+                    receipt.write_bytes(raw)
+                original = {str(p): p.read_bytes() for job in jobs for p in Path(job).iterdir()}
+                with patch.object(self.cluster, 'run', side_effect=observe) as calls:
+                    observed = pbs.inspect_many(self.cluster, jobs, include_output=False)
+                self.assertEqual([row['directory'] for row in observed], jobs)
+                self.assertEqual(len(calls.call_args_list), 4)
+                costs = usage(observed)
+                self.assertEqual(costs['known_cpu_slot_seconds'], (131 if raw is None else 130)*6)
+                self.assertEqual(costs['incomplete_jobs'], [] if raw is None else ['observed-129'])
+                self.assertEqual({str(p): p.read_bytes() for job in jobs for p in Path(job).iterdir()}, original)
+
+    def test_binary_submission_diagnostic_is_bounded_without_authorizing_retry(self):
+        jobs = self.retained_jobs(2)
+        Path(jobs[1], 'job_id').unlink()
+        warning = b'x'*5000 + b'warning\xff\0diagnostic\n'
+        Path(jobs[1], 'submission.err').write_bytes(warning)
+        rows = pbs.inspect_many(self.cluster, jobs)
+        self.assertEqual(rows[1]['status'], 'submission_unknown')
+        self.assertIsNone(rows[1]['job_id'])
+        self.assertEqual(rows[1]['submission_diagnostic'], warning.decode('utf-8', errors='replace').strip()[-4000:])
+        self.assertEqual(len(pbs.requests(self.cluster)), 2)
+        self.assertFalse(any(call[0] in ('qsub', 'qdel', 'qalter') for call in self.calls()))
+
+    def test_encoded_read_failure_is_not_an_absent_or_empty_record(self):
+        jobs = self.retained_jobs(2)
+        native = {}
+        for index, job in enumerate(jobs):
+            identifier = f'{index+42}.server.example.invalid'
+            Path(job, 'exit.json').write_text(json.dumps(dict(job_id=identifier, exit_code=0,
+                                                            started_at=10, finished_at=13)))
+            native[identifier] = dict(job_state='F', Exit_status=0,
+                                      resources_used={'walltime': '00:00:03'})
+        (self.root/'native.json').write_text(json.dumps({'Jobs': native}))
+        for filename in ('request.json', 'job_id', 'exit.json', 'stop.json',
+                         'execution.json', 'submission.err', 'output.log'):
+            with self.subTest(filename=filename):
+                path = Path(jobs[1], filename)
+                saved = path.read_bytes() if path.exists() else None
+                path.unlink(missing_ok=True)
+                try:
+                    for state in ('absent', 'empty', 'unreadable'):
+                        with self.subTest(state=state):
+                            if state != 'absent':
+                                path.write_bytes(b'')
+                            if state == 'unreadable':
+                                path.chmod(0)
+                            observed = pbs.inspect_many(self.cluster, jobs)
+                            self.assertEqual(observed[0]['status'], 'completed')
+                            unavailable = filename == 'request.json' or state == 'unreadable' and filename != 'output.log'
+                            self.assertEqual(observed[1]['status'], 'observation_unavailable' if unavailable else 'completed')
+                            self.assertEqual(usage(observed)['known_cpu_slot_seconds'], 6 if unavailable else 12)
+                            if state == 'unreadable':
+                                key = 'output_error' if filename == 'output.log' else 'control_error'
+                                self.assertEqual(observed[1][key]['error_type'], 'CalledProcessError')
+                                self.assertNotEqual(observed[1][key]['exit_code'], 0)
+                finally:
+                    if path.exists():
+                        path.chmod(0o600)
+                    path.write_bytes(saved) if saved is not None else path.unlink(missing_ok=True)
+
+    def test_damaged_encoded_payload_or_status_is_local_to_its_original(self):
+        jobs = self.retained_jobs(2)
+        Path(jobs[1], 'exit.json').write_text('{}')
+        self.native(state='F', Exit_status=0, resources_used={'walltime': '00:00:03'})
+        run = self.cluster.run
+        for failure in ('payload', 'reader_status', 'encoder_status'):
+            with self.subTest(failure=failure):
+                def damaged(args, **kwargs):
+                    result = run(args, **kwargs)
+                    if '/exit.json' in kwargs.get('input', ''):
+                        fields = result.stdout.split('\0')
+                        offset = 2*(7+2)  # Second original's receipt; all outer frames remain intact.
+                        if failure == 'encoder_status':
+                            fields[offset+1] = '2'
+                        else:
+                            fields[offset] = ('invalid%base64' if failure == 'payload' else
+                                              base64.b64encode(b'{}\0invalid-status').decode('ascii'))
+                        result.stdout = '\0'.join(fields)
+                    return result
+                with patch.object(self.cluster, 'run', side_effect=damaged):
+                    observed = pbs.inspect_many(self.cluster, jobs)
+                self.assertEqual(observed[0]['status'], 'completed')
+                self.assertEqual(observed[1]['status'], 'observation_unavailable')
+                self.assertEqual(usage(observed)['known_cpu_slot_seconds'], 6)
+                self.assertEqual(usage(observed)['incomplete_jobs'], ['observed-001'])
 
     def test_malformed_live_and_history_replies_retain_native_diagnostics(self):
         job = self.submit()

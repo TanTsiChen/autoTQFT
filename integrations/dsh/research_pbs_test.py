@@ -513,6 +513,78 @@ class PBSFilesTest(unittest.TestCase):
                 finally:
                     path.write_bytes(saved) if saved is not None else path.unlink()
 
+    def test_binary_metadata_is_isolated_before_workspace_authorization(self):
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:03'}) for name in ('good', 'bad')])
+        bad = self.files.pool/'bad'
+        request = json.loads((bad/'request.json').read_text())
+        for filename in ('request.json', 'job_id', 'exit.json', 'stop.json', 'execution.json'):
+            for raw in (b'\xff', b'\0'):
+                with self.subTest(filename=filename, raw=raw):
+                    path = bad/filename
+                    saved = path.read_bytes() if path.exists() else None
+                    # A foreign workspace must not be decoded with replacement
+                    # or cause a healthy authorized original to disappear.
+                    contents = (json.dumps(dict(request, cwd=str(self.root/'foreign'))).encode()
+                                .replace(b'foreign', b'foreign'+raw)
+                                if filename == 'request.json' else raw)
+                    path.write_bytes(contents)
+                    originals = {str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}
+                    try:
+                        direct = pbs.inspect_many(self.files.pbs_cluster(),
+                            [str(self.files.pool/name) for name in ('good', 'bad')])
+                        named = self.files.job('bad')
+                        listed = self.files.job()
+                        costs = self.files.usage()
+                        self.assertEqual(direct[0]['status'], 'completed')
+                        self.assertEqual(direct[1]['status'], 'observation_unavailable')
+                        self.assertEqual(named['status'], 'observation_unavailable')
+                        self.assertNotIn('output_tail', named)
+                        self.assertEqual(costs['status'], 'partial')
+                        self.assertEqual(costs['known_cpu_slot_seconds'], 6)
+                        if filename == 'request.json':
+                            self.assertFalse(costs['inventory_complete'])
+                            self.assertEqual([row['name'] for row in listed['jobs']], ['good'])
+                            requests = pbs.requests(self.files.pbs_cluster())
+                            self.assertEqual(sum('request' in row for row in requests), 1)
+                        else:
+                            self.assertEqual(len(listed['jobs']), 2)
+                            self.assertEqual(costs['incomplete_jobs'], ['bad'])
+                        self.assertEqual({str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}, originals)
+                    finally:
+                        path.write_bytes(saved) if saved is not None else path.unlink()
+
+    def test_successful_submission_with_binary_warning_keeps_both_completed_costs(self):
+        qsub = self.root/'pbs-bin/qsub'
+        qsub.write_text('#!' + sys.executable + '\n' + '''import json, os, subprocess, sys
+from pathlib import Path
+root = Path(__file__).parent.parent
+job = Path(sys.argv[-1]).parent
+identifier = ('42' if job.name == 'good' else '43') + '.server.example.invalid'
+with (root/'calls.jsonl').open('a') as f: f.write(json.dumps(['qsub', *sys.argv[1:]])+'\\n')
+subprocess.run(['sh', sys.argv[-1]], env=dict(os.environ, PBS_JOBID=identifier), check=True)
+if job.name == 'bad': os.write(2, b'warning: caf\\xe9\\0diagnostic\\n')
+print(identifier)
+''')
+        self.files.write('work.py', 'print("original output")\n')
+        for name in ('good', 'bad'):
+            self.files.run(name, 'work.py', 64*1024**2, 2)
+            self.assertEqual(json.loads((self.files.pool/name/'exit.json').read_text())['exit_code'], 0)
+        native = {'Jobs': {f'{index}.server.example.invalid': dict(job_state='F', Exit_status=0,
+                          resources_used={'walltime': '00:00:03'}) for index in (42, 43)}}
+        (self.root/'pbs-bin/qstat').write_text('#!' + sys.executable + '\nprint(' + repr(json.dumps(native)) + ')\n')
+        originals = {str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}
+        for name in ('good', 'bad'):
+            self.assertEqual(self.files.job(name)['status'], 'completed')
+        self.assertEqual([row['status'] for row in Files(self.config).job()['jobs']], ['completed']*2)
+        costs = self.files.usage()
+        self.assertEqual(costs['status'], 'complete')
+        self.assertEqual(costs['known_cpu_slot_seconds'], 12)
+        self.assertEqual(costs['incomplete_jobs'], [])
+        self.files.run('bad', 'work.py', 64*1024**2, 2)
+        self.assertEqual(len(self.submissions()), 2)
+        self.assertEqual({str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}, originals)
+
     def test_unattributable_request_is_partial_without_exposing_its_records(self):
         self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
                                 usage={'walltime': '00:00:03'}) for name in ('good', 'bad')])

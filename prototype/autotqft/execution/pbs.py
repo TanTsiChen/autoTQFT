@@ -356,20 +356,19 @@ def _read(cluster, directory, name):
 def _record_files(cluster, directories, names):
     """Read small original records in one control call, using only the shell.
 
-    NUL frames separate text and read status. A failed read cannot become an
-    absent optional receipt. The script travels on stdin, not a growing argv.
+    Encode each payload and its read status before NUL framing so arbitrary
+    file bytes cannot corrupt other records. The script travels on stdin, not
+    a growing argv. Failed reads remain distinct from absent optional files.
     """
     script = []
     for directory in directories:
         for name in names:
             path = shlex.quote(_absolute(directory)+'/'+name)
-            command = f'cat -- {path}'
-            if name == 'output.log':
-                # Logs may contain arbitrary bytes, including NUL and partial
-                # UTF-8. Encode only this bounded tail and its read status;
-                # pipeline success must not hide a failed tail command.
-                command = (f'{{ tail -c 16000 -- {path}; printf "\\000%d" "$?"; }} | base64')
-            command += '; printf "\\000%d\\000" "$?"'
+            reader = f'tail -c 16000 -- {path}' if name == 'output.log' else f'cat -- {path}'
+            # Preserve both the read and encoding exit status; pipeline success
+            # must not hide an unreadable request, receipt or diagnostic.
+            command = (f'{{ {reader}; printf "\\000%d" "$?"; }} | base64; '
+                       'printf "\\000%d\\000" "$?"')
             script.append(command if name == 'request.json' else
                           f'if test -f {path}; then {command}; else printf "\\0000\\000"; fi')
     result = cluster.run(['sh'], input='\n'.join(script))
@@ -383,11 +382,16 @@ def _record_files(cluster, directories, names):
         for position, name in enumerate(names):
             value, code = fields[offset+2*position:offset+2*position+2]
             try:
-                if code == '0' and name == 'output.log':
-                    if not value:
-                        continue  # Output has not been created yet.
+                if code == '0' and value:
                     raw, status = base64.b64decode(''.join(value.split()), validate=True).rsplit(b'\0', 1)
-                    value, code = raw.decode('utf-8', errors='replace'), status.decode('ascii')
+                    code = status.decode('ascii')
+                    if code == '0':
+                        # Only display text accepts replacement decoding.
+                        # Requests, identities and machine facts remain strict.
+                        value = raw.decode('utf-8', errors='replace' if name in
+                                           ('output.log', 'submission.err') else 'strict')
+                elif code == '0' and name == 'output.log':
+                    continue  # Output has not been created yet.
                 if code != '0':
                     raise subprocess.CalledProcessError(int(code), ['read', name], stderr=result.stderr)
                 record[name] = value if name == 'output.log' else value.strip()

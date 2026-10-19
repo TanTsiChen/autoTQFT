@@ -67,10 +67,10 @@ qualifies the optional reservation through seven real native commands on two
 authorized destinations, including cross-pool contention and hosted re-entry.
 Automatic initial node-pool placement and wider deployment remain separate.
 
-Local execution remains the default. Loading or merely having a private cluster
-profile does not route calculations to PBS. The research caller explicitly
-selects an authorized cluster and submits there; no local resource shortage,
-failure or resource estimate triggers an automatic remote fallback.
+The caller explicitly selects the executor. Project numerical computation uses
+authorized remote allocations under the [execution policy](../../../AGENTS.md#validation).
+Loading a private profile alone does not route work; no local resource shortage,
+failure or resource estimate triggers automatic fallback between executors.
 
 ## Private site configuration
 
@@ -345,6 +345,28 @@ observations when scheduler history is unavailable, not measured CPU use,
 resource enforcement or a research limit. A pre-start failure has a null start;
 older receipts and interrupted jobs can lack timing. Preserve that uncertainty
 instead of substituting requested walltime or queue residence time.
+
+`inspect` and `inspect_many` attach the same `cost` interpretation for direct
+callers and hosts. Final native F/X walltime is preferred when available. While
+native R/E accounting is still changing, valid completed-command timestamps
+supply the duration; without them, the native walltime remains partial even if
+the exit code is known. Raw native `cput` is `scheduler_cpu_seconds`, while
+`measured_cpu_seconds` stays unknown until site qualification establishes
+whole-command coverage (#246). Command completion, scheduler release and cost
+completeness are distinct. A cost observation can remain usable while scheduler
+access is unavailable, without claiming that PBS released the allocation.
+
+`inspect_many(cluster, directories)` reads the supplied original records and
+queries native IDs in groups of at most 128, preserving the full input order and
+denominator. Each group uses one small-record control call, one live query and
+an optional history query for absent IDs. A nonzero multi-ID `qstat` may still
+contain valid observations; retain them while marking unavailable operands
+explicitly. No cache, second job database or automatic retry is added. Hosts
+filter workspaces before calling this API; PBS execution does not own their
+file grants. `autotqft.execution.usage(observations)` aggregates these costs and
+marks missing/unfinished observations partial. Preserve needed small records
+before retirement; this is not lifetime accounting or a spending limit.
+
 Calls may use a fresh client process: reconnect by passing the same profile and
 returned directory to `inspect`, not by resubmitting. If submission loses its
 response, inspect the expected directory and the native queue. Uncertainty does

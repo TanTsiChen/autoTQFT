@@ -289,12 +289,16 @@ class Files:
         if name is None:
             if stop:
                 raise ValueError('Select a job before requesting termination.')
-            jobs = []
+            directories = []
             for path in sorted(self.pool.glob('*/request.json')):
                 request = json.loads(path.read_bytes())
                 if Path(request['cwd']).resolve() == self.workspace:
-                    jobs.append(self.pbs_job(path.parent.name))
-            return {'jobs': jobs}
+                    directories.append(str(path.parent))
+            try:
+                facts = pbs.inspect_many(cluster, directories)
+            except (OSError, subprocess.SubprocessError) as error:
+                return {'jobs': [control_unavailable(Path(path).name, 'inspect', error) for path in directories]}
+            return {'jobs': [self.pbs_job_view(fact) for fact in facts]}
         if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
             raise ValueError('Use the original single job name.')
         job = self.pool / name
@@ -320,9 +324,16 @@ class Files:
                 facts = pbs.inspect(cluster, str(job))
         except (OSError, subprocess.SubprocessError) as error:
             return control_unavailable(name, operation, error)
+        return self.pbs_job_view(facts)
+
+    def pbs_job_view(self, facts):
+        """Expose the authorized original and execution facts without reinterpreting them."""
+        job = Path(facts['directory'])
         request = facts['request']
-        result = {key: facts[key] for key in ('status', 'native_state', 'exit_code', 'stop_requested') if key in facts}
-        result.update(name=name, script=request['command'][-1],
+        if Path(request['cwd']).resolve() != self.workspace:
+            raise ValueError('Job belongs to another research workspace.')
+        result = {key: facts[key] for key in ('status', 'native_state', 'exit_code', 'stop_requested', 'cost') if key in facts}
+        result.update(name=job.name, script=request['command'][-1],
                       requirements={k: request[k] for k in ('memory_bytes', 'threads', 'walltime_seconds')})
         result['reservation'] = {'memory_bytes': request.get('memory_reservation_bytes', request['memory_bytes'])}
         result['submitted_destination'] = next((key for key, host in self.pbs_hosts.items()
@@ -356,68 +367,15 @@ class Files:
         return result
 
     def usage(self):
-        """Observe original command costs; never authorize, stop or judge work.
-
-        Recompute from retained job identities instead of incrementing a second
-        ledger. Queue/access time and requested walltime are not running cost.
-        Missing or unfinished observations make the total explicitly partial.
-        """
+        """Expose execution-owned costs for all retained jobs in this workspace."""
+        from autotqft.execution import usage
         try:
             self.pool.resolve(strict=True)
             facts = self.job()['jobs']
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             return {'status': 'unavailable', 'error_type': type(error).__name__,
                     'message': 'Computation use could not be observed; do not treat it as zero.'}
-        records, incomplete = [], []
-        for fact in facts:
-            measured = fact.get('usage', {})
-            exit_record = fact.get('command_exit', {})
-            terminal = (bool(exit_record) or fact.get('status') in {'completed', 'failed', 'stopped'})
-            elapsed_complete = terminal
-            elapsed = nonnegative_number(measured.get('elapsed_seconds'))
-            scope = 'Local foreground-command monotonic elapsed time.'
-            if self.pbs is not None:
-                elapsed = duration_seconds(measured.get('walltime'))
-                scope = 'Observed native PBS running walltime; excludes queue time.'
-                elapsed_complete = fact.get('native_state') in {'F', 'X'}
-                if elapsed is None or not elapsed_complete:
-                    # A retained exit does not finalize a live scheduler counter.
-                    start = nonnegative_number(exit_record.get('started_at'))
-                    end = nonnegative_number(exit_record.get('finished_at'))
-                    duration = nonnegative_number(end-start) if start is not None and end is not None else None
-                    if duration is not None:
-                        elapsed, elapsed_complete = duration, True
-                        scope = 'Retained command timestamps, one-second resolution; not measured CPU use.'
-            threads = nonnegative_number(fact.get('requirements', {}).get('threads'))
-            scheduler_cpu = duration_seconds(measured.get('cput')) if self.pbs is not None else None
-            # Native session accounting can omit the confined payload (#246).
-            # Keep that report distinct from qualified command CPU measurement.
-            cpu = None
-            if self.pbs is None:
-                parts = [nonnegative_number(measured.get(k)) for k in ('user_cpu_seconds', 'system_cpu_seconds')]
-                if all(value is not None for value in parts): cpu = sum(parts)
-            records.append({'name': fact.get('name', Path(fact.get('job', '')).name),
-                'status': fact.get('status'), 'command_finished': terminal,
-                'elapsed_seconds': elapsed, 'elapsed_scope': scope,
-                'declared_threads': threads,
-                'cpu_slot_seconds': None if elapsed is None or threads is None else elapsed*threads,
-                'measured_cpu_seconds': cpu,
-                'scheduler_cpu_seconds': scheduler_cpu,
-                'cpu_measurement_scope': (
-                    'Native PBS accounting is unqualified for whole-command CPU coverage; '
-                    'scheduler_cpu_seconds may omit the confined payload and must not calibrate its cost.'
-                    if self.pbs is not None else 'Local executor user and system CPU accounting.')})
-            if elapsed is None or threads is None or not terminal or not elapsed_complete:
-                incomplete.append(records[-1]['name'])
-        return {'status': 'partial' if incomplete else 'complete',
-                'workspace': str(self.workspace), 'execution_root': str(self.pool),
-                'jobs': records, 'incomplete_jobs': incomplete,
-                'known_cpu_slot_seconds': sum(row['cpu_slot_seconds'] for row in records
-                                             if row['cpu_slot_seconds'] is not None),
-                'scope': 'Observation of currently retained workspace jobs, not a lifetime total, scientific outcome or expenditure limit. '
-                         'Completeness concerns retained CPU-slot observations, not payload CPU or RSS coverage. '
-                         'Retain this observation before retiring job records. '
-                         'Repeated observations replace the same job observation; do not add their totals.'}
+        return dict(usage(facts), workspace=str(self.workspace), execution_root=str(self.pool))
 
     def pause(self, reason, review_after_seconds=None):
         """Return control without delivering science or changing any command."""
@@ -455,18 +413,6 @@ class Files:
         if records:
             result['files'] = records
         return result
-
-
-def nonnegative_number(value):
-    return value if (type(value) in (int, float) and math.isfinite(value) and value >= 0) else None
-
-
-def duration_seconds(value):
-    """Native PBS durations have hours (possibly above 23), minutes, seconds."""
-    if not isinstance(value, str) or not re.fullmatch(r'\d+:[0-5]\d:[0-5]\d', value):
-        return None
-    hours, minutes, seconds = map(int, value.split(':'))
-    return hours*3600 + minutes*60 + seconds
 
 
 def pause(reason, review_after_seconds=None, *, default_seconds=300):

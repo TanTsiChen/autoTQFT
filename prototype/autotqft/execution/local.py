@@ -258,8 +258,11 @@ def inspect(job):
     state = _observation(job)
     _, occupied = _occupied(pool)
     allocation = _read(pool/'allocation.json')
-    return dict(state, request=request, allocation=allocation, occupied=occupied,
-                job=str(job), log=str(job/'output.log'), driver_log=str(job/'driver.log'))
+    from . import command_cost
+    result = dict(state, request=request, allocation=allocation, occupied=occupied,
+                  job=str(job), log=str(job/'output.log'), driver_log=str(job/'driver.log'))
+    result['cost'] = command_cost(result, backend='local')
+    return result
 
 
 def stop(job, *, force=False):

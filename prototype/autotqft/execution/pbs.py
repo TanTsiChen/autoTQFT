@@ -12,6 +12,8 @@ import shlex
 import subprocess
 import time
 
+from . import command_cost
+
 
 THREAD_ENV = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
               'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS',
@@ -348,21 +350,45 @@ def _read(cluster, directory, name):
     return cluster.run(['sh', '-c', script]).stdout.strip()
 
 
-def inspect(cluster, directory):
-    """Read native status/limits and retained command exit, without state arrays.
+def _retained(cluster, directories):
+    """Read small original records in one control call, using only the shell.
 
-    Scheduler and command completion are distinct. The command can finish while
-    PBS is still cleaning up; a missing scheduler job alone is never success.
-    Native diagnostics/resources include private site information: keep locally.
+    NUL frames separate text and read status. A failed read cannot become an
+    absent optional receipt. The script travels on stdin, not a growing argv.
     """
-    raw_request = _read(cluster, directory, 'request.json')
+    names = ('request.json', 'job_id', 'exit.json', 'stop.json', 'execution.json', 'submission.err')
+    script = []
+    for directory in directories:
+        for name in names:
+            path = shlex.quote(_absolute(directory)+'/'+name)
+            script.append(f'if test -f {path}; then cat -- {path}; '
+                          'printf "\\000%d\\000" "$?"; else printf "\\0000\\000"; fi')
+    result = cluster.run(['sh'], input='\n'.join(script))
+    fields = result.stdout.split('\0')
+    if len(fields) != 2*len(names)*len(directories)+1 or fields[-1]:
+        raise ValueError('Incomplete or invalid retained PBS record framing.')
+    records = []
+    for index, directory in enumerate(directories):
+        offset = 2*len(names)*index
+        record = {}
+        for position, name in enumerate(names):
+            value, code = fields[offset+2*position:offset+2*position+2]
+            if code != '0':
+                raise subprocess.CalledProcessError(int(code), ['read', name], stderr=result.stderr)
+            record[name] = value.strip()
+        records.append(_retained_observation(directory, record))
+    return records
+
+
+def _retained_observation(directory, files):
+    raw_request = files['request.json']
     if not raw_request:
         raise FileNotFoundError('No PBS command request in this directory.')
     result = dict(directory=directory, request=json.loads(raw_request),
                   log=directory+'/output.log', status='unknown', native_state=None,
                   requested_host=None)
-    identifier = _read(cluster, directory, 'job_id')
-    receipt = _read(cluster, directory, 'exit.json')
+    identifier = files['job_id']
+    receipt = files['exit.json']
     # A lost qsub response can leave the accepted command without job_id.
     # Its original completion receipt supplies the scheduler identity without
     # another submission, queue-name matching or a second host registry.
@@ -372,7 +398,7 @@ def inspect(cluster, directory):
         result.update(status='submission_unknown', job_id=None,
                     message='Inspect the original directory and PBS queue; '
                             'an uncertain submission must not be submitted again.')
-        diagnostic = _read(cluster, directory, 'submission.err')
+        diagnostic = files['submission.err']
         if diagnostic:
             result['submission_diagnostic'] = diagnostic[-4000:]
         return result
@@ -385,31 +411,52 @@ def inspect(cluster, directory):
         if completion['job_id'] != identifier:
             raise ValueError('Completion receipt belongs to a different PBS job.')
         result['command_exit'] = completion
-    stopped = _read(cluster, directory, 'stop.json')
+    stopped = files['stop.json']
     if stopped:
         if json.loads(stopped)['job_id'] != identifier:
             raise ValueError('Stop record belongs to a different PBS job.')
         result['stop_requested'] = True
-    execution = _read(cluster, directory, 'execution.json')
+    execution = files['execution.json']
     if execution:
         result['execution'] = json.loads(execution)
-    record = None
-    # Some PBS sites return an empty document for -x when history is disabled,
-    # including for live jobs. Query live status first, then optional history.
-    try:
-        for history in ([], ['-x']):
+    return result
+
+
+def _native_records(cluster, identifiers):
+    records, errors = {}, {}
+    pending = list(dict.fromkeys(identifiers))
+    # Live first: some sites return empty -x output even for a live job when
+    # history is disabled. Only missing identities need a history query.
+    for history in ([], ['-x']):
+        if not pending:
+            break
+        try:
             native = cluster.run([cluster.pbs_command('qstat'), *history,
-                                  '-f', '-F', 'json', identifier], check=False)
-            if (native.returncode and not any(message in native.stderr.lower() for message
-                    in ('unknown job', 'job has finished', 'not configured to maintain job history'))):
+                                  '-f', '-F', 'json', *pending], check=False)
+            document = json.loads(native.stdout) if native.stdout.strip() else {}
+            if not isinstance(document, dict) or not isinstance(document.get('Jobs', {}), dict):
+                raise ValueError('Invalid native PBS job document.')
+            found = document.get('Jobs', {})
+            if any(not isinstance(found[key], dict) or 'job_state' not in found[key]
+                   for key in pending if key in found):
+                raise ValueError('Invalid native PBS job record.')
+            records.update((key, found[key]) for key in pending if key in found)
+            pending = [key for key in pending if key not in records]
+            # qstat can return valid rows and a nonzero exit for other operands.
+            # Keep those rows; never let one recognized absence mask a different
+            # access/server error for the still-unobserved jobs.
+            lines = [line for line in native.stderr.lower().splitlines() if line.strip()]
+            absence = lines and all(any(message in line for message in
+                ('unknown job', 'job has finished', 'not configured to maintain job history')) for line in lines)
+            if native.returncode and not absence:
                 native.check_returncode()
-            if native.stdout.strip():
-                record = json.loads(native.stdout).get('Jobs', {}).get(identifier)
-            if record is not None:
-                break
-    except (OSError, subprocess.SubprocessError) as error:
-        return dict(result, status='observation_unavailable', control_operation='inspect',
-                    control_error=control_error(error))
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            errors.update((key, control_error(error)) for key in pending)
+            break
+    return records, errors
+
+
+def _native_observation(result, record):
     if record is not None:
         state = record['job_state']
         result.update(native_state=state, status={
@@ -425,15 +472,45 @@ def inspect(cluster, directory):
         if result['status'] == 'finished' and result['exit_code'] is not None:
             result['status'] = 'completed' if result['exit_code'] == 0 else 'failed'
     if record is None:
-        if receipt:
+        if completion := result.get('command_exit'):
             result.update(status='completed' if completion['exit_code'] == 0 else 'failed',
                           exit_code=completion['exit_code'])
-        elif stopped:
+        elif result.get('stop_requested'):
             result['status'] = 'stopped'
     selection = result.get('resources', {}).get('select', '')
     match = re.search(r'(?:^|:)host=([^:+]+)(?=:|$)', selection)
     result['requested_host'] = match.group(1) if match else None
     return result
+
+
+def inspect_many(cluster, directories):
+    """Observe every supplied original job with batched records and native IDs.
+
+    Each group of at most 128 jobs needs one retained-record read, one live
+    query and, only for absent IDs, one history query. This is a transport batch
+    size, not a job limit. No observation cache, scheduler or resubmission is
+    introduced. Native diagnostics and paths remain private runtime facts.
+    """
+    directories = list(directories)
+    observations = []
+    for start in range(0, len(directories), 128):
+        group = _retained(cluster, directories[start:start+128])
+        records, errors = _native_records(cluster, [row['job_id'] for row in group if row.get('job_id')])
+        for row in group:
+            identifier = row.get('job_id')
+            if identifier in errors:
+                row.update(status='observation_unavailable', control_operation='inspect',
+                           control_error=errors[identifier])
+            elif identifier:
+                _native_observation(row, records.get(identifier))
+            row['cost'] = command_cost(row, backend='pbs')
+        observations.extend(group)
+    return observations
+
+
+def inspect(cluster, directory):
+    """Read original job, native status and cost; command exit is not PBS release."""
+    return inspect_many(cluster, [directory])[0]
 
 
 def retarget(cluster, directory):

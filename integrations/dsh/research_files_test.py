@@ -179,6 +179,7 @@ class FileResearchTest(unittest.TestCase):
         self.assertGreater(record['elapsed_seconds'], .1)
         self.assertEqual(record['cpu_slot_seconds'], record['elapsed_seconds']*2)
         self.assertGreaterEqual(record['measured_cpu_seconds'], 0)
+        self.assertEqual(record, local.inspect(self.pool/'jobs'/'observed')['cost'])
         # Another workspace's execution does not become this inquiry's cost.
         other = self.root/'other'; other.mkdir()
         command = local.submit(self.pool, 'other', [sys.executable, '-c', 'pass'],
@@ -194,8 +195,13 @@ class FileResearchTest(unittest.TestCase):
                      usage={'elapsed_seconds': 2, 'user_cpu_seconds': 1, 'system_cpu_seconds': .5}),
                 dict(name='unknown', status='completed', requirements={'threads': 1},
                      usage={'elapsed_seconds': float('nan')})]
-        with patch.object(self.files, 'job', return_value={'jobs': rows}):
-            result = self.files.usage()
+        for row in rows:
+            job = self.pool/'jobs'/row['name']; job.mkdir()
+            request = dict(cwd=str(self.workspace), command=[sys.executable, 'work.py'],
+                           memory_bytes=64*1024**2, threads=row['requirements']['threads'])
+            (job/'request.json').write_text(json.dumps(request))
+            (job/'state.json').write_text(json.dumps({k: row[k] for k in ('status', 'usage')}))
+        result = self.files.usage()
         self.assertEqual(result['status'], 'partial')
         self.assertEqual(result['known_cpu_slot_seconds'], 6)
         self.assertEqual(result['incomplete_jobs'], ['queued', 'unknown'])

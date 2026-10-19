@@ -14,7 +14,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from autotqft.execution import pbs
+from autotqft.execution import pbs, usage
 
 
 class PBSCommandTest(unittest.TestCase):
@@ -657,6 +657,94 @@ elif name=='qdel': (root/'cancelled').touch()
         self.assertEqual(pbs.inspect(self.cluster,job)['status'],'unknown')
         Path(job,'job_id').unlink()
         self.assertEqual(pbs.inspect(self.cluster,job)['status'],'submission_unknown')
+
+    def retained_jobs(self, count):
+        """Small original-record fixtures; no new commands or scientific work."""
+        jobs = []
+        for index in range(count):
+            directory = self.root/'jobs'/f'observed-{index:03d}'; directory.mkdir(parents=True)
+            (directory/'request.json').write_text(json.dumps({'threads': 2}))
+            (directory/'job_id').write_text(f'{index+42}.server.example.invalid')
+            jobs.append(str(directory))
+        return jobs
+
+    def test_batch_keeps_all_jobs_with_bounded_control_calls_and_no_writes(self):
+        jobs = self.retained_jobs(131)
+        original = {str(path): path.read_bytes() for job in jobs for path in Path(job).iterdir()}
+        calls, run = [], self.cluster.run
+        def observe(args, **kwargs):
+            calls.append(args)
+            if Path(args[0]).name == 'qstat':
+                records = {key: {'job_state': 'F', 'Exit_status': 0,
+                                'resources_used': {'walltime': '00:00:03', 'cput': '00:00:00'}}
+                           for key in args[args.index('json')+1:]}
+                return subprocess.CompletedProcess(args, 0, json.dumps({'Jobs': records}), '')
+            return run(args, **kwargs)
+        with patch.object(self.cluster, 'run', side_effect=observe):
+            self.assertEqual(pbs.inspect_many(self.cluster, []), [])
+            self.assertEqual(calls, [])
+            observed = pbs.inspect_many(self.cluster, jobs)
+        self.assertEqual(len(calls), 4)  # Two groups: records + live query each.
+        self.assertEqual([row['directory'] for row in observed], jobs)
+        self.assertEqual(usage(observed)['known_cpu_slot_seconds'], 131*6)
+        self.assertEqual(usage(observed)['status'], 'complete')
+        self.assertTrue(all(row['cost']['measured_cpu_seconds'] is None for row in observed))
+        self.assertEqual({str(path): path.read_bytes() for job in jobs for path in Path(job).iterdir()}, original)
+
+    def test_batch_partial_native_success_history_and_retained_exit_are_distinct(self):
+        jobs = self.retained_jobs(4)
+        Path(jobs[2], 'exit.json').write_text(json.dumps({'job_id': '44.server.example.invalid',
+            'exit_code': 17, 'started_at': 100, 'finished_at': 105}))
+        # The last submission has no known native identity and must stay visible.
+        Path(jobs[3], 'job_id').unlink()
+        calls, run = [], self.cluster.run
+        def observe(args, **kwargs):
+            calls.append(args)
+            if Path(args[0]).name != 'qstat':
+                return run(args, **kwargs)
+            if '-x' in args:
+                self.assertEqual(args[args.index('json')+1:], ['43.server.example.invalid', '44.server.example.invalid'])
+                record = {'43.server.example.invalid': {'job_state': 'F', 'Exit_status': 0,
+                          'resources_used': {'walltime': '00:00:07'}}}
+            else:
+                record = {'42.server.example.invalid': {'job_state': 'R',
+                          'resources_used': {'walltime': '00:00:02'}}}
+            return subprocess.CompletedProcess(args, 153, json.dumps({'Jobs': record}), 'qstat: Unknown Job Id')
+        with patch.object(self.cluster, 'run', side_effect=observe):
+            observed = pbs.inspect_many(self.cluster, jobs)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual([row['status'] for row in observed], ['running', 'completed', 'failed', 'submission_unknown'])
+        costs = usage(observed)
+        self.assertEqual(costs['known_cpu_slot_seconds'], 2*(2+7+5))
+        self.assertEqual(costs['incomplete_jobs'], ['observed-000', 'observed-003'])
+
+    def test_batch_absence_cannot_mask_access_failure_or_corrupt_output(self):
+        jobs = self.retained_jobs(2)
+        run = self.cluster.run
+        record = {'Jobs': {'42.server.example.invalid': {'job_state': 'R'}}}
+        for output in (json.dumps(record), 'incomplete json', 'null', '{"Jobs": []}',
+                       '{"Jobs": {"42.server.example.invalid": {}}}'):
+            with self.subTest(output=output):
+                calls = []
+                def observe(args, **kwargs):
+                    if Path(args[0]).name != 'qstat':
+                        return run(args, **kwargs)
+                    calls.append(args)
+                    return subprocess.CompletedProcess(args, 150, output,
+                        'qstat: Unknown Job Id\nqstat: permission denied')
+                with patch.object(self.cluster, 'run', side_effect=observe):
+                    observed = pbs.inspect_many(self.cluster, jobs)
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(observed[1]['status'], 'observation_unavailable')
+                self.assertEqual(observed[0]['status'], 'running' if output == json.dumps(record) else 'observation_unavailable')
+                self.assertEqual(len(usage(observed)['incomplete_jobs']), 2)
+
+    def test_batch_rejects_incomplete_record_transfer_before_querying_native_jobs(self):
+        jobs = self.retained_jobs(1)
+        with patch.object(self.cluster, 'run', return_value=subprocess.CompletedProcess(['sh'], 0, '{}\0', '')) as run:
+            with self.assertRaisesRegex(ValueError, 'record framing'):
+                pbs.inspect_many(self.cluster, jobs)
+        self.assertEqual(run.call_count, 1)
 
     def test_transport_error_preserves_exit_without_claiming_scheduler_release(self):
         job=self.submit(); original=self.cluster.run

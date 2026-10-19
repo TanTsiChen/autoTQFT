@@ -180,6 +180,28 @@ class PBSFilesTest(unittest.TestCase):
                     self.assertEqual(result['known_cpu_slot_seconds'], 2 * job['elapsed_seconds'])
                     self.assertIsNone(job['measured_cpu_seconds'])
                     self.assertEqual(result, Files(self.config).usage())
+                    direct = pbs.inspect(self.files.pbs_cluster(), str(self.files.pool/'timed'))
+                    self.assertEqual(job, direct['cost'])
+
+    def retained_rows(self, rows):
+        """Exercise the real record reader with explicit scheduler documents."""
+        native = {}
+        for index, row in enumerate(rows):
+            identifier = f'{index+42}.server.example.invalid'
+            job = self.files.pool/row['name']; job.mkdir(exist_ok=True)
+            request = dict(cwd=str(self.workspace), command=[sys.executable, 'work.py'],
+                           memory_bytes=64*1024**2, threads=row['requirements']['threads'],
+                           walltime_seconds=600, compute_host=self.config['pbs']['compute_host'])
+            (job/'request.json').write_text(json.dumps(request))
+            (job/'job_id').write_text(identifier)
+            if 'command_exit' in row:
+                (job/'exit.json').write_text(json.dumps(dict(row['command_exit'], job_id=identifier)))
+            state = row.get('native_state', 'R' if row['status'] == 'running' else 'F')
+            native[identifier] = dict(job_state=state, resources_used=row.get('usage', {}))
+            if state in ('F', 'X'):
+                native[identifier]['Exit_status'] = 0
+        document = json.dumps({'Jobs': native})
+        (self.root/'pbs-bin/qstat').write_text('#!'+sys.executable+'\nprint('+repr(document)+')\n')
 
     def test_usage_keeps_nonfinal_walltime_partial_without_valid_command_timestamps(self):
         for state in ('R', 'E'):
@@ -189,8 +211,8 @@ class PBSFilesTest(unittest.TestCase):
                                native_state=state, requirements={'threads': 2},
                                usage={'walltime': '00:00:07'},
                                command_exit={'exit_code': 0, **timing})
-                    with patch.object(self.files, 'job', return_value={'jobs': [row]}):
-                        result = self.files.usage()
+                    self.retained_rows([row])
+                    result = self.files.usage()
                     self.assertEqual(result['status'], 'partial')
                     self.assertEqual(result['incomplete_jobs'], ['timed'])
                     self.assertEqual(result['known_cpu_slot_seconds'], 14)
@@ -203,13 +225,14 @@ class PBSFilesTest(unittest.TestCase):
                      command_exit={'finished_at': 10, 'exit_code': 0}),
                 dict(name='clock', status='completed', requirements={'threads': 1},
                      command_exit={'started_at': 11, 'finished_at': 10, 'exit_code': 0})]
-        with patch.object(self.files, 'job', return_value={'jobs': rows}):
-            result = self.files.usage()
+        self.retained_rows(rows)
+        result = self.files.usage()
         self.assertEqual(result['known_cpu_slot_seconds'], 2*(25*3600+62))
-        self.assertEqual(result['incomplete_jobs'], ['running', 'old', 'clock'])
-        self.assertIsNone(result['jobs'][0]['measured_cpu_seconds'])
-        self.assertEqual(result['jobs'][0]['scheduler_cpu_seconds'], 7)
-        self.assertTrue(all(x['cpu_slot_seconds'] is None for x in result['jobs'][1:]))
+        self.assertEqual(result['incomplete_jobs'], ['clock', 'old', 'running'])
+        by_name = {row['name']: row for row in result['jobs']}
+        self.assertIsNone(by_name['running']['measured_cpu_seconds'])
+        self.assertEqual(by_name['running']['scheduler_cpu_seconds'], 7)
+        self.assertTrue(all(by_name[name]['cpu_slot_seconds'] is None for name in ('old', 'clock')))
 
     def test_usage_does_not_promote_unaccounted_payload_cpu_to_measured_zero(self):
         # The site differential control under #246 consumed about 90 CPU seconds
@@ -220,14 +243,36 @@ class PBSFilesTest(unittest.TestCase):
         for reported in ('00:00:00', '00:00:07', None):
             with self.subTest(reported=reported):
                 row['usage']['cput'] = reported
-                with patch.object(self.files, 'job', return_value={'jobs': [row]}):
-                    result = self.files.usage()
+                self.retained_rows([row])
+                result = self.files.usage()
                 self.assertEqual(result['status'], 'complete')
                 self.assertEqual(result['known_cpu_slot_seconds'], 90)
                 self.assertIsNone(result['jobs'][0]['measured_cpu_seconds'])
                 self.assertEqual(result['jobs'][0]['scheduler_cpu_seconds'],
                                  {'00:00:00': 0, '00:00:07': 7, None: None}[reported])
                 self.assertIn('unqualified', result['jobs'][0]['cpu_measurement_scope'])
+
+    def test_workspace_cost_listing_batches_only_its_authorized_original_jobs(self):
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:03'}) for name in ('first', 'second', 'other')])
+        other = self.root/'other'; other.mkdir()
+        path = self.files.pool/'other/request.json'
+        request = json.loads(path.read_bytes()); request['cwd'] = str(other)
+        path.write_text(json.dumps(request))
+        # An uncertain original submission is part of the denominator.
+        (self.files.pool/'second/job_id').unlink()
+        calls, run = [], pbs.Cluster.run
+        def observe(cluster, args, **kwargs):
+            calls.append(args)
+            return run(cluster, args, **kwargs)
+        with patch.object(pbs.Cluster, 'run', autospec=True, side_effect=observe):
+            result = self.files.usage()
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[1][calls[1].index('json')+1:], ['42.server.example.invalid'])
+        self.assertEqual([row['name'] for row in result['jobs']], ['first', 'second'])
+        self.assertEqual(result['incomplete_jobs'], ['second'])
+        self.assertEqual(result['known_cpu_slot_seconds'], 6)
+        self.assertEqual(result['jobs'][1]['status'], 'submission_unknown')
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='autotqft-file-pbs-')

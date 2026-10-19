@@ -251,7 +251,10 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     with `E8RankBound` (open only for b ≥ 5) and the block-preserving case, L holds on E8^t for
     every t; actions moving every block satisfy r ≤ 5t outright. Round 16 makes the c = 8 trace
     exact (trc = −8 for type-zero elements, 24 otherwise) and shows `E8RankBound` ⟺ every rank-8
-    image satisfies b + dim fix ≤ 9. `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    image satisfies b + dim fix ≤ 9. Round 17 reduces `E8RankBound` to frame-monomial actions on
+    E8 (the group fixes one of the 135 singular classes of E8/2E8, conjugated to 2e₁), i.e. to
+    elementary subgroups of 2⁷:S₈; an unverified Python enumeration finds every b + f ≥ 10 case
+    unliftable. `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

@@ -1911,10 +1911,92 @@ lemmas (`Fin.snoc_init_self`, `Fin.init_snoc`), `dotProduct_single`, `Int.eq_nat
 `Nat.card_le_card_of_surjective`, `Nat.card_pos_iff`, `Nat.pow_le_pow_iff_right`,
 `ZMod.natCast_eq_zero_iff`.
 
-## Local v4.35 verification of Round 16 (2026-10-19)
+## Round 17: frame reduction of the `E8RankBound` image condition
 
-B905L_R16_FourRoots, _R16_Extend and _R16_TraceExact build on Lean v4.35.0-rc3. The only port
-edit is the `AddCommGroup (ZMod 2)` instance line. These depend only on `propext`,
-`Classical.choice` and `Quot.sound`: `no_four_orthogonal_reflections`, `exists_full_toral`,
-`E8RankBound_iff`, `E8RankBound_of_large_image_fix` and `trc_eq_E8` (on E8, trc(a) = −8 for
-type-zero a ≠ 0 and 24 otherwise).
+New files (both in `lakefile.toml`; full source in `B905L_R17_SOURCE.md`):
+`B905L_R17_Table.lean`, `B905L_R17_Frame.lean`. Python exploration scripts are in `scripts/R17/`
+(not part of the Lean development).
+
+**Result: the image condition is not proved this round.** `E8RankBound` is still open. What is new
+and proved is a reduction: it is enough to check frame-monomial lifted actions on `E8`.
+
+### Proved (namespace `B905.LatticeL.R17`)
+* `IsFrameMonomial S`: `S` maps each frame vector `fr i` to some `±fr j`. Here `fr j` are the 8
+  vectors `2e_j` of `D8 ⊂ E8`, written in the `E8` root basis as the columns of `dcL`.
+* `norm4_class`: the norm-4 vectors of `E8` that are congruent to `v0 = 2e₁` mod `2E8` are exactly
+  the 16 vectors `±fr j`. The proof uses the doubled `D8` coordinates `dc` (`dcᵀ dc = 4·E8`).
+* `exists_frame_action (Γ : GramData 8) (L : LiftedAction Γ.G r)`: there is a lifted action
+  `L'` on `E8` of the **same rank** `r` with every `L'.S a` frame-monomial. The proof:
+  1. transport to `E8` (Round 12 uniqueness of `E8`, Round 13 transport);
+  2. `B` acts on the 135 nonzero singular vectors of `E8/2E8` (`q(v) = (v,v)/2`). Since 135 is
+     odd, the 2-group `B` fixes one of them (Mathlib's `IsPGroup.nonempty_fixed_point_of_prime_not_dvd_card`);
+  3. for each singular class there is a word of at most two reflections taking `v0` into it
+     (`rt_class`, checked by `decide +kernel` over all 256 vectors). Conjugating by that word
+     gives an action that fixes the class of `v0`;
+  4. an isometry fixing the class of `v0` permutes the 16 vectors of norm 4 in that class
+     (`norm4_class`), so it is frame-monomial (`isFrameMonomial_of_fix`).
+* `E8RankBound_iff_frame`: `E8RankBound ↔ ∀ r (L : LiftedAction E8Data.G r), (∀ a, IsFrameMonomial (L.S a)) → r ≤ 9`.
+* `E8RankBound_iff_frame_image`: the same with the image form
+  `|rowFix L| · |range L.S| ≤ 2^9` (combined with Round 16's `E8RankBound_iff`).
+
+`#print axioms` for `E8RankBound_iff_frame_image`, `exists_frame_action` and `norm4_class`:
+`[propext, Classical.choice, Quot.sound]`.
+
+So the remaining problem is about elementary abelian subgroups of the monomial group
+`2^7 : S8` (even sign changes and coordinate permutations of `D8`) that carry a lift.
+
+### On the suggested counting route (flag)
+The pure `F₂` counting route (steps i–iii of the prompt) **cannot prove the bound by itself**.
+Eight mutually orthogonal roots give an elementary abelian group of 8 reflections in `O(E8)` with
+`b = 8` and `f = dim fix(B mod 2) = 4`, so `b + f = 12`. This configuration passes every mod-2
+constraint. It is ruled out only by the lift, through Round 16's `no_four_orthogonal_reflections`.
+Any proof therefore has to use the phase cocycle, not just the image in `O⁺(8,2)`. (This example
+is a hand computation. It is not formalized as a separate theorem.)
+
+### Computational findings (Python, `scripts/R17/`; NOT verified in Lean)
+* Further odd-orbit arguments (perfect matchings 105, `A1^8` frames 2025, pairings of pairs 3)
+  place `B` inside a Sylow 2-subgroup of order `2^14` of the monomial group. Only the first step
+  (singular classes, 135) is formalized.
+* Enumeration of elementary abelian monomial subgroups up to partial conjugacy: 79 968 records.
+  Those with `b + f ≥ 10`, by `(b, f)`: (6,4) 1472, (7,4) 70, (5,5) 2, (7,3) 2, (8,4) 1, total 1547.
+  The lift test (solving the `Q/Z` cocycle equations as a linear system, mod `2^24`) found **all
+  1547 non-liftable**. Each one already contains a non-liftable *pair* of elements. Liftable
+  records with `b ≥ 5` reach `b + f = 9` only in the case (5,4). If correct, this means the bound
+  holds and is attained.
+* Whether a pair lifts is **not** determined by the obvious lattice invariants (ranks, determinants
+  and discriminant forms of the eigenlattices, mod-2 data): records with the same invariants
+  split both ways.
+* The reduction "if `−1 ∈ B` then the lift condition is a linear system over `F₂`" does not cover
+  the general case. `−1` cannot always be adjoined: in a sample, 190 of 1494 liftable pairs
+  stop being liftable once `−1` is added.
+
+### Possible next step
+Turn the enumeration into Lean, following the prompt's fallback route. For each conjugacy
+representative of rank ≥ 5 with `b + f ≥ 10` inside `2^7 : S8`, exhibit a non-liftable pair and
+check it by `decide`. Each check would be a pair version of `no_four_orthogonal_reflections`,
+stated as an explicit `ZMod (2^k)` linear-system obstruction. Doing this needs (a) a formal
+conjugacy-completeness argument for the representatives, and (b) a uniform way to certify that a
+pair does not lift. Neither is done.
+
+### Flags on the markdown statement
+No new issues with `COMBINATORIAL_CORE.md`.
+
+### Verification of this round
+Only Lean `4.28.0` with the pinned Mathlib was available. Both new files compile there with
+`lake build` with no errors and no `sorry`/`admit`/`axiom`/`opaque`/`implemented_by`/`native_decide`.
+`decide +kernel` is used for the finite tables. `B905L.lean` is untouched.
+Names that may need port edits on Lean 4.35: `Int.eq_one_or_neg_one_of_mul_eq_one`,
+`Fintype.bijective_iff_surjective_and_card`, `ZMod.intCast_eq_intCast_iff_dvd_sub`,
+`ZMod.intCast_zmod_eq_zero_iff_dvd`, `IsPGroup.of_card`, `Matrix.vecMul_transpose`,
+`Matrix.dotProduct_mulVec`. In `q2_red` and `norm_eq_two_Qint`, the trailing `all_goals …` /
+`try ring` are no-ops on 4.28 (they produce linter warnings). They are there in case `simp`
+leaves a residual goal on a newer Mathlib.
+
+## Local v4.35 verification of Round 17 (2026-10-19)
+
+B905L_R17_Table and B905L_R17_Frame build on Lean v4.35.0-rc3. Port edits are proof-only: the
+`AddCommGroup (ZMod 2)` instance line, `erw` for an `Equiv.symm_apply_apply` rewrite through
+`ZMod 2 = Fin 2`, and a case split before `decide` in `dc_split`. These depend only on
+`propext`, `Classical.choice` and `Quot.sound`: `norm4_class`, `exists_frame_action`,
+`E8RankBound_iff_frame` and `E8RankBound_iff_frame_image`. The Python enumeration over 2^7:S_8
+reported in Round 17 is not Lean-checked.

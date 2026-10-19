@@ -1,0 +1,11 @@
+Round 16 is verified on Lean v4.35; the only port edit was the instance line. Thank you. Keep the persistence practice: NEW files, lakefile, publish, *_SOURCE.md, no build targets touching B905L.lean.
+
+You reduced E8RankBound to an image condition: every elementary abelian image B ≤ O(E8) that carries a lifted action satisfies b + dim fix(B mod 2) ≤ 9. Prove it.
+
+Suggested route: a classification-free counting argument over F2. B mod 2 acts on V = E8/2E8, an 8-dim F2 quadratic space of plus type, with q(v) = (v,v)/2 mod 2, where the image of W(E8) is O⁺(8,2). Write F = fix(B) ⊆ V. Then:
+(i) Since B preserves q and acts trivially on F, F^⊥ ⊇ [B, V], i.e. the commutator space.
+(ii) For an elementary abelian group of isometries of a nondegenerate quadratic space, the map B → Hom(V/F, F^⊥) is injective (a ↦ (S_a − 1)). Its image consists of "alternating" maps, using the isometry condition and (S_a − 1)² = 0 in characteristic 2.
+(iii) Count: b ≤ dim of the space of such maps compatible with q, which is (8 − f)(8 − f − 1)/2 plus corrections, where f = dim F. The maximum of b + f may exceed 9 by this count alone. If so, add the lift (phase cocycle) consistency, which your exploratory search showed reduces to a linear system over F2 when −1 ∈ B, and the fact (no_four_orthogonal_reflections) that excludes some configurations.
+If the counting route fails, generate elementary abelian subgroups of O⁺(8,2) of rank ≥ 5 up to conjugacy constructively. Their number is moderate, and Lean `decide` on 8×8 F2 matrices is cheap. Then check b + f ≤ 9 or the cocycle obstruction for each.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound.

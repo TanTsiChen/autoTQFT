@@ -343,7 +343,9 @@ class Files:
         if 'execution' in facts:
             result['assigned_host_confirmed'] = True
         if 'command_exit' in facts:
-            result['command_exit'] = {k: facts['command_exit'][k] for k in ('exit_code', 'finished_at')}
+            result['command_exit'] = {k: facts['command_exit'][k]
+                                      for k in ('exit_code', 'started_at', 'finished_at')
+                                      if k in facts['command_exit']}
         # Necessary operational diagnostics are private runtime observations.
         # Authentication, transport configuration and unrelated jobs stay out.
         output = job / 'output.log'
@@ -352,6 +354,65 @@ class Files:
                 stream.seek(max(0, output.stat().st_size - 16000))
                 result['output_tail'] = stream.read(16000).decode('utf-8', errors='replace')
         return result
+
+    def usage(self):
+        """Observe original command costs; never authorize, stop or judge work.
+
+        Recompute from retained job identities instead of incrementing a second
+        ledger. Queue/access time and requested walltime are not running cost.
+        Missing or unfinished observations make the total explicitly partial.
+        """
+        try:
+            self.pool.resolve(strict=True)
+            facts = self.job()['jobs']
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            return {'status': 'unavailable', 'error_type': type(error).__name__,
+                    'message': 'Computation use could not be observed; do not treat it as zero.'}
+        records = []
+        for fact in facts:
+            measured = fact.get('usage', {})
+            exit_record = fact.get('command_exit', {})
+            elapsed = nonnegative_number(measured.get('elapsed_seconds'))
+            scope = 'Local foreground-command monotonic elapsed time.'
+            if self.pbs is not None:
+                elapsed = duration_seconds(measured.get('walltime'))
+                scope = 'Observed native PBS running walltime; excludes queue time.'
+                if elapsed is None:
+                    start = nonnegative_number(exit_record.get('started_at'))
+                    end = nonnegative_number(exit_record.get('finished_at'))
+                    elapsed = nonnegative_number(end-start) if start is not None and end is not None else None
+                    scope = 'Retained command timestamps, one-second resolution; not measured CPU use.'
+            threads = nonnegative_number(fact.get('requirements', {}).get('threads'))
+            scheduler_cpu = duration_seconds(measured.get('cput')) if self.pbs is not None else None
+            # Native session accounting can omit the confined payload (#246).
+            # Keep that report distinct from qualified command CPU measurement.
+            cpu = None
+            if self.pbs is None:
+                parts = [nonnegative_number(measured.get(k)) for k in ('user_cpu_seconds', 'system_cpu_seconds')]
+                if all(value is not None for value in parts): cpu = sum(parts)
+            terminal = (bool(exit_record) or fact.get('status') in {'completed', 'failed', 'stopped'})
+            records.append({'name': fact.get('name', Path(fact.get('job', '')).name),
+                'status': fact.get('status'), 'command_finished': terminal,
+                'elapsed_seconds': elapsed, 'elapsed_scope': scope,
+                'declared_threads': threads,
+                'cpu_slot_seconds': None if elapsed is None or threads is None else elapsed*threads,
+                'measured_cpu_seconds': cpu,
+                'scheduler_cpu_seconds': scheduler_cpu,
+                'cpu_measurement_scope': (
+                    'Native PBS accounting is unqualified for whole-command CPU coverage; '
+                    'scheduler_cpu_seconds may omit the confined payload and must not calibrate its cost.'
+                    if self.pbs is not None else 'Local executor user and system CPU accounting.')})
+        incomplete = [row['name'] for row in records
+                      if row['cpu_slot_seconds'] is None or not row['command_finished']]
+        return {'status': 'partial' if incomplete else 'complete',
+                'workspace': str(self.workspace), 'execution_root': str(self.pool),
+                'jobs': records, 'incomplete_jobs': incomplete,
+                'known_cpu_slot_seconds': sum(row['cpu_slot_seconds'] for row in records
+                                             if row['cpu_slot_seconds'] is not None),
+                'scope': 'Observation of currently retained workspace jobs, not a lifetime total, scientific outcome or expenditure limit. '
+                         'Completeness concerns retained CPU-slot observations, not payload CPU or RSS coverage. '
+                         'Retain this observation before retiring job records. '
+                         'Repeated observations replace the same job observation; do not add their totals.'}
 
     def pause(self, reason, review_after_seconds=None):
         """Return control without delivering science or changing any command."""
@@ -389,6 +450,18 @@ class Files:
         if records:
             result['files'] = records
         return result
+
+
+def nonnegative_number(value):
+    return value if (type(value) in (int, float) and math.isfinite(value) and value >= 0) else None
+
+
+def duration_seconds(value):
+    """Native PBS durations have hours (possibly above 23), minutes, seconds."""
+    if not isinstance(value, str) or not re.fullmatch(r'\d+:[0-5]\d:[0-5]\d', value):
+        return None
+    hours, minutes, seconds = map(int, value.split(':'))
+    return hours*3600 + minutes*60 + seconds
 
 
 def pause(reason, review_after_seconds=None, *, default_seconds=300):
@@ -558,7 +631,7 @@ def main():
     request = json.load(sys.stdin)
     config = read_config(sys.argv[1])
     operation = request['operation']
-    if operation not in {'read', 'write', 'run', 'job', 'site', 'pause', 'finish'}:
+    if operation not in {'read', 'write', 'run', 'job', 'site', 'usage', 'pause', 'finish'}:
         raise ValueError('Unknown file research operation.')
     if config.get('remote') is not None:
         return remote_call(config, operation, request['arguments'])

@@ -1281,6 +1281,184 @@ os._exit(19)
         self.assertFalse(any('/comparison' in p or '/feedback' in p for p in reads))
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 3)
 
+    def test_cli_continues_capped_decision_with_history_and_no_repeated_study(self):
+        first = self.prepare('first')
+        self.stop = False
+        dispatch = Worker.dispatch
+        def sparse_question(worker, operation, arguments):
+            if operation == 'lattice-proposal.decide' and arguments['action'] == 'study':
+                arguments = dict(arguments)
+                if self.calls.count('lattice') == 1:
+                    arguments['numerical_research'] = {
+                        'question': 'Resolve a distinct finite-size uncertainty.',
+                        'resources': {'scope.txt': {'kind': 'reference',
+                            'text': 'Keep the same finite physical question; no target answer.'}},
+                        'target_answers': 'not_supplied'}
+                else:
+                    arguments.pop('numerical_research', None)
+            return dispatch(worker, operation, arguments)
+        def launch(*args, **kwargs):
+            with patch.object(Worker, 'dispatch', sparse_question):
+                return self.launch(*args, **kwargs)
+        self.host.launch = launch
+        self.host.episode(first)
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        common = ['--category-root', str(self.category), '--runtime', str(config)]
+        capped = self.root/'capped'
+        args = ['research-host', '--continue-episode', str(first), *common,
+                '--output', str(capped), '--max-studies', '1']
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=launch):
+            self.assertEqual(research_host.main(), 0)
+        second = capped/'research/study-0001'
+        result = json.loads((capped/'research/result.json').read_bytes())
+        self.assertEqual(result['status'], 'study_limit_reached')
+        question = json.loads((second/'input/question.json').read_bytes())
+        self.assertEqual(question['question'], 'Resolve a distinct finite-size uncertainty.')
+        self.assertIn('scope.txt', question['resources'])
+        self.assertIsNone(result['decision'].get('numerical_research'))
+        self.assertEqual(result['numerical_research'], question)
+        subject = study_handoff.numerical_subject(self.candidate['record'])
+        self.assertEqual(result['numerical_research_subject'], subject)
+        # Existing pre-merge output can recover the scope from the original
+        # bound episode even though its latest decision omits the question.
+        retained = self.root/'retained-caller'
+        (retained/'research').mkdir(parents=True)
+        older = dict(result); older.pop('numerical_research_subject')
+        (retained/'research/result.json').write_text(json.dumps(older))
+        shutil.copyfile(capped/'request.json', retained/'request.json')
+        restored = research_host.continue_research(retained)
+        self.assertEqual(restored['question'], question)
+        self.assertEqual(restored['question_subject'], subject)
+        older['numerical_research'] = {**question, 'question': 'An unbound question from another inquiry.'}
+        (retained/'research/result.json').write_text(json.dumps(older))
+        with self.assertRaisesRegex(ValueError, 'no physical-subject binding'):
+            research_host.continue_research(retained)
+        original = {p: p.read_bytes() for p in [capped/'research/result.json',
+                    first/'numerical-report.json', second/'numerical-report.json']}
+        # A zero-work re-entry preserves the same decision and history; it does
+        # not reset the inquiry or authorize another calculation.
+        waiting = self.root/'waiting'
+        args = ['research-host', '--continue-research', str(capped), *common,
+                '--output', str(waiting), '--max-studies', '0']
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=launch):
+            self.assertEqual(research_host.main(), 0)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
+        self.assertEqual(json.loads((waiting/'research/result.json').read_bytes())['numerical_research'],
+                         question)
+        self.stop = True
+        resumed = self.root/'resumed'
+        args = ['research-host', '--continue-research', str(waiting), *common,
+                '--output', str(resumed), '--max-studies', '1']
+        with patch('sys.argv', args), patch('builtins.print'), \
+             patch.object(research_host.Host, 'launch_native', side_effect=launch):
+            self.assertEqual(research_host.main(), 0)
+        third = resumed/'research/study-0001'
+        self.assertEqual(json.loads((third/'input/question.json').read_bytes()), question)
+        self.assertEqual(json.loads((third/'episode.json').read_bytes())['history'],
+                         [str(first), str(second)])
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 3)
+        self.assertEqual({p: p.read_bytes() for p in original}, original)
+        reads = json.loads((third/'numerical-0001-grants.json').read_bytes())['read_paths']
+        self.assertTrue(all(str(p/'numerical') in reads for p in (first, second)))
+        self.assertFalse(any('/comparison' in p or '/feedback' in p for p in reads))
+        self.assertEqual(json.loads((resumed/'research/result.json').read_bytes())['status'],
+                         'stopped_by_proposer')
+
+    def test_episode_continuation_keeps_question_when_feedback_omits_it(self):
+        question = {'question': 'Resolve this retained finite-size uncertainty.',
+                    'resources': {'scope.txt': {'kind': 'reference', 'text': 'Original finite scope.'}},
+                    'selection_context': 'target_aware_lattice_proposer', 'target_answers': 'not_supplied'}
+        first = self.host.prepare(self.root/'explicit', self.candidate, question,
+                                  self.category, checks=[self.check])
+        dispatch = Worker.dispatch
+        def without_question(worker, operation, arguments):
+            if operation == 'lattice-proposal.decide':
+                arguments = {k: v for k, v in arguments.items() if k != 'numerical_research'}
+            return dispatch(worker, operation, arguments)
+        self.stop = False
+        config = self.root/'runtime.json'; config.write_text(json.dumps(self.runtime))
+        output = self.root/'continued-question'
+        args = ['research-host', '--continue-episode', str(first), '--category-root', str(self.category),
+                '--runtime', str(config), '--output', str(output), '--max-studies', '1']
+        with patch.object(Worker, 'dispatch', without_question):
+            self.host.episode(first)
+            self.stop = True
+            with patch('sys.argv', args), patch('builtins.print'), \
+                 patch.object(research_host.Host, 'launch_native', side_effect=self.launch):
+                self.assertEqual(research_host.main(), 0)
+        self.assertEqual(json.loads((output/'research/study-0001/input/question.json').read_bytes()), question)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'] * 2)
+
+    def test_retained_question_yields_to_explicit_choice_and_changed_physical_subject(self):
+        question = {'question': 'The earlier selected uncertainty.', 'resources': {},
+                    'target_answers': 'not_supplied'}
+        subject = study_handoff.numerical_subject(self.candidate['record'])
+        first = self.prepare('question-source'); self.stop = False
+        self.host.episode(first)
+        selected = {'candidate_root': str(first/'candidate'), 'candidate_reference': self.candidate['reference'],
+                    'revision': 'r0001', 'checks': [str(self.check)]}
+        received = []
+        def study(_directory, _candidate, current, _checks, **_options):
+            received.append(current)
+            return {'status': 'research_pending'}
+        no_launch = lambda *_: self.fail('Reuse selected evidence without another research/check launch.')
+        result = research_loop.run_lattice_research(self.root/'replacement', launch=no_launch,
+            research_run=first/'hosts/feedback-0001', candidate=selected, category_root=self.category,
+            question=question, question_subject=subject, study=study, max_studies=1)
+        self.assertEqual(result['status'], 'research_pending')
+        self.assertEqual(received[-1]['question'], 'Resolve a distinct finite-size uncertainty.')
+
+        for name in ('hamiltonian', 'conditions', 'unspecified-conditions'):
+            with self.subTest(changed=name):
+                model = json.loads((REPO/'harness/contracts/examples/lattice-v2/square-fermion.json').read_text())
+                if name == 'hamiltonian': model['terms'] = []
+                self.author.dispatch('lattice-proposal.write', {'name': name+'.json', 'text': json.dumps(model)})
+                self.author.dispatch('lattice-proposal.write', {'name': 'changed-conditions.json',
+                    'text': json.dumps({'charges': [{'sum': {'F': 'n'}, 'value': 3 if name == 'conditions' else 2}]})})
+                choice = {'model': name+'.json', 'source': 'source.md',
+                          'assembly_notes': ['Changed physical subject; transport control only.']}
+                if name != 'unspecified-conditions': choice['physical_conditions'] = 'changed-conditions.json'
+                record = self.author.dispatch('lattice-proposal.propose', choice)
+                self.assertEqual(record['status'], 'definition_valid_proposal')
+                self.author.checkpoint()
+                report = json.loads(self.check.read_text())
+                report['subject'] = {key: record[key] for key in ('model_binding', 'source_binding')}
+                check = self.root/(name+'-check.json'); check.write_text(json.dumps(report))
+                selected = {'proposal_run': str(self.author.run_root), 'revision': record['revision'],
+                    'candidate_reference': {'resource': 'revisions/'+record['revision']+'/record.json',
+                        **lattice_task.binding(self.author.lattice_session.resources[
+                            'revisions/'+record['revision']+'/record.json'])}, 'checks': [str(check)]}
+                result = research_loop.run_lattice_research(self.root/('changed-'+name), launch=no_launch,
+                    candidate=selected, category_root=self.category, question=question,
+                    question_subject=subject, study=study, max_studies=1)
+                self.assertEqual(result['status'], 'research_pending', result)
+                self.assertIsNone(received[-1])
+
+    def test_caller_continuation_refuses_pending_work_and_changed_target(self):
+        root = self.root/'routing'
+        (root/'research').mkdir(parents=True)
+        (root/'request.json').write_text(json.dumps({'history': [], 'category_root': str(self.category)}))
+        outcome = {'status': 'research_pending', 'research_run': str(self.author.run_root),
+                   'candidate': None, 'studies': []}
+        (root/'research/result.json').write_text(json.dumps(outcome))
+        with self.assertRaisesRegex(ValueError, 'original episode'):
+            research_host.continue_research(root)
+        outcome['status'] = 'study_limit_reached'
+        (root/'research/result.json').write_text(json.dumps(outcome))
+        config = self.root/'runtime.json'
+        config.write_text(json.dumps(self.runtime))
+        other = self.root/'other-category'
+        other.mkdir()
+        args = ['research-host', '--continue-research', str(root),
+                '--category-root', str(other), '--runtime', str(config),
+                '--output', str(self.root/'refused'), '--max-studies', '1']
+        with patch('sys.argv', args), self.assertRaisesRegex(ValueError, 'original target'):
+            research_host.main()
+        self.assertEqual(self.calls, [])
+
     def test_cli_requires_explicit_reentry_after_inference_retry_exhaustion(self):
         root = self.prepare()
         failures = []

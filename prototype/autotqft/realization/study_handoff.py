@@ -1533,6 +1533,12 @@ def blind_history(numerical, physical):
     return history
 
 
+def numerical_subject(record):
+    """A numerical question belongs to H, source and physical conditions."""
+    return {key: deepcopy(record.get(key)) for key in
+            ('model_binding', 'source_binding', 'physical_conditions_binding')}
+
+
 def numerical_research(research, *, response=None):
     """Validate an explicitly selected packet; never import upstream context.
 

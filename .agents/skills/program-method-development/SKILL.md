@@ -220,6 +220,10 @@ total `seconds` budget and, when known, a complete exact `supplied_witness`.
 Its `target_presentation_id` selects the original target basis from those IDs.
 Supply the witness object directly, this run's report-experiment `path`, or
 the same authorized `{method_root, report_path}` selection used by `input_files`.
+A report may also contain derivation, timing or other annotations. Comparison
+selects only its top-level `target_presentation_id`, `target_to_source_labels`
+and `target_basis_gauge`; those mathematical fields must remain complete and
+exact. A report's own verdict is not verification authority.
 A generated method can read selected parents and calculate the full gauge;
 the model need not transcribe its matrices. Reading a recorded report does not
 rerun its method or authorize arbitrary host paths. Reports remain untrusted

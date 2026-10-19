@@ -67,10 +67,10 @@ qualifies the optional reservation through seven real native commands on two
 authorized destinations, including cross-pool contention and hosted re-entry.
 Automatic initial node-pool placement and wider deployment remain separate.
 
-Local execution remains the default. Loading or merely having a private cluster
-profile does not route calculations to PBS. The research caller explicitly
-selects an authorized cluster and submits there; no local resource shortage,
-failure or resource estimate triggers an automatic remote fallback.
+The caller explicitly selects the executor. Project numerical computation uses
+authorized remote allocations under the [execution policy](../../../AGENTS.md#validation).
+Loading a private profile alone does not route work; no local resource shortage,
+failure or resource estimate triggers automatic fallback between executors.
 
 ## Private site configuration
 
@@ -345,6 +345,45 @@ observations when scheduler history is unavailable, not measured CPU use,
 resource enforcement or a research limit. A pre-start failure has a null start;
 older receipts and interrupted jobs can lack timing. Preserve that uncertainty
 instead of substituting requested walltime or queue residence time.
+
+`inspect` and `inspect_many` attach the same `cost` interpretation for direct
+callers and hosts. Final native F/X walltime is preferred when available. While
+native R/E accounting is still changing, valid completed-command timestamps
+supply the duration; without them, the native walltime remains partial even if
+the exit code is known. Raw native `cput` is `scheduler_cpu_seconds`, while
+`measured_cpu_seconds` stays unknown until site qualification establishes
+whole-command coverage (#246). Command completion, scheduler release and cost
+completeness are distinct. A cost observation can remain usable while scheduler
+access is unavailable, without claiming that PBS released the allocation.
+
+`inspect_many(cluster, directories)` reads the supplied original records and
+queries native IDs in groups of at most 128, preserving the full input order and
+denominator. Each group uses one small-record control call, one live query and
+an optional history query for absent IDs. A nonzero multi-ID `qstat` may still
+contain valid observations; retain them while marking unavailable operands
+explicitly. No cache, second job database or automatic retry is added. Hosts
+read `requests(cluster)` to discover originals at the execution owner, then
+filter workspaces before calling this API; PBS execution does not own their
+file grants. `requests(cluster, directories)` reads selected originals before
+named inspection or mutation. It uses the same batched record reader. A failed
+record is reported for its original job; failed transfers invalidate only their
+own batch. Healthy jobs and other batches retain their observations and costs.
+Every file payload and its read status is encoded before batch framing, then
+decoded independently. Invalid UTF-8 or NUL in one machine record cannot break
+other originals' frames. Requests, job identities and machine facts remain
+strictly decoded and validated; submission diagnostics and output use replacement
+decoding for display. A binary submission warning does not invalidate an otherwise
+valid completed command. Encoding success cannot hide a failed file read.
+Invalid receipt identities remain unavailable and cannot authorize adjustment.
+Malformed native output retains its parse error, native exit code and bounded
+stderr. Inspections also return at most the last 16,000 output bytes, decoded
+with replacement for incomplete UTF-8; a log read failure is `output_error`
+and does not discard a valid execution observation. Shell, `find`, `tail` and
+`base64` must be available at the control owner; no control-side Python is needed.
+`autotqft.execution.usage(observations)` aggregates these costs and
+marks missing/unfinished observations partial. Preserve needed small records
+before retirement; this is not lifetime accounting or a spending limit.
+
 Calls may use a fresh client process: reconnect by passing the same profile and
 returned directory to `inspect`, not by resubmitting. If submission loses its
 response, inspect the expected directory and the native queue. Uncertainty does
@@ -426,6 +465,30 @@ job as described below; it does not create a new command. `job()` reads the orig
 remains available after these profile values change. PBS submission owns
 creation of a fresh operational work root on the granted shared filesystem;
 the preconfigured-pool requirement belongs only to local execution.
+Inventory, requests, receipts and bounded output are read through the configured
+execution owner. A configured root may be a directory symlink; the execution
+owner follows it and requires a directory. A broken link or non-directory root
+is an observation failure, not an empty inventory.
+A shared path does not imply immediate visibility through the
+file host's filesystem client. Named inspection, reuse, stop and adjustment use
+the configured owner-side root without substituting its host-local canonical
+path. Local canonicalization still checks workspace/grant separation.
+The host checks workspace authorization before
+native inspection, output observation or mutation; local existence/glob checks
+cannot establish that an original PBS command is absent. An unreadable request
+whose workspace cannot be established makes the listing incomplete without
+exposing another workspace's execution. Missing/unavailable inventory is not a
+complete zero-cost observation; a root that has not yet been created can still
+be created by the first explicit submission. Repeating the unchanged name
+continues to inspect that original command.
+The executor validates consumed request, receipt and native-record fields per
+original. A malformed record leaves that job unavailable, retaining healthy
+jobs and their known costs; an attributable malformed request still contributes
+to the incomplete denominator. Unattributable requests instead make inventory
+incomplete without exposing their contents. Status/cost observation can omit
+log reads with `include_output=False` on `pbs.inspect` or `pbs.inspect_many`.
+The file host's `usage()` takes that path for every authorized original;
+ordinary `job()` observation retains bounded output.
 A lost control response returns `observation_unavailable`; a submitted
 directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost

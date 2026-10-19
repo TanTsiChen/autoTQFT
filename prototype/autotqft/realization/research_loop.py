@@ -362,7 +362,8 @@ def _selected_feedback_checks(run, decision, subject):
 def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                          category_root=None, max_rounds=None, max_check_rounds=None,
                          completed_check_run=None, successor_revision=None, successor_checks=(),
-                         study=None, max_studies=0, receive=None):
+                         study=None, max_studies=0, receive=None,
+                         question=None, question_subject=None):
     """Consume every lattice decision through one research/check/study/stop loop.
 
     A caller may start with a committed decision or an explicitly selected
@@ -376,6 +377,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     inputs. The host cannot select another candidate or grant a physical verdict.
     An optional host receiver owns invocation recovery; its returned ``host``
     identifies the actual producing attempt. Without it, launch once and return.
+    A retained question carries its original physical subject. A new explicit
+    decision replaces it; a changed subject cannot inherit it.
     """
     if receive is None:
         def receive(program, task, run, read):
@@ -387,6 +390,10 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
         raise ValueError('Select a nonnegative number of additional numerical episodes.')
     if research_run is None and candidate is None:
         raise ValueError('Select a committed research decision or an explicit candidate.')
+    question = study_handoff.numerical_research(question)
+    if question is not None and question_subject is None:
+        raise ValueError('A retained numerical question requires its original physical subject.')
+    question_subject = deepcopy(question_subject)
     root = Path(output).resolve()
     run = Path(research_run).resolve() if research_run is not None else None
     selected = deepcopy(candidate)
@@ -403,12 +410,14 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     root.mkdir(parents=True, exist_ok=False)
     completed, check_completed, pending, decision = 0, 0, [], None
     studies = []
-    question, question_subject = None, None
-    if run is None and selected is not None and 'candidate_reference' not in selected:
+    if question is None and run is None and selected is not None and 'candidate_reference' not in selected:
         initial_choice = study_handoff.read_lattice_decision(selected['proposal_run'])
         if initial_choice and initial_choice.get('action') == 'study' and initial_choice.get('revision') == selected['revision']:
             question = study_handoff.numerical_research(None, response=initial_choice)
-            question_subject = initial_choice['subject']
+            if question is not None:
+                record = json.loads(material_store.read(Path(selected['proposal_run']) / 'lattice',
+                    'revisions/' + selected['revision'] + '/record.json', initial_choice.get('candidate')))
+                question_subject = study_handoff.numerical_subject(record)
 
     def store(name, value):
         with (root / name).open('x', encoding='utf-8') as stream:
@@ -419,7 +428,8 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                   'rounds_completed': completed, 'round_limit': max_rounds,
                   'check_rounds_completed': check_completed, 'check_round_limit': max_check_rounds,
                   'candidate': selected, 'pending_requests': pending, 'decision': decision,
-                  'numerical_research': question, **details,
+                  'numerical_research': question,
+                  'numerical_research_subject': question_subject if question is not None else None, **details,
                   'authority': 'Delivery of selected work and original evidence; no phase or checker qualification.'}
         if study is not None:
             result.update(studies=studies, study_limit=max_studies)
@@ -427,6 +437,7 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
         return result
 
     store('request.json', {'research_run': str(run) if run else None, 'candidate': selected,
+        'numerical_research': question, 'numerical_research_subject': question_subject,
         'round_limit': max_rounds, 'check_round_limit': max_check_rounds,
         'completed_check_run': str(completed_check_run) if completed_check_run else None})
     while True:
@@ -625,9 +636,10 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     decision.get('candidate', {}).get('sha256', proposal['origin']['record_binding']['sha256']) !=
                     proposal['origin']['record_binding']['sha256']):
                 raise ValueError('The selected candidate differs from its committed decision.')
-            if subject != question_subject:
+            physical_subject = study_handoff.numerical_subject(proposal['record'])
+            if physical_subject != question_subject:
                 question = None
-            question_subject = subject
+            question_subject = physical_subject
             if decision and decision.get('numerical_research') is not None:
                 question = study_handoff.numerical_research(None, response=decision)
             if study is not None and len(studies) >= max_studies:

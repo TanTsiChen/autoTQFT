@@ -668,6 +668,46 @@ elif name=='qdel': (root/'cancelled').touch()
             jobs.append(str(directory))
         return jobs
 
+    def test_inventory_follows_the_configured_root_and_preserves_originals(self):
+        jobs = self.retained_jobs(2)
+        root = Path(self.cluster.work_root)
+        alias = self.root / "pool alias ' [literal]"
+        alias.symlink_to(root, target_is_directory=True)
+        chained = self.root / 'chained-pool'
+        chained.symlink_to(alias.name, target_is_directory=True)
+        # Root traversal must not expand into other trees linked below it.
+        outside = self.root / 'outside'; outside.mkdir()
+        (outside / 'request.json').write_text('{"threads": 7}')
+        (root / 'other-tree').symlink_to(outside, target_is_directory=True)
+        original = {str(p): p.read_bytes() for job in jobs for p in Path(job).iterdir()}
+        for selected in (str(root), str(alias), str(chained), str(alias) + '///'):
+            with self.subTest(root=selected):
+                self.cluster.work_root = selected
+                observed = pbs.requests(self.cluster)
+                self.assertEqual([Path(row['directory']).resolve() for row in observed],
+                                 [Path(job).resolve() for job in jobs])
+                self.assertEqual([row['request'] for row in observed], [{'threads': 2}] * 2)
+                self.assertEqual(pbs.requests(self.cluster, [selected + '/observed-000']),
+                                 [dict(directory=selected + '/observed-000', request={'threads': 2})])
+        self.assertEqual({str(p): p.read_bytes() for job in jobs for p in Path(job).iterdir()}, original)
+
+    def test_inventory_distinguishes_empty_directories_from_unavailable_roots(self):
+        empty = self.root / 'empty'; empty.mkdir()
+        alias = self.root / 'empty-alias'; alias.symlink_to(empty, target_is_directory=True)
+        for selected in (empty, alias):
+            self.cluster.work_root = str(selected)
+            self.assertEqual(pbs.requests(self.cluster), [])
+        missing = self.root / 'missing'
+        broken = self.root / 'broken'; broken.symlink_to(missing, target_is_directory=True)
+        ordinary = self.root / 'ordinary'; ordinary.write_text('not a pool')
+        file_alias = self.root / 'file-alias'; file_alias.symlink_to(ordinary)
+        loop = self.root / 'loop'; loop.symlink_to(loop.name)
+        for selected in (missing, broken, ordinary, file_alias, loop):
+            with self.subTest(root=selected):
+                self.cluster.work_root = str(selected)
+                with self.assertRaises(subprocess.CalledProcessError):
+                    pbs.requests(self.cluster)
+
     def test_batch_keeps_all_jobs_with_bounded_control_calls_and_no_writes(self):
         jobs = self.retained_jobs(131)
         original = {str(path): path.read_bytes() for job in jobs for path in Path(job).iterdir()}

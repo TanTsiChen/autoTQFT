@@ -460,7 +460,10 @@ remains available after these profile values change. PBS submission owns
 creation of a fresh operational work root on the granted shared filesystem;
 the preconfigured-pool requirement belongs only to local execution.
 Inventory, requests, receipts and bounded output are read through the configured
-execution owner. A shared path does not imply immediate visibility through the
+execution owner. A configured root may be a directory symlink; the execution
+owner follows it and requires a directory. A broken link or non-directory root
+is an observation failure, not an empty inventory.
+A shared path does not imply immediate visibility through the
 file host's filesystem client. The host checks workspace authorization before
 native inspection, output observation or mutation; local existence/glob checks
 cannot establish that an original PBS command is absent. An unreadable request

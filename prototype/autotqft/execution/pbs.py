@@ -405,7 +405,10 @@ def requests(cluster, directories=None):
     independent; unreadable requests have no inferred workspace or native job.
     """
     if directories is None:
-        raw = cluster.run(['find', cluster.work_root, '-mindepth', '1', '-maxdepth', '1',
+        # Follow the configured root at its owner, not links below it. Require
+        # a directory so a broken link or ordinary file cannot look empty.
+        root = cluster.work_root.rstrip('/') + '/'
+        raw = cluster.run(['find', '-H', root, '-mindepth', '1', '-maxdepth', '1',
                            '-type', 'd', '-print0']).stdout
         if raw and not raw.endswith('\0'):
             raise ValueError('Incomplete PBS directory inventory.')

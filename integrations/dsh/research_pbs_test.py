@@ -157,6 +157,10 @@ class PBSFilesTest(unittest.TestCase):
             yield
 
     def test_owner_observations_survive_stale_local_inventory_and_output(self):
+        alias = self.root / 'linked-pool'
+        alias.symlink_to(self.files.pool, target_is_directory=True)
+        self.config['pbs']['work_root'] = str(alias)
+        self.files = Files(self.config)
         output = b'x'*20000 + b'\0\xfforiginal output\n'
         for state in ('Q', 'R', 'E', 'F'):
             with self.subTest(state=state):
@@ -176,6 +180,10 @@ class PBSFilesTest(unittest.TestCase):
                 self.assertEqual({p.name: p.read_bytes() for p in (self.files.pool/'original').iterdir()}, original)
 
     def test_stale_local_pool_preserves_workspace_authorization_before_control(self):
+        alias = self.root / 'linked-pool'
+        alias.symlink_to(self.files.pool, target_is_directory=True)
+        self.config['pbs']['work_root'] = str(alias)
+        self.files = Files(self.config)
         self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
                                 usage={'walltime': '00:00:03'}) for name in ('own', 'foreign')])
         request = self.files.pool/'foreign/request.json'
@@ -195,6 +203,20 @@ class PBSFilesTest(unittest.TestCase):
         self.assertFalse(any(Path(args[0]).name in ('qdel', 'qalter') for args, _ in calls))
         self.assertFalse(any('foreign/output.log' in kwargs.get('input', '') for _, kwargs in calls))
         self.assertFalse(any('43.server.example.invalid' in args for args, _ in calls))
+
+    def test_unavailable_root_aliases_do_not_report_complete_zero_usage(self):
+        missing = self.root / 'missing'
+        broken = self.root / 'broken'; broken.symlink_to(missing, target_is_directory=True)
+        ordinary = self.root / 'ordinary'; ordinary.write_text('not a pool')
+        file_alias = self.root / 'file-alias'; file_alias.symlink_to(ordinary)
+        for selected in (missing, broken, ordinary, file_alias):
+            with self.subTest(root=selected):
+                config = dict(self.config, pbs=dict(self.config['pbs'], work_root=str(selected)))
+                files = Files(config)
+                self.assertEqual(files.job()['status'], 'observation_unavailable')
+                costs = files.usage()
+                self.assertEqual(costs['status'], 'unavailable')
+                self.assertNotIn('known_cpu_slot_seconds', costs)
 
     def test_inventory_failure_and_unattributed_requests_do_not_become_complete_zero(self):
         self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
@@ -375,6 +397,10 @@ class PBSFilesTest(unittest.TestCase):
         self.assertEqual(result['jobs'][1]['status'], 'submission_unknown')
 
     def test_hosted_inventory_and_logs_batch_all_authorized_jobs(self):
+        alias = self.root / 'linked-pool'
+        alias.symlink_to(self.files.pool, target_is_directory=True)
+        self.config['pbs']['work_root'] = str(alias)
+        self.files = Files(self.config)
         self.retained_rows([dict(name=f'original-{index:03d}', status='completed',
                                 requirements={'threads': 2}, usage={'walltime': '00:00:03'})
                             for index in range(131)])
@@ -568,6 +594,34 @@ print(os.environ['OMP_NUM_THREADS'])
         self.assertEqual(completed['status'], 'completed')
         self.assertEqual(reused['command_exit'], completed['command_exit'])
         self.assertEqual((self.workspace/'once').read_text(), 'original')
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_linked_pool_reuses_the_original_command_and_complete_cost(self):
+        alias = self.root / 'linked-pool'
+        alias.symlink_to(self.files.pool, target_is_directory=True)
+        self.config['pbs']['work_root'] = str(alias)
+        self.files = Files(self.config)
+        self.files.write('work.py', "import time\nfrom pathlib import Path\n"
+                         "Path('once').open('x').write('original')\ntime.sleep(1.1)\nprint('original output')\n")
+        with self.stale_local_pool():
+            self.files.run('original', 'work.py', 64*1024**2, 1)
+            completed = self.wait('original')
+        paths = [self.files.pool / 'original' / name for name in
+                 ('request.json', 'job_id', 'exit.json', 'output.log')]
+        original = {p: p.read_bytes() for p in paths}
+        with self.stale_local_pool():
+            reused = Files(self.config).run('original', 'work.py', 64*1024**2, 1)
+            listed = self.files.job()['jobs']
+            costs = self.files.usage()
+        self.assertEqual(completed['status'], 'completed')
+        self.assertEqual(reused, completed)
+        self.assertEqual(listed, [completed])
+        self.assertEqual(costs['status'], 'complete')
+        self.assertEqual(costs['known_cpu_slot_seconds'], completed['cost']['cpu_slot_seconds'])
+        self.assertGreaterEqual(costs['known_cpu_slot_seconds'], 1)
+        self.assertEqual(completed['output_tail'].strip(), 'original output')
+        self.assertEqual((self.workspace / 'once').read_text(), 'original')
+        self.assertEqual({p: p.read_bytes() for p in paths}, original)
         self.assertEqual(len(self.submissions()), 1)
 
     def test_changed_profile_requirements_refuse_run_but_preserve_original_queries(self):

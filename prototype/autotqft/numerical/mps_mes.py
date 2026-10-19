@@ -14,6 +14,7 @@ import numpy as np
 from scipy import linalg, optimize
 
 from autotqft.numerical import mps
+from autotqft.numerical.basis import _factor_indices
 from autotqft.numerical.precision import double_array, require_double_dtype
 
 
@@ -177,7 +178,7 @@ def minimize_entropy(states, basis, *, region, trunc_params=None, starts=16, see
     to a target TQFT or force independent minima to be orthogonal.
     """
     states = list(states)
-    region = list(region)
+    region = _factor_indices(region)
     q = len(states)
     if q == 0:
         raise ValueError('Supply a nonempty set of native candidate states.')

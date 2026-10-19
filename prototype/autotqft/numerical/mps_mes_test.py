@@ -39,6 +39,20 @@ def charged(columns, length, *, fermion=True):
 
 
 class NativeMPSMES(unittest.TestCase):
+    def test_index_protocol_mes_metadata_preserves_original_and_frame_cuts(self):
+        from autotqft.numerical.states_test import IndexOnly
+        basis = basis_for([2]*4, fermion=True)
+        states = charged(np.eye(16)[:, [3, 12]], 4)
+        result = mps_mes.minimize_entropy(states, basis,
+            region=(IndexOnly(i) for i in (2, 0)), initial=np.eye(2), trunc_params=NO_DISCARD)
+        self.assertEqual(json.loads(json.dumps(result['region'])), [0, 2])
+        self.assertTrue(all(type(i) is int for i in result['region']))
+        self.assertEqual(result['basis'].factors[:2], (basis.factors[0], basis.factors[2]))
+        self.assertEqual(result['bond'], 2)
+        self.check_direct(result)
+        for attempt in result['attempts']:
+            self.assertAlmostEqual(attempt['renyi2_nats'], 0., places=12)
+
     def test_three_interacting_contract_spans_match_independent_ed_entropies(self):
         from autotqft.numerical import vectors
         from autotqft.numerical.transport_test import interacting_case

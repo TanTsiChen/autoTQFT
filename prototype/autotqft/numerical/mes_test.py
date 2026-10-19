@@ -251,6 +251,23 @@ class MPSMESPrimitives(unittest.TestCase):
 
 
 class MESCandidates(unittest.TestCase):
+    def test_index_protocol_mes_cut_survives_optimization_and_measurement(self):
+        import json
+        from autotqft.numerical.states_test import IndexOnly
+        basis = basis_for([2]*4, fermion=True)
+        support = np.array([3, 12])
+        full = np.eye(16)[:, support]
+        for indices, columns in ((None, full), (support, np.eye(2))):
+            result = mes.minimize_entropy(columns, basis, indices=indices,
+                region=(IndexOnly(i) for i in (2, 0)), initial=np.eye(2))
+            self.assertEqual(json.loads(json.dumps(result['region'])), [0, 2])
+            self.assertTrue(all(type(i) is int for i in result['region']))
+            candidates = result['frame'] @ result['coordinates']
+            measured = vectors.entropy(candidates, basis, indices=indices, region=result['region'])
+            for attempt, state in zip(result['attempts'], measured['states']):
+                self.assertAlmostEqual(attempt['renyi2_nats'], 0., places=12)
+                self.assertAlmostEqual(state['renyi2_nats'], attempt['renyi2_nats'], places=12)
+
     def test_cached_purity_matches_direct_and_finite_difference_on_complex_blocks(self):
         rng = np.random.default_rng(845)
         columns, _ = linalg.qr(rng.normal(size=(215, 3))+1j*rng.normal(size=(215, 3)), mode='economic')

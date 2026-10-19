@@ -237,7 +237,7 @@ def entropy(states, basis, *, region, indices=None, normalization_tolerance=1e-8
     """
     if not math.isfinite(normalization_tolerance) or not 0 < normalization_tolerance < 1:
         raise ValueError('Use a positive finite normalization tolerance below one.')
-    region = list(region)
+    region = _factor_indices(region)
     blocks = schmidt_blocks(states, basis, region=region, indices=indices)
     observations = []
     for j in range(blocks[0].shape[2]):

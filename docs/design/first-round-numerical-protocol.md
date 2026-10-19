@@ -2255,12 +2255,15 @@ A release-node review is required; a fresh expensive campaign for every commit,
 model or previously uncomputed size is not.
 
 The current first-release acceptance is a specifically requested exception to
-reusing earlier whole-study episodes: run the four pinned Hu models and two
-gapped Ising controls from H on one clean common candidate revision, with the
-new general screening/extraction role and no prior states or researcher history.
-Older studies and focused controls remain method/evaluator evidence, not six
-fresh complete episodes. Record every case's actual scope, omissions and
-independent assessment. A missing feasible key extraction fails the relevant
+reusing earlier whole-study episodes: run all six testset-1 and eleven testset-2
+physical inputs from H on one clean common candidate revision, with the same
+general role and no prior states, researcher history or evaluator answers.
+The [roadmap acceptance boundary](../ROADMAP.md#first-release-benchmark-and-publication-boundary)
+owns the identification requirement, literature finite-method comparison and
+separate historical-proposal obligation. Older studies and focused controls
+remain method/evaluator evidence, not seventeen fresh complete episodes.
+Record every case's actual scope, omissions and independent assessment. A
+missing required identification or feasible key extraction fails the relevant
 acceptance claim even when the report honestly calls it unresolved. Do not
 splice trajectories from different scientific implementations to claim this
 common-head qualification. This campaign does not introduce a permanent

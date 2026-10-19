@@ -3308,6 +3308,45 @@ inputs, follows numerical reviews, and returns completed evidence through the
 existing comparison/lattice decision loop. `--once` returns responsibility for
 pending re-entry to its caller. `--continue-episode` resumes the original
 workspace and jobs; it does not clone state arrays or resubmit calculations.
+At a completed caller's explicit study/research/check limit, use
+`--continue-research <previous-output>` instead. The new explicit allowances are
+additional work, not a reset of the scientific inquiry. This entry reads the
+latest retained decision and candidate, keeps the complete preceding blind
+numerical history, and resumes the pending action. A zero study allowance does
+not launch another study. Pending operations still use their original episode;
+an allocation boundary is neither a scientific stop nor an automatic renewal.
+The retained question, reference resources and exposure declaration stay bound
+to their original Hamiltonian, source and physical conditions, including across
+zero-work continuations. A new explicit question replaces the retained one;
+changed physical subjects do not inherit it. Episode continuation preserves the
+same question when the latest same-subject feedback does not restate it.
+One study can include many sizes, commands and agent turns, so study counts do
+not measure computation or establish an adequate research allocation.
+
+The ordinary file host exposes `research_usage` (directly, `Files.usage()`) to
+observe retained jobs in its workspace. It reports declared threads times
+observed running duration as CPU-slot seconds. Local executor CPU observations
+retain their stated accounting scope. Native PBS `cput` is exposed separately as
+`scheduler_cpu_seconds`: the tested site's session accounting can omit a confined
+payload, so whole-command `measured_cpu_seconds` remains unknown until that
+coverage is qualified under #246. Preserve the raw report without treating even
+a nonzero value as complete payload usage or calibrating cost from it. A complete
+slot-time observation does not qualify payload CPU or RSS coverage.
+When a command has exited but PBS accounting is still nonterminal, valid retained
+command timestamps supply its completed duration at one-second resolution.
+Without those timestamps, the observed scheduler walltime remains partial even
+when an exit receipt exists. Terminal PBS accounting can supply the final native
+running duration. Requested walltime, queue delay and access waits are
+not consumed computation. Running or missing observations make the total
+partial; a retired/unavailable execution root is not zero cost. Repeated reads
+replace observations for the same execution-root/job identity, never add another
+charge. Retain the small observation before retiring job records if it is needed
+for later calibration. This tool sets no quota, makes no scientific decision,
+and is not a dependency of a scientific report or lightweight postprocessing.
+Initial allocation and explicit extension remain caller choices. Calibrate them
+against scientific progress and actual costs across both testsets before
+claiming a general high-throughput default; no CPU-hour default is introduced.
+
 After inspecting an exhausted inference allowance and resolving the cause,
 `--continue-episode ... --retry-inference` explicitly renews that allowance.
 It does not bypass a pending wait. This policy belongs to the project file-host

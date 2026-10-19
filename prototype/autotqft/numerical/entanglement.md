@@ -25,6 +25,18 @@ pinched samples and the relevant unions at the physical scale. Do not silently
 use arbitrary interaction bonds as a spatial mesh. A valid small continuum
 region may contain too few factors for the intended subtraction.
 
+When a justified spatial graph is available,
+`geometry.support_components(physical_factors, lifted_edges)` reports its induced
+connected components and the exact integer windings of closed graph walks.
+Each edge is a pair of physical `(cell, basis_name)` endpoints **before** periodic
+reduction; retaining those images distinguishes a seam-crossing edge from a
+closed winding cycle. Pass the region, complement or relevant union explicitly.
+The returned winding basis is unoriented. A graph with no periodic winding can
+still surround a local hole or have a pinch, so these facts are not a disk/annulus
+certificate or a physical-width criterion. The operation neither constructs a
+mesh from H nor accepts/refuses an entropy measurement. See its function help
+for endpoint conventions.
+
 Map each selection to the current state order:
 
 ```python

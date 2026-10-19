@@ -1,4 +1,4 @@
-# Local command execution
+# Shared command execution
 
 `autotqft.execution` is shared infrastructure for theory, lattice and numerical
 commands. Scientific callers supply their existing programs, environments and
@@ -14,14 +14,16 @@ This separation does not apply to the local development machine: local tasks
 may coexist within its shared authorized resource allocation. The two uses
 share this implementation.
 
-Local execution is the default. A cluster profile only makes an optional
-execution destination available; it does not select that destination. The
-research caller explicitly chooses an authorized cluster when appropriate,
-using the separate [thin PBS backend](PBS.md). Local resource waiting or a
-failed command never automatically submits work remotely. PBS owns scheduling
-at that destination; this local occupancy pool is not layered over it.
-Before a remote scientific submission, callers select an idle authorized node;
-an existing computation means choosing another idle authorized node or waiting.
+The caller selects the executor explicitly. Project numerical computation,
+including approximate numerical tests, uses an authorized remote PBS allocation
+under the [execution policy](../../../AGENTS.md#validation); pure local controls
+and other authorized local commands can use `local`. Loading a cluster profile
+does not route work, and a failed or waiting command does not trigger fallback
+to another executor. PBS owns scheduling at the remote destination; the local
+occupancy pool is not layered over it.
+An idle-host probe informs the caller but acquires no resource. Qualified native
+admission must protect concurrent submissions. Initial submission currently
+selects one authorized host; native pool selection remains under #346.
 PBS accounting need not include other users' processes. Once our job is running,
 later arrivals do not cause automatic yielding of our authorized resources.
 Compute-node SSH may require an active allocation;
@@ -85,6 +87,25 @@ The small public surface is:
   available execution costs, with driver liveness and this job's resource hold.
 - `stop(job, force=False)`: request explicit process-group termination and return
   its current inspection. A request is not confirmation that the process exited.
+
+Both local and PBS inspections include an execution-owned `cost` observation.
+`autotqft.execution.usage(observations)` summarizes those original jobs, retaining
+unknown and unfinished entries in `incomplete_jobs`. The file host selects its
+authorized workspace jobs and exposes this result; it does not reinterpret
+native states, timing precedence or CPU coverage. Repeated observations replace
+the same evidence, rather than accumulating another charge ledger. Direct PBS
+callers can use `pbs.inspect_many(cluster, directories)` for a complete batched
+observation without serial per-job control requests. Both PBS inspection calls
+accept `include_output=False` to omit log reads while preserving status, cost
+and the supplied denominator. The file host's `usage()` uses this path; job
+inspection still supplies bounded output. Malformed records are isolated per
+original, including valid JSON with unusable field shapes.
+
+Costs inform checkpoint decisions alongside scientific evidence. Research owns
+whether a further computation can resolve an important uncertainty and whether
+to continue, change method or subject, or deliver a scoped assessment. Explicit
+operator allowances remain constraints; smaller budgets or command completion
+are not scientific objectives or evidence of physical identification.
 
 Repeating the same named submission returns the existing job. Reconnection uses
 `inspect`; it does not solve again. A waiting command can correct its resource

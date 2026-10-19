@@ -68,6 +68,14 @@ distinguishes mathematical feasibility, equation generation and executable cost.
 
 ## Priority order
 
+The [2026-10-16 rank-12 research publication](reports/theory-rank12-extension-2026-10-16.txt)
+has a finite boundary: publish the original complete N/F record, selected
+reproducible novelty checks and primary-literature comparisons for independent
+review. Its construction is not automatically a new core tool or a release
+prerequisite. Stronger novelty/Morita claims must retain their stated proof
+dependencies; review/merge does not itself discharge them. This research packet
+does not reopen the closed reconstruction unit or change other sessions' work.
+
 After concrete P0 correctness or relevant baseline work, **usable high-rank/
 genuine-multiplicity research capability is the highest theory development
 priority**. P1-A closes the declared capability and qualification gaps; P1-R

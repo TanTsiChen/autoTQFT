@@ -1,5 +1,6 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
+docs/reports/evidence/rank12-extension-2026-10-16/audit.py,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/cup_audit.py,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/field_intake_consumer.py,claim-scoped
 docs/reports/evidence/umtc-campaign-2026-10-18/field_intake_probe.jl,claim-scoped

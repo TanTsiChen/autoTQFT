@@ -127,3 +127,44 @@ qualify #377's computation-cost/scientific-continuation claims.
 Keep this publication separate from the rank-12 result and other theory guidance.
 The selected receiver repair is ready for external review after the bounded
 publication gate. #351/#352 remain open for their broader lifecycle obligations.
+
+UTF-8 receiving correction after independent review — #381
+Independent PR #380 reviews reproduced a missed contract requirement on
+66b68a81a: matching local/remote report bytes need not be valid UTF-8. Reuse
+bypassed the decoding previously supplied by remote read. The main report's
+Files.finish binding only hashed bytes, although selected attachments were
+decoded. Direct local report delivery already shared that omission. This is
+a text-delivery defect, not a category-verifier or mathematical-result defect.
+
+Files.finish now gives the main report and attachments one common bounded
+stream check: strict incremental UTF-8 decoding, digest and byte count over the
+same bytes, including final decoder flushing. It neither normalizes nor rewrites
+text. Selecting the report again as an attachment reuses that operation's
+binding rather than reading it twice. No public interface, persistent cache,
+version lock or downstream validation framework is added. The remote receiver
+still reuses matching completed text without downloading it again. Deployment
+qualification uses the corrected original file owner; frozen research sources
+are not silently rewritten.
+
+The new Python controls reproduce invalid primary reports, truncated final
+code points and unbounded attachment reads before correction. Actual DSH tool
+controls reproduce both local and cached-remote false delivery before repair.
+After correction:
+- 46 Python tests pass: 25 remote-file, 14 ordinary file-host, four record and
+  three original-delivery/consumer controls. Prior no-retransfer, conflict,
+  concurrency, corruption and cleanup controls remain passing.
+- 24 DSH file/record tests and the TypeScript build pass. Invalid reports cannot
+  commit delivered.json or conclude the role; a new valid file can subsequently
+  be delivered in that same role without changing the original invalid files.
+- A bounded Host.episode probe using the real remote file-owner subprocess
+  leaves no delivery receipt or feedback input after refusal. A new valid report
+  reaches actual feedback preparation and the scripted lattice decision with
+  exact original text preserved. No numerical computation is performed.
+- The selected native remote-file delivery passes; nine unrelated smoke cases
+  are unselected. Initial attempts lacked an executable package-manager path or
+  selected the gate proxy instead of the qualified interpreter for confinement;
+  corrected invocation configuration passes without dependency or policy edits.
+
+These controls use scripted roles, not live inference or native-network
+qualification. The exact-head publication gate and updated-head review are
+recorded with the PR after commit; independent review remains separate.

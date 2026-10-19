@@ -143,6 +143,30 @@ class RemoteFileControlTest(unittest.TestCase):
             self.assertEqual((self.receive/name).read_bytes(), raw)
         self.assertFalse((self.root/'unused-pool').exists())
 
+    def test_invalid_report_is_rejected_before_fresh_or_reused_receiving(self):
+        source, target = self.remote/'report.md', self.receive/'report.md'
+        run = subprocess.run
+        def no_read(*args, **kwargs):
+            self.assertNotEqual(json.loads(kwargs['input'])['operation'], 'read')
+            return run(*args, **kwargs)
+        for invalid in ('Final scoped assessment.'.encode('utf-16'), b'a'*64000+b'\xe2\x82'):
+            for cached in (False, True):
+                for selected in ([], ['report.md']):
+                    with self.subTest(cached=cached, selected=selected, byte_count=len(invalid)):
+                        source.write_bytes(invalid)
+                        target.unlink(missing_ok=True)
+                        if cached:
+                            target.write_bytes(invalid)
+                        with patch('research_files.subprocess.run', side_effect=no_read), \
+                             patch('research_files.tempfile.NamedTemporaryFile', side_effect=AssertionError('no staging')):
+                            with self.assertRaisesRegex(RuntimeError, 'utf-8'):
+                                self.call('finish', report='report.md', files=selected)
+                        self.assertEqual(source.read_bytes(), invalid)
+                        self.assertEqual(list(self.receive.iterdir()), [target] if cached else [])
+                        if cached:
+                            self.assertEqual(target.read_bytes(), invalid)
+        self.assertFalse((self.root/'unused-pool').exists())
+
     def test_retry_transfers_only_unreceived_selected_text(self):
         originals = {
             'report.md': ('Partial exact result; no complete category claim. αβ\n'*1800).encode(),

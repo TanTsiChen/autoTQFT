@@ -358,12 +358,25 @@ class Files:
         return pause(reason, review_after_seconds, default_seconds=self.review_seconds)
 
     def finish(self, report, files=()):
+        def text_reference(path):
+            # Every delivery route needs valid text, not just matching bytes.
+            # Bind and decode the same bounded stream without rewriting it.
+            digest = hashlib.sha256()
+            decoder = codecs.getincrementaldecoder('utf-8')()
+            size = 0
+            with path.open('rb') as stream:
+                while raw := stream.read(64000):
+                    decoder.decode(raw)
+                    digest.update(raw)
+                    size += len(raw)
+            decoder.decode(b'', final=True)
+            return {'file': str(path), 'sha256': digest.hexdigest(), 'byte_count': size}
+
         source = self.path(report)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Deliver a report in the research workspace.')
-        with source.open('rb') as stream:
-            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-        result = {'file': str(source), 'sha256': digest, 'bytes': source.stat().st_size,
+        report_ref = text_reference(source)
+        result = {'file': report_ref['file'], 'sha256': report_ref['sha256'], 'bytes': report_ref['byte_count'],
                   'workspace': str(self.workspace)}
         records = {}
         for name in files:
@@ -372,10 +385,7 @@ class Files:
                     or self.workspace not in path.parents
                     or path.suffix.lower() not in {'.json', '.md', '.txt', '.csv', '.py'}):
                 raise ValueError('Select completed text records in this workspace; state arrays stay with their owner.')
-            raw = path.read_bytes()
-            raw.decode('utf-8')
-            records[name] = {'file': str(path), 'sha256': hashlib.sha256(raw).hexdigest(),
-                             'byte_count': len(raw)}
+            records[name] = report_ref if path == source else text_reference(path)
         if records:
             result['files'] = records
         return result

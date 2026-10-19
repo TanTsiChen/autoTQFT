@@ -63,6 +63,25 @@ initial.perturb(deepcopy(requested), close_1=False)
 Save a completed MPS with `mps.save`. A later report/JSON error can be repaired
 using that state; it does not require another DMRG solve.
 
+The returned diagnostics are native Python/NumPy data, not already a JSON
+record. Valid diagnostics can include `max_hours=inf` and an undefined first
+`Delta_E=NaN`. For selected small records, use the explicit output conversion:
+
+```python
+import json
+from autotqft.numerical.records import json_values
+
+text = json.dumps(json_values(diagnostics), allow_nan=False)
+```
+
+Finite values are unchanged; complex components remain explicit and nonfinite
+diagnostics become the strings `"NaN"`, `"Infinity"` or `"-Infinity"`.
+Native integer mapping keys such as `chi_list` sweep numbers use their decimal
+JSON spelling; colliding keys are rejected instead of dropping an entry.
+This does not make them finite measurements or convergence evidence. Unsupported
+native objects must be recorded through their own meaningful fields; they are
+not silently stringified. Keep wavefunctions/MPS in their binary state files.
+
 A retained MPS restarts the variational state, not the previous engine's
 environments or adaptive settings. Each `mps.solve` constructs a new native
 engine. In TeNPy 1.1.1, local Lanczos `P_tol` defaults to `1e-14`; native DMRG
@@ -85,6 +104,83 @@ changed working state when needed. Saving only serializes the supplied state.
 Preparation normalizes the tensor representation and retains the same physical
 ray; native `state.norm` metadata is unchanged. It modifies the in-memory object,
 not its file; use a native copy when the caller also needs the original representation.
+
+### Candidate spaces and excited-state searches
+
+`mps.solve(..., orthogonal_to=references)` uses TeNPy's native projected search.
+The references are the actual supplied rays. A stable constrained minimum can
+be orthogonal to an inaccurate reference yet have a substantial physical
+Hamiltonian residual. Refining the reference and then reusing the candidate
+as initialization is available without a new search API. Independent seeds,
+native mixer settings and physically motivated candidate transformations are
+other choices when the observations justify them; none establishes coverage
+by itself. A useful transformed ray need not come from a symmetry, but its
+energy must be measured with the same physical Hamiltonian.
+
+Keep candidate dependence, state accuracy and low-energy coverage distinct.
+Use native overlaps for the Gram matrix and native `MPOEnvironment` for cross
+energies with the complete operator explicitly represented
+(`model.H_MPO.explicit_plus_hc=False`, as returned by `hamiltonian.mpo`).
+TeNPy's implicit Hermitian-conjugate shortcut is for expectations, not arbitrary
+cross matrix elements. Its `full_contraction` **omits** stored MPS norms,
+whereas `MPS.overlap` includes them:
+
+```python
+from tenpy.networks.mpo import MPOEnvironment
+
+Gij = bra.overlap(ket)
+Hij = (bra.norm.conjugate() * ket.norm
+       * MPOEnvironment(bra, model.H_MPO, ket).full_contraction(0))
+```
+
+For independent columns, `scipy.linalg.eigh(H, G)` gives Ritz values in that
+span; dependent columns require selecting independent directions first. These
+are variational values, not certified spectral indices or a physical gap.
+Residual/variance evidence and changes under useful refinement help separate
+an inaccurate ray from a missing low direction. Use small complete ED when
+qualifying a search or constructed measurement. No fixed manifold rank,
+mandatory variance calculation or universal physical threshold is implied.
+
+## Optional energy variance
+
+Native `MPO.variance` measures an optional state-accuracy diagnostic. For a
+large MPO and state bond, its double-MPO contraction can need substantially
+more workspace than energy or the preceding solve. Small variance alone does
+not establish a ground state, its spectral index or manifold completeness.
+
+`mps_moments.variance` is an explicit alternative using cached native exterior
+environments and local products. It does no truncation or state solve. Obtain
+matching complete terms from the same MPO constructor; their charge splitting
+and JW strings are already included:
+
+```python
+from autotqft.numerical import hamiltonian, mps, mps_moments
+
+native, terms = hamiltonian.mpo(physical, charges=charges, moduli=moduli,
+                              return_terms=True)
+state, basis = mps.load(state_path)
+result = mps_moments.variance(state, native.H_MPO, terms, observer=observe)
+```
+
+The caller supplies the same physical basis/conditions as the retained state.
+An independently changed MPO requires matching terms; no second compilation
+checks equality during measurement. The operation centers H using the measured
+real energy, then returns raw complex energy/variance and finite-loop progress.
+It neither clips roundoff nor turns a reference tolerance into a physical gate.
+Prepare independently modified native tensors once, as above. Neither read-only
+route repeats canonicalization or modifies the original state file.
+
+The local-product route can reduce peak workspace at a cost in total time;
+it is not automatically selected and does not replace native variance. Count
+its retained state, MPOs, native environment caches and contraction workspace
+with `mps_memory.local_variance_requirements(state_or_path, native.H_MPO, terms)`.
+This metadata query covers that operation and, for a path, load preparation;
+it does not include a completed solve or reserve the different native variance
+route. Other work retained by a custom command needs separate accounting.
+A small-state or one-bond measurement does not qualify arbitrary larger-bond
+cost. The current controls and remaining cost/consumer scope are
+tracked by [#153](https://github.com/TanTsiChen/autoTQFT/issues/153).
+
 
 ## Regional entropy and rearrangement
 

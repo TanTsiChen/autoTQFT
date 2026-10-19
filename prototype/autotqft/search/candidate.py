@@ -9,7 +9,7 @@ from pathlib import Path
 
 import jsonschema
 
-from autotqft.evidence import exact_json as CI
+from autotqft.evidence import exact_json as CI, files as FILES
 
 
 SCHEMA = "theory-candidate@v1"
@@ -39,7 +39,7 @@ def write_complete_input(run_root, ordinal, value, profile):
     # An uncommitted slot can contain bytes left by failed ingestion. The
     # ledger chooses fresh committed ordinals; retry may replace that scratch
     # file. Completed proof publication has its own non-overwriting writer.
-    target.write_bytes(CI.source_bytes(value))
+    FILES.replace_bytes(target, CI.source_bytes(value))
     return {"candidate_record_id": "complete-input:%d" % ordinal,
             "artifact": artifact, "categorical_profile": profile}
 

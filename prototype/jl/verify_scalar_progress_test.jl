@@ -9,6 +9,7 @@ that an observer exception cannot affect the scientific result.
 
 using JSON
 using Test
+import Nemo
 
 include(joinpath(@__DIR__, "quantum_group_generate.jl"))
 include(joinpath(@__DIR__, "src", "Verify.jl"))
@@ -84,26 +85,26 @@ end
     end
     @test_throws SystemError Verify.SpecIO.load_spec_document(
         joinpath(mktempdir(), "not-created.json"))
-    decoder = Verify._ExactSpecValueDecoder()
+    decoder = Verify.ExactValueDecoder()
     repeated_literal = Dict{String,Any}(
         "rat" => Any[1, 1])
-    first_repeated = Verify._decode_exact_spec_value!(
+    first_repeated = Verify.decode_exact_value!(
         decoder, repeated_literal)
-    second_repeated = Verify._decode_exact_spec_value!(
+    second_repeated = Verify.decode_exact_value!(
         decoder, deepcopy(repeated_literal))
     @test first_repeated == second_repeated == Verify.QQBAR(1)
     @test first_repeated !== second_repeated
     @test decoder.misses == 1
     @test decoder.hits == 1
     Verify.Nemo.zero!(first_repeated)
-    third_repeated = Verify._decode_exact_spec_value!(
+    third_repeated = Verify.decode_exact_value!(
         decoder, deepcopy(repeated_literal))
     @test iszero(first_repeated)
     @test second_repeated == third_repeated == Verify.QQBAR(1)
     @test second_repeated !== third_repeated
     @test decoder.misses == 1
     @test decoder.hits == 2
-    reordered_decoder = Verify._ExactSpecValueDecoder()
+    reordered_decoder = Verify.ExactValueDecoder()
     algebraic_literal = Dict{String,Any}(
         "coeffs" => Any[1, 1, 1],
         "root_order" => Verify.Exact.EXACT_ROOT_ORDER,
@@ -112,9 +113,9 @@ end
         "root_index" => 1,
         "coeffs" => Any[1, 1, 1],
         "root_order" => Verify.Exact.EXACT_ROOT_ORDER)
-    first_algebraic = Verify._decode_exact_spec_value!(
+    first_algebraic = Verify.decode_exact_value!(
         reordered_decoder, algebraic_literal)
-    second_algebraic = Verify._decode_exact_spec_value!(
+    second_algebraic = Verify.decode_exact_value!(
         reordered_decoder, reordered_literal)
     @test first_algebraic == second_algebraic
     @test first_algebraic !== second_algebraic
@@ -667,39 +668,47 @@ end
         @test any(event.phase==phase && event.state=="RETURNED" for event in fallback_events)
     end
 
-    token_decoder = Verify._ExactSpecValueDecoder()
-    token_first, first_token =
-        Verify._decode_exact_spec_value_and_token!(
-            token_decoder, repeated_literal)
-    token_second, second_token =
-        Verify._decode_exact_spec_value_and_token!(
-            token_decoder, deepcopy(repeated_literal))
-    @test first_token == second_token ==
-          Verify._EXACT_LITERAL_ONE_TOKEN
-    @test token_first == token_second == token_decoder.token_values[
-        first_token]
-    @test token_first !== token_second
-    @test length(token_decoder.token_values) == 2
-    Verify.Nemo.zero!(token_first)
-    @test token_second == token_decoder.token_values[first_token] ==
-          Verify.QQBAR(1)
+    for literal in (repeated_literal, algebraic_literal)
+        reader = Verify.ExactValueDecoder()
+        borrowed = Verify.decode_exact_value!(reader, literal; read_only=true)
+        repeated = Verify.decode_exact_value!(reader, deepcopy(literal); read_only=true)
+        editable = Verify.decode_exact_value!(reader, literal)
+        @test borrowed === repeated === only(values(reader.values))
+        @test editable == borrowed && editable !== borrowed
+        Verify.Nemo.zero!(editable)
+        @test borrowed == Verify.rebuild_exact(literal)
+        @test (reader.misses, reader.hits) == (1, 2)
+    end
 
     # Reuse is structural, not algebraic: a noncanonical encoding of the
     # already decoded value 1 must still pass through the exact contract and
     # fail closed. Boolean/integer equality must not collide in the key.
-    strict_decoder = Verify._ExactSpecValueDecoder()
-    @test Verify._decode_exact_spec_value!(
+    strict_decoder = Verify.ExactValueDecoder()
+    @test Verify.decode_exact_value!(
               strict_decoder, Dict("rat" => Any[1, 1])) == Verify.QQBAR(1)
     @test_throws Verify.SpecificationInputError begin
-        Verify._decode_exact_spec_value!(
+        Verify.decode_exact_value!(
             strict_decoder, Dict("rat" => Any[2, 2]))
     end
     @test_throws Verify.SpecificationInputError begin
-        Verify._decode_exact_spec_value!(
+        Verify.decode_exact_value!(
             strict_decoder, Dict("rat" => Any[true, 1]))
+    end
+    @test_throws Verify.SpecificationInputError begin
+        Verify.decode_exact_value!(
+            strict_decoder, Dict("rat" => Any[1.0, 1]))
     end
     @test strict_decoder.misses == 1
     @test strict_decoder.hits == 0
+
+    # Keys retain value structure, not aliases to the caller's mutable arrays.
+    mutable_reader = Verify.ExactValueDecoder()
+    mutable_literal = Dict("rat"=>Any[1,1])
+    @test Verify.decode_exact_value!(mutable_reader,mutable_literal)==Verify.QQBAR(1)
+    mutable_literal["rat"][1]=2
+    @test Verify.decode_exact_value!(mutable_reader,mutable_literal)==Verify.QQBAR(2)
+    @test Verify.decode_exact_value!(mutable_reader,Dict("rat"=>Any[1,1]))==Verify.QQBAR(1)
+    @test (mutable_reader.misses,mutable_reader.hits)==(2,1)
 
     count_labels = collect(0:3)
     nc_calls = Ref(0)
@@ -1337,6 +1346,112 @@ end
             @test occursin("canonical value", verdict[2])
         end
     end
+end
+
+@testset "common-field producer, complete predicates and selected consumers" begin
+    # A genuine multiplicity-2 control, with all values already in one field.
+    original = Verify.load_spec_document(joinpath(@__DIR__, "..", "fixtures", "mult_control_a4.spec.json"))
+    K,z = Nemo.cyclotomic_field(12; cached=false)
+    root = Verify.Exact.standard_primitive_root(12)
+    function value(raw)
+        haskey(raw,"rat") && return K(Nemo.QQ(raw["rat"]...))
+        p,i = raw["coeffs"],raw["root_index"]
+        s = z + inv(z)
+        p == [-3,0,1] && return s
+        p == [-1,0,3] && return inv(s)
+        p == [-1,0,27] && return inv(3s)
+        p == [1,1,1] && return i==1 ? z^8 : z^4
+        p == [1,3,9] && return (i==1 ? z^8 : z^4)/3
+        error("unaccounted fixture coefficient")
+    end
+    function blocks(table, arity)
+        out = Dict{Any,Any}()
+        for (key,raw) in table
+            parts = split(key,'|')
+            base,index = Tuple(String.(parts[1:arity])),Tuple(parse.(Int,parts[arity+1:end]))
+            get!(out,base,Dict{Any,Any}())[index] = value(raw)
+        end
+        out
+    end
+    N = Dict((a,b,c)=>n for (a,b,c,n) in original["N"])
+    F,R = blocks(original["F"],6),blocks(original["R"],3)
+    compact = Verify.SpecIO.matrix_spec(original["labels"],original["unit"],N,F;
+        rblocks=R,coefficient_field=(K,root))
+    @test length(compact["F"])==length(original["F"])
+    @test length(compact["R"])==length(original["R"])
+    @test any(haskey(v,"coordinates") for v in values(compact["F"]))
+    _with_spec(compact) do path
+        scalar,loaded = Verify._load_complete_category(path)
+        @test !scalar
+        @test loaded.coefficient_field !== nothing
+        ordinary = Verify.load_spec_v2(path)
+        for (name,arity,table) in (("F",6,ordinary[4]),("R",3,ordinary[5]))
+            for (base,block) in table, (index,v) in block
+                key = join((base...,index...),'|')
+                @test v == Verify.rebuild_exact(original[name][key])
+            end
+        end
+        events = Any[]
+        checked = Verify.verify_category(path; braided=true, progress=e->push!(events,e))
+        @test checked.fusion[1]==checked.braiding[1]==:PROVED
+        @test any(e.phase=="EXACT_INPUT_FIELD" && e.state=="RETURNED" for e in events)
+        @test !any(e.phase=="MATRIX_COEFFICIENT_IMAGE_REPLAY" for e in events)
+        @test any(e.phase=="MATRIX_PENTAGON" && e.completed==e.total for e in events)
+    end
+    @test_throws Verify.SpecificationInputError Verify.SpecIO.matrix_spec(
+        original["labels"],original["unit"],N,F; rblocks=R,coefficient_field=(K,Verify.QQb(1)))
+
+    # Q(nonreal cube-root(2)) is not conjugation closed. Ordinary coherence
+    # must not acquire that optional physical/arithmetic precondition.
+    P,t = Nemo.polynomial_ring(Nemo.QQ,"t";cached=false)
+    L,a = Nemo.number_field(t^3-2,"a";cached=false)
+    image = Verify.rebuild_exact(Dict("coeffs"=>[-2,0,0,1],
+        "root_order"=>"real_imag_lex_exact@v1","root_index"=>2))
+    labels = string.(0:2)
+    plus(x,y) = string(mod(parse(Int,x)+parse(Int,y),3))
+    u(x,y) = x=="1" && y=="2" ? a : one(L)
+    n = Dict((x,y,plus(x,y))=>1 for x in labels for y in labels)
+    f = Dict((x,y,z,plus(plus(x,y),z),plus(x,y),plus(y,z)) =>
+        Dict((1,1,1,1)=>u(y,z)*u(x,plus(y,z))/(u(x,y)*u(plus(x,y),z)))
+        for x in labels[2:3] for y in labels[2:3] for z in labels[2:3])
+    r = Dict((x,y,plus(x,y))=>Dict((1,1)=>u(y,x)/u(x,y)) for x in labels[2:3] for y in labels[2:3])
+    proposal = Verify.SpecIO.matrix_spec(labels,"0",n,f;rblocks=r,coefficient_field=(L,image))
+    _with_spec(proposal) do path
+        checked = Verify.verify_category(path;braided=true)
+        @test checked.fusion[1]==checked.braiding[1]==:PROVED
+    end
+    scalar = merge(proposal, Dict("indexing"=>"scalar@v1",
+        "F"=>Dict(join(split(k,'|')[1:6],'|')=>v for (k,v) in proposal["F"]),
+        "R"=>Dict(join(split(k,'|')[1:3],'|')=>v for (k,v) in proposal["R"])))
+    _with_spec(scalar) do path
+        checked = Verify.verify_category(path;braided=true)
+        @test checked.fusion[1]==checked.braiding[1]==:PROVED
+    end
+    trivial = merge(scalar, Dict("labels"=>["0"],"N"=>[["0","0","0",1]],
+        "F"=>Dict(),"R"=>Dict()))
+    _with_spec(trivial) do path
+        checked = Verify.verify_category(path;braided=true)
+        @test checked.fusion[1]==checked.braiding[1]==:PROVED
+    end
+    reducible = merge(proposal,Dict("coefficient_field"=>Dict("coeffs"=>[-1,0,1],
+        "root_order"=>"real_imag_lex_exact@v1","root_index"=>2)))
+    _with_spec(reducible) do path
+        @test Verify.verify_category(path;braided=true).fusion[1]==:INPUT_INVALID
+    end
+    _with_spec(merge(trivial,Dict("coefficient_field"=>nothing))) do path
+        @test Verify.verify_category(path;braided=true).fusion[1]==:INPUT_INVALID
+    end
+    # A selected higher-degree coefficient must use exact polynomial evaluation,
+    # not a chain of expensive QQBar intermediate sums/products. Compare with
+    # the independent polynomial-image equality primitive used by field replay.
+    K35,z35 = Nemo.cyclotomic_field(35;cached=false)
+    root35 = Verify.Exact.standard_primitive_root(35)
+    coefficients = [Nemo.QQ(i*i+3i+1,i+2) for i in 0:Nemo.degree(K35)-1]
+    literal = Dict("coordinates"=>[[BigInt(Nemo.numerator(q)),BigInt(Nemo.denominator(q))] for q in coefficients])
+    decoder = Verify.SpecIO.ExactValueDecoder(Verify.Exact.serialize_qqbar(root35))
+    selected = Verify.SpecIO.decode_exact_value!(decoder,literal)
+    expected = K35(parent(Nemo.defining_polynomial(K35))(coefficients))
+    @test Verify.CoefficientFields.embedded_value_equals(K35,root35,expected,selected)
 end
 
 println("verify_scalar_progress_test: PASS")

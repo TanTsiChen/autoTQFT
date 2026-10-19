@@ -1,8 +1,9 @@
-"""Small filesystem primitives shared by retained-evidence writers."""
+"""Small filesystem primitives shared by evidence and research writers."""
 
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import stat
 import hashlib
 import tempfile
@@ -99,6 +100,23 @@ def write_bytes_new(path, raw):
             offset += written
         os.fsync(handle.fileno())
     return raw
+
+
+def replace_bytes(path, raw):
+    """Replace mutable research data only after its complete write succeeds.
+
+    Failed writes/publication leave no partial staging file and preserve an
+    existing destination. This is not the non-overwriting scientific-record
+    writer, nor a promise of recovery after host/process termination.
+    """
+    if not isinstance(raw, bytes):
+        raise TypeError("research output must be frozen bytes")
+    destination = Path(path)
+    with tempfile.TemporaryDirectory(prefix=".write-", dir=destination.parent) as temporary:
+        staged = Path(temporary) / destination.name
+        if staged.write_bytes(raw) != len(raw):
+            raise OSError("research-output write was incomplete")
+        staged.replace(destination)
 
 
 def fsync_directory(path):

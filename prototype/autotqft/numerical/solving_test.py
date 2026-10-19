@@ -565,6 +565,123 @@ class FiniteDMRGComposition(unittest.TestCase):
         exact = np.eye(2**length)[:, [0, 2**length-1]]
         self.assertLess(np.linalg.norm(columns@columns.T-exact@exact.T), 1e-8)
 
+    def test_stable_constrained_minimum_with_inaccurate_reference_is_not_an_eigenstate(self):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        for complex_hopping in (False, True):
+            with self.subTest(complex_hopping=complex_hopping):
+                model, initial, _, h, indices, values, columns = fermion_problem(
+                    complex_hopping=complex_hopping)
+                sites = model.lat.mps_sites()
+                theta = .25
+                column = np.zeros(64, dtype=h.dtype)
+                column[indices] = np.cos(theta)*columns[:, 0]+np.sin(theta)*columns[:, 1]
+                tensor = npc.Array.from_ndarray(column.reshape([2]*6), [s.leg for s in sites],
+                                               labels=[f'p{i}' for i in range(6)])
+                reference = MPS.from_full(sites, tensor, cutoff=0., unit_cell_width=6)
+                original = dense_mps(reference).copy()
+                energy, candidate, diagnostic = mps.solve(model, initial,
+                    options=self.options, orthogonal_to=[reference])
+                ray = dense_mps(candidate)
+                # The constrained optimum is known analytically from the complete
+                # ED eigenbasis; it is deliberately not an eigenvector of H.
+                expected_energy = np.sin(theta)**2*values[0]+np.cos(theta)**2*values[1]
+                expected_residual = abs(values[1]-values[0])*np.sin(theta)*np.cos(theta)
+                self.assertAlmostEqual(energy, expected_energy, places=9)
+                self.assertAlmostEqual(np.linalg.norm(h@ray-energy*ray), expected_residual, places=9)
+                self.assertGreater(expected_residual, .01)
+                self.assertLess(diagnostic['reference_overlap_magnitudes'][0], 1e-8)
+                self.assertTrue(diagnostic['native_sweep_stable'])
+                _, refined_reference, _ = mps.solve(model, reference, options=self.options)
+                final_energy, recovered, _ = mps.solve(model, candidate,
+                    options=self.options, orthogonal_to=[refined_reference])
+                self.assertAlmostEqual(final_energy, values[1], places=9)
+                self.assertLess(np.linalg.norm(h@dense_mps(recovered)-final_energy*dense_mps(recovered)), 1e-8)
+                self.assertGreater(abs(np.vdot(columns[:, 1], dense_mps(recovered)[indices])), 1.-1e-9)
+                np.testing.assert_array_equal(dense_mps(reference), original)
+                np.testing.assert_array_equal(dense_mps(candidate), ray)
+
+    def test_native_cross_energies_and_dependent_candidate_metric_match_full_vectors(self):
+        from tenpy.linalg import np_conserved as npc
+        from tenpy.networks.mps import MPS
+        from tenpy.networks.mpo import MPOEnvironment
+        for complex_hopping in (False, True):
+            with self.subTest(complex_hopping=complex_hopping):
+                model, _, _, h, indices, _, columns = fermion_problem(complex_hopping=complex_hopping)
+                sites = model.lat.mps_sites()
+                states = []
+                for combination, norm in ((columns[:, 0], 2.),
+                        (columns[:, 1]+.3*columns[:, 0], .4), (columns[:, 0], 1.)):
+                    column = np.zeros(64, dtype=h.dtype); column[indices] = combination
+                    tensor = npc.Array.from_ndarray(column.reshape([2]*6), [s.leg for s in sites],
+                                                   labels=[f'p{i}' for i in range(6)])
+                    state = MPS.from_full(sites, tensor, cutoff=0., unit_cell_width=6)
+                    state.norm = norm
+                    states.append(state)
+                v = np.column_stack([dense_mps(s) for s in states])
+                gram = np.array([[a.overlap(b) for b in states] for a in states])
+                projected = np.array([[np.conj(a.norm)*b.norm*
+                    MPOEnvironment(a, model.H_MPO, b).full_contraction(0)
+                    for b in states] for a in states])
+                np.testing.assert_allclose(gram, v.conj().T@v, atol=1e-12, rtol=0)
+                np.testing.assert_allclose(projected, v.conj().T@h@v, atol=1e-11, rtol=0)
+                self.assertEqual(np.linalg.matrix_rank(gram, tol=1e-10), 2)
+                native = MPOEnvironment(states[0], model.H_MPO, states[1]).full_contraction(0)
+                self.assertGreater(abs(native-projected[0, 1]), .01)
+
+    def test_composed_physical_seeds_recover_directions_absent_from_separate_orbits(self):
+        from tenpy.models.spins import SpinChain
+        from tenpy.networks.mps import MPS
+        from tenpy.linalg import np_conserved as npc
+        model = SpinChain({'L': 6, 'bc_MPS': 'finite', 'conserve': None,
+            'Jx': 0., 'Jy': 0., 'Jz': [-4., -4., 0., -4., -4.], 'hx': .2, 'hz': 0.})
+        sites = model.lat.mps_sites()
+        # Two weakly fluctuating three-spin chains give a fully known low
+        # quartet. This is a preparation control, not intrinsic-order evidence.
+        x, z = np.array([[0., 1.], [1., 0.]]), np.diag([-1., 1.])
+        def product(ops):
+            out = np.ones((1, 1))
+            for i in range(6):
+                out = np.kron(out, ops.get(i, np.eye(2)))
+            return out
+        h = -sum(product({i: z, i+1: z}) for i in (0, 1, 3, 4))
+        h -= .1*sum(product({i: x}) for i in range(6))
+        values, columns = eigh(h)
+        initial = np.zeros(64); initial[[0, 63]] = 1/np.sqrt(2)
+        tensor = npc.Array.from_ndarray(initial.reshape([2]*6), [s.leg for s in sites],
+                                       labels=[f'p{i}' for i in range(6)])
+        source = MPS.from_full(sites, tensor, cutoff=0., unit_cell_width=6)
+        original = dense_mps(source).copy()
+        words = [[], [(0, 'z')], [(0, 'x'), (1, 'x'), (2, 'x')],
+                 [(0, 'z'), (0, 'x'), (1, 'x'), (2, 'x')]]
+        seeds = []
+        for word in words:
+            seed = source.copy(); exact = initial.copy()
+            for i, name in word:
+                seed.apply_local_op(i, 2*sites[i].get_op('Sx' if name == 'x' else 'Sz'), unitary=True)
+                exact = product({i: x if name == 'x' else z})@exact
+            seed.canonical_form()
+            np.testing.assert_allclose(dense_mps(seed), exact, atol=1e-12, rtol=0)
+            seeds.append(seed)
+        old = np.column_stack([dense_mps(s) for s in seeds[:3]])
+        expanded = np.column_stack([dense_mps(s) for s in seeds])
+        self.assertEqual(np.linalg.matrix_rank(old), 3)
+        self.assertEqual(np.linalg.matrix_rank(expanded), 4)
+        # Finite transverse field breaks the Z seed operation's symmetry;
+        # transforming a ray alone has not made it an eigenstate.
+        for ray in expanded.T:
+            self.assertGreater(np.linalg.norm(h@ray-(ray@h@ray)*ray), .1)
+        selected = []
+        for seed, expected_energy in zip(seeds, values):
+            energy, state, _ = mps.solve(model, seed, options=self.options, orthogonal_to=selected)
+            self.assertAlmostEqual(energy, expected_energy, places=9)
+            self.assertLess(np.linalg.norm(h@dense_mps(state)-energy*dense_mps(state)), 1e-8)
+            selected.append(state)
+        v = np.column_stack([dense_mps(s) for s in selected])
+        np.testing.assert_allclose(v @ v.conj().T, columns[:, :4] @ columns[:, :4].conj().T,
+                                   atol=1e-9, rtol=0)
+        np.testing.assert_array_equal(dense_mps(source), original)
+
     def test_projected_solve_preserves_external_states_with_different_virtual_gauges(self):
         from tenpy.linalg import np_conserved as npc
         from tenpy.networks.mps import MPS

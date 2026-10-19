@@ -271,6 +271,18 @@ def _statement_with_schema(schema):
 
 
 class MethodCoordinateKitTest(unittest.TestCase):
+    def test_field_context_is_preserved_by_frozen_helpers(self):
+        import sympy as S
+        namespace = {}
+        exec(VERBS._python_kit_source(), namespace)
+        generator = KIT.root_of_unity(4, 1)
+        literal = {"coordinates": [[0,1],[1,1]]}
+        algebra = namespace["exact_algebraic"]()
+        self.assertEqual(algebra.LiteralDecoder(generator)(literal), S.I)
+        spec = namespace["presentation"](["1"], "1", [["1","1","1",1]], {},
+                                         coefficient_field=generator)
+        self.assertEqual(spec["coefficient_field"], generator)
+
     def test_frozen_exact_algebra_preserves_embeddings_and_domains(self):
         import builtins
         import sympy as S
@@ -1281,6 +1293,9 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
                 self.assertEqual(failed["experiments"][0]["classification"], "ingestion_failure")
                 self.assertEqual(failed["candidates"], [])
                 self.assertEqual(worker.ledger["candidates"], [])
+                self.assertEqual(list((Path(tmp) / "candidates").iterdir()), [])
+                diagnostic = Path(tmp) / failed["experiments"][0]["path"] / "spec.json"
+                self.assertEqual(diagnostic.read_bytes(), CI.canonical_bytes(_z2()))
                 retry = _call(worker, "run_method", request)
             candidate, = retry["candidates"]
             self.assertEqual(candidate["ordinal"], 1)
@@ -1290,6 +1305,115 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
                              ["ingestion_failure", "candidate_written"])
             result = _call(worker, "validate", {"candidate_record_id": candidate["candidate_record_id"]})
             self.assertTrue(result["verification_proved"], result)
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("cold read executed")):
+                validation = worker.ledger["validations"][-1]
+                proof = VALIDATE.read_validation_proof(worker.run_root, validation)
+                original = VALIDATE.read_validation_input(candidate, validation, worker.run_root, proof)
+            self.assertEqual(original["spec"], _z2())
+            self.assertEqual({p.name for p in (Path(tmp) / "candidates").iterdir()}, {"0001-input.json"})
+
+    def test_research_output_replacement_cleans_failed_staging(self):
+        # Mutable scratch/metadata publication, not the immutable proof writer.
+        old, new = b"original research bytes", b"replacement research bytes"
+        write = Path.write_bytes
+        for exists in (False, True):
+            for failure in ("write", "short_write", "rename"):
+                with self.subTest(exists=exists, failure=failure), tempfile.TemporaryDirectory() as tmp:
+                    target = Path(tmp) / "output.json"
+                    if exists:
+                        target.write_bytes(old)
+
+                    def partial(path, raw):
+                        count = write(path, raw[:7])
+                        if failure == "write":
+                            raise OSError("controlled partial write")
+                        return count
+
+                    def refuse_rename(path, destination):
+                        raise PermissionError("controlled publication failure")
+
+                    operation, replacement = (("replace", refuse_rename) if failure == "rename"
+                                              else ("write_bytes", partial))
+                    with patch.object(Path, operation, replacement), self.assertRaises(OSError):
+                        VERBS.EVIDENCE_FILES.replace_bytes(target, new)
+                    self.assertEqual(set(Path(tmp).iterdir()), {target} if exists else set())
+                    if exists:
+                        self.assertEqual(target.read_bytes(), old)
+                    VERBS.EVIDENCE_FILES.replace_bytes(target, new)
+                    self.assertEqual(target.read_bytes(), new)
+                    self.assertEqual(set(Path(tmp).iterdir()), {target})
+
+    def test_failed_diagnostic_write_leaves_no_partial_output(self):
+        from autotqft.search.deligne_test import _z2
+
+        raw = CI.source_bytes({**_z2(), "F": {}})
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, SOURCE_OK)
+            write = Path.write_bytes
+
+            def partial_diagnostic(path, data):
+                if path.name == "spec.json":
+                    write(path, data[:7])
+                    raise OSError("controlled incomplete diagnostic write")
+                return write(path, data)
+
+            request = {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 2}]}
+            with patch.object(CONFINED, "isolated_python", return_value=(
+                    {"status": "completed", "exit_code": 0}, {"output-spec.json": raw})):
+                with patch.object(Path, "write_bytes", partial_diagnostic):
+                    failed = _call(worker, "run_method", request)
+                row, = failed["experiments"]
+                self.assertEqual(row["classification"], "ingestion_failure")
+                directory = Path(tmp) / row["path"]
+                self.assertEqual(list(directory.iterdir()), [])
+                retry = _call(worker, "run_method", request)
+            row, = retry["experiments"]
+            self.assertEqual(row["classification"], "invalid_output")
+            self.assertEqual((Path(tmp) / row["path"] / "spec.json").read_bytes(), raw)
+            self.assertEqual(worker.ledger["candidates"], [])
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_failed_finding_metadata_reuses_the_retained_report_bytes(self):
+        raw = b'{"value":"' + b"x" * (128 * 1024) + b'"}'
+        statement = {**{k: v for k, v in STATEMENT.items() if k != "max_rank"},
+                     "output_profile": VERBS.REPORT_PROFILE}
+        with tempfile.TemporaryDirectory() as tmp:
+            worker = WORKER.Worker(tmp, PROGRAM)
+            _propose(worker, SOURCE_OK, statement=statement)
+            original = VERBS._write_json
+
+            def fail_finding(path, value):
+                if path.name == "FINDING.json":
+                    raise OSError("controlled finding publication failure")
+                return original(path, value)
+
+            request = {"name": "cyclic-pointed", "slots": 1, "parameters": [{"n": 2}]}
+            write = Path.write_bytes
+            writes = []
+
+            def observe_write(path, data):
+                if path.name in {"spec.json", "report.json"}:
+                    writes.append((path.name, len(data)))
+                return write(path, data)
+
+            with patch.object(CONFINED, "isolated_python", return_value=(
+                    {"status": "completed", "exit_code": 0}, {"output-spec.json": raw})):
+                with patch.object(VERBS, "_write_json", fail_finding), \
+                        patch.object(Path, "write_bytes", observe_write):
+                    failed = _call(worker, "run_method", request)
+                row, = failed["experiments"]
+                self.assertEqual(row["classification"], "ingestion_failure")
+                directory = Path(tmp) / row["path"]
+                self.assertEqual((directory / "spec.json").read_bytes(), raw)
+                self.assertEqual({p.name for p in directory.iterdir()}, {"spec.json"})
+                self.assertEqual(writes, [("report.json", len(raw))])
+                retry = _call(worker, "run_method", request)
+            row, = retry["experiments"]
+            self.assertEqual(row["classification"], "research_report")
+            self.assertEqual((Path(tmp) / row["path"] / "report.json").read_bytes(), raw)
+            self.assertEqual(worker.ledger["candidates"], [])
+            self.assertEqual(worker.ledger["validations"], [])
 
     def test_execution_grant_is_launch_owned_frozen_and_not_shared_default(self):
         grant = {'backends': ['python', 'julia'], 'seconds': 90,
@@ -1617,19 +1741,19 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
                             before = copy.deepcopy(state)
                             old_files = {p: p.read_bytes() for p in (worker.run_root / "method-experiments").rglob('*')
                                          if p.is_file()}
-                            write_text = Path.write_text
+                            write_bytes = Path.write_bytes
 
-                            def interrupted(path, text, *args, **kwargs):
+                            def interrupted(path, raw):
                                 if path.name == "STATEMENT.json":
                                     raise OSError("injected method publication failure")
-                                return write_text(path, text, *args, **kwargs)
+                                return write_bytes(path, raw)
 
                             executor = VERBS.JULIA if language == "julia" else CONFINED
                             entry = "isolated_julia" if language == "julia" else "isolated_python"
                             with patch.object(executor, entry, return_value=(
                                     {"status": "completed", "exit_code": 0},
                                     {"output-spec.json": b'{"value":4}'})) as execute:
-                                with patch.object(Path, "write_text", interrupted), self.assertRaises(OSError):
+                                with patch.object(Path, "write_bytes", interrupted), self.assertRaises(OSError):
                                     _call(worker, verb, params)
                                 execute.assert_not_called()
                                 worker.checkpoint()
@@ -1695,6 +1819,13 @@ class MethodDevelopmentLoopTest(unittest.TestCase):
                     "complete_category_input_ordinals"], [1])
                 self.assertEqual(json.loads(VERBS._input_files(worker, {
                     "parent.json": validation["retained_root_reference"]})["parent.json"]), {"spec": spec})
+
+    def test_common_field_matrix_method_and_receiving(self):
+        from autotqft.verification.category_test import field_a4
+        _, spec = field_a4()
+        self._check_matrix_method_cases([
+            ("field-coordinates", BRAIDED, spec, "PROVED", {}),
+        ], reuse=True)
 
     def test_method_listing_isolates_unreadable_indexes(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -2315,21 +2446,21 @@ def construct(p):
             path = worker.run_root/"method-experiments/cyclic-pointed/METHOD.json"
             original = path.read_bytes()
             before = copy.deepcopy(worker.ledger)
-            write = Path.write_text
+            write = Path.write_bytes
 
-            def fail(path, text, *args, **kwargs):
+            def fail(path, raw):
                 if path.name == "METHOD.json":
-                    write(path, "partial", *args, **kwargs)
+                    write(path, b"partial")
                     raise OSError("interrupted index write")
-                return write(path, text, *args, **kwargs)
+                return write(path, raw)
 
             request = {"name": "cyclic-pointed", "python_source": SOURCE_INCOMPLETE, "rationale": "try a revision"}
-            with patch.object(Path, "write_text", fail), self.assertRaises(OSError):
+            with patch.object(Path, "write_bytes", fail), self.assertRaises(OSError):
                 _call(worker, "revise_method", request)
             self.assertEqual(worker.ledger, before)
             self.assertEqual(path.read_bytes(), original)
             self.assertFalse((path.parent/"v0002").exists())
-            self.assertEqual(list(path.parent.glob(".metadata-*")), [])
+            self.assertEqual(list(path.parent.glob(".write-*")), [])
             self.assertEqual(_call(worker, "revise_method", request)["version"], 2)
 
     def test_finding_write_failure_is_not_a_reusable_report(self):
@@ -2338,16 +2469,16 @@ def construct(p):
         with tempfile.TemporaryDirectory() as tmp:
             worker = WORKER.Worker(Path(tmp), PROGRAM)
             _propose(worker, 'def construct(p):\n    return {"value": 4}\n', name="report", statement=statement)
-            write = Path.write_text
+            write = Path.write_bytes
 
-            def fail(path, text, *args, **kwargs):
+            def fail(path, raw):
                 if path.name == "FINDING.json":
-                    write(path, text, *args, **kwargs)
+                    write(path, raw)
                     raise OSError("interrupted finding write")
-                return write(path, text, *args, **kwargs)
+                return write(path, raw)
 
             request = {"name": "report", "slots": 1, "parameters": [{"n": 2}]}
-            with patch.object(Path, "write_text", fail):
+            with patch.object(Path, "write_bytes", fail):
                 bad, = _call(worker, "run_method", request)["experiments"]
             self.assertEqual(bad["classification"], "ingestion_failure")
             self.assertFalse((worker.run_root/bad["path"]/"FINDING.json").exists())
@@ -2576,7 +2707,8 @@ def construct(p):
                     directory = worker.run_root / "method-experiments" / (
                         "reused/producer/probe/v0001" if reused else "probe/v0001")
                     failed = directory / "experiments" / ("%04d" % failed_ordinal)
-                    write_json, mkdir, read_bytes, write_bytes = VERBS._write_json, Path.mkdir, VERBS.EVIDENCE_FILES.read_regular, Path.write_bytes
+                    write_json, mkdir, read_bytes = VERBS._write_json, Path.mkdir, VERBS.EVIDENCE_FILES.read_regular
+                    publish = VERBS.EVIDENCE_FILES.replace_bytes
 
                     def write(path, document):
                         if path.name in ("input.json", "result.json"):
@@ -2587,7 +2719,7 @@ def construct(p):
                         if ((stage == "report" and path == failed / "report.json") or
                                 (stage == "candidate" and path == worker.run_root / "candidates/0002-input.json")):
                             raise OSError("controlled output write failure")
-                        return write_bytes(path, raw)
+                        return publish(path, raw)
 
                     def make(path, *args, **kwargs):
                         if stage == "directory" and path == failed:
@@ -2607,7 +2739,7 @@ def construct(p):
                                 {"status": "completed", "exit_code": 0}, {"output-spec.json": output})):
                         with patch.object(VERBS, "_write_json", side_effect=write), \
                                 patch.object(Path, "mkdir", make), patch.object(VERBS.EVIDENCE_FILES, "read_regular", read), \
-                                patch.object(Path, "write_bytes", output_write), \
+                                patch.object(VERBS.EVIDENCE_FILES, "replace_bytes", output_write), \
                                 patch.object(WORKER, "Worker", return_value=worker):
                             reply = _serve(str(worker.run_root), PROGRAM, [
                                 {"id": 1, "method": PROGRAM + "." + verb, "params": request},
@@ -2983,7 +3115,8 @@ def construct(parameters):
     else:
         spec = %r
         value = dict(%r, spec=presentation(spec['labels'], spec['unit'], spec['N'],
-            spec['F'], %s, ring=spec['ring'], cat=spec['cat'], indexing=spec['indexing']))
+            spec['F'], %s, ring=spec['ring'], cat=spec['cat'], indexing=spec['indexing'],
+            coefficient_field=spec.get('coefficient_field')))
     if parameters.get('k') == -1:
         value['spec']['%s'] = {key: {'rat': [0, 1]} for key in value['spec']['%s']}
     return value

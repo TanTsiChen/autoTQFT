@@ -113,7 +113,8 @@ def _python_kernel(spec, *, fusion_only=False, single_input=False):
             if len(labels) > 8 and not single_input:
                 return None
             decoded = ALPHABETS.scalar_field_values(
-                value for level in selected_levels for value in spec[level].values())
+                (value for level in selected_levels for value in spec[level].values()),
+                generator=spec.get("coefficient_field"))
             if decoded is None:
                 return None
             field = EXACT.Field(decoded.values())

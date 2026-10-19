@@ -4,6 +4,8 @@ Scripted role choices test transport, not scientific acceptance. The public
 mathematical-reader fixture is substituted; no positive proof is invented.
 """
 
+import errno
+import io
 import json
 import os
 from pathlib import Path
@@ -25,6 +27,132 @@ from autotqft.realization.lattice_program_test import candidate_ref
 
 
 REPO = Path(__file__).resolve().parents[3]
+
+
+class ResearchRecordTest(unittest.TestCase):
+    def test_storage_failure_preserves_original_delivery_without_relaunch(self):
+        from autotqft.realization import research_invocation
+
+        for role in ('numerical', 'comparison'):
+            for boundary in ('receipt', 'continuation'):
+                with self.subTest(role=role, boundary=boundary), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory).resolve()
+                    runtime = {'read_paths': [], 'runtime_paths': [], 'python': sys.executable,
+                               'pool': str(root/'unused-pool'), 'environment': {}}
+                    launches = []
+                    def launch(program, task, run, **options):
+                        launches.append(run.name)
+                        report = root/role/'report.md'
+                        report.write_text('Transport control; no scientific conclusion.\n')
+                        ref = research_host.selected_file(report)
+                        research_host.store(run/'delivered.json', {'file': ref['file'],
+                            'sha256': ref['sha256'], 'bytes': ref['byte_count'], 'files': {}})
+                        return 0
+                    host = research_host.Host(runtime, launch=launch)
+                    checkpoint = root/'continuation.json'
+                    prior = {'status': 'research_pending', 'review_at': 0, 'reason': 'Original work'}
+                    checkpoint.write_text(json.dumps(prior))
+                    failed_name = role+'-report.json' if boundary == 'receipt' else 'continuation.json.tmp'
+                    original_open = Path.open
+                    class FullDisk:
+                        def __init__(self, stream): self.stream = stream
+                        def __enter__(self): return self
+                        def __exit__(self, *args): self.stream.close()
+                        def write(self, text):
+                            self.stream.write(text[:18]); self.stream.flush()
+                            raise OSError(errno.ENOSPC, 'Injected local write failure')
+                    def failing_open(path, *args, **kwargs):
+                        stream = original_open(path, *args, **kwargs)
+                        mode = args[0] if args else kwargs.get('mode', 'r')
+                        return FullDisk(stream) if path.name == failed_name and mode in ('x', 'w') else stream
+                    step = lambda: host._files_role(root, role, [], 'Transport only')
+                    with patch.object(Path, 'open', failing_open), self.assertRaises(OSError) as caught:
+                        research_invocation.supervise(step, checkpoint, follow=False)
+                    self.assertEqual(caught.exception.errno, errno.ENOSPC)
+                    if boundary == 'receipt':
+                        self.assertFalse((root/(role+'-report.json')).exists())
+                    else:
+                        self.assertEqual(json.loads(checkpoint.read_bytes()), prior)
+                    original = root/'hosts'/(role+'-0001')/'delivered.json'
+                    evidence = original.read_bytes()
+                    result = research_invocation.supervise(step, checkpoint, follow=False)
+                    self.assertEqual(result['status'], 'delivered')
+                    self.assertEqual(launches, [role+'-0001'])
+                    self.assertEqual(original.read_bytes(), evidence)
+                    self.assertFalse(list(root.glob('.*-report.json-*')))
+                    # Atomic publication is not permission to accept changed science.
+                    Path(result['report']['file']).write_text('Changed original')
+                    with self.assertRaises(ValueError): step()
+
+    def test_record_creation_does_not_replace_an_existing_commitment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'record.json'
+            research_host.store(path, {'original': True})
+            raw = path.read_bytes()
+            with self.assertRaises(FileExistsError): research_host.store(path, {'replacement': True})
+            self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_receiving_commit_survives_cleanup_failure_without_relaunch(self):
+        from autotqft.realization import research_invocation
+
+        for role in ('numerical', 'comparison'):
+            with self.subTest(role=role), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                runtime = {'read_paths': [], 'runtime_paths': [], 'python': sys.executable,
+                           'pool': str(root/'unused-pool'), 'environment': {}}
+                launches = []
+                def launch(program, task, run, **options):
+                    launches.append(run.name)
+                    report = root/role/'report.md'
+                    report.write_text('Transport control; no scientific conclusion.\n')
+                    ref = research_host.selected_file(report)
+                    research_host.store(run/'delivered.json', {'file': ref['file'],
+                        'sha256': ref['sha256'], 'bytes': ref['byte_count'], 'files': {}})
+                    return 0
+                host = research_host.Host(runtime, launch=launch)
+                remove = shutil.rmtree
+                def cleanup(path, *args, **kwargs):
+                    if Path(path).name.startswith('.'+role+'-report.json-'):
+                        raise OSError(errno.EIO, 'Injected post-publication cleanup failure')
+                    return remove(path, *args, **kwargs)
+                step = lambda: host._files_role(root, role, [], 'Transport only')
+                warning = io.StringIO()
+                with patch.object(shutil, 'rmtree', cleanup), patch.object(sys, 'stderr', warning):
+                    result = research_invocation.supervise(step, root/'continuation.json', follow=False)
+                self.assertEqual(result['status'], 'delivered')
+                raw = (root/(role+'-report.json')).read_bytes()
+                self.assertEqual(step(), result)
+                self.assertEqual((root/(role+'-report.json')).read_bytes(), raw)
+                self.assertEqual(launches, [role+'-0001'])
+                self.assertFalse((root/'unused-pool').exists())
+                self.assertIn('staging cleanup failed', warning.getvalue())
+                self.assertNotIn(str(root), warning.getvalue())
+
+    def test_cleanup_and_diagnostic_failures_cannot_change_publication_outcome(self):
+        class UnavailableDiagnostic:
+            def write(self, text): raise OSError(errno.ENOSPC, 'Diagnostic sink unavailable')
+
+        for boundary in ('write', 'existing', 'committed'):
+            for diagnostic_available in (True, False):
+                with self.subTest(boundary=boundary, diagnostic_available=diagnostic_available), tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory)/'record.json'
+                    if boundary == 'existing': research_host.store(path, {'original': True})
+                    failure = OSError(errno.ENOSPC, 'Injected write failure') if boundary == 'write' else None
+                    sink = io.StringIO() if diagnostic_available else UnavailableDiagnostic()
+                    with patch.object(shutil, 'rmtree', side_effect=OSError(errno.EIO, 'Cleanup failed')), \
+                         patch.object(os, 'fsync', side_effect=failure), patch.object(sys, 'stderr', sink):
+                        if boundary == 'committed':
+                            research_host.store(path, {'committed': True})
+                        else:
+                            with self.assertRaises(OSError) as caught:
+                                research_host.store(path, {'committed': True})
+                            self.assertEqual(caught.exception.errno, errno.ENOSPC if boundary == 'write' else errno.EEXIST)
+                    if boundary == 'write':
+                        self.assertFalse(path.exists())
+                    else:
+                        self.assertEqual(json.loads(path.read_bytes()),
+                                         {'original': True} if boundary == 'existing' else {'committed': True})
 
 
 class ResearchHostTest(unittest.TestCase):
@@ -546,6 +674,81 @@ os._exit(19)
         self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
         self.assertEqual(visits, ['numerical-0001', 'numerical-0002', 'comparison-0001', 'feedback-0001'])
 
+    def test_unreachable_owner_waits_without_inference_or_new_attempts(self):
+        self.host.runtime['remote'] = {'workspace': '/shared/example/science', 'read_paths': [],
+                                      'command': ['/operator/remote-control']}
+        root = self.prepare()
+        original = root/'hosts/numerical-0001'
+        research_host.store(original/'native-session.json', {'session_id': 'original-context'})
+        research_host.store(original/'pending.json', {'reason': 'Inspect the original solve after access returns.',
+                                                    'review_at': 1})
+        before = (original/'pending.json').read_bytes()
+        with patch.object(self.host, 'remote_access', return_value='Connection timed out') as probe:
+            for _ in range(4):
+                result = self.host.episode(root, follow=False)
+                self.assertEqual(result['status'], 'research_pending')
+                self.assertEqual(result['host'], str(original))
+                self.assertIn('without inference', result['reason'])
+                self.assertFalse(result['inference_attempted'])
+                self.assertNotIn('inference_retry', result)
+            self.assertEqual(probe.call_count, 4)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(research_host.attempts(root/'hosts', 'numerical'), [original])
+        self.assertEqual((original/'pending.json').read_bytes(), before)
+        def launch(program, task, run, **options):
+            if run.name.startswith('numerical'):
+                self.assertEqual(options['resume'], original)
+                self.assertIn('Inspect the original solve', options['prompt'])
+            return self.launch(program, task, run, **options)
+        self.host.launch = launch
+        with patch.object(self.host, 'remote_access', return_value=None):
+            self.assertEqual(self.host.episode(root, follow=False)['status'], 'feedback_ready')
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_access_wait_before_first_turn_has_no_fake_context_or_product(self):
+        self.host.runtime['remote'] = {'workspace': '/shared/example/science', 'read_paths': [],
+                                      'command': ['/operator/remote-control']}
+        root = self.prepare()
+        with patch.object(self.host, 'remote_access', return_value='Connection refused'):
+            result = self.host.episode(root, follow=False)
+        self.assertEqual(result['status'], 'research_pending')
+        self.assertNotIn('host', result)
+        self.assertFalse(result['inference_attempted'])
+        self.assertEqual(self.calls, [])
+        self.assertEqual(research_host.attempts(root/'hosts', 'numerical'), [])
+        self.assertFalse((root/'numerical-report.json').exists())
+
+    def test_access_probe_cadence_does_not_inherit_long_research_attention(self):
+        self.host = research_host.Host({**self.runtime, 'review_interval_seconds': 7200,
+            'remote': {'workspace': '/shared/example/science', 'read_paths': [],
+                       'command': ['/operator/remote-control']}}, launch=self.launch)
+        root = self.prepare()
+        original = root/'hosts/numerical-0001'
+        research_host.store(original/'native-session.json', {'session_id': 'original-context'})
+        research_host.store(original/'access-failure.json', {'operation': 'read', 'error': 'Connection lost'})
+        clock, pauses, observed = [1000.0], [], []
+        def probe(_):
+            observed.append(clock[0])
+            return 'Connection unavailable' if len(observed) < 5 else None
+        def sleep(seconds):
+            pauses.append(seconds)
+            clock[0] += seconds
+        invocation = research_host.research_invocation
+        with patch.object(self.host, 'remote_access', side_effect=probe), \
+                patch.object(invocation.time, 'time', side_effect=lambda: clock[0]), \
+                patch.object(invocation.time, 'sleep', side_effect=sleep):
+            self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.assertEqual(pauses, [30, 30, 30, 30])
+        self.assertEqual(observed[:5], [1000, 1030, 1060, 1090, 1120])
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_committed_delivery_does_not_depend_on_remote_availability(self):
+        root = self.prepare()
+        self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+        self.host.runtime['remote'] = {'workspace': '/shared/example/science'}
+        with patch.object(self.host, 'remote_access', side_effect=AssertionError('Delivery needs no remote login')):
+            self.assertEqual(self.host._files_role(root, 'numerical', [], '')['status'], 'delivered')
+
     def test_pause_note_representation_does_not_block_resumed_report_delivery(self):
         for index, note in enumerate([json.dumps({'reason': {'observation': 'Original job completed',
                                                 'next_action': 'Verify retained output'}, 'review_at': 1}), '{']):
@@ -686,8 +889,9 @@ os._exit(19)
             self.launch(program, task, run, **options)
             return 130 if program == 'lattice-proposal' else 0
         self.host.launch = launch
-        def study(root, candidate, question, checks):
-            self.host.prepare(root, candidate, question, self.category, checks=checks)
+        def study(root, candidate, question, checks, *, lattice_settings):
+            self.host.prepare(root, candidate, question, self.category, checks=checks,
+                              lattice_settings=lattice_settings)
             return self.host.episode(root, follow=False)
         selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
                     'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
@@ -886,14 +1090,139 @@ os._exit(19)
     def test_same_decision_loop_consumes_scientific_feedback_and_stops(self):
         selected = {'proposal_run': str(self.author.run_root), 'revision': 'r0001',
                     'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
-        def study(root, candidate, question, checks):
-            self.host.prepare(root, candidate, question, self.category, checks=checks)
+        def study(root, candidate, question, checks, *, lattice_settings):
+            self.host.prepare(root, candidate, question, self.category, checks=checks,
+                              lattice_settings=lattice_settings)
             return self.host.episode(root)
         result = research_loop.run_lattice_research(self.root/'routing', launch=self.launch,
             candidate=selected, category_root=self.category, study=study, max_studies=1)
         self.assertEqual(result['status'], 'stopped_by_proposer', result)
         self.assertEqual(len(result['studies']), 1)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+
+    def test_current_lattice_settings_cross_the_episode_without_entering_numerics(self):
+        settings = {'access.json': ('research_policy', b'{"literature_access":"disabled"}'),
+                    'preference.txt': ('research_preference', b'microscopic')}
+        original = self.candidate['physical']
+        task = self.root/'current-task'
+        lattice_task.freeze_task(task, role='lattice_proposer', files=study_handoff.candidate_inputs(
+            candidate=self.candidate, checks=[self.check], settings=settings))
+        author = Worker(self.root/'current-author', 'lattice-proposal', task)
+        self.addCleanup(author.close)
+        description = author.dispatch('lattice-proposal.describe', {})
+        author.dispatch('lattice-proposal.decide', {'action': 'study', 'candidate': candidate_ref(author, 'previous'),
+            'reason': 'Study the same physical model under the current research settings.',
+            'sources': description['decision_guidance']['required_sources']})
+        author.checkpoint()
+
+        def launch(program, task, run, **options):
+            if program == 'lattice-proposal':
+                manifest, files, _ = lattice_task.read_task(task)
+                self.assertEqual(lattice_task.research_policy(manifest, files), {'literature_access': 'disabled'})
+                self.assertEqual(lattice_task.research_preference(manifest, files), 'microscopic')
+            else:
+                grants = json.loads(task.read_bytes())
+                self.assertFalse(any('lattice-settings' in Path(p).parts for p in grants['read_paths']))
+            return self.launch(program, task, run, **options)
+
+        def study(root, candidate, question, checks, *, lattice_settings):
+            self.assertEqual({name: (kind, materials.data(raw)) for name, (kind, raw) in lattice_settings.items()}, settings)
+            self.host.prepare(root, candidate, question, self.category, checks=checks,
+                              lattice_settings=lattice_settings)
+            selection = json.loads((root/'episode.json').read_bytes())
+            for name, ref in selection['lattice_settings'].items():
+                self.assertEqual(research_host.checked_file(ref).read_bytes(), settings[name][1])
+                self.assertEqual(Path(ref['file']).parent, root/'lattice-settings')
+            # A fresh host consumes only the episode's bound settings.
+            cold = research_host.Host(json.loads((root/'runtime.json').read_bytes()), launch=launch)
+            return cold.episode(root)
+
+        result = research_loop.run_lattice_research(self.root/'settings-loop', launch=launch,
+            research_run=author.run_root, category_root=self.category, study=study, max_studies=1,
+            candidate={'proposal_run': str(self.author.run_root), 'revision': 'r0001',
+                       'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]})
+        self.assertEqual(result['status'], 'stopped_by_proposer', result)
+        self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
+        episode = self.root/'settings-loop/study-0001'
+        self.assertEqual(json.loads((episode/'input/model.json').read_bytes()), original)
+        self.assertEqual(sorted(p.name for p in (episode/'input').iterdir()),
+                         ['model.json', 'physical_conditions.json', 'question.json'])
+
+    def test_episode_settings_preserve_defaults_and_detect_changed_originals(self):
+        for name, settings in [('default', {}), ('inherited', None),
+                               ('changed', {'policy.json': ('research_policy', b'{"literature_access":"disabled"}')})]:
+            with self.subTest(name=name):
+                root = self.prepare(name, lattice_settings=settings)
+                if name == 'changed':
+                    (root/'lattice-settings/policy.json').write_text('{"literature_access":"enabled"}')
+                    with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+                        self.host.episode(root)
+                    self.assertFalse((root/'feedback-input').exists())
+                else:
+                    self.assertEqual(json.loads((root/'episode.json').read_bytes())['lattice_settings'], settings)
+                    self.assertEqual(self.host.episode(root)['status'], 'feedback_ready')
+    def test_failed_preparation_retains_diagnostics_and_reenters_original_episode(self):
+        self.stop = False
+        first = self.prepare('completed-original')
+        received = self.host.episode(first)
+        original = {p: p.read_bytes() for p in first.rglob('*') if p.is_file()}
+        selected = {'candidate_root': str(first/'candidate'), 'revision': 'r0001',
+                    'candidate_reference': self.candidate['reference'], 'checks': [str(self.check)]}
+        # Research workspaces may exceed the Unix socket address-length limit.
+        workspace = self.root/('long-workspace-' + 'x' * 108)
+        for mode in ('connection_refused', 'command_failed', 'reply_lost'):
+            with self.subTest(mode=mode):
+                destination = workspace/mode
+                prepared, attempts = [], []
+                def study(root, candidate, question, checks, *, lattice_settings):
+                    prepared.append(self.host.prepare(root, candidate, question, self.category,
+                                                     checks=checks, history=[first],
+                                                     lattice_settings=lattice_settings))
+                    attempts.append(1)
+                    if mode == 'connection_refused':
+                        # A real refused local connection, independent of network/firewall policy.
+                        command = [sys.executable, '-c',
+                            'import socket;endpoint=socket.socket(socket.AF_UNIX);'
+                            'endpoint.bind("refused.sock");'
+                            'socket.socket(socket.AF_UNIX).connect("refused.sock")']
+                        subprocess.run(command, cwd=root, capture_output=True, check=True)
+                    elif mode == 'command_failed':
+                        subprocess.run([sys.executable, '-c',
+                            "import sys;sys.stderr.write('preparation destination is read-only');sys.exit(17)"],
+                            capture_output=True, check=True)
+                    else:
+                        # The original effect exists even though the caller loses its reply.
+                        subprocess.run([sys.executable, '-c',
+                            "from pathlib import Path;import sys,time;"
+                            "Path(sys.argv[1]).write_text('accepted once');time.sleep(10)",
+                            str(root/'accepted-operation')], capture_output=True, check=True, timeout=1)
+                    self.fail('The actual failed command must return through receiving.')
+                before_calls = list(self.calls)
+                result = research_loop.run_lattice_research(destination, launch=self.launch,
+                    research_run=received['feedback_run'], candidate=selected, category_root=self.category,
+                    study=study, max_studies=1)
+                self.assertEqual(result['status'], 'stage_incomplete', result)
+                self.assertEqual(result['stage'], 'numerical_episode')
+                self.assertEqual(result['decision']['action'], 'study')
+                self.assertEqual(result['studies'], [])
+                self.assertEqual(attempts, [1])
+                self.assertEqual(self.calls, before_calls)
+                if mode == 'reply_lost':
+                    self.assertEqual(result['error_type'], 'TimeoutExpired')
+                    self.assertEqual(result['timeout_seconds'], 1)
+                    self.assertIn('unknown', result['error_message'])
+                    self.assertEqual((prepared[0]/'accepted-operation').read_text(), 'accepted once')
+                else:
+                    self.assertEqual(result['exit_code'], 17 if mode == 'command_failed' else 1)
+                    self.assertIn('read-only' if mode == 'command_failed' else 'ConnectionRefusedError',
+                                  result['error_message'])
+                # Explicitly inspect and reuse the prepared unit; do not call study() again.
+                pending = json.loads((prepared[0]/'episode.json').read_bytes())
+                self.assertEqual(pending['history'], [str(first)])
+                self.assertEqual(self.host.episode(prepared[0])['status'], 'feedback_ready')
+                self.assertEqual(self.calls[len(before_calls):], ['numerical', 'comparison', 'lattice'])
+                self.assertEqual(attempts, [1])
+                self.assertEqual({p: p.read_bytes() for p in original}, original)
 
     def test_file_host_cli_keeps_the_decision_when_no_study_is_allocated(self):
         self.author.dispatch('lattice-proposal.decide', {
@@ -988,8 +1317,9 @@ os._exit(19)
                 self.stop = self.calls.count('numerical') == 2
             return self.launch(program, task, run, **options)
         self.host.launch = launch
-        def study(root, candidate, question, checks):
-            self.host.prepare(root, candidate, question, self.category, checks=checks, history=history)
+        def study(root, candidate, question, checks, *, lattice_settings):
+            self.host.prepare(root, candidate, question, self.category, checks=checks, history=history,
+                              lattice_settings=lattice_settings)
             result = self.host.episode(root)
             history.append(root)
             return result

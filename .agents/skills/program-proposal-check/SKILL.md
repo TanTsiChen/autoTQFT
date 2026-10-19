@@ -103,3 +103,11 @@ independence need separate qualification. Binding and schema checks do not
 supply that qualification, a phase assessment or scientific DB admission.
 After reporting the session is read-only. Further development requires a fresh
 request preserving the earlier failure or limitation.
+
+A correction task may supply `repair-questions.json`: each entry binds an
+original report and row and assigns a response `id` and `area` for this task.
+Return a `subject_claim` row for each entry using those identifiers. Assess
+whether the current material resolves that finding; do not relabel the old
+false statement as true. Preserve nonresults and new failures, and explain the
+correction's actual scope. These responses use the ordinary report format and
+carry the same qualification limits as other generated checks.

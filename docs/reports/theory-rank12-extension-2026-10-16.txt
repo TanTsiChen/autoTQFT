@@ -243,3 +243,27 @@ An initial test invocation named a nonexistent category-record test module;
 the corrected category-core invocation above passes. These are publication and
 consumer checks, not independent review, a new literature search, a full replay
 of the dependencies in section 4, or joint framework-release acceptance.
+
+7. Publication composition after independent review — 19 October 2026 UTC
+
+Received main 338181b455452c1785249937f3ccc04164ce096a into the isolated
+publication head. The only merge conflict was the source-lifecycle inventory;
+both the rank-12 audit entry and all later main entries are retained. Main's
+implementation, shared-file corrections and task history are unchanged. This
+does not publish the theory development worktree's unrelated local guidance.
+
+All four original evidence/audit files are byte-identical to independently
+reviewed 045dc0bc3b4757073a39fca146d9d6534641b3dd. On the combined source,
+the original-proof binding and every selected exact audit pass in 12.977 s
+with subprocess creation forbidden. The binding covers all 336 N entries,
+157,952 F entries and 100,572 coefficient values; the embedded altered
+half-braiding still rejects 76 blocks. All 37 current category-core controls
+pass in 13.113 s without skips. No full pentagon re-verification, new novelty
+search, supplementary-proof completion or scientific-source change is claimed.
+Temporary proof expansion is disposed by the existing audit owner.
+
+This preserves the earlier independent review's limits and attribution. The
+new publication composition still needs its own independent disposition; the
+normal exact-head publication gate is recorded with the PR. The result remains
+complete non-braided NF with scoped new-to-our-knowledge evidence, not a UMTC,
+unitarity/physical qualification, maintained constructor or framework release.

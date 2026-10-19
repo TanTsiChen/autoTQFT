@@ -103,7 +103,7 @@ def verify(raw, *, braided, fusion_input=None, environment=None,
             stage = "fusion_binding"
             parent = _document(fusion_input, braided=False)
             try:
-                equal = CONTRACT.fusion_coordinates(parent) == CONTRACT.fusion_coordinates(document)
+                equal = CONTRACT.same_fusion_coordinates(parent, document)
             except jsonschema.ValidationError as error:
                 raise CategoryInputError("INPUT_INVALID", str(error)) from error
             if not equal:

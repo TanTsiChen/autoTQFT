@@ -57,6 +57,44 @@ class KnownCategoryInputTest(unittest.TestCase):
         self.assertEqual({p.relative_to(self.root): p.read_bytes()
                           for p in self.root.rglob("*") if p.is_file()}, self.original)
 
+    def test_theory_interpretation_keeps_field_values_and_checks_units(self):
+        from jsonschema import ValidationError
+        directory = tempfile.TemporaryDirectory(prefix="field-known-category-")
+        self.addCleanup(directory.cleanup)
+        parent = Path(directory.name)
+        for target in self.targets:
+            spec = deepcopy(target["category_input"]["complete_presentation"])
+            matrix = target["input_selection"]["construction_coordinates"]["sign_bicharacter_matrix"]
+            expected = study.derive_pointed_data(spec,matrix)
+            spec["coefficient_field"] = dict(coeffs=[1,0,1],root_order="real_imag_lex_exact@v1",root_index=2)
+            for table in ("F","R"):
+                spec[table] = {k:{"coordinates":[v["rat"],[0,1]]} for k,v in spec[table].items()}
+            unit,a = spec["labels"][:2]
+            spec["R"][f"{unit}|{a}|{a}"] = {"coordinates":[[1,1],[0,1]]}
+            before = deepcopy(spec)
+            self.assertEqual(study.derive_pointed_data(spec,matrix),expected)
+            self.assertEqual(spec,before)
+            destination = parent / ("category-" + target["id"])
+            destination.mkdir()
+            proof = EXECUTION.verify_record(study.exact_json.source_bytes(spec),braided=True)
+            self.assertEqual(proof.outcome,"PROVED")
+            study.RECORD.retain(proof,destination / study.RECORD.FILE)
+            spec["R"][f"{unit}|{a}|{a}"] = {"coordinates":[[0,1],[1,1]]}
+            with self.assertRaises(ValidationError):
+                study.derive_pointed_data(spec,matrix)
+        original = {p.relative_to(parent):p.read_bytes() for p in parent.rglob("*") if p.is_file()}
+        with patch.object(study.BICHARACTER,"construct",side_effect=AssertionError("read constructed input")), \
+                patch.object(EXECUTION,"verify_record",side_effect=AssertionError("read reverified")), \
+                patch.object(subprocess,"Popen",side_effect=AssertionError("read launched native algebra")):
+            for _ in range(2):
+                with tempfile.TemporaryDirectory(prefix="field-known-view-") as output:
+                    reopened, _ = study.known_categories(Path(output),parent)
+                self.assertEqual([row["interpretation"] for row in reopened],
+                                 [row["interpretation"] for row in self.targets])
+                self.assertTrue(all("coefficient_field" in row["category_input"]["complete_presentation"]
+                                    for row in reopened))
+        self.assertEqual({p.relative_to(parent):p.read_bytes() for p in parent.rglob("*") if p.is_file()},original)
+
     def test_fresh_inputs_keep_complete_data_without_research_or_identity(self):
         seeds = json.loads((study.ROOT / study.SEED_PATH).read_text())["targets"]
         self.assertEqual({p.name for p in self.root.iterdir()},

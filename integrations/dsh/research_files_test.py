@@ -1,5 +1,6 @@
 """Actual host grants, detached commands and ordinary scientific file reuse."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -112,6 +113,57 @@ class FileResearchTest(unittest.TestCase):
         self.assertEqual(len(receipt['sha256']), 64)
         with self.assertRaises(FileExistsError):
             self.files.write('assessment.md', 'replacement')
+
+    def test_finish_rejects_invalid_primary_and_selected_text(self):
+        report = self.workspace/'assessment.md'
+        selected = self.workspace/'observations.txt'
+        for invalid in (b'\xff\xfe', b'a'*64000+b'\xe2\x82'):
+            for invalid_report in (True, False):
+                with self.subTest(invalid_report=invalid_report, byte_count=len(invalid)):
+                    originals = {report: invalid if invalid_report else b'Valid report.\n',
+                                 selected: b'Valid record.\n' if invalid_report else invalid}
+                    for path, raw in originals.items():
+                        path.write_bytes(raw)
+                    with self.assertRaises(UnicodeDecodeError):
+                        self.files.finish(report.name, files=[selected.name])
+                    for path, raw in originals.items():
+                        self.assertEqual(path.read_bytes(), raw)
+
+    def test_finish_binds_text_once_with_bounded_reads(self):
+        originals = {
+            'assessment.md': b'a'*63999+'𝕋 e\u0301\r\n'.encode(),
+            'observations.json': ('{"exact":'+str(2**100+7)+'}\r\n').encode(),
+            'empty.txt': b'',
+        }
+        for name, raw in originals.items():
+            (self.workspace/name).write_bytes(raw)
+        opened = []
+        original_open = Path.open
+        test = self
+        class BoundedRead:
+            def __init__(self, stream): self.stream = stream
+            def __enter__(self): return self
+            def __exit__(self, *args): return self.stream.__exit__(*args)
+            def __getattr__(self, name): return getattr(self.stream, name)
+            def read(self, size=-1):
+                test.assertGreater(size, 0)
+                test.assertLessEqual(size, 64*1024)
+                return self.stream.read(size)
+        def bounded_open(path, *args, **kwargs):
+            stream = original_open(path, *args, **kwargs)
+            if path.parent == self.workspace and path.name in originals:
+                opened.append(path.name)
+                return BoundedRead(stream)
+            return stream
+        with patch.object(Path, 'open', bounded_open):
+            receipt = self.files.finish('assessment.md', files=list(originals))
+        self.assertCountEqual(opened, originals)
+        self.assertEqual(receipt['bytes'], len(originals['assessment.md']))
+        self.assertEqual(receipt['sha256'], receipt['files']['assessment.md']['sha256'])
+        for name, raw in originals.items():
+            self.assertEqual(receipt['files'][name], {'file': str(self.workspace/name),
+                'sha256': hashlib.sha256(raw).hexdigest(), 'byte_count': len(raw)})
+            self.assertEqual((self.workspace/name).read_bytes(), raw)
 
     def test_fresh_adapter_uses_only_dependencies_of_the_requested_operation(self):
         self.files.write('assessment.md', 'Finite evidence is inconclusive.\n')

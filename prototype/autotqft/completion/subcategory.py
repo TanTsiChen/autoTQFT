@@ -146,7 +146,7 @@ def check_restriction(parent, simple_labels, spec):
         projected = dict(parent, **{name: {
             key: value for key, value in parent[name].items()
             if set(key.split("|")[:arity]) <= selected}})
-        if CONTRACT.symbol_coordinates(spec, name) != CONTRACT.symbol_coordinates(projected, name):
+        if not CONTRACT.same_symbol_coordinates(spec, projected, name):
             raise ValueError("recorded child changed a parent coordinate")
 
 

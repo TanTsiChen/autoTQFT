@@ -19,6 +19,10 @@ import tempfile
 import time
 
 
+class RemoteControlUnavailable(RuntimeError):
+    """No complete reply from the file owner; remote effects remain unknown."""
+
+
 class Files:
     def __init__(self, config):
         self.workspace = Path(config['workspace']).resolve(strict=True)
@@ -249,6 +253,8 @@ class Files:
         result = {'destination': destination, **facts,
                   'physical_occupancy': {'status': 'unknown',
                      'message': 'PBS observations alone do not show non-PBS computations.'}}
+        if cluster.memory_reservation_bytes is not None:
+            result['memory_reservation_bytes'] = cluster.memory_reservation_bytes
         if self.pbs_observer is not None:
             # The operator owns this short read-only probe, including any site
             # access restrictions. The agent cannot supply a control command.
@@ -318,6 +324,7 @@ class Files:
         result = {key: facts[key] for key in ('status', 'native_state', 'exit_code', 'stop_requested') if key in facts}
         result.update(name=name, script=request['command'][-1],
                       requirements={k: request[k] for k in ('memory_bytes', 'threads', 'walltime_seconds')})
+        result['reservation'] = {'memory_bytes': request.get('memory_reservation_bytes', request['memory_bytes'])}
         result['submitted_destination'] = next((key for key, host in self.pbs_hosts.items()
                                                 if host.lower().split('.')[0]
                                                 == request['compute_host'].lower().split('.')[0]), None)
@@ -351,12 +358,25 @@ class Files:
         return pause(reason, review_after_seconds, default_seconds=self.review_seconds)
 
     def finish(self, report, files=()):
+        def text_reference(path):
+            # Every delivery route needs valid text, not just matching bytes.
+            # Bind and decode the same bounded stream without rewriting it.
+            digest = hashlib.sha256()
+            decoder = codecs.getincrementaldecoder('utf-8')()
+            size = 0
+            with path.open('rb') as stream:
+                while raw := stream.read(64000):
+                    decoder.decode(raw)
+                    digest.update(raw)
+                    size += len(raw)
+            decoder.decode(b'', final=True)
+            return {'file': str(path), 'sha256': digest.hexdigest(), 'byte_count': size}
+
         source = self.path(report)
         if self.workspace not in source.parents or not source.is_file():
             raise ValueError('Deliver a report in the research workspace.')
-        with source.open('rb') as stream:
-            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-        result = {'file': str(source), 'sha256': digest, 'bytes': source.stat().st_size,
+        report_ref = text_reference(source)
+        result = {'file': report_ref['file'], 'sha256': report_ref['sha256'], 'bytes': report_ref['byte_count'],
                   'workspace': str(self.workspace)}
         records = {}
         for name in files:
@@ -365,10 +385,7 @@ class Files:
                     or self.workspace not in path.parents
                     or path.suffix.lower() not in {'.json', '.md', '.txt', '.csv', '.py'}):
                 raise ValueError('Select completed text records in this workspace; state arrays stay with their owner.')
-            raw = path.read_bytes()
-            raw.decode('utf-8')
-            records[name] = {'file': str(path), 'sha256': hashlib.sha256(raw).hexdigest(),
-                             'byte_count': len(raw)}
+            records[name] = report_ref if path == source else text_reference(path)
         if records:
             result['files'] = records
         return result
@@ -415,13 +432,16 @@ def remote_call(config, operation, arguments):
     def call(verb, args):
         process = subprocess.run(command, input=json.dumps({'operation': verb, 'arguments': args}),
                                  text=True, capture_output=True)
-        if process.returncode and not process.stdout.strip():
+        try:
+            value = json.loads(process.stdout)
+        except json.JSONDecodeError:
+            if not process.returncode:
+                raise
             detail = process.stderr[-4000:].strip()
-            raise RuntimeError(f'Remote file control unavailable (exit {process.returncode}). '
+            raise RemoteControlUnavailable(f'Remote file control unavailable (exit {process.returncode}). '
                                + (f'Native diagnostic: {detail}\n' if detail else '')
                                + 'Resolve control access and inspect the original job; '
-                               'an uncertain submission must not be repeated.')
-        value = json.loads(process.stdout)
+                               'an uncertain submission must not be repeated.') from None
         if process.returncode or 'error' in value:
             raise RuntimeError(value.get('error', process.stderr or 'Remote file control failed.'))
         return value['result']
@@ -445,6 +465,22 @@ def remote_call(config, operation, arguments):
             raise ValueError('Received text must stay in its local receiving directory.')
         target.parent.mkdir(parents=True, exist_ok=True)
         expected_size = reference.get('byte_count', reference.get('bytes'))
+        received = {'file': str(target), 'sha256': reference['sha256'], 'byte_count': expected_size}
+        def already_received():
+            # The owner's fresh binding and actual local bytes suffice. Do not
+            # transfer an already received prefix again after a later failure.
+            try:
+                with target.open('rb') as saved:
+                    current = hashlib.file_digest(saved, 'sha256').hexdigest()
+                    actual_size = os.fstat(saved.fileno()).st_size
+            except FileNotFoundError:
+                return False
+            if current != reference['sha256'] or actual_size != expected_size:
+                raise ValueError('Preserve the earlier received scientific text; use a new destination.')
+            return True
+
+        if already_received():
+            return received
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as output:
@@ -462,18 +498,24 @@ def remote_call(config, operation, arguments):
                         raise ValueError('Remote text pagination changed its byte positions.')
                 if digest.hexdigest() != reference['sha256'] or offset != expected_size:
                     raise ValueError('Remote scientific text changed during receiving.')
-            if target.exists():
-                with target.open('rb') as saved:
-                    current = hashlib.file_digest(saved, 'sha256').hexdigest()
-                if current != reference['sha256'] or target.stat().st_size != expected_size:
-                    raise ValueError('Preserve the earlier received scientific text; use a new destination.')
-            else:
-                # Exclusive publication cannot replace an earlier record.
+            # Exclusive publication cannot replace an earlier record, including
+            # one created by another caller during this transfer.
+            try:
                 os.link(temporary, target)
-            return {'file': str(target), 'sha256': reference['sha256'], 'byte_count': expected_size}
+            except FileExistsError:
+                if not already_received():
+                    raise
+            return received
         finally:
             if temporary is not None:
-                temporary.unlink(missing_ok=True)
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError as error:
+                    # Cleanup cannot revoke checked text or hide a binding error.
+                    try:
+                        print(f'Received text staging cleanup failed (errno {error.errno}).', file=sys.stderr)
+                    except OSError:
+                        pass
 
     report = receive(result)
     records = {name: receive(ref) for name, ref in result.get('files', {}).items()}
@@ -528,5 +570,7 @@ if __name__ == '__main__':
     try:
         print(json.dumps({'result': main()}))
     except (ValueError, OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:
-        print(json.dumps({'error': str(error)}))
+        print(json.dumps({'error': str(error),
+                          **({'remote_control_unavailable': True}
+                             if isinstance(error, RemoteControlUnavailable) else {})}))
         sys.exit(1)

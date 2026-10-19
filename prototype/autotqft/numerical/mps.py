@@ -27,7 +27,7 @@ import time
 
 import numpy as np
 
-from autotqft.numerical.basis import ProductBasis, charge_parity_weights
+from autotqft.numerical.basis import ProductBasis, charge_parity_weights, _factor_indices
 from autotqft.numerical.precision import double_array, require_double_dtype
 
 
@@ -104,6 +104,11 @@ def solve(model, initial, *, options, orthogonal_to=None, observer=None, stop_re
     TeNPy warns when a projected solve reaches nonnegative energy: its projected
     operator has zero directions. An explicit physical constant shift may be
     needed; this operation never silently shifts the Hamiltonian.
+    A reference is the supplied variational ray, not a certified eigenstate.
+    Orthogonality to an inaccurate reference can leave a stable constrained
+    minimum with a nonzero residual for the physical Hamiltonian. Refining a
+    reference and reusing the candidate as initialization is an explicit caller
+    choice; native targeting does not establish the next spectral index.
 
     This computes one variational ray, possibly with those explicit constraints.
     Native sweep stability alone does not establish the ground energy,
@@ -423,8 +428,8 @@ def reorder(state, basis, order, *, trunc_params=None, observer=None):
         raise ValueError('Rearrangement requires a nonzero ray.')
     if any(form is None for form in state.form) or any(s.ndim != 1 for s in state._S):
         raise ValueError('Prepare the native MPS with canonical_form before rearrangement.')
-    order = tuple(order)
-    if any(type(i) is not int for i in order) or sorted(order) != list(range(state.L)):
+    order = _factor_indices(order)
+    if sorted(order) != list(range(state.L)):
         raise ValueError('Supply a complete permutation of physical factor indices.')
     total = sum(site > other for i, site in enumerate(order) for other in order[i+1:])
     trunc_params = {} if trunc_params is None else deepcopy(trunc_params)
@@ -494,8 +499,8 @@ def permute(state, basis, order, *, trunc_params=None, observer=None):
     compose additional explicitly specified gates; no gate engine is added.
     """
     _check(state, basis)
-    order = tuple(order)
-    if any(type(i) is not int for i in order) or sorted(order) != list(range(state.L)):
+    order = _factor_indices(order)
+    if sorted(order) != list(range(state.L)):
         raise ValueError('Supply a complete permutation of physical factor indices.')
     for j, i in enumerate(order):
         if basis.states[i] != basis.states[j] or basis.parities[i] != basis.parities[j]:

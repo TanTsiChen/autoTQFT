@@ -83,6 +83,20 @@ class InvocationTest(unittest.TestCase):
         self.assertEqual(invocation.supervise(step, state)['status'], 'delivered')
         self.assertGreaterEqual(visits[0], deadline)
 
+    def test_access_failure_is_not_an_agent_selected_research_pause(self):
+        run = self.root/'access'; run.mkdir()
+        failure = {'operation': 'run', 'error': 'Lost submission reply', 'observed_at': 1000}
+        (run/'access-failure.json').write_text(json.dumps(failure))
+        # Even a concurrent long scientific pause cannot hide lost access.
+        (run/'pending.json').write_text(json.dumps({'reason': 'Later review', 'review_at': 8200}))
+        with patch.object(invocation.time, 'time', return_value=1000):
+            outcome = invocation.returned(run, 0, review_seconds=7200)
+        self.assertEqual(outcome['wait_for'], 'remote_access')
+        self.assertEqual(outcome['review_at'], 1030)
+        self.assertEqual(outcome['control_error'], failure)
+        self.assertEqual(invocation.returned(run, 0, delivered=True)['status'], 'delivered')
+        self.assertEqual(invocation.returned(run, 130)['status'], 'host_interrupted')
+
     def test_distinct_review_intervals_survive_a_real_caller_restart(self):
         state = self.root/'continuation.json'
         visits = self.root/'visits.jsonl'
@@ -131,12 +145,46 @@ supervise(step, state, follow=count > 0)
         saved = json.loads(path.read_text())
         self.assertEqual(saved['status'], 'stage_incomplete')
         self.assertEqual(saved['error_type'], 'ValueError')
+        self.assertIn('Invalid retained delivery', saved['error_message'])
         self.assertNotIn('review_at', saved)
         deadline = time.monotonic()+5
         while local.inspect(job)['status'] not in local.TERMINAL and time.monotonic() < deadline:
             time.sleep(.02)
         self.assertEqual(local.inspect(job)['status'], 'completed')
         self.assertEqual(len(list((self.pool/'jobs').iterdir())), 1)
+
+    def test_real_process_diagnostics_survive_without_command_or_stdout(self):
+        path = self.root/'failed-preparation.json'
+        command = [sys.executable, '-c',
+            "import sys;print('stdout-not-for-diagnostics');"
+            "sys.stderr.write('x'*5000+'staging destination is read-only');sys.exit(17)",
+            'private-command-argument']
+        with self.assertRaises(subprocess.CalledProcessError) as caught:
+            invocation.supervise(lambda: subprocess.run(command, capture_output=True, check=True), path)
+        self.assertEqual(caught.exception.returncode, 17)
+        saved = json.loads(path.read_bytes())
+        self.assertEqual(saved['status'], 'stage_incomplete')
+        self.assertEqual(saved['exit_code'], 17)
+        self.assertTrue(saved['error_message'].endswith('staging destination is read-only'))
+        self.assertLessEqual(len(saved['error_message']), 4000)
+        self.assertNotIn('private-command-argument', path.read_text())
+        self.assertNotIn('stdout-not-for-diagnostics', path.read_text())
+        self.assertNotIn('review_at', saved)
+
+    def test_launch_and_delivery_failures_keep_distinct_diagnostics(self):
+        run = self.root/'unstarted'; run.mkdir()
+        def launch():
+            raise FileNotFoundError(2, 'Selected interpreter is unavailable', '/private/runtime/python')
+        def read():
+            raise ValueError('Original report binding changed.')
+        delivery, outcome = invocation.invoke(run, launch, read, .01)
+        self.assertIsNone(delivery)
+        self.assertEqual(outcome['status'], 'stage_incomplete')
+        self.assertEqual(outcome['launch_error_type'], 'FileNotFoundError')
+        self.assertEqual(outcome['launch_error_message'], 'Selected interpreter is unavailable')
+        self.assertEqual(outcome['launch_errno'], 2)
+        self.assertEqual(outcome['error_message'], 'Original report binding changed.')
+        self.assertNotIn('/private/runtime/python', json.dumps(outcome))
 
     def test_explicit_process_interruption_does_not_depend_on_readable_terminal_metadata(self):
         run = self.root/'broken-terminal'; run.mkdir()
@@ -207,6 +255,57 @@ supervise(step, state, follow=count > 0)
                 clock[0] = result['review_at']
         self.assertEqual(calls, [1000, 1002, 1006])
 
+    def test_access_waits_preserve_retries_across_restarts(self):
+        state = self.root/'access-backoff.json'
+        clock, calls = [1000.0], []
+        def fail():
+            calls.append(clock[0])
+            return {'status': 'research_pending', 'stage': 'numerical',
+                    'failure': {'retryable': True}, 'retry_delay_seconds': 2,
+                    'review_at': clock[0]+2}
+        def wait():
+            return {'status': 'research_pending', 'stage': 'numerical',
+                    'inference_attempted': False, 'review_at': clock[0]+1}
+        with patch.object(invocation.time, 'time', side_effect=lambda: clock[0]):
+            for count in (1, 2):
+                result = invocation.supervise(fail, state, follow=False, max_inference_retries=2)
+                retry = result['inference_retry']
+                self.assertEqual(retry, {'failures': count, 'first_failed_at': 1000.0,
+                                         'backoff_seconds': 2**count})
+                for _ in range(3):
+                    # Even explicit re-entry cannot shorten a pending wait.
+                    self.assertEqual(invocation.supervise(wait, state, follow=False,
+                                                         retry_inference=True), result)
+                    clock[0] = result['review_at']
+                    result = invocation.supervise(wait, state, follow=False)
+                    self.assertEqual(result['inference_retry'], retry)
+                    self.assertNotIn('failure', result)
+                    self.assertEqual(len(calls), count)
+                clock[0] = result['review_at']
+            result = invocation.supervise(fail, state, follow=False, max_inference_retries=2)
+            self.assertEqual(result['status'], 'host_unavailable')
+            self.assertEqual(result['inference_retry']['failures'], 3)
+            self.assertEqual(result['inference_retry']['backoff_seconds'], 8)
+            self.assertEqual(len(calls), 3)
+            # Access observation cannot revive an exhausted allowance.
+            self.assertEqual(invocation.supervise(wait, state, follow=False), result)
+
+    def test_access_observation_keeps_deadline_and_respects_stage_boundary(self):
+        retry = {'failures': 2, 'first_failed_at': 1000.0, 'backoff_seconds': 4}
+        previous = {'stage': 'numerical', 'inference_retry': retry, 'review_at': 1050.0}
+        observation = {'status': 'research_pending', 'stage': 'numerical',
+                       'inference_attempted': False, 'review_at': 1002.0}
+        for stage in ('numerical', 'comparison'):
+            with self.subTest(stage=stage):
+                result = invocation.inference_backoff({**observation, 'stage': stage}, previous,
+                                                     max_retries=5, max_delay_seconds=4)
+                if stage == 'numerical':
+                    self.assertEqual(result['inference_retry'], retry)
+                    self.assertEqual(result['review_at'], 1050.0)
+                else:
+                    self.assertNotIn('inference_retry', result)
+                    self.assertEqual(result['review_at'], 1002.0)
+
     def test_exhausted_retry_allowance_requires_explicit_reentry(self):
         state = self.root/'exhausted.json'
         calls = []
@@ -244,11 +343,16 @@ supervise(step, state, follow=count > 0)
         # must not be inflated by the previous inference failure.
         with patch.object(invocation.time, 'time', return_value=1050.0):
             result = invocation.supervise(
-                lambda: {'status': 'research_pending', 'review_at': 1051.0},
+                lambda: {'status': 'research_pending', 'inference_attempted': False, 'review_at': 1052.0},
                 state, follow=False)
-            self.assertEqual(result['review_at'], 1051.0)
+            self.assertEqual(result['inference_retry']['failures'], 1)
+        with patch.object(invocation.time, 'time', return_value=1052.0):
+            result = invocation.supervise(
+                lambda: {'status': 'research_pending', 'review_at': 1053.0},
+                state, follow=False)
+            self.assertEqual(result['review_at'], 1053.0)
             self.assertNotIn('inference_retry', result)
-        with patch.object(invocation.time, 'time', return_value=1051.0):
+        with patch.object(invocation.time, 'time', return_value=1053.0):
             result = invocation.supervise(lambda: invocation.returned(run, 1, 2), state, follow=False)
             self.assertEqual(result['inference_retry']['failures'], 1)
 

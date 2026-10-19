@@ -96,6 +96,88 @@ class StateOperations(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
+    def test_numpy_integer_regions_match_independent_graded_entropy(self):
+        from autotqft.numerical import mps_memory
+        basis = basis_for([2]*4, [(1, -1)]*4)
+        rng = np.random.default_rng(366)
+        column = rng.normal(size=16)+1j*rng.normal(size=16)
+        column[[i for i in range(16) if i.bit_count() != 2]] = 0
+        column /= np.linalg.norm(column)
+        state = native(column, basis)
+        expected = independent_schmidt(column, basis, [0, 2])
+        expected_cost = mps_memory.entropy_requirements(state, basis, region=[0, 2], method='swap')
+        for region in (np.flatnonzero([True, False, True, False]),
+                       np.array([2, 0], dtype=np.uint64),
+                       [np.int32(2), np.int64(0)]):
+            with self.subTest(region=repr(region)):
+                self.assertEqual(basis.partition(region), ((0, 2), (1, 3)))
+                self.assertTrue(all(type(i) is int for i in basis.partition(region)[0]))
+                self.assertEqual(mps_memory.entropy_requirements(state, basis, region=region, method='swap'),
+                                 expected_cost)
+                self.assertAlmostEqual(vectors.entropy(column[:, None], basis, region=region)
+                                       ['states'][0]['entropy_nats'], expected, places=12)
+                self.assertAlmostEqual(mps.entropy(state, basis, region=region)
+                                       ['entropy_nats'], expected, places=11)
+                prepared, changed, _ = mps.prepare_cut(state, basis, region=region,
+                    trunc_params={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                self.assertEqual(changed.factors[:2], (basis.factors[0], basis.factors[2]))
+                self.assertAlmostEqual(mps.entropy(prepared, changed, region=[0, 1])
+                                       ['entropy_nats'], expected, places=11)
+
+    def test_numpy_integer_permutations_preserve_tensor_order_and_fermionic_sign(self):
+        from autotqft.numerical import mps_memory
+        basis = basis_for([2]*4, [(1, -1)]*4)
+        rng = np.random.default_rng(367)
+        column = rng.normal(size=16)+1j*rng.normal(size=16)
+        column /= np.linalg.norm(column)
+        state = native(column, basis)
+        order = [2, 1, 0, 3]
+        expected_cost = mps_memory.reorder_requirements(state, order)
+        expected = np.zeros_like(column)
+        for i, ket in enumerate(itertools.product(range(2), repeat=4)):
+            exchanges = sum(order[a] > order[b] and ket[order[a]] and ket[order[b]]
+                            for a in range(4) for b in range(a+1, 4))
+            index = np.ravel_multi_index(tuple(ket[j] for j in order), (2,)*4)
+            expected[index] = (-1)**exchanges*column[i]
+        for supplied in (np.asarray(order, dtype=np.int64),
+                         np.asarray(order, dtype=np.uint32), list(map(np.int32, order))):
+            with self.subTest(order=repr(supplied)):
+                self.assertEqual(mps_memory.reorder_requirements(state, supplied), expected_cost)
+                np.testing.assert_allclose(reorder_factors(column[:, None], basis.dimensions,
+                                           basis.parities, supplied)[:, 0], expected, atol=1e-14)
+                active, same, _ = vectors.permute(column[:, None], basis, supplied)
+                self.assertEqual(same, basis)
+                np.testing.assert_allclose(active[:, 0], expected, atol=1e-14)
+                passive, changed, _ = mps.reorder(state, basis, supplied,
+                    trunc_params={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                self.assertEqual(changed.factors, tuple(basis.factors[i] for i in order))
+                active, same, _ = mps.permute(state, basis, supplied,
+                    trunc_params={'chi_max': None, 'svd_min': None, 'trunc_cut': None})
+                self.assertEqual(same, basis)
+                for result in (passive, active):
+                    np.testing.assert_allclose(result.get_theta(0, 4).to_ndarray().reshape(-1),
+                                               expected, atol=1e-12, rtol=0)
+
+    def test_integer_selection_acceptance_does_not_coerce_invalid_inputs(self):
+        from autotqft.numerical import mps_memory
+        basis = basis_for([2]*4)
+        column = np.zeros((16, 1)); column[0, 0] = 1.
+        state = native(column[:, 0], basis)
+        for bad in (False, np.bool_(False), 0., np.float64(0), '0', -1, 4):
+            with self.subTest(bad=repr(bad)):
+                for measure in (lambda: vectors.entropy(column, basis, region=[bad]),
+                                lambda: mps.entropy(state, basis, region=[bad]),
+                                lambda: mps_memory.entropy_requirements(state, basis, region=[bad], method='swap'),
+                                lambda: mps_memory.reorder_requirements(state, [bad, 1, 2, 3]),
+                                lambda: vectors.permute(column, basis, [bad, 1, 2, 3]),
+                                lambda: mps.reorder(state, basis, [bad, 1, 2, 3]),
+                                lambda: mps.permute(state, basis, [bad, 1, 2, 3])):
+                    with self.assertRaises(ValueError):
+                        measure()
+        for bad in ([], np.array([0, 0]), np.arange(4)):
+            with self.assertRaises(ValueError):
+                basis.partition(bad)
+
     def test_physical_factor_lookup_follows_current_order_and_json_coordinates(self):
         factors = [((x, y), name) for y in range(2) for x in range(3) for name in ('a', 'b')]
         basis = ProductBasis(factors, [(0, 1)]*12, [(1, -1)]*12)

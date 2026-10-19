@@ -40,6 +40,23 @@ energy ordering and the relevant unexamined sectors, not just each block's
 requested count. Do not rerun an irrelevant final level solely to make a native
 completion flag positive.
 
+## Symmetry labels of retained states
+
+A solver can return arbitrary combinations inside a degenerate eigenspace. A
+retained window may contain only part of that space. The phase of an expectation
+value or projected translation is then not necessarily a momentum: rounding it
+to the nearest allowed phase does not establish a quantum number. Check the
+actual symmetry action, using the [retained-vector operations](ed-operations.md#translation-analysis-of-retained-columns).
+Subspace closure and each proposed eigenray's residual answer different questions;
+a closed frame need not consist of symmetry eigenrays.
+
+Leave unsupported labels unresolved. Existing symmetry projections can sometimes
+extract useful partners from retained vectors without a new eigensolve. Check
+their weights, norms and Hamiltonian residuals after normalization. They recover
+only components present in those vectors, not all missing low states. A symmetry
+label, orthogonality or equal variational mean energies does not establish
+eigenstate degeneracy or low-energy coverage.
+
 ## Sizes, topology and boundaries
 
 Preserve the bulk interactions, local spaces and intended density when changing
@@ -66,6 +83,23 @@ orthonormal candidate frame V, inspect the full V† O V for relevant local O,
 including off-diagonal entries. Approximate scalar action supports local
 indistinguishability; testing a few operators is not a proof for all operators.
 This uses numerical states and does not require a commuting-projector model.
+
+Compare the actual observables: ordered local operators, physical factors,
+coefficients and normalization. Two-site support or a display label does not
+make a probe a Hamiltonian bond. Additional probes are useful; describe their
+scope separately, and distinguish repeated measurements from distinct
+operators. For refinement or size comparisons, explain which physical terms
+correspond; chain indices need their saved physical factor order. Changes in
+probe sets or normalization must not masquerade as changes in local
+distinguishability. This applies to both ED and MPS observations.
+
+The interpreted lattice already retains this information: `model.terms`
+provides each term's `source`, `coefficient` and ordered `operators` (including
+adjoints and boundary winding); `model.geometry.factors` maps factor indices to
+physical sites, and `model.spaces` defines the local operators. A term's source
+locates its definition; it does not prove two differently defined operators
+equal. Retain the corresponding definitions with independently chosen probes
+and their measured matrices; ordinary scientific records suffice.
 
 Local order can explain a multiplet without explaining all remaining low-energy
 structure. Investigate possible coexistence when actual evidence motivates it,

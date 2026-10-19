@@ -85,7 +85,18 @@ requirement = mps_memory.solve_requirements(model, initial, options=options,
 measurement = mps_memory.entropy_requirements(state_path, basis, region=region,
                                              method='swap', trunc_params=swap_options)
 # Use the same method/options for the actual entropy command.
+
+variance = mps_memory.local_variance_requirements(state_path, native.H_MPO, terms)
+# Only mps_moments.variance with the matching complete native terms/MPO.
 ```
+
+The local-product variance query reads the retained state's charge blocks and
+each product's support and charge changes. Its environment cache and local
+contractions have one MPO bond. The energy contraction, centering and optional
+load preparation are separate stage peaks; no preceding DMRG workspace or
+double-MPO variance is included. Repeated metadata shapes are reused within
+the query. This explicit route can trade time for memory, without truncation
+or changed physical precision; it is not a method-selection rule.
 
 Charge-aware forecasts cover ordinary finite two-site DMRG with native
 default/Lanczos/dense local solvers. Density-matrix mixing uses conservative

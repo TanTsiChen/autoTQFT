@@ -14,13 +14,14 @@ from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 from autotqft.lattice import materials
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
-from autotqft.realization.lattice_task import binding, json_text
+from autotqft.realization.lattice_task import artifact_name, binding, json_text, TASK_SETTINGS
 
 
 REPO = Path(__file__).resolve().parents[3]
@@ -36,10 +37,27 @@ QUESTION = {
 
 
 def store(path, value):
+    """Publish a complete immutable record; failed writes leave no commitment."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('x', encoding='utf-8') as stream:
-        stream.write(json_text(value))
+    directory = Path(tempfile.mkdtemp(prefix='.' + path.name + '-', dir=path.parent))
+    try:
+        temporary = directory / path.name
+        with temporary.open('x', encoding='utf-8') as stream:
+            stream.write(json_text(value))
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Unlike replace(), link() preserves the original exclusive-create rule.
+        os.link(temporary, path)
+    finally:
+        # Cleanup cannot revoke a published record or hide a publication error.
+        try:
+            shutil.rmtree(directory)
+        except OSError as error:
+            try:
+                print(f'Research record staging cleanup failed (errno {error.errno}).', file=sys.stderr)
+            except OSError:
+                pass  # Even an unavailable diagnostic sink cannot change the outcome.
 
 
 def selected_file(path):
@@ -89,7 +107,8 @@ def worker_context(previous):
 def file_context(previous):
     """A native turn or tool handoff commits context; a startup signal does not."""
     for run in reversed(previous):
-        if (run / 'native-session.json').exists() or (run / 'pending.json').exists():
+        if any((run / name).exists() for name in
+               ('native-session.json', 'pending.json', 'access-failure.json')):
             return run
         terminal = run / 'turn.json'
         # The signal observer is installed before session creation. Other
@@ -162,7 +181,8 @@ class Host:
                                   stderr=subprocess.STDOUT, check=False,
                                   pass_fds=() if self._lock_fd is None else (self._lock_fd,)).returncode
 
-    def prepare(self, root, candidate, question, category_root, *, history=(), checks=()):
+    def prepare(self, root, candidate, question, category_root, *, history=(), checks=(),
+                lattice_settings=None):
         root = Path(root).resolve()
         # A checker invocation may expose only a bound locator. Select its
         # scientific original before crossing into ordinary-file receiving.
@@ -183,13 +203,47 @@ class Host:
         question = study_handoff.numerical_research(question) or QUESTION
         store(inputs / 'question.json', question)
         history = [str(Path(p).resolve(strict=True)) for p in history]
+        settings = None
+        if lattice_settings is not None:
+            settings = {}
+            destination = root / 'lattice-settings'
+            destination.mkdir()
+            for name, (kind, raw) in lattice_settings.items():
+                if kind not in TASK_SETTINGS:
+                    raise ValueError('Only lattice task settings belong in this selection.')
+                path = destination / artifact_name(name)
+                with path.open('xb') as stream:
+                    stream.write(materials.data(raw))
+                settings[name] = {'kind': kind, **selected_file(path)}
         store(root / 'episode.json', {'candidate': candidate['reference'],
             'category_root': str(Path(category_root).resolve(strict=True)),
             'inputs': text_files(inputs), 'history': history,
-            'checks': [selected_file(p) for p in checks]})
+            'checks': [selected_file(p) for p in checks], 'lattice_settings': settings})
         # Runtime paths and credentials never enter scientific products or prompts.
         store(root / 'runtime.json', self.runtime)
         return root
+
+    def remote_access(self, grants):
+        """Observe the original file owner before spending an inference turn.
+
+        This is not a retry of a scientific request or a scheduler observation.
+        The existing caller owns waiting; errors returned by a reachable owner
+        remain actionable configuration/operation failures.
+        """
+        environment = {key: os.environ[key] for key in ('PATH', 'SSH_AUTH_SOCK') if key in os.environ}
+        environment.update(PYTHONPATH=str(REPO / 'prototype'), PYTHONDONTWRITEBYTECODE='1')
+        observed = subprocess.run([sys.executable, '-B', str(REPO / 'integrations/dsh/research_files.py'),
+                                   str(grants)], input=json.dumps({'operation': 'read',
+                                       'arguments': {'path': '.', 'length': 1}}),
+                                  text=True, capture_output=True, env=environment, check=False)
+        answer = json.loads(observed.stdout)
+        if answer.get('remote_control_unavailable') is True:
+            return answer['error']
+        if observed.returncode or 'error' in answer:
+            raise RuntimeError(answer.get('error', 'File-owner access probe failed.'))
+        if not isinstance(answer.get('result', {}).get('entries'), list):
+            raise ValueError('File-owner access probe returned no valid observation.')
+        return None
 
     def _files_role(self, root, role, reads, prompt):
         receipt = root / (role + '-report.json')
@@ -224,6 +278,7 @@ class Host:
             # A pause can outlive a caller that exits before checkpointing.
             # Honor the latest committed time before launching another model.
             if (pending is not None and handoff.parent == context
+                    and not (context / 'access-failure.json').exists()
                     and 'attention_error' not in pending and pending['review_at'] > time.time()):
                 return {'status': 'research_pending', 'host': str(context), 'stage': role, **pending}
             run = next_attempt(hosts, role, previous)
@@ -240,6 +295,15 @@ class Host:
                     raise ValueError('Continue with the host original file grants.')
             else:
                 store(grants, config)
+            if config.get('remote') is not None:
+                unavailable = self.remote_access(grants)
+                if unavailable is not None:
+                    # No new invocation, conversation or scientific request.
+                    # Retain the original pause/context; the same caller probes
+                    # again at its operational interval without invoking a model.
+                    return {**research_invocation.access_wait(unavailable),
+                            'stage': role, 'inference_attempted': False,
+                            **({'host': str(context)} if context is not None else {})}
             if pending is not None:
                 # Same-role notes, not scientific authority or another role's
                 # target-aware context. Original jobs/output remain the source.
@@ -255,6 +319,8 @@ class Host:
                        'with the next review interval and its reason. Choose the interval from the observed '
                        'stage, progress rate and next decision or possible intervention; review unfamiliar '
                        'initialization sooner. The host interval is a fallback, not a fixed cadence. '
+                       'Remote-access failures are handled by the runtime with fixed-cadence probes '
+                       'without inference. Do not schedule network recovery with research_pause. '
                        'For persistent PBS waiting, inspect the scheduler reason and use research_site to '
                        'review authorized destinations rather than only increasing the interval. '
                        'Distinguish temporary contention from placement/configuration problems. '
@@ -389,13 +455,17 @@ class Host:
             return {**comparison, 'episode': str(root)}
         task = root / 'feedback-input'
         if not task.exists():
+            settings = selection.get('lattice_settings')
+            if settings is not None:
+                settings = {name: (ref['kind'], checked_file(ref).read_bytes())
+                            for name, ref in settings.items()}
             study_handoff.prepare_scientific_feedback(task, candidate=candidate,
                 model=inputs['model.json'], question=inputs['question.json'],
                 physical_conditions=inputs.get('physical_conditions.json'),
                 assessment=checked_file(numerical['report']), comparison=checked_file(comparison['report']),
                 observations={k: checked_file(v) for k, v in numerical['files'].items()},
                 comparisons={k: checked_file(v) for k, v in comparison['files'].items()},
-                checks=[checked_file(ref) for ref in selection['checks']])
+                checks=[checked_file(ref) for ref in selection['checks']], settings=settings)
         decision, disposition = self._worker_role('lattice-proposal', task, root / 'hosts', 'feedback',
             lambda current: study_handoff.read_lattice_decision(current, checkpoint=True, task=task),
             prompt='Read both original reports and decide the next research action.')
@@ -462,8 +532,9 @@ def main():
     else:
         research = Path(args.research_run).resolve(strict=True)
 
-    def study(directory, candidate, question, checks):
-        host.prepare(directory, candidate, question, args.category_root, history=history, checks=checks)
+    def study(directory, candidate, question, checks, *, lattice_settings):
+        host.prepare(directory, candidate, question, args.category_root,
+            history=history, checks=checks, lattice_settings=lattice_settings)
         result = host.episode(directory, follow=not args.once)
         if result['status'] == 'feedback_ready':
             history.append(str(directory))

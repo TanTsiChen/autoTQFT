@@ -15,7 +15,7 @@ import JSON
 export SpecificationInputError, VerifierCapabilityError,
        load, is_json_integer, start_progress, advance_progress!,
        fail_progress!, finish_progress!, parse_exact_json, load_spec_document,
-       rebuild_exact,
+       rebuild_exact, ExactValueDecoder, decode_exact_value!,
        canonical_json, emit_spec, matrix_spec, emit_matrix_spec
 
 
@@ -124,26 +124,29 @@ function _machine_integer(x, what)
     Int(x)
 end
 
+function _exact_rational(rat)
+    rat isa AbstractVector && length(rat) == 2 ||
+        throw(SpecificationInputError(
+            "rational value must be {rat:[numerator,denominator]}"))
+    all(is_json_integer, rat) ||
+        throw(SpecificationInputError(
+            "rational numerator and denominator must be integers (not booleans)"))
+    rat[2] > 0 ||
+        throw(SpecificationInputError(
+            "exact rational denominator must be positive"))
+    gcd(abs(BigInt(rat[1])), BigInt(rat[2])) == 1 ||
+        throw(SpecificationInputError(
+            "exact rational value must be reduced"))
+    Nemo.QQ(rat[1], rat[2])
+end
+
 """Rebuild an algebraic value under the exact-root `spec@v3` contract."""
 function rebuild_exact(x)
     x isa AbstractDict ||
         throw(SpecificationInputError("algebraic number must be an object"))
     fields = Set(keys(x))
     if fields == Set(["rat"])
-        rat = x["rat"]
-        rat isa AbstractVector && length(rat) == 2 ||
-            throw(SpecificationInputError(
-                "rational value must be {rat:[numerator,denominator]}"))
-        all(is_json_integer, rat) ||
-            throw(SpecificationInputError(
-                "rational numerator and denominator must be integers (not booleans)"))
-        rat[2] > 0 ||
-            throw(SpecificationInputError(
-                "exact rational denominator must be positive"))
-        gcd(abs(BigInt(rat[1])), BigInt(rat[2])) == 1 ||
-            throw(SpecificationInputError(
-                "exact rational value must be reduced"))
-        return QQb(Nemo.QQ(rat[1], rat[2]))
+        return QQb(_exact_rational(x["rat"]))
     elseif fields ==
            Set(["coeffs", "root_order", "root_index"])
         raw = x["coeffs"]
@@ -168,98 +171,119 @@ function rebuild_exact(x)
         "{coeffs,root_order,root_index}"))
 end
 
-"""Per-spec decoder for repeated exact algebraic literals.
+"""Operation-local decoder for repeated exact algebraic literals.
 
 The cache key preserves the complete parsed JSON structure, including scalar
-types.  A miss still passes through `rebuild_exact`, so schema, canonicality,
-irreducibility, root enumeration, and exact root selection remain unchanged.
+types. Independent literals pass through `rebuild_exact`. Contextual power
+coordinates use the once-checked generator and exact reduced rational pairs;
+they do not reconstruct an independent polynomial/root for each coefficient.
 Only a structurally identical complete value literal already admitted in this
-same load may reuse its reconstruction. Ordinary readers receive independent
+same input preparation may reuse its reconstruction. Ordinary readers receive independent
 mutable elements. A private read-only verifier load may borrow representatives
 for the lifetime of that call; it must never mutate them or expose them as an
 editable input. JSON object key order is not part of the literal identity.
 """
-mutable struct _ExactSpecValueDecoder
-    values::Dict{Any,QQBarFieldElem}
-    tokens::Dict{Any,Int}
-    token_values::Vector{QQBarFieldElem}
+mutable struct ExactValueDecoder{T}
+    values::Dict{Any,T}
     hits::Int
     misses::Int
+    field::Any
+    root::Union{Nothing,QQBarFieldElem}
 end
 
-_ExactSpecValueDecoder() =
-    _ExactSpecValueDecoder(
-        Dict{Any,QQBarFieldElem}(), Dict{Any,Int}(),
-        QQBarFieldElem[QQb(0), QQb(1)], 0, 0)
+ExactValueDecoder() = ExactValueDecoder(Dict{Any,QQBarFieldElem}(), 0, 0, nothing, nothing)
+
+"""One exact embedding for contextual power coordinates, never a category proof.
+
+Pass only the optional exact generator, not a category or task envelope.
+Ordinary readers request embedded QQBar values. A consumer selecting
+`native_field=true` must supply only rational/power coordinates in that field;
+otherwise use the ordinary reader, which also accepts independent root literals.
+No conjugation closure is required. This reader checks coefficient semantics,
+not category domains or equations, including for independent replay kernels.
+"""
+function ExactValueDecoder(raw; native_field=false, progress=nothing)
+    raw === nothing && return ExactValueDecoder()
+    tracker = start_progress(progress, "EXACT_INPUT_FIELD", () -> 1)
+    root = rebuild_exact(raw)
+    haskey(raw, "coeffs") || throw(SpecificationInputError(
+        "coefficient_field must select a nonrational algebraic generator"))
+    field = if native_field
+        P, _ = polynomial_ring(Nemo.QQ, "t"; cached=false)
+        polynomial = P(BigInt.(raw["coeffs"]))
+        # rebuild_exact already proved irreducibility and the selected root.
+        first(number_field(divexact(polynomial, leading_coefficient(polynomial)), "theta";
+                           cached=false, check=false))
+    else
+        nothing
+    end
+    T = field === nothing ? QQBarFieldElem : typeof(field(0))
+    advance_progress!(tracker, "generator")
+    finish_progress!(tracker)
+    ExactValueDecoder(Dict{Any,T}(), 0, 0, field, root)
+end
+
+function _decode_field_coordinate(decoder, value)
+    if value isa AbstractDict && Set(keys(value)) == Set(["coordinates"])
+        decoder.root === nothing && throw(SpecificationInputError(
+            "power coordinates require an exact coefficient_field"))
+        raw = value["coordinates"]
+        raw isa AbstractVector && 1 <= length(raw) <= Nemo.degree(decoder.root) ||
+            throw(SpecificationInputError("power coordinates are empty or exceed the field degree"))
+        coefficients = map(_exact_rational, raw)
+        K = decoder.field
+        P = K === nothing ? first(polynomial_ring(Nemo.QQ, "coordinate")) :
+                            parent(defining_polynomial(K))
+        polynomial = P(coefficients)
+        # Use the same exact polynomial-evaluation primitive as embedded_value
+        # in CoefficientFields. QQBar binary Horner steps repeatedly reconstruct
+        # intermediate algebraic values and are prohibitively costly here.
+        return K === nothing ? evaluate(polynomial, decoder.root) : K(polynomial)
+    end
+    decoder.field === nothing && return rebuild_exact(value)
+    _exact_fields(value, ["rat"], "field rational")
+    decoder.field(_exact_rational(value["rat"]))
+end
 
 function _exact_literal_key(value)
+    # Private structural snapshots: tuple arity encodes vector lengths in Julia
+    # types and made long field-coordinate inputs pay repeated JIT compilation.
     if value isa AbstractDict
         entries = [
             (String(key), _exact_literal_key(item))
             for (key, item) in value]
         sort!(entries; by = first)
-        return (:object, Tuple(entries))
+        return (:object, entries)
     elseif value isa AbstractVector
         return (
             :array,
-            Tuple(_exact_literal_key(item) for item in value))
+            Any[_exact_literal_key(item) for item in value])
     end
     (:scalar, typeof(value), value)
 end
 
-function _decode_exact_spec_value_and_token!(
-        decoder::_ExactSpecValueDecoder, value; read_only::Bool=false)
-    key = _exact_literal_key(value)
-    if haskey(decoder.values, key)
-        decoder.hits += 1
-        # QQBarFieldElem is mutable. Ordinary readers copy the cached root;
-        # only the private read-only verifier load may share its identity.
-        stored = decoder.values[key]
-        return (read_only ? stored : deepcopy(stored)), decoder.tokens[key]
-    end
-    decoded = rebuild_exact(value)
-    # Keep a private source for subsequent copies so the first returned
-    # coordinate can never mutate the cached representative.
-    decoder.values[key] = deepcopy(decoded)
-    token = if iszero(decoded)
-        1
-    elseif isone(decoded)
-        2
-    else
-        push!(decoder.token_values, deepcopy(decoded))
-        length(decoder.token_values)
-    end
-    decoder.tokens[key] = token
-    decoder.misses += 1
-    (read_only ? decoder.values[key] : decoded), token
-end
-
-function _decode_exact_spec_value!(decoder::_ExactSpecValueDecoder, value;
+function decode_exact_value!(decoder::ExactValueDecoder, value;
         read_only::Bool=false)
-    decoded, _ = _decode_exact_spec_value_and_token!(decoder, value; read_only=read_only)
-    decoded
+    key = _exact_literal_key(value)
+    stored = if haskey(decoder.values, key)
+        decoder.hits += 1
+        decoder.values[key]
+    else
+        decoded = _decode_field_coordinate(decoder, value)
+        decoder.values[key] = decoded
+        decoder.misses += 1
+        decoded
+    end
+    # QQBarFieldElem is mutable. Keep one representative: ordinary readers
+    # receive independent copies; a private read-only verifier borrows it.
+    read_only ? stored : deepcopy(stored)
 end
 
-function _decode_exact_spec_value!(
-        decoder::_ExactSpecValueDecoder, value,
+function decode_exact_value!(
+        decoder::ExactValueDecoder, value,
         progress, coordinate; orientation, read_only::Bool=false)
     try
-        decoded = _decode_exact_spec_value!(decoder, value; read_only=read_only)
-        advance_progress!(
-            progress, coordinate; orientation = orientation)
-        decoded
-    catch
-        fail_progress!(
-            progress, coordinate; orientation = orientation)
-        rethrow()
-    end
-end
-
-function _decode_exact_spec_value_and_token!(
-        decoder::_ExactSpecValueDecoder, value,
-        progress, coordinate; orientation)
-    try
-        decoded = _decode_exact_spec_value_and_token!(decoder, value)
+        decoded = decode_exact_value!(decoder, value; read_only=read_only)
         advance_progress!(
             progress, coordinate; orientation = orientation)
         decoded
@@ -278,10 +302,12 @@ function _load_common(path, expected_schema;
         document
     fields = expected_schema == "spec@v3" && j isa AbstractDict ?
         union(expected_fields, intersect(Set(keys(j)),
-            Set(["ring", "cat", "unrecognised", "multiplicity_free"]))) : expected_fields
+            Set(["ring", "cat", "unrecognised", "multiplicity_free", "coefficient_field"]))) : expected_fields
     _exact_fields(j, fields, "$expected_schema document")
     j["schema"] == expected_schema ||
         throw(SpecificationInputError("expected a $expected_schema document"))
+    !haskey(j, "coefficient_field") || j["coefficient_field"] isa AbstractDict ||
+        throw(SpecificationInputError("coefficient_field must be an exact generator object"))
     for name in ("ring", "cat")
         !haskey(j, name) || j[name] isa String ||
             throw(SpecificationInputError("$name must be a string when supplied"))
@@ -335,7 +361,7 @@ function _load_common(path, expected_schema;
 end
 
 function _load_spec_v3_scalar_envelope(
-        path; document = nothing, progress = nothing)
+        path; document = nothing, progress = nothing, native_field=false)
     j, labels, unit, Nd, unrecognised, multiplicity_free =
         _load_common(
             path, "spec@v3";
@@ -353,8 +379,11 @@ function _load_spec_v3_scalar_envelope(
     exact_progress = start_progress(
         progress, "EXACT_SPEC_VALUE_RECONSTRUCTION",
         () -> length(j["F"]) + length(j["R"]))
-    decoder = _ExactSpecValueDecoder()
-    F = Dict{NTuple{6,String},QQBarFieldElem}()
+    decoder = ExactValueDecoder(get(j, "coefficient_field", nothing);
+        native_field=native_field && all(v isa AbstractDict && !haskey(v, "coeffs")
+            for name in ("F", "R") for v in values(j[name])), progress=progress)
+    T = valtype(decoder.values)
+    F = Dict{NTuple{6,String},T}()
     for (k, x) in j["F"]
         p = split(k, "|")
         length(p) == 6 ||
@@ -367,11 +396,11 @@ function _load_spec_v3_scalar_envelope(
         haskey(F, key) &&
             throw(SpecificationInputError(
                 "duplicate logical F-symbol key $k"))
-        F[key] = _decode_exact_spec_value!(
+        F[key] = decode_exact_value!(
             decoder, x, exact_progress, k;
             orientation = "F")
     end
-    R = Dict{NTuple{3,String},QQBarFieldElem}()
+    R = Dict{NTuple{3,String},T}()
     for (k, x) in j["R"]
         p = split(k, "|")
         length(p) == 3 ||
@@ -384,7 +413,7 @@ function _load_spec_v3_scalar_envelope(
         haskey(R, key) &&
             throw(SpecificationInputError(
                 "duplicate logical R-symbol key $k"))
-        R[key] = _decode_exact_spec_value!(
+        R[key] = decode_exact_value!(
             decoder, x, exact_progress, k;
             orientation = "R")
     end
@@ -395,6 +424,7 @@ function _load_spec_v3_scalar_envelope(
         cache_misses = decoder.misses)
     (
         data = (labels, unit, Nd, F, R),
+        coefficient_field = decoder.field,
         unrecognised = unrecognised,
         multiplicity_free = multiplicity_free)
 end
@@ -556,9 +586,10 @@ end
 
 """Assemble a complete matrix-valued `(N,F,R)` proposal as a `spec@v3` document.
 
-The caller supplies exact QQBar block dictionaries under the accepted
-source-row/target-column convention. Every coordinate is serialized through
-the exact root-index identity; this assembler performs no numerical recognition,
+The caller supplies exact block dictionaries under the accepted
+source-row/target-column convention: QQBar values use independent root literals;
+native number-field values use `coefficient_field=(K, exact_generator)` and
+rational power coordinates in that embedding. This assembler performs no numerical recognition,
 gauge quotient, or completeness inference. The independent matrix checker
 must still admit the output. An optional `coordinate_advance` callback
 observes each serialized F/R coordinate; emit_matrix_spec also reports its
@@ -570,7 +601,29 @@ function matrix_spec(
         rblocks = Dict(),
         ring = nothing,
         cat = nothing,
+        coefficient_field = nothing,
         coordinate_advance = nothing)
+    # Native K-valued matrices need no per-entry minimal-polynomial encoding.
+    # The exact root fixes the interpretation of every power coordinate once.
+    generator = nothing
+    encode = serialize_qqbar
+    if coefficient_field !== nothing
+        K, root = coefficient_field
+        generator = serialize_qqbar(root)
+        haskey(generator, "coeffs") && length(generator["coeffs"])-1 == degree(K) &&
+            iszero(evaluate(defining_polynomial(K), root)) ||
+            throw(SpecificationInputError("coefficient field and exact generator do not agree"))
+        encode = function(value)
+            parent(value) === K || throw(SpecificationInputError(
+                "a field-coordinate value belongs to another field"))
+            terms = [[BigInt(numerator(coeff(value,i))), BigInt(denominator(coeff(value,i)))]
+                     for i in 0:degree(K)-1]
+            while length(terms)>1 && last(terms)==[0,1]
+                pop!(terms)
+            end
+            length(terms)==1 ? Dict("rat"=>only(terms)) : Dict("coordinates"=>terms)
+        end
+    end
     fusion_rows = [
         Any[a, b, c, multiplicity]
         for ((a, b, c), multiplicity) in
@@ -582,7 +635,7 @@ function matrix_spec(
             vcat(collect(base), string.(collect(indices))), "|")
         haskey(ftable, key) && error("matrix F coordinate emitted twice")
         ftable[key] = get!(encoded_values, value) do
-            serialize_qqbar(value)
+            encode(value)
         end
         coordinate_advance === nothing ||
             coordinate_advance(("F", base..., indices...))
@@ -593,7 +646,7 @@ function matrix_spec(
             vcat(collect(base), string.(collect(indices))), "|")
         haskey(rtable, key) && error("matrix R coordinate emitted twice")
         rtable[key] = get!(encoded_values, value) do
-            serialize_qqbar(value)
+            encode(value)
         end
         coordinate_advance === nothing ||
             coordinate_advance(("R", base..., indices...))
@@ -612,6 +665,7 @@ function matrix_spec(
                 for multiplicity in values(Nd)))
     ring === nothing || (document["ring"] = ring)
     cat === nothing || (document["cat"] = cat)
+    generator === nothing || (document["coefficient_field"] = generator)
     document
 end
 

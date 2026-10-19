@@ -33,6 +33,11 @@ physical = [geometry.factors[i] for i in window["factor_indices"]]
 region = basis.indices(physical)
 ```
 
+Region and factor-permutation arguments accept Python and NumPy integer
+scalars. Convert a Boolean selection mask to indices (for example with
+`np.flatnonzero`); masks and floating-point coordinates are not factor indices.
+Regions denote sets; permutation arguments retain their supplied order.
+
 Keep the bounds, physical factors and relevant unions with the measurement.
 For example a rectangle split into lower-left A, lower-right B and upper C
 has the KP boundary arrangement before sampling. Translate or enlarge it

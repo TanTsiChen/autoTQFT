@@ -15,7 +15,7 @@ from scipy import linalg
 
 from autotqft.numerical.basis import ProductBasis
 from autotqft.numerical.precision import double_array
-from autotqft.numerical.basis import reorder_factors, reordered_indices
+from autotqft.numerical.basis import reorder_factors, reordered_indices, _factor_indices
 from autotqft.numerical.schmidt import schmidt_data, schmidt_block_data, coefficient_blocks
 from autotqft.numerical import product_indices
 
@@ -111,9 +111,8 @@ def permute(states, basis, order, *, indices=None):
     support; no ambient Hilbert-space array is constructed in that case.
     """
     states, indices = _columns(states, basis, indices)
-    order = tuple(order)
-    if (any(type(i) is not int for i in order) or
-            sorted(order) != list(range(len(basis.factors))) or
+    order = _factor_indices(order)
+    if (sorted(order) != list(range(len(basis.factors))) or
             any(basis.states[j] != basis.states[i] or basis.parities[j] != basis.parities[i]
                 for j, i in enumerate(order))):
         raise ValueError('Use a complete physical permutation preserving local labels and grading.')
@@ -134,6 +133,12 @@ def project(states, images, basis, *, indices=None, image_indices=None):
     Source rank, norms, Gram change and leakage remain numerical observations,
     not physical acceptance gates. Images may come from an explicit microscopic
     operation or another independently computed frame, without a solve receipt.
+    For a symmetry action, leakage checks span closure, not individual eigenrays.
+    Even zero leakage does not make the original columns symmetry eigenvectors.
+    A phase of matrix's diagonal is not a quantum number: check W[:, j]-lambda*V[:, j]
+    in aligned physical coordinates for each proposed symmetry eigenvalue.
+    An energy window cutting a degenerate multiplet can fail closure even when
+    all retained vectors are accurate energy eigenstates.
     """
     states, indices = _columns(states, basis, indices)
     images, image_indices = _columns(images, basis, image_indices)

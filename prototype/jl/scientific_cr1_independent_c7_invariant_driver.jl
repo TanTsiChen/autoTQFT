@@ -9,10 +9,11 @@ reconstruction and evaluation of every supplied monomial.  It deliberately
 does not import the primary C7 orbit implementation.
 """
 
-include(joinpath(@__DIR__, "src", "Exact.jl"))
+include(joinpath(@__DIR__, "src", "SpecIO.jl"))
 include(joinpath(@__DIR__, "src", "CanonicalIdentity.jl"))
 
-using .Exact
+using .SpecIO
+using .SpecIO.Exact
 using .CanonicalIdentity
 import SHA
 
@@ -60,36 +61,7 @@ function _exact_integer(value, label)
     BigInt(value)
 end
 
-function _exact_value(document)
-    document isa AbstractDict ||
-        _reject("an exact value is not an object")
-    fields = Set(String.(keys(document)))
-    if fields == Set(["rat"])
-        pair = document["rat"]
-        pair isa AbstractVector && length(pair) == 2 ||
-            _reject("an exact rational has the wrong shape")
-        numerator = _exact_integer(pair[1], "rational numerator")
-        denominator = _exact_integer(pair[2], "rational denominator")
-        denominator > 0 && gcd(abs(numerator), denominator) == 1 ||
-            _reject("an exact rational is not reduced")
-        return Exact.QQb(numerator) / Exact.QQb(denominator)
-    end
-    fields == Set(["coeffs", "root_order", "root_index"]) ||
-        _reject("an exact algebraic value has the wrong field set")
-    coefficients = document["coeffs"]
-    coefficients isa AbstractVector ||
-        _reject("algebraic coefficients are not an array")
-    Exact.qqbar_from_root_index(
-        BigInt[
-            _exact_integer(value, "algebraic coefficient")
-            for value in coefficients
-        ],
-        String(document["root_order"]),
-        _exact_integer(document["root_index"], "algebraic root index"),
-    )
-end
-
-function _evaluate_candidate(candidate)
+function _evaluate_candidate(candidate, decoder)
     candidate isa AbstractDict &&
         Set(String.(keys(candidate))) == Set([
             "candidate_id",
@@ -102,7 +74,7 @@ function _evaluate_candidate(candidate)
     raw_values = candidate["support_values"]
     raw_values isa AbstractVector ||
         _reject("candidate support values are not an array")
-    values = [_exact_value(value) for value in raw_values]
+    values = [decode_exact_value!(decoder, value; read_only=true) for value in raw_values]
     all(!iszero(value) for value in values) ||
         _reject("candidate support contains an exact zero")
     basis = candidate["saturated_kernel_basis"]
@@ -141,7 +113,7 @@ function main()
     CanonicalIdentity.canonical_bytes(document) == raw ||
         _reject("input bytes are not canonical exact JSON")
     document isa AbstractDict &&
-        Set(String.(keys(document))) == Set(["schema", "candidates"]) &&
+        setdiff(Set(String.(keys(document))), Set(["coefficient_field"])) == Set(["schema", "candidates"]) &&
         get(document, "schema", nothing) == INPUT_SCHEMA ||
         _reject("input document has the wrong exact profile")
     candidates = document["candidates"]
@@ -155,11 +127,14 @@ function main()
         candidate_ids == sort(unique(String.(candidate_ids))) ||
         _reject("candidate IDs are duplicated or unordered")
     results = Any[]
+    !haskey(document, "coefficient_field") || document["coefficient_field"] isa AbstractDict ||
+        _reject("coefficient_field must be an exact generator object")
+    decoder = ExactValueDecoder(get(document, "coefficient_field", nothing))
     for (ordinal, candidate) in enumerate(candidates)
         candidate_id = String(candidate["candidate_id"])
         _emit_progress(
             candidate_id, ordinal, length(candidates), "STARTED")
-        push!(results, _evaluate_candidate(candidate))
+        push!(results, _evaluate_candidate(candidate, decoder))
         _emit_progress(
             candidate_id, ordinal, length(candidates), "RETURNED")
     end

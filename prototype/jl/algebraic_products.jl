@@ -6,9 +6,12 @@ using .SpecIO
 
 function main()
     length(ARGS) == 2 || error("usage: algebraic_products.jl INPUT OUTPUT")
-    pairs = SpecIO.load_spec_document(ARGS[1])
+    document = SpecIO.load_spec_document(ARGS[1])
+    fields = document isa AbstractDict ? document["coefficient_fields"] : [nothing,nothing]
+    length(fields)==2 || error("coefficient products require two field contexts")
+    pairs = document isa AbstractDict ? document["pairs"] : document
     pairs isa AbstractVector || error("coefficient pairs must be a list")
-    decoded = Dict{String,Any}()
+    decoders = SpecIO.ExactValueDecoder.(fields)
     encoded = Dict{Any,Any}()
     products = Any[]
     started = time_ns()
@@ -23,9 +26,7 @@ function main()
         progress(i - 1, "STARTED")
         try
             pair isa AbstractVector && length(pair) == 2 || error("invalid coefficient pair")
-            values = [get!(decoded, SpecIO.canonical_json(v)) do
-                          SpecIO.rebuild_exact(v)
-                      end for v in pair]
+            values = [SpecIO.decode_exact_value!(decoders[i], pair[i]; read_only=true) for i in 1:2]
             value = values[1] * values[2]
             push!(products, get!(encoded, value) do
                 SpecIO.Exact.serialize_qqbar(value)

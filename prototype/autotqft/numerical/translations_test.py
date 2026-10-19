@@ -345,5 +345,196 @@ class TranslationBlocks(unittest.TestCase):
             np.testing.assert_allclose(abs(fixed['matrix']), abs(raw), atol=1e-14)
 
 
+class RetainedTranslationDiagnostics(unittest.TestCase):
+    """Actual energy eigenstates need not be translation eigenrays or complete."""
+
+    def control(self, family='hardcore_boson', length=4, particles=1):
+        h = Hamiltonian(interpret(periodic(family, length=length)))
+        space = h.translations([0], charges=[[0, 1]]*length, target=[particles])
+        rows = space.indices
+        matrix = reference(h.model)[np.ix_(rows, rows)]
+        translation = physical_translation(h.basis, (length,), 0)[np.ix_(rows, rows)]
+        order = [h.basis.factors.index((((cell[0]-1) % length,), label))
+                 for cell, label in h.basis.factors]
+        return h, space, matrix, translation, order
+
+    def test_closed_degenerate_frame_still_needs_eigenray_resolution(self):
+        h, space, matrix, translation, order = self.control()
+        energies, states = linalg.eigh(matrix)
+        self.assertAlmostEqual(energies[1], energies[2], places=13)
+        rng = np.random.default_rng(57)
+        for _ in range(6):
+            rotation, _ = linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))
+            frame = states[:, 1:3] @ rotation
+            image, _, rows = vectors.permute(frame, h.basis, order, indices=space.indices)
+            np.testing.assert_allclose(image, translation @ frame, atol=1e-13, rtol=0)
+            record = vectors.project(frame, image, h.basis,
+                                     indices=space.indices, image_indices=rows)
+            self.assertLess(record['leakage_frobenius'], 1e-12)
+            diagonal = np.diag(record['matrix'])
+            # Closing the span does not make a rotated original column a ray.
+            self.assertGreater(np.linalg.norm(image-frame*diagonal), 0.1)
+            triangular, coordinates = linalg.schur(record['matrix'], output='complex')
+            resolved = frame @ coordinates
+            np.testing.assert_allclose(translation @ resolved,
+                                       resolved*np.diag(triangular), atol=1e-12, rtol=0)
+            np.testing.assert_allclose(matrix @ resolved, resolved*energies[1], atol=1e-12, rtol=0)
+
+    def test_truncated_exact_multiplet_rejects_rounded_phase_and_reuses_vectors(self):
+        for family in ('hardcore_boson', 'spinless_fermion'):
+            with self.subTest(family=family):
+                h, space, matrix, translation, order = self.control(family)
+                energies, states = linalg.eigh(matrix)
+                # A real standing wave is an exact eigenstate in the +/-k doublet.
+                retained = states[:, 1:2]
+                np.testing.assert_allclose(matrix @ retained, retained*energies[1], atol=1e-12, rtol=0)
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory)/'retained.npz'
+                    vectors.save(path, retained, h.basis, indices=space.indices)
+                    retained, basis, rows = vectors.load(path)
+                image, _, image_rows = vectors.permute(retained, basis, order, indices=rows)
+                record = vectors.project(retained, image, basis, indices=rows, image_indices=image_rows)
+                self.assertGreater(record['leakage_frobenius'], 0.99)
+                projected = record['matrix'][0, 0]
+                guessed = int(np.rint(np.angle(projected)*4/(2*np.pi))) % 4
+                self.assertGreater(np.linalg.norm(image-np.exp(2j*np.pi*guessed/4)*retained), 0.99)
+
+                components, recovered = [], []
+                with patch.object(ed, 'solve', side_effect=AssertionError('No new solve needed')):
+                    for k in range(4):
+                        _, coordinates = space.sector([k])
+                        component = coordinates.expand(coordinates.compress(retained))
+                        independent = sum(np.exp(-2j*np.pi*k*n/4)
+                                          *np.linalg.matrix_power(translation, n) @ retained
+                                          for n in range(4))/4
+                        np.testing.assert_allclose(component, independent, atol=1e-13, rtol=0)
+                        components.append(component)
+                        weight = float(np.linalg.norm(component)**2)
+                        if k in (1, 3):
+                            self.assertAlmostEqual(weight, 0.5, places=12)
+                            ray = component/np.sqrt(weight)
+                            np.testing.assert_allclose(translation @ ray, np.exp(2j*np.pi*k/4)*ray,
+                                                       atol=1e-12, rtol=0)
+                            np.testing.assert_allclose(matrix @ ray, energies[1]*ray, atol=1e-12, rtol=0)
+                            recovered.append(ray)
+                        else:
+                            self.assertLess(weight, 1e-24)
+                np.testing.assert_allclose(sum(components), retained, atol=1e-13, rtol=0)
+                frame = np.column_stack(recovered)
+                np.testing.assert_allclose(frame @ frame.conj().T,
+                                           states[:, 1:3] @ states[:, 1:3].conj().T,
+                                           atol=1e-12, rtol=0)
+
+    def test_projection_does_not_recover_absent_degenerate_characters(self):
+        document = periodic(length=4)
+        document['terms'] = [document['terms'][1]]  # Fixed-number energy is constant.
+        h = Hamiltonian(interpret(document))
+        space = h.translations([0], charges=[[0, 1]]*4, target=[1])
+        full = reference(h.model)[np.ix_(space.indices, space.indices)]
+        energies = linalg.eigvalsh(full)
+        np.testing.assert_allclose(energies, energies[0], atol=1e-14, rtol=0)
+        # One existing character contains no information about the other three.
+        retained = np.ones((4, 1), np.float64)/2
+        components = []
+        for k in range(4):
+            _, coordinates = space.sector([k])
+            components.append(coordinates.expand(coordinates.compress(retained)))
+        np.testing.assert_allclose(components[0], retained, atol=1e-14, rtol=0)
+        for component in components[1:]:
+            self.assertLess(np.linalg.norm(component), 1e-14)
+        self.assertEqual(np.linalg.matrix_rank(np.column_stack(components), tol=1e-12), 1)
+
+    def test_two_axis_window_recovery_checks_both_physical_generators(self):
+        document = periodic('hardcore_boson')
+        document['lattice']['vectors'] = [[1, 0], [0, 1]]
+        document['lattice']['basis'][0]['position'] = [0, 0]
+        document['instance'] = {'shape': [2, 3], 'periodic': [True, True]}
+        document['reference_order'] = {'axes': [0, 1], 'basis': ['s']}
+        document['domains']['sites']['patterns'][0]['members']['a']['offset'] = [0, 0]
+        document['domains']['bonds']['patterns'] = [{'id': str(axis), 'members': {
+            'a': {'basis': 's', 'offset': [0, 0]},
+            'b': {'basis': 's', 'offset': [int(i == axis) for i in range(2)]}}} for axis in range(2)]
+        h = Hamiltonian(interpret(document))
+        # Momentum tuple ordering follows the requested axes, not sorted axes.
+        space = h.translations([1, 0], charges=[[0, 1]]*6, target=[1])
+        rows = space.indices
+        matrix = reference(h.model)[np.ix_(rows, rows)]
+        generators = [physical_translation(h.basis, (2, 3), axis)[np.ix_(rows, rows)]
+                      for axis in (1, 0)]
+        energies, states = linalg.eigh(matrix)
+        self.assertAlmostEqual(energies[1], energies[2], places=12)
+        seed = states[:, 1:2]
+        recovered = []
+        for momenta in product(range(3), range(2)):
+            _, coordinates = space.sector(list(momenta))
+            component = coordinates.expand(coordinates.compress(seed))
+            weight = np.linalg.norm(component)**2
+            if weight < 1e-24:
+                continue
+            ray = component/np.sqrt(weight)
+            for translation, k, period in zip(generators, momenta, (3, 2)):
+                np.testing.assert_allclose(translation @ ray, np.exp(2j*np.pi*k/period)*ray,
+                                           atol=1e-12, rtol=0)
+            np.testing.assert_allclose(matrix @ ray, energies[1]*ray, atol=1e-12, rtol=0)
+            recovered.append(ray)
+        self.assertEqual(len(recovered), 2)
+        frame = np.column_stack(recovered)
+        np.testing.assert_allclose(frame @ frame.conj().T,
+                                   states[:, 1:3] @ states[:, 1:3].conj().T, atol=1e-12, rtol=0)
+
+    def test_small_projection_weight_can_amplify_state_error(self):
+        h, space, matrix, translation, _ = self.control(length=6)
+        x = np.arange(6)
+        first = np.exp(2j*np.pi*x/6).reshape(-1, 1)/np.sqrt(6)
+        second = np.exp(4j*np.pi*x/6).reshape(-1, 1)/np.sqrt(6)
+        e1 = float((first.conj().T @ matrix @ first)[0, 0].real)
+        e2 = float((second.conj().T @ matrix @ second)[0, 0].real)
+        seed = (first+1e-7*second)/np.sqrt(1+1e-14)
+        self.assertLess(np.linalg.norm(matrix @ seed-e1*seed), 2e-7)
+        # Find the small nonzero character without assuming the physical row orientation.
+        projected = []
+        for k in range(6):
+            _, coordinates = space.sector([k])
+            component = coordinates.expand(coordinates.compress(seed))
+            weight = np.linalg.norm(component)**2
+            if 1e-16 < weight < 1e-12:
+                ray = component/np.sqrt(weight)
+                projected.append(ray)
+                self.assertLess(np.linalg.norm(translation @ ray-np.exp(2j*np.pi*k/6)*ray), 1e-8)
+                # The projected ray has a good character but not the source energy.
+                self.assertGreater(np.linalg.norm(matrix @ ray-e1*ray), 1.)
+                self.assertLess(np.linalg.norm(matrix @ ray-e2*ray), 1e-8)
+        self.assertEqual(len(projected), 1)
+
+    def test_good_momentum_does_not_certify_an_energy_eigenstate(self):
+        h, space, matrix, translation, _ = self.control('spinless_fermion', length=6, particles=2)
+        for k in range(6):
+            _, coordinates = space.sector([k])
+            q = coordinates.expand(np.eye(len(coordinates.sizes), dtype=np.float64))
+            if q.shape[1] < 2:
+                continue
+            energies, states = linalg.eigh(q.conj().T @ matrix @ q)
+            if energies[-1]-energies[0] < 0.1:
+                continue
+            ray = q @ (states[:, :1]+states[:, -1:])/np.sqrt(2)
+            mean = float((ray.conj().T @ matrix @ ray)[0, 0].real)
+            self.assertLess(np.linalg.norm(translation @ ray-np.exp(2j*np.pi*k/6)*ray), 1e-12)
+            self.assertGreater(np.linalg.norm(matrix @ ray-mean*ray), 0.05)
+            return
+        self.fail('Control must contain distinct energies in one momentum sector.')
+
+    def test_periodic_noninvariant_hamiltonian_is_not_given_momentum_sectors(self):
+        document = periodic(length=4)
+        document['domains']['defect'] = {'members': ['a'], 'records': [
+            {'id': 'r', 'members': {'a': {'basis': 's', 'cell': [0]}}}]}
+        document['terms'][1]['domain'] = 'defect'
+        h = Hamiltonian(interpret(document))
+        translation = physical_translation(h.basis, (4,), 0)
+        full = reference(h.model)
+        self.assertGreater(np.linalg.norm(full @ translation-translation @ full), 0.1)
+        with self.assertRaisesRegex(ValueError, 'not invariant'):
+            h.translations([0], charges=[[0, 1]]*4, target=[1])
+
+
 if __name__ == '__main__':
     unittest.main()

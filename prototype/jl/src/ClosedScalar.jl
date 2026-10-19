@@ -99,8 +99,9 @@ function verify_based_ring(labels, unit, Nd)
     return (:PROVED, "all BasedRingProfile@v1 predicates hold")
 end
 
-fk_closure(labels, unit, Nc, Ftab) = begin
-    Z = QQb(0); O = QQb(1)
+fk_closure(labels, unit, Nc, Ftab; coefficient_field=nothing) = begin
+    field = coefficient_field === nothing ? (isempty(Ftab) ? QQBAR : parent(first(values(Ftab)))) : coefficient_field
+    Z = field(0); O = field(1)
     allowed(a, b, c, d, e, f) = Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)
     function FK(a, b, c, d, e, f)
         allowed(a, b, c, d, e, f) || return Z
@@ -194,7 +195,8 @@ function verify_fusion_extension(loaded; progress = nothing, threads=Threads.nth
     any(n > 1 for n in values(Nd)) &&
         return (:UNSUPPORTED, "scalar checker does not support fusion multiplicity N>1")
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
+    FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab;
+        coefficient_field=get(loaded, :coefficient_field, nothing))
     # The compact table omits convention-fixed unit-leg and forbidden entries.
     # If one is supplied redundantly, require exact agreement rather than
     # silently replacing it inside FK.
@@ -233,7 +235,7 @@ function verify_fusion_extension(loaded; progress = nothing, threads=Threads.nth
         es = [e for e in labels if Nc(a, b, e) && Nc(e, c, d)]
         fs = [f for f in labels if Nc(b, c, f) && Nc(a, f, d)]
         (isempty(es) || length(es) != length(fs)) && continue
-        Mx = matrix(QQBAR, [FK(a, b, c, d, e, f) for e in es, f in fs])
+        Mx = matrix(parent(O), [FK(a, b, c, d, e, f) for e in es, f in fs])
         iszero(det(Mx)) && return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
     end
     support = _scalar_fusion_support(labels, Nc)
@@ -274,7 +276,8 @@ function verify_braiding(
         loaded; progress = nothing, threads=Threads.nthreads(:default))
     labels, unit, Nd, Ftab, Rtab = loaded.data
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
+    FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab;
+        coefficient_field=get(loaded, :coefficient_field, nothing))
     for a in labels, b in labels, c in labels  # scientific-ref: EGNO_braided_implies_commutative_grothendieck_ring@tensor_categories_2015_remark_4_14_9
         get(Nd, (a, b, c), 0) == get(Nd, (b, a, c), 0) ||
             return (:DISPROVED,

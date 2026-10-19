@@ -1,6 +1,11 @@
 path,lifecycle
 .github/workflows/ci.yml,live-core
 docs/reports/evidence/rank12-extension-2026-10-16/audit.py,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/cup_audit.py,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/field_intake_consumer.py,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/field_intake_probe.jl,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/retained_value_probe.jl,claim-scoped
+docs/reports/evidence/umtc-campaign-2026-10-18/select_retained_values.py,claim-scoped
 harness/benchmarks/numerical/set-2/kagome_ring_input.py,claim-scoped
 harness/benchmarks/numerical/set-2/square_inputs.py,claim-scoped
 integrations/codex/inference_wait.py,live-core
@@ -18,6 +23,7 @@ integrations/dsh/packages/bundle/src/launch.ts,live-core
 integrations/dsh/packages/bundle/src/policy.ts,live-core
 integrations/dsh/packages/bundle/src/protocol.ts,live-core
 integrations/dsh/packages/bundle/src/research-files.ts,live-core
+integrations/dsh/packages/bundle/src/research-records.ts,live-core
 integrations/dsh/packages/bundle/src/run-startup.ts,live-core
 integrations/dsh/packages/bundle/src/run-surface.ts,live-core
 integrations/dsh/packages/bundle/src/session-images.ts,live-core
@@ -39,6 +45,7 @@ integrations/dsh/packages/bundle/tests/pin.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/policy.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/research-files.smoke.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/research-files.test.ts,claim-scoped
+integrations/dsh/packages/bundle/tests/research-records.test.ts,claim-scoped
 integrations/dsh/packages/bundle/tests/worker-lifetime.test.ts,claim-scoped
 integrations/dsh/remote_file_control_test.py,claim-scoped
 integrations/dsh/research_continuation_test.py,claim-scoped
@@ -165,10 +172,15 @@ prototype/autotqft/numerical/mps_memory.py,live-core
 prototype/autotqft/numerical/mps_memory_test.py,claim-scoped
 prototype/autotqft/numerical/mps_mes.py,live-core
 prototype/autotqft/numerical/mps_mes_test.py,claim-scoped
+prototype/autotqft/numerical/mps_moments.py,live-core
+prototype/autotqft/numerical/mps_moments_test.py,claim-scoped
 prototype/autotqft/numerical/mps_s_test.py,claim-scoped
+prototype/autotqft/numerical/observable_comparison_test.py,claim-scoped
 prototype/autotqft/numerical/physical_conditions_test.py,claim-scoped
 prototype/autotqft/numerical/precision.py,live-core
 prototype/autotqft/numerical/product_indices.py,live-core
+prototype/autotqft/numerical/records.py,live-core
+prototype/autotqft/numerical/records_test.py,claim-scoped
 prototype/autotqft/numerical/schmidt.py,live-core
 prototype/autotqft/numerical/slepc_solver.py,live-core
 prototype/autotqft/numerical/solving_test.py,claim-scoped

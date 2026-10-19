@@ -194,7 +194,8 @@ def _product_complete_specs(left, right, simple_pairs=None, *, braided=True):
                         key = "|".join((a, b, c) + (tuple(map(str, indices)) if matrix else ()))
                         r[key] = [lookup(left, "R", [p[0] for p in parts], li),
                                   lookup(right, "R", [p[1] for p in parts], ri)]
-        values = iter(PRODUCTS.multiply(list(f.values()) + list(r.values())))
+        values = iter(PRODUCTS.multiply(list(f.values()) + list(r.values()),
+            coefficient_fields=(left.get("coefficient_field"), right.get("coefficient_field"))))
         f = {key: next(values) for key in f}
         r = {key: next(values) for key in r}
         spec = {

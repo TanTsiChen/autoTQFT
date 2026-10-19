@@ -12,6 +12,53 @@ coherent combinations with ordinary coefficients. Energy differences, plots,
 fits and further analyses can be ordinary numerical scripts over saved results;
 their assumptions and uncertainty remain part of the analysis.
 
+## Translation analysis of retained columns
+
+First establish the physical translation symmetry, including boundary and charge
+conditions. `H.translations(axes, **selection)` checks ordinary translation of H
+and the selected support; magnetic or gauge-compensated translations need their
+actual physical action. A periodic geometry alone is insufficient.
+
+`vectors.permute(V, basis, order, indices=rows)` applies an explicit active
+factor permutation, including fermionic signs. Output factor j receives input
+factor `order[j]`; return values include the image's physical row indices. Use
+those indices in `vectors.project(V, images, basis, indices=rows,
+image_indices=image_rows)`. It returns the raw overlap, Gram matrices and direct
+distance of each image from span(V), without assigning symmetry labels. This
+tests closure of the selected frame, not whether each column is an eigenray.
+Interpret a projected matrix as a representation only in an orthonormal frame
+and with its closure error accounted for; a general V-dagger-T-V is not one.
+
+For a proposed integer k on a cycle of length L, compute the direct physical
+residual `norm(Tv - exp(2j*pi*k/L)*v) / norm(v)`, after aligning physical row
+coordinates. Do not replace the allowed phase by an expectation value's modulus
+or accept a rounded phase while this residual is large. For a closed degenerate
+frame, standard small-matrix linear algebra can resolve symmetry eigenrays;
+check every relevant generator on the resulting physical columns. Check H as
+well: rotating distinct-energy states or projecting an inaccurate state can
+produce symmetry eigenrays that are not the claimed energy eigenstates.
+
+When an ordinary translation space is already available, its existing momentum
+coordinates also project retained columns without a solve:
+
+```python
+action, coordinates = space.sector(k)
+# V must use exactly coordinates.indices in the same physical order.
+components = coordinates.expand(coordinates.compress(V))
+weights = np.sum(abs(components)**2, axis=0) / np.sum(abs(V)**2, axis=0)
+```
+
+The components are unnormalized. Do not normalize a zero or unresolved tiny
+component, and recheck the accuracy of any normalized ray used for science.
+Projection can amplify an inaccurate component. Reuse existing coordinates when
+appropriate; constructing a whole translation space is not required just to
+inspect a few retained rays. Finite-group projection with an independently
+checked physical action is another ordinary research calculation. Neither route
+certifies all energy levels, finds irreducible components absent from the input,
+or requires automatic window expansion. Preserve revised labels and their
+diagnostics in the report consumed downstream rather than continuing to cite
+superseded phase guesses.
+
 ## Entropy
 
 `vectors.entropy` returns a `states` list with both `entropy_nats` and

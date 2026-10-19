@@ -111,6 +111,53 @@ elif name=='qdel': (root/'cancelled').touch()
             env={'NUMBA_NUM_THREADS':'99'})
         self.assertEqual(json.loads(Path(job, 'output.log').read_text()), [3, 3])
 
+    def test_profile_reservation_preserves_command_demand_and_threads(self):
+        self.cluster.memory_reservation_bytes = 1024**3 + 1
+        job = self.submit(code='import os; print(os.environ["OMP_NUM_THREADS"])')
+        request = pbs.inspect(self.cluster, job)['request']
+        self.assertEqual(request['memory_bytes'], 1025)
+        self.assertEqual(request['memory_reservation_bytes'], 1024**3 + 1)
+        self.assertEqual(Path(job, 'output.log').read_text().strip(), '3')
+        self.assertIn('select=1:ncpus=3:mpiprocs=1:ompthreads=3:mem=1048577kb:host='+self.hostname,
+                      self.calls()[0])
+        # Allocation policy is not a scientific demand cap.
+        larger = pbs.submit(self.cluster, 'larger', [sys.executable, '-c', 'print("done")'],
+                            cwd=str(self.root), memory_bytes=2*1024**3, threads=1)
+        self.assertEqual(pbs.inspect(self.cluster, larger)['request']['memory_reservation_bytes'], 2*1024**3)
+
+    def test_original_reservation_survives_profile_changes_and_reconnection(self):
+        self.cluster.memory_reservation_bytes = 1024**3
+        job = self.submit()
+        original = Path(job, 'request.json').read_bytes()
+        self.assertEqual(self.submit(), job)
+        self.cluster.memory_reservation_bytes = 2*1024**3
+        with self.assertRaisesRegex(ValueError, 'new name'):
+            self.submit()
+        self.assertEqual(pbs.inspect(self.cluster, job)['request']['memory_reservation_bytes'], 1024**3)
+        self.assertEqual(Path(job, 'request.json').read_bytes(), original)
+        self.assertEqual(sum(call[0] == 'qsub' for call in self.calls()), 1)
+
+    def test_unchanged_allocation_reuses_original_without_rewriting_it(self):
+        job = self.submit()
+        original = Path(job, 'request.json').read_bytes()
+        self.cluster.memory_reservation_bytes = 1025
+        self.assertEqual(self.submit(), job)
+        self.assertEqual(Path(job, 'request.json').read_bytes(), original)
+        self.assertEqual(sum(call[0] == 'qsub' for call in self.calls()), 1)
+
+    def test_selected_profile_validates_reservation_without_observation(self):
+        cfg = self.root/'profiles.json'
+        selected = dict(work_root=str(self.root/'jobs'), compute_host=self.hostname,
+                        login_hosts=['login.example.invalid'])
+        for value in (0, -1, True, 1.5, '100'):
+            cfg.write_text(json.dumps({'clusters': {'selected': dict(selected, memory_reservation_bytes=value)}}))
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'positive integer'):
+                pbs.load(cfg, 'selected')
+        cfg.write_text(json.dumps({'clusters': {
+            'selected': dict(selected, memory_reservation_bytes=1024**3), 'unselected': {'invalid': True}}}))
+        self.assertEqual(pbs.load(cfg, 'selected').memory_reservation_bytes, 1024**3)
+        self.assertFalse((self.root/'calls.jsonl').exists())
+
     def test_login_host_is_not_an_execution_destination(self):
         with self.assertRaisesRegex(ValueError,'login host'):
             pbs.Cluster(work_root=str(self.root),compute_host='LOGIN.example.invalid',

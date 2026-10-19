@@ -24,8 +24,8 @@ this work.
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
 | Theory | Develop and qualify the high-rank/multiplicity category research framework: symmetry plus LLM category proposal, candidate-specific methods, exact completion/verification/identity and retained evidence; modularity and maintainability of that owned chain. Research reveals gaps and tests improvements, rather than imposing a parallel case-completion agenda. Bounded enumeration supports explicit finite claims and controls. | Complete typed category data, scoped operations and evidence through public boundaries. Scientific co-review or downstream use does not transfer lattice construction, target comparison, feedback or numerical implementation to theory. Experimental code is not trusted acceptance; complete data is not an implicit physical TQFT interpretation. |
-| Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. |
-| Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; minimal C job/resource tools and durable execution. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. |
+| Full-chain integration | Develop the lattice proposer's autonomous construction research, tools and consequential method evolution; organize F studies, comparison/feedback, public-input receiving and shared-consumer integration; maintain common cluster configuration and PBS submission/job controls. | Research loops preserve independent checking and original evidence. Checked physical inputs enter isolated numerical roles; development context is not an undeclared input. Common cluster execution does not classify scientific roles. |
+| Numerical methods | ED/DMRG solvers, convergence, spectral coverage, state and measurement semantics, numerical research judgment, complexity reduction and performance; scientific command drivers, requirement estimates, local command/resource tools and result collection. | Coherent numerical capabilities include affected direct consumers, applicability and validation. Full-chain independently reviews shared integration; category meaning requires theory co-review. Remote commands use the common PBS boundary. |
 
 These are development assignments. Full-chain owns the numerical agent's
 shared research consumer, allowed inputs, history, comparison and feedback
@@ -120,8 +120,9 @@ role, and deleting hypothesis text cannot make prior informed research blind.
 No central runtime agent is required. Qualified deterministic policies may make
 their declared adaptive choices without an LLM at each step.
 
-E/F/G coordination belongs to full-chain; C/D capability maintenance belongs
-to numerical methods. The temporary independent C compatibility review is
+E/F/G coordination belongs to full-chain; D, scientific execution consumers and
+the local C backend remain with numerical methods. The shared cluster/PBS
+boundary follows the common ownership below. The temporary C compatibility review is
 closed after its accepted handoff. It does not become a fourth permanent session,
 and its closure does not retire execution capability. Full-chain integrates
 the connection of C/D to research workflows, shared consumers and historical
@@ -254,6 +255,14 @@ records a fresh ED-to-feedback episode separately from retained-evidence review
 and the unexercised native-solver, MPS and remote-execution scopes.
 
 ### Shared host adapter changes
+
+All three sessions use the same
+[PBS submission owner](../prototype/autotqft/execution/PBS.md#project-wide-submission-boundary).
+Full-chain coordinates shared execution changes and concurrent-caller receiving;
+theory and numerical owners qualify their own commands, environments and host
+grants through that entry. Any session may implement the agreed shared change,
+with one editing owner. Do not build per-domain cluster managers, node locks or
+independent retry policies. Common execution does not merge scientific roles.
 
 Use the useful qualified DSH services through explicit domain bindings; current
 Worker, program and Session packaging is not a required successor interface.
@@ -488,11 +497,33 @@ removal follows from this handoff closure.
 
 ## Numerical execution and recovery
 
-Numerical methods maintains accepted-job lifetime, resource admission,
-inspection, controls, collection and supported recovery; full-chain integrates
-their research-workflow and historical-reading consumers. Use the existing
+Full-chain owns audit, implementation and maintenance of the common cluster
+configuration, PBS submission/job controls and execution-policy plumbing.
+Theory and numerical owners specify their scientific execution policies and
+qualify their callers; numerical methods also owns its scientific drivers,
+runtime and result collection. This does not create separate remote-execution
+implementations for each side. Use the existing
 [numerical execution contract](design/numerical-input.md#numerical-execution-and-scheduling)
 and scoped backend qualification rather than starting another scheduler.
+
+Maintenance ownership does not make cluster execution numerical-specific.
+Theory, numerical and full-chain callers use the one shared
+[PBS command boundary](../prototype/autotqft/execution/PBS.md) for submission,
+observations and job controls. Each side selects its execution policy as ordinary
+resource/placement requirements; do not embed that policy in scientific kernels,
+add a per-side submitter or make C dispatch on scientific roles. Native PBS owns
+queueing and allocation. Site pool names, topology and optional occupancy
+commands remain one shared, operator-owned private configuration authority,
+not independent copies per session or worktree. Changes to common placement, resource
+accounting or observation behavior must be received through the affected direct
+and agent-host consumers; a theoretical caller fix alone is not shared closeout.
+The current shared pool-placement work is tracked in
+[#346](https://github.com/TanTsiChen/autoTQFT/issues/346), separately from
+[#246](https://github.com/TanTsiChen/autoTQFT/issues/246)'s site qualification.
+This boundary correction does not itself implement native pool placement or
+change existing private host grants.
+The theory sender's [receiving packet](reports/shared-cluster-policy-handoff-2026-10-17.md)
+records current changes, private-reference access, remaining work and acceptance.
 
 Recovery ownership is not a promise of new recovery behavior. State and test
 the supported failure model and reusable unit. Reconnection and collection of

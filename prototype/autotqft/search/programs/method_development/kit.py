@@ -28,7 +28,9 @@ def exact_algebraic():
     decode(literal) preserves its canonical root embedding; serialize(value,
     field=K) encodes a SymPy expression or an element of the supplied exact
     domain. Field(generators) builds a common number field; its .K is the
-    domain. These are mathematical tools, not category or identity verdicts.
+    domain. LiteralDecoder(generator) reads selected shared-field power
+    coordinates without expanding a complete category or historical chart. The
+    tools supply mathematics, not category or identity verdicts.
     No current checkout is consulted, including when reusing an older method.
     """
     return _math_module("autotqft_exact_algebraic", _EXACT_ALGEBRAIC_SOURCE)
@@ -156,7 +158,8 @@ def coordinate_universe(labels, unit, fusion, *, indexing="scalar@v1", braided=T
     return {"F": sorted(f_keys), "R": sorted(r_keys)}
 
 
-def presentation(labels, unit, fusion, F, R=None, ring="generated", cat="generated", *, indexing="scalar@v1"):
+def presentation(labels, unit, fusion, F, R=None, ring="generated", cat="generated", *,
+                 indexing="scalar@v1", coefficient_field=None):
     """Assemble supplied scalar/matrix data; R=None selects N/F only.
 
     Preserve all supplied entries, including explicit zero and unit entries.
@@ -166,7 +169,10 @@ def presentation(labels, unit, fusion, F, R=None, ring="generated", cat="generat
     """
     labels = [str(label) for label in labels]
     rows = [[str(a), str(b), str(c), n] for a, b, c, n in fusion]
-    return {"schema": "spec@v3", "indexing": indexing, "ring": str(ring), "cat": str(cat),
+    result = {"schema": "spec@v3", "indexing": indexing, "ring": str(ring), "cat": str(cat),
             "labels": labels, "unit": unit, "N": rows,
             "F": dict(F), "R": {} if R is None else dict(R),
             "unrecognised": [], "multiplicity_free": all(type(row[3]) is int and 0 <= row[3] <= 1 for row in rows)}
+    if coefficient_field is not None:
+        result["coefficient_field"] = coefficient_field
+    return result

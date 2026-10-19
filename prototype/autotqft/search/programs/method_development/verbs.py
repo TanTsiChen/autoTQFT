@@ -116,6 +116,7 @@ STATEMENT_SCHEMA = {
 }
 
 CONVENTIONS = {
+    "common_field_input": "A complete spec may declare coefficient_field as one canonical nonrational root literal. Values may then use {coordinates:[[p0,q0],[p1,q1],...]} for ascending rational powers of that generator, with one through its degree many coefficients; trailing zeros are allowed. Rational pairs stay reduced with positive denominator. This is exact category data, not the auxiliary coefficient_coordinates arithmetic witness. Preserve this field context when reusing selected coefficients; different root embeddings are different values. Python presentation(..., coefficient_field=generator) preserves it; exact_algebraic().LiteralDecoder(generator) reads selected values. Julia SpecIO.matrix_spec(...; coefficient_field=(K, exact_generator)) emits native field matrices without per-entry minimal polynomials. Full coordinate accounting, all applicable equations and independent verification remain required. No conjugation closure, unitary structure or novelty is inferred.",
     "reynolds_basis": "The existing tensor_basis() module exposes reynolds_basis(target, source, inverses, dimension, projections=..., inner=None, seeds=None, inverse_actions=None). target/source are ordered square DomainMatrix action lists over one exact field; returned T has shape (target dimension, source dimension) and must satisfy target[g]*T == T*source[g]. Establish the complete positive Hom dimension separately, for example by an exact character trace; it is not a search cap. inverses[g] indexes the inverse group element. For projective actions, supply actual inverse target matrices in inverse_actions; ordinary inverse-element lookup need not invert those matrices. seeds optionally lists all permitted (row,column) matrix units, including the required grading condition. projections selects target-covector versus source-vector evaluation: the helper checks cyclicity and otherwise uses full matrices. inner is an optional exact Hermitian product, linear in its first argument, for normalization; the default fixes the first nonzero entry. Callers check action laws, full reconstructed intertwining, grading and complete tensor decomposition. These are candidate maps, not independent proof or category acceptance. Original method reuse retains the recorded helper; adapt explicitly to use newly exposed mathematics.",
     "native_near_group_construction": "Julia methods may reuse complete finite-abelian G+|G| construction mathematics. Include SpecIO.jl, CoefficientFields.jl, CyclicNearGroupCuntzCategory.jl and NearGroupSource.jl in that order. NearGroupSource.construct_category(source; progress=callback) checks every exact source equation using relative-field arithmetic and constructs every N/F coordinate; it is not a category verdict. Source is a JSON object with group_orders, the full pairing matrix, a, b and c; source_data(invariants) encodes these from native exact values. Nonmathematical annotations are inert. Optional proposed_coefficient_home is loaded by CoefficientFields.coefficient_home_from_coordinates(document; decode_scalar=SpecIO.rebuild_exact); all actual images are checked. coefficient_arithmetic=:qqbar selects the alternative exact arithmetic without supplied coordinates. Use SpecIO.matrix_spec(category.labels, category.unit, category.fusion, category.F; ring=category.ring, cat=category.category) and return {spec, near_group_source=source}, then validate normally. Optional coefficient_coordinates accelerate fresh verification, not certify it. No artifact ID, R, identity or novelty is required or inferred. Helpers run in the same confinement; original methods retain their actual recorded helpers.",
     "exact_algebraic": "Python methods may call autotqft_method_kit.exact_algebraic() for the version's frozen shared SymPy exact mathematics, without repository access. decode(literal) returns the exact selected embedding; serialize(expression) returns a canonical exact literal, and serialize(element, field=K) preserves coordinates in a SymPy exact domain. Field(generators) constructs a common number field; use f(expression) for its elements and f.K as K. This supports tensor_basis.recouple(..., field=K, encode=lambda value: algebra.serialize(value, field=K)) and exact matrix-witness calculations without writing a root codec. Preserve complete zeros, root embeddings and coordinates; no decimal approximation selects roots. Invalid literals and unavailable exact algebra are errors, never category verdicts. Load once per method invocation; cache repeated literal calculations within the finite research workload if useful. Reuse keeps recorded helper source. These shared tools generate data, not independent verification evidence; ordinary full verification or exact comparison remains required.",
@@ -158,10 +159,8 @@ def _refuse(cls, reason):
 
 def _write_json(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".metadata-", dir=path.parent) as temporary:
-        staged = Path(temporary) / path.name
-        staged.write_text(json.dumps(document, sort_keys=True, indent=1) + "\n", encoding="utf-8")
-        staged.replace(path)
+    EVIDENCE_FILES.replace_bytes(path,
+        (json.dumps(document, sort_keys=True, indent=1) + "\n").encode("utf-8"))
 
 
 def _read_json(path):
@@ -743,7 +742,18 @@ def _literal_bounds(spec, splitting_basis=None, coefficient_coordinates=None, ne
                 return "%s: polynomial literal outside degree %d or %d-bit intake bounds" % (where, max_literal_degree, max_literal_bits)
             if not _bounded_int(literal.get("root_index", 0), max_literal_bits):
                 return "%s: root index is not a bounded integer" % where
+        if "coordinates" in literal:
+            terms = literal["coordinates"]
+            if type(terms) is not list or len(terms) > max_literal_degree:
+                return "%s: power coordinates exceed degree %d" % (where, max_literal_degree)
+            for pair in terms:
+                problem = literal_problem({"rat": pair}, where)
+                if problem is not None:
+                    return problem
         return None
+    problem = literal_problem(spec.get("coefficient_field"), "coefficient_field")
+    if problem is not None:
+        return problem
     for table in ("F", "R"):
         entries = spec.get(table)
         if not isinstance(entries, dict):
@@ -1000,6 +1010,7 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
         record.update(classification="invalid_output",
                       reason="presentation carries a local filesystem path; nothing personal enters a candidate or the run root")
         return
+    retained_report = None
     try:
         if statement["output_profile"] == REPORT_PROFILE:
             try:
@@ -1007,7 +1018,8 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
             except ValueError:
                 record.update(classification="invalid_output", reason="a research report must contain finite JSON numbers")
                 return
-            (experiment_dir / "report.json").write_bytes(files["output-spec.json"])
+            EVIDENCE_FILES.replace_bytes(experiment_dir / "report.json", files["output-spec.json"])
+            retained_report = experiment_dir / "report.json"
             finding = {key: record[key] for key in (
                 "name", "version", "language", "reference", "input", "input_files", "path",
                 "reuse_of") if key in record}
@@ -1062,8 +1074,12 @@ def _ingest(worker, record, files, statement, provenance, ruleset, experiment_di
         # data live in the candidate or report; failed bytes are diagnostics,
         # never a category or a reusable report. Do not rewrite those bytes.
         if record.get("classification") not in {"candidate_written", "research_report"}:
-            (experiment_dir / "spec.json").write_bytes(files["output-spec.json"])
-            (experiment_dir / "report.json").unlink(missing_ok=True)
+            if retained_report is not None:
+                # Metadata publication failed after the original report was
+                # written. Reclassify that one file, not another full copy.
+                retained_report.replace(experiment_dir / "spec.json")
+            else:
+                EVIDENCE_FILES.replace_bytes(experiment_dir / "spec.json", files["output-spec.json"])
 
 
 def _execute(worker, *, name, version, provenance, statement, program_raw, directory, inputs, seconds,

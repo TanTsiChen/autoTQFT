@@ -70,15 +70,6 @@ def _modular_data(labels, unit, duals, dimensions, total, s, twists, xi, charge,
     }
 
 
-def _fourth_root(value):
-    """Decode only exact canonical fourth roots; do not round other roots."""
-    for root in (1, I, -1, -I):
-        encoded = {"rat": [root, 1]} if root in (1, -1) else _number(root)
-        if value == encoded:
-            return root
-    return None
-
-
 def pointed_v4_genus_dimension(genus):
     """Closed oriented vacuum-surface prediction for this modular profile.
 
@@ -159,17 +150,17 @@ def _derive_pointed(spec, profile, progress):
             return unavailable("Every simple must have a unique fusion inverse.")
         duals[a] = inverses[0]
     strict = profile == PROFILE
-    if strict and any(value != {"rat": [1, 1]} for value in spec["F"].values()):
+    f_expr, r_expr, phase_orders = _decode_coordinates(spec, observe)
+    if strict and any(value != 1 for value in f_expr.values()):
         return unavailable("The current interpretation requires the supplied strict F=1 gauge.")
-    if not general and not strict and any(_fourth_root(value) is None for value in spec["F"].values()):
+    if not general and not strict and any(value not in (1,I,-1,-I) for value in f_expr.values()):
         return unavailable("This profile requires exact fourth-root F phases in the supplied gauge.")
     for a, b in product(labels, repeat=2):
-        raw = {"rat": [1, 1]} if unit in (a, b) else spec["R"][f"{a}|{b}|{fusion[a, b]}"]
-        if strict and raw not in ({"rat": [1, 1]}, {"rat": [-1, 1]}):
+        raw = 1 if unit in (a, b) else r_expr[a,b,fusion[a,b]]
+        if strict and raw not in (1, -1):
             return unavailable("The current interpretation requires real sign braiding.")
-        if not general and _fourth_root(raw) is None:
+        if not general and raw not in (1,I,-1,-I):
             return unavailable("This profile requires exact fourth-root R phases in the supplied gauge.")
-    f_expr, r_expr, phase_orders = _decode_coordinates(spec, observe)
     total_expr = sp.sqrt(rank)
     dimensions = [total_expr] + ([sp.sqrt(sp.Rational(rank, 2))] if fermionic else [])
     field = _number_field(list(f_expr.values())+list(r_expr.values())+dimensions, phase_orders, observe)
@@ -283,7 +274,7 @@ def _derive_pointed(spec, profile, progress):
                        "unit_modulus_F_coordinates": len(spec["F"]),
                        "unit_modulus_R_coordinates": len(spec["R"]),
                        "nontrivial_associator_in_supplied_gauge": any(
-                           value != {"rat": [1, 1]} for value in spec["F"].values()),
+                           value != 1 for value in f_expr.values()),
                        "coherence": "Required from category verification; not reverified by this consumer."}),
                    **({"ribbon_dual_equations": rank, "S_squared_is_charge_conjugation": True,
                        "Verlinde_coefficients": rank**3,
@@ -419,8 +410,11 @@ def _decode_coordinates(spec, observe):
     """Decode each distinct scalar once, retaining its selected embedding."""
     observe('decode_scalars', state='started', coordinates=len(spec['F'])+len(spec['R']))
     phase_orders, literals = set(), {}
+    contextual = exact_algebraic.LiteralDecoder(spec.get("coefficient_field"))
 
     def value(raw):
+        if "coordinates" in raw:
+            return contextual(raw)
         token = tuple(raw['rat']) if 'rat' in raw else (tuple(raw['coeffs']), raw['root_index'])
         if token not in literals:
             if 'rat' in raw:

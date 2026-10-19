@@ -4,12 +4,15 @@ import { defineTool, type ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-session'
 import { spawn } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { inferenceFailure } from './inference-failure.js'
+import { writeRecord } from './research-records.js'
 
 export const name = 'autotqft-research-files'
 export const inject = ['tools', 'systemPrompt', 'sessions']
+
+export class RemoteControlUnavailable extends Error {}
 
 // Host authentication is never inherited by generated research code or C.
 export function runtimeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -39,7 +42,10 @@ export async function callFiles(operation: string, args: unknown): Promise<unkno
     child.on('error', reject)
     child.on('close', code => {
       try {
-        const answer = JSON.parse(stdout) as { result?: unknown; error?: string }
+        const answer = JSON.parse(stdout) as { result?: unknown; error?: string; remote_control_unavailable?: boolean }
+        if (answer.remote_control_unavailable === true) {
+          reject(new RemoteControlUnavailable(answer.error)); return
+        }
         if (code !== 0 || answer.error !== undefined) reject(new Error(answer.error ?? stderr))
         else resolve(answer.result)
       } catch (error) { reject(new Error(`File operation failed: ${stderr || String(error)}`)) }
@@ -59,7 +65,7 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
   } },
   { operation: 'run', description: 'Submit a ready Python script through the independent command runner. Submission order does not establish dependencies: inspect prerequisite jobs and their required outputs before submitting dependent work. Work outlives inference and network interruptions. Name identifies one submission; repeating it observes the same job. Estimate the whole command peak (sequential phases do not add), with runtime allowance. Requirements are occupancy estimates, not a scientific rejection or memory kill threshold. Waiting jobs can be revisited.', parameters: {
     name: string('Unique single job name.'), script: string('Existing Python script in the research workspace.'),
-    memory_bytes: { type: 'integer', required: true, description: 'Estimated whole-command peak memory including runtime and outputs.' },
+    memory_bytes: { type: 'integer', required: true, description: 'Estimated whole-command peak memory including runtime and outputs. A PBS profile may reserve more for isolation; returned reservation is separate from these requirements and actual use.' },
     threads: { type: 'integer', required: true, description: 'Requested CPU occupation and per-library thread setting before imports; aggregate enforcement is site-dependent.' },
     destination: { type: 'string', description: 'Optional authorized PBS destination from research_site; omission uses the configured default. Check queue eligibility, actual occupancy and input availability before changing hosts.' },
   } },
@@ -70,7 +76,7 @@ const tools: Array<{ operation: string; description: string; parameters: Paramet
     name: { type: 'string', description: 'Original job name. Omit to list this workspace\'s jobs, including after interruption.' }, stop: { type: 'boolean', description: 'Request termination of this job; default false.' },
     destination: { type: 'string', description: 'Optional authorized destination for this original unstarted queued PBS job. Inspect site eligibility, actual occupancy and input availability first. Changes placement through native qalter; keeps the same job and command. Do not stop or resubmit it. After a lost reply, inspect this same name.' },
   } },
-  { operation: 'pause', description: 'Return control for later research review, including waiting for resources before any submission or a remote-access outage. Save useful notes when access permits; the reason itself preserves the next action. This handoff is local to the calling host, which schedules another review even if command output is unchanged. It does not deliver a scientific assessment or stop any job.', parameters: {
+  { operation: 'pause', description: 'Return control for later scientific review, including observing running work or waiting for resources before submission. Save the current observation and next research decision. Remote-access recovery is handled automatically by the runtime, without an agent-selected delay. This handoff schedules another research review even if command output is unchanged. It does not deliver a scientific assessment or stop any job.', parameters: {
     reason: string('Concise handoff: latest observation, original jobs/files, next decision and why this review interval fits the observed stage.'),
     review_after_seconds: { type: 'number', description: 'Positive attention interval in seconds, chosen from observed progress and the next decision or possible intervention. The host interval is a fallback when timing is unknown, not a fixed cadence or computation timeout.' },
   } },
@@ -89,7 +95,7 @@ export function apply(ctx: Context): void {
     // shutdown or cancelling any C command.
     const observe = () => {
       interrupted = true
-      writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), '{"kind":"interrupted"}\n')
+      writeRecord(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), '{"kind":"interrupted"}\n')
     }
     process.on('SIGINT', observe)
     process.on('SIGTERM', observe)
@@ -103,7 +109,7 @@ export function apply(ctx: Context): void {
     const reason = event.data.reason
     const failure = reason.kind === 'error' ? reason.error : null
     const terminal = { kind: reason.kind, ...failure === null ? {} : inferenceFailure(failure) }
-    writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), JSON.stringify(terminal)+'\n')
+    writeRecord(join(process.env.AUTOTQFT_RUN_ROOT!, 'turn.json'), JSON.stringify(terminal)+'\n')
   })
   // The pinned native runner flushes the session before disposing the host.
   // Its shutdown controller can leave provider keepalives alive after disposal.
@@ -126,16 +132,35 @@ export function apply(ctx: Context): void {
   ctx.systemPrompt.section({ name: 'autotqft:selected-files', order: 4900,
     text: `Research workspace: ${scientificFiles.workspace}\nSelected read-only originals and API documentation:\n${scientificFiles.read_paths.join('\n')}\nExecution destination: ${destination}. Use research_* tools. Python runs without network or credentials and can read only selected files and its configured runtime. Scientific results remain ordinary files, independent of host sessions and execution records. The task supplies the scientific question and role; these tools impose no research method or phase verdict. Unavailable control observations do not mean failed computation. Inspect original jobs after re-entry; do not duplicate an uncertain submission.` })
   let returned = false
+  let accessFailed = false
   for (const tool of tools) ctx.tools.register(defineTool({
     name: `research_${tool.operation}`, description: tool.description, parameters: tool.parameters,
     output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
     async execute(args, exec) {
-      const value = await callFiles(tool.operation, args)
+      if (returned) throw new Error('This invocation has already returned control.')
+      let value: unknown
+      try { value = await callFiles(tool.operation, args) }
+      catch (error) {
+        if (!(error instanceof RemoteControlUnavailable)) throw error
+        // Do not ask the model to repeatedly diagnose an unavailable file
+        // owner. No operation is replayed, especially a possibly accepted run.
+        // Its original arguments remain in the native conversation.
+        const failure = { operation: tool.operation, error: error.message, observed_at: Date.now() / 1000 }
+        if (!accessFailed) {
+          writeRecord(join(process.env.AUTOTQFT_RUN_ROOT!, 'access-failure.json'), JSON.stringify(failure) + '\n', true)
+          accessFailed = true
+        }
+        returned = true
+        exec.concludeTurn()
+        return JSON.stringify({ status: 'remote_access_unavailable', operation: tool.operation,
+          message: 'The runtime will probe access without inference and resume this conversation. '
+            + 'The operation may have completed: inspect original jobs/files before retrying. Do not use research_pause for access recovery.' })
+      }
       if (tool.operation === 'finish' || tool.operation === 'pause') {
         if (returned) throw new Error('This invocation has already returned control.')
-        returned = true
         const file = tool.operation === 'finish' ? 'delivered.json' : 'pending.json'
-        writeFileSync(join(process.env.AUTOTQFT_RUN_ROOT!, file), JSON.stringify(value, null, 2)+'\n', { flag: 'wx' })
+        writeRecord(join(process.env.AUTOTQFT_RUN_ROOT!, file), JSON.stringify(value, null, 2)+'\n', true)
+        returned = true
         exec.concludeTurn()
       }
       return JSON.stringify(value)

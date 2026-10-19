@@ -1437,6 +1437,22 @@ os._exit(19)
                 self.assertEqual(result['status'], 'research_pending', result)
                 self.assertIsNone(received[-1])
 
+    def test_initial_candidate_handoff_keeps_question_without_launching_a_study(self):
+        question = {'question': 'Retain the selected question while the caller obtains category input.',
+                    'resources': {}, 'target_answers': 'not_supplied'}
+        self.author.dispatch('lattice-proposal.decide', {
+            'action': 'study', 'candidate': candidate_ref(self.author, 'r0001'),
+            'reason': 'Explicit study intent; no physical result.', 'numerical_research': question,
+            'sources': ['inputs/brief.md', *self.author.dispatch('lattice-proposal.describe', {})[
+                'decision_guidance']['required_sources']]})
+        self.author.checkpoint()
+        result = research_loop.run_lattice_research(self.root/'initial-handoff',
+            candidate={'proposal_run': str(self.author.run_root), 'revision': 'r0001'},
+            launch=lambda *_: self.fail('No study is authorized by this partial handoff.'))
+        self.assertEqual(result['status'], 'candidate_response')
+        self.assertEqual(result['numerical_research']['question'], question['question'])
+        self.assertEqual(result['numerical_research_subject'], study_handoff.numerical_subject(self.candidate['record']))
+
     def test_caller_continuation_refuses_pending_work_and_changed_target(self):
         root = self.root/'routing'
         (root/'research').mkdir(parents=True)

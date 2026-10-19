@@ -410,11 +410,14 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
     root.mkdir(parents=True, exist_ok=False)
     completed, check_completed, pending, decision = 0, 0, [], None
     studies = []
-    initial_question = None
     if question is None and run is None and selected is not None and 'candidate_reference' not in selected:
         initial_choice = study_handoff.read_lattice_decision(selected['proposal_run'])
         if initial_choice and initial_choice.get('action') == 'study' and initial_choice.get('revision') == selected['revision']:
-            initial_question = study_handoff.numerical_research(None, response=initial_choice)
+            question = study_handoff.numerical_research(None, response=initial_choice)
+            if question is not None:
+                record = json.loads(material_store.read(Path(selected['proposal_run']) / 'lattice',
+                    'revisions/' + selected['revision'] + '/record.json', initial_choice.get('candidate')))
+                question_subject = study_handoff.numerical_subject(record)
 
     def store(name, value):
         with (root / name).open('x', encoding='utf-8') as stream:
@@ -634,9 +637,6 @@ def run_lattice_research(output, *, launch, research_run=None, candidate=None,
                     proposal['origin']['record_binding']['sha256']):
                 raise ValueError('The selected candidate differs from its committed decision.')
             physical_subject = study_handoff.numerical_subject(proposal['record'])
-            if initial_question is not None:
-                question, question_subject = initial_question, physical_subject
-                initial_question = None
             if physical_subject != question_subject:
                 question = None
             question_subject = physical_subject

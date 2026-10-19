@@ -464,7 +464,10 @@ execution owner. A configured root may be a directory symlink; the execution
 owner follows it and requires a directory. A broken link or non-directory root
 is an observation failure, not an empty inventory.
 A shared path does not imply immediate visibility through the
-file host's filesystem client. The host checks workspace authorization before
+file host's filesystem client. Named inspection, reuse, stop and adjustment use
+the configured owner-side root without substituting its host-local canonical
+path. Local canonicalization still checks workspace/grant separation.
+The host checks workspace authorization before
 native inspection, output observation or mutation; local existence/glob checks
 cannot establish that an original PBS command is absent. An unreadable request
 whose workspace cannot be established makes the listing incomplete without
@@ -472,6 +475,14 @@ exposing another workspace's execution. Missing/unavailable inventory is not a
 complete zero-cost observation; a root that has not yet been created can still
 be created by the first explicit submission. Repeating the unchanged name
 continues to inspect that original command.
+The executor validates consumed request, receipt and native-record fields per
+original. A malformed record leaves that job unavailable, retaining healthy
+jobs and their known costs; an attributable malformed request still contributes
+to the incomplete denominator. Unattributable requests instead make inventory
+incomplete without exposing their contents. Status/cost observation can omit
+log reads with `include_output=False` on `pbs.inspect` or `pbs.inspect_many`.
+The file host's `usage()` takes that path for every authorized original;
+ordinary `job()` observation retains bounded output.
 A lost control response returns `observation_unavailable`; a submitted
 directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost

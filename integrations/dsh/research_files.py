@@ -34,6 +34,8 @@ class Files:
         if self.pbs is not None and 'pool' in config:
             raise ValueError('Select either a local pool or an explicit PBS profile.')
         self.pool = Path(config['pool'] if self.pbs is None else self.pbs['work_root']).resolve()
+        # This local canonical path checks grant separation. PBS job identities
+        # use the configured owner-side root, including its unresolved aliases.
         # All destinations share this file owner, runtime and PBS control site.
         # Host selection is an explicit research action within operator grants.
         destinations = config.get('pbs_destinations', {})
@@ -277,7 +279,7 @@ class Files:
             raise ValueError('Select a destination returned by site(); other hosts are not authorized.')
         return pbs.Cluster(**dict(self.pbs, compute_host=self.pbs_hosts[key]))
 
-    def pbs_job(self, name, *, stop=False, destination=None):
+    def pbs_job(self, name, *, stop=False, destination=None, include_output=True):
         """Use C's original job directory, not a second host job registry.
 
         The execution owner reads inventory, original requests and observations.
@@ -302,7 +304,7 @@ class Files:
                             directories.append(original['directory'])
                     except (OSError, ValueError):
                         incomplete = True
-                facts = pbs.inspect_many(cluster, directories)
+                facts = pbs.inspect_many(cluster, directories, include_output=include_output)
             except (OSError, subprocess.SubprocessError, ValueError) as error:
                 return dict(control_unavailable(None, 'inventory', error), jobs=[])
             result = {'jobs': [self.pbs_job_view(fact) for fact in facts]}
@@ -314,7 +316,7 @@ class Files:
             return result
         if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
             raise ValueError('Use the original single job name.')
-        job = self.pool / name
+        job = PurePosixPath(cluster.work_root) / name
         operation = 'inspect'
         try:
             original = pbs.requests(cluster, [str(job)])[0]
@@ -331,7 +333,7 @@ class Files:
                 facts = pbs.retarget(cluster, str(job))
             else:
                 operation = 'inspect'
-                facts = pbs.inspect(cluster, str(job))
+                facts = pbs.inspect(cluster, str(job), include_output=include_output)
         except (OSError, subprocess.SubprocessError) as error:
             return control_unavailable(name, operation, error)
         return self.pbs_job_view(facts)
@@ -339,9 +341,9 @@ class Files:
     def pbs_job_view(self, facts):
         """Expose the authorized original and execution facts without reinterpreting them."""
         job = Path(facts['directory'])
-        if 'request' not in facts:
-            # Without an attributable request, expose only failure of the
-            # supplied name. No command, output or mutation is authorized.
+        if 'request' not in facts or facts.get('control_operation') == 'read_records':
+            # Unreadable or malformed records have no command to project.
+            # Expose the failure and cost without dereferencing invalid fields.
             return {'name': job.name, **{key: facts[key] for key in
                     ('status', 'control_operation', 'control_error', 'cost') if key in facts}}
         request = facts['request']
@@ -381,13 +383,14 @@ class Files:
         try:
             if self.pbs is None:
                 self.pool.resolve(strict=True)
-            inventory = self.job()
+            inventory = self.job() if self.pbs is None else self.pbs_job(None, include_output=False)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             return {'status': 'unavailable', 'error_type': type(error).__name__,
                     'message': 'Computation use could not be observed; do not treat it as zero.'}
         if inventory.get('status') == 'observation_unavailable':
             return {**inventory, 'status': 'unavailable'}
-        result = dict(usage(inventory['jobs']), workspace=str(self.workspace), execution_root=str(self.pool))
+        result = dict(usage(inventory['jobs']), workspace=str(self.workspace),
+                      execution_root=str(self.pool) if self.pbs is None else self.pbs['work_root'])
         if inventory.get('inventory_complete') is False:
             result.update(status='partial', inventory_complete=False, message=inventory['message'])
         return result

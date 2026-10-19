@@ -95,7 +95,11 @@ authorized workspace jobs and exposes this result; it does not reinterpret
 native states, timing precedence or CPU coverage. Repeated observations replace
 the same evidence, rather than accumulating another charge ledger. Direct PBS
 callers can use `pbs.inspect_many(cluster, directories)` for a complete batched
-observation without serial per-job control requests.
+observation without serial per-job control requests. Both PBS inspection calls
+accept `include_output=False` to omit log reads while preserving status, cost
+and the supplied denominator. The file host's `usage()` uses this path; job
+inspection still supplies bounded output. Malformed records are isolated per
+original, including valid JSON with unusable field shapes.
 
 Costs inform checkpoint decisions alongside scientific evidence. Research owns
 whether a further computation can resolve an important uncertainty and whether

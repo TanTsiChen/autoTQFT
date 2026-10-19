@@ -141,6 +141,46 @@ elif name=='pbsnodes':
 
 class PBSFilesTest(unittest.TestCase):
     @contextmanager
+    def stale_root_resolution(self):
+        selected = Path(self.config['pbs']['work_root'])
+        stale = self.root/'stale-pool'; stale.mkdir(exist_ok=True)
+        resolve = Path.resolve
+        def outdated(path, *args, **kwargs):
+            return stale if path == selected else resolve(path, *args, **kwargs)
+        with patch.object(Path, 'resolve', outdated):
+            yield
+
+    def test_named_operations_use_owner_root_despite_stale_host_resolution(self):
+        self.retained_rows([dict(name='original', status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:07'})])
+        alias = self.root/'linked-pool'; alias.symlink_to(self.files.pool, target_is_directory=True)
+        self.config['pbs']['work_root'] = str(alias)
+        with self.stale_root_resolution():
+            files = Files(self.config)
+            named = files.job('original')
+            self.assertEqual(named['status'], 'completed')
+            self.assertEqual(files.job()['jobs'], [named])
+            self.assertEqual(files.usage()['known_cpu_slot_seconds'], 14)
+            self.assertEqual(files.usage()['execution_root'], str(alias))
+            with patch.object(pbs, 'stop') as stop:
+                files.job('original', stop=True)
+                self.assertEqual(stop.call_args.args[1], str(alias/'original'))
+            with patch.object(pbs, 'retarget', wraps=pbs.inspect) as adjust:
+                files.job('original', destination='default')
+                self.assertEqual(adjust.call_args.args[1], str(alias/'original'))
+            other = self.root/'other'; other.mkdir()
+            foreign = Files(dict(self.config, workspace=str(other)))
+            for options in ({}, {'stop': True}, {'destination': 'default'}):
+                with self.assertRaisesRegex(ValueError, 'another research workspace'):
+                    foreign.job('original', **options)
+            self.assertEqual(foreign.job()['jobs'], [])
+
+    def test_configured_pool_alias_still_checks_workspace_separation(self):
+        alias = self.root/'workspace-alias'; alias.symlink_to(self.workspace, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'separate'):
+            Files(dict(self.config, pbs=dict(self.config['pbs'], work_root=str(alias))))
+
+    @contextmanager
     def stale_local_pool(self):
         """Only the file host's view is stale; owner-side shell reads remain real."""
         exists, glob, opened = Path.exists, Path.glob, Path.open
@@ -434,6 +474,82 @@ class PBSFilesTest(unittest.TestCase):
         self.assertEqual(costs['known_cpu_slot_seconds'], 6)
         self.assertEqual(costs['incomplete_jobs'], ['bad'])
 
+    def test_record_shapes_are_isolated_across_direct_and_hosted_observations(self):
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:03'}) for name in ('good', 'bad')])
+        bad = self.files.pool/'bad'
+        request = json.loads((bad/'request.json').read_text())
+        cases = [('exit.json', {'job_id': '43.server.example.invalid'}),
+                 ('exit.json', {'job_id': '43.server.example.invalid', 'exit_code': '0'}),
+                 ('execution.json', []), ('execution.json', {'hostname': []}),
+                 ('stop.json', []),
+                 ('request.json', {k: v for k, v in request.items() if k != 'command'}),
+                 ('request.json', dict(request, command=[])),
+                 ('request.json', dict(request, threads=[])),
+                 ('request.json', dict(request, threads=10**400)),
+                 ('request.json', dict(request, compute_host=None))]
+        for filename, value in cases:
+            with self.subTest(filename=filename, value=value):
+                path = bad/filename
+                saved = path.read_bytes() if path.exists() else None
+                path.write_text(json.dumps(value))
+                originals = {str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}
+                try:
+                    direct = pbs.inspect_many(self.files.pbs_cluster(),
+                        [str(self.files.pool/name) for name in ('good', 'bad')])
+                    named = self.files.job('bad')
+                    hosted = {row['name']: row for row in self.files.job()['jobs']}
+                    costs = self.files.usage()
+                    self.assertEqual(direct[0]['status'], 'completed')
+                    for row in (direct[1], named, hosted['bad']):
+                        self.assertEqual(row['status'], 'observation_unavailable')
+                        self.assertEqual(row['cost'], direct[1]['cost'])
+                    self.assertEqual(hosted['good']['cost'], direct[0]['cost'])
+                    self.assertEqual(len(costs['jobs']), 2)
+                    self.assertEqual(costs['status'], 'partial')
+                    self.assertEqual(costs['known_cpu_slot_seconds'], 6)
+                    self.assertEqual(costs['incomplete_jobs'], ['bad'])
+                    self.assertEqual({str(p): p.read_bytes() for p in self.files.pool.glob('*/*')}, originals)
+                finally:
+                    path.write_bytes(saved) if saved is not None else path.unlink()
+
+    def test_unattributable_request_is_partial_without_exposing_its_records(self):
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:03'}) for name in ('good', 'bad')])
+        for cwd in (None, [], 'relative'):
+            with self.subTest(cwd=cwd):
+                (self.files.pool/'bad/request.json').write_text(json.dumps({'cwd': cwd}))
+                named = self.files.job('bad')
+                self.assertEqual(named['status'], 'observation_unavailable')
+                self.assertNotIn('script', named)
+                self.assertNotIn('output_tail', named)
+                costs = self.files.usage()
+                self.assertEqual(costs['status'], 'partial')
+                self.assertFalse(costs['inventory_complete'])
+                self.assertEqual(costs['known_cpu_slot_seconds'], 6)
+
+    def test_cost_queries_skip_output_without_losing_any_original(self):
+        self.retained_rows([dict(name=f'original-{index:03d}', status='completed',
+                                requirements={'threads': 2}, usage={'walltime': '00:00:03'})
+                            for index in range(131)])
+        for job in self.files.pool.iterdir():
+            (job/'output.log').write_text('x'*20000)
+        expected = [row['cost'] for row in self.files.job()['jobs']]
+        calls, run = [], pbs.Cluster.run
+        def without_output(cluster, args, **kwargs):
+            self.assertTrue('/output.log' not in kwargs.get('input', ''), 'Unexpected output read.')
+            calls.append(args)
+            return run(cluster, args, **kwargs)
+        with self.stale_local_pool(), patch.object(pbs.Cluster, 'run', without_output):
+            for _ in range(2):
+                calls.clear()
+                costs = self.files.usage()
+                self.assertEqual(costs['jobs'], expected)
+                self.assertEqual(costs['status'], 'complete')
+                self.assertEqual(costs['known_cpu_slot_seconds'], 131*6)
+                self.assertEqual(len(calls), 7)
+        self.assertEqual(self.files.job('original-000')['output_tail'], 'x'*16000)
+
     def test_malformed_native_reply_preserves_error_in_host_and_direct_views(self):
         self.retained_rows([dict(name='original', status='completed', requirements={'threads': 2},
                                 command_exit={'exit_code': 0, 'started_at': 100, 'finished_at': 103})])
@@ -609,7 +725,7 @@ print(os.environ['OMP_NUM_THREADS'])
         paths = [self.files.pool / 'original' / name for name in
                  ('request.json', 'job_id', 'exit.json', 'output.log')]
         original = {p: p.read_bytes() for p in paths}
-        with self.stale_local_pool():
+        with self.stale_local_pool(), self.stale_root_resolution():
             reused = Files(self.config).run('original', 'work.py', 64*1024**2, 1)
             listed = self.files.job()['jobs']
             costs = self.files.usage()

@@ -663,7 +663,10 @@ elif name=='qdel': (root/'cancelled').touch()
         jobs = []
         for index in range(count):
             directory = self.root/'jobs'/f'observed-{index:03d}'; directory.mkdir(parents=True)
-            (directory/'request.json').write_text(json.dumps({'threads': 2}))
+            request = dict(cwd=str(self.root), command=[sys.executable, '-c', 'pass'],
+                           threads=2, memory_bytes=64*1024**2, walltime_seconds=600,
+                           compute_host=self.hostname)
+            (directory/'request.json').write_text(json.dumps(request))
             (directory/'job_id').write_text(f'{index+42}.server.example.invalid')
             jobs.append(str(directory))
         return jobs
@@ -680,15 +683,16 @@ elif name=='qdel': (root/'cancelled').touch()
         (outside / 'request.json').write_text('{"threads": 7}')
         (root / 'other-tree').symlink_to(outside, target_is_directory=True)
         original = {str(p): p.read_bytes() for job in jobs for p in Path(job).iterdir()}
+        request = json.loads(Path(jobs[0], 'request.json').read_text())
         for selected in (str(root), str(alias), str(chained), str(alias) + '///'):
             with self.subTest(root=selected):
                 self.cluster.work_root = selected
                 observed = pbs.requests(self.cluster)
                 self.assertEqual([Path(row['directory']).resolve() for row in observed],
                                  [Path(job).resolve() for job in jobs])
-                self.assertEqual([row['request'] for row in observed], [{'threads': 2}] * 2)
+                self.assertEqual([row['request'] for row in observed], [request] * 2)
                 self.assertEqual(pbs.requests(self.cluster, [selected + '/observed-000']),
-                                 [dict(directory=selected + '/observed-000', request={'threads': 2})])
+                                 [dict(directory=selected + '/observed-000', request=request)])
         self.assertEqual({str(p): p.read_bytes() for job in jobs for p in Path(job).iterdir()}, original)
 
     def test_inventory_distinguishes_empty_directories_from_unavailable_roots(self):
@@ -707,6 +711,57 @@ elif name=='qdel': (root/'cancelled').touch()
                 self.cluster.work_root = str(selected)
                 with self.assertRaises(subprocess.CalledProcessError):
                     pbs.requests(self.cluster)
+
+    def test_malformed_native_row_preserves_other_originals_and_retained_receipt(self):
+        jobs = self.retained_jobs(131)
+        run = self.cluster.run
+        cases = [None, [], {}, {'job_state': []}, {'job_state': 'F', 'Exit_status': '0'},
+                 {'job_state': 'F', 'Resource_List': []},
+                 {'job_state': 'F', 'Resource_List': {'select': []}},
+                 {'job_state': 'F', 'resources_used': []}]
+        for malformed in cases:
+            with self.subTest(record=malformed):
+                def observe(args, **kwargs):
+                    if Path(args[0]).name == 'qstat':
+                        records = {key: {'job_state': 'F', 'Exit_status': 0,
+                                        'resources_used': {'walltime': '00:00:03'}}
+                                   for key in args[args.index('json')+1:]}
+                        if '171.server.example.invalid' in records:
+                            records['171.server.example.invalid'] = malformed
+                        return subprocess.CompletedProcess(args, 150, json.dumps({'Jobs': records}), 'native row unavailable')
+                    return run(args, **kwargs)
+                with patch.object(self.cluster, 'run', side_effect=observe):
+                    observed = pbs.inspect_many(self.cluster, jobs)
+                self.assertEqual([row['directory'] for row in observed], jobs)
+                self.assertEqual(observed[129]['status'], 'observation_unavailable')
+                self.assertEqual(observed[129]['control_error']['exit_code'], 150)
+                self.assertEqual(observed[129]['control_error']['message'], 'native row unavailable')
+                self.assertEqual(usage(observed)['known_cpu_slot_seconds'], 130*6)
+                self.assertEqual(usage(observed)['incomplete_jobs'], ['observed-129'])
+        Path(jobs[129], 'exit.json').write_text(json.dumps(
+            dict(job_id='171.server.example.invalid', exit_code=0, started_at=10, finished_at=15)))
+        with patch.object(self.cluster, 'run', side_effect=observe):
+            observed = pbs.inspect_many(self.cluster, jobs)
+        self.assertEqual(observed[129]['status'], 'observation_unavailable')
+        self.assertEqual(observed[129]['cost']['cpu_slot_seconds'], 10)
+        self.assertEqual(usage(observed)['known_cpu_slot_seconds'], 130*6+10)
+
+    def test_cost_only_inspection_retains_status_and_cost_without_reading_output(self):
+        jobs = self.retained_jobs(2)
+        for index, job in enumerate(jobs):
+            Path(job, 'output.log').write_text('retained output\n')
+            Path(job, 'exit.json').write_text(json.dumps(dict(
+                job_id=f'{42+index}.server.example.invalid', exit_code=0, started_at=10, finished_at=13)))
+        expected = pbs.inspect_many(self.cluster, jobs)
+        run = self.cluster.run
+        def without_output(args, **kwargs):
+            self.assertTrue('/output.log' not in kwargs.get('input', ''), 'Unexpected output read.')
+            return run(args, **kwargs)
+        with patch.object(self.cluster, 'run', side_effect=without_output):
+            observed = pbs.inspect_many(self.cluster, jobs, include_output=False)
+            self.assertEqual(pbs.inspect(self.cluster, jobs[0], include_output=False), observed[0])
+        self.assertEqual(observed, [{key: value for key, value in row.items() if key != 'output_tail'}
+                                    for row in expected])
 
     def test_batch_keeps_all_jobs_with_bounded_control_calls_and_no_writes(self):
         jobs = self.retained_jobs(131)

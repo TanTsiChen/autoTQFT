@@ -621,6 +621,11 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R10_
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R10_Mod8.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R11_OddExample.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R11_Quarter.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R12_Complement.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R12_E8Unique.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R12_Frame.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R12_GramData.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R12_Minkowski.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R56.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8_Assembly.lean,claim-scoped

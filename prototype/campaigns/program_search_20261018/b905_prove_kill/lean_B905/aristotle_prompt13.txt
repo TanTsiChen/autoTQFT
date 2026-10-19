@@ -1,0 +1,15 @@
+Thank you. Round 11 is verified on Lean v4.35, with proof-only port edits. Keep the persistence practice: NEW files, lakefile, publish, *_SOURCE.md, no build targets touching B905L.lean.
+
+Your extremal example shows that (B) needs strict violation or minimality. This round has three targets; choose the order by feasibility.
+
+(1) (B) AT A MINIMAL COUNTEREXAMPLE. Use 8r > 5c, minimality in c, and maximality in r. Combine:
+- typeZero_quantity_mod_four (type zero = one extra bit per element);
+- the anisotropy bound;
+- gap_bound_iff, peel_block and block permutation.
+Strategy idea: if e_χ D has a vector with (e_χ x)² ∉ 2ℤ, the even sublattice of e_χ D has index 2. Its discriminant is no longer 2-elementary binary, but it differs from one by a single bit. Can the type-zero bits of the elements a with χ(a) = −1 be counted against this bit to bound b? Equivalently, find an injection or counting argument that turns each odd projection into a lost dimension of B. That would give b ≤ c/8 + δ, which is enough by gap_bound_iff.
+
+(2) UNIQUENESS OF THE EVEN UNIMODULAR RANK-8 LATTICE. This gives Statement L for c = 8 and the blocks. A lattice-level route: every even unimodular positive-definite rank-8 lattice has a root (a norm-2 vector). Then the roots form a root system of rank 8 with the right determinant, and only E8 fits. Choose a provable path, e.g. Kneser neighbours, or a direct argument via the Gauss sum / Milgram machinery you already built. A strong enough intermediate result: such a lattice contains a sublattice of type D8, or 2E8* ⊆ L. Then prove LHoldsAt 8 unconditionally from LHoldsAt_eight_of_even, or from a direct finite argument on O(E8) mod 2 that uses only E8's explicit Gram matrix.
+
+(3) CutTransport (A): the pairing that chooses the transported phases.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound.

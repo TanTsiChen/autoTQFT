@@ -1425,12 +1425,112 @@ proof-level edits listed in Round 10. Your `B905L.lean` is untouched. In that se
 files compile with no errors and no warnings, and the axiom checks above were run there. The
 `decide +kernel` checks in `B905L_R11_OddExample.lean` take about 25 seconds in total.
 
-## Local v4.35 verification of Round 11 (2026-10-19)
+## Round 12: uniqueness of the even unimodular lattice of rank 8
 
-B905L_R11_Quarter and B905L_R11_OddExample build on Lean v4.35.0-rc3. Port edits are
-proof-only: the `AddCommGroup (ZMod 2)` instance line, and `erw` for two
-`shiftTypeZero_extFixed` rewrites through the `exL1`/`exL2` definitions. These depend only on
-`propext`, `Classical.choice` and `Quot.sound`: `typeZero_quantity_mod_four`,
-`charNorm_mod_four`, `exists_twoInv`, `typeZero_iff_int` and
-`odd_projection_extremal_example`. The last is a kernel-checked F₂⁵ action on E8 with
-8r = 5c and an odd character projection, so (B) does not follow from type zero plus extremality.
+### Files
+
+There are five new files. All are roots of the `B905L` library in `lakefile.toml`, and all use
+the namespace `B905.LatticeL.R12`:
+* `B905L_R12_Minkowski.lean` (imports `Mathlib` only);
+* `B905L_R12_Complement.lean` (imports `B905L_R12_Minkowski`);
+* `B905L_R12_Frame.lean` (imports `B905L_R12_Complement`);
+* `B905L_R12_GramData.lean` (imports `B905L_R11_OddExample` and `B905L_R12_Frame`);
+* `B905L_R12_E8Unique.lean` (imports `B905L_R12_GramData`).
+
+Their complete source is in `B905L_R12_SOURCE.md`. No existing file, statement or definition was
+changed. The new files contain no `sorry`, `axiom`, `admit`, `opaque`, `implemented_by` or
+`native_decide`. The finite checks use `decide` or `fin_cases`, which the kernel checks.
+`#print axioms` shows only `[propext, Classical.choice, Quot.sound]` for:
+`exists_short_vector`, `exists_root_rank_eight`, `two_elementary_det_le`, `exists_root_frame`,
+`exists_frame_matrix`, `gramData8_exists_root`, `gramData8_exists_frame`, `code_coordinates`,
+`frameCode_finrank`, `even_unimodular_eight_equiv_E8`, `gramData8_equiv_E8` and
+`gramData8_equiv_E8_unimodular`.
+
+**Toolchain note.** These files were compiled with Lean 4.28 and the Mathlib that matches it,
+which was the only toolchain available in this session. They were not compiled on Lean v4.35.
+Proofs avoid fragile `simp` normal forms where possible; most rewriting uses named lemmas
+(`mulVec_mulVec`, `dotProduct_mulVec`, `vecMul_transpose`, `adjugate_mul`, `Matrix.rank_transpose`,
+`LinearMap.finrank_range_add_finrank_ker`, `Fintype.exists_ne_map_eq_of_card_lt`, ...).
+
+### What is proved (target (2))
+
+| Result | Lean name | File |
+|---|---|---|
+| Minkowski's convex body theorem for integral positive-definite Gram matrices: if `2ⁿ √det G < Rⁿ πⁿᐟ² / Γ(n/2+1)` then some `x ≠ 0` has `xᵀGx < R²` | `exists_short_vector` | Minkowski |
+| An even positive-definite rank-8 Gram matrix with `det ≤ 11` has a root (`xᵀGx = 2`) | `exists_root_rank_eight` | Minkowski |
+| The orthogonal complement of a root (via a primitive functional) has `g²·det = 2·det G`, `g ∈ {1,2}` | `root_complement` | Complement |
+| The orthogonal complement of `k` mutually orthogonal roots in a unimodular lattice is `2`-elementary, so its determinant is at most `2^k` | `two_elementary_det_le` | Frame |
+| Every even unimodular positive-definite lattice of rank 8 has 8 mutually orthogonal roots | `exists_root_frame` | Frame |
+| Frame form: an integral `V` with `Vᵀ G V = 2·I` and `V Vᵀ G = 2·I` | `exists_frame_matrix` | Frame |
+| `GramData 8` versions | `gramData8_exists_root`, `gramData8_exists_frame` | GramData |
+| The frame code `C = Vᵀ G ℤ⁸ mod 2` is self-dual, has no word of weight 2, and has dimension 4 | `frameCode_selforth`, `frameCode_dual`, `frameCode_no_weight_two`, `frameCode_finrank` | E8Unique |
+| Such a code has words `a, b, c` with `j ↦ (a_j, b_j, c_j)` a bijection `Fin 8 → (ZMod 2)³`, so it is the extended Hamming code | `code_coordinates` | E8Unique |
+| **Uniqueness of `E8`:** every positive-definite even unimodular integral Gram matrix of size 8 satisfies `Pᵀ G P = E8` for some integral `P` with `det P = ±1` | `even_unimodular_eight_equiv_E8`, `gramData8_equiv_E8`, `gramData8_equiv_E8_unimodular` | E8Unique |
+
+Here `E8` is the Cartan matrix already defined in `B905L.lean`.
+
+### Route taken for (2), and why
+
+1. *Roots.* Minkowski's theorem gives a root once `det` is small, but used alone it stalls after
+   five mutually orthogonal roots: the complement determinants grow faster than the volume bound.
+   Two arguments fix this. The complement of a root has `det(UᵀGU) = 2 det G / g²`
+   (`root_complement`). The complement of `k` orthogonal roots in a unimodular lattice satisfies
+   `2N* ⊆ N`, so `det ≤ 2^k` (`two_elementary_det_le`). In rank `8 − k` the bound `2^k` is
+   always small enough for Minkowski (`vol_one` … `vol_eight`). Iterating (`frame_step`) gives 8
+   orthogonal roots.
+2. *Construction A.* With the frame matrix `V`, `y ↦ m(y) = VᵀGy` is injective and
+   `m(y)·m(z) = 2·(yᵀGz)`. Also `m(Vt) = 2t`, so the image is `{m : m mod 2 ∈ C}`. The code `C`
+   is self-orthogonal because `m·m'` is even. It is self-dual because `adj G · G = 1`: if `d·m`
+   is even for every `m` in the image, then `Vd = 2·adj(G)·w` and `m(adj(G)·w) = d`. It has no
+   word of weight 2, since `m·m = 2·yᵀGy ≡ 0 (mod 4)`. Rank–nullity together with
+   `rank Cᵀ = rank C` gives `dim C = 4`.
+3. *Code classification without enumeration.* Weight 2 words are excluded, so `C` separates any two
+   coordinates. Three pigeonhole steps give `a, b, c ∈ C`. If `j ↦ (a_j, b_j, c_j)` were not
+   injective, a fourth separating word `e` would make `1, a, b, c, e` linearly independent
+   (`five_indep`), which contradicts `dim C = 4`.
+4. *Explicit `E8`.* `e8Table` lists 8 vectors of `ℤ⁸` whose parities are affine functions on
+   `(ZMod 2)³` (`e8Table_parity`) and whose Gram matrix under `x·y/2` is `E8` (`e8Table_gram`).
+   Both facts are checked by `decide`. Transporting these vectors along the bijection and lifting
+   them gives the columns of `P`.
+
+### What remains for `LHoldsAt 8`
+
+`LHoldsAt_eight_of_even` (Round 10) reduces `LHoldsAt 8` to `AllCharProjEven` at minimal
+counterexamples of charge 8. Uniqueness of `E8` is one ingredient of K12's argument for this.
+Two further steps would be needed, and neither was done this round:
+* **Basis-change invariance of the Statement L data.** Transport `LiftedAction`, `FixedData` and
+  `TypeZero` along `P`, so that one may assume `G = E8`. This is routine but long, because the
+  phases `t_a`, the bases `U_a` and the bits `b_a` must all be conjugated.
+* **The `E8` case itself.** One needs `AllCharProjEven` (or directly `8r ≤ 5c` with `c = 8`, i.e.
+  `r ≤ 5`) for lifted actions on `E8`, for example by a finite argument on elementary abelian
+  2-subgroups of `O(E8)` acting on `E8/2E8`.
+
+### Targets (1) and (3)
+
+* **(1) (B) at a minimal counterexample.** Not achieved. The suggested count of type-zero bits of
+  the elements with `χ(a) = −1` against the single bit lost by passing to the even sublattice of
+  `e_χ D` was not turned into an inequality. `typeZero_quantity_mod_four` controls each element
+  separately. The suggested injection would need a statement about the whole character group
+  that ties the bits of the elements with `χ(a) = −1` to dimensions of `B`. No such statement was
+  found or formalized this round.
+* **(3) CutTransport (A).** Not attempted this round.
+
+### Flags on the markdown / prompt
+
+* The prompt's intermediate target "`2E8* ⊆ L`" is presumably meant as "`L` contains a frame
+  `√2·ℤ⁸`", i.e. `2L* ⊆ F ⊆ L` for a sublattice `F ≅ √2ℤ⁸`. Read literally, `2E8* = 2E8` is
+  contained in every lattice isometric to `E8`, which is trivial. What was proved is the frame
+  version (`exists_frame_matrix`), and from it the full identification with `E8`.
+
+## Local v4.35 verification of Round 12 (2026-10-19)
+
+The five B905L_R12_* files build on Lean v4.35.0-rc3. Port edits are proof-only:
+- the `AddCommGroup (ZMod 2)` instance line;
+- `Matrix.smul_apply` in place of the now-ambiguous `smul_apply`;
+- `try` before a `simp only` that no longer makes progress.
+
+These depend only on `propext`, `Classical.choice` and `Quot.sound`: `exists_short_vector`
+(Minkowski), `exists_root_rank_eight`, `exists_root_frame`, `root_complement`,
+`two_elementary_det_le`, `exists_frame_matrix`, `code_coordinates`,
+`even_unimodular_eight_equiv_E8`, `gramData8_equiv_E8` and `gramData8_equiv_E8_unimodular`. Every
+even unimodular positive-definite rank-8 Gram matrix is integrally equivalent to E8.

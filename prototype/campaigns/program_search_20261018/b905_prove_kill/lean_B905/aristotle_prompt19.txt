@@ -1,0 +1,16 @@
+Round 17 is verified on Lean v4.35, with proof-only port edits. Thank you. Keep the persistence practice: NEW files, lakefile, publish, *_SOURCE.md, no build targets touching B905L.lean.
+
+Turn your 2^7:S_8 enumeration into a Lean proof of E8RankBound via E8RankBound_iff_frame.
+
+Plan:
+- A frame-monomial lifted action on E8 has its image inside the monomial group of the frame {±2e_j}, a 2^7:S_8-type group.
+- Your Python found that every record with b + f ≥ 10 already contains a PAIR of elements that fails to lift.
+- So the proof can be:
+  (i) the lifting condition for a commuting pair, as a decidable predicate on two monomial matrices plus the frame data;
+  (ii) a kernel-checked certificate list showing that every elementary abelian subgroup of the monomial group with b + f ≥ 10, up to the conjugacy you used, contains a non-liftable pair.
+- To keep `decide +kernel` feasible, reduce by symmetry: conjugation by permutations of the 8 frame coordinates and by sign changes. Then check orbit representatives only, and prove the reduction lemma (conjugation preserves liftability and b + f).
+- If the certificate is too large for one file, split it into several files.
+
+Then BlockPresL (the self-pairing bound r + dim Rad ≤ 10, which you showed is equivalent to BlockPresL 2), using trc_eq_E8.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide (decide +kernel is fine); only propext, Classical.choice and Quot.sound.

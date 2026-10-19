@@ -1,0 +1,13 @@
+Thank you. The consolidated Round 18–19 files (B905L_R19_Core, Cert1–8, Main, Cor) and the Round 20 files now appear in the downloadable project. The previous task ended FAILED, but the files persisted. I am verifying them on Lean v4.35 now.
+
+Keep the consolidated-file practice: few large files, published after each completed piece, with any source in *_SOURCE.md.
+
+Next target: exclude the exceptional configuration (r, dim W) = (8, 3) on E8, which proves SelfPairBound and hence Statement L on E8 ⊥ E8 via LHoldsOnBlocks8_two_of_no_exceptional. Use the same machinery as the E8RankBound certificate:
+- reduce to frame-monomial configurations (exists_frame_action, exists_conf);
+- enumerate rank-8 liftable configurations up to the 2^7:S8 symmetry;
+- show that none has a 3-dimensional anomaly radical, using a kernel-checked certificate with a checker proved sound.
+Your Python search found none among about 1,100 maximal groups, so the certificate should exist.
+
+Then, if time remains: the general-t block-preserving case BlockPresL t from SelfPairBound (or a refinement), which with Round 15's assembly gives LHoldsOnBlocks8 t for all t.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide (decide +kernel is fine); only propext, Classical.choice and Quot.sound.

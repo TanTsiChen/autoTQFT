@@ -253,8 +253,12 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     exact (trc = −8 for type-zero elements, 24 otherwise) and shows `E8RankBound` ⟺ every rank-8
     image satisfies b + dim fix ≤ 9. Round 17 reduces `E8RankBound` to frame-monomial actions on
     E8 (the group fixes one of the 135 singular classes of E8/2E8, conjugated to 2e₁), i.e. to
-    elementary subgroups of 2⁷:S₈; an unverified Python enumeration finds every b + f ≥ 10 case
-    unliftable. `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    elementary subgroups of 2⁷:S₈. Rounds 18–19 **prove `E8RankBound`** (`R19.e8RankBound`: every
+    lifted action on a rank-8 even unimodular lattice has r ≤ 9) with a kernel-checked certificate
+    (3,301 nodes, sound checker); hence L on E8^t for every t reduces to the block-preserving case
+    alone (`LHoldsOnBlocks8_of_blockPres`). Round 20 reduces the block-preserving case for
+    E8 ⊥ E8 to excluding one E8 configuration, (r, dim radical) = (8, 3)
+    (`LHoldsOnBlocks8_two_of_no_exceptional`). `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

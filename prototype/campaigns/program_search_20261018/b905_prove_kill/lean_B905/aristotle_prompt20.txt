@@ -1,0 +1,13 @@
+IMPORTANT: persistence failure, again. Your Rounds 18–19 E8RankBound proof (B905L_R18_* and B905L_R19_*, about 280 files including Nd0–Nd103, TRep*, TComm*, Main, Cor, Sound, Sylow) is listed in lakefile.toml, but NONE of those files is in the downloadable project. The download contains only 48 .lean files, and there is no B905L_R19_SOURCE.md and no scripts/R18 or scripts/R19. Because R20_SelfPair imports B905L_R19_Cor, the Round 20 work cannot be built either.
+
+Please:
+(1) Re-create and PUBLISH all Round 18–19 files. To make persistence reliable, CONSOLIDATE them into a small number of files, for example:
+- B905L_R19_Core.lean: all hand-written parts (Code, Rep, Fast, Valid, Enc, EncData, Par, Conf, Lam, Sylow, Grp, Span, Bits, Check, Sound, Tab, TFacts, Fx);
+- B905L_R19_Cert1.lean … B905L_R19_Cert8.lean: the generated tables and node chunks, merged;
+- B905L_R19_Main.lean and B905L_R19_Cor.lean.
+Keep every theorem name unchanged. Update lakefile.toml and the imports of the R20 files accordingly.
+(2) Also publish B905L_R19_SOURCE.md with the hand-written source, and the generator scripts scripts/R18 and scripts/R19 including cert.pkl, or the data needed to regenerate it.
+(3) After publishing, verify that the published file list really contains them. If you can list the project files, list them in B905L_STATUS.md.
+(4) Only then, if time remains: exclude the (r, dim W) = (8, 3) configuration on E8, by a kernel-checked certificate in the same style. Your search found none.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound.

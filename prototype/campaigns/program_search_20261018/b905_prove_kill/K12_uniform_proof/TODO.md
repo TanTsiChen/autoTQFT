@@ -25,7 +25,10 @@
 - [x] Round 3: update the report and formalization targets, independently verify the new certificates in instrMCPdev, and inspect all 24 pages of the rebuilt PDF.
 - [ ] Round 3 goal: exclude every c=32 violation and establish the general-charge induction; do not mark complete without a proof.
 - [x] Round 4: read the report, status, TODO and round-three producer/certificates; identify the missing glue and phase data in the saved relaxation.
-- [ ] Round 4: construct and verify a rank-32 lattice with the saved rational character representation, then decide its rank-21 phase completion.
-- [ ] Round 4: prove and independently check any all-glue exclusion of the elementary-six zero-fixed-glue boundary.
-- [ ] Round 4: investigate all fifteen weighted count points and the non-elementary-six rank-22 boundary; distinguish exclusions from unresolved cases.
-- [ ] Round 4: update the report, formalization targets and status, verify certificates in instrMCPdev, and rebuild/inspect the PDF.
+- [x] Round 4: construct and independently verify a rank-32 even unimodular lattice with the saved rational character representation; its full radical square/commutator system has an exact contradiction, so it has no elementary lift section.
+- [x] Round 4: exclude the entire elementary-six zero-fixed-glue rank-21 boundary: all 86,955 possible phase three-spaces, ten remaining symmetry orbits, and 3,360 phase contradictions independently checked in instrMCPdev.
+- [x] Round 4: close the two additional zero-fixed-glue length partitions by equality in phase compression; do not mistake the saved illustrative point for a unique count configuration.
+- [x] Round 4: exclude non-elementary d=6 rank 22 by a unit-independent odd radical obstruction, with all 120 carriers and 504 remaining image models independently checked in instrMCPdev.
+- [x] Round 4: investigate all fifteen weighted count points on 855 explicit lattice-image instances (including 300 invariant two-neighbours); independently verify all instance exclusions in instrMCPdev. The fifteen unrestricted tuples remain OPEN.
+- [ ] Round 4 remaining goal: decide every unrestricted weighted tuple, elementary-six nonzero-fixed-glue rank 21, non-elementary-six rank 21, and higher glue. Do not substitute the bounded search for a genus-wide proof.
+- [x] Round 4: update the report, formalization targets and status; both independent verifiers passed in instrMCPdev, and all 31 rebuilt PDF pages were visually inspected, with the new proofs and final table checked at full render size.

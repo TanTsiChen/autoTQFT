@@ -207,12 +207,16 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     counterexample to L must fail projected evenness of its common toral fixed lattice (otherwise
     it transports to E8^t), satisfy simultaneous anisotropy dim(W/K) ≤ 2t − ℓ, and, in the
     triply-even sign branch, have k > b. At c = 32, elementary d = 6 gives r ≤ 21. **Open: c = 32
-    rank 21, non-elementary d = 6 rank 22, and d ≥ 7.**
+    rank 21, non-elementary d = 6 rank 22, and d ≥ 7.** Round 4 realized and excluded the surviving
+    rank-21 configuration (3,360 verified contradictions) and excluded non-elementary d = 6
+    rank 22; open: fifteen weighted tuples (ranks 21–25) and d ≥ 7.
   - **K13 (kill search).** Best ranks all equal 5c/8: 20, 25, 30, 35 and 40 at c = 32–64, including
     an indecomposable Petersen-glue D4^10 at c = 40. All 112 unresolved c = 32 code and neighbour
     trials are excluded. P48p/q/n give at most 26/25/27. The moonshine-square swap orbifold has
     exact rank 16. A commuting orbifold can raise the rank (28 → 30), but no example exceeded
-    5c/8. **Open: fifteen involution classes of V♮ ⊗ V_{E8^3} orbifold variants.**
+    5c/8. Round 4 excluded all 23 classes of V♮ ⊗ V_{E8^3} orbifold variants (each exact rank
+    30), proved a Baby Monster rank-14 bound, and showed canonical transported rank 1 + r − s − δ
+    (gain ≤ 1) while full-group gains are unbounded (≥ c/8 − 4); no construction exceeds 5c/8.
   - **Lean (Aristotle rounds 3–4, ported to v4.35).** New theorems: L under integral
     half-projectors with a toral defect; L when all bits vanish; the weighted sign-code branch;
     Chevalley–Warning anisotropy and type-zero extension at maximal rank; existence and structure

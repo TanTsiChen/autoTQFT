@@ -20,6 +20,15 @@ from verify_witnesses import verify as verify_witness
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Only inputs actually checked by this verifier belong in its certificate.
+# Including other verifiers' outputs creates order-dependent stale hashes.
+VERIFIED_INPUTS = (
+    'code_search.json', 'code_lattices.json', 'root_phase_search.json',
+    'resolved_c32.json', 'e8_absorption.json', 'extremal48.json',
+    'graph_continuation.json', 'codes48.json', 'graph_permutations.json',
+    'nonlattice48.json', 'graph_icosahedral_c48_witness.json',
+)
+
 
 def encode(row):
     return sum((int(x) % 2) << i for i, x in enumerate(row))
@@ -427,8 +436,8 @@ def main():
         (ROOT/'results/continuation_verification_progress.json').write_text(json.dumps(out, indent=2)+'\n')
     out['c48_witness'] = verify_witness(ROOT/'results/graph_icosahedral_c48_witness.json', coefficient_only=True)
     out['status'] = 'PASS'
-    out['artifact_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT/'results').glob('*.json')
-                              if p.name not in ['continuation_verification.json', 'continuation_verification_progress.json', 'final_validation.json']}
+    out['artifact_sha256'] = {name: hashlib.sha256((ROOT/'results'/name).read_bytes()).hexdigest()
+                              for name in VERIFIED_INPUTS}
     (ROOT/'results/continuation_verification.json').write_text(json.dumps(out, indent=2)+'\n')
     print('Continuation verification PASS', flush=True)
 

@@ -17,12 +17,23 @@ Continuation only, after the original archived results exist:
   python scripts/nonlattice48.py
   python scripts/orbifold_followup.py
   python scripts/verify_orbifold_followup.py
+  python scripts/replay_conway_round4.py
+  python scripts/replay_baby_round4.py
+  python scripts/orbifold_round4.py
+  python scripts/verify_orbifold_round4.py
   python scripts/verify_continuation.py
   python scripts/validate.py
 
 Orbifold follow-up only (leaves the historical lattice certificates unchanged):
   python scripts/orbifold_followup.py
   python scripts/verify_orbifold_followup.py
+  python scripts/validate.py
+
+Round 4 only (uses the historical orbifold_followup.json and read-only K4):
+  python scripts/replay_conway_round4.py
+  python scripts/replay_baby_round4.py
+  python scripts/orbifold_round4.py
+  python scripts/verify_orbifold_round4.py
   python scripts/validate.py
 
 resolve_continuation.py saves every full normalized lattice phase kernel
@@ -77,9 +88,12 @@ arithmetic implementations of the supplied twisted-weight theorem.
 nonlattice48.json is a HISTORICAL handoff: five excluded canonical
 mechanisms and two formerly unresolved enhanced-orbifold route families.
 Its 465-coefficient outside-commuting phase system has only the zero
-solution. It and its original continuation-verification hash are retained.
+solution. Its historical content and hash are retained. The continuation
+verifier now hashes its eleven actual certificate inputs, excluding later
+verifiers' outputs so independent regeneration cannot stale its manifest.
 
-orbifold_followup.json supersedes those two route-family statuses.
+orbifold_followup.json records the previous follow-up. orbifold_round4.json
+now supplies the current mixed-class statuses. The swap result is unchanged.
 The moonshine-square swap orbifold has exact ordinary and anomaly-free
 elementary 2-rank 16. The proof uses the four distinct lowest module
 weights of the fixed point, simple-current lifting, Aut(Griess)=Monster,
@@ -89,14 +103,49 @@ or that a zero weight-one space automatically implies finite Aut.
 All finite 2-subgroups are conjugate into the quantum centralizer.
 Possible other automorphisms invisible on weight two are not classified.
 
-For the mixed product, all 23 one-step type-zero involution classes are
-listed, with exact weight-one and weight-two characters. Eight product
-or self-orbifold cases are excluded. Fifteen remain unresolved, including
-the lattice product Leech x E8^3 from (Monster 2B, identity). Nontrivial
-twisted current spaces show actual symmetry enhancement in some cases;
-characters alone do not bound the full automorphism group. The current
-status-line count is therefore 1 route family, not 15 lattice trials.
-The requested complete settlement of the mixed family is NOT achieved.
+The previous mixed-product file lists all 23 one-step classes and their
+weight-one/two characters, with eight exclusions and fifteen open cases.
+Round 4 gives the weight-one Lie algebras, levels and inner groups of all
+fifteen, and proves exact full anomaly-free rank 30 in every case.
+All 23 one-step mixed classes are therefore excluded. Together with the
+swap exclusion, this makes the status-line count 0 named route families.
+It does not count unrestricted future orbifolds or assert a proof of B905.
+
+For SB, unequal graded spinor multiplicities rule out the D8 diagram
+automorphism. The full group centralizes the quantum involution; its
+quotient by E8 x Spin(16) is C_M(h). Kernel and image ranks are each at
+most 15. No splitting or faithfulness-on-weight-two assumption is used.
+
+The Leech product exclusion uses a new spectator absorption theorem,
+including cancellation of projection anomalies. replay_conway_round4.py
+reads K4's complete model, image parameters and sign-plane certificate.
+It writes only in K13/results/round4_conway. Two C++ evaluations replay
+all 2,040,404 mixed parameters and 183,679 octad-only sign spaces:
+symplectic elimination and complete quadratic-value enumeration. Both
+profile histograms match. K4 supplies completeness of the image covering
+and the dodecad-plane theorem; that dependency is stated and hashed.
+The 68 MB parameter file is linked read-only, not copied or modified.
+
+replay_baby_round4.py proves the finite part of the Baby Monster rank-14
+bound. It checks the norm-four point's eight-element Sylow orbit and its
+Monster 2A identification by a weight-two trace from all 196560 Leech
+minimal vectors. The two quadratic algorithms then evaluate all 2,403,912
+compatible mixed pairs and 303,080 octad pairs. The full Sylow reduction
+and uniform dodecad proof are in the report. The archived ATLAS order,
+with 2-part 2^41, is in sources/orbifold/round4_manifest.json; no network
+is needed for replay. The legacy probe_baby_bound.cpp filename now denotes
+the complete mixed/octad scan, not a capped probe. The report combines
+this with affine anomaly bounds to exclude all remaining 2A classes.
+
+For the other 2B classes, the reverse-Leech-orbifold theorem proves
+r0 <= 15+r0(S). The inverse lift of the kernel over Co1 is elementary:
+its squares and commutators have trivial Leech projection, while the
+potential central obstruction projects to negation. The canonical mixed
+anomaly formula then proves that this kernel can be transported without
+an anomaly. This handles central gluing and spectator permutations.
+The SI case's unique weight-half coset module recovers its Ising vector
+and makes V_Leech^+ intrinsic; a second inner-plus-outer bound is 14+16.
+The verifier checks the three local induction orbits and lowest weights.
 
 The same file specifies the inner A24 -> D24^+ lattice neighbour and
 a rank-15 Clifford witness on the latter. Tensoring with moonshine
@@ -115,8 +164,43 @@ neighbour; and a parity-constrained closest-vector calculation for all
 automorphism proof and cited theorem dependencies are in the report.
 Primary papers and source hashes are in results/sources/orbifold/.
 
+Round 4 also proves the exact canonical rank 1+r-s-delta for a commuting
+outside involution with mixed anomaly t*f(x), polar rank 2s, and delta
+equal to the Arf invariant or one for a defective radical. The verifier
+compares all 33,866 forms through rank five against ALL linear subspaces.
+This formula concerns the transported subgroup, not the full Aut group.
+
+The lattices L_n={a+k/4*1 : a integral, sum(a)=0 mod 4}, for n>=64
+divisible by 32, have inner orbifolds D_n^+. The full parent rank lies
+between n/2+1 and n/2+4. Explicit target actions attain 5n/8, proving
+unbounded full-group gain at least n/8-4 without needing a target upper
+bound. Exact target maxima additionally use the supplied semispin/code
+theorem. Arithmetic at n=64,128 checks bases, all possible integer roots,
+Clifford code identities and independent parity-constrained shifted
+lattice minima. The 2^40 and 2^80 actions are certified by weight classes,
+not by exponential element loops. These are not KILLs.
+
+Spectator tables distinguish constructed ranks from global maxima.
+The displayed A24-neighbour actions attain 30/40/55 at total charges
+48/64/88, exactly the benchmark. Independent iteration consumes the
+original factor deficits. All 2B/inner diagonal actions on moonshine
+times D16+ have bound 25, and on moonshine times any Niemeier factor
+have bound 30, by reduction to its inner lattice neighbour. The full
+gain is at most the neighbour's own gain: the 2B factor cannot amplify
+it. On moonshine
+times E8 times BW32 the same theorem reduces the problem to the charge-40
+neighbour; it does not classify all such neighbours. Arbitrary further
+enhancements and other diagonal actions remain open.
+
+The report also gives same-charge examples with identical rank-one E and
+zero mixed anomaly but different full gains: L_n -> D_n+ has gain at
+least n/8-4, while a 2A self-orbifold of moonshine times D_(n-24)+ has
+gain zero. Thus the local commuting data alone cannot characterize the
+full gain. The exact formula applies to the canonical transported group.
+
 Dependencies in instrMCPdev: Python, NumPy, SymPy, python-flint, NetworkX,
-requests, a C++17 compiler, and read-only GAP in ../K1. Public catalogue
+requests, a C++17 compiler, read-only GAP in ../K1, and the read-only K4
+covering data for the round-4 Conway/Baby replays. Public catalogue
 and code data are archived in results/sources with URL/SHA-256 metadata.
 External data are never executed. Modular HNF uses the determinant of
 2D4^n as a certified multiple; it reproduces all eight original graph bases.
@@ -127,5 +211,3 @@ Optional GAP invocation:
 K13_REPORT.tex includes results/resolved_c32_table.tex. A rendered PDF is
 not required for replay. Neither these finite exclusions nor the graph
 completion theorem prove B905 for arbitrary lattices or non-lattice VOAs.
-
-results/codes48.json (46 MB code list for length 48) is retained in the local workspace, not committed; regenerate it with the length-48 code script in scripts/.

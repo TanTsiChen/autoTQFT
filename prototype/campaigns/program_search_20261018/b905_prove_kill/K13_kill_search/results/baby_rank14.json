@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "maximal_elementary_rank": 14,
+  "norm_four_vector_scaled_by_sqrt8": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "mod_two_point": 2335,
+  "sylow_orbit": [
+    1318,
+    1319,
+    1336,
+    1337,
+    2304,
+    2305,
+    2334,
+    2335
+  ],
+  "Co1_sylow_order_log2": 21,
+  "point_stabilizer_order_log2": 18,
+  "Baby_order_log2_2part": 41,
+  "normal_extraspecial_order_log2": 23,
+  "Leech_shell_pairing_counts": {
+    "-4": 1,
+    "-2": 4600,
+    "-1": 47104,
+    "0": 93150,
+    "1": 47104,
+    "2": 4600,
+    "4": 1
+  },
+  "Moonshine_weight_two_trace_of_lift": 4372,
+  "mixed_compatible_parameters": 2403912,
+  "pure_octad_compatible_parameters": 303080,
+  "mixed_upper_bound": 14,
+  "pure_octad_upper_bound": 14,
+  "dodecad_upper_bound": 14,
+  "lower_bound": "Quotient of the certified Monster rank-15 group by one of its 2A elements",
+  "algorithms": [
+    "Symplectic elimination",
+    "Complete restricted quadratic-value enumeration"
+  ],
+  "dependencies": [
+    "K4 complete Conway covering and sign-plane theorem",
+    "Monster 2A centralizer is 2.B; the lift is identified by its computed weight-two trace 4372",
+    "Action on the extraspecial quotient is v-perp/<v>",
+    "ATLAS Baby Monster order has 2-part 2^41"
+  ],
+  "source_sha256": {
+    "<work>/b905-kill/K13/results/sources/orbifold/atlas_baby_round4.html": "2dfac4ac49865ef042865be4fb18170ca3fd66709bbd38f0ef35293c43f354e3",
+    "<work>/b905-kill/K1/results/monster_rank15.json": "e4ea75374dd80054cadaecceaa77f13848cfca172c723290252d6e5ce44a701e",
+    "<work>/b905-kill/K13/scripts/probe_baby_bound.cpp": "00c8439c7e13b3bfe792c7993ddfc2a406f4d208a2cb2abaf786f42b42c19c27",
+    "<work>/b905-kill/K4/results/leech_model.json": "36ffa706d6f445bfaa6dd0f88c72897e77e3477a759c15ca6417fe002ef5c7a1",
+    "<work>/b905-kill/K4/results/mathieu.json": "7f33d48b1c04d56043257d6510ca7447309b085d963971e26150764caf64eaf1",
+    "<work>/b905-kill/K4/results/signs_verified.json": "c5f86cd299a0f7ea3b1e92d98107fe23486018b202f4fd54925527386515fb37"
+  }
+}

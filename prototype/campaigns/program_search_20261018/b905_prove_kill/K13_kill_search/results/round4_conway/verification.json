@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "mixed_parameters": 2040404,
+  "pure_octad_subspaces": 183679,
+  "plus_max_image_rank_plus_witt": 14,
+  "defective_mixed_max_image_rank_plus_witt": 12,
+  "dodecad_line_rank_plus_dimension": 13,
+  "dodecad_higher_rank_plus_dimension": 12,
+  "leech_product_increment_bound": 15,
+  "methods": [
+    "Symplectic elimination",
+    "Complete quadratic-value enumeration"
+  ],
+  "scope": "Both replay the complete K4 image covering; K4 supplies its coverage and sign-plane theorem.",
+  "source_manifest": [
+    {
+      "path": "<work>/b905-kill/K4/scripts/evaluate.cpp",
+      "bytes": 5316,
+      "sha256": "5423ecc53479a767f19c1cf0f97a02173819899d27918b18f55c7e075f12bda0"
+    },
+    {
+      "path": "<work>/b905-kill/K4/scripts/pure_signs.cpp",
+      "bytes": 2526,
+      "sha256": "0b1bb952d1dfc7b35d4828b6700ab2bfd2eeaf2d6280f9dc98204af5b8c34d11"
+    },
+    {
+      "path": "<work>/b905-kill/K4/K4_AUDIT.tex",
+      "bytes": 27492,
+      "sha256": "0f3337f0e6ff62b3df239d82dccc82dcef6c81e5171a78893f851a920a6195a6"
+    },
+    {
+      "path": "<work>/b905-kill/K4/results/model.txt",
+      "bytes": 397807,
+      "sha256": "44c2990580517a36eedf7b9846f4588c75de122fb69493a2246153d411a5a623"
+    },
+    {
+      "path": "<work>/b905-kill/K4/results/parameters.txt",
+      "bytes": 71300735,
+      "sha256": "802219c340f23ecf92016483ef200535c6f06496f78b4eed7578e637571e71ed"
+    },
+    {
+      "path": "<work>/b905-kill/K4/results/octad_signs.txt",
+      "bytes": 4096,
+      "sha256": "5daec16c929667b74b8f23aac82dfd181cdc2c3072aed6182b3afaee72453b50"
+    },
+    {
+      "path": "<work>/b905-kill/K4/results/signs_verified.json",
+      "bytes": 1714,
+      "sha256": "c5f86cd299a0f7ea3b1e92d98107fe23486018b202f4fd54925527386515fb37"
+    },
+    {
+      "path": "<work>/b905-kill/K4/results/mixed_profiles.csv",
+      "bytes": 1047,
+      "sha256": "ce4bd18a53fc772081d515431ba7810f6d52287bcb56904cbe6647a5b29be9aa"
+    },
+    {
+      "path": "<work>/b905-kill/K4/results/pure_octad_profiles.csv",
+      "bytes": 316,
+      "sha256": "9f918b5d05eea928f9de0030377f64983f4de93ef0b91e2e450aa4904835159f"
+    },
+    {
+      "path": "<work>/b905-kill/K4/results/reproduction.json",
+      "bytes": 279,
+      "sha256": "c36ac1512ffce52bd16e5347e3e2f5c7943a889420a55527f9d2a413511265d2"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-% STATUS: OPEN c=32 rank 21, non-elementary d=6 rank 22, and higher glue remain unresolved.
+% STATUS: OPEN. The saved rank-21 boundary and non-elementary-six rank 22 are excluded; weighted higher-glue cases remain open.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
@@ -21,12 +21,22 @@
 \newtheorem{remark}[theorem]{Remark}
 \title{K12: uniform transport and frame routes for B905}
 \author{Lattice and orbifold investigation}
-\date{18 October 2026}
+\date{19 October 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-\textbf{STATUS: OPEN $c=32$ rank 21, non-elementary $d=6$ rank 22,
-and higher glue remain unresolved. No KILL is claimed.}
+\textbf{STATUS: OPEN. The saved rank-21 configuration and the
+non-elementary-$d=6$ rank-22 boundary are excluded. Higher glue and
+the weighted count points remain unresolved. No KILL is claimed.}
+Round four constructs an even unimodular lattice with the saved
+rank-21 character representation, but proves that it has no elementary
+lift section. An all-glue phase-space exclusion closes elementary six
+with zero fixed glue, including its two additional length partitions.
+A unit-independent local radical obstruction closes non-elementary
+six at rank 22. Thus a charge-32 violation of rank at least 22 must
+have $d\ge7$. The separate elementary-six nonzero-fixed-glue rank-21
+case remains open. The earlier round-three claims below are retained
+with their original scopes and superseded where explicitly stated.
 Round three proves that an elementary-$d=6$ charge-32 violation has
 exactly rank 21, including the previously unremoved nonzero-fixed-glue
 case. Combined with K11, every charge-32 violation of rank at least 23
@@ -34,7 +44,7 @@ has $d\ge7$. These are subcase exclusions, not closure of charge 32.
 We prove the uniform quadratic-span bound
 $t\le1+b+\binom b2$ and show that at elementary toral saturation
 Chevalley--Warning becomes the equality $\dim(W/K)=t=\ell=z$.
-The surviving count point $(u,v,b,z,k)=(6,3,8,3,13)$ passes both this
+The round-three count point $(u,v,b,z,k)=(6,3,8,3,13)$ passes both this
 test and the necessary failure of projected evenness. Its counts do
 not certify a lattice action. The weighted branch has $r\le25$ at
 charge 32, whereas the forced half-weight involution imposes the exact
@@ -1617,6 +1627,503 @@ certificate hashes in \path{manifest.json} and \path{verification.json}.
 The finite count model is marked as a relaxation in both the producer
 and verifier. There is no unverified candidate KILL in these outputs.
 
+\section{Round four: deciding the saved rank-21 relaxation}
+\label{roundfour}
+
+The object saved in round three was a binary relaxation, not a specified
+lattice action. In particular it contained no glue or lift phases.
+We now construct its lattice and rational representation explicitly and
+prove that the rank-21 target cannot be completed, for any compatible
+glue in its elementary-six zero-fixed-glue branch.
+
+\subsection{All saved numerical and quadratic data}
+The parameters are
+\[
+ (c,r,b,k,d,g,\delta,u,v,z)=(32,21,8,13,6,6,3,6,3,3).
+\]
+Take a basis $e_1,\ldots,e_8$ of $B$ with dual basis
+$\epsilon_1,\ldots,\epsilon_8$. Put $x_i=\epsilon_i$ for
+$1\le i\le8$ and $x_9=\epsilon_1+\cdots+\epsilon_8$.
+The character ranks and discriminant lengths are
+\[
+ (n_i)=(1,1,1,1,1,7,4,4,12),\qquad
+ (a_i)=(1,1,1,1,1,1,2,2,2).
+\]
+All other character multiplicities are zero. The image is the
+even-weight hyperplane on these nine character coordinates.
+The saved quadratic model has
+\[
+ F=R\perp\bigoplus_{j=1}^{10}\langle a_j,b_j\rangle,
+ \quad R=\langle r_1,\ldots,r_6\rangle,
+ \quad \beta(a_j,b_j)=1.
+\]
+Assign three symplectic pairs to character 6, one to character 7,
+one to character 8, and five to character 9. The polar form
+$\beta_\sigma$ retains exactly the pairs in positive character spaces.
+Explicitly, set $J_6=\{1,2,3\}$, $J_7=\{4\}$, $J_8=\{5\}$,
+$J_9=\{6,7,8,9,10\}$, and all other $J_i=\varnothing$.
+For $v=\sum u_i r_i+\sum(\alpha_j a_j+\gamma_j b_j)$, one full
+formal quadratic family completing these polar and quotient data is
+\[
+ f_\sigma(v)=\sum_{i=1}^9(1+x_i(\sigma))
+                  \sum_{j\in J_i}\alpha_j\gamma_j
+ +(1+s_1+s_2)u_4+s_1u_5+s_2u_6,
+ \quad s_i=x_i(\sigma).
+\]
+This explicitly sets the remaining free linear terms to zero; it is
+a completion of the relaxation, not a lattice phase construction.
+The remaining data are
+\[
+ K=\langle r_1,r_2,r_3,a_1,\ldots,a_{10}\rangle,
+ \quad W=K+R,\quad W/K=\langle\bar r_4,\bar r_5,\bar r_6\rangle.
+\]
+Writing $y_1,y_2,y_3$ for the quotient coordinates and
+$s_i=x_i(\sigma)$, its proposed descended functions are
+\[
+ \bar f_\sigma(y)=(1+s_1+s_2)y_1+s_1y_2+s_2y_3.
+\]
+They take the four values $y_1,y_2,y_3,y_1+y_2+y_3$, span the
+three-dimensional dual, and have common zero set $\{0\}$.
+Thus $N=t=\ell=3$ exactly as before. These functions are the
+saved relaxation; the exclusion below proves that they cannot be
+promoted to the requested full action.
+
+\subsection{An explicit even unimodular lattice and its failed lift}
+Set
+\[
+ J=A_1^5\perp E_7\perp D_4\perp D_4\perp D_{12}.
+\]
+In its discriminant space use six line coordinates followed by three
+alternating pairs, numbered $0,\ldots,11$. For a bitmask $h$ the
+bilinear form is the standard $I_6\perp U_2^3$, and the quadratic
+form $4q(h)=2h^2\pmod4$ is
+\[
+ \sum_{i=0}^4 h_i+7h_5+
+ 2\sum_{j\in\{6,8,10\}}[\,(h_j,h_{j+1})\ne(0,0)\,]\pmod4.
+\]
+Here and below bit zero is the least significant bit. The following
+six masks specify the glue completely:
+\[
+                 H=\Span\{63,3914,1231,2892,2797,3452\}.
+\]
+It is totally isotropic, has dimension six, and contains no nonzero
+word supported on a single character block or on two of the six
+line blocks. The inverse image $L=J_H$ is positive, even and
+unimodular, with $[L:J]=64$ and character glue $\F^6$.
+All block signs preserve it. Restrict them to the displayed
+eight-dimensional even-weight image.
+
+For a fully reproducible basis, use the usual $D_n$ simple roots
+$e_i-e_{i+1}$ and $e_{n-1}+e_n$, and the $E_7$ Cartan tree with
+arms of lengths $1,2,3$ at vertex zero. Choose the first dual basis
+row of half-integral norm in each line-discriminant block; in each
+$D$ block use dual rows zero and $n-1$. Stack these rows into $R_J$.
+If $B_J$ is the row Hermite basis of the rows $2I_{32}$ and
+$2hR_J$ for the six displayed glue generators, divided by two, then
+\[
+       G_L=B_JG_JB_J^t,\qquad
+       S_i=(B_J\operatorname{diag}((-1)^{x_j(e_i)})B_J^{-1})^t.
+\]
+Character multiplicities repeat the signs in this formula.
+All matrices are saved as exact integers or rationals in
+\path{results/round4/lattice_attempt.json}. Independent checks prove
+positive definiteness, evenness, determinant one, primitive character
+intersections, image faithfulness, and the eight commuting involutions.
+
+Nevertheless this image has no elementary lift section, even before
+type zero is imposed. In K11's normalized radical variables
+$t_i:B\to D_i^*$ the necessary square equations are
+\[
+ q_s=(1+X_s)t_s+X_sp\in H^\circ,
+ \qquad p=(1,1,1,1,1,1,0,\ldots,0),
+\]
+and their polarizations are
+$X_st_t+X_tt_s\in H^\circ$.
+These are equations in 96 bits. Number the 48 basis square equations
+first, in image-generator and displayed-glue-generator order, followed
+by the 168 pair equations in lexicographic image-pair order. With
+zero-based numbering, XOR the equations
+\[
+ 0,1,2,4,5,48,49,50,51,61,62,64,72,73,74,75.
+\]
+Every variable cancels and the right side is one. This is an exact
+$0=1$ certificate valid for arbitrary original torus phases: the
+normalization on $J$ used to derive these necessary equations does
+not assume sign phases on $L$. There is consequently no group of
+$2^{21}$ elements here whose twisted weights could be certified.
+
+\subsection{An exclusion for every glue at the zero-fixed boundary}
+First a refinement is needed: the saved count point was not the only
+length partition allowed by the earlier inequalities.
+
+\begin{lemma}[Equality in phase compression]\label{r4compression}
+Suppose $H_B=0$, $z=3$, and the nonalternating character rank is
+$b_p=6$. After diagonalizing their binary bilinear forms, all coordinate
+phase functions belong to three groups with equal functions within
+each group. If $b=8$ and there are two alternating character blocks,
+then $Z$ has zero projection on those alternating blocks. Neither
+$I_1^8\perp U_2^2$ nor $I_1^6\perp I_2\perp U_2^2$ can occur at
+the rank-21 boundary.
+\end{lemma}
+\begin{proof}
+For each nonalternating coordinate the function is
+$f_i=x_i+\ell_i+x_i\ell_i$. Choose three such functions spanning
+their function space. There must be three: fewer would give
+$b_p\le4$. The six defining linear forms are independent, since
+their common kernel is contained in the common kernel of all
+nonalternating labels, whose rank is six. Each selected function
+therefore has a polar form of rank two on its own two-dimensional
+variable space. A sum of $j$ of them has polar rank $2j$.
+Every other $f_i$ has polar rank at most two, so it is either zero
+or one of these three functions. The span of $q_s$ is all of $Z$;
+since $p\in Z$ evaluates to one on every diagonal coordinate, zero
+cannot occur. Thus the three corresponding vectors $z_1,z_2,z_3$
+have disjoint nonempty supports on the nonalternating coordinates,
+and the projection of $Z$ to those coordinates is injective.
+
+The kernel of the nonalternating labels has dimension two and maps
+onto the two alternating signs. Its elements have $q_s=0$ and
+zero nonalternating phase values. Polarization with arbitrary image
+elements gives a vector in $Z$ with zero nonalternating part, hence
+zero. Choosing each individual alternating sign in this kernel
+shows $t_j(s)=x_j(s)v_j$ on that alternating block. Therefore
+$(1+x_j)t_j=0$ there for every $s$, and $Z$ has no alternating part.
+
+Isotropy now makes the three support sizes positive and even; for
+the two displayed shapes their total is eight, so they are $2,2,4$.
+For eight distinct line blocks there is a forbidden determinant-two
+pair. In the second shape the two diagonal coordinates of $I_2$
+have the same label. They must belong to the same group: otherwise
+that label lies in two independent two-dimensional defining spaces,
+so is zero, inconsistent with a rank-two phase function.
+A size-two group is consequently either a forbidden pair of line
+blocks or a word on the single $I_2$ character. Both are impossible.
+\end{proof}
+
+\begin{theorem}\label{r4zerofixed}
+At charge 32, an elementary-six complete action with $H_B=0$
+has $r\le20$. In particular the saved rank-21 configuration cannot
+be realized in any lattice in $II_{32}$, including any neighbour or
+code construction with the required character discriminants.
+\end{theorem}
+\begin{proof}
+The inherited K11 reductions and round three force a violation to
+have $b=8,k=13,z=3$, $u\ge6$, $v\ge1$, $u+v\ge9$, and
+$u+2v\le12$. Compression gives $8\le v+6$, so $v\ge2$.
+For $v=2$ the only shapes are $I_1^8\perp U_2^2$ and
+$I_1^6\perp I_2\perp U_2^2$; here $b_p=6$, and
+Lemma~\ref{r4compression} excludes them. Thus $v=3,u=6$ and
+the shape is $I_1^6\perp U_2^3$.
+Identify its annihilator with the discriminant space using the
+bilinear form. The phase space $Z\subset H$ is a totally isotropic
+three-space containing the characteristic vector $p=63$.
+The symplectic space $p^\perp/\langle p\rangle$ has dimension ten.
+Its isotropic two-spaces number
+\[
+                 \frac{(2^{10}-1)(2^9-2)}6=86{,}955.
+\]
+The certificate enumerates every one of them. In order, 3,795
+contain a forbidden determinant-two pair, 2,133 contain single-character
+glue, and 12,357 violate K11's phase-function multiplicity bound of
+three. The remaining 68,670 spaces have ten orbits under permutations
+of the six lines and three planes and independent $\mathrm{GL}(2,2)$
+on each alternating plane:
+\[
+\begin{array}{c|r@{\qquad}c|r}
+\text{basis}&\text{orbit size}&\text{basis}&\text{orbit size}\\\hline
+(63,67,133)&360&(63,323,652)&1620\\
+(63,67,268)&2430&(63,323,1100)&2430\\
+(63,67,389)&6480&(63,323,1157)&19440\\
+(63,67,1292)&7290&(63,323,1676)&14580\\
+(63,67,1413)&9720&(63,1347,2693)&4320
+\end{array}
+\]
+There are nine distinct character blocks and image rank eight, so
+the image is the kernel of one nonzero check $s\in\F^9$.
+Every line coordinate outside its support is individually flippable.
+The determinant-two sign bound and $\delta=3$ therefore require
+at least three of the first six check entries to be one. There are
+$8(\binom63+\binom64+\binom65+\binom66)=336$ such checks.
+Their weights are at least three, so their character labels remain
+distinct; zero characters and repeated labels outside this range
+do not supply missing cases.
+
+For each orbit representative and every one of these checks, impose
+$q_s\in Z$ and the polarized pair equations in $Z$, using the nine
+annihilator checks of $Z$. All 3,360 systems have explicit XOR
+contradictions, each using two through eight equations. The independent
+verifier regenerates all 86,955 spaces by a different quotient-plane
+enumeration, verifies disjoint orbit coverage, reconstructs the
+individual variables in each selected equation, and checks $0=1$.
+Thus no such $Z$ exists. This uses only bilinear discriminants and
+necessary phase equations, and covers every quadratic refinement and
+every positive character lattice, proving the assertion.
+\end{proof}
+
+The certificate-based finite step is in
+\path{scripts/round4_elementary.py} and its independent verifier
+\path{scripts/verify_round4.py}. No search failure is used as a proof:
+the coverage counts and every algebraic contradiction are checked.
+The separate elementary-six case $H_B\ne0$, $b=6,k=15,r=21$
+from round three is not covered by this theorem.
+
+\subsection{The non-elementary-six rank-22 boundary}
+\begin{theorem}\label{r4nonel}
+Every charge-32 complete action with non-elementary character glue
+of generator rank six satisfies $r\le21$. Consequently every
+charge-32 violation of rank at least 22 has $d\ge7$.
+\end{theorem}
+\begin{proof}
+The inherited reductions leave $H\simeq\Z/4\oplus(\Z/2)^5$,
+four distinct active cyclic-four characters with their affine-plane
+relation, and six residual discriminant bits. Rank 22 requires
+$b=7,k=15$. There must be an alternating residual Jordan block.
+
+The four active characters span at most three dimensions. Hence
+at least four new residual characters are needed. If there are
+exactly four, they are independent modulo the active span. At
+least two of their blocks have determinant two: six residual bits
+cannot give all four blocks length at least two. Their individual
+signs give $\delta\ge2$, impossible. This argument includes
+residual factors attached to active blocks. Five new characters
+force the shape $I_1^4\perp U_2$, with no residual factor left on
+an active character. If the active character rank were two, all
+five signs would be independent and give the same exclusion.
+
+There remain nine distinct character signs. Expand the alternating
+plane into coordinates 8 and 9; coordinates 0--3 are cyclic four,
+and 4--7 are cyclic two. The image has checks
+\[
+ 15,\quad 768,\quad a+16s+256\epsilon,
+ \qquad a\in\{0,1,3\},\quad\epsilon\in\{0,1\}.
+\]
+Here $s$ is a four-bit mask. Permuting the four active coordinates
+and adding check 15 makes the three values of $a$ exhaustive.
+If $s$ has weight at most two, at least two determinant-two signs
+are individual and exclude the target. If $s$ has weight three,
+there is one individual determinant-two sign. We next show the
+additional commutator cost $\nu\ge1$, which excludes this case too.
+The only remaining case is $s=15$, giving six image profiles.
+
+For completeness the entire local glue family is small. Write
+$E=I_4\perp U_2$ and $\beta$ for its bilinear form. Its self-dual
+three-space $P$ contains $p_E=15$; there are exactly 15 choices.
+Choose $c\in E/P$, giving eight choices per $P$. Normalize the
+order-four glue lift to $h=(1^4,c)$. In coordinate form
+\[
+ G_0=\operatorname{diag}(4a_0,\ldots,4a_3)\perp2A,
+ \qquad a_i\text{ odd},\quad A\bmod2=I_4\perp U_2,
+\]
+the complete carrier is generated over $\Z_{(2)}$ by the coordinate
+module and
+\[
+ \tfrac14(1,1,1,1,2c),\quad
+ \tfrac12(e_0+e_j)\ (j=1,2,3),\quad
+ \tfrac12\bigl(\beta(c,w),0,0,0,w\bigr)\ (w\in P).
+\]
+These follow from pairing $H[2]$ with the order-four lift and
+self-duality. Replacing $c$ by $c+w$ changes the lift by an element
+of $H[2]$, followed if necessary by a cyclic-four coordinate negation,
+so the eight cosets are exhaustive. No positive lattice classification
+or restriction on higher local unit digits is involved.
+
+Let $U=\sum_{s\in B}\operatorname{im}(1-s)$ in the carrier modulo
+two and $v_0=(1,1,1,1,2c)/4$. Projection of every remaining image
+onto the four active signs is the full even-weight code. Choose signs
+with active words 3 and 5. The corresponding vectors $(1-s)v_0$
+have active coordinates one-half
+on those supports and integral residual coordinates. Their pairing
+is odd: the active supports meet in one coordinate with odd unit,
+and the residual pairing is even. Thus $\rank(\beta|_U)\ge2$,
+or $\nu\ge1$, for all allowed units. The additive determinant-two
+bound excludes weight-three $s$ as asserted.
+
+For $s=15$, 36 of the 120 carriers contain a nonzero word of $P$
+supported on the alternating plane and orthogonal to $c$. This is
+forbidden single-character glue. For each of the other 84 carriers
+and each of the six image profiles, exact integral sign matrices
+give $\dim U=6$ and place all four cyclic-two coordinate lines
+$e_4,e_5,e_6,e_7$ in $U$ modulo two. These 504 membership checks
+are recorded with explicit coefficient vectors and independently
+verified. Each line is also fixed modulo two by every scalar sign,
+so belongs to $U\cap U^\perp=\operatorname{rad}F$.
+Its norm is $2u_i$ with $u_i$ odd, hence its toral quadratic value
+is one. Therefore the toral quadratic form is nonzero on
+$\operatorname{rad}F$, independently of the local units and all phases.
+
+An isotropic toral kernel now satisfies
+\[
+                 k\le c/2-\nu-1\le14.
+\]
+Even unimodular local summands of the character lattices are fixed
+modulo two and add only nonsingular summands to $F$; they do not
+change this defect. This excludes $k=15$. Combined with the earlier
+$b\le7$ bound and the elementary result, it proves both assertions.
+\end{proof}
+
+The short, unit-independent certificate is
+\path{results/round4/non_elementary_exclusion.json}; the original
+86,016-form screen is retained separately as exploratory data.
+The proof uses the short certificate, not an inference from a
+sample of local unit choices. Rank 21 with non-elementary six is
+not excluded by this bound.
+
+\subsection{The fifteen weighted points: explicit searches and their limits}
+The fifteen entries in Proposition~\ref{r3weighted} are integer tuples,
+not fifteen specified glue forms or group actions. They allow arbitrary
+higher glue. The two new six-generator exclusions therefore do not
+delete any of those tuples in full generality.
+
+We performed a fresh exact realization screen on 15 lattice models:
+$BW_{32}$, $E_8^4$, $D_{32}^+$, and twelve gluings of $D_4^8$.
+For the last family take a graph on eight vertices with all degrees
+odd and glue the eight anisotropic discriminant planes by
+$\langle(\Gamma_{ij},\delta_{ij})_j\rangle_i$. Odd degrees make
+every generator singular. The saved graphs and positive, even,
+unimodular Gram matrices specify every seed exactly.
+
+Index Euclidean coordinates by $\F^5$ and use the dimension-ten
+triply-even code
+\[
+ C=\operatorname{RM}(1,4)\oplus\operatorname{RM}(1,4),
+\]
+on the two halves $x_4=0,1$. Its ten generators are
+$1+x_4$, $x_i(1+x_4)$, $x_4$, and $x_ix_4$ for $0\le i<4$.
+For each seed and $b=6,7,8,9$, test one specified coordinate subspace
+and eight reproducible general subspaces of $C$; for $b=10$ test $C$.
+This gives 555 seed-image instances. For the five specified subspaces
+on each seed, construct four invariant even two-neighbours, giving
+300 more instances. The group is retained in each neighbour
+construction: a nonzero singular $u\in(L/2L)^B$ gives
+\[
+ D_u=\{x\in L:(u,x)\in2\Z\},\qquad
+ L_u=D_u+\Z\,u'/2,
+\]
+where $u'\equiv u\pmod{2L}$ is adjusted to have norm divisible by
+eight. For a sign $s$, write $su'-u'=2v$. Norm preservation gives
+$(v,u')=-v^2\in2\Z$, so $v\in D_u$ and $L_u$ is invariant.
+Every basis and retained integral isometry is checked exactly.
+These counts refer to instances, not distinct lattice isometry classes.
+
+The first screen computes the exact maximal singular dimension of
+$q$ on $F=(L/2L)^B$ and the ranks of mixed polar forms. In particular,
+\[
+ k\le\min\{15,w(q|_F),\ \dim F-\tfrac12\rank\beta_s|_F\}.
+\]
+It excludes 802 instances. Fifty remaining seed instances lie on
+$E_8^4$ or $D_{32}^+$ and are excluded for all phases by the inherited
+tensor-power and semispin theorems.
+
+Three neighbour images need more. In the first, $b=7$, $\dim F=19$,
+and $\beta_0$ has rank ten with nine-dimensional radical on which
+$q=0$. A target $k=14$ forces this entire radical into $K$.
+Taking its orthogonal space for all mixed polar forms leaves a space
+with maximal singular dimension thirteen. Thus $k=14$ is impossible.
+The other two neighbours split integrally as $(D_{16}^+)^2$.
+The saved integral orthogonal projectors and $D_{16}$ simple roots
+prove the splitting directly. Their two image ranks are seven and
+eight, and each has a partial coordinate sign on both factors.
+The following all-phase lemma excludes them.
+
+\begin{lemma}[Partial signs on two semispin factors]\label{r4semispin}
+Let an elementary group act on $V_{D_{16}^+}^{\otimes2}$ by lattice
+coordinate signs and arbitrary torus phases, preserving both factors.
+Suppose on each factor some image element flips at least one, but
+not all, of its sixteen coordinates. If every element has type zero,
+the group has rank at most twenty.
+\end{lemma}
+\begin{proof}
+Each factor group lies in $\operatorname{HSpin}(32)$.
+An orthogonal representative in $\operatorname{SO}(32)$ preserves
+each of the sixteen coordinate two-planes. A negative Cartan sign acts
+by a determinant-minus-one element of $O(2)$ on that plane, whose
+square is identity. Since an involution in the semispin quotient
+has representative square $I$ or $-I$, a representative with any
+negative Cartan coordinate must square to $I$.
+
+If a toral representative $R$ squared to $-I$, each two-plane
+restriction would be a quarter rotation. It commutes with the
+rotation blocks of a partial sign and anticommutes with its
+reflection blocks. Their commutator would consequently be $+I$
+on a nonempty set of planes and $-I$ on another nonempty set.
+But commuting semispin elements have orthogonal commutator equal
+to the scalar $I$ or $-I$. This contradiction proves that all
+representatives square to $I$. Anticommuting representatives would
+have a product squaring to $-I$, so all representatives commute too.
+
+K10's cyclic semispin formula now permits adjoining the center of
+each factor without changing any cyclic type. Simultaneously
+diagonalize the orthogonal representatives. The projective image
+has rank two less than this enlarged group; replacing its two
+central kernels by the two independent scalar sign matrices gives
+a binary code of the same rank and length 64. Its anomaly is the
+total sign weight divided by four, modulo two. Every weight is
+therefore divisible by eight. Changing a representative by a scalar
+sign on a 32-dimensional factor preserves this divisibility, since
+each factor's sign weight is divisible by four. Liu gives rank at
+most $5\cdot64/16=20$, also bounding the original group.
+\end{proof}
+
+\begin{samepage}
+Thus every one of these 855 specified instances is excluded for
+every lift phase and toral kernel. The outcome for each requested
+tuple is explicit below; ``open'' refers to the unrestricted tuple,
+not to any of the searched instances.
+\[
+\begin{array}{rrrr|r|c}
+r&b&k&\delta&\text{excluded instances}&\text{unrestricted status}\\\hline
+21&6&15&1&195&\text{open}\\
+21&7&14&2&195&\text{open}\\
+21&8&13&3&195&\text{open}\\
+21&9&12&4&195&\text{open}\\
+21&10&11&5&75&\text{open}\\
+22&7&15&1&195&\text{open}\\
+22&8&14&2&195&\text{open}\\
+22&9&13&3&195&\text{open}\\
+22&10&12&4&75&\text{open}\\
+23&8&15&1&195&\text{open}\\
+23&9&14&2&195&\text{open}\\
+23&10&13&3&75&\text{open}\\
+24&9&15&1&195&\text{open}\\
+24&10&14&2&75&\text{open}\\
+25&10&15&1&75&\text{open}
+\end{array}
+\]
+\end{samepage}
+Rows of the same image rank reuse the same instances. This search
+does not classify triply-even representations, all invariant neighbours,
+or the genus $II_{32}$. No unrestricted exclusion of these fifteen
+points is claimed, and no rank-21 action survived to a twisted-weight
+verification. In particular there is no KILL certificate.
+
+\subsection{Reproduction and verification of round four}
+The new proof certificates and full exact matrices are in
+\path{results/round4/}. Reproduction uses
+\begin{verbatim}
+source ~/miniforge3/etc/profile.d/conda.sh
+conda activate instrMCPdev
+python scripts/round4_explore.py
+python scripts/round4_elementary.py
+python scripts/round4_nonel_certificate.py
+python scripts/verify_round4.py
+python scripts/round4_weighted_search.py
+python scripts/round4_weighted_radicals.py
+python scripts/round4_neighbour_roots.py
+python scripts/round4_weighted_finish.py
+python scripts/verify_round4_weighted.py
+python scripts/compile_report.py
+\end{verbatim}
+Neither verifier imports a producer. The second verifier reconstructs
+every Gram matrix and image, checks the full common fixed spaces,
+independently computes toral singular dimensions and the retained polar
+rank witnesses, and verifies the integral semispin splittings.
+The two unsuccessful combined-radical screens and the larger local-unit
+screen are retained as exploratory records, separately from the
+successful proof certificates. The unit-independent non-elementary
+proof and the partial-sign semispin lemma explain the universal scope
+of the corresponding finite checks. The remaining genus-wide claim
+is explicitly outside their scope.
+
 \section{Remaining obstruction}
 
 The new transport obstruction is a complete, reproducible example showing
@@ -1643,11 +2150,12 @@ The rational full-character LP is now ruled out as a sufficient method;
 the integral full-character IP, even in its exact charge-sixteen form,
 has not been solved without extra symmetry. No violating integral
 configuration with a plausible lattice realization has been obtained.
-Round three excludes $r\ge22$ for elementary $d=6$, including nonzero
-fixed glue, and hence excludes all $d\le6$ at $r\ge23$.
-It does not close rank 21, the non-elementary-six rank-22 boundary, or
-higher glue. The weighted branch and half-weight constraints have the
-precise scopes recorded above. There is no justified improvement to the
+Round four excludes elementary $d=6$ with $H_B=0$ at every violating
+rank, and excludes non-elementary $d=6$ at rank 22. Thus $r\ge22$
+requires $d\ge7$. Elementary six with nonzero fixed glue at rank 21,
+non-elementary six at rank 21, and higher glue remain unresolved.
+The weighted branch and half-weight constraints retain the precise
+scopes recorded above. There is no justified improvement to the
 first unresolved charge $c=32$, and no completed general induction.
 
 \begin{thebibliography}{9}\raggedright

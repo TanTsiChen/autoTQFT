@@ -1,0 +1,8 @@
+CONTINUATION, round 5. Read K13_REPORT.tex, final_message.md and TODO.md.
+
+All mixed classes are excluded. Your new finding is the most promising KILL mechanism: full-group rank gains under neighbour/orbifold transport have no universal additive bound (gain ≥ c/8 − 4 for explicit neighbours).
+
+1. Exploit it. Start from configurations that ALREADY attain 5c/8: BW32, D4^10 Petersen, products, D_{8m}^+, E8^t. Look for neighbour/orbifold steps whose gain exceeds the loss, so that the final full anomaly-free rank is > 5c/8. Work out exactly when gain ≥ c/8 − 4 occurs and what rank the starting group retains. Search systematically at c = 40, 48, 56 and 64, including the arbitrary charge-40 BW32 neighbours and the enhanced orbifolds you listed as unclassified.
+2. If gains are always compensated, prove the compensation as a theorem (gain + loss ≤ 5c/8 − r_start). That would be a strong structural ingredient for a proof of B905.
+
+Any r > 5c/8 must be verified by two independent methods. Same status-line convention in final_message.md.

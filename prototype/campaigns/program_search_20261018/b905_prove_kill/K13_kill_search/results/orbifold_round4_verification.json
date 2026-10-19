@@ -1,0 +1,103 @@
+{
+  "status": "PASS",
+  "environment": "<home>/miniforge3/envs/instrMCPdev",
+  "canonical_extension": {
+    "quadratic_forms_compared_with_all_subspaces": 33866,
+    "extension_associativity_triples": 33296,
+    "formula_digest": "17d25f3a51687cf6e0013bb57e01da3fdbc3f8796d536b35ad8e1a4e0951d878"
+  },
+  "mixed": {
+    "lie_dimension_and_level_accounts": 15,
+    "new_full_group_rank_exclusions": 15,
+    "remaining_upper_bound_problems": 0,
+    "enhanced_E7_E7_Spin5_central_kernel": [
+      0,
+      7
+    ],
+    "scope": "Lie/group proofs and all fifteen exclusions are in the report; this verifies their numerical data"
+  },
+  "new_exclusions": {
+    "SB_spinor_pairs_distinguished": 2,
+    "Leech_complete_mixed_image_profiles_replayed_twice": 2040404,
+    "exact_rank_30_classes": [
+      "2A,SB",
+      "2B,SB",
+      "2B,III"
+    ]
+  },
+  "Baby_exclusions": {
+    "Baby_rank": 14,
+    "compatible_mixed_pairs_checked_twice": 2403912,
+    "compatible_octad_pairs_checked_twice": 303080,
+    "weight_two_trace": 4372,
+    "six_additional_2A_bounds": 30
+  },
+  "E8_capacities": {
+    "families_checked": 66,
+    "quadratic_families": 32,
+    "linear_families": 10,
+    "max_quadratic_capacity": 5,
+    "max_linear_rank": 5
+  },
+  "reverse_Leech_exclusions": {
+    "remaining_2B_bounds": 6,
+    "Leech_orbifold_increment_bound": 15,
+    "SI_local_induction_orbits": 3,
+    "SI_coset_lowest_weights_and_dimensions": {
+      "0": 1,
+      "1/2": 1,
+      "17/16": 24
+    },
+    "SI_second_rank_bound": 30,
+    "scope": "The inverse-lifting kernel and intrinsic-Ising proofs are mathematical arguments in the report; finite inputs checked here"
+  },
+  "mixed_lower_bounds": {
+    "paired_E8_elements_checked": 1024,
+    "rank_30_transport_classes": 15,
+    "scope": "Uses K1 actual Monster and E8 subgroup certificates and regular orbifold transport"
+  },
+  "neighbours": [
+    {
+      "c": 64,
+      "integer_norm_two_vectors_checked": 8064,
+      "parent_rank_interval": [
+        33,
+        36
+      ],
+      "target_rank": 40,
+      "gain_interval": [
+        4,
+        7
+      ]
+    },
+    {
+      "c": 128,
+      "integer_norm_two_vectors_checked": 32512,
+      "parent_rank_interval": [
+        65,
+        68
+      ],
+      "target_rank": 80,
+      "gain_interval": [
+        12,
+        15
+      ]
+    }
+  ],
+  "spin_witnesses": [
+    {
+      "c": 64,
+      "rank": 40,
+      "group_elements_certified": 1099511627776,
+      "exact_shifted_norm_sectors_checked": 34
+    },
+    {
+      "c": 128,
+      "rank": 80,
+      "group_elements_certified": 1208925819614629174706176,
+      "exact_shifted_norm_sectors_checked": 66
+    }
+  ],
+  "artifact_sha256": "619e8b8b6750586ee660b0cff28e75c805366ff694345d323eb68b0233c5f1ac",
+  "scope": "Arithmetic checks pass; all fifteen formerly unresolved mixed classes have exact rank 30; all 23 mixed classes excluded"
+}

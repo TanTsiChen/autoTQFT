@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "conda_environment": "instrMCPdev",
+  "status_line": "STATUS: OPEN. The saved rank-21 configuration and non-elementary d=6 rank 22 are excluded; the fifteen unrestricted weighted tuples remain open. No KILL.",
+  "main_rank21_excluded": true,
+  "non_elementary_rank22_excluded": true,
+  "all_weighted_count_points_decided": false,
+  "selected_weighted_image_instances_excluded": 855,
+  "independent_verifiers_passed": 2,
+  "pdf_pages_inspected": 31,
+  "manifest_sha256": "9bf84227a3ca5f181b3b92155f6b2a3efe9f800827f27d0d889f697704e4f8f5",
+  "pdf_sha256": "14ed81bd3e372e7b09d7a18a8ed822b61edf63c9ae621bf409ac29be961efdda"
+}

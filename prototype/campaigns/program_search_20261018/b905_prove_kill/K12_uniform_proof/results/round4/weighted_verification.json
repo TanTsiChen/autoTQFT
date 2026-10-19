@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "conda_environment": "instrMCPdev",
+  "counts": {
+    "seed_image_trials": 555,
+    "initial_screen": 802,
+    "neighbour_image_trials": 300,
+    "known_seed_theorem": 50,
+    "combined_radical": 1,
+    "split_semispin": 2
+  },
+  "all_selected_trials_excluded": true,
+  "all_fifteen_count_points_excluded": false,
+  "KILL": false,
+  "sha256": {
+    "weighted_search.json": "469a6c7ddff805fe7331dcb471b74fd3319dfa29745c6117951f5aa37c1e944a",
+    "weighted_exclusions.json": "104e8094790a3424c77f0e550f3a29f305eab2ed4bcc1997aee5937276f0183e",
+    "weighted_radical_screen.json": "9ce53c8022d58617ce6f936fa5e6cf3d199c6381152bf83c33ff4912dc0f6b3e",
+    "verify_round4_weighted.py": "fadae6a0173142919d14102a46f7eae7be147ab57773c116a54b22e89626b60d"
+  }
+}

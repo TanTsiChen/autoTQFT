@@ -235,8 +235,8 @@ single-block glue. Neither finite lemma classifies positive lattices.
 
 Together with K11's zero-fixed-glue bound, this proves r<=21 for
 elementary d=6 at c=32. For H_B!=0 a violating action has b=6,k=15;
-for H_B=0 it has b=8,k=13,z=3. Rank 21 remains open in both branches.
-The non-elementary-six rank-22 case b=7,k=15 remains open.
+for H_B=0 it has b=8,k=13,z=3. These were the round-three statuses. Round four below excludes the
+zero-fixed-glue rank-21 branch and non-elementary-six rank 22.
 
 Target 14: weighted-branch ledger, with its hypothesis retained.
 
@@ -274,7 +274,98 @@ At the surviving elementary-six count point (u,v,b,z,k)=(6,3,8,3,13),
 the six length-one discriminants force six odd-rank character spaces.
 This SATISFIES the required failure and does not exclude the count point.
 
-Remaining unproved bridge: rule out the full phase-compatible rank-21
-configurations, non-elementary-six rank 22, and higher glue at charge 32.
+Remaining unproved bridge after round four: rule out elementary-six
+nonzero-fixed-glue rank 21, non-elementary-six rank 21, and higher glue
+at charge 32, including the fifteen weighted count points.
 The conditional projected-cut induction does not construct its cut.
 Do not report PROVED-LATTICE without completing these steps.
+
+
+ROUND FOUR TARGETS (paper proofs and exact certificates, not Lean-compiled)
+=======================================================================
+
+Target 17: equality in radical phase compression.
+
+Suppose f_i=x_i+l_i+x_i*l_i are Boolean functions and the x_i span
+dimension 2z, whereas the f_i span dimension at most z. Choosing z
+functions as a basis makes their 2z defining linear forms independent.
+Prove that any nonzero f_i is one of those basis functions: a sum of j
+of them has polar rank 2j, whereas f_i has polar rank at most two.
+For the lattice application, p in Z and span(q_s)=Z rule out zero f_i.
+When b=8, z=3, and there are two alternating blocks, their characters
+are independent modulo the nonalternating span. Polarized square
+equations then make every alternating phase component zero. Disjoint
+support sizes on I_8 are 2,2,4; on I_1^8 or I_1^6+I_2 this forces
+a forbidden determinant-two pair or single-character glue.
+
+Target 18: complete elementary-six three-space exclusion.
+
+Let D=F_2^12 with bilinear form I_6+U_2^3 and p=63. Enumerate
+every totally isotropic three-space Z containing p; there are 86,955.
+Reject determinant-two pair words, single-plane words, and any
+evaluation functional on Z with p-value one occurring on more than
+three distinct line characters. The 68,670 survivors have ten orbits
+under S_6 times (GL(2,2)^3 semidirect S_3). For every representative
+and every parity check s on nine signs with at least three of its
+first six entries nonzero, the following system has no solution:
+  (1+X_b)t_b+X_b*p in Z,
+  X_b*t_c+X_c*t_b in Z.
+There are 336 sign checks and 3,360 explicit XOR contradictions.
+Their construction and independent verification are in
+results/round4/elementary_exclusion.json and scripts/verify_round4.py.
+The application retains K11's radical normalization, determinant-two
+pair exclusion, and prior reduction to b=8,k=13,z=3. Together with
+Target 17 it closes elementary d=6 with H_B=0 at c=32.
+
+Target 19: the non-elementary-six local odd-radical obstruction.
+
+For E=I_4+U_2 enumerate all 15 self-dual three-spaces P and the eight
+cosets c in E/P. Form the ten-dimensional localized carrier generated
+by Z_(2)^10, (1,1,1,1,2c)/4, (e_0+e_j)/2 for j=1,2,3, and
+(beta(c,w),0,0,0,w)/2 for w in P. Exclude 36 carriers with a
+nonzero single-alternating-character word. For every remaining carrier
+and the six rank-seven sign images with checks
+  15, 768, a+240+256*epsilon, a in {0,1,3}, epsilon in {0,1},
+prove that all four determinant-two coordinate residues lie in
+U=sum im(1-s). They are fixed modulo two and have odd quadratic
+value for every local odd unit. Active words 3 and 5 give a pairing
+one in U, so nu>=1. Thus k<=c/2-nu-1<=14.
+The 504 exact membership certificates are in
+results/round4/non_elementary_exclusion.json; high unit digits are
+covered by the symbolic odd-norm and odd-pairing arguments.
+Image profiles with at least two individual determinant-two signs,
+or one such sign plus nu>=1, are excluded separately. This proves
+r<=21 for non-elementary d=6, but does not exclude its rank-21 case.
+
+The saved rank-21 numerical model is now excluded, not a KILL.
+The genus-wide weighted count problem remains open; finite neighbour
+screens must not be substituted for its universal quantifier.
+
+Target 20: forced radical containment at toral saturation.
+
+Let F carry q with polar rank 2a and q=0 on R=rad(beta_0).
+If K is totally singular and dim K=dim F-a, prove R<=K.
+For additional alternating forms beta_i vanishing on K, K is then
+contained in the intersection of the beta_i orthogonals of R.
+Apply to the saved D20 D12 neighbour: dim F=19, dim R=9, a=5,
+target k=14, while q on that intersection has Witt index 13.
+This excludes that image for every phase. It is not a genus-wide bound.
+
+Target 21: partial coordinate signs on a product of two semispin factors.
+
+For an elementary action in HSpin(32)^2 whose orthogonal representatives
+normalize the sixteen coordinate two-planes in each factor without
+permuting them, suppose each factor image contains a partial reflection
+pattern (at least one positive and one negative coordinate). Prove that
+all orthogonal representatives square to I and commute. A nontrivial
+reflection block forces representative square I. A toral representative
+squaring to -I would commute with positive blocks and anticommute with
+negative ones, giving a nonscalar commutator, impossible in PSO(32).
+Adjoin both centers; K10's anomaly formula makes this rank-preserving
+or rank-increasing and anomaly-free. The corresponding sign code has
+length 64 and dimension equal to the enlarged group rank. Total type
+zero gives triply-even weight; Liu proves rank<=20.
+The two required integral splittings and partial signs are verified in
+results/round4/weighted_exclusions.json. The 855 selected image instances
+are all excluded, but all fifteen unrestricted weighted tuples remain
+open. No all-genus classification is encoded in this target.

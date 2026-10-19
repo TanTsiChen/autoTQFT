@@ -109,6 +109,36 @@ def main():
     assert followup['mixed']['excluded_classes']==8 and followup['mixed']['unresolved_classes']==15
     assert followup['unresolved_route_families']==1
     assert followup_verification['d24_witness']['elements_certified']==32768
+    round4_path=ROOT/'results/orbifold_round4.json'
+    round4=json.loads(round4_path.read_text())
+    round4_verification=json.loads((ROOT/'results/orbifold_round4_verification.json').read_text())
+    assert round4_verification['status']=='PASS'
+    assert round4_verification['artifact_sha256']==hashlib.sha256(round4_path.read_bytes()).hexdigest()
+    assert round4['mixed']['excluded_total']==23 and round4['mixed']['unresolved_total']==0
+    rows=round4['mixed']['records']
+    assert len(rows)==15 and all(row['full_rank_lower']==30 for row in rows)
+    assert all(r['status']=='excluded' and r['full_rank_exact']==30 for r in rows)
+    assert round4_verification['mixed']['new_full_group_rank_exclusions']==15
+    assert round4_verification['reverse_Leech_exclusions']['remaining_2B_bounds']==6
+    assert round4_verification['canonical_extension']['quadratic_forms_compared_with_all_subspaces']==33866
+    conway=json.loads((ROOT/'results/round4_conway/verification.json').read_text())
+    assert conway['status']=='PASS' and conway['mixed_parameters']==2040404
+    assert conway['pure_octad_subspaces']==183679
+    for entry in conway['source_manifest']:
+        raw=Path(entry['path']).read_bytes()
+        assert len(raw)==entry['bytes'] and hashlib.sha256(raw).hexdigest()==entry['sha256']
+    baby_path=ROOT/'results/baby_rank14.json'
+    baby=json.loads(baby_path.read_text())
+    assert baby['status']=='PASS' and baby['maximal_elementary_rank']==14
+    assert hashlib.sha256(baby_path.read_bytes()).hexdigest()==round4['Baby_exclusions']['Baby_certificate_sha256']
+    assert baby['mixed_compatible_parameters']==2403912 and baby['pure_octad_compatible_parameters']==303080
+    assert baby['Moonshine_weight_two_trace_of_lift']==4372
+    for path,digest in baby['source_sha256'].items():
+        assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==digest
+    round4_sources=json.loads((ROOT/'results/sources/orbifold/round4_manifest.json').read_text())
+    for rec in round4_sources:
+        data=(ROOT/rec['file']).read_bytes()
+        assert len(data)==rec['bytes'] and hashlib.sha256(data).hexdigest()==rec['sha256']
     orbifold_sources=json.loads((ROOT/'results/sources/orbifold/manifest.json').read_text())
     for rec in orbifold_sources:
         if 'file' not in rec:continue
@@ -127,7 +157,7 @@ def main():
     tower=json.loads((ROOT/'results/bw_tower.json').read_text())
     assert [(x['c'],x['rank']) for x in tower]==[(32,20),(128,68),(512,260)]
     status=(ROOT/'final_message.md').read_text()
-    assert status.splitlines()[0]=='STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,128:80,512:320; unresolved=1'
+    assert status.splitlines()[0]=='STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,88:55,128:80,512:320; unresolved=0'
     assert len(status)<2500 and status.count('STATUS:')==1
     report=(ROOT/'K13_REPORT.tex').read_text()
     assert report.count('\\begin{document}')==report.count('\\end{document}')==1
@@ -145,11 +175,16 @@ def main():
     delivery_hashes={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in scripts+[ROOT/'K13_REPORT.tex',ROOT/'USAGE.txt',ROOT/'TODO.md',ROOT/'final_message.md']}
     out={'status':'PASS','environment':os.environ['CONDA_PREFIX'],'arithmetic_audit':arithmetic,
-         'script_syntax_files':len(scripts),'source_files_verified':len(manifest)+len(extra_sources)+sum('file' in r for r in orbifold_sources),
+         'script_syntax_files':len(scripts),'source_files_verified':len(manifest)+len(extra_sources)+len(round4_sources)+sum('file' in r for r in orbifold_sources),
          'original_full_image_glue_cases':22,'code_images_excluded':2414,'code_images_unresolved':0,
-         'c48_code_images_excluded':40,'graph_models':31,'unresolved_orbifold_route_families':1,
+         'c48_code_images_excluded':40,'graph_models':31,'unresolved_orbifold_route_families':0,
          'swap_maximal_anomaly_free_rank':16,'mixed_orbifold_classes':23,
-         'mixed_orbifold_classes_excluded':8,'mixed_orbifold_classes_unresolved':15,
+         'mixed_orbifold_classes_excluded':23,'mixed_orbifold_classes_unresolved':0,
+         'round4_new_exact_rank30_exclusions':15,'round4_all_class_rank30_lower_bounds':15,
+         'conway_mixed_parameters_replayed_twice':2040404,
+         'conway_pure_octad_subspaces_replayed_twice':183679,
+         'Baby_mixed_pairs_replayed_twice':2403912,'Baby_octad_pairs_replayed_twice':303080,
+         'canonical_quadratic_forms_verified':33866,
          'additional_neighbors_excluded':48,'final_message_characters':len(status),
          'input_sha256':input_hashes,'artifact_sha256':artifact_hashes,'delivery_sha256':delivery_hashes,
          'scope':'PASS validates the recorded constructions, checks and delivery; B905 remains unproved and unrefuted.'}

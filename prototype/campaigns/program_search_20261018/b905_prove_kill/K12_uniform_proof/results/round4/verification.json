@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "conda_environment": "instrMCPdev",
+  "lattice": {
+    "rank": 32,
+    "determinant": 1,
+    "glue_order": 64,
+    "image_rank": 8,
+    "fixed_glue_dimension": 0,
+    "phase_contradiction_equations_zero_based": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      48,
+      49,
+      50,
+      51,
+      61,
+      62,
+      64,
+      72,
+      73,
+      74,
+      75
+    ],
+    "elementary_lift_section_exists": false
+  },
+  "elementary": {
+    "three_spaces": 86955,
+    "admissible_spaces": 68670,
+    "orbits": 10,
+    "xor_contradictions": 3360,
+    "compression_equality_polar_ranks": [
+      2,
+      2,
+      4,
+      2,
+      4,
+      4,
+      6
+    ],
+    "all_glue_zero_fixed_rank21_excluded": true
+  },
+  "non_elementary": {
+    "carriers": 120,
+    "single_character_rejections": 36,
+    "unit_independent_odd_radical_models": 504,
+    "nu_at_least": 1,
+    "k_at_most": 14,
+    "rank22_excluded": true,
+    "rank21_excluded": false
+  },
+  "KILL": false,
+  "c32_closed": false,
+  "sha256": {
+    "results/round4/lattice_attempt.json": "c9fa08c37d8500adeeccf9c15ad0c5dec1b31919b6f561bc398cb274c0332fc0",
+    "results/round4/elementary_exclusion.json": "913f889b56f8a3451ee5ac8dea0cc29d564619fc18de16780bfca288c5050ba9",
+    "results/round4/non_elementary_exclusion.json": "05094e2b526941920b53713275d1d72e69ee552d4361cd252b2b77084215d6b2",
+    "scripts/verify_round4.py": "4bf45327b6ba74fd804cb3a5447249927e1ca5225700060ccfdcb2dd72554048",
+    "scripts/round4_elementary.py": "168ee92f113192160561b3f41b788144ad8e933a6e773b8b2fd93a251d162bd3",
+    "scripts/round4_nonel_certificate.py": "3d285b145472e976a5b7d6aea5837d9bebb6c9d828b31559995639d8db4bee73"
+  }
+}

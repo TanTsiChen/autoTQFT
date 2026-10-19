@@ -1,0 +1,15 @@
+CONTINUATION, round 5. Read K12_REPORT.tex, final_message.md, TODO.md and results/round4.
+
+The rank-21 configuration and non-elementary d = 6 rank 22 are excluded. Remaining at c = 32:
+(a) the fifteen unrestricted weighted tuples, ranks 21–25, in the triply-even sign branch;
+(b) glue rank d ≥ 7 for ranks 21–22, and r ≥ 23 with d ≥ 7.
+
+Close them. Use the same tools (exact phase systems, anisotropy, projected-evenness failure, mod-4 type-zero law). Add the newly machine-checked facts from the Lean project:
+- Statement L holds at c = 8 unconditionally;
+- E8 is unique;
+- isometries permute E8 blocks;
+- L holds on E8^t when every block projection is anomaly-free;
+- the anomaly is additive over orthogonal blocks.
+Look for a uniform argument covering all d ≥ 7 at once. For example, high glue rank forces many character components, each with a rank-4/8 constraint from Milgram's formula, so the count fails.
+
+Any feasible r ≥ 21 configuration should be realized and, if it survives, reported as a KILL verified by two independent methods. Same status-line convention in final_message.md.

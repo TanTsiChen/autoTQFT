@@ -374,19 +374,19 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
 ]
-LaTeX Font Info:    Trying to load font information for U+euf on input line 136
+LaTeX Font Info:    Trying to load font information for U+euf on input line 146
 .
  (ueuf.fd
 File: ueuf.fd 2013/01/14 v3.01 Euler Fraktur
 ) [2] [3] [4] [5] [6] [7]
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 5
-28.
+38.
 
 (t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) [8] [9] [10] [11] [12] [13] [14] [15] [16] [17] [18] [19] [20]
-[21] [22] [23] [24] (K12_REPORT.aux)
+[21] [22] [23] [24] [25] [26] [27] [28] [29] [30] [31] (K12_REPORT.aux)
 Package rerunfilecheck Info: File `K12_REPORT.out' has not changed.
-(rerunfilecheck)             Checksum: FDB8E6B9D4E103B11C2C536E1E83E140;8368.
+(rerunfilecheck)             Checksum: 38F714B0C9B0A82BA8F937A41F27D2D5;10607.
  )
-Output written on K12_REPORT.xdv (24 pages, 138436 bytes).
+Output written on K12_REPORT.xdv (31 pages, 180120 bytes).

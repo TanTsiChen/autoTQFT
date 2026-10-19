@@ -1,7 +1,14 @@
-STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,128:80,512:320; unresolved=1
+STATUS: NOT-KILLED best=32:20,40:25,48:30,56:35,64:40,88:55,128:80,512:320; unresolved=0
 
-- **Swap family excluded:** exact anomaly-free rank **16**. Every finite 2-subgroup is conjugate into the quantum centralizer.
-- **Mixed family remains unresolved:** eight of 23 involution classes excluded; fifteen still require full automorphism/anomaly bounds. I did not settle both families.
-- **General no-increase fails when one factor may be fixed:** an explicit orbifold increases rank \(28\to30\), without violating B905.
+**All fifteen requested classes have exact anomaly-free rank 30.** All 23 mixed classes are now excluded. Their orbifolds, Lie algebras, levels, inner groups, and required outer structure are recorded in [K13_REPORT.tex](<work>/b905-kill/K13/K13_REPORT.tex).
 
-Updated [report](<work>/b905-kill/K13/K13_REPORT.tex), certificates, documentation, TODO, and status file. Independent arithmetic verification passed in `instrMCPdev`.
+The main new results are:
+
+- A complete Baby Monster rank-14 bound.
+- Reverse-Leech-orbifold absorption: \(r_2^0(W)\le15+r_2^0(S)\) under the proved preservation hypothesis.
+- Moonshine-2B/inner-lattice orbifolds cannot amplify the lattice neighbour’s rank gain.
+- Canonical transported rank is exactly \(1+r-s-\delta\), with gain at most one. Full-group gains have **no universal additive constant bound**: explicit neighbours give gain at least \(c/8-4\).
+
+No construction exceeds \(5c/8\). Arbitrary charge-40 BW32 neighbours and later enhanced orbifolds remain unclassified; `unresolved=0` counts the two named route families.
+
+Verification passed in `instrMCPdev`, including both complete Conway/Baby replays and final integrity checks. [final_message.md](<work>/b905-kill/K13/final_message.md), TODO, and reproduction documentation are updated.

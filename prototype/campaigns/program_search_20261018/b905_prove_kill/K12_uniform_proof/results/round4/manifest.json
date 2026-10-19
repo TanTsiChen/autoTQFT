@@ -1,0 +1,63 @@
+{
+  "status": "OPEN",
+  "KILL": false,
+  "c32_closed": false,
+  "all_fifteen_weighted_tuples_excluded": false,
+  "conda_environment": "instrMCPdev",
+  "python": "<home>/miniforge3/envs/instrMCPdev/bin/python",
+  "completed_exclusions": [
+    "elementary d=6, H_B=0, c=32: all r>=21",
+    "non-elementary d=6, c=32: all r>=22",
+    "every d<=6 at c=32 and r>=22, using inherited small-glue inputs",
+    "all 855 selected weighted lattice-image instances, including 300 invariant two-neighbours"
+  ],
+  "remaining": [
+    "elementary d=6, H_B!=0, c=32, b=6,k=15,r=21",
+    "non-elementary d=6 at rank 21",
+    "higher glue at c=32",
+    "all fifteen unrestricted triply-even count tuples",
+    "general-charge induction"
+  ],
+  "proof_certificate_sha256": {
+    "lattice_attempt.json": "c9fa08c37d8500adeeccf9c15ad0c5dec1b31919b6f561bc398cb274c0332fc0",
+    "elementary_exclusion.json": "913f889b56f8a3451ee5ac8dea0cc29d564619fc18de16780bfca288c5050ba9",
+    "non_elementary_exclusion.json": "05094e2b526941920b53713275d1d72e69ee552d4361cd252b2b77084215d6b2",
+    "weighted_search.json": "469a6c7ddff805fe7331dcb471b74fd3319dfa29745c6117951f5aa37c1e944a",
+    "weighted_radical_screen.json": "9ce53c8022d58617ce6f936fa5e6cf3d199c6381152bf83c33ff4912dc0f6b3e",
+    "weighted_exclusions.json": "104e8094790a3424c77f0e550f3a29f305eab2ed4bcc1997aee5937276f0183e",
+    "verification.json": "9ba75b97d475bdd3b5556331c3d4cc3abd0d2c11a6f5ae105b56962747c1338f",
+    "weighted_verification.json": "e408f9adbbaea0e277dc42e7d9643764881ac89e941c569f62e3f6fbf1a1a0df"
+  },
+  "script_sha256": {
+    "scripts/round4_elementary.py": "168ee92f113192160561b3f41b788144ad8e933a6e773b8b2fd93a251d162bd3",
+    "scripts/round4_explore.py": "2ff8420d2f7f79d3fa3c6b4dbb8d448a9be448e78a36e7468a5d19587dea2238",
+    "scripts/round4_neighbour_roots.py": "e5ab267fede10f6183cd1422fd7f70c45035e9836220373fb9b060ae041184db",
+    "scripts/round4_nonel.py": "7d8450d6335b01d4ae3859e1b76f87bba890d4716427ac2e1a0afef1cad2cb2b",
+    "scripts/round4_nonel_certificate.py": "3d285b145472e976a5b7d6aea5837d9bebb6c9d828b31559995639d8db4bee73",
+    "scripts/round4_weighted_finish.py": "6ac7066fb06099a18a8d20457bfbf7dbe60fb876ef35f7f3616c448b96a90e5d",
+    "scripts/round4_weighted_radicals.py": "dcfd5ed2791e6127172f09b107b04f5882fee7f24b4de48fcb67b9de4167d3e1",
+    "scripts/round4_weighted_search.py": "ae20ae4fcc11cd00149d236f86cbc68560be181646ec96c7dc9984da52f1fc4f",
+    "scripts/verify_round4.py": "4bf45327b6ba74fd804cb3a5447249927e1ca5225700060ccfdcb2dd72554048",
+    "scripts/verify_round4_weighted.py": "fadae6a0173142919d14102a46f7eae7be147ab57773c116a54b22e89626b60d"
+  },
+  "inherited_input_sha256": {
+    "inputs/K10_REPORT.tex": "853d9447cb17a5612d84f53dbad2c492aa9b146804ab2e6f53b42cc95371971d",
+    "inputs/K11_REPORT.tex": "18ec9c1823199290fd013551d94d6e0fcb1527f350ca4e7bdc919ad6812abce4",
+    "results/round3/quadratic_saturation.json": "a1d45604bf415211eda3687f387c8f569016d5f8b066a1fc6bd67304a3aecbfd",
+    "results/round3/weighted_rank_ledger.json": "7d3d446da7409c4485263814ac49b38bf541d099126c4e7c81ef8f34d4c5f3c4"
+  },
+  "exploratory_only": [
+    "non_elementary_screen.json (86,016 local unit samples; superseded by the unit-independent certificate)",
+    "weighted_radical_screen.json: two unsuccessful records remain explicitly false",
+    "neighbour_roots.json: root enumeration used to discover splittings; the proof verifier checks the integral projectors and D16 root embeddings directly"
+  ],
+  "documentation_sha256": {
+    "K12_REPORT.tex": "d559ba388e58e9e9da25d9ccee489a7c89476f0fd38deffe065d8b9cf3206cd6",
+    "ARISTOTLE_TARGETS.txt": "69b0cc0518b94ca1cdc03b8f0c6a1d372045de57eda1d20eb0ea691e1350c979",
+    "TODO.md": "b35dc7aa1785026088cc1eb3cacd65e93420af065948f29db27af5d1886ff831",
+    "final_message.md": "3bb97062548a36b7dd339afe475707f2518daa62fe37fe423ce98662260393b4"
+  },
+  "report_pdf_sha256": "14ed81bd3e372e7b09d7a18a8ed822b61edf63c9ae621bf409ac29be961efdda",
+  "rendered_pages": 31,
+  "visual_inspection": "PASS"
+}

@@ -150,3 +150,48 @@ it.each(['finish', 'pause'])('preserves the actual %s outcome across write and c
     await expect(tools.get('research_read')!.execute({ path: 'report.md' }, exec)).rejects.toThrow('already returned')
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
+
+it.each(['local', 'remote'])('does not conclude the %s role with an invalid UTF-8 report', async backend => {
+  const python = process.env.AUTOTQFT_PYTHON
+  if (!python) throw new Error('Set the qualified Python for the original file owner.')
+  const checkout = resolve(import.meta.dirname, '../../../../..')
+  const root = fs.realpathSync(fs.mkdtempSync(join(tmpdir(), 'research-text-finish-')))
+  const science = join(root, 'science'), host = join(root, 'host'), receive = join(root, 'receive')
+  for (const path of [science, host, receive]) fs.mkdirSync(path)
+  try {
+    const invalid = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('Final assessment.', 'utf16le')])
+    fs.writeFileSync(join(science, 'report.md'), invalid)
+    fs.writeFileSync(join(receive, 'report.md'), invalid)
+    const owner = join(root, 'owner.json'), config = join(root, 'grants.json')
+    const grants = { workspace: science, read_paths: [], runtime_paths: [], python, pool: join(root, 'unused-pool') }
+    fs.writeFileSync(owner, JSON.stringify(grants))
+    fs.writeFileSync(config, JSON.stringify(backend === 'local' ? grants : {
+      workspace: receive, read_paths: [], runtime_paths: [], python,
+      remote: { workspace: science, read_paths: [], command: [python, '-B',
+        join(checkout, 'integrations/dsh/research_files.py'), owner] },
+    }))
+    vi.stubEnv('AUTOTQFT_CHECKOUT', checkout)
+    vi.stubEnv('AUTOTQFT_FILE_CONFIG', config)
+    vi.stubEnv('AUTOTQFT_RUN_ROOT', host)
+    const tools = new Map<string, { execute: (args: unknown, exec: unknown) => Promise<unknown> }>()
+    const ctx = { effect: vi.fn(), on: vi.fn(), systemPrompt: { section: vi.fn() },
+      tools: { register: (tool: { name: string; execute: (args: unknown, exec: unknown) => Promise<unknown> }) => tools.set(tool.name, tool) } }
+    apply(ctx as unknown as Context)
+    const finish = tools.get('research_finish')!, exec = { concludeTurn: vi.fn() }
+    await expect(finish.execute({ report: 'report.md' }, exec)).rejects.toThrow('utf-8')
+    expect(fs.readdirSync(host)).toEqual([])
+    expect(exec.concludeTurn).not.toHaveBeenCalled()
+
+    // Correct the research output with a new file, not an overwrite or a new role.
+    const valid = 'Scoped assessment αβ; no scientific acceptance claim.\r\n'
+    fs.writeFileSync(join(science, 'corrected.md'), valid)
+    fs.writeFileSync(join(receive, 'corrected.md'), valid)
+    await finish.execute({ report: 'corrected.md' }, exec)
+    const receipt = JSON.parse(fs.readFileSync(join(host, 'delivered.json'), 'utf8'))
+    expect(fs.readFileSync(receipt.file, 'utf8')).toBe(valid)
+    expect(exec.concludeTurn).toHaveBeenCalledTimes(1)
+    expect(fs.readFileSync(join(science, 'report.md'))).toEqual(invalid)
+    expect(fs.readFileSync(join(receive, 'report.md'))).toEqual(invalid)
+    expect(fs.existsSync(join(root, 'unused-pool'))).toBe(false)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})

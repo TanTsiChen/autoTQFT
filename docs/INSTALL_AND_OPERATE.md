@@ -3146,7 +3146,9 @@ before launching; this interface does not deploy environments or mirror runs.
 Ordinary read, write and job operations are forwarded through the existing JSON
 interface. On `finish`, only the explicitly selected completed UTF-8 report and
 records are received locally, checked against their remote byte bindings. The
-delivery retains their remote originals. State arrays and mutable progress stay
+file owner validates UTF-8 for both the main report and selected records before
+returning those bindings; local delivery and remote reuse follow the same rule.
+The delivery retains their remote originals. State arrays and mutable progress stay
 remote. Authentication stays with the local inference host; the remote control
 command receives no model credentials. Reconnection uses the same remote grants,
 workspace and original jobs. A control failure does not authorize another solve.

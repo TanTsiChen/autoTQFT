@@ -1,0 +1,170 @@
+Selected original text receiving and retry — theory handoff, 18 October 2026
+Refs #352 / #351; follows the separately merged writer correction #364.
+
+Finding and responsibility
+The shared remote_call(..., 'finish', ...) receiver downloads selected text into
+temporary staging before checking whether a matching destination already exists.
+After a later selected file fails, retry therefore retransfers every previously
+received file. A repeated successful finish does the same; selecting the report
+again in files duplicates its transfer even within one call. Existing tests
+checked equal returned results, but not that their already-received bytes were
+reused. This is unnecessary network, subprocess and temporary-write work, not a
+mathematical method limitation or a PBS scheduling problem.
+
+Two new tests fail on the pre-fix source: duplicate report transfer is observed,
+and an existing conflicting destination still creates staging before refusal.
+The changed owner is integrations/dsh/research_files.py, not the category core
+or a new theory submitter. Its interface and return fields are unchanged.
+
+Correction
+The owner still obtains a fresh finish binding from the original remote file
+owner. The existing local bytes/size check moves before download. An existing
+matching file is returned without transfer or staging; different bytes remain
+an error and are never replaced. An absent file follows the existing checked
+pagination and exclusive publication path. If another caller publishes during
+transfer, the same local check accepts only a matching original. Cleanup keeps
+its existing best-effort semantics and cannot revoke success or mask failure.
+
+No new hash, index, receipt, persistent cache, retry scheduler, file format or
+scientific acceptance rule is added. This is not offline finish: the fresh remote
+binding is still required. Already committed research deliveries retain their
+separate existing offline-reading boundary. The implementation does not reuse
+incomplete temporary prefixes or resume/reexecute a scientific command.
+
+Actual retained-input qualification
+The selected original completed export contains 3,031 F coordinates. Its later
+retained consumer binding covers 12,757 values over 13 matrices across four
+units. Those facts establish a useful unresolved research input, not complete
+category verification, unitarity or novelty. The original terminal receipt,
+selected output/source/exact-receipt bindings and earlier retirement record are
+cold-read from the existing archive. The historical retirement already removed
+73 consumed transport archives; this unit does not count them as new cleanup.
+
+Four selected original JSON files, totaling 12,346,529 bytes, exercise both the
+pre-fix and corrected clients through the actual file-owner JSON subprocess
+protocol. The baseline client is unchanged from main ccf2c45766a0f48dcd8ebfb4c2b6167839eb7c33.
+Only independent temporary test copies are written. The final
+514-byte exact receipt is deliberately interrupted after the other three files
+have been received; then the same finish is retried and repeated.
+
+                                          Pre-fix        Corrected
+Initial interrupted transfer bytes        12,346,015     12,346,015
+Retry transfer bytes                      12,346,529            514
+Repeated completed-finish transfer bytes   12,346,529              0
+Retry read calls                                196              1
+Repeated-finish read calls                       196              0
+Final retained scientific files                    4              4
+Final retained scientific bytes           12,346,529     12,346,529
+Temporary payloads remaining                       0              0
+
+Every retained byte, decoded value and scope field agrees with its original.
+The two local protocol observations took 13.401 s and 4.596 s; the complete
+bounded qualification including archive reading took 26.115 s. These are not
+native-network timings, a verifier speedup or a general memory claim. No SSH/PBS
+submission, category arithmetic, proof replay, inference or campaign restart
+occurred. Original archives and scientific programs remain unchanged; all large
+generated test copies are disposed. Small private source/results/log remain in
+the existing storage-cleanup work unit, including
+theory-actual-text-transfer.local.json and qualify_actual_text_transfer.local.py.
+
+Validation and receiving
+- All 24 remote-file controls pass in 35.784 s. New coverage checks interrupted
+  multi-file receiving, duplicate selections, repeat-finish without staging,
+  same-size/other-size conflicts and concurrent matching/conflicting publication.
+  Existing corruption, path/grant isolation and cleanup controls still pass.
+- Nineteen selected file-host and receiving-record tests pass in 3.891 s.
+- Eight ordinary file-host TypeScript tests pass.
+- One explicitly selected native DSH remote-file delivery passes in 7.378 s;
+  nine other cases in that smoke module are not selected. This is a scripted
+  native caller, not a live-model scientific experiment.
+
+Keep this shared repair independently reviewable from the pending rank-12
+research packet and theory-only documentation. The full-chain owner maintains
+the shared adapter and receives this change through its normal publication path.
+At review, PR #377 head c46e337591b5a2940e72818731a8a6484d7df635 changes command
+cost observations in the same file but not remote_call; its current patch does
+not overlap this correction. This is a static composition observation, not
+acceptance or execution of #377. Review the actual receiving head and rerun the
+affected remote-file controls after composition. Full pre-push/release gates,
+live SSH receiving and independent review were not run by this local handoff.
+
+End this finite retry unit after independent receiving; do not turn it into a
+generic transfer/storage service or another campaign. #352 remains open for
+remaining selected historical dispositions and demonstrated producer/consumer
+gaps. The existence of an archive does not justify retaining every old version,
+and a completed transport does not prove category validity or novelty.
+
+Full-chain receiving — 18 October 2026
+The isolated delivery ac55c0d72a7650d6aef39f6c9e5dfb7f20ff2126 was received as
+cab7d5dcf on main ccf2c45766a0f48dcd8ebfb4c2b6167839eb7c33, preserving authorship.
+Only the shared receiver, its tests and this report were selected from the
+theory branch. No mathematical core, research campaign or numerical solver was
+changed. The fresh remote binding remains mandatory; reuse is not an offline
+fallback, and receiving never resumes or duplicates scientific execution.
+
+Independent receiving validation on that source:
+- All 24 remote-file controls pass, including interrupted multi-file receiving,
+  matching/conflicting originals, corruption, confinement and publication races.
+- All 12 ordinary file-host controls and six selected research-record/consumer
+  controls pass. Committed deliveries remain usable without their producer;
+  receiving and cleanup errors do not erase accepted scientific records.
+- All 22 selected DSH file-role/record tests and the TypeScript build pass.
+- The actual native DSH remote-file delivery case passes. Its original report
+  remains readable after disposing the producing invocation and execution root.
+  Nine other cases were not selected. This uses a scripted model and a real
+  file-owner subprocess; it is not live-provider or native-network qualification.
+  The first launch lacked the existing local package-manager path; correcting
+  the invocation environment passed without a source change.
+
+The shared module composes with PR #377 head c46e337591b5a2940e72818731a8a6484d7df635
+without a source conflict. Its remote_call function is identical to the received
+one; all 24 remote-file controls also pass against the composed module. This
+second run checks composition, not 24 additional distinct regressions. The
+separate append-only ledger histories require ordinary writer replay
+when those branches are integrated; this receiving does not merge them or
+qualify #377's computation-cost/scientific-continuation claims.
+
+Keep this publication separate from the rank-12 result and other theory guidance.
+The selected receiver repair is ready for external review after the bounded
+publication gate. #351/#352 remain open for their broader lifecycle obligations.
+
+UTF-8 receiving correction after independent review — #381
+Independent PR #380 reviews reproduced a missed contract requirement on
+66b68a81a: matching local/remote report bytes need not be valid UTF-8. Reuse
+bypassed the decoding previously supplied by remote read. The main report's
+Files.finish binding only hashed bytes, although selected attachments were
+decoded. Direct local report delivery already shared that omission. This is
+a text-delivery defect, not a category-verifier or mathematical-result defect.
+
+Files.finish now gives the main report and attachments one common bounded
+stream check: strict incremental UTF-8 decoding, digest and byte count over the
+same bytes, including final decoder flushing. It neither normalizes nor rewrites
+text. Selecting the report again as an attachment reuses that operation's
+binding rather than reading it twice. No public interface, persistent cache,
+version lock or downstream validation framework is added. The remote receiver
+still reuses matching completed text without downloading it again. Deployment
+qualification uses the corrected original file owner; frozen research sources
+are not silently rewritten.
+
+The new Python controls reproduce invalid primary reports, truncated final
+code points and unbounded attachment reads before correction. Actual DSH tool
+controls reproduce both local and cached-remote false delivery before repair.
+After correction:
+- 46 Python tests pass: 25 remote-file, 14 ordinary file-host, four record and
+  three original-delivery/consumer controls. Prior no-retransfer, conflict,
+  concurrency, corruption and cleanup controls remain passing.
+- 24 DSH file/record tests and the TypeScript build pass. Invalid reports cannot
+  commit delivered.json or conclude the role; a new valid file can subsequently
+  be delivered in that same role without changing the original invalid files.
+- A bounded Host.episode probe using the real remote file-owner subprocess
+  leaves no delivery receipt or feedback input after refusal. A new valid report
+  reaches actual feedback preparation and the scripted lattice decision with
+  exact original text preserved. No numerical computation is performed.
+- The selected native remote-file delivery passes; nine unrelated smoke cases
+  are unselected. Initial attempts lacked an executable package-manager path or
+  selected the gate proxy instead of the qualified interpreter for confinement;
+  corrected invocation configuration passes without dependency or policy edits.
+
+These controls use scripted roles, not live inference or native-network
+qualification. The exact-head publication gate and updated-head review are
+recorded with the PR after commit; independent review remains separate.

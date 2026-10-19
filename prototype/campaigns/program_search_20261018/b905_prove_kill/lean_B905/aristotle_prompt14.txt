@@ -1,0 +1,14 @@
+Excellent: E8 uniqueness is verified on Lean v4.35, with proof-only port edits. Keep the persistence practice: NEW files, lakefile, publish, *_SOURCE.md, no build targets touching B905L.lean.
+
+Targets, in order:
+
+(1) Transport of Statement L data along an integral equivalence P (det ±1, Pᵀ G P = G'). From LiftedAction/FixedData/TypeZero on G, build the corresponding data on G', with S'_a = P⁻¹ S_a P, transformed phases, and fixed bases P⁻¹U_a. Prove that type zero is preserved and r is unchanged. Conclude: LHoldsAt 8 ⟺ L holds for Gram matrix E8.
+
+(2) Statement L for the E8 Gram matrix, UNCONDITIONALLY. Then derive LHoldsAt 8 and LHoldsOnBlocks8 1. Routes:
+ (a) Prove (B) at charge 8 for E8, i.e. the hypothesis of LHoldsAt_eight_of_even. Note that your Round 11 example has r = 5 and an odd projection, so (B) fails at r = 5. What you need is (B) only at a counterexample with r ≥ 6, or a direct argument.
+ (b) A direct argument at c = 8. r ≥ 6 with b ≥ 3, dim K < 4. Use the anisotropy bound, the toral bound, the mod-4 type-zero law and the structure of 2-subgroups of W(E8) acting on E8/2E8 (an 8-dim F2 quadratic space of plus type, where O⁺(8,2) is the image). A finite kernel-checked enumeration over elementary abelian 2-subgroups of O⁺(8,2) of rank ≥ 3, up to conjugacy, would be acceptable if it is small enough for `decide` (not native_decide). Use the fact that the lift to O(E8) = W(E8) has kernel ±1.
+ (c) Any route you prefer.
+
+(3) Then LHoldsOnBlocks8 t for general t, via isometry_permutes_blocks + orbit_sum_bound + induction. You flagged "rank ≤ 9 per block kernel" as Lie-theoretic. At the lattice level, it is the bound for an elementary abelian group acting trivially on the block permutation, restricted to one E8 block. Try to prove it from (2) and the structure of L-data on one block.
+
+Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide; only propext, Classical.choice and Quot.sound.

@@ -235,8 +235,12 @@ in parallel to prove what can be proved. **Outcome: NOT KILLED, not proved in ge
     proves a mod-4 van der Blij congruence, and gives a kernel-checked F₂⁵ action on E8 with
     8r = 5c and an odd projection: (B) needs strict violation or minimality, not just the
     hypotheses of L. Round 12 proves uniqueness of the even unimodular rank-8 lattice (Minkowski
-    → orthogonal root frame → self-dual weight-≥4 code = extended Hamming → E8). `lattice_core_L`
-    remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
+    → orthogonal root frame → self-dual weight-≥4 code = extended Hamming → E8). Round 13 proves
+    **Statement L at c = 8 unconditionally** (`LHoldsAt_eight`): transport along integral
+    equivalences, the 240 roots, a classification of involutive isometries of E8, and a
+    weight-one trace bound trc(a) ≤ −4 for every nonzero type-zero element, so
+    0 ≤ 248 − 4(2^r − 1) gives r ≤ 5. The trace argument does not extend to E8^t with t ≥ 2.
+    `lattice_core_L` (general c) remains the only `sorry`. Unconditional transport to elementary glue fails. All 8,283,458 subspaces of the Barnes–Wall Q₉ image family
     were excluded.
 - **Large c (K2).** Barnes–Wall has asymptotic slope 1/2. Non-product actions reach rank 18 at
   c = 32 and rank 66 at c = 128, below 5c/8. Orbifold positivity gives n ≤ c (slope 1).

@@ -1522,15 +1522,127 @@ Two further steps would be needed, and neither was done this round:
   contained in every lattice isometric to `E8`, which is trivial. What was proved is the frame
   version (`exists_frame_matrix`), and from it the full identification with `E8`.
 
-## Local v4.35 verification of Round 12 (2026-10-19)
+## Round 13: transport of L-data, and Statement L for `E8` proved unconditionally
 
-The five B905L_R12_* files build on Lean v4.35.0-rc3. Port edits are proof-only:
+All Round 13 files are new (`B905L_R13_*.lean`) and listed in `lakefile.toml`. Their full
+source is in `B905L_R13_SOURCE.md`. `B905L.lean` and all existing statements and definitions are
+unchanged.
+
+### (1) Transport along an integral equivalence (`B905L_R13_Transport.lean`)
+
+* `IntEquiv G G'`: integral `P`, `Q` with `PQ = QP = 1` and `Pᵀ G P = G'`. `intEquivOfDet`
+  builds one from `det P = ±1`.
+* `transAction E L`: `S'_a = Q S_a P` (`= P⁻¹ S_a P`). The phases are transported as
+  `t'_a = (φ_a(P eᵢ) + 2^r (g(eᵢ) + g(S'_a eᵢ)))ᵢ`. Here `g` is the upper-triangular quadratic
+  correction of `A = C' − Pᵀ C P`, and the key identity is `Dmat_conjS`.
+* `transFixed E F`: `U'_a = Q U_a` (`= P⁻¹ U_a`), with the same `d_a` and the same bits. The
+  Gram matrices of the fixed lattices agree (`transFixed_gram`).
+* `transFixed_typeZero_iff`: type zero is preserved. The group rank `r` is unchanged because
+  the index type is the same.
+* `LHoldsFor_transport`, and `LHoldsAt_eight_iff_E8 : LHoldsAt 8 ↔ ∀ r ≤ 16, LHoldsFor E8 r`.
+
+### (2) Statement L for `E8`, unconditionally
+
+**Route.** None of (a)/(b) as stated. The proof uses a weight-one trace and a classification of
+involutions:
+
+1. **Trace** (`B905L_R13_Trace.lean`). For a finite set `R`,
+   `trc L R a = tr S_a + ∑_{x∈R, S_a x = x} (−1)^{φ_a(x)/2^r}`. On fixed vectors the phase is
+   `0` or `2^r` (`phase_fixed_cases`). `sum_trc_nonneg` shows `∑_a trc L R a ≥ 0`: the Cartan
+   part gives `∑_a tr S_a ≥ 0`, and for each `x` the stabilizer sum of a `±1` character is
+   `≥ 0`. `trc_transport` shows the trace is invariant under (1).
+2. **Roots of `E8`** (`B905L_R13_Roots.lean`). `rootE8` is the explicit list of 240 roots.
+   `mem_rootE8` proves the list is complete, using frame coordinates (`m·m = 4`) and a finite
+   check.
+3. **Classification** (`B905L_R13_Refl.lean`, `B905L_R13_Classify.lean`). Every involutive
+   isometry of `E8` is integrally conjugate to `± s_C`, where `C` is one of six configurations
+   of orthogonal roots, `[]`, `[α₀]`, …, `[α₀,α₁,α₂,α₃]` and `[α₀,α₁,α₂,α₃']`
+   (`classify_invol`).
+   * WLOG the `(−1)`-eigenlattice has rank `≤ 4` (`negRankLe_or`).
+   * This eigenlattice is 2-elementary, so its determinant is `≤ 2^rank`. Minkowski
+     (`exists_root_of_vol`, `vol_all`) then gives a root in it (`exists_neg_root`).
+   * Peel this root off with its reflection and move it to a standard root by a word of at most
+     two reflections in roots orthogonal to those already found. The four word tables
+     (240/126/60/26 entries) are checked by `decide +kernel`.
+   * At four roots, a fifth one is impossible.
+4. **Models** (`B905L_R13_RepTheory.lean`, `B905L_R13_Models.lean`). For each of the 12 models
+   we give:
+   * an explicit basis `U` of the fixed lattice and a left inverse `R`, with
+     `U R (1+S) = 1+S`;
+   * `A = 2H⁻¹`;
+   * the `R`-coordinates of the fixed roots.
+
+   `typeZero_model` converts the type-zero condition from the arbitrary basis `F.U a` to `U`.
+   The two bases differ by a unimodular matrix, and the bits `β` of the phase on `U` are
+   characteristic for `A` (`charVec_of_phase`), so `bᵀA'b ≡ βᵀAβ (mod 8)`. The finite check
+   `checkRep` runs over all `β ∈ {0,1}^d` that are characteristic, have type zero, and are
+   nontrivial (`β ≠ 0` when `S = 1`; faithfulness). For each such `β` it verifies
+   `tr S + ∑_{fixed roots} (−1)^{y·β} ≤ −4`. All 12 checks pass (`model_*_valid`, about 90 s
+   in total).
+5. **Assembly** (`B905L_R13_E8L.lean`).
+   * `trc_le_of_typeZero`: every nonzero type-zero element has `trc ≤ −4`.
+   * Averaging: `0 ≤ 248 − 4(2^r − 1)`, so `r ≤ 5` (`rank_le_five_E8`, for every `r`).
+   * Hence `LHoldsFor_E8`, **`LHoldsAt_eight`**, **`LHoldsOnBlocks8_one`**, and
+     `rank_le_five_of_gramData8` (any rank-8 `GramData`, any `r`).
+
+   `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for all of them. There is no
+   `sorry`, `native_decide`, `axiom`, `opaque` or `implemented_by`.
+
+The Round 10/11 statement that "`t = 1` is not proved unconditionally" is superseded:
+`LHoldsAt 8` and `LHoldsOnBlocks8 1` are now proved outright. Hypothesis (B) is no longer
+needed at `c = 8`.
+
+Remark (checked numerically during development, not formalized): at every model, the
+type-zero `β` give trace exactly `−8`. Characteristic `β` without type zero give `24`, and the
+identity gives `248`. These are the traces of the involutions of the Lie algebra `e₈`.
+
+### (3) `LHoldsOnBlocks8 t` for `t ≥ 2`: not proved
+
+What was examined:
+* The trace argument does not extend to blocks. For `E8^t`, `trc(0) = 248t`, but a nonzero
+  type-zero element can have positive trace: two blocks of trace `24` each satisfy the global
+  mod-8 condition. Averaging therefore only bounds `r` logarithmically in `t`.
+* The per-block kernel bound ("rank `≤ 9`") cannot come from traces or characters alone.
+  Write `n_B` for the number of nonzero elements with trace `24`. With the dichotomy
+  `trc ∈ {−8, 24}`, the integrality conditions of the trace character and of the 256-dimensional
+  character `trc + 8` are both equivalent to `2^{r−5} ∣ 8 + n_B`. This is satisfiable for every
+  `r` (take `n_B = 2^r − 8`).
+  * A proof of `r ≤ 9` needs the commutator constraints on lifts of commuting Weyl elements.
+    These come from the `Fbit` cocycle: for example, the 2⁸ diagonal sign changes in frame
+    coordinates together with the 4-dimensional fixed space on `Λ/2Λ` would allow `r = 12`
+    without them.
+  * The classification machinery of this round (`classify_invol`, models, `checkRep`) handles
+    one element at a time. Extending it to pairs of commuting involutions up to conjugacy is the
+    natural next step, but it was not attempted.
+* The orbit decomposition step (nonsingleton orbits contribute `≡ 0 (mod 8)`, using
+  `typeZero_quantity_mod_four`) and the factor-preserving induction also remain unformalized.
+  The factor-preserving induction does not go through naively: the image of `A` on one block
+  need not be type zero.
+
+### Verification of this round
+
+As before, only Lean `4.28.0` with the pinned Mathlib commit was available. All eight new files
+compile there with no errors. The protected part of `B905L.lean` was again repaired only in a
+private copy, with the proof-level edits listed in Round 10. Your `B905L.lean` is untouched.
+
+Names that may need port edits on Lean 4.35:
+* `List.mem_ofFn'`, `List.getElem?_ofFn`, `List.getD_eq_getElem?_getD`, `List.getD_eq_getElem`;
+* `List.card_toFinset`, `List.dedup_sublist`, `List.Sublist.eq_of_length`, `List.sum_toFinset`;
+* `List.pairwise_iff_getElem`, `List.ofFn_injective`, `List.ofFn_succ`;
+* `pow_le_pow_right₀`, `LinearMap.finrank_le_finrank_of_injective`, `Fin.sum_univ_eight`.
+
+The kernel checks (`decide +kernel`) reduce plain `List`/`ℤ`/`ℕ` computations, plus a few
+`8 × 8` matrix identities.
+
+## Local v4.35 verification of Round 13 (2026-10-19)
+
+The eight B905L_R13_* files build on Lean v4.35.0-rc3. Port edits are proof-only:
 - the `AddCommGroup (ZMod 2)` instance line;
-- `Matrix.smul_apply` in place of the now-ambiguous `smul_apply`;
-- `try` before a `simp only` that no longer makes progress.
+- `Matrix.smul_apply`;
+- `decide` for `∀ u : ZMod 2, -u = u`;
+- `try` before `simp only` steps that no longer make progress.
 
-These depend only on `propext`, `Classical.choice` and `Quot.sound`: `exists_short_vector`
-(Minkowski), `exists_root_rank_eight`, `exists_root_frame`, `root_complement`,
-`two_elementary_det_le`, `exists_frame_matrix`, `code_coordinates`,
-`even_unimodular_eight_equiv_E8`, `gramData8_equiv_E8` and `gramData8_equiv_E8_unimodular`. Every
-even unimodular positive-definite rank-8 Gram matrix is integrally equivalent to E8.
+These depend only on `propext`, `Classical.choice` and `Quot.sound`: `LHoldsAt_eight` (Statement L
+at c = 8, unconditionally), `rank_le_five_E8`, `rank_le_five_of_gramData8`, `LHoldsFor_E8`,
+`LHoldsOnBlocks8_one`, `LHoldsAt_eight_iff_E8`, `LHoldsFor_transport`, `transFixed_typeZero_iff`,
+`classify_invol` and `trc_le_of_typeZero`. `lattice_core_L` (general c) remains the only `sorry`.

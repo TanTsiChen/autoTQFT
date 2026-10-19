@@ -645,7 +645,7 @@ def matrix_comparison_view(entry):
                            "target_to_source_labels": {"type": "object", "additionalProperties": {"type": "string"}},
                            "target_basis_gauge": {"type": "object"}},
             "required": ["target_presentation_id", "target_to_source_labels", "target_basis_gauge"]},
-            {"type": "string", "description": "The path returned for a research-report experiment in this run; the report must contain the same complete witness object."}, PRIOR_REPORT_SELECTION],
+            {"type": "string", "description": "The path returned for a research-report experiment in this run; select its three top-level witness fields, leaving other report annotations out of mathematical checking."}, PRIOR_REPORT_SELECTION],
             "description": "Optional full invertible gauge, including unit channels, supplied directly or selected from a generated research report without copying matrices into a tool call. Exact checking only; a failed witness does not trigger search or prove DISTINCT."},
         "seconds": {"type": "number", "exclusiveMinimum": 0,
                     "description": "Explicit total wall budget for this selected C7 decision and certificate replay; exhaustion is unresolved."}},
@@ -664,15 +664,18 @@ def compare_matrix(params, worker, program):
             or type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0):
         raise WorkerRefused("invalid_request", "select two products, an explicit NF/NFR profile and a positive finite wall budget")
     started, cpu0, native0 = time.monotonic(), time.process_time(), _children_cpu_seconds()
+    witness_fields = ("target_presentation_id", "target_to_source_labels", "target_basis_gauge")
     try:
         if type(witness) is str or (type(witness) is dict and "method_root" in witness):
             from autotqft.search.programs.method_development.verbs import read_selected_report
-            _raw, witness = read_selected_report(worker, witness)
+            _raw, report = read_selected_report(worker, witness)
+            # Research annotations are not coefficients or evidence. Check only
+            # the selected mathematical witness, without rewriting its report.
+            witness = {key: report[key] for key in witness_fields}
         witness = CI.loads_source_json(CI.source_bytes(witness))
-    except (OSError, TypeError, ValueError, RecursionError) as exc:
+    except (OSError, TypeError, ValueError, KeyError, RecursionError) as exc:
         raise WorkerRefused("invalid_request", "exact witness input unavailable: " + type(exc).__name__) from exc
-    if witness is not None and (type(witness) is not dict or set(witness) != {
-            "target_presentation_id", "target_to_source_labels", "target_basis_gauge"} or
+    if witness is not None and (type(witness) is not dict or set(witness) != set(witness_fields) or
             witness["target_presentation_id"] not in ids):
         raise WorkerRefused("invalid_request", "supplied witness must name one selected target and its full gauge")
     selected = []

@@ -966,11 +966,13 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
     def test_generated_witness_report_is_input_not_comparison_authority(self):
         witness = {"target_presentation_id": "generated", "target_to_source_labels": {"x": "x"},
                    "target_basis_gauge": {"x|x|x": [[{"rat": [1, 1]}]]}}
+        annotated = dict(witness, derivation="Untrusted research explanation",
+                         elapsed_seconds=0.25, outcome="EQUIVALENT")
         statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
         statement.pop("max_rank")
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
-            _propose(worker, "def construct(p):\n    return " + repr(witness),
+            _propose(worker, "def construct(p):\n    return " + repr(annotated),
                      name="gauge", statement=statement)
             report, = _call(worker, "run_method", {"name": "gauge", "slots": 1,
                                                    "parameters": [{"n": 2}]})["experiments"]
@@ -999,6 +1001,7 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
             self.assertIsNone(result["record"])
             report_file = Path(root) / report["path"] / "report.json"
             original = report_file.read_bytes()
+            self.assertEqual(json.loads(original), annotated)
             for wrong in ("unrecorded/report", str(report_file), report["path"] + "/../other"):
                 _refused(self, worker, "compare_matrix", dict(request, supplied_witness=wrong), "invalid_request")
             # The same owning reader serves method feedback, method inputs and
@@ -1007,12 +1010,13 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
             approximate = CI.copy_exact(witness)
             approximate["target_basis_gauge"]["x|x|x"] = [[1.0]]
             wrong_target = dict(witness, target_presentation_id="foreign")
-            for value in (b"{", b'{"outcome":"EQUIVALENT"}', b'{"value":NaN}',
+            for value in (b"{", b"null", b"[]", b'"not a witness"',
+                          b'{"outcome":"EQUIVALENT"}', b'{"value":NaN}',
                           json.dumps(approximate).encode(), json.dumps(wrong_target).encode()):
                 report_file.write_bytes(value)
                 _refused(self, worker, "compare_matrix", request, "invalid_request")
             report_file.write_bytes(original)
-            for wrong in (approximate, wrong_target):
+            for wrong in (approximate, wrong_target, annotated):
                 _refused(self, worker, "compare_matrix", dict(request, supplied_witness=wrong), "invalid_request")
             self.assertEqual(len(worker.ledger["matrix_comparisons"]), 1)
             clock, offset, reader = time.monotonic, [0.0], VERBS.read_report
@@ -1030,6 +1034,7 @@ with patch('importlib.resources.files', side_effect=without_current_helpers):
                 expired = _call(worker, "compare_matrix", request)
             self.assertEqual((expired["outcome"], expired["stage"], expired["reason"]),
                              ("unresolved", "parents", "TimeoutError"))
+            self.assertEqual(report_file.read_bytes(), original)
 
     def test_cross_program_comparison_still_requires_original_proofs(self):
         # Dispatch only: synthetic positive metadata must not supply proof.
@@ -2582,17 +2587,20 @@ def construct(p):
         witness = {"target_presentation_id": "verification-receipt-sha256-" + "0"*64,
                    "target_to_source_labels": {"x": "x"},
                    "target_basis_gauge": {"x|x|x": [[{"rat": [1, 1]}]]}}
+        annotated = dict(witness, derivation="An explanation is not an extra witness field")
         statement = dict(STATEMENT, output_profile=VERBS.REPORT_PROFILE)
         statement.pop("max_rank")
         with tempfile.TemporaryDirectory() as tmp:
             producer = WORKER.Worker(Path(tmp)/"producer", PROGRAM)
             consumer = WORKER.Worker(Path(tmp)/"consumer", "free-exploration")
-            _propose(producer, 'def construct(p):\n    return ' + repr(witness), name="gauge", statement=statement)
+            _propose(producer, 'def construct(p):\n    return ' + repr(annotated), name="gauge", statement=statement)
             report, = _call(producer, "run_method", {"name": "gauge", "slots": 1,
                 "parameters": [{"n": 2}]})["experiments"]
             request = dict(presentation_ids=[witness["target_presentation_id"]]*2,
                 categorical_profile="fusion_category", seconds=1,
                 supplied_witness={"method_root": "producer", "report_path": report["path"]})
+            report_file = producer.run_root / report["path"] / "report.json"
+            original = report_file.read_bytes()
             VERBS.jsonschema.Draft202012Validator(VALIDATE.compare_matrix.parameters).validate(request)
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": str(producer.run_root)}), \
                     patch.object(VALIDATE, "retained_roots", return_value=[]), \
@@ -2604,6 +2612,7 @@ def construct(p):
             with patch.dict(os.environ, {"AUTOTQFT_METHOD_ROOTS": ""}):
                 _refused(self, consumer, "compare_matrix", request, "invalid_request")
             self.assertEqual(consumer.ledger, before)
+            self.assertEqual(report_file.read_bytes(), original)
 
     def test_refused_first_reuse_can_retry_without_phantom_execution(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -3572,7 +3581,9 @@ def construct(p):
     if p.get('bad'): gauge['3|3|3'][0] = gauge['3|3|3'][1]
     return {'target_presentation_id':p['target'],
             'target_to_source_labels':{label:label for label in spec['labels']},
-            'target_basis_gauge':gauge}
+            'target_basis_gauge':gauge,
+            'derivation':'Exchange the two multiplicity coordinates',
+            'elapsed_seconds':0.125, 'outcome':'EQUIVALENT'}
 '''
             report_worker = WORKER.Worker(Path(tmp)/"report-producer", PROGRAM) if braided else worker
             _propose(report_worker, report_source, name="basis-witness", statement=report_statement)

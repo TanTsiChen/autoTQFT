@@ -1,0 +1,127 @@
+Bounded theory research entries and annotated witness receiving — 19 October 2026
+Theory tool qualification; issue #385. Issue #344 P&D is not theory-owned.
+
+Question and scope
+One hosted method-development invocation and one external-agent invocation used
+source 99baacc4d1782a96b484b15978f892ee4705cd67, the same existing mathematical
+verbs and one original complete D(A4) N/F/R record. The known parent has rank 14,
+maximum multiplicity 2, 497 fusion channels, 62,317 F coordinates and 539 R
+coordinates. A single original 8,066,006-byte proof supplies both arms; neither
+researcher constructs another parent or reruns its complete validity proof.
+
+Each agent was asked to investigate a nonidentity-label braided tensor self-map
+in the original basis, or return a precise partial result. No witness, expected
+permutation or construction recipe was supplied. Both used gpt-6-astra/max,
+without fast mode, with the same complete data and exact helper access. There
+was no web, other-agent consultation, remote computation or framework editing.
+Both ended normally within the explicit 25-minute horizon. The original stopped
+discovery pool was not resumed, and no new continuation is authorized here.
+
+Observed research
+                                  Hosted entry       External entry
+Host elapsed time                    329.749 s           404.384 s
+Generated-method inputs                       4                   3
+Comparison requests, including refusal         2                   2
+Successful exact witness comparison      20.956 s            21.393 s
+Fresh category-validation calls                0                   0
+
+Both obtained the same complete witness, with permutation
+  (0:1p 0:1pp)(1:0 2:0)(1:1 2:1)(1:2 2:2)(3:2 3:3),
+fixing 0:1, 0:3, 3:0 and 3:1. All 497 channel matrices, including unit and
+multiplicity-two channels, are present. The selected comparison checks this
+supplied map against the original F/R; it does not accept parent self-equality.
+The original comparison records contain exactly the same mathematical witness
+and report EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH at NFR scope.
+
+The hosted method reconstructs group actions/grades from splitting maps and R,
+uses the existing exact Reynolds helper for graded intertwiners and transports
+the channels. The external method reconstructs actions from one flux probe and
+group closure, solves graded intertwiner spaces and checks full channel-vector
+equations. Their explanatory group/module statements remain generated findings;
+the positive self-map conclusion is supported by the maintained exact F/R check.
+No extra representation-data input was requested by either arm.
+
+This checks useful open method construction with genuine multiplicity, not
+missing-F/R completion, unknown-category discovery, coherent C2-action data,
+unitary/ribbon enhancement or classification. One run per entry cannot establish
+a model/host advantage. Both reach a known construction, not an independent
+novelty result. No literature-search capability was exercised.
+
+Observed boundary defect and correction
+Both agents first selected an annotated research report as their witness. The
+consumer rejected it before algebra: a finite timing value was treated as an
+inexact coefficient, or the derivation field violated a whole-report three-key
+test. Copying exactly the same witness fields into a stripped object then passed.
+This needless packaging step is tracked in #385. Two focused regressions,
+covering a current report and an authorized prior report, fail before repair.
+
+The existing compare_matrix intake now selects the three top-level mathematical
+fields before exact decoding: target_presentation_id, target_to_source_labels
+and target_basis_gauge. It leaves the report unchanged and retains only the
+selected witness in comparison evidence. Direct witnesses keep their exact
+three-field schema. No new envelope, selector language, report cache, proof
+format, registry or hash lock is introduced.
+
+Affected-chain review covers both read_selected_report consumers: method inputs
+already preserve finite-JSON research annotations; witness comparison now selects
+its mathematical input. Original report authorization, UTF-8/finite-JSON checks,
+complete parent evidence and strict native gauge checking remain with their
+existing owners. Report verdicts cannot grant acceptance. This is analogous to
+the repaired representation-annotation issue #176, not a reopening of that
+different consumer or a reason to change the exact arithmetic owner.
+
+Receiving and validation
+The original annotated reports now pass the real comparison directly in
+20.322 s and 20.274 s. A controlled change of the 2x2 block from [[0,1],[1,0]] to
+[[1,1],[1,0]] preserves invertibility but fails an F transport equation; the
+caller returns unresolved, not EQUIVALENT or DISTINCT. Parent reverification is
+forbidden during these receiving calls. Cold reads of the original two records
+also pass with subprocesses forbidden, including 17 adverse record controls per
+record. These controls do not provide algorithmically independent verification.
+All 38 distinct selected tests pass without skips: the native matrix-comparison
+case covers both NF and NFR, original/prior reports, singular or false gauges,
+cross-program comparison, selected partition and original-proof reopening; 37
+other selected controls cover the report, input and advertisement boundaries.
+The first combined run passed the native case but failed one output-size fixture
+because the local probe inherited the live trial's 32 MiB grant instead of that
+test's default 1 MiB. The unchanged baseline reproduces this same mismatch.
+With the ordinary test environment restored, all 37 controls pass in 4.618 s;
+the already passing native case is not rerun. This is 38 distinct cases, not an
+unqualified pass of the initial combined command. All 16 selected original
+scientific files remain unchanged. Lifecycle, registered-reference, privacy
+self-test/incremental scan and diff checks pass. Full release gates and a new
+post-fix live-model invocation were not run.
+
+Execution caveats and disposition
+The hosted slot limit is enforced by its existing policy; the external arm was
+instructed to respect the same counts. This is not identical host enforcement.
+The initial hosted launcher was refused before inference because the local test
+had precreated its output root; a fresh child root corrected that test mistake.
+The external client serialized calls after an ordinary busy refusal and corrected
+one method-name syntax error. Neither observation justifies a new task runtime.
+
+The local test requested one native thread but inherited a four-thread confined
+execution grant. Generated methods explicitly set common math-library thread
+variables to one before imports; no process-wide thread census was retained.
+Therefore strict one-thread enforcement is not qualified by this trial. This is
+a local test-configuration limitation, not evidence for a core threading defect;
+the follow-up receiving probe explicitly selects the existing one-thread grant.
+
+The creator retains one original parent, the generated mathematical sources,
+reports, comparison records and compact receiving results. Raw trajectories and
+deployment configuration stay private. The two disposable source/build snapshots
+were removed after terminal process, open-file and dependency checks, reclaiming
+about 38 MiB; their shared dependency targets remain intact. Temporary comparison
+and regression outputs are disposed. The retained unit is about 12.5 MiB, including
+the one original category proof. The producing source remains recoverable at its
+Git revision plus the focused repair. Publication and independent review of #385
+remain separate from local qualification. No next C2-action calculation, larger
+campaign, shared scheduler or #344 research-program implementation is part of
+this finite closeout.
+
+The repair is isolated on publication base 99cd1fb61 without the research
+branch's unrelated increments. All 37 nonnative controls pass again in 5.253 s.
+The existing native NF/NFR result above is reused: the changed intake and its
+comparison, verifier, evidence and native dependencies are unchanged by this
+extraction. The publication PR records its final-head original-report replay
+and ordinary development gate separately; neither implies a release gate pass.

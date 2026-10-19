@@ -280,37 +280,47 @@ class Files:
     def pbs_job(self, name, *, stop=False, destination=None):
         """Use C's original job directory, not a second host job registry.
 
-        The controller and compute allocation must see the same shared paths.
-        Failed control calls preserve the original name for later inspection;
-        they do not authorize a replacement command or a scientific verdict.
+        The execution owner reads inventory, original requests and observations.
+        This host authorizes workspace access using those requests; a stale
+        local mount cannot establish absence or authorize a replacement.
         """
         from autotqft.execution import pbs
         cluster = self.pbs_cluster(destination)
         if name is None:
             if stop:
                 raise ValueError('Select a job before requesting termination.')
-            directories = []
-            for path in sorted(self.pool.glob('*/request.json')):
-                request = json.loads(path.read_bytes())
-                if Path(request['cwd']).resolve() == self.workspace:
-                    directories.append(str(path.parent))
             try:
+                originals = pbs.requests(cluster)
+                directories, incomplete = [], False
+                for original in originals:
+                    request = original.get('request', {})
+                    if not isinstance(request.get('cwd'), str):
+                        incomplete = True
+                        continue
+                    try:
+                        if Path(request['cwd']).resolve() == self.workspace:
+                            directories.append(original['directory'])
+                    except (OSError, ValueError):
+                        incomplete = True
                 facts = pbs.inspect_many(cluster, directories)
-            except (OSError, subprocess.SubprocessError) as error:
-                return {'jobs': [control_unavailable(Path(path).name, 'inspect', error) for path in directories]}
-            return {'jobs': [self.pbs_job_view(fact) for fact in facts]}
+            except (OSError, subprocess.SubprocessError, ValueError) as error:
+                return dict(control_unavailable(None, 'inventory', error), jobs=[])
+            result = {'jobs': [self.pbs_job_view(fact) for fact in facts]}
+            if incomplete:
+                # An unreadable request cannot be attributed to this workspace.
+                # Expose incompleteness without disclosing another owner's job.
+                result.update(status='partial', inventory_complete=False,
+                    message='Some original requests could not be authorized; this inventory is incomplete.')
+            return result
         if not isinstance(name, str) or name in {'', '.', '..'} or Path(name).name != name:
             raise ValueError('Use the original single job name.')
         job = self.pool / name
-        if not job.exists():
-            raise FileNotFoundError('No original PBS submission with this name.')
         operation = 'inspect'
         try:
-            request_file = job / 'request.json'
-            if not request_file.exists():
-                return {'name': name, 'status': 'submission_unknown',
-                        'message': 'Original submission is incomplete. Inspect it; do not replace it.'}
-            request = json.loads(request_file.read_bytes())
+            original = pbs.requests(cluster, [str(job)])[0]
+            if 'request' not in original:
+                return self.pbs_job_view(original)
+            request = original['request']
             if Path(request['cwd']).resolve() != self.workspace:
                 raise ValueError('Job belongs to another research workspace.')
             if stop:
@@ -329,6 +339,11 @@ class Files:
     def pbs_job_view(self, facts):
         """Expose the authorized original and execution facts without reinterpreting them."""
         job = Path(facts['directory'])
+        if 'request' not in facts:
+            # Without an attributable request, expose only failure of the
+            # supplied name. No command, output or mutation is authorized.
+            return {'name': job.name, **{key: facts[key] for key in
+                    ('status', 'control_operation', 'control_error', 'cost') if key in facts}}
         request = facts['request']
         if Path(request['cwd']).resolve() != self.workspace:
             raise ValueError('Job belongs to another research workspace.')
@@ -345,7 +360,8 @@ class Files:
                                       == effective.lower().split('.')[0]), None)
         for key in ('comment', 'queued_at', 'hold_types', 'queue', 'execution_host',
                     'execution_vnode', 'started_at', 'adjustment_error',
-                    'control_operation', 'control_error', 'submission_diagnostic', 'message'):
+                    'control_operation', 'control_error', 'submission_diagnostic', 'message',
+                    'output_tail', 'output_error'):
             if facts.get(key) is not None:
                 result[key] = facts[key]
         for key in ('resources', 'usage'):
@@ -357,25 +373,24 @@ class Files:
             result['command_exit'] = {k: facts['command_exit'][k]
                                       for k in ('exit_code', 'started_at', 'finished_at')
                                       if k in facts['command_exit']}
-        # Necessary operational diagnostics are private runtime observations.
-        # Authentication, transport configuration and unrelated jobs stay out.
-        output = job / 'output.log'
-        if output.exists():
-            with output.open('rb') as stream:
-                stream.seek(max(0, output.stat().st_size - 16000))
-                result['output_tail'] = stream.read(16000).decode('utf-8', errors='replace')
         return result
 
     def usage(self):
         """Expose execution-owned costs for all retained jobs in this workspace."""
         from autotqft.execution import usage
         try:
-            self.pool.resolve(strict=True)
-            facts = self.job()['jobs']
+            if self.pbs is None:
+                self.pool.resolve(strict=True)
+            inventory = self.job()
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             return {'status': 'unavailable', 'error_type': type(error).__name__,
                     'message': 'Computation use could not be observed; do not treat it as zero.'}
-        return dict(usage(facts), workspace=str(self.workspace), execution_root=str(self.pool))
+        if inventory.get('status') == 'observation_unavailable':
+            return {**inventory, 'status': 'unavailable'}
+        result = dict(usage(inventory['jobs']), workspace=str(self.workspace), execution_root=str(self.pool))
+        if inventory.get('inventory_complete') is False:
+            result.update(status='partial', inventory_complete=False, message=inventory['message'])
+        return result
 
     def pause(self, reason, review_after_seconds=None):
         """Return control without delivering science or changing any command."""

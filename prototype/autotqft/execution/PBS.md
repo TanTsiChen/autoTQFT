@@ -362,8 +362,19 @@ denominator. Each group uses one small-record control call, one live query and
 an optional history query for absent IDs. A nonzero multi-ID `qstat` may still
 contain valid observations; retain them while marking unavailable operands
 explicitly. No cache, second job database or automatic retry is added. Hosts
+read `requests(cluster)` to discover originals at the execution owner, then
 filter workspaces before calling this API; PBS execution does not own their
-file grants. `autotqft.execution.usage(observations)` aggregates these costs and
+file grants. `requests(cluster, directories)` reads selected originals before
+named inspection or mutation. It uses the same batched record reader. A failed
+record is reported for its original job; failed transfers invalidate only their
+own batch. Healthy jobs and other batches retain their observations and costs.
+Invalid receipt identities remain unavailable and cannot authorize adjustment.
+Malformed native output retains its parse error, native exit code and bounded
+stderr. Inspections also return at most the last 16,000 output bytes, decoded
+with replacement for incomplete UTF-8; a log read failure is `output_error`
+and does not discard a valid execution observation. Shell, `find`, `tail` and
+`base64` must be available at the control owner; no control-side Python is needed.
+`autotqft.execution.usage(observations)` aggregates these costs and
 marks missing/unfinished observations partial. Preserve needed small records
 before retirement; this is not lifetime accounting or a spending limit.
 
@@ -448,6 +459,16 @@ job as described below; it does not create a new command. `job()` reads the orig
 remains available after these profile values change. PBS submission owns
 creation of a fresh operational work root on the granted shared filesystem;
 the preconfigured-pool requirement belongs only to local execution.
+Inventory, requests, receipts and bounded output are read through the configured
+execution owner. A shared path does not imply immediate visibility through the
+file host's filesystem client. The host checks workspace authorization before
+native inspection, output observation or mutation; local existence/glob checks
+cannot establish that an original PBS command is absent. An unreadable request
+whose workspace cannot be established makes the listing incomplete without
+exposing another workspace's execution. Missing/unavailable inventory is not a
+complete zero-cost observation; a root that has not yet been created can still
+be created by the first explicit submission. Repeating the unchanged name
+continues to inspect that original command.
 A lost control response returns `observation_unavailable`; a submitted
 directory with no known PBS identity remains `submission_unknown`. Neither
 authorizes another solve. An original completion receipt can recover a lost

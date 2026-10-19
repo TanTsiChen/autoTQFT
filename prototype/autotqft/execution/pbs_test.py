@@ -738,12 +738,92 @@ elif name=='qdel': (root/'cancelled').touch()
                 self.assertEqual(observed[1]['status'], 'observation_unavailable')
                 self.assertEqual(observed[0]['status'], 'running' if output == json.dumps(record) else 'observation_unavailable')
                 self.assertEqual(len(usage(observed)['incomplete_jobs']), 2)
+                self.assertEqual(observed[1]['control_error']['exit_code'], 150)
+                self.assertIn('permission denied', observed[1]['control_error']['message'])
+
+    def test_unreadable_or_invalid_record_preserves_other_jobs_and_batches(self):
+        jobs = self.retained_jobs(131)
+        receipt = Path(jobs[129], 'exit.json')
+        receipt.write_text('invalid receipt')
+        original, run = {str(p): p.read_bytes() for job in jobs for p in Path(job).iterdir()}, self.cluster.run
+        def observe(args, **kwargs):
+            if Path(args[0]).name == 'qstat':
+                records = {key: {'job_state': 'F', 'Exit_status': 0,
+                                'resources_used': {'walltime': '00:00:03'}}
+                           for key in args[args.index('json')+1:]}
+                self.assertNotIn('171.server.example.invalid', records)
+                return subprocess.CompletedProcess(args, 0, json.dumps({'Jobs': records}), '')
+            return run(args, **kwargs)
+        for mode in (0, 0o600):
+            with self.subTest(mode=mode):
+                receipt.chmod(mode)
+                try:
+                    with patch.object(self.cluster, 'run', side_effect=observe):
+                        observed = pbs.inspect_many(self.cluster, jobs)
+                finally:
+                    receipt.chmod(0o600)
+                self.assertEqual([row['directory'] for row in observed], jobs)
+                self.assertEqual(observed[129]['status'], 'observation_unavailable')
+                self.assertEqual(observed[129]['control_error']['error_type'],
+                                 'CalledProcessError' if mode == 0 else 'JSONDecodeError')
+                self.assertNotIn('command_exit', observed[129])
+                self.assertEqual(usage(observed)['known_cpu_slot_seconds'], 130*6)
+                self.assertEqual(usage(observed)['incomplete_jobs'], ['observed-129'])
+        self.assertEqual({str(p): p.read_bytes() for job in jobs for p in Path(job).iterdir()}, original)
+
+    def test_failed_batch_transfer_keeps_earlier_and_later_observations(self):
+        jobs = self.retained_jobs(257)
+        calls, run = [], self.cluster.run
+        for failure in ('timeout', 'framing'):
+            with self.subTest(failure=failure):
+                def observe(args, **kwargs):
+                    calls.append(args)
+                    if Path(args[0]).name == 'qstat':
+                        records = {key: {'job_state': 'F', 'Exit_status': 0,
+                                        'resources_used': {'walltime': '00:00:03'}}
+                                   for key in args[args.index('json')+1:]}
+                        return subprocess.CompletedProcess(args, 0, json.dumps({'Jobs': records}), '')
+                    if 'observed-128/request.json' in kwargs.get('input', ''):
+                        if failure == 'timeout':
+                            raise subprocess.TimeoutExpired(args, 30, stderr='record transfer lost')
+                        return subprocess.CompletedProcess(args, 0, '{}\0', '')
+                    return run(args, **kwargs)
+                with patch.object(self.cluster, 'run', side_effect=observe):
+                    observed = pbs.inspect_many(self.cluster, jobs)
+                self.assertEqual([row['directory'] for row in observed], jobs)
+                self.assertEqual(usage(observed)['known_cpu_slot_seconds'], 129*6)
+                self.assertEqual(len(usage(observed)['incomplete_jobs']), 128)
+                self.assertEqual(observed[-1]['status'], 'completed')
+
+    def test_malformed_live_and_history_replies_retain_native_diagnostics(self):
+        job = self.submit()
+        run = self.cluster.run
+        for stage in ('live', 'history'):
+            for code in (0, 150):
+                with self.subTest(stage=stage, code=code):
+                    def observe(args, **kwargs):
+                        if Path(args[0]).name != 'qstat':
+                            return run(args, **kwargs)
+                        if stage == 'history' and '-x' not in args:
+                            return subprocess.CompletedProcess(args, 0, '{}', '')
+                        return subprocess.CompletedProcess(args, code, 'partial JSON',
+                                                           'x'*4500+'permission denied')
+                    with patch.object(self.cluster, 'run', side_effect=observe):
+                        row = pbs.inspect(self.cluster, job)
+                    self.assertEqual(row['status'], 'observation_unavailable')
+                    self.assertEqual(row['command_exit']['exit_code'], 0)
+                    self.assertEqual(row['control_error']['error_type'], 'JSONDecodeError')
+                    self.assertEqual(row['control_error']['exit_code'], code)
+                    self.assertEqual(len(row['control_error']['message']), 4000)
+                    self.assertTrue(row['control_error']['message'].endswith('permission denied'))
 
     def test_batch_rejects_incomplete_record_transfer_before_querying_native_jobs(self):
         jobs = self.retained_jobs(1)
         with patch.object(self.cluster, 'run', return_value=subprocess.CompletedProcess(['sh'], 0, '{}\0', '')) as run:
-            with self.assertRaisesRegex(ValueError, 'record framing'):
-                pbs.inspect_many(self.cluster, jobs)
+            observed = pbs.inspect_many(self.cluster, jobs)
+        self.assertEqual(observed[0]['status'], 'observation_unavailable')
+        self.assertIn('record framing', observed[0]['control_error']['message'])
+        self.assertEqual(usage(observed)['status'], 'partial')
         self.assertEqual(run.call_count, 1)
 
     def test_transport_error_preserves_exit_without_claiming_scheduler_release(self):
@@ -784,8 +864,10 @@ elif name=='qdel': (root/'cancelled').touch()
             receipt = Path(job, 'exit.json')
             value = json.loads(receipt.read_text()); value['job_id'] = '43.server.example.invalid'
             receipt.write_text(json.dumps(value))
-            with self.assertRaisesRegex(ValueError, 'different PBS job'):
-                pbs.inspect(self.cluster,job)
+            observed = pbs.inspect(self.cluster,job)
+            self.assertEqual(observed['status'], 'observation_unavailable')
+            self.assertIn('different PBS job', observed['control_error']['message'])
+            self.assertNotIn('command_exit', observed)
             receipt.unlink()
             pbs.stop(self.cluster,job)
             observed = pbs.inspect(self.cluster,job)
@@ -793,8 +875,10 @@ elif name=='qdel': (root/'cancelled').touch()
             self.assertTrue(observed['stop_requested'])
             self.assertNotIn('command_exit', observed)
             Path(job, 'stop.json').write_text('{"job_id":"43.server.example.invalid"}')
-            with self.assertRaisesRegex(ValueError, 'different PBS job'):
-                pbs.inspect(self.cluster,job)
+            observed = pbs.inspect(self.cluster,job)
+            self.assertEqual(observed['status'], 'observation_unavailable')
+            self.assertIn('different PBS job', observed['control_error']['message'])
+            self.assertNotIn('stop_requested', observed)
 
     def test_control_diagnostics_do_not_include_argv_or_unbounded_output(self):
         error = subprocess.CalledProcessError(150, ['private-transport', 'credential-argument'],
@@ -810,7 +894,10 @@ elif name=='qdel': (root/'cancelled').touch()
     def test_receipt_from_another_job_is_rejected(self):
         job=self.submit(); p=Path(job,'exit.json'); d=json.loads(p.read_text())
         d['job_id']='43.server.example.invalid'; p.write_text(json.dumps(d))
-        with self.assertRaisesRegex(ValueError,'different PBS job'): pbs.inspect(self.cluster,job)
+        observed = pbs.inspect(self.cluster,job)
+        self.assertEqual(observed['status'], 'observation_unavailable')
+        self.assertIn('different PBS job', observed['control_error']['message'])
+        self.assertNotIn('command_exit', observed)
 
     def test_command_quoting_and_live_log_are_plain_files(self):
         value='spaces; $(touch UNWANTED) `touch ALSO_UNWANTED` "quoted"\nsecond line'

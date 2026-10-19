@@ -5,6 +5,7 @@ method selection, data copying, dependency graph or automatic resubmission.
 Profiles and the small operational directories are private runtime information.
 """
 
+import base64
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -276,6 +277,8 @@ def control_error(error):
         result['message'] = 'Control observation or action timed out; its outcome may be unknown.'
     elif isinstance(error, OSError) and error.strerror:
         result['message'] = error.strerror
+    elif isinstance(error, ValueError):
+        result['message'] = str(error)[-4000:]
     return result
 
 
@@ -350,19 +353,25 @@ def _read(cluster, directory, name):
     return cluster.run(['sh', '-c', script]).stdout.strip()
 
 
-def _retained(cluster, directories):
+def _record_files(cluster, directories, names):
     """Read small original records in one control call, using only the shell.
 
     NUL frames separate text and read status. A failed read cannot become an
     absent optional receipt. The script travels on stdin, not a growing argv.
     """
-    names = ('request.json', 'job_id', 'exit.json', 'stop.json', 'execution.json', 'submission.err')
     script = []
     for directory in directories:
         for name in names:
             path = shlex.quote(_absolute(directory)+'/'+name)
-            script.append(f'if test -f {path}; then cat -- {path}; '
-                          'printf "\\000%d\\000" "$?"; else printf "\\0000\\000"; fi')
+            command = f'cat -- {path}'
+            if name == 'output.log':
+                # Logs may contain arbitrary bytes, including NUL and partial
+                # UTF-8. Encode only this bounded tail and its read status;
+                # pipeline success must not hide a failed tail command.
+                command = (f'{{ tail -c 16000 -- {path}; printf "\\000%d" "$?"; }} | base64')
+            command += '; printf "\\000%d\\000" "$?"'
+            script.append(command if name == 'request.json' else
+                          f'if test -f {path}; then {command}; else printf "\\0000\\000"; fi')
     result = cluster.run(['sh'], input='\n'.join(script))
     fields = result.stdout.split('\0')
     if len(fields) != 2*len(names)*len(directories)+1 or fields[-1]:
@@ -370,14 +379,90 @@ def _retained(cluster, directories):
     records = []
     for index, directory in enumerate(directories):
         offset = 2*len(names)*index
-        record = {}
+        record, errors = {}, {}
         for position, name in enumerate(names):
             value, code = fields[offset+2*position:offset+2*position+2]
-            if code != '0':
-                raise subprocess.CalledProcessError(int(code), ['read', name], stderr=result.stderr)
-            record[name] = value.strip()
-        records.append(_retained_observation(directory, record))
+            try:
+                if code == '0' and name == 'output.log':
+                    if not value:
+                        continue  # Output has not been created yet.
+                    raw, status = base64.b64decode(''.join(value.split()), validate=True).rsplit(b'\0', 1)
+                    value, code = raw.decode('utf-8', errors='replace'), status.decode('ascii')
+                if code != '0':
+                    raise subprocess.CalledProcessError(int(code), ['read', name], stderr=result.stderr)
+                record[name] = value if name == 'output.log' else value.strip()
+            except (ValueError, subprocess.SubprocessError) as error:
+                errors[name] = error
+        records.append((record, errors))
     return records
+
+
+def requests(cluster, directories=None):
+    """Read original requests at their execution owner for caller authorization.
+
+    Omitted directories enumerate the configured operational root. Inventory
+    failure is an error, never an empty successful listing. Each request remains
+    independent; unreadable requests have no inferred workspace or native job.
+    """
+    if directories is None:
+        raw = cluster.run(['find', cluster.work_root, '-mindepth', '1', '-maxdepth', '1',
+                           '-type', 'd', '-print0']).stdout
+        if raw and not raw.endswith('\0'):
+            raise ValueError('Incomplete PBS directory inventory.')
+        directories = sorted(raw.split('\0')[:-1])
+    directories, observations = list(directories), []
+    for start in range(0, len(directories), 128):
+        selected = directories[start:start+128]
+        try:
+            records = _record_files(cluster, selected, ('request.json',))
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            observations.extend(_observation_error(directory, error) for directory in selected)
+            continue
+        for directory, (files, errors) in zip(selected, records):
+            try:
+                if errors:
+                    raise next(iter(errors.values()))
+                request = json.loads(files['request.json'])
+                if not isinstance(request, dict):
+                    raise ValueError('Invalid original PBS request.')
+                observations.append(dict(directory=directory, request=request))
+            except (ValueError, subprocess.SubprocessError) as error:
+                observations.append(_observation_error(directory, error))
+    return observations
+
+
+def _retained(cluster, directories):
+    names = ('request.json', 'job_id', 'exit.json', 'stop.json', 'execution.json',
+             'submission.err', 'output.log')
+    records = []
+    for directory, (record, errors) in zip(directories, _record_files(cluster, directories, names)):
+        output_error = errors.pop('output.log', None)
+        try:
+            if errors:
+                raise next(iter(errors.values()))
+            row = _retained_observation(directory, record)
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
+            row = _observation_error(directory, error)
+            # A readable original request still identifies its owner, even if
+            # another record cannot be used. Never retain partially parsed
+            # completion/identity evidence after a record failure.
+            try:
+                request = json.loads(record.get('request.json', ''))
+            except ValueError:
+                request = None
+            if isinstance(request, dict):
+                row['request'] = request
+        if 'output.log' in record:
+            row['output_tail'] = record['output.log']
+        if output_error is not None:
+            row['output_error'] = control_error(output_error)
+        records.append(row)
+    return records
+
+
+def _observation_error(directory, error):
+    return dict(directory=directory, status='observation_unavailable', native_state=None,
+                control_operation='read_records', control_error=control_error(error))
 
 
 def _retained_observation(directory, files):
@@ -387,6 +472,8 @@ def _retained_observation(directory, files):
     result = dict(directory=directory, request=json.loads(raw_request),
                   log=directory+'/output.log', status='unknown', native_state=None,
                   requested_host=None)
+    if not isinstance(result['request'], dict):
+        raise ValueError('Invalid original PBS request.')
     identifier = files['job_id']
     receipt = files['exit.json']
     # A lost qsub response can leave the accepted command without job_id.
@@ -430,6 +517,7 @@ def _native_records(cluster, identifiers):
     for history in ([], ['-x']):
         if not pending:
             break
+        native = None
         try:
             native = cluster.run([cluster.pbs_command('qstat'), *history,
                                   '-f', '-F', 'json', *pending], check=False)
@@ -451,7 +539,14 @@ def _native_records(cluster, identifiers):
             if native.returncode and not absence:
                 native.check_returncode()
         except (OSError, subprocess.SubprocessError, ValueError) as error:
-            errors.update((key, control_error(error)) for key in pending)
+            diagnostic = control_error(error)
+            if native is not None and isinstance(error, ValueError):
+                # Parsing failure does not erase the native reply that explains
+                # why the query failed. Keep bounded stderr, never command argv.
+                diagnostic['exit_code'] = native.returncode
+                if native.stderr:
+                    diagnostic['message'] = native.stderr[-4000:]
+            errors.update((key, diagnostic) for key in pending)
             break
     return records, errors
 
@@ -494,7 +589,13 @@ def inspect_many(cluster, directories):
     directories = list(directories)
     observations = []
     for start in range(0, len(directories), 128):
-        group = _retained(cluster, directories[start:start+128])
+        selected = directories[start:start+128]
+        try:
+            group = _retained(cluster, selected)
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            # A failed transfer invalidates this group, not earlier or later
+            # batches. Preserve the supplied denominator without another read.
+            group = [_observation_error(directory, error) for directory in selected]
         records, errors = _native_records(cluster, [row['job_id'] for row in group if row.get('job_id')])
         for row in group:
             identifier = row.get('job_id')
@@ -522,12 +623,12 @@ def retarget(cluster, directory):
     A lost reply requires inspecting this same job, never another submission.
     """
     facts = inspect(cluster, directory)
+    if facts['status'] == 'observation_unavailable':
+        return facts  # No placement mutation without a complete original observation.
     request = facts['request']
     authorized = request.get('compute_hosts', [request['compute_host']])
     if _host(cluster.compute_host) not in {_host(host) for host in authorized}:
         raise ValueError('This job did not authorize that compute host at submission.')
-    if facts['status'] == 'observation_unavailable':
-        return facts  # No placement mutation without a current native observation.
     if facts.get('requested_host') and _host(facts['requested_host']) == _host(cluster.compute_host):
         return facts  # An already-applied adjustment is an observation, even after start.
     used = facts.get('usage', {})

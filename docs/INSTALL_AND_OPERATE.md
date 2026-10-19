@@ -3343,6 +3343,13 @@ replace observations for the same execution-root/job identity, never add another
 charge. Retain the small observation before retiring job records if it is needed
 for later calibration. This tool sets no quota, makes no scientific decision,
 and is not a dependency of a scientific report or lightweight postprocessing.
+PBS inventory and original records come from the execution owner, with workspace
+authorization at the file host. A stale local mount cannot remove jobs from the
+denominator. Unattributable requests make the inventory explicitly incomplete;
+inventory failure makes usage unavailable. Per-job read errors preserve healthy
+observations and known costs, and malformed native replies retain their exit
+status and diagnostic. Consult the [PBS observation boundary](../prototype/autotqft/execution/PBS.md#scientific-callers-and-host-access)
+before recovering an original command after an observation failure.
 Initial allocation and explicit extension remain caller choices. Calibrate them
 against scientific progress and actual costs across both testsets before
 claiming a general high-throughput default; no CPU-hour default is introduced.

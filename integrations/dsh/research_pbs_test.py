@@ -11,6 +11,7 @@ import tempfile
 import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from unittest.mock import patch
 
 from research_files import Files, remote_call
@@ -139,6 +140,105 @@ elif name=='pbsnodes':
 
 
 class PBSFilesTest(unittest.TestCase):
+    @contextmanager
+    def stale_local_pool(self):
+        """Only the file host's view is stale; owner-side shell reads remain real."""
+        exists, glob, opened = Path.exists, Path.glob, Path.open
+        def absent(path):
+            return False if path.is_relative_to(self.files.pool) else exists(path)
+        def empty(path, pattern):
+            return iter(()) if path.is_relative_to(self.files.pool) else glob(path, pattern)
+        def forbidden(path, *args, **kwargs):
+            if path.is_relative_to(self.files.pool):
+                raise AssertionError('PBS records/output must be read at their execution owner.')
+            return opened(path, *args, **kwargs)
+        with patch.object(Path, 'exists', absent), patch.object(Path, 'glob', empty), \
+                patch.object(Path, 'open', forbidden):
+            yield
+
+    def test_owner_observations_survive_stale_local_inventory_and_output(self):
+        output = b'x'*20000 + b'\0\xfforiginal output\n'
+        for state in ('Q', 'R', 'E', 'F'):
+            with self.subTest(state=state):
+                self.retained_rows([dict(name='original', status='completed', native_state=state,
+                                        requirements={'threads': 2}, usage={'walltime': '00:00:07'})])
+                (self.files.pool/'original/output.log').write_bytes(output)
+                original = {p.name: p.read_bytes() for p in (self.files.pool/'original').iterdir()}
+                with self.stale_local_pool():
+                    named = Files(self.config).job('original')
+                    listed = Files(self.config).job()['jobs']
+                    costs = Files(self.config).usage()
+                self.assertEqual(named['native_state'], state)
+                self.assertEqual(listed, [named])
+                self.assertEqual(named['output_tail'], output[-16000:].decode('utf-8', errors='replace'))
+                self.assertEqual(costs['known_cpu_slot_seconds'], 14)
+                self.assertEqual(costs['status'], 'complete' if state == 'F' else 'partial')
+                self.assertEqual({p.name: p.read_bytes() for p in (self.files.pool/'original').iterdir()}, original)
+
+    def test_stale_local_pool_preserves_workspace_authorization_before_control(self):
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:03'}) for name in ('own', 'foreign')])
+        request = self.files.pool/'foreign/request.json'
+        saved = json.loads(request.read_text()); saved['cwd'] = str(self.root/'other')
+        request.write_text(json.dumps(saved))
+        (self.files.pool/'foreign/output.log').write_text('UNEXPOSED_OTHER_OUTPUT')
+        run, calls = pbs.Cluster.run, []
+        def observe(cluster, args, **kwargs):
+            calls.append((args, kwargs))
+            return run(cluster, args, **kwargs)
+        with self.stale_local_pool(), patch.object(pbs.Cluster, 'run', observe):
+            self.assertEqual([row['name'] for row in self.files.job()['jobs']], ['own'])
+            self.assertEqual(self.files.usage()['known_cpu_slot_seconds'], 6)
+            for options in ({}, {'stop': True}, {'destination': 'default'}):
+                with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'another research workspace'):
+                    self.files.job('foreign', **options)
+        self.assertFalse(any(Path(args[0]).name in ('qdel', 'qalter') for args, _ in calls))
+        self.assertFalse(any('foreign/output.log' in kwargs.get('input', '') for _, kwargs in calls))
+        self.assertFalse(any('43.server.example.invalid' in args for args, _ in calls))
+
+    def test_inventory_failure_and_unattributed_requests_do_not_become_complete_zero(self):
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:03'}) for name in ('good', 'unknown')])
+        request = self.files.pool/'unknown/request.json'
+        request.chmod(0)
+        try:
+            listed, costs = self.files.job(), self.files.usage()
+            with patch.object(pbs, 'stop') as stop:
+                named = self.files.job('unknown', stop=True)
+            stop.assert_not_called()
+        finally:
+            request.chmod(0o600)
+        self.assertEqual(named['status'], 'observation_unavailable')
+        self.assertEqual([row['name'] for row in listed['jobs']], ['good'])
+        self.assertFalse(listed['inventory_complete'])
+        self.assertEqual(costs['status'], 'partial')
+        self.assertEqual(costs['known_cpu_slot_seconds'], 6)
+        self.assertFalse(costs['inventory_complete'])
+        run = pbs.Cluster.run
+        def fail_inventory(cluster, args, **kwargs):
+            if args[0] == 'find':
+                raise subprocess.CalledProcessError(1, args, stderr='permission denied')
+            return run(cluster, args, **kwargs)
+        with patch.object(pbs.Cluster, 'run', fail_inventory):
+            costs = self.files.usage()
+        self.assertEqual(costs['status'], 'unavailable')
+        self.assertNotIn('known_cpu_slot_seconds', costs)
+        self.assertEqual(costs['control_error']['message'], 'permission denied')
+
+    def test_unreadable_output_preserves_original_status_and_cost(self):
+        self.retained_rows([dict(name='original', status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:03'})])
+        output = self.files.pool/'original/output.log'; output.write_text('original')
+        output.chmod(0)
+        try:
+            row = self.files.job('original')
+            costs = self.files.usage()
+        finally:
+            output.chmod(0o600)
+        self.assertEqual(row['status'], 'completed')
+        self.assertIn('output_error', row)
+        self.assertNotIn('output_tail', row)
+        self.assertEqual(costs['known_cpu_slot_seconds'], 6)
     def test_usage_retains_cost_when_scheduler_history_is_unavailable(self):
         self.files.write('work.py', 'import time; time.sleep(1.1)\n')
         self.files.run('timed', 'work.py', 64*1024**2, 2)
@@ -267,12 +367,66 @@ class PBSFilesTest(unittest.TestCase):
             return run(cluster, args, **kwargs)
         with patch.object(pbs.Cluster, 'run', autospec=True, side_effect=observe):
             result = self.files.usage()
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(calls[1][calls[1].index('json')+1:], ['42.server.example.invalid'])
+        self.assertEqual(len(calls), 4)  # Inventory, authorization, records, native query.
+        self.assertEqual(calls[-1][calls[-1].index('json')+1:], ['42.server.example.invalid'])
         self.assertEqual([row['name'] for row in result['jobs']], ['first', 'second'])
         self.assertEqual(result['incomplete_jobs'], ['second'])
         self.assertEqual(result['known_cpu_slot_seconds'], 6)
         self.assertEqual(result['jobs'][1]['status'], 'submission_unknown')
+
+    def test_hosted_inventory_and_logs_batch_all_authorized_jobs(self):
+        self.retained_rows([dict(name=f'original-{index:03d}', status='completed',
+                                requirements={'threads': 2}, usage={'walltime': '00:00:03'})
+                            for index in range(131)])
+        for job in self.files.pool.iterdir():
+            (job/'output.log').write_text(job.name+'\n')
+        calls, run = [], pbs.Cluster.run
+        def observe(cluster, args, **kwargs):
+            calls.append(args)
+            return run(cluster, args, **kwargs)
+        with self.stale_local_pool(), patch.object(pbs.Cluster, 'run', observe):
+            observed = self.files.job()['jobs']
+        self.assertEqual(len(observed), 131)
+        self.assertTrue(all(row['output_tail'] == row['name']+'\n' for row in observed))
+        self.assertEqual(sum(row['cost']['cpu_slot_seconds'] for row in observed), 131*6)
+        self.assertEqual(len(calls), 7)  # One inventory plus two groups of authorization/records/native.
+
+    def test_one_unreadable_receipt_keeps_healthy_hosted_cost(self):
+        self.retained_rows([dict(name=name, status='completed', requirements={'threads': 2},
+                                usage={'walltime': '00:00:03'}) for name in ('good', 'bad')])
+        receipt = self.files.pool/'bad/exit.json'
+        receipt.write_text('{}')
+        receipt.chmod(0)
+        try:
+            observed = self.files.job()['jobs']
+            costs = self.files.usage()
+        finally:
+            receipt.chmod(0o600)
+        self.assertEqual({row['name']: row['status'] for row in observed},
+                         {'good': 'completed', 'bad': 'observation_unavailable'})
+        self.assertEqual(costs['status'], 'partial')
+        self.assertEqual(costs['known_cpu_slot_seconds'], 6)
+        self.assertEqual(costs['incomplete_jobs'], ['bad'])
+
+    def test_malformed_native_reply_preserves_error_in_host_and_direct_views(self):
+        self.retained_rows([dict(name='original', status='completed', requirements={'threads': 2},
+                                command_exit={'exit_code': 0, 'started_at': 100, 'finished_at': 103})])
+        run = pbs.Cluster.run
+        def observe(cluster, args, **kwargs):
+            if Path(args[0]).name == 'qstat':
+                return subprocess.CompletedProcess(args, 150, 'partial JSON', 'permission denied')
+            return run(cluster, args, **kwargs)
+        with patch.object(pbs.Cluster, 'run', observe):
+            direct = pbs.inspect(self.files.pbs_cluster(), str(self.files.pool/'original'))
+            named = self.files.job('original')
+            listed = self.files.job()['jobs'][0]
+            costs = self.files.usage()
+        for row in (direct, named, listed):
+            self.assertEqual(row['status'], 'observation_unavailable')
+            self.assertEqual(row['control_error']['exit_code'], 150)
+            self.assertEqual(row['control_error']['message'], 'permission denied')
+            self.assertEqual(row['cost'], direct['cost'])
+        self.assertEqual(costs['known_cpu_slot_seconds'], 6)
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='autotqft-file-pbs-')
@@ -389,7 +543,8 @@ print(os.environ['OMP_NUM_THREADS'])
         # The shared filesystem exists, but only C owns creation of its small
         # operational directory. File access and empty job listing need no pool.
         self.files.pool.rmdir()
-        self.assertEqual(self.files.job(), {'jobs': []})
+        self.assertEqual(self.files.job()['status'], 'observation_unavailable')
+        self.assertEqual(self.files.usage()['status'], 'unavailable')
         path = self.root/'grants.json'
         path.write_text(json.dumps(self.config))
         child = subprocess.run([sys.executable, '-B', str(Path(__file__).with_name('research_files.py')), str(path)],
@@ -398,6 +553,20 @@ print(os.environ['OMP_NUM_THREADS'])
             capture_output=True, text=True)
         self.assertEqual(child.returncode, 0, child.stdout+child.stderr)
         self.assertEqual(self.wait('fresh')['status'], 'completed')
+        self.assertEqual((self.workspace/'once').read_text(), 'original')
+        self.assertEqual(len(self.submissions()), 1)
+
+    def test_first_submission_and_reuse_ignore_stale_file_owner_pool(self):
+        self.files.write('work.py', "from pathlib import Path\nPath('once').open('x').write('original')\n")
+        self.files.pool.rmdir()
+        self.files = Files(self.config)
+        with self.stale_local_pool():
+            initial = self.files.run('fresh', 'work.py', 64*1024**2, 1)
+            self.assertNotEqual(initial['status'], 'observation_unavailable', initial)
+            completed = self.wait('fresh')
+            reused = Files(self.config).run('fresh', 'work.py', 64*1024**2, 1)
+        self.assertEqual(completed['status'], 'completed')
+        self.assertEqual(reused['command_exit'], completed['command_exit'])
         self.assertEqual((self.workspace/'once').read_text(), 'original')
         self.assertEqual(len(self.submissions()), 1)
 

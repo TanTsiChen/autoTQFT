@@ -648,6 +648,15 @@ prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R14_
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R14_Local.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R14_Product.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R14_Swap.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_Assembly.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_E8Sixteen.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_E8Small.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_LinAlg.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_Moved.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_Orbit.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_Perm.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_Quad.lean,claim-scoped
+prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R15_Toral.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R56.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8.lean,claim-scoped
 prototype/campaigns/program_search_20261018/b905_prove_kill/lean_B905/B905L_R8_Assembly.lean,claim-scoped

@@ -1,0 +1,15 @@
+Round 14 is verified on Lean v4.35; the only port edit was the instance line. Thank you. Keep the persistence practice: NEW files, lakefile, publish, *_SOURCE.md, no build targets touching B905L.lean.
+
+Targets for t = 2, then general t:
+
+(1) E8RankBound: every lifted action on a rank-8 even unimodular lattice has r ≤ 9, with no type-zero hypothesis. Lattice-level plan:
+- r = b + k. The toral kernel K embeds in the characters of E8/2E8, so k ≤ 8.
+- The image B ≤ W(E8) is elementary abelian.
+- The lifts' commutator/cocycle data (Fbit) forces the toral kernel and the image to pair: lifts of commuting Weyl elements commute only up to toral elements. The bound is k + b ≤ 9, i.e. k ≤ 9 − b. Using the involution classification (classify_invol, the 12 models), show that a nontrivial image of rank b forces at least b − 1 toral characters to be excluded. For example, the fixed sublattice of B controls which toral elements commute with the lifts: a toral t_v commutes with the lift of S iff (S − 1)v ∈ 2L*, i.e. v is fixed mod 2.
+- Commuting pairs of involution models may need a finite kernel-checked table.
+
+(2) The block-preserving t = 2 case where BOTH block projections are anomalous. Use typeZero_iff_blocks: the global type zero forces the two local anomalies to agree (sum ≡ 0). Combine with the c = 8 trace bound per block, or a joint trace over both blocks weighted by the local anomaly characters.
+
+(3) The general-t assembly: permutation orbits via isometry_permutes_blocks and orbit_sum_bound, block-preserving induction, and the swap reduction.
+
+Partial progress is valuable. Same rules: no changes to existing statements or definitions; no axiom, admit, opaque, implemented_by or native_decide (decide +kernel is fine); only propext, Classical.choice and Quot.sound.

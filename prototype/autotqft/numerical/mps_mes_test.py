@@ -39,6 +39,56 @@ def charged(columns, length, *, fermion=True):
 
 
 class NativeMPSMES(unittest.TestCase):
+    def test_iteration_accuracy_observations_do_not_add_native_contractions(self):
+        rng = np.random.default_rng(236)
+        columns = rng.normal(size=(16, 2))+1j*rng.normal(size=(16, 2))
+        columns[[i for i in range(16) if i.bit_count() != 2]] = 0
+        states = charged(columns, 4)
+        basis = basis_for([2]*4, fermion=True)
+        for n in (1, 2):
+            factory_name = '_von_neumann_objective' if n == 1 else '_objective'
+            factory = getattr(mps_mes, factory_name)
+            counts, results = [], []
+            for observation in ('none', 'working', 'failed'):
+                calls, events = [], []
+                def counted_factory(*args, **kwargs):
+                    evaluate = factory(*args, **kwargs)
+                    def counted(x):
+                        calls.append(1)
+                        return evaluate(x)
+                    return counted
+                def observer(event):
+                    events.append(event)
+                    if observation == 'failed':
+                        raise OSError('Observation destination unavailable')
+                with self.subTest(n=n, observation=observation), \
+                        patch.object(mps_mes, factory_name, counted_factory):
+                    result = mps_mes.minimize_entropy(states, basis, region=[0, 2],
+                        n=n, trunc_params=NO_DISCARD, starts=2, max_iterations=6,
+                        observer=None if observation == 'none' else observer)
+                counts.append(len(calls)); results.append(result)
+                if observation == 'none':
+                    continue
+                json.dumps(events)
+                for number, attempt in enumerate(result['attempts']):
+                    history = [e for e in events if e['phase'] == 'iteration' and e['attempt'] == number]
+                    self.assertEqual([e['iterations'] for e in history], list(range(1, attempt['iterations']+1)))
+                    self.assertEqual([e['evaluations'] for e in history], sorted(e['evaluations'] for e in history))
+                    last = history[-1]
+                    self.assertEqual(last['evaluations'], attempt['evaluations'])
+                    self.assertEqual(last['gradient_norm'], attempt['gradient_norm'])
+                    self.assertAlmostEqual(last['normalization_constraint_violation'],
+                                           abs(attempt['normalization_constraint_error']), places=14)
+                    self.assertGreaterEqual(last['optimizer_optimality'], 0)
+                    self.assertLessEqual(last['optimizer_optimality'], last['gradient_norm']+1e-12)
+            self.assertEqual(counts, [counts[0]]*3)
+            self.assertEqual(counts[0], sum(a['evaluations'] for a in results[0]['attempts']))
+            for result in results[1:]:
+                self.assertEqual(result['attempts'], results[0]['attempts'])
+                np.testing.assert_array_equal(result['coordinates'], results[0]['coordinates'])
+                np.testing.assert_array_equal(result['overlap'], results[0]['overlap'])
+            self.assertGreater(results[-1]['observation_failures'], 0)
+
     def test_index_protocol_mes_metadata_preserves_original_and_frame_cuts(self):
         from autotqft.numerical.states_test import IndexOnly
         basis = basis_for([2]*4, fermion=True)

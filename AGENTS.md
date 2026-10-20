@@ -407,13 +407,13 @@ use placeholders and runtime configuration interfaces.
 
 ## Validation
 
-When the configured remote cluster is available, submit all numerical tests
-there, including the numerical parts of full-chain agent tests. Keep inference
-credentials on the local host and numerical arrays at the remote scientific
-workspace. Pure build, filesystem and control-layer checks may run locally.
-Report unavailable cluster access; do not silently fall back to local numerical
-computation. Theory and numerical environments and host assignments remain
-separate operator selections.
+Choose execution by measured or bounded workload and the property being checked,
+not a numerical/theory module label. Known-light, bounded development tests,
+including common numerical controls, run locally in a suitable environment.
+Heavy or growing computations and tests requiring remote runtime, scheduler or
+data qualification use authorized remote resources. Follow the
+[test execution boundary](docs/INSTALL_AND_OPERATE.md#choosing-test-execution);
+do not turn cluster availability into a prerequisite for ordinary local checks.
 
 Run focused tests for the exact changed proposition. Structural checks:
 

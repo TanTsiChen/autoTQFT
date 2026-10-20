@@ -32,6 +32,34 @@ That source's shared verifier is unchanged by this delivery. The independent
 publication preparation and actual-head results below are separate from
 these original author observations.
 
+## Isolated delivery qualification — 20 October 2026 UTC
+
+The six-file delivery was prepared on accepted main `1f0e90ae9`; executable
+source is `6a774dd47` on `qualify/theory-method-capability-20261020`. Only the
+native regression, the two experimental controls, their lifecycle entries and
+documentation are selected. Production mathematical tools, verification,
+method execution, retained-evidence readers and category-input consumers are
+identical to the qualified source and received main. The separate generator,
+partial-F obstruction and central-square studies are not part of this delta.
+
+On this isolated source, the new calculation/revision/reuse test, the existing
+common-field matrix/reuse test and the report-only research control all passed:
+**three native-backed tests in 110.054 s, no skips**. Cold receiving of the
+original H27 proof through this source also passed: all 137 positive N rows
+and 2,408 F coordinates were preserved, both original proof files
+(963,302 bytes) remained unchanged, and no subprocess was allowed.
+The original H27 construction, full native proof and negative control below
+are reused, not rerun or copied into another category database.
+
+Source-lifecycle, scientific-reference and privacy checks and `git diff --check`
+passed. These are author-side qualification results, not independent review,
+remote publication, live-agent behavior or whole-project release acceptance.
+The common publication gate is separate from these focused local checks.
+The local delivery output retains the small test log and exit status; its
+completed computation and read-only watcher are stopped. Receiving needs the
+original H27 result, this source and the affected consumer checks, not a new
+environment, campaign or permanent second source checkout.
+
 ## Question and result
 
 Can an untrusted method construct complete F data outside the registered family

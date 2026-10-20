@@ -126,6 +126,7 @@ if [ "$theory" -eq 1 ]; then
     for t in fusion_rings_test.py \
              fusion_realization_test.py \
              mult_control_test.py \
+             autotqft/completion/pentagon_test.py \
              autotqft/verification/matrix_polynomials_test.py \
              completeness_semantics_test.py \
              recognition_semantics_test.py \
@@ -180,6 +181,7 @@ if [ "$theory" -eq 1 ]; then
             "$method_suite.MethodCoordinateKitTest.test_frozen_exact_algebra_preserves_embeddings_and_domains" \
             "$method_suite.MethodCoordinateKitTest.test_frozen_tensor_basis_matches_complete_constructor_coordinates" \
             "$method_suite.MethodCoordinateKitTest.test_confined_tensor_basis_reuse_keeps_its_recorded_helper" \
+            "$method_suite.MethodCoordinateKitTest.test_confined_selected_pentagons_and_frozen_reuse" \
             "$method_suite.MethodCoordinateKitTest.test_fusion_only_coordinates_do_not_require_commutative_N" \
             "$method_suite.MethodDevelopmentAdvertisementTest.test_program_is_advertised_served_in_free_exploration_and_refuses_without_run_root" \
             "$method_suite.MethodDevelopmentAdvertisementTest.test_proposal_refusals_are_static_and_typed" \

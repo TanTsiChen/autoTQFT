@@ -2345,6 +2345,17 @@ Select inputs without copying databases or opening the host filesystem:
   Hom dimension and check all returned maps/decompositions. It replaces copying
   an averaging implementation into a method, not those premises or verification.
 
+- For local matrix F equations, use `autotqft_method_kit.pentagon()`, or import
+  `autotqft.completion.pentagon` in direct research. Call
+  `pentagon_coordinates(labels, N, inputs=(a,b,c,d), outputs=(e,))`, then
+  `pentagon_terms(labels, N, coordinate)`. `N` maps label triples to integer
+  multiplicities. Every selected boundary path and internal multiplicity
+  contraction is retained. `describe.conventions.matrix_pentagon` gives the
+  coordinate convention. Supply your exact arithmetic, unit normalization and
+  symbolic unknowns; missing F is never implicitly zero. A solution of selected
+  equations still needs a complete presentation and ordinary full verification.
+  This does not launch a solver or build inverse/gauge/identity data.
+
 State what information was supplied. Select retained and method roots under
 the study's information boundary: internal storage, confinement and a tool's
 `source_blind` access class do not make literature-derived inputs source-blind.

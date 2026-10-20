@@ -47,6 +47,16 @@ def tensor_basis():
     return _math_module("autotqft_tensor_basis", _TENSOR_BASIS_SOURCE)
 
 
+def pentagon():
+    """Load frozen coefficient-independent matrix-pentagon research tools.
+
+    pentagon_coordinates selects whole boundary path sets; pentagon_terms
+    returns their full signed contractions as F keys. Supply exact values or
+    symbolic unknowns yourself. No solver, category verdict or checkout access.
+    """
+    return _math_module("autotqft_pentagon", _PENTAGON_SOURCE)
+
+
 def rational(numerator, denominator=1):
     """Canonical exact rational literal ``{"rat": [p, q]}`` with q > 0 and gcd 1."""
     if type(numerator) is not int or type(denominator) is not int or denominator == 0:

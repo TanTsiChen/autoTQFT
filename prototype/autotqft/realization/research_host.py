@@ -18,6 +18,7 @@ import tempfile
 import time
 
 from autotqft.lattice import materials
+from autotqft.execution.grants import continuation as continuing_grants
 from autotqft.lattice.numerical_input import prepare_numerical_study
 from autotqft.realization import study_handoff
 from autotqft.realization import research_invocation
@@ -405,9 +406,9 @@ class Host:
     def _episode(self, root):
         root = Path(root).resolve(strict=True)
         selection = json.loads((root / 'episode.json').read_bytes())
-        # Resume with the original grants. A new machine/runtime is a separate
-        # explicit operation, not a silent substitution in a pending command.
-        if json.loads((root / 'runtime.json').read_bytes()) != self.runtime:
+        # Permissions stay fixed. A separately qualified operator handoff may
+        # explicitly replace only the transport, retaining its original route.
+        if not continuing_grants(json.loads((root / 'runtime.json').read_bytes()), self.runtime):
             raise ValueError('Continue with the episode original runtime grants.')
         candidate = study_handoff.selected_proposal(selection['candidate'],
             category_root=selection['category_root'],

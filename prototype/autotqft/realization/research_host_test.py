@@ -333,6 +333,29 @@ class ResearchHostTest(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(self.calls, ['numerical', 'comparison', 'lattice'])
 
+    def test_episode_transport_handoff_keeps_original_runtime_and_input_grants(self):
+        remote = dict(workspace='/shared/science', read_paths=['/shared/input'],
+                      command=['/usr/bin/ssh', 'old.example.invalid', 'file-owner'])
+        self.host = research_host.Host({**self.runtime, 'remote': remote}, launch=self.launch)
+        root = self.prepare('transport-handoff')
+        original = (root/'runtime.json').read_bytes()
+        moved = {**self.host.runtime, 'remote': {**remote,
+            'command': ['/usr/bin/ssh', 'new.example.invalid', 'file-owner'],
+            'previous_commands': [remote['command']]}}
+        for runtime in ({**moved, 'read_paths': [str(self.check)]},
+                        {**moved, 'remote': {k:v for k,v in moved['remote'].items()
+                                            if k != 'previous_commands'}}):
+            host = research_host.Host(runtime, launch=self.launch)
+            with self.assertRaisesRegex(ValueError, 'original runtime grants'):
+                host.episode(root, follow=False)
+        host = research_host.Host(moved, launch=self.launch)
+        with patch.object(host, '_files_role', return_value={'status': 'research_pending',
+                'review_at': time.time()+10, 'reason': 'Transport control; scientific work retained.'}) as role:
+            self.assertEqual(host.episode(root, follow=False)['status'], 'research_pending')
+            self.assertEqual(role.call_args.args[1], 'numerical')
+        self.assertEqual((root/'runtime.json').read_bytes(), original)
+        self.assertEqual(self.calls, [])
+
     def test_confinement_path_search_is_frozen_with_the_runtime(self):
         runtime = self.root/'confinement'; runtime.mkdir()
         launcher = runtime/'bwrap'; launcher.write_text('#!/bin/sh\nexit 0\n'); launcher.chmod(0o700)

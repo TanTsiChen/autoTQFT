@@ -44,7 +44,6 @@ import { accessSync, constants as fsConstants, cpSync, existsSync, mkdirSync, re
 import { basename, delimiter, dirname, join, resolve, sep } from 'node:path'
 import { constants } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { isDeepStrictEqual } from 'node:util'
 
 interface Args {
   mode: 'run' | 'web'
@@ -318,8 +317,18 @@ function main(): number {
   // Scientific work survives a host invocation. Its existing directory and
   // read grants are operator configuration, not another scientific contract.
   const fileGrants = files ? prepareFileGrants(args.fileConfig, runRoot, dshHome) : undefined
-  if (fileContext && !isDeepStrictEqual(fileContext.grants, JSON.parse(readFileSync(fileGrants!.configFile, 'utf8')))) {
-    console.error('Native file context can continue only with the same workspace and execution/read grants.'); return 2
+  if (fileContext) {
+    // The common execution owner also checks episode-level runtime continuity.
+    // Transport authorization is operator configuration, never a model tool.
+    const check = spawnSync(python, ['-B', '-m', 'autotqft.execution.grants'], {
+      cwd: checkout, env: { ...process.env, PYTHONPATH: join(checkout, 'prototype') }, encoding: 'utf8',
+      input: JSON.stringify([fileContext.grants, JSON.parse(readFileSync(fileGrants!.configFile, 'utf8'))]),
+    })
+    if (check.status !== 0 || check.stdout.trim() !== 'true') {
+      console.error('Native file context can continue only with the same workspace and execution/read grants; a transport change needs an explicit operator handoff.')
+      if (check.status !== 0) console.error(check.error?.message ?? check.stderr)
+      return 2
+    }
   }
   const workspace = fileGrants?.workspace ?? join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })

@@ -153,7 +153,7 @@ it('retains a native pause without contacting an unavailable remote file owner',
   } finally { vi.unstubAllEnvs(); rmSync(root, { recursive: true, force: true }) }
 }, 150000)
 
-it.each(['plain', 'pause', 'working'])('re-enters actual native file research after a %s return', async (mode) => {
+it.each(['plain', 'pause', 'working', 'remote-handoff'])('re-enters actual native file research after a %s return', async (mode) => {
   const python = process.env.AUTOTQFT_PYTHON
   if (!python || !process.env.AUTOTQFT_DSH_BIN) throw new Error('Set the qualified local Python and pinned DSH runtime.')
   const checkout = resolve(import.meta.dirname, '../../../../..')
@@ -167,6 +167,8 @@ from autotqft.execution import local
 from autotqft.realization import research_host, research_invocation
 root, node, launcher, overlay, mode = sys.argv[1:]
 root = pathlib.Path(root)
+remote_handoff = mode == 'remote-handoff'
+if remote_handoff: mode = 'working'
 pool = local.configure(root/'execution', memory_bytes=536870912, threads=2)
 visits, outcomes = [], []
 def launch(program, grants, run, **options):
@@ -185,21 +187,49 @@ def launch(program, grants, run, **options):
         command += ['--resume-run', str(options['resume'])]
     with (root/(run.name+'.log')).open('w') as log:
         return subprocess.run(command, env=env, stdout=log, stderr=log, check=False).returncode
-host = research_host.Host({'read_paths': [str(root/'input.txt')],
+runtime = {'read_paths': [str(root/'input.txt')],
     'runtime_paths': [sys.prefix, sys.base_prefix], 'python': sys.executable, 'pool': str(pool),
-    'environment': {'PYTHONPATH': '', 'PATH': '/usr/bin:/bin'}, 'review_interval_seconds': .02}, launch=launch)
+    'environment': {'PYTHONPATH': '', 'PATH': '/usr/bin:/bin'}, 'review_interval_seconds': .02}
+if remote_handoff:
+    workspace = root/'remote-science'; workspace.mkdir()
+    owner = root/'owner.json'
+    owner.write_text(json.dumps(dict(runtime, workspace=str(workspace))))
+    route = [sys.executable, '-B', str(research_host.REPO/'integrations/dsh/research_files.py'), str(owner)]
+    runtime['remote'] = dict(workspace=str(workspace), read_paths=[str(root/'input.txt')], command=route)
+host = research_host.Host(runtime, launch=launch)
 def step():
+    if remote_handoff and len(outcomes) == 1:
+        previous = root/'hosts/numerical-0001'
+        original_path = root/'numerical-0001-grants.json'
+        original = original_path.read_bytes()
+        grants = json.loads(original)
+        changed_route = [route[0], '-u', *route[1:]]
+        grants['remote']['command'] = changed_route
+        for reason in ('unapproved-route', 'changed-inputs'):
+            if reason == 'changed-inputs':
+                grants['remote']['previous_commands'] = [route]
+                grants['remote']['read_paths'] = []
+            config = root/(reason+'.json'); config.write_text(json.dumps(grants))
+            refused = subprocess.run([node, launcher, '--program', 'research-files',
+                '--file-config', str(config), '--run-root', str(root/reason),
+                '--resume-run', str(previous), '--route', 'autotqft-mock', '--model', 'mock',
+                '--effort', '', '--no-tmux-check', '--dsh-patch', overlay, 'Continue current research.'],
+                env=os.environ, capture_output=True, text=True)
+            assert refused.returncode == 2 and 'same workspace and execution/read grants' in refused.stderr, refused.stderr
+            assert not (root/reason/'native-session.json').exists()
+        host.runtime['remote'] = dict(runtime['remote'], command=changed_route, previous_commands=[route])
+        assert original_path.read_bytes() == original
     result = host._files_role(root, 'numerical', [], 'Exercise ordinary file continuation.')
     outcomes.append(result)
     return result
 with research_invocation.exclusive(root):
     result = research_invocation.supervise(step, root/'continuation.json')
-assert result['status'] == 'delivered', result
+assert result['status'] == 'delivered', (result, [(p.name, p.read_text()[-8000:]) for p in root.glob('*.log')])
 assert len(visits) == 2, visits
 assert outcomes[0]['status'] == 'research_pending', outcomes
 assert visits[1] >= outcomes[0]['review_at']
 assert len([p for p in (pool/'jobs').iterdir() if p.is_dir()]) == 1
-assert (root/'numerical/observation.txt').read_text() == 'read selected original; authentication absent'
+assert (root/('remote-science' if remote_handoff else 'numerical')/'observation.txt').read_text() == 'read selected original; authentication absent'
 assert not (root/'hosts/numerical-0001/delivered.json').exists()
 if mode == 'plain':
     assert 'I will review the calculation later.' in (root/'numerical-0001.log').read_text()
@@ -209,6 +239,13 @@ assert second['start_seq'] >= first['end_seq'] > 0
 homes = [json.loads((root/f'hosts/numerical-{i:04d}/launch.json').read_text())['dsh_home'] for i in (1,2)]
 assert homes[0] == homes[1]
 assert not (root/'hosts/numerical-0002/dsh-home').exists()
+if remote_handoff:
+    first_grants = json.loads((root/'numerical-0001-grants.json').read_bytes())
+    second_grants = json.loads((root/'numerical-0002-grants.json').read_bytes())
+    assert first_grants['remote']['command'] == route
+    assert 'previous_commands' not in first_grants['remote']
+    assert second_grants['remote']['previous_commands'] == [route]
+    assert json.loads(owner.read_bytes())['workspace'] == str(workspace)
 if mode == 'working':
     # A new read grant must not smuggle prior role context across an input change.
     grants = json.loads((root/'numerical-0002-grants.json').read_text())

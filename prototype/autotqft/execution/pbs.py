@@ -101,7 +101,7 @@ class Cluster:
     def __init__(self, *, work_root, compute_host=None, login_hosts, ssh_hops=(), pbs_bin='', queue=None,
                  account=None, project=None, walltime_seconds=None, launcher_python='python3',
                  memory_reservation_bytes=None, destinations=None, observation=None,
-                 sharing_modes=('exclusive',)):
+                 sharing_modes=('shared',)):
         self.work_root = _absolute(work_root)
         if not isinstance(login_hosts, (list, tuple)) or not login_hosts:
             raise ValueError('Declare the login hosts separately from the compute host.')
